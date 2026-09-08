@@ -9,81 +9,135 @@ but WITHOUT ANY WARRANTY.
 */
 
 #include "stdafx.h"
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cctype>
 #include <iostream>
-#include "Dependencies\glew.h"
-#include "Dependencies\freeglut.h"
+#include <memory>
+#include <Windows.h>
+#include "Dependencies/glew.h"
+#include "Dependencies/freeglut.h"
+#include "PrototypeRenderer.h"
+#include "PrototypeWorld.h"
 
-#include "Renderer.h"
-
-Renderer *g_Renderer = NULL;
-
-void RenderScene(void)
+namespace
 {
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glClearColor(0.0f, 0.3f, 0.3f, 1.0f);
+    std::unique_ptr<PrototypeRenderer> renderer;
+    std::unique_ptr<PrototypeWorld> world;
+    std::array<bool,256> keys = {};
+    std::chrono::steady_clock::time_point lastTick;
 
-	// Renderer Test
-	g_Renderer->DrawSolidRect(0, 0, 0, 4, 1, 0, 1, 1);
+    void Release()
+    {
+        // freeglut calls the close callback while its GL context is still current.
+        world.reset();
+        renderer.reset();
+    }
 
-	glutSwapBuffers();
+    void Display()
+    {
+        if (!world) return;
+        world->Render();
+        glutSwapBuffers();
+    }
+
+    void Tick(int)
+    {
+        if (!world) return;
+        const auto now=std::chrono::steady_clock::now();
+        const float dt=(std::min)(.05f,std::chrono::duration<float>(now-lastTick).count());
+        lastTick=now;
+        // Avoid stuck movement when the user switches to another application.
+        if (GetForegroundWindow()!=GetActiveWindow()) keys.fill(false);
+        const float horizontal=(keys['d'] ? 1.f : 0.f)-(keys['a'] ? 1.f : 0.f);
+        const float vertical=(keys['s'] ? 1.f : 0.f)-(keys['w'] ? 1.f : 0.f);
+        world->Update(dt,horizontal,vertical,keys[' ']);
+        glutPostRedisplay();
+        glutTimerFunc(16,Tick,0);
+    }
+
+    void Reshape(int width,int height)
+    {
+        if (renderer) renderer->Resize(width,height);
+    }
+
+    void KeyDown(unsigned char key,int,int)
+    {
+        const auto lower=static_cast<unsigned char>(std::tolower(key));
+        const bool first=!keys[lower];
+        keys[lower]=true;
+        if (!world || !first) return;
+        if (key==27) { glutLeaveMainLoop(); return; }
+        if (lower=='e') world->Interact();
+        if (lower=='r') world->ResetPosition();
+        if (lower=='+' || lower=='=') world->Zoom(1);
+        if (lower=='-') world->Zoom(-1);
+    }
+
+    void KeyUp(unsigned char key,int,int)
+    {
+        keys[static_cast<unsigned char>(std::tolower(key))]=false;
+    }
+
+    void SpecialKey(int key,int,int)
+    {
+        if (!world) return;
+        if (key==GLUT_KEY_F1) world->ToggleGrid();
+        if (key==GLUT_KEY_F2) world->ToggleAtmosphere();
+    }
+
+    void Wheel(int,int direction,int,int)
+    {
+        if (world) world->Zoom(direction);
+    }
 }
 
-void Idle(void)
+int main(int argc,char** argv)
 {
-	RenderScene();
-}
-
-void MouseInput(int button, int state, int x, int y)
-{
-	RenderScene();
-}
-
-void KeyInput(unsigned char key, int x, int y)
-{
-	RenderScene();
-}
-
-void SpecialKeyInput(int key, int x, int y)
-{
-	RenderScene();
-}
-
-int main(int argc, char **argv)
-{
-	// Initialize GL things
-	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_DEPTH | GLUT_DOUBLE | GLUT_RGBA);
-	glutInitWindowPosition(0, 0);
-	glutInitWindowSize(500, 500);
-	glutCreateWindow("Game Software Engineering KPU");
-
-	glewInit();
-	if (glewIsSupported("GL_VERSION_3_0"))
-	{
-		std::cout << " GLEW Version is 3.0\n ";
-	}
-	else
-	{
-		std::cout << "GLEW 3.0 not supported\n ";
-	}
-
-	// Initialize Renderer
-	g_Renderer = new Renderer(500, 500);
-	if (!g_Renderer->IsInitialized())
-	{
-		std::cout << "Renderer could not be initialized.. \n";
-	}
-
-	glutDisplayFunc(RenderScene);
-	glutIdleFunc(Idle);
-	glutKeyboardFunc(KeyInput);
-	glutMouseFunc(MouseInput);
-	glutSpecialFunc(SpecialKeyInput);
-
-	glutMainLoop();
-
-	delete g_Renderer;
-
+    glutInit(&argc,argv);
+    glutInitContextVersion(3,3);
+    glutInitContextProfile(GLUT_CORE_PROFILE);
+    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
+    glutInitWindowSize(1280,800);
+    const int window=glutCreateWindow("GameSW | The Last Ember - Rendering Prototype");
+    if (window<=0) return 1;
+    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+    glewExperimental=GL_TRUE;
+    const GLenum status=glewInit();
+    if (status!=GLEW_OK || !GLEW_VERSION_3_3)
+    {
+        std::cerr<<"OpenGL 3.3 required. GLEW: "<<glewGetErrorString(status)<<'\n';
+        glutDestroyWindow(window);
+        return 1;
+    }
+    // Older GLEW may leave GL_INVALID_ENUM after probing a core context.
+    while (glGetError()!=GL_NO_ERROR) {}
+    renderer=std::make_unique<PrototypeRenderer>(1280,800);
+    if (!renderer->Ready())
+    {
+        std::cerr<<"Renderer initialization failed. See shader diagnostics above.\n";
+        renderer.reset();
+        glutDestroyWindow(window);
+        return 1;
+    }
+    world=std::make_unique<PrototypeWorld>(*renderer);
+    glutDisplayFunc(Display);
+    glutReshapeFunc(Reshape);
+    glutKeyboardFunc(KeyDown);
+    glutKeyboardUpFunc(KeyUp);
+    glutSpecialFunc(SpecialKey);
+    glutMouseWheelFunc(Wheel);
+    glutCloseFunc(Release);
+    glutIgnoreKeyRepeat(1);
+    lastTick=std::chrono::steady_clock::now();
+    glutTimerFunc(16,Tick,0);
+    std::cout<<"WASD move | SPACE run | E speak | wheel/+/- zoom | R return\n"
+             <<"F1 chunk grid | F2 atmosphere | ESC close\n"
+             <<"Dialogue and echo are authored previews. No AI service or persistence.\n";
+    glutMainLoop();
+    // Normally Release has already been called by freeglut.
+    Release();
     return 0;
 }
 
