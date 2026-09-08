@@ -6,6 +6,7 @@
 
 *.exe
 *.dll
+!SimpleGame/Dependencies/runtime/**/*.dll
 *.ilk
 *.pdb
 *.obj
