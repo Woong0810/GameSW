@@ -9,7 +9,11 @@
 
 struct Point { float x, y; };
 struct Color { float r, g, b, a; };
-struct ScreenLight { float x, y, radius, strength; };
+struct ScreenLight
+{
+    float x, y, radius, strength;
+    float r = 1.9f, g = 1.13f, b = .42f;
+};
 
 struct PostProcessSettings
 {
@@ -65,6 +69,7 @@ private:
     GLint m_view = -1, m_world = -1, m_time = -1, m_atmosphere = -1, m_lights = -1;
     GLint m_textured = -1, m_textMask = -1;
     GLint m_hdrScene = -1, m_environmentColor = -1;
+    GLint m_lightColors = -1;
     PostProcessSettings m_post;
     // Scene at full resolution; scene blur and bloom use separate half-resolution pairs.
     std::array<GLuint, 5> m_targets = {}, m_images = {};

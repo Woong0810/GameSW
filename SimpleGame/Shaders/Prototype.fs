@@ -5,6 +5,7 @@ in vec2 v_TexCoord;
 out vec4 FragColor;
 uniform vec2 u_View;
 uniform vec4 u_Lights[3]; // screen x/y, radius, intensity
+uniform vec3 u_LightColors[3];
 uniform float u_Time;
 uniform bool u_World;
 uniform bool u_Atmosphere;
@@ -25,17 +26,17 @@ void main()
     if (u_World && u_Atmosphere)
     {
         vec3 illumination = u_EnvironmentColor;
-        float warmth = 0.0;
+        vec3 lightTint = vec3(0.0);
         for (int i = 0; i < 3; ++i)
         {
             vec2 delta = (v_Pixel - u_Lights[i].xy) / vec2(1.0, 0.72);
             float falloff = max(0.0, 1.0 - length(delta) / max(u_Lights[i].z, 1.0));
             float light = falloff * falloff * u_Lights[i].w;
-            illumination += vec3(1.9, 1.13, 0.42) * light;
-            warmth += light;
+            illumination += u_LightColors[i] * light;
+            lightTint += u_LightColors[i] * light;
         }
         color *= illumination;
-        color += vec3(0.065, 0.025, 0.006) * warmth;
+        color += lightTint * 0.018;
     }
     float coverage = u_Textured ? texture(u_TextMask, v_TexCoord).r : 1.0;
     FragColor = vec4(color, v_Color.a * coverage);

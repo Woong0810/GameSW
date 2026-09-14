@@ -147,6 +147,7 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_textMask = glGetUniformLocation(m_program, "u_TextMask");
     m_hdrScene = glGetUniformLocation(m_program, "u_HDRScene");
     m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
+    m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
     glGenVertexArrays(1, &m_vao);
     glGenBuffers(1, &m_vbo);
     glBindVertexArray(m_vao);
@@ -213,6 +214,12 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
         packed[i * 4 + 2] = lights[i].radius; packed[i * 4 + 3] = lights[i].strength;
     }
     glUniform4fv(m_lights, 3, packed.data());
+    std::array<float, 9> colors = {};
+    for (size_t i=0; i<lights.size(); ++i)
+    {
+        colors[i*3] = lights[i].r; colors[i*3+1] = lights[i].g; colors[i*3+2] = lights[i].b;
+    }
+    glUniform3fv(m_lightColors, 3, colors.data());
 }
 
 void PrototypeRenderer::Flush(bool world, GLuint texture)

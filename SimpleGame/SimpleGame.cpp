@@ -49,10 +49,11 @@ namespace
         const float dt=(std::min)(.05f,std::chrono::duration<float>(now-lastTick).count());
         lastTick=now;
         // Avoid stuck movement when the user switches to another application.
-        if (GetForegroundWindow()!=GetActiveWindow()) keys.fill(false);
+        const bool focused=GetForegroundWindow()==GetActiveWindow();
+        if (!focused) keys.fill(false);
         const float horizontal=(keys['d'] ? 1.f : 0.f)-(keys['a'] ? 1.f : 0.f);
         const float vertical=(keys['s'] ? 1.f : 0.f)-(keys['w'] ? 1.f : 0.f);
-        world->Update(dt,horizontal,vertical,keys[' ']);
+        if (focused) world->Update(dt,horizontal,vertical,keys[' ']);
         glutPostRedisplay();
         glutTimerFunc(16,Tick,0);
     }
@@ -70,7 +71,12 @@ namespace
         if (!world || !first) return;
         if (key==27) { glutLeaveMainLoop(); return; }
         if (lower=='e') world->Interact();
-        if (lower=='r') world->ResetPosition();
+        if (lower=='j') world->Attack();
+        if (lower=='k') world->RemoveEssence();
+        if (lower=='t') world->WaitForOpening();
+        if (lower=='r') world->RestartAfterDeath();
+        if (lower=='h') world->ToggleHud();
+        if (lower>='1' && lower<='3') world->Absorb(lower-'1');
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
@@ -109,7 +115,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("GameSW | The Last Ember - Rendering Prototype");
+    const int window=glutCreateWindow("Dungeon & Stone | Rafdonia - Prototype 02");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -141,11 +147,13 @@ int main(int argc,char** argv)
     glutIgnoreKeyRepeat(1);
     lastTick=std::chrono::steady_clock::now();
     glutTimerFunc(16,Tick,0);
-    std::cout<<"WASD move | SPACE run | E speak | wheel/+/- zoom | R return\n"
+    std::cout<<"WASD move | SPACE run | E interact | J attack | wheel/+/- zoom\n"
+             <<"1/2/3 absorb | K remove essence near priest | T wait in city | R restart after death | H hide HUD\n"
              <<"F1 chunk grid | F2 atmosphere | ESC close\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Dialogue and echo are authored previews. No AI service or persistence.\n";
+             <<"Prototype rules: guaranteed first-species essence; compressed calendar; in-memory session.\n"
+             <<"Korean dialogue is authored. No AI service, save files, party AI or tax simulation.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.
     Release();

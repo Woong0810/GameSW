@@ -175,6 +175,8 @@
     <ClCompile Include="PrototypeRenderer.cpp" />
     <ClCompile Include="PrototypePostProcess.cpp" />
     <ClCompile Include="PrototypeWorld.cpp" />
+    <ClCompile Include="PrototypeScene.cpp" />
+    <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
