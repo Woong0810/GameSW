@@ -96,7 +96,7 @@ void PrototypeWorld::DrawUi()
         }
         if (!m_pending.empty()) text(sx,h-181*u,std::wstring(L"흡수 대기: ")+EssenceName(m_pending.front()),Cyan,15,520);
         m_renderer.Rect(0,h-54*u,w,54*u,{.025f,.038f,.051f,.97f});
-        text(26*u,h-45*u,L"WASD 이동   Space 달리기   E 상호작용   J 공격   1~3 정수   T 도시 대기   H 화면만 보기",White,14,1160);
+        text(26*u,h-45*u,L"WASD 이동   왼쪽 Shift 달리기   E 상호작용   J 공격   1~3 정수   T 도시 대기   H 화면만 보기",White,14,1160);
         text(26*u,h-23*u,L"F3 후처리   F4 블룸   F5 비네트   F6 블러   [ / ] 노출   휠 확대  ·  최초 종 처치 정수 확정 지급은 시연 규칙",Muted,12,1190);
         if (m_grid) m_renderer.Text(28*u,92*u,m_renderer.PostStatus(),Muted,.95f*u);
 

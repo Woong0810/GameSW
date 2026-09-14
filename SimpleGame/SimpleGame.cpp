@@ -53,7 +53,8 @@ namespace
         if (!focused) keys.fill(false);
         const float horizontal=(keys['d'] ? 1.f : 0.f)-(keys['a'] ? 1.f : 0.f);
         const float vertical=(keys['s'] ? 1.f : 0.f)-(keys['w'] ? 1.f : 0.f);
-        if (focused) world->Update(dt,horizontal,vertical,keys[' ']);
+        const bool running=focused && (GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
+        if (focused) world->Update(dt,horizontal,vertical,running);
         glutPostRedisplay();
         glutTimerFunc(16,Tick,0);
     }
@@ -147,7 +148,7 @@ int main(int argc,char** argv)
     glutIgnoreKeyRepeat(1);
     lastTick=std::chrono::steady_clock::now();
     glutTimerFunc(16,Tick,0);
-    std::cout<<"WASD move | SPACE run | E interact | J attack | wheel/+/- zoom\n"
+    std::cout<<"WASD move | LEFT SHIFT run | E interact | J attack | wheel/+/- zoom\n"
              <<"1/2/3 absorb | K remove essence near priest | T wait in city | R restart after death | H hide HUD\n"
              <<"F1 chunk grid | F2 atmosphere | ESC close\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
