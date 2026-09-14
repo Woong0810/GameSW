@@ -447,7 +447,7 @@ void PrototypeWorld::Render()
             float y=std::fmod(i*83.7f+m_time*(2+i%3),static_cast<float>(m_renderer.Height()));
             m_renderer.Rect(x,y,1.5f,1.5f,{.64f,.70f,.65f,.17f});
         }
-    m_renderer.Flush(true);
+    m_renderer.EndScene();
     DrawUi();
     m_renderer.Flush(false);
 }
@@ -521,4 +521,5 @@ void PrototypeWorld::DrawUi()
     status<<"CHUNK "<<m_centerX<<","<<m_centerY<<"  /  LOADED "<<m_chunks.size()
           <<"  /  F1 GRID "<<(m_grid ? "ON" : "OFF")<<"  /  F2 ATMOSPHERE "<<(m_atmosphere ? "ON" : "OFF");
     m_renderer.Text(28*ui,h-34*ui,status.str(),Muted,1.15f*ui);
+    m_renderer.Text(28*ui,h-16*ui,m_renderer.PostStatus(),Muted,.95f*ui);
 }

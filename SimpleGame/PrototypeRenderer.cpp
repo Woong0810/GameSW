@@ -145,6 +145,8 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_lights = glGetUniformLocation(m_program, "u_Lights[0]");
     m_textured = glGetUniformLocation(m_program, "u_Textured");
     m_textMask = glGetUniformLocation(m_program, "u_TextMask");
+    m_hdrScene = glGetUniformLocation(m_program, "u_HDRScene");
+    m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
     glGenVertexArrays(1, &m_vao);
     glGenBuffers(1, &m_vbo);
     glBindVertexArray(m_vao);
@@ -157,11 +159,17 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(offsetof(Vertex, u)));
     glBindVertexArray(0);
     m_vertices.reserve(250000);
+    InitPostProcessing();
+    ReloadEnvironment();
     Resize(width, height);
 }
 
 PrototypeRenderer::~PrototypeRenderer()
 {
+    ReleasePostTargets();
+    if (m_composite) glDeleteProgram(m_composite);
+    if (m_filter) glDeleteProgram(m_filter);
+    if (m_fullscreenVao) glDeleteVertexArrays(1, &m_fullscreenVao);
     for (const auto& entry : m_textCache) glDeleteTextures(1, &entry.second.texture);
     if (m_vbo) glDeleteBuffers(1, &m_vbo);
     if (m_vao) glDeleteVertexArrays(1, &m_vao);
@@ -172,6 +180,7 @@ void PrototypeRenderer::Resize(int width, int height)
 {
     m_width = (std::max)(1, width);
     m_height = (std::max)(1, height);
+    ResizePostTargets();
     glViewport(0, 0, m_width, m_height);
 }
 
@@ -179,7 +188,12 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
 {
     m_vertices.clear();
     m_triangleCount = 0;
-    glClearColor(.025f, .036f, .045f, 1.f);
+    m_frameTime = time;
+    glBindFramebuffer(GL_FRAMEBUFFER, m_targets[0]);
+    glViewport(0, 0, m_width, m_height);
+    glDisable(GL_FRAMEBUFFER_SRGB); // Composite performs the display encoding explicitly.
+    const bool hdr = m_targets[0] != 0;
+    glClearColor(hdr ? .0019f : .025f, hdr ? .0028f : .036f, hdr ? .0035f : .045f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -189,6 +203,9 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glUniform2f(m_view, static_cast<float>(m_width), static_cast<float>(m_height));
     glUniform1f(m_time, time);
     glUniform1i(m_atmosphere, atmosphere ? 1 : 0);
+    glUniform1i(m_hdrScene, hdr ? 1 : 0);
+    const Color env = m_post.environment ? m_environment : Color{ .62f, .72f, .82f, 1.f };
+    glUniform3f(m_environmentColor, env.r, env.g, env.b);
     std::array<float, 12> packed = {};
     for (size_t i = 0; i < lights.size(); ++i)
     {

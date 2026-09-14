@@ -47,6 +47,9 @@
     <ClCompile Include="PrototypeRenderer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypePostProcess.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeWorld.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -60,6 +63,18 @@
     </None>
     <None Include="Shaders\Prototype.fs">
       <Filter>소스 파일\Shaders</Filter>
+    </None>
+    <None Include="Shaders\PostProcess.vs">
+      <Filter>소스 파일\Shaders</Filter>
+    </None>
+    <None Include="Shaders\PostFilter.fs">
+      <Filter>소스 파일\Shaders</Filter>
+    </None>
+    <None Include="Shaders\PostComposite.fs">
+      <Filter>소스 파일\Shaders</Filter>
+    </None>
+    <None Include="Assets\Environment\README.txt">
+      <Filter>리소스 파일</Filter>
     </None>
     <None Include="Shaders\SolidRect.fs">
       <Filter>소스 파일\Shaders</Filter>

@@ -11,6 +11,15 @@ struct Point { float x, y; };
 struct Color { float r, g, b, a; };
 struct ScreenLight { float x, y, radius, strength; };
 
+struct PostProcessSettings
+{
+    bool enabled = true, bloom = true, vignette = true, edgeBlur = true, environment = true;
+    float exposure = 1.35f;
+    float bloomThreshold = 0.8f, bloomStrength = 0.22f;
+    float vignetteStrength = 0.48f, edgeBlurStrength = 0.85f;
+    float edgeStart = 0.45f, edgeEnd = 1.15f;
+};
+
 // Painter-ordered triangles in top-left-origin screen pixels. No external art needed.
 class PrototypeRenderer
 {
@@ -19,12 +28,17 @@ public:
     ~PrototypeRenderer();
     PrototypeRenderer(const PrototypeRenderer&) = delete;
     PrototypeRenderer& operator=(const PrototypeRenderer&) = delete;
-    bool Ready() const { return m_program != 0 && m_vao != 0 && m_vbo != 0; }
+    bool Ready() const { return m_program && m_vao && m_vbo && m_composite && m_filter && m_targets[0]; }
     void Resize(int width, int height);
     int Width() const { return m_width; }
     int Height() const { return m_height; }
     void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3>& lights);
     void Flush(bool world, GLuint texture = 0);
+    // Resolve the complete world image before drawing any UI/text.
+    void EndScene();
+    PostProcessSettings& Post() { return m_post; }
+    void ReloadEnvironment();
+    std::string PostStatus() const;
     void Polygon(std::initializer_list<Point> points, Color color);
     void Rect(float x, float y, float w, float h, Color color);
     void Line(Point a, Point b, float width, Color color);
@@ -41,10 +55,24 @@ private:
     TextTexture RasterizeText(const std::wstring& text);
     void Triangle(Point a, Point b, Point c, Color ca, Color cb, Color cc);
     GLuint LoadShader(const char* name, GLenum type);
+    GLuint LoadPostProgram(const char* fragment);
+    void InitPostProcessing();
+    void ResizePostTargets();
+    void ReleasePostTargets();
+    void FilterImage(GLuint source, int destination, float dx, float dy, bool extract);
     int m_width, m_height;
     GLuint m_program = 0, m_vao = 0, m_vbo = 0;
     GLint m_view = -1, m_world = -1, m_time = -1, m_atmosphere = -1, m_lights = -1;
     GLint m_textured = -1, m_textMask = -1;
+    GLint m_hdrScene = -1, m_environmentColor = -1;
+    PostProcessSettings m_post;
+    // Scene at full resolution; scene blur and bloom use separate half-resolution pairs.
+    std::array<GLuint, 5> m_targets = {}, m_images = {};
+    GLuint m_composite = 0, m_filter = 0, m_fullscreenVao = 0;
+    int m_halfWidth = 1, m_halfHeight = 1;
+    float m_frameTime = 0;
+    Color m_environment = { .62f, .72f, .82f, 1.f };
+    bool m_environmentLoaded = false;
     size_t m_triangleCount = 0;
     std::vector<Vertex> m_vertices;
     std::map<std::wstring, TextTexture> m_textCache;

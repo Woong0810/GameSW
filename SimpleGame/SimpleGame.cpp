@@ -73,6 +73,8 @@ namespace
         if (lower=='r') world->ResetPosition();
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
+        if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
+        if (lower==']') renderer->Post().exposure=(std::min)(5.f,renderer->Post().exposure+.1f);
     }
 
     void KeyUp(unsigned char key,int,int)
@@ -85,6 +87,13 @@ namespace
         if (!world) return;
         if (key==GLUT_KEY_F1) world->ToggleGrid();
         if (key==GLUT_KEY_F2) world->ToggleAtmosphere();
+        auto& post=renderer->Post();
+        if (key==GLUT_KEY_F3) post.enabled=!post.enabled;
+        if (key==GLUT_KEY_F4) post.bloom=!post.bloom;
+        if (key==GLUT_KEY_F5) post.vignette=!post.vignette;
+        if (key==GLUT_KEY_F6) post.edgeBlur=!post.edgeBlur;
+        if (key==GLUT_KEY_F7) post.environment=!post.environment;
+        if (key==GLUT_KEY_F8) renderer->ReloadEnvironment();
     }
 
     void Wheel(int,int direction,int,int)
@@ -134,6 +143,8 @@ int main(int argc,char** argv)
     glutTimerFunc(16,Tick,0);
     std::cout<<"WASD move | SPACE run | E speak | wheel/+/- zoom | R return\n"
              <<"F1 chunk grid | F2 atmosphere | ESC close\n"
+             <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
+             <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
              <<"Dialogue and echo are authored previews. No AI service or persistence.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.

@@ -173,6 +173,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="PrototypeRenderer.cpp" />
+    <ClCompile Include="PrototypePostProcess.cpp" />
     <ClCompile Include="PrototypeWorld.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -186,18 +187,25 @@
     <None Include="Renderer.cpp" />
     <None Include="Shaders\Prototype.vs" />
     <None Include="Shaders\Prototype.fs" />
+    <None Include="Shaders\PostProcess.vs" />
+    <None Include="Shaders\PostFilter.fs" />
+    <None Include="Shaders\PostComposite.fs" />
+    <None Include="Assets\Environment\README.txt" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="CopyPrototypeResources" AfterTargets="Build">
     <ItemGroup>
-      <PrototypeShaders Include="$(ProjectDir)Shaders\Prototype.vs;$(ProjectDir)Shaders\Prototype.fs" />
+      <PrototypeShaders Include="$(ProjectDir)Shaders\Prototype.vs;$(ProjectDir)Shaders\Prototype.fs;$(ProjectDir)Shaders\PostProcess.vs;$(ProjectDir)Shaders\PostFilter.fs;$(ProjectDir)Shaders\PostComposite.fs" />
+      <PrototypeEnvironment Include="$(ProjectDir)Assets\Environment\environment.hdr" Condition="Exists('$(ProjectDir)Assets\Environment\environment.hdr')" />
       <PrototypeRuntime Include="$(ProjectDir)Dependencies\runtime\$(Platform)\freeglut.dll;$(ProjectDir)Dependencies\runtime\$(Platform)\glew32.dll" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
     <Copy SourceFiles="@(PrototypeShaders)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\Environment" />
+    <Copy SourceFiles="@(PrototypeEnvironment)" DestinationFolder="$(OutDir)Assets\Environment" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
