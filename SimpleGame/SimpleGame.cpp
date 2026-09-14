@@ -74,6 +74,8 @@ namespace
         if (lower=='e') world->Interact();
         if (lower=='j') world->Attack();
         if (lower=='k') world->RemoveEssence();
+        if (lower=='q') world->UseTrap();
+        if (lower=='c') world->UseMedicine();
         if (lower=='t') world->WaitForOpening();
         if (lower=='r') world->RestartAfterDeath();
         if (lower=='h') world->ToggleHud();
@@ -116,7 +118,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Rafdonia - Prototype 02");
+    const int window=glutCreateWindow("Dungeon & Stone | Sanctuary & Crystal Cave - Prototype 03");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -149,11 +151,11 @@ int main(int argc,char** argv)
     lastTick=std::chrono::steady_clock::now();
     glutTimerFunc(16,Tick,0);
     std::cout<<"WASD move | LEFT SHIFT run | E interact | J attack | wheel/+/- zoom\n"
-             <<"1/2/3 absorb | K remove essence near priest | T wait in city | R restart after death | H hide HUD\n"
+             <<"1 absorb | Q goblin trap | C medicine | K remove essence near priest | T next month | R restart | H HUD\n"
              <<"F1 chunk grid | F2 atmosphere | ESC close\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Prototype rules: guaranteed first-species essence; compressed calendar; in-memory session.\n"
+             <<"Prototype: barbarian sanctuary, plaza, floor 1 crystal cave; goblins only; 8% essence drop; in-memory session.\n"
              <<"Korean dialogue is authored. No AI service, save files, party AI or tax simulation.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.

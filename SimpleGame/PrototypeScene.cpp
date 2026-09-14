@@ -52,7 +52,7 @@ void PrototypeWorld::DrawGround()
 {
     const float z=m_zoom;
     m_renderer.Rect(0,0,static_cast<float>(m_renderer.Width()),static_cast<float>(m_renderer.Height()),
-                    m_area==Area::City ? Color{.10f,.14f,.19f,1} : Color{.035f,.058f,.075f,1});
+                    m_area==Area::Labyrinth ? Color{.018f,.034f,.055f,1} : Color{.08f,.085f,.09f,1});
     // Painter-order floor tiles also gives exposed front edges their correct overlap.
     for (int sum=-22;sum<=22;++sum)
         for (int x=-11;x<=11;++x)
@@ -61,9 +61,9 @@ void PrototypeWorld::DrawGround()
             if (y<-11 || y>11 || !Ground(x,y)) continue;
             const Point p=Project(x+.5,y+.5);
             if (!Visible(p,80)) continue;
-            const auto hash=Hash(x,y,m_depth);
+            const auto hash=Hash(x,y,1);
             Color color=m_area==Area::City ? Color{.35f,.36f,.34f,1} :
-                        m_area==Area::Rift ? Color{.25f,.25f,.34f,1} : Color{.24f,.32f,.32f,1};
+                        m_area==Area::Sanctuary ? Color{.34f,.28f,.20f,1} : Color{.20f,.28f,.34f,1};
             const bool avenue=std::abs(x-y)<2 || (x*x+(y+2)*(y+2)<8);
             if (m_area==Area::City && avenue) color={.49f,.44f,.35f,1};
             color=Shade(color,.85f+static_cast<float>(hash%17)*.015f);
@@ -79,8 +79,10 @@ void PrototypeWorld::DrawGround()
                 const float oy=(static_cast<int>((hash>>(n*5+3))%15)-7)*z;
                 Diamond({p.x+ox,p.y+oy},(9+n*3)*z,(4+n)*z,Shade(color,.78f));
             }
-            if (m_area!=Area::City && hash%8==0)
+            if (m_area==Area::Labyrinth && hash%8==0)
                 m_renderer.Line({p.x-12*z,p.y-6*z},{p.x+5*z,p.y+8*z},2*z,{.08f,.13f,.15f,1});
+            if (m_area==Area::Labyrinth && hash%5==0)
+                Diamond({p.x+9*z,p.y+3*z},17*z,7*z,{.12f,.29f,.38f,.55f});
             if (m_grid) Ring(p,5*z,3*z,z,Cyan);
         }
     if (m_area==Area::City)
@@ -94,6 +96,19 @@ void PrototypeWorld::DrawGround()
             m_renderer.Line({p.x+std::cos(a)*135*z,p.y+std::sin(a)*67*z},
                             {p.x+std::cos(a)*146*z,p.y+std::sin(a)*73*z},3*z,Gold);
         }
+    }
+    if (m_area==Area::Sanctuary)
+    {
+        const Point fire=Project(0,0);
+        Ring(fire,115*z,57*z,3*z,{.57f,.42f,.24f,1});
+        for (int i=0;i<10;++i)
+        {
+            const float a=i*Pi/5;
+            Diamond({fire.x+std::cos(a)*110*z,fire.y+std::sin(a)*54*z},
+                    7*z,4*z,{.72f,.59f,.39f,1});
+        }
+        const Point arena=Project(4,0);
+        Ring(arena,95*z,48*z,2*z,{.51f,.37f,.23f,1});
     }
 }
 
@@ -143,7 +158,58 @@ void PrototypeWorld::DrawProp(const Drawable& o)
     {
     case Kind::Portal: DrawPortal(p,Cyan,m_gateOpen); break;
     case Kind::ExitPortal: DrawPortal(p,Cyan,true,.66f); break;
-    case Kind::RiftPortal: DrawPortal(p,{.74f,.43f,.98f,1},m_firstKills>0,.74f); break;
+    case Kind::Road:
+        Ring(p,44*z,22*z,3*z,Gold);
+        m_renderer.Line({p.x-20*z,p.y},{p.x+20*z,p.y},3*z,Gold);
+        m_renderer.Line({p.x+20*z,p.y},{p.x+9*z,p.y-8*z},3*z,Gold);
+        break;
+    case Kind::Hut:
+        Box(p,66,37,38,{.30f,.22f,.15f,stone.a});
+        m_renderer.Polygon({{p.x-78*z,p.y-34*z},{p.x-13*z,p.y-126*z},
+                            {p.x+79*z,p.y-40*z},{p.x+8*z,p.y-5*z}},{.49f,.35f,.23f,stone.a});
+        m_renderer.Polygon({{p.x-13*z,p.y-126*z},{p.x+8*z,p.y-5*z},{p.x-78*z,p.y-34*z}},
+                            {.33f,.24f,.17f,stone.a});
+        m_renderer.Polygon({{p.x+3*z,p.y-5*z},{p.x+13*z,p.y-56*z},{p.x+29*z,p.y-14*z}},
+                            {.08f,.055f,.04f,stone.a});
+        for (int side : {-1,1})
+            m_renderer.Line({p.x-13*z,p.y-112*z},{p.x+side*80*z,p.y-23*z},3*z,Gold);
+        break;
+    case Kind::Totem:
+        Box(p,17,10,110,{.33f,.23f,.16f,stone.a});
+        for (int i=0;i<3;++i)
+        {
+            const float y=p.y-(24+i*30)*z;
+            Diamond({p.x,y},16*z,10*z,{.67f,.48f,.29f,stone.a});
+            m_renderer.Line({p.x-9*z,y},{p.x+9*z,y},3*z,{.17f,.12f,.09f,stone.a});
+        }
+        m_renderer.Line({p.x-28*z,p.y-126*z},{p.x,p.y-102*z},6*z,White);
+        m_renderer.Line({p.x+28*z,p.y-126*z},{p.x,p.y-102*z},6*z,White);
+        break;
+    case Kind::Dummy:
+        m_renderer.Line({p.x,p.y},{p.x,p.y-62*z},5*z,Gold);
+        m_renderer.Line({p.x-25*z,p.y-42*z},{p.x+25*z,p.y-42*z},5*z,Gold);
+        m_renderer.Ellipse({p.x,p.y-41*z},13*z,19*z,{.57f,.43f,.26f,1});
+        m_renderer.Ellipse({p.x,p.y-68*z},9*z,10*z,{.66f,.53f,.34f,1});
+        break;
+    case Kind::Rest:
+        Box(p,38,23,8,{.28f,.19f,.14f,1});
+        Diamond({p.x,p.y-10*z},35*z,20*z,{.64f,.54f,.39f,1});
+        break;
+    case Kind::Rock:
+        m_renderer.Polygon({{p.x-44*z,p.y},{p.x-35*z,p.y-44*z},
+                            {p.x-6*z,p.y-69*z},{p.x+33*z,p.y-48*z},
+                            {p.x+45*z,p.y},{p.x,p.y+22*z}},Shade(stone,.65f));
+        m_renderer.Polygon({{p.x-6*z,p.y-69*z},{p.x+4*z,p.y-12*z},
+                            {p.x+45*z,p.y},{p.x+33*z,p.y-48*z}},Shade(stone,.86f));
+        break;
+    case Kind::Core:
+        m_renderer.Glow({p.x,p.y-75*z},160*z,170*z,{.17f,.57f,1.3f,.35f});
+        m_renderer.Polygon({{p.x-34*z,p.y-8*z},{p.x-23*z,p.y-108*z},{p.x+4*z,p.y-152*z},
+                            {p.x+32*z,p.y-84*z},{p.x+20*z,p.y+6*z}},{.24f,.75f,1.2f,stone.a});
+        m_renderer.Polygon({{p.x+4*z,p.y-152*z},{p.x-2*z,p.y-40*z},{p.x+20*z,p.y+6*z},
+                            {p.x+32*z,p.y-84*z}},{.50f,1.1f,1.6f,stone.a});
+        Ring(p,50*z,25*z,2*z,m_surveyed ? Gold : Cyan);
+        break;
     case Kind::Tower:
         Box(p,48,26,24,stone);
         Box({p.x,p.y-24*z},34,21,156,stone);
@@ -201,15 +267,14 @@ void PrototypeWorld::DrawActor(const Drawable& o)
     m_renderer.Ellipse({p.x,p.y+2*z},20*z,8*z,{.01f,.02f,.025f,.65f});
     if (o.kind==Kind::Enemy)
     {
-        const auto& e=CurrentFloor().enemies[static_cast<size_t>(o.detail)];
+        const auto& e=m_enemies[static_cast<size_t>(o.detail)];
         if (e.hp<=0)
         {
             Diamond(p,12*z,5*z,{.18f,.20f,.20f,.7f});
             Diamond({p.x,p.y-4*z},3*z,6*z,Shade(Cyan,.6f)); return;
         }
-        const Color colors[]={{.44f,.53f,.46f,1},{.58f,.31f,.29f,1},{.31f,.61f,.68f,1}};
-        Color body=e.flash>0 ? White : colors[e.species];
-        const int maxHp=48+e.species*10+(std::min)(m_depth-1,15)*4;
+        Color body=e.flash>0 ? White : Color{.36f,.54f,.25f,1};
+        const int maxHp=52;
         m_renderer.Rect(p.x-20*z,p.y-61*z,40*z,3*z,{.08f,.1f,.1f,1});
         m_renderer.Rect(p.x-20*z,p.y-61*z,40*z*e.hp/maxHp,3*z,Red);
         if (e.windup>0)
@@ -218,22 +283,26 @@ void PrototypeWorld::DrawActor(const Drawable& o)
             m_renderer.Ellipse(p,(1-e.windup/.7f)*62*z,(1-e.windup/.7f)*31*z,{.8f,.13f,.1f,.22f});
         }
         const float bob=std::sin(m_time*3+o.detail)*3*z;
-        if (e.species==0)
-        {
-            Box({p.x,p.y+bob},22,13,24,body);
-            Box({p.x,p.y-24*z+bob},14,9,16,Shade(body,1.2f));
-        }
-        else
-        {
-            m_renderer.Ellipse({p.x,p.y-18*z+bob},25*z,16*z,body);
-            m_renderer.Polygon({{p.x-18*z,p.y-23*z+bob},{p.x-13*z,p.y-52*z+bob},{p.x-1*z,p.y-26*z+bob}},body);
-            m_renderer.Polygon({{p.x+5*z,p.y-24*z+bob},{p.x+18*z,p.y-49*z+bob},{p.x+22*z,p.y-19*z+bob}},body);
-        }
-        m_renderer.Line({p.x-8*z,p.y-28*z+bob},{p.x-3*z,p.y-28*z+bob},3*z,Shade(Red,1.7f));
-        m_renderer.Line({p.x+4*z,p.y-28*z+bob},{p.x+9*z,p.y-28*z+bob},3*z,Shade(Red,1.7f));
+        m_renderer.Line({p.x-7*z,p.y-17*z+bob},{p.x-11*z,p.y},5*z,Shade(body,.65f));
+        m_renderer.Line({p.x+7*z,p.y-17*z+bob},{p.x+11*z,p.y},5*z,Shade(body,.65f));
+        m_renderer.Ellipse({p.x,p.y-22*z+bob},14*z,17*z,body);
+        m_renderer.Ellipse({p.x,p.y-43*z+bob},15*z,13*z,Shade(body,1.15f));
+        m_renderer.Polygon({{p.x-12*z,p.y-47*z+bob},{p.x-29*z,p.y-54*z+bob},
+                            {p.x-15*z,p.y-34*z+bob}},body);
+        m_renderer.Polygon({{p.x+12*z,p.y-47*z+bob},{p.x+29*z,p.y-54*z+bob},
+                            {p.x+15*z,p.y-34*z+bob}},body);
+        m_renderer.Line({p.x-7*z,p.y-44*z+bob},{p.x-3*z,p.y-43*z+bob},3*z,Gold);
+        m_renderer.Line({p.x+3*z,p.y-43*z+bob},{p.x+7*z,p.y-44*z+bob},3*z,Gold);
+        m_renderer.Line({p.x-14*z,p.y-14*z},{p.x+14*z,p.y-14*z},7*z,{.32f,.23f,.16f,1});
+        const float strike=e.windup>0 ? 12*z : 0;
+        m_renderer.Line({p.x+15*z,p.y-24*z},{p.x+28*z,p.y-41*z-strike},5*z,{.42f,.30f,.19f,1});
+        Diamond({p.x+29*z,p.y-46*z-strike},7*z,13*z,{.58f,.57f,.49f,1});
+        if (e.stun>0) Ring({p.x,p.y-69*z},15*z,5*z,2*z,{.47f,.96f,.37f,1});
         return;
     }
     const bool hero=o.kind==Kind::Hero;
+    const bool barbarian=hero || o.kind==Kind::Elder || o.kind==Kind::Trainer ||
+                         (o.kind==Kind::Guard && m_area==Area::Sanctuary);
     const bool guard=o.kind==Kind::Guard;
     const float step=hero && m_moving && !m_dialogOpen ? std::sin(m_stride)*3*z : 0;
     Color cloth=hero ? Color{.42f,.27f,.19f,1} : guard ? Color{.36f,.39f,.44f,1} :
@@ -244,18 +313,20 @@ void PrototypeWorld::DrawActor(const Drawable& o)
     m_renderer.Polygon({{p.x-14*z,p.y-44*z},{p.x+14*z,p.y-44*z},{p.x+12*z,p.y-13*z},
                         {p.x-12*z,p.y-13*z}},cloth);
     const Color skin={.65f,.47f,.33f,1};
-    if (hero)
+    if (barbarian)
     {
         m_renderer.Line({p.x-17*z,p.y-40*z},{p.x-21*z,p.y-22*z},9*z,skin);
         m_renderer.Line({p.x+17*z,p.y-40*z},{p.x+22*z,p.y-24*z},9*z,skin);
         m_renderer.Polygon({{p.x-16*z,p.y-46*z},{p.x+17*z,p.y-46*z},{p.x+12*z,p.y-35*z},
                             {p.x+5*z,p.y-40*z},{p.x-6*z,p.y-34*z}}, {.66f,.59f,.43f,1});
-        const float swing=m_attack>0 ? std::sin((.42f-m_attack)*12)*18*z : 0;
+        const float swing=hero && m_attack>0 ? std::sin((.42f-m_attack)*12)*18*z : 0;
         m_renderer.Line({p.x+20*z,p.y-14*z},{p.x+31*z+swing,p.y-61*z},4*z,Gold);
         m_renderer.Polygon({{p.x+25*z+swing,p.y-60*z},{p.x+44*z+swing,p.y-68*z},
                             {p.x+48*z+swing,p.y-44*z},{p.x+29*z+swing,p.y-47*z}}, {.73f,.78f,.77f,1});
-        if (m_attack>.18f) Ring({p.x,p.y-16*z},52*z,25*z,3*z,{1.3f,.93f,.48f,.5f});
-        Ring(p,22*z,11*z,z,Gold);
+        if (hero && m_attack>.18f) Ring({p.x,p.y-16*z},52*z,25*z,3*z,{1.3f,.93f,.48f,.5f});
+        if (hero) Ring(p,22*z,11*z,z,Gold);
+        // Tribal paint makes the temporary barbarian silhouette distinct.
+        m_renderer.Line({p.x-18*z,p.y-38*z},{p.x-22*z,p.y-30*z},3*z,{.52f,.18f,.12f,1});
     }
     else
     {
@@ -271,43 +342,40 @@ void PrototypeWorld::DrawActor(const Drawable& o)
 
 void PrototypeWorld::Render()
 {
+    const bool cave=m_area==Area::Labyrinth;
+    const bool sanctuary=m_area==Area::Sanctuary;
     const Point player=Project(m_x,m_y,35);
-    const Point portal=m_area==Area::City ? Project(0,-2,80) : Project(-7,5,55);
-    const Point fire=m_area==Area::City ? Project(-5,4,50) : Project(0,0,50);
-    const std::array<ScreenLight,3> lights={{{player.x,player.y,210*m_zoom,.55f},
-        {portal.x,portal.y,390*m_zoom,1.1f,.35f,1.3f,1.8f},
-        {fire.x,fire.y,300*m_zoom,1.0f}}};
+    const Point feature=cave ? Project(6,-5,85) : sanctuary ? Project(0,0,45) : Project(0,-2,80);
+    const Point secondary=cave ? Project(-5,-4,30) : sanctuary ? Project(0,-5,60) : Project(-5,4,50);
+    const std::array<ScreenLight,3> lights={{{player.x,player.y,220*m_zoom,.75f},
+        {feature.x,feature.y,430*m_zoom,1.2f,sanctuary ? 1.9f : .35f,sanctuary ? .9f : 1.3f,sanctuary ? .3f : 1.8f},
+        {secondary.x,secondary.y,270*m_zoom,.8f,cave ? .35f : 1.9f,cave ? .8f : 1.13f,cave ? 1.6f : .42f}}};
     m_renderer.Begin(m_time,m_atmosphere,lights);
     DrawGround();
-    std::vector<Drawable> objects;
+    auto objects=Scenery();
     if (m_area==Area::City)
-    {
-        // Rear ramparts remain behind the plaza's actors and portal.
         for (int x=-9;x<=9;++x) Box(Project(x+.5,-6.7),45,22,64,{.25f,.31f,.35f,1});
-        objects={{-6,-5,Kind::Tower},{6,-5,Kind::Tower},{-3,-4,Kind::Column},{3,-4,Kind::Column},
-                 {-4,0,Kind::Shop},{4,0,Kind::Column},{-5,4,Kind::Brazier},{5,4,Kind::Brazier},
-                 {0,-2,Kind::Portal},{-3,1,Kind::Clerk},{4,1,Kind::Priest},{3,4,Kind::Scout},
-                 {-2,-2,Kind::Guard},{2,-2,Kind::Guard},{-5,1,Kind::Crate},{-5,2,Kind::Crate}};
-    }
     else
     {
-        // Short wall sections make holes legible without hiding the combat area.
         for (int y=-10;y<=10;++y)
             for (int x=-10;x<=10;++x)
             {
-                if (!Ground(x,y) && Ground(x,y+1)) Box(Project(x+.5,y+.5),45,22,30,{.24f,.30f,.31f,1});
-                if (Ground(x,y) && Hash(x,y,m_depth)%29==0 && std::abs(x)>2 && std::abs(y)>2)
-                    objects.push_back({x+.85,y+.85,Kind::Crystal});
+                const bool edge=!Ground(x,y) &&
+                    (Ground(x+1,y)||Ground(x-1,y)||Ground(x,y+1)||Ground(x,y-1));
+                if (edge) objects.push_back({x+.5,y+.5,cave ? Kind::Rock : Kind::Totem});
             }
-        objects.push_back({-7,5,Kind::ExitPortal});
-        objects.push_back({0,0,Kind::Brazier});
-        if (m_area==Area::Labyrinth)
+    }
+    if (cave)
+    {
+        for (const auto& trap : m_traps)
         {
-            objects.push_back({7,-5,Kind::ExitPortal});
-            objects.push_back({5,5,Kind::RiftPortal});
+            Point p=Project(trap.x,trap.y);
+            Ring(p,26*m_zoom,13*m_zoom,2*m_zoom,{.55f,.85f,.30f,1});
+            m_renderer.Line({p.x-15*m_zoom,p.y-6*m_zoom},{p.x+15*m_zoom,p.y+6*m_zoom},
+                            3*m_zoom,Gold);
         }
-        auto& enemies=CurrentFloor().enemies;
-        for (size_t i=0;i<enemies.size();++i) objects.push_back({enemies[i].x,enemies[i].y,Kind::Enemy,static_cast<int>(i)});
+        for (size_t i=0;i<m_enemies.size();++i)
+            objects.push_back({m_enemies[i].x,m_enemies[i].y,Kind::Enemy,static_cast<int>(i)});
     }
     if (!m_dead) objects.push_back({m_x,m_y,Kind::Hero});
     std::stable_sort(objects.begin(),objects.end(),[](const Drawable& a,const Drawable& b) { return a.x+a.y<b.x+b.y; });
@@ -318,9 +386,18 @@ void PrototypeWorld::Render()
         {
             const float x=std::fmod(i*137.f+m_time*(2+i%4),static_cast<float>(m_renderer.Width()));
             const float y=std::fmod(i*71.f+m_time*(3+i%3),static_cast<float>(m_renderer.Height()));
-            m_renderer.Rect(x,y,1.4f,1.4f,{.62f,.74f,.77f,.22f});
+            m_renderer.Rect(x,y,1.4f,1.4f,cave ? Color{.38f,.78f,1,.3f} : Color{.86f,.60f,.28f,.25f});
         }
     m_renderer.EndScene();
+    // Labels are kept sharp and use the same positions as interactions and collision.
+    if (m_showHud && !m_dead)
+        for (const auto& target : Targets())
+        {
+            const Point p=Project(target.x,target.y,92);
+            if (Visible(p,20))
+                m_renderer.Text(p.x-60*m_zoom,p.y,std::wstring(target.label),
+                                cave ? Cyan : Gold,13*m_zoom,160*m_zoom);
+        }
     DrawUi();
     m_renderer.Flush(false);
 }
