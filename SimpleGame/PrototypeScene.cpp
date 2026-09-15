@@ -45,7 +45,7 @@ void PrototypeWorld::DrawBackdrop()
 void PrototypeWorld::Render()
 {
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
-    const Point plaza=Project({0,2,111}),palace=Project({0,25,10});
+    const Point plaza=Project({0,2,220}),palace=Project({0,20,-40});
     // Cool overcast fill, with restrained warm accents anchored to city landmarks.
     const std::array<ScreenLight,3> lights={{{w*.7f,h*.12f,w*1.3f,.16f,.64f,.78f,1.05f},
         {plaza.x,plaza.y,35*Scale(),.28f,1.35f,.78f,.32f},
@@ -64,7 +64,7 @@ void PrototypeWorld::Render()
         {
             const V v=View(face.vertices[i]);
             p[i]={w*.5f+v.x*scale,h*.5f+v.y*scale};
-            depth[i]=-v.z/600.f;
+            depth[i]=-v.z/1200.f;
         }
         if ((std::max)({p[0].x,p[1].x,p[2].x})<0 || (std::min)({p[0].x,p[1].x,p[2].x})>w ||
             (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) continue;
@@ -77,8 +77,8 @@ void PrototypeWorld::Render()
         for (int i=0;i<12;++i)
         {
             const float angle=i*6.2831853f/12+m_time*.003f;
-            const Point p=Project({172*std::cos(angle),-12,172*std::sin(angle)});
-            m_renderer.Glow(p,24*scale,10*scale,{.32f,.40f,.46f,.14f});
+            const Point p=Project({325*std::cos(angle),-12,285*std::sin(angle)});
+            m_renderer.Glow(p,32*scale,12*scale,{.32f,.40f,.46f,.14f});
         }
     m_renderer.EndScene();
     // A small locator remains visible through tall buildings without changing their rendering.
@@ -94,9 +94,9 @@ void PrototypeWorld::Render()
         for (const auto& landmark : m_landmarks)
         {
             const Point p=Project(landmark.position);
-            if (p.x<0 || p.x>w-140 || p.y<85 || p.y>h-100) continue;
-            m_renderer.Rect(p.x-6,p.y-5,148,29,{.08f,.12f,.15f,.86f});
-            m_renderer.Text(p.x,p.y,std::wstring(landmark.name),{.94f,.85f,.64f,1},16,138);
+            if (p.x<0 || p.x>w-174 || p.y<85 || p.y>h-100) continue;
+            m_renderer.Rect(p.x-6,p.y-5,174,27,{.08f,.12f,.15f,.86f});
+            m_renderer.Text(p.x,p.y,std::wstring(landmark.name),{.94f,.85f,.64f,1},14,164);
         }
     DrawHud();
     m_renderer.Flush(false);

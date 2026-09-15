@@ -77,7 +77,7 @@ namespace
         if (lower=='r') world->FollowPlayer();
         if (key=='\t') world->ToggleObservation();
         if (lower=='h') world->ToggleHud();
-        if (lower>='1' && lower<='4') world->Focus(lower-'0');
+        if (lower>='1' && lower<='7') world->Focus(lower-'0');
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
@@ -116,7 +116,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Rafdonia Walk - Prototype 05");
+    const int window=glutCreateWindow("Dungeon & Stone | Rafdonia 14 Districts - Prototype 06");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -150,12 +150,12 @@ int main(int argc,char** argv)
     glutTimerFunc(16,Tick,0);
     std::cout<<"WASD walk | LEFT SHIFT run | Q/E orbit | V pitch | wheel/+/- zoom\n"
              <<"TAB walk/observation | R follow player | H HUD\n"
-             <<"1 overview | 2 gate/plaza | 3 royal precinct | 4 housing (observation mode)\n"
+             <<"1 overview | 2 gate | 3 Karnon | 4 Labigion | 5 Commelby | 6 Noumtree | 7 Bifron\n"
              <<"F1 labels | F2 atmosphere | ESC close\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Rafdonia only: generated geometry, concentric walls, royal spires, housing, bridges and moat.\n"
-             <<"Geometry barbarian, walking collision and front stairs. No combat, NPCs or labyrinth.\n";
+             <<"Rafdonia: 14 irregular districts, green Noumtree, seven inactive portal plazas, mechanical gate.\n"
+             <<"Geometry barbarian, flat connected streets and collision. No combat, NPCs or labyrinth.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.
     Release();
