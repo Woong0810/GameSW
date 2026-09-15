@@ -158,6 +158,8 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(offsetof(Vertex, r)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(offsetof(Vertex, u)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(offsetof(Vertex, depth)));
     glBindVertexArray(0);
     m_vertices.reserve(250000);
     InitPostProcessing();
@@ -195,7 +197,9 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glDisable(GL_FRAMEBUFFER_SRGB); // Composite performs the display encoding explicitly.
     const bool hdr = m_targets[0] != 0;
     glClearColor(hdr ? .0019f : .025f, hdr ? .0028f : .036f, hdr ? .0035f : .045f, 1.f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glDepthMask(GL_TRUE);
+    glClearDepth(1.0);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glEnable(GL_BLEND);
@@ -245,6 +249,20 @@ void PrototypeRenderer::Triangle(Point a, Point b, Point c, Color ca, Color cb, 
     m_vertices.push_back({a.x, a.y, ca.r, ca.g, ca.b, ca.a});
     m_vertices.push_back({b.x, b.y, cb.r, cb.g, cb.b, cb.a});
     m_vertices.push_back({c.x, c.y, cc.r, cc.g, cc.b, cc.a});
+}
+
+void PrototypeRenderer::SetDepthEnabled(bool enabled)
+{
+    Flush(true);
+    if (enabled) { glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); }
+    else glDisable(GL_DEPTH_TEST);
+}
+
+void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color)
+{
+    m_vertices.push_back({a.x,a.y,color.r,color.g,color.b,color.a,0,0,da});
+    m_vertices.push_back({b.x,b.y,color.r,color.g,color.b,color.a,0,0,db});
+    m_vertices.push_back({c.x,c.y,color.r,color.g,color.b,color.a,0,0,dc});
 }
 
 void PrototypeRenderer::Polygon(std::initializer_list<Point> points, Color color)

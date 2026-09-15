@@ -24,7 +24,7 @@ struct PostProcessSettings
     float edgeStart = 0.45f, edgeEnd = 1.15f;
 };
 
-// Painter-ordered triangles in top-left-origin screen pixels. No external art needed.
+// Screen-space batches with optional per-vertex depth for projected city geometry.
 class PrototypeRenderer
 {
 public:
@@ -32,12 +32,14 @@ public:
     ~PrototypeRenderer();
     PrototypeRenderer(const PrototypeRenderer&) = delete;
     PrototypeRenderer& operator=(const PrototypeRenderer&) = delete;
-    bool Ready() const { return m_program && m_vao && m_vbo && m_composite && m_filter && m_targets[0]; }
+    bool Ready() const { return m_program && m_vao && m_vbo && m_composite && m_filter && m_targets[0] && m_depthBuffer; }
     void Resize(int width, int height);
     int Width() const { return m_width; }
     int Height() const { return m_height; }
     void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3>& lights);
     void Flush(bool world, GLuint texture = 0);
+    void SetDepthEnabled(bool enabled);
+    void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
     // Resolve the complete world image before drawing any UI/text.
     void EndScene();
     PostProcessSettings& Post() { return m_post; }
@@ -54,7 +56,7 @@ public:
               float pixelHeight = 20.f, float maxWidth = 0.f);
     size_t TriangleCount() const { return m_triangleCount; }
 private:
-    struct Vertex { float x, y, r, g, b, a; float u = 0, v = 0; };
+    struct Vertex { float x, y, r, g, b, a; float u = 0, v = 0, depth = 0; };
     struct TextTexture { GLuint texture = 0; int width = 0, height = 0; };
     TextTexture RasterizeText(const std::wstring& text);
     void Triangle(Point a, Point b, Point c, Color ca, Color cb, Color cc);
@@ -73,6 +75,7 @@ private:
     PostProcessSettings m_post;
     // Scene at full resolution; scene blur and bloom use separate half-resolution pairs.
     std::array<GLuint, 5> m_targets = {}, m_images = {};
+    GLuint m_depthBuffer = 0;
     GLuint m_composite = 0, m_filter = 0, m_fullscreenVao = 0;
     int m_halfWidth = 1, m_halfHeight = 1;
     float m_frameTime = 0;

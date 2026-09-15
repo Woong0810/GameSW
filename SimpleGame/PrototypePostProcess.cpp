@@ -184,6 +184,8 @@ void PrototypeRenderer::ReleasePostTargets()
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDeleteFramebuffers(static_cast<GLsizei>(m_targets.size()), m_targets.data());
     glDeleteTextures(static_cast<GLsizei>(m_images.size()), m_images.data());
+    if (m_depthBuffer) glDeleteRenderbuffers(1, &m_depthBuffer);
+    m_depthBuffer = 0;
     m_targets.fill(0);
     m_images.fill(0);
 }
@@ -203,6 +205,10 @@ void PrototypeRenderer::ResizePostTargets()
     m_halfHeight = (std::max)(1, (m_height + 1) / 2);
     glGenFramebuffers(static_cast<GLsizei>(m_targets.size()), m_targets.data());
     glGenTextures(static_cast<GLsizei>(m_images.size()), m_images.data());
+    glGenRenderbuffers(1, &m_depthBuffer);
+    glBindRenderbuffer(GL_RENDERBUFFER, m_depthBuffer);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, m_width, m_height);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
     glActiveTexture(GL_TEXTURE0);
     for (size_t i = 0; i < m_targets.size(); ++i)
     {
@@ -215,6 +221,8 @@ void PrototypeRenderer::ResizePostTargets()
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glBindFramebuffer(GL_FRAMEBUFFER, m_targets[i]);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_images[i], 0);
+        if (i == 0)
+            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_depthBuffer);
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
         if (!m_targets[i] || !m_images[i] || glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         {
@@ -247,6 +255,7 @@ void PrototypeRenderer::FilterImage(GLuint source, int destination, float dx, fl
 void PrototypeRenderer::EndScene()
 {
     Flush(true);
+    glDisable(GL_DEPTH_TEST);
     if (!m_targets[0]) return;
     glDisable(GL_BLEND);
     glBindVertexArray(m_fullscreenVao);
