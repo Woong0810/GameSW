@@ -84,6 +84,7 @@ void PrototypeWorld::CityWall(V a,V b,float height)
 void PrototypeWorld::BuildCity()
 {
     m_scaleStudy=false;
+    m_streetStudy=false; m_fadeBuildings.clear();
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear(); m_houses=0;
     m_faces.reserve(260000);
     // Irregular convex enclosure. District outlines are clipped nearest-centre cells,

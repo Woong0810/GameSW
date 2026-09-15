@@ -52,6 +52,12 @@ void PrototypeWorld::Render()
         {palace.x,palace.y,24*Scale(),.18f,1.20f,.72f,.34f}}};
     if (m_scaleStudy) lights={{{w*.5f,h*.1f,w*1.5f,.20f,.9f,.95f,1.f},
                                {0,0,1,0,1,1,1},{0,0,1,0,1,1,1}}};
+    if (m_streetStudy)
+    {
+        const Point a=Project({-8.6f,2.8f,-20.5f}),b=Project({8.6f,2.8f,20.5f});
+        lights[1]={a.x,a.y,7*Scale(),.24f,1.2f,.75f,.34f};
+        lights[2]={b.x,b.y,7*Scale(),.24f,1.2f,.75f,.34f};
+    }
     m_renderer.Begin(m_time,m_atmosphere,lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
@@ -72,29 +78,30 @@ void PrototypeWorld::Render()
         Color color=face.color; color.a*=opacity;
         m_renderer.DepthTriangle(p[0],p[1],p[2],depth[0],depth[1],depth[2],color);
     };
-    const bool fading=m_scaleStudy && m_buildingOpacity<.999f && m_buildingFaceEnd<=cityFaces;
+    struct TransparentFace { size_t index; float depth,opacity; };
+    std::vector<TransparentFace> sorted;
     for (size_t i=0;i<m_faces.size();++i)
     {
-        if (fading && i>=m_buildingFaceBegin && i<m_buildingFaceEnd) continue;
+        float opacity=1.f;
+        for (const auto& building : m_fadeBuildings)
+            if (i>=building.begin && i<building.end) { opacity=building.opacity; break; }
+        if (opacity<.999f)
+        {
+            const auto& v=m_faces[i].vertices;
+            sorted.push_back({i,(View(v[0]).z+View(v[1]).z+View(v[2]).z)/3,opacity});
+            continue;
+        }
         drawFace(m_faces[i],1.f);
     }
-    if (fading)
+    if (!sorted.empty())
     {
         // Opaque terrain/player first. Keep depth testing, but don't let a transparent
         // wall write depth and hide the character. Sort all building faces far-to-near.
-        struct TransparentFace { size_t index; float depth; };
-        std::vector<TransparentFace> sorted;
-        sorted.reserve(m_buildingFaceEnd-m_buildingFaceBegin);
-        for (size_t i=m_buildingFaceBegin;i<m_buildingFaceEnd;++i)
-        {
-            const auto& v=m_faces[i].vertices;
-            sorted.push_back({i,(View(v[0]).z+View(v[1]).z+View(v[2]).z)/3});
-        }
         std::stable_sort(sorted.begin(),sorted.end(),[](const TransparentFace& a,const TransparentFace& b) {
             return a.depth<b.depth;
         });
         m_renderer.SetDepthWrite(false);
-        for (const auto& face : sorted) drawFace(m_faces[face.index],m_buildingOpacity);
+        for (const auto& face : sorted) drawFace(m_faces[face.index],face.opacity);
         m_renderer.SetDepthWrite(true);
     }
     m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
@@ -130,9 +137,9 @@ void PrototypeWorld::Render()
     m_renderer.Flush(false);
 }
 
-bool PrototypeWorld::BuildingOccludesPlayer() const
+bool PrototypeWorld::BuildingOccludesPlayer(const FadeBuilding& building) const
 {
-    if (!m_scaleStudy || m_buildingFaceBegin>=m_buildingFaceEnd || m_buildingFaceEnd>m_faces.size()) return false;
+    if (!m_scaleStudy || building.begin>=building.end || building.end>m_faces.size()) return false;
     // Test several points on the player's visible body against the actual roof/facade
     // triangles. Camera-space XY is independent of zoom; Z distinguishes front/back.
     for (float height : {.25f,.55f,.90f})
@@ -140,7 +147,7 @@ bool PrototypeWorld::BuildingOccludesPlayer() const
         {
             const V p=View({m_player.x+side*std::cos(m_yaw),m_player.y+StudyPlayerHeight*height,
                             m_player.z-side*std::sin(m_yaw)});
-            for (size_t i=m_buildingFaceBegin;i<m_buildingFaceEnd;++i)
+            for (size_t i=building.begin;i<building.end;++i)
             {
                 const auto& face=m_faces[i];
                 const V a=View(face.vertices[0]),b=View(face.vertices[1]),c=View(face.vertices[2]);
@@ -158,10 +165,13 @@ bool PrototypeWorld::BuildingOccludesPlayer() const
 void PrototypeWorld::UpdateBuildingFade(float dt)
 {
     if (!m_scaleStudy) return;
-    if (m_occlusionFade && BuildingOccludesPlayer()) m_occlusionHold=.12f;
-    else m_occlusionHold=(std::max)(0.f,m_occlusionHold-dt);
-    const bool hidden=m_occlusionFade && m_occlusionHold>0;
-    const float target=hidden ? OccludedBuildingOpacity : 1.f;
-    const float speed=(1.f-OccludedBuildingOpacity)/(hidden ? .20f : .32f);
-    m_buildingOpacity+=(std::clamp)(target-m_buildingOpacity,-speed*dt,speed*dt);
+    for (auto& building : m_fadeBuildings)
+    {
+        if (BuildingOccludesPlayer(building)) building.hold=.12f;
+        else building.hold=(std::max)(0.f,building.hold-dt);
+        const bool hidden=building.hold>0;
+        const float target=hidden ? OccludedBuildingOpacity : 1.f;
+        const float speed=(1.f-OccludedBuildingOpacity)/(hidden ? .20f : .32f);
+        building.opacity+=(std::clamp)(target-building.opacity,-speed*dt,speed*dt);
+    }
 }

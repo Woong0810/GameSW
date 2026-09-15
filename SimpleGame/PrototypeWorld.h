@@ -18,7 +18,6 @@ public:
     void FollowPlayer();
     void ToggleObservation();
     void ResetStudy();
-    void ToggleOcclusionFade() { m_occlusionFade=!m_occlusionFade; }
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -29,6 +28,7 @@ private:
     struct Obstacle { V base; float width, depth, height, angle; };
     struct District { const wchar_t* name; V center; std::vector<V> boundary; Color ground; };
     struct Road { V a,b; float width; };
+    struct FadeBuilding { size_t begin,end; float opacity=1.f, hold=0.f; };
     static std::uint32_t Hash(int value);
     static Color Tint(Color color, float amount);
     void Tri(V a,V b,V c,Color color,bool shade=true);
@@ -42,20 +42,21 @@ private:
     void Fountain(V base,float radius);
     void BuildCity();
     void BuildScaleStudy();
+    void BuildStreetStudy();
+    void StreetBuilding(V center,int side,int variant);
     void StudyFocus(int view);
     void DrawStudyHud();
     void DrawStudyMeasures();
-    bool BuildingOccludesPlayer() const;
+    bool BuildingOccludesPlayer(const FadeBuilding& building) const;
     void UpdateBuildingFade(float dt);
-    size_t m_buildingFaceBegin=0, m_buildingFaceEnd=0;
-    float m_buildingOpacity=1.f, m_occlusionHold=0.f;
-    bool m_occlusionFade=true;
+    std::vector<FadeBuilding> m_fadeBuildings;
     static constexpr float OccludedBuildingOpacity=.18f;
     static constexpr float StudyRoadWidth=12.f;
     static constexpr float StudyPlayerHeight=2.f;
     static constexpr float StudyWalkSpeed=2.6f;
     static constexpr float StudyRunSpeed=5.2f;
     bool m_scaleStudy=true;
+    bool m_streetStudy=false;
     void BuildNoumtree();
     void CityWall(V a,V b,float height);
     void Roadway(V a,V b,float width);

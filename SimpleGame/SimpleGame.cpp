@@ -94,7 +94,6 @@ namespace
         if (!world) return;
         if (key==GLUT_KEY_F1) world->ToggleGrid();
         if (key==GLUT_KEY_F2) world->ToggleAtmosphere();
-        if (key==GLUT_KEY_F9) world->ToggleOcclusionFade();
         auto& post=renderer->Post();
         if (key==GLUT_KEY_F3) post.enabled=!post.enabled;
         if (key==GLUT_KEY_F4) post.bloom=!post.bloom;
@@ -117,7 +116,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Step 01 - Scale Study");
+    const int window=glutCreateWindow("Dungeon & Stone | Step 02 - Street Study");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -153,10 +152,10 @@ int main(int argc,char** argv)
              <<"TAB walk/observation | R reset player and camera | H HUD\n"
              <<"1 scale overview | 2 default walk camera | 3 higher walk camera\n"
              <<"F1 measurements | F2 lighting | ESC close\n"
-             <<"F9 automatic building transparency (independent of post FX)\n"
+             <<"Occluding buildings always fade automatically, independently of post FX.\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Step 01 only: 2m player, 12m road, one three-storey building, 30m wall segment.\n"
+             <<"Step 02: six three-storey buildings, four side alleys, 12m road and 30m wall segment.\n"
              <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.

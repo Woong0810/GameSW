@@ -59,6 +59,9 @@
     <ClCompile Include="PrototypeScaleStudy.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeStreetStudy.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeScene.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

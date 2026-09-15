@@ -19,10 +19,10 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Keep the full city generator available, but do not run it during scale approval.
+    // Keep the full city generator available, but only run the short street for review.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
-    BuildScaleStudy();
+    BuildStreetStudy();
     ResetStudy();
 }
 
