@@ -20,7 +20,7 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
     BuildCity();
-    Focus(1);
+    FollowPlayer();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -90,6 +90,7 @@ void PrototypeWorld::Ring(float inner,float outer,float height,Color color,int s
 void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle)
 {
     ++m_houses;
+    Block(p,w,d,h,angle);
     Box(p,w,d,h,Tint(Stone,.85f+(Hash(m_houses)%17)*.008f),angle);
     const auto at=[&](float x,float y,float z) -> V {
         return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
@@ -113,6 +114,7 @@ void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle)
 
 void PrototypeWorld::Tower(V p,float width,float height)
 {
+    Block(p,width,width,height);
     Box(p,width,width,height,Stone);
     Box({p.x,p.y+height-1,p.z},width+1,width+1,1.4f,Trim);
     Cylinder({p.x,p.y+height+.4f,p.z},width*.78f,width*1.5f,Roof,4,0);
@@ -123,6 +125,7 @@ void PrototypeWorld::Tower(V p,float width,float height)
 
 void PrototypeWorld::Tree(V p,float h)
 {
+    Block(p,.65f,.65f,h*.4f);
     Box(p,.65f,.65f,h*.4f,{.30f,.24f,.16f,1});
     Cylinder({p.x,p.y+h*.2f,p.z},h*.3f,h*.65f,Green,7,0);
     Cylinder({p.x,p.y+h*.5f,p.z},h*.22f,h*.55f,Tint(Green,1.15f),7,0);
@@ -134,6 +137,8 @@ void PrototypeWorld::Arch(V p,float span,float height,float depth,float angle)
         return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
     };
     const float r=span*.5f,spring=height-r;
+    Block(at(-r-1,0,0),2,depth,height,angle);
+    Block(at(r+1,0,0),2,depth,height,angle);
     Box(at(-r-1,0,0),2,depth,height,Stone,angle);
     Box(at(r+1,0,0),2,depth,height,Stone,angle);
     // Curved masonry above the opening. The arch remains genuinely hollow.
@@ -157,6 +162,7 @@ void PrototypeWorld::Wall(float radius,float base,float height,int sections)
         const float angle=step*(i+.5f);
         const float x=radius*std::cos(angle),z=radius*std::sin(angle);
         if (std::abs(x)<8 || std::abs(z)<8) continue; // Four radial gates.
+        Block({x,base,z},radius*step+1,2.4f,height,angle+Pi/2);
         Box({x,base,z},radius*step+1,2.4f,height,Stone,angle+Pi/2);
         Box({x,base+height,z},radius*step+1,3.2f,.8f,Trim,angle+Pi/2);
         for (float t : {-.28f,.28f})
@@ -178,6 +184,8 @@ void PrototypeWorld::Wall(float radius,float base,float height,int sections)
 
 void PrototypeWorld::Fountain(V p,float r)
 {
+    // Conservative square footprint keeps the character outside the basin.
+    Block(p,2*r,2*r,10);
     Cylinder(p,r,1,Trim,48);
     Cylinder({p.x,p.y+1.02f,p.z},r*.88f,.15f,Water,48);
     Cylinder({p.x,p.y+1.2f,p.z},r*.22f,3,Stone,12);
@@ -189,7 +197,7 @@ void PrototypeWorld::Fountain(V p,float r)
 
 void PrototypeWorld::BuildCity()
 {
-    m_faces.clear(); m_houses=0;
+    m_faces.clear(); m_obstacles.clear(); m_houses=0;
     m_faces.reserve(100000);
     // Island, moat, two raised districts and a crown-like royal precinct.
     Cylinder({0,-24,0},191,1.5f,Water,192);
@@ -261,6 +269,8 @@ void PrototypeWorld::BuildCity()
     // Cathedral-shaped central royal complex; silhouette is a visual placeholder.
     Box({0,20.4f,-7},23,32,24,Stone);
     Box({0,20.4f,-8},39,12,17,Stone);
+    Block({0,20.4f,-7},23,32,24);
+    Block({0,20.4f,-8},39,12,17);
     Quad({-13,44.4f,-24},{-13,44.4f,10},{0,56,10},{0,56,-24},Roof);
     Quad({0,56,-24},{0,56,10},{13,44.4f,10},{13,44.4f,-24},Roof);
     Tri({-11.5f,44.4f,9},{11.5f,44.4f,9},{0,56,9},Stone);
@@ -288,6 +298,7 @@ void PrototypeWorld::BuildCity()
     Cylinder({-61,9.18f,42},13.5f,.2f,Trim,32);
     Tower({64,9.4f,43},8,24);
     Box({-61,9.4f,42},17,13,13,Stone);
+    Block({-61,9.4f,42},17,13,13);
     Cylinder({-61,22.4f,42},10,9,Roof,24,0);
     for (int side : {-1,1}) Tower({-61+side*9.f,9.4f,48},3,17);
     // Four approach bridges, built from a sequence of open arches.
@@ -350,19 +361,44 @@ void PrototypeWorld::BuildCity()
 void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 {
     m_time+=dt;
-    const float speed=65*dt*(fast ? 2.5f : 1.f)/m_zoom;
+    const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : 12*dt*(fast ? 1.8f : 1.f);
     const float length=std::hypot(horizontal,vertical);
+    m_moving=false;
     if (length>.01f)
     {
         const float h=horizontal/length*speed,v=vertical/length*speed;
-        m_cameraX+=h*std::cos(m_yaw)+v*std::sin(m_yaw);
-        m_cameraZ+=-h*std::sin(m_yaw)+v*std::cos(m_yaw);
-        const float radius=std::hypot(m_cameraX,m_cameraZ);
-        if (radius>225) { m_cameraX*=225/radius; m_cameraZ*=225/radius; }
-        m_view=0;
+        const float dx=h*std::cos(m_yaw)+v*std::sin(m_yaw);
+        const float dz=-h*std::sin(m_yaw)+v*std::cos(m_yaw);
+        if (m_observing)
+        {
+            m_cameraX+=dx; m_cameraZ+=dz;
+            const float radius=std::hypot(m_cameraX,m_cameraZ);
+            if (radius>225) { m_cameraX*=225/radius; m_cameraZ*=225/radius; }
+            m_view=0;
+        }
+        else
+        {
+            m_facing=std::atan2(dx,dz);
+            const V before=m_player;
+            MovePlayer(dx,dz);
+            const float distance=std::hypot(m_player.x-before.x,m_player.z-before.z);
+            m_moving=distance>.001f;
+            m_stride+=distance*1.8f;
+        }
+    }
+    if (!m_observing)
+    {
+        const float blend=1-std::exp(-12*dt);
+        m_cameraX+=(m_player.x-m_cameraX)*blend;
+        m_cameraZ+=(m_player.z-m_cameraZ)*blend;
+        m_cameraHeight+=(m_player.y+2-m_cameraHeight)*blend;
     }
 }
-void PrototypeWorld::Zoom(int direction) { m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.55f,5.f); }
+void PrototypeWorld::Zoom(int direction)
+{
+    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.55f,10.f);
+    if (!m_observing) m_walkZoom=m_zoom;
+}
 void PrototypeWorld::Rotate(int direction)
 {
     m_yaw=std::remainder(m_yaw+direction*Pi/12,2*Pi);
@@ -370,9 +406,111 @@ void PrototypeWorld::Rotate(int direction)
 void PrototypeWorld::TogglePitch() { m_pitch=m_pitch>.8f ? .65f : 1.12f; }
 void PrototypeWorld::Focus(int view)
 {
+    if (!m_observing) m_walkZoom=m_zoom;
+    m_observing=true;
     m_view=view; m_yaw=.12f; m_pitch=.65f;
     m_cameraX=0; m_cameraZ=5; m_cameraHeight=12; m_zoom=.9f;
     if (view==2) { m_cameraZ=115; m_cameraHeight=7; m_zoom=2.4f; }
     if (view==3) { m_cameraZ=-5; m_cameraHeight=40; m_zoom=2.7f; }
     if (view==4) { m_cameraX=88; m_cameraZ=45; m_cameraHeight=8; m_zoom=3; }
+}
+
+void PrototypeWorld::FollowPlayer()
+{
+    m_observing=false; m_view=0; m_zoom=m_walkZoom;
+    m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+2;
+}
+
+void PrototypeWorld::ToggleObservation()
+{
+    if (m_observing) FollowPlayer(); else Focus(1);
+}
+
+void PrototypeWorld::Block(V base,float width,float depth,float height,float angle)
+{
+    m_obstacles.push_back({base,width,depth,height,angle});
+}
+
+bool PrototypeWorld::Ground(float x,float z,float& height) const
+{
+    // Match existing terraces, front stair boxes and bridge decks; do not change the city.
+    const float radius=std::hypot(x,z);
+    bool supported=radius<=144.3f;
+    height=radius<=45 ? 20.4f : radius<=86 ? 9.4f : .4f;
+    if (std::abs(x)<=6.8f)
+        for (float edge : {86.f,45.f})
+        {
+            const float base=edge>50 ? 0.f : 9.f, rise=edge>50 ? 9.f : 11.f;
+            for (int i=0;i<12;++i)
+                if (std::abs(z-(edge+13-i*1.25f))<=.675f)
+                {
+                    height=(std::max)(height,base+rise*(i+1)/12+.04f);
+                    supported=true;
+                }
+        }
+    if ((std::abs(x)<=5.25f && std::abs(z)>=142 && std::abs(z)<=213.3f) ||
+        (std::abs(z)<=5.25f && std::abs(x)>=142 && std::abs(x)<=213.3f))
+    {
+        height=1.55f; supported=true;
+    }
+    return supported;
+}
+
+bool PrototypeWorld::CanStand(V p) const
+{
+    constexpr float radius=.65f;
+    for (const auto& obstacle : m_obstacles)
+    {
+        if (p.y+3<=obstacle.base.y || p.y+.35f>=obstacle.base.y+obstacle.height) continue;
+        const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
+        const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
+        const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
+        const float ox=(std::max)(0.f,std::abs(x)-obstacle.width*.5f);
+        const float oz=(std::max)(0.f,std::abs(z)-obstacle.depth*.5f);
+        if (ox*ox+oz*oz<radius*radius) return false;
+    }
+    return true;
+}
+
+void PrototypeWorld::MovePlayer(float dx,float dz)
+{
+    // Short steps avoid tunnelling while running; axis fallback slides along walls.
+    const int steps=(std::max)(1,static_cast<int>(std::ceil(std::hypot(dx,dz)/.2f)));
+    const auto attempt=[&](float x,float z) {
+        V next={m_player.x+x,m_player.y,m_player.z+z};
+        if (!Ground(next.x,next.z,next.y) || std::abs(next.y-m_player.y)>1.6f || !CanStand(next)) return false;
+        m_player=next; return true;
+    };
+    for (int i=0;i<steps;++i)
+        if (!attempt(dx/steps,dz/steps))
+        {
+            attempt(dx/steps,0); attempt(0,dz/steps);
+        }
+}
+
+void PrototypeWorld::BuildPlayer()
+{
+    // Temporary barbarian assembled from geometry; replace with the user's sprite later.
+    const float swing=m_moving ? std::sin(m_stride)*.32f : 0;
+    const float bob=m_moving ? std::abs(std::sin(m_stride))*.08f : 0;
+    const auto at=[&](float x,float y,float z) -> V {
+        return {m_player.x+x*std::cos(m_facing)+z*std::sin(m_facing),m_player.y+y,
+                m_player.z-x*std::sin(m_facing)+z*std::cos(m_facing)};
+    };
+    const Color skin={.79f,.56f,.37f,1},leather={.27f,.15f,.11f,1},fur={.58f,.53f,.44f,1};
+    Cylinder({m_player.x,m_player.y+.03f,m_player.z},.85f,.035f,{.46f,.36f,.19f,1},24);
+    for (int side : {-1,1})
+    {
+        Box(at(side*.3f,.08f,side*swing),.43f,.62f,.55f,leather,-m_facing);
+        Box(at(side*.3f,.58f,side*swing*.5f),.42f,.45f,.65f,skin,-m_facing);
+        Box(at(side*.76f,1.33f+bob,-side*swing),.39f,.43f,1.0f,skin,-m_facing);
+    }
+    Box(at(0,1.1f+bob,0),1.05f,.65f,.45f,leather,-m_facing);
+    Box(at(0,1.5f+bob,0),1.3f,.72f,.95f,skin,-m_facing);
+    Box(at(0,1.38f+bob,0),1.18f,.77f,.18f,fur,-m_facing);
+    Box(at(0,2.46f+bob,0),.62f,.63f,.65f,skin,-m_facing);
+    Box(at(0,3.03f+bob,-.03f),.71f,.70f,.22f,leather,-m_facing);
+    for (int side : {-1,1}) Box(at(side*.16f,2.79f+bob,.33f),.10f,.04f,.09f,Window,-m_facing);
+    Box(at(.98f,.70f+bob,.2f),.12f,.12f,1.7f,leather,-m_facing);
+    Box(at(1.14f,1.88f+bob,.2f),.63f,.20f,.54f,{.64f,.68f,.69f,1},-m_facing);
 }

@@ -15,6 +15,8 @@ public:
     void Rotate(int direction);
     void Focus(int view);
     void TogglePitch();
+    void FollowPlayer();
+    void ToggleObservation();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -22,6 +24,7 @@ private:
     struct V { float x, y, z; };
     struct Face { std::array<V,3> vertices; Color color; };
     struct Landmark { V position; const wchar_t* name; };
+    struct Obstacle { V base; float width, depth, height, angle; };
     static std::uint32_t Hash(int value);
     static Color Tint(Color color, float amount);
     void Tri(V a,V b,V c,Color color,bool shade=true);
@@ -36,6 +39,11 @@ private:
     void Wall(float radius,float base,float height,int sections);
     void Fountain(V base,float radius);
     void BuildCity();
+    void Block(V base,float width,float depth,float height,float angle=0);
+    bool Ground(float x,float z,float& height) const;
+    bool CanStand(V position) const;
+    void MovePlayer(float dx,float dz);
+    void BuildPlayer();
     float Scale() const;
     V View(V point) const;
     Point Project(V point) const;
@@ -44,6 +52,10 @@ private:
     PrototypeRenderer& m_renderer;
     std::vector<Face> m_faces;
     std::vector<Landmark> m_landmarks;
+    std::vector<Obstacle> m_obstacles;
+    V m_player={0,.4f,132};
+    float m_facing=3.14159265f, m_stride=0, m_walkZoom=6.f;
+    bool m_observing=false, m_moving=false;
     float m_time=0, m_zoom=1, m_yaw=.12f, m_pitch=.65f;
     float m_cameraX=0, m_cameraZ=5, m_cameraHeight=12;
     bool m_labels=false, m_atmosphere=true, m_showHud=true;

@@ -54,6 +54,8 @@ void PrototypeWorld::Render()
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
     const float scale=Scale();
+    const size_t cityFaces=m_faces.size();
+    BuildPlayer();
     for (const auto& face : m_faces)
     {
         std::array<Point,3> p;
@@ -68,6 +70,7 @@ void PrototypeWorld::Render()
             (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) continue;
         m_renderer.DepthTriangle(p[0],p[1],p[2],depth[0],depth[1],depth[2],face.color);
     }
+    m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
     m_renderer.SetDepthEnabled(false);
     // Sparse animated mist softens the island's edge without covering the central avenue.
     if (m_atmosphere)
@@ -78,6 +81,15 @@ void PrototypeWorld::Render()
             m_renderer.Glow(p,24*scale,10*scale,{.32f,.40f,.46f,.14f});
         }
     m_renderer.EndScene();
+    // A small locator remains visible through tall buildings without changing their rendering.
+    const Point player=Project({m_player.x,m_player.y+3.6f,m_player.z});
+    if (m_showHud && player.x>40 && player.x<w-40 && player.y>25 && player.y<h-100)
+    {
+        m_renderer.Rect(player.x-35,player.y-23,70,22,{.05f,.07f,.09f,.88f});
+        m_renderer.Text(player.x-29,player.y-21,L"바바리안",{.94f,.81f,.50f,1},12,62);
+        m_renderer.Polygon({{player.x-4,player.y-1},{player.x+4,player.y-1},
+                            {player.x,player.y+4}},{.94f,.81f,.50f,1});
+    }
     if (m_labels)
         for (const auto& landmark : m_landmarks)
         {
