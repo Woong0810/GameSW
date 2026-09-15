@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include <algorithm>
 #include <cmath>
 
 void PrototypeWorld::BuildStreetStudy()
@@ -64,7 +65,7 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
     const Color trim={.46f,.49f,.49f,1},wood={.24f,.20f,.17f,1};
     const Color plaster=Tint({.53f,.52f,.47f,1},1.f-variant*.045f);
     const Color iron={.15f,.17f,.18f,1};
-    const Color roof=Tint({.28f,.33f,.37f,1},1.f-variant*.055f);
+    const Color roof=Tint({.42f,.31f,.21f,1},1.f-variant*.045f);
     // u runs along the frontage, v away from the road; mirror for each side.
     const auto at=[&](float u,float y,float v) -> V {
         return {center.x+side*(v-4),center.y+y,center.z+u};
@@ -87,19 +88,35 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
         Box({center.x,floor*3.5f-.14f,center.z},8.2f,10.2f,.22f,wood);
     const float x=center.x,z=center.z;
     // Street-facing gables replace the long, plain eaves of the earlier blockout.
-    // Slate courses are non-overlapping strips, with narrow dark mortar gaps.
+    // Weathered wooden shingles: staggered joints, varied boards and sparse grain.
     for (int slope : {-1,1})
     {
+        const auto roofPatch=[&](float a,float b,float v0,float v1,float lift,Color color) {
+            Quad(at(slope*5.4f*a,15-4.5f*a+lift,v0),
+                 at(slope*5.4f*a,15-4.5f*a+lift,v1),
+                 at(slope*5.4f*b,15-4.5f*b+lift,v1),
+                 at(slope*5.4f*b,15-4.5f*b+lift,v0),color,false);
+        };
         Quad(at(0,15,-.45f),at(0,15,8.45f),at(slope*5.4f,10.5f,8.45f),
              at(slope*5.4f,10.5f,-.45f),Tint(roof,.62f),false);
         for (int row=0;row<12;++row)
         {
-            const float a=row/12.f,b=(row+.92f)/12.f;
-            Quad(at(slope*5.4f*a,15-4.5f*a+.012f,-.45f),
-                 at(slope*5.4f*a,15-4.5f*a+.012f,8.45f),
-                 at(slope*5.4f*b,15-4.5f*b+.012f,8.45f),
-                 at(slope*5.4f*b,15-4.5f*b+.012f,-.45f),
-                 Tint(roof,(slope==side ? .96f : .76f)+(row%3)*.025f),false);
+            for (int board=-1;board<16;++board)
+            {
+                const float start=-.45f+(board+(row%2)*.5f)*(8.9f/16);
+                const float v0=(std::max)(-.45f,start+.012f);
+                const float v1=(std::min)(8.45f,start+8.9f/16-.012f);
+                if (v1<=v0) continue;
+                const auto seed=Hash(m_houses*1000+(slope+1)*200+row*17+board+1);
+                const float a=row/12.f,b=(row+.94f+(seed%3)*.01f)/12;
+                const float shade=(slope==side ? .98f : .80f)*(.89f+(seed%13)*.018f);
+                roofPatch(a,b,v0,v1,.014f,Tint(roof,shade));
+                if (seed%3==0 && v1-v0>.2f)
+                {
+                    const float grain=v0+(v1-v0)*(.3f+(seed%5)*.08f);
+                    roofPatch(a+.012f,b-.01f,grain,grain+.018f,.026f,Tint(roof,shade*.78f));
+                }
+            }
         }
     }
     Box(at(0,14.96f,4),8.95f,.18f,.16f,wood);
