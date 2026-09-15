@@ -71,15 +71,12 @@ namespace
         keys[lower]=true;
         if (!world || !first) return;
         if (key==27) { glutLeaveMainLoop(); return; }
-        if (lower=='e') world->Interact();
-        if (lower=='j') world->Attack();
-        if (lower=='k') world->RemoveEssence();
-        if (lower=='q') world->UseTrap();
-        if (lower=='c') world->UseMedicine();
-        if (lower=='t') world->WaitForOpening();
-        if (lower=='r') world->RestartAfterDeath();
+        if (lower=='q') world->Rotate(-1);
+        if (lower=='e') world->Rotate(1);
+        if (lower=='v') world->TogglePitch();
+        if (lower=='r') world->Focus(1);
         if (lower=='h') world->ToggleHud();
-        if (lower>='1' && lower<='3') world->Absorb(lower-'1');
+        if (lower>='1' && lower<='4') world->Focus(lower-'0');
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
@@ -116,9 +113,9 @@ int main(int argc,char** argv)
     glutInit(&argc,argv);
     glutInitContextVersion(3,3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
+    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Sanctuary & Crystal Cave - Prototype 03");
+    const int window=glutCreateWindow("Dungeon & Stone | Rafdonia City - Prototype 04");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -150,13 +147,13 @@ int main(int argc,char** argv)
     glutIgnoreKeyRepeat(1);
     lastTick=std::chrono::steady_clock::now();
     glutTimerFunc(16,Tick,0);
-    std::cout<<"WASD move | LEFT SHIFT run | E interact | J attack | wheel/+/- zoom\n"
-             <<"1 absorb | Q goblin trap | C medicine | K remove essence near priest | T next month | R restart | H HUD\n"
-             <<"F1 chunk grid | F2 atmosphere | ESC close\n"
+    std::cout<<"WASD pan | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
+             <<"1 overview | 2 gate/plaza | 3 royal precinct | 4 housing | R reset view | H HUD\n"
+             <<"F1 labels | F2 atmosphere | ESC close\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Prototype: barbarian sanctuary, plaza, floor 1 crystal cave; goblins only; 8% essence drop; in-memory session.\n"
-             <<"Korean dialogue is authored. No AI service, save files, party AI or tax simulation.\n";
+             <<"Rafdonia only: generated geometry, concentric walls, royal spires, housing, bridges and moat.\n"
+             <<"No image/model assets, characters, combat, labyrinth or gameplay state.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.
     Release();

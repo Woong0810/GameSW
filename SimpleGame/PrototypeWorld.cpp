@@ -5,421 +5,371 @@
 
 namespace
 {
-    double Distance(double x, double y, double a, double b) { return std::hypot(x-a,y-b); }
+    constexpr float Pi=3.14159265359f;
+    constexpr Color Stone={.81f,.78f,.66f,1}, Trim={.94f,.88f,.71f,1};
+    constexpr Color Roof={.20f,.31f,.39f,1}, Gold={.72f,.54f,.24f,1};
+    constexpr Color Window={.14f,.23f,.28f,1}, Green={.30f,.40f,.24f,1};
 }
 
-PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(renderer) { ResetRun(); }
-
-std::uint64_t PrototypeWorld::Hash(int x, int y, int seed)
+PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(renderer)
 {
-    std::uint64_t n = static_cast<std::uint64_t>(x) * 0x9e3779b97f4a7c15ULL;
-    n ^= static_cast<std::uint64_t>(y) * 0xbf58476d1ce4e5b9ULL;
-    n ^= static_cast<std::uint64_t>(seed) * 0x94d049bb133111ebULL + 20260914ULL;
-    n ^= n >> 30; n *= 0xbf58476d1ce4e5b9ULL;
-    n ^= n >> 27; n *= 0x94d049bb133111ebULL;
-    return n ^ (n >> 31);
+    auto& post=m_renderer.Post();
+    post.exposure=1.22f; post.bloomStrength=.12f;
+    post.vignetteStrength=.22f; post.edgeBlurStrength=.18f;
+    post.edgeStart=.85f; post.edgeEnd=1.45f;
+    BuildCity();
+    Focus(1);
 }
 
-const wchar_t* PrototypeWorld::EssenceName(int type)
+std::uint32_t PrototypeWorld::Hash(int value)
 {
-    return type == 0 ? L"고블린 · 마비독 / 덫" : L"비어 있음";
+    std::uint32_t x=static_cast<std::uint32_t>(value)+0x9e3779b9U;
+    x=(x^(x>>16))*0x85ebca6bU; x=(x^(x>>13))*0xc2b2ae35U;
+    return x^(x>>16);
+}
+Color PrototypeWorld::Tint(Color c,float f) { return {c.r*f,c.g*f,c.b*f,c.a}; }
+
+void PrototypeWorld::Tri(V a,V b,V c,Color color,bool shade)
+{
+    if (shade)
+    {
+        const V u={b.x-a.x,b.y-a.y,b.z-a.z},v={c.x-a.x,c.y-a.y,c.z-a.z};
+        const V n={u.y*v.z-u.z*v.y,u.z*v.x-u.x*v.z,u.x*v.y-u.y*v.x};
+        const float length=std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z);
+        if (length>.0001f)
+            color=Tint(color,.66f+.34f*(std::max)(0.f,(-.45f*n.x+.82f*n.y+.35f*n.z)/length));
+    }
+    m_faces.push_back({{{a,b,c}},color});
+}
+void PrototypeWorld::Quad(V a,V b,V c,V d,Color color,bool shade)
+{
+    Tri(a,b,c,color,shade); Tri(a,c,d,color,shade);
 }
 
-const wchar_t* PrototypeWorld::AreaName() const
+void PrototypeWorld::Box(V p,float w,float d,float h,Color color,float angle)
 {
-    if (m_area == Area::Sanctuary) return L"바바리안 성지";
-    return m_area == Area::City ? L"라프도니아 · 차원광장" : L"미궁 1층 · 수정 동굴";
-}
-
-bool PrototypeWorld::Ground(int x, int y) const
-{
-    if (m_area == Area::City) return x >= -9 && x <= 9 && y >= -7 && y <= 9;
-    if (m_area == Area::Sanctuary)
-        return x >= -9 && x <= 9 && y >= -8 && y <= 8 && x*x+y*y < 115;
-    if (std::abs(x)>10 || std::abs(y)>10) return false;
-    // Four authored chambers joined by broad, traversable corridors. One floor only.
-    const auto room=[&](int cx,int cy,int rx,int ry) {
-        const double dx=static_cast<double>(x-cx)/rx,dy=static_cast<double>(y-cy)/ry;
-        return dx*dx+dy*dy<=1.0;
+    const auto at=[&](float x,float y,float z) -> V {
+        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
     };
-    return room(-7,5,3,3) || room(-1,3,4,3) || room(6,-5,4,4) || room(-5,-4,3,3) ||
-           (x>=-7 && x<=1 && y>=4 && y<=6) ||
-           (x>=0 && x<=7 && y>=0 && y<=2) ||
-           (x>=5 && x<=7 && y>=-5 && y<=2) ||
-           (x>=-6 && x<=-4 && y>=-4 && y<=5) ||
-           (x>=-5 && x<=6 && y>=-5 && y<=-3);
+    const V a=at(-w/2,0,-d/2),b=at(w/2,0,-d/2),c=at(w/2,0,d/2),e=at(-w/2,0,d/2);
+    const V A=at(-w/2,h,-d/2),B=at(w/2,h,-d/2),C=at(w/2,h,d/2),E=at(-w/2,h,d/2);
+    Quad(A,E,C,B,color);
+    Quad(a,A,B,b,color); Quad(b,B,C,c,color); Quad(c,C,E,e,color); Quad(e,E,A,a,color);
 }
 
-std::vector<PrototypeWorld::Drawable> PrototypeWorld::Scenery() const
+void PrototypeWorld::Cylinder(V p,float radius,float height,Color color,int segments,float topRadius)
 {
-    if (m_area == Area::Sanctuary)
-        return {{-6,-4,Kind::Hut},{5,-4,Kind::Hut},{-6,4,Kind::Hut},
-                {0,-5,Kind::Totem},{-2,-5,Kind::Totem},{2,-5,Kind::Totem},
-                {0,0,Kind::Brazier},{-3,-2,Kind::Elder},{3,-2,Kind::Trainer},
-                {4,0,Kind::Dummy},{5,1,Kind::Dummy},{-4,3,Kind::Rest},
-                {6,5,Kind::Road},{-7,0,Kind::Crate},{2,5,Kind::Guard}};
-    if (m_area == Area::City)
-        return {{-6,-5,Kind::Tower},{6,-5,Kind::Tower},{-3,-4,Kind::Column},{3,-4,Kind::Column},
-                {-4,0,Kind::Shop},{4,0,Kind::Column},{-5,4,Kind::Brazier},{5,4,Kind::Brazier},
-                {0,-2,Kind::Portal},{-3,1,Kind::Clerk},{4,1,Kind::Priest},{3,4,Kind::Scout},
-                {-2,-2,Kind::Guard},{2,-2,Kind::Guard},{-5,1,Kind::Crate},{6,6,Kind::Road}};
-    return {{-7,6,Kind::ExitPortal},{6,-5,Kind::Core},{-5,-4,Kind::Crate},
-            {-8,4,Kind::Crystal},{-7,7,Kind::Crystal},{-2,1,Kind::Crystal},
-            {1,5,Kind::Crystal},{3,1,Kind::Crystal},{7,0,Kind::Crystal},
-            {8,-4,Kind::Crystal},{5,-7,Kind::Crystal},{3,-5,Kind::Crystal},
-            {-6,-6,Kind::Crystal},{-7,-3,Kind::Crystal}};
-}
-
-bool PrototypeWorld::Walkable(double x, double y) const
-{
-    for (double dx : {-.22,.22})
-        for (double dy : {-.22,.22})
-            if (!Ground(static_cast<int>(std::floor(x+dx)),static_cast<int>(std::floor(y+dy)))) return false;
-    if (m_area == Area::City && y < -5.8) return false;
-    for (const auto& p : Scenery())
+    if (topRadius<0) topRadius=radius;
+    const V center={p.x,p.y+height,p.z};
+    for (int i=0;i<segments;++i)
     {
-        double radius = 0;
-        switch (p.kind)
+        const float a=2*Pi*i/segments,b=2*Pi*(i+1)/segments;
+        const V lowA={p.x+std::cos(a)*radius,p.y,p.z+std::sin(a)*radius};
+        const V lowB={p.x+std::cos(b)*radius,p.y,p.z+std::sin(b)*radius};
+        const V highA={p.x+std::cos(a)*topRadius,p.y+height,p.z+std::sin(a)*topRadius};
+        const V highB={p.x+std::cos(b)*topRadius,p.y+height,p.z+std::sin(b)*topRadius};
+        Quad(lowA,highA,highB,lowB,color);
+        if (topRadius>0) Tri(center,highB,highA,color);
+    }
+}
+
+void PrototypeWorld::Ring(float inner,float outer,float height,Color color,int segments)
+{
+    for (int i=0;i<segments;++i)
+    {
+        const float a=2*Pi*i/segments,b=2*Pi*(i+1)/segments;
+        Quad({std::cos(a)*inner,height,std::sin(a)*inner},
+             {std::cos(b)*inner,height,std::sin(b)*inner},
+             {std::cos(b)*outer,height,std::sin(b)*outer},
+             {std::cos(a)*outer,height,std::sin(a)*outer},color,false);
+    }
+}
+
+void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle)
+{
+    ++m_houses;
+    Box(p,w,d,h,Tint(Stone,.85f+(Hash(m_houses)%17)*.008f),angle);
+    const auto at=[&](float x,float y,float z) -> V {
+        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
+    };
+    const float rise=w*.58f;
+    Quad(at(-w*.6f,h,-d*.6f),at(-w*.6f,h,d*.6f),at(0,h+rise,d*.6f),at(0,h+rise,-d*.6f),roof);
+    Quad(at(0,h+rise,-d*.6f),at(0,h+rise,d*.6f),at(w*.6f,h,d*.6f),at(w*.6f,h,-d*.6f),roof);
+    Tri(at(-w*.5f,h,d*.5f),at(w*.5f,h,d*.5f),at(0,h+rise,d*.5f),Stone);
+    Tri(at(w*.5f,h,-d*.5f),at(-w*.5f,h,-d*.5f),at(0,h+rise,-d*.5f),Stone);
+    // Windows are real small quads on the facade, not image textures.
+    for (int floor=0;floor<2;++floor)
+        for (int side : {-1,1})
         {
-        case Kind::Hut: radius=1.25; break;
-        case Kind::Tower: case Kind::Shop: radius=.85; break;
-        case Kind::Core: radius=.65; break;
-        case Kind::Column: case Kind::Brazier: case Kind::Totem: case Kind::Crystal:
-        case Kind::Dummy: case Kind::Crate: radius=.38; break;
-        default: break;
+            const float x=side*w*.24f,y=h*.24f+floor*h*.43f;
+            Quad(at(x-.45f,y,d*.5f+.03f),at(x+.45f,y,d*.5f+.03f),
+                 at(x+.45f,y+1.25f,d*.5f+.03f),at(x-.45f,y+1.25f,d*.5f+.03f),Window,false);
         }
-        if (radius>0 && Distance(x,y,p.x,p.y)<radius+.22) return false;
-    }
-    return true;
+    Box(at(w*.22f,h+rise*.3f,-d*.2f),.8f,.8f,2,Stone,angle);
 }
 
-void PrototypeWorld::Move(double& x,double& y,double dx,double dy) const
+void PrototypeWorld::Tower(V p,float width,float height)
 {
-    if (Walkable(x+dx,y)) x+=dx;
-    if (Walkable(x,y+dy)) y+=dy;
+    Box(p,width,width,height,Stone);
+    Box({p.x,p.y+height-1,p.z},width+1,width+1,1.4f,Trim);
+    Cylinder({p.x,p.y+height+.4f,p.z},width*.78f,width*1.5f,Roof,4,0);
+    Cylinder({p.x,p.y+height+width*1.5f,p.z},.22f,3.5f,Gold,6,.07f);
+    for (int side : {-1,1})
+        Box({p.x+side*width*.24f,p.y+height*.57f,p.z+width*.5f+.03f},.65f,.07f,height*.21f,Window);
 }
 
-bool PrototypeWorld::ClearPath(double ax,double ay,double bx,double by) const
+void PrototypeWorld::Tree(V p,float h)
 {
-    const int steps=(std::max)(1,static_cast<int>(std::ceil(Distance(ax,ay,bx,by)*8)));
-    for (int i=1;i<=steps;++i)
+    Box(p,.65f,.65f,h*.4f,{.30f,.24f,.16f,1});
+    Cylinder({p.x,p.y+h*.2f,p.z},h*.3f,h*.65f,Green,7,0);
+    Cylinder({p.x,p.y+h*.5f,p.z},h*.22f,h*.55f,Tint(Green,1.15f),7,0);
+}
+
+void PrototypeWorld::Arch(V p,float span,float height,float depth,float angle)
+{
+    const auto at=[&](float x,float y,float z) -> V {
+        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
+    };
+    const float r=span*.5f,spring=height-r;
+    Box(at(-r-1,0,0),2,depth,height,Stone,angle);
+    Box(at(r+1,0,0),2,depth,height,Stone,angle);
+    // Curved masonry above the opening. The arch remains genuinely hollow.
+    for (int i=0;i<12;++i)
     {
-        const double t=static_cast<double>(i)/steps;
-        if (!Walkable(ax+(bx-ax)*t,ay+(by-ay)*t)) return false;
+        const float a=Pi*i/12,b=Pi*(i+1)/12;
+        const float x1=std::cos(a)*r,x2=std::cos(b)*r;
+        const float y1=spring+std::sin(a)*r,y2=spring+std::sin(b)*r;
+        Quad(at(x1,y1,depth/2),at(x1,height+2,depth/2),at(x2,height+2,depth/2),at(x2,y2,depth/2),Stone);
+        Quad(at(x2,y2,-depth/2),at(x2,height+2,-depth/2),at(x1,height+2,-depth/2),at(x1,y1,-depth/2),Stone);
+        Quad(at(x1,y1,-depth/2),at(x1,y1,depth/2),at(x2,y2,depth/2),at(x2,y2,-depth/2),Tint(Stone,.8f));
     }
-    return true;
+    Box(at(0,height+2,0),span+4,depth+1,1,Trim,angle);
 }
 
-void PrototypeWorld::CreateCave()
+void PrototypeWorld::Wall(float radius,float base,float height,int sections)
 {
-    m_enemies.clear(); m_traps.clear(); m_suppliesTaken=false;
-    const double positions[][2]={{-3,5},{0,3},{1,2},{-5,0},{-4,-3},
-                                {1,-4},{6,-1},{7,-4},{5,-6}};
-    for (const auto& p : positions) m_enemies.push_back({p[0],p[1]});
-}
-
-void PrototypeWorld::Enter(Area area)
-{
-    const Area previous=m_area;
-    m_area=area; m_dialogOpen=false; m_moving=false; m_attack=0; m_invulnerable=1.5f;
-    m_traps.clear();
-    if (area==Area::Sanctuary) { m_x=5; m_y=5; }
-    else if (area==Area::City)
+    const float step=2*Pi/sections;
+    for (int i=0;i<sections;++i)
     {
-        m_x=previous==Area::Sanctuary ? 5 : 1.5;
-        m_y=previous==Area::Sanctuary ? 6 : 1;
-        if (previous==Area::Labyrinth) m_gateOpen=false;
-    }
-    else
-    {
-        m_x=-7; m_y=5;
-        if (m_enemies.empty()) CreateCave();
-    }
-    m_cameraX=m_x; m_cameraY=m_y-1;
-    Toast(std::wstring(AreaName())+L"\n"+Objective());
-}
-
-std::vector<PrototypeWorld::Target> PrototypeWorld::Targets() const
-{
-    if (m_area==Area::Sanctuary)
-        return {{Interaction::Elder,-3,-2,L"장로 · 첫 원정"},
-                {Interaction::Trainer,3,-2,L"전사 교관 · 훈련"},
-                {Interaction::Rest,-4,3,L"휴식 · 치료 / 보급"},
-                {Interaction::ToCity,6,5,L"차원광장으로 이동"}};
-    if (m_area==Area::City)
-        return {{Interaction::Enter,0,-2,L"1층 수정 동굴 입장"},
-                {Interaction::Guild,-3,1,L"길드 · 마석 환전"},
-                {Interaction::Shrine,4,1,L"신관 · 치료 / 정수 제거"},
-                {Interaction::Scout,3,4,L"탐험가 · 동굴 정보"},
-                {Interaction::ToSanctuary,6,6,L"바바리안 성지로 이동"}};
-    return {{Interaction::Return,-7,6,L"라프도니아로 귀환"},
-            {Interaction::Survey,6,-5,L"거대 수정 조사"},
-            {Interaction::Supplies,-5,-4,L"버려진 보급 상자"}};
-}
-
-PrototypeWorld::Target PrototypeWorld::NearestTarget() const
-{
-    Target best={Interaction::None,0,0,L""}; double distance=1.75;
-    for (const auto& t : Targets())
-    {
-        const double d=Distance(m_x,m_y,t.x,t.y);
-        // Target anchors may lie inside scenery. Check the approach, not its solid center.
-        if (d<distance) { best=t; distance=d; }
-    }
-    return best;
-}
-
-std::wstring PrototypeWorld::Objective() const
-{
-    if (m_reported) return L"첫 원정 완료 · 고블린 사냥과 정수 탐색을 계속할 수 있다.";
-    if (!m_questAccepted) return L"성지의 장로에게 첫 원정에 대해 듣자.";
-    if (!m_surveyed) return L"수정 동굴 안쪽의 거대 수정을 조사하고 살아서 돌아오자.";
-    return L"조사 완료 · 성지의 장로에게 생환을 보고하자.";
-}
-
-void PrototypeWorld::Say(const std::wstring& speaker,const std::wstring& words)
-{
-    m_speaker=speaker; m_dialog=words; m_dialogOpen=true;
-}
-void PrototypeWorld::Toast(const std::wstring& words) { m_toast=words; m_toastTime=6.f; }
-
-void PrototypeWorld::Interact()
-{
-    if (m_dead) return;
-    if (m_dialogOpen) { m_dialogOpen=false; return; }
-    const auto action=NearestTarget().action;
-    // Opening an interaction must not pause away an enemy attack.
-    if (m_area==Area::Labyrinth && action!=Interaction::Return && action!=Interaction::None)
-        for (const auto& e : m_enemies)
-            if (e.hp>0 && Distance(m_x,m_y,e.x,e.y)<3.2)
-            { Toast(L"고블린이 너무 가깝다. 주변을 정리하고 조사하자."); return; }
-    switch (action)
-    {
-    case Interaction::ToCity: Enter(Area::City); break;
-    case Interaction::ToSanctuary: Enter(Area::Sanctuary); break;
-    case Interaction::Enter:
-        if (m_gateOpen) Enter(Area::Labyrinth);
-        else Say(L"차원문 관리관",L"이번 달 입장은 끝났습니다.\nT: 다음 달 1일 자정까지 대기\n바바리안 성지에서 먼저 몸을 추스르세요.");
-        break;
-    case Interaction::Return: Enter(Area::City); break;
-    case Interaction::Elder:
-        m_questAccepted=true;
-        if (m_surveyed && !m_reported)
+        const float angle=step*(i+.5f);
+        const float x=radius*std::cos(angle),z=radius*std::sin(angle);
+        if (std::abs(x)<8 || std::abs(z)<8) continue; // Four radial gates.
+        Box({x,base,z},radius*step+1,2.4f,height,Stone,angle+Pi/2);
+        Box({x,base+height,z},radius*step+1,3.2f,.8f,Trim,angle+Pi/2);
+        for (float t : {-.28f,.28f})
         {
-            m_reported=true; m_coins+=20;
-            Say(L"성지의 장로",L"살아서 돌아왔구나. 네가 본 수정의 흔적을 기억하겠다.\n첫 원정을 마쳤다. 보급금 20닢을 받아라.\n강한 몸만 믿지 마라. 동료가 필요한 날이 온다.");
+            const float a=angle+t*step;
+            Box({radius*std::cos(a),base+height+.8f,radius*std::sin(a)},1.4f,2.6f,1.4f,Stone,a+Pi/2);
         }
-        else if (m_reported)
-            Say(L"성지의 장로",L"네 생환 소식이 성지에 전해졌다.\n다음 원정에서도 목숨을 먼저 챙겨라.");
-        else
-            Say(L"성지의 장로",L"차원광장의 문을 넘어 1층 수정 동굴로 가거라.\n안쪽 거대 수정을 조사하고 돌아와라. 고블린 무리를 조심해라.\n교관에게 배우고, 성지의 침상에서 준비를 마쳐라.");
-        break;
-    case Interaction::Trainer:
-        if (!m_trained)
+        if (i%8==4) Tower({x,base,z},5,height+6);
+    }
+    for (int side=0;side<4;++side)
+    {
+        const float a=side*Pi/2;
+        Arch({radius*std::sin(a),base,radius*std::cos(a)},14,(std::max)(9.f,height-1),4,-a);
+        for (int s : {-1,1})
+            Tower({radius*std::sin(a)+s*10*std::cos(a),base,
+                   radius*std::cos(a)-s*10*std::sin(a)},5.7f,height+8);
+    }
+}
+
+void PrototypeWorld::Fountain(V p,float r)
+{
+    Cylinder(p,r,1,Trim,48);
+    Cylinder({p.x,p.y+1.02f,p.z},r*.88f,.15f,{.28f,.61f,.66f,1},48);
+    Cylinder({p.x,p.y+1.2f,p.z},r*.22f,3,Stone,12);
+    Cylinder({p.x,p.y+4.2f,p.z},r*.5f,.65f,Trim,32);
+    Cylinder({p.x,p.y+4.87f,p.z},r*.41f,.1f,{.42f,.76f,.78f,1},32);
+    Cylinder({p.x,p.y+4.97f,p.z},.75f,4,Stone,8,.35f);
+    Cylinder({p.x,p.y+8.97f,p.z},1.2f,2.1f,Gold,6,0);
+}
+
+void PrototypeWorld::BuildCity()
+{
+    m_faces.clear(); m_houses=0;
+    m_faces.reserve(100000);
+    // Island, moat, two raised districts and a crown-like royal precinct.
+    Cylinder({0,-24,0},191,1.5f,{.18f,.34f,.38f,1},192);
+    Cylinder({0,-22,0},154,22,{.38f,.40f,.35f,1},128,150);
+    Cylinder({0,0,0},145,.12f,{.44f,.47f,.37f,1},192);
+    Cylinder({0,0,0},86,9,Stone,128);
+    Cylinder({0,9,0},45,11,Stone,96);
+    Cylinder({0,20,0},42,.12f,{.67f,.68f,.52f,1},96);
+    const float roads[][3]={{102,107,.17f},{121,126,.17f},{139,142,.17f},
+                            {60,65,9.17f},{78,82,9.17f}};
+    for (const auto& road : roads)
+        Ring(road[0],road[1],road[2],{.74f,.71f,.60f,1});
+    Ring(41,44,20.18f,Trim);
+    // A straight processional avenue is kept free of buildings.
+    for (int tier=0;tier<3;++tier)
+    {
+        const float y=tier==0 ? .22f : tier==1 ? 9.22f : 20.22f;
+        const float edge=tier==0 ? 142.f : tier==1 ? 84.f : 43.f;
+        Box({0,y,0},16,edge*2,.12f,Trim);
+        Box({0,y,0},edge*2,11,.10f,{.75f,.72f,.61f,1});
+    }
+    // The lower road surfaces inside raised tiers are hidden by depth testing.
+    for (int z=56;z<141;z+=7)
+    {
+        const float y=z<85 ? 9.5f : .5f;
+        Quad({0,y,static_cast<float>(z)-2.5f},{3,y,static_cast<float>(z)},
+             {0,y,static_cast<float>(z)+2.5f},{-3,y,static_cast<float>(z)},Gold,false);
+    }
+    for (float radius : {86.f,45.f})
+    {
+        const float base=radius>50 ? 0.f : 9.f;
+        const float rise=radius>50 ? 9.f : 11.f;
+        for (int i=0;i<12;++i)
+            Box({0,base,radius+13-i*1.25f},15,1.35f,rise*(i+1)/12,Trim);
+    }
+    // Housing rings leave the main roads and circular plazas open.
+    int serial=0;
+    const float housingRadii[]={94,113,133,53,71};
+    for (int row=0;row<5;++row)
+    {
+        const float radius=housingRadii[row];
+        const float base=row<3 ? .2f : 9.2f;
+        const int count=static_cast<int>(2*Pi*radius/8.5f);
+        for (int i=0;i<count;++i)
         {
-            m_trained=true; ++m_body;
-            Say(L"바바리안 전사 교관",L"기초 훈련을 마쳤다. 육체 +1.\nJ로 도끼를 휘두르고 왼쪽 Shift로 달려라.\n고블린의 붉은 공격 예고를 보고 물러섰다가 반격해라.");
+            const auto hash=Hash(++serial);
+            const float a=2*Pi*(i+.5f*(row%2))/count;
+            const float x=radius*std::cos(a),z=radius*std::sin(a);
+            if (std::abs(x)<12 || std::abs(z)<10) continue;
+            if (std::hypot(x,z-111)<22 || std::hypot(x-64,z-43)<15 ||
+                std::hypot(x+61,z-42)<14) continue;
+            const Color roof=hash%4==0 ? Color{.50f,.31f,.22f,1} : Tint(Roof,.85f+(hash%25)*.015f);
+            House({x,base,z},5.f+(hash%3),5.5f+((hash>>4)%3),5.f+((hash>>8)%6),roof,a+Pi/2);
         }
-        else Say(L"바바리안 전사 교관",L"힘은 행동과 경험으로 단련된다.\n이미 마친 기초 훈련으로 능력치를 계속 올릴 수는 없다.\n수정 뒤에 숨은 고블린을 한꺼번에 끌어오지 마라.");
-        break;
-    case Interaction::Rest:
-        m_health=100; m_medicines=(std::max)(m_medicines,2);
-        Say(L"성지의 휴식처",L"상처를 치료하고 회복약을 최소 2개까지 보충했다.\nC: 회복약 사용 · 체력 35 회복\n성지에서는 안전하게 다음 원정을 준비할 수 있다.");
-        break;
-    case Interaction::Guild:
-    {
-        const int payment=m_stones*2;
-        m_coins+=payment; m_stones=0;
-        Say(L"탐험가 길드 · 접수원",L"마석을 환전했습니다. 화폐 +"+std::to_wstring(payment)+
-            L"닢.\n새로운 종의 첫 처치에서만 경험치를 얻습니다.\n고블린을 다시 잡아도 경험치와 슬롯은 늘지 않습니다.");
-        break;
     }
-    case Interaction::Shrine:
-        m_health=100;
-        Say(L"삼신교 · 신관",L"상처를 치료했습니다.\n대화를 닫고 K: 마지막 정수 제거 · "+
-            std::to_wstring(RemovalCost())+L"닢\n제거할 때마다 비용이 증가하며 정수는 사라집니다.");
-        break;
-    case Interaction::Scout:
-        Say(L"라레르 클랜 · 탐험가",L"입구에서 동쪽 회랑을 따라가면 거대 수정이 있어.\n서쪽 샛길에는 버려진 보급 상자가 있지.\n귀환문은 입구에 하나뿐이야. 이번 탐험은 1층까지다.");
-        break;
-    case Interaction::Survey:
-        if (!m_surveyed)
+    Wall(144,0,12,144);
+    Wall(86,9,8,96);
+    Wall(45,20,6,64);
+    // Front plaza and radiating paving.
+    Cylinder({0,.37f,111},19,.2f,Trim,64);
+    Fountain({0,.6f,111},8);
+    for (int i=0;i<12;++i)
+    {
+        const float a=2*Pi*i/12;
+        const V p={std::cos(a)*15,.65f,111+std::sin(a)*15};
+        Box(p,1.0f,6,.1f,Gold,a+Pi/2);
+    }
+    Fountain({0,9.5f,65},4);
+    // Cathedral-shaped central royal complex; silhouette is a visual placeholder.
+    Box({0,20.4f,-7},23,32,24,Stone);
+    Box({0,20.4f,-8},39,12,17,Stone);
+    Quad({-13,44.4f,-24},{-13,44.4f,10},{0,56,10},{0,56,-24},Roof);
+    Quad({0,56,-24},{0,56,10},{13,44.4f,10},{13,44.4f,-24},Roof);
+    Tri({-11.5f,44.4f,9},{11.5f,44.4f,9},{0,56,9},Stone);
+    for (int side : {-1,1})
+    {
+        Tower({side*15.f,20.4f,8},6,34);
+        Tower({side*17.f,20.4f,-20},5,30);
+        for (int i=0;i<4;++i)
         {
-            m_surveyed=true;
-            Say(L"수정 동굴 · 거대 수정",L"수정 속에서 차가운 빛이 맥박친다. 조사 기록을 남겼다.\n입구의 귀환문으로 돌아가 성지의 장로에게 보고하자.");
+            Tower({side*12.f,20.4f,-19+i*7.f},2.8f,25);
+            Box({side*11.55f,28,-19+i*7.f},.2f,2,10,Window);
         }
-        else Toast(L"이미 조사를 마친 수정이다. 성지의 장로에게 보고하자.");
-        break;
-    case Interaction::Supplies:
-        if (!m_suppliesTaken)
-        { m_suppliesTaken=true; ++m_medicines; Toast(L"버려진 보급 상자 · 회복약 +1"); }
-        else Toast(L"보급 상자는 비어 있다.");
-        break;
-    default: break;
     }
-}
-
-int PrototypeWorld::EssenceCount(int type) const
-{
-    return static_cast<int>(std::count(m_essences.begin(),m_essences.end(),type));
-}
-int PrototypeWorld::CombatPower() const { return m_body*4+m_mind*2+EssenceCount(0)*12+5; }
-
-void PrototypeWorld::Defeat(Enemy& e)
-{
-    e.hp=0; e.windup=0; ++m_kills; m_stones+=3;
-    std::wstring message=L"고블린 처치 · 마석 +3";
-    if (!m_firstKill)
+    Tower({0,43,-7},7,37);
+    Arch({0,20.5f,10},7,12,2);
+    Box({0,20.45f,9.10f},6,.12f,10,Window);
+    Box({0,34,9.05f},4,.14f,7,Window);
+    for (int side : {-1,1})
     {
-        m_firstKill=true; ++m_experience;
-        message+=L"\n새로운 종 첫 처치 · 경험치 +1 (1 / 3)";
-        // One species cannot reach the next level; this remains separate from soul.
-        if (m_experience>=3 && m_level<3) { m_experience-=3; ++m_level; }
+        Box({side*10.f,5,147.02f},2.3f,.12f,9,Roof);
+        Box({side*10.f,8,147.10f},.3f,.12f,4,Gold);
     }
-    if (m_kills%5==0 && m_body<16) { ++m_body; message+=L" · 육체 +1"; }
-    if (m_health<=25 && !m_resolveEarned)
-    { m_resolveEarned=true; ++m_mind; message+=L" · 정신 +1"; }
-    if (std::uniform_int_distribution<int>(1,100)(m_random)<=8)
-    { m_pending.push_back(0); message+=L"\n고블린 정수 획득! 1: 흡수"; }
-    Toast(message);
-}
-
-void PrototypeWorld::Attack()
-{
-    if (m_dead || m_dialogOpen || m_area!=Area::Labyrinth || m_attack>0) return;
-    m_attack=.42f;
-    Enemy* closest=nullptr; double distance=1.7;
-    for (auto& e : m_enemies)
+    // Secondary landmarks break up the repeated housing.
+    Cylinder({64,9.18f,43},12.5f,.2f,Trim,32);
+    Cylinder({-61,9.18f,42},13.5f,.2f,Trim,32);
+    Tower({64,9.4f,43},8,24);
+    Box({-61,9.4f,42},17,13,13,Stone);
+    Cylinder({-61,22.4f,42},10,9,Roof,24,0);
+    for (int side : {-1,1}) Tower({-61+side*9.f,9.4f,48},3,17);
+    // Four approach bridges, built from a sequence of open arches.
+    for (int direction=0;direction<4;++direction)
     {
-        const double d=Distance(m_x,m_y,e.x,e.y);
-        if (e.hp>0 && d<distance && ClearPath(m_x,m_y,e.x,e.y)) { distance=d; closest=&e; }
+        const float a=direction*Pi/2;
+        for (int i=0;i<5;++i)
+        {
+            const float r=154+i*12.f;
+            // Arch axis along the bridge, so the openings are seen from its side.
+            Arch({std::sin(a)*r,-22,std::cos(a)*r},10,19,12,Pi/2-a);
+        }
+        Box({std::sin(a)*178,0.3f,std::cos(a)*178},12,72,1.2f,Trim,-a);
+        for (int side : {-1,1})
+            Box({std::sin(a)*178+side*6.3f*std::cos(a),1.5f,
+                 std::cos(a)*178-side*6.3f*std::sin(a)},.8f,72,1.2f,Stone,-a);
     }
-    if (!closest) return;
-    auto& e=*closest;
-    e.hp-=24+(m_body-10)*2; e.flash=.16f;
-    if (EssenceCount(0)>0 && e.poisonCooldown<=0)
-    { e.stun=.8f; e.windup=0; e.poisonCooldown=3.f; }
-    if (e.hp<=0) Defeat(e);
+    // A distant ring of aqueduct arches supplies a second skyline rhythm.
+    for (int i=0;i<64;++i)
+    {
+        const float a=2*Pi*i/64;
+        if (std::sin(a)>.45f || std::abs(std::cos(a))<.055f) continue;
+        Arch({184*std::cos(a),-18,184*std::sin(a)},14,26,3,a+Pi/2);
+    }
+    // Trees along the boulevard and terraces, with restrained garden beds.
+    for (int z=26;z<140;z+=8)
+    {
+        if (z>80 && z<102) continue;
+        const float y=z<44 ? 20.4f : z<84 ? 9.4f : .4f;
+        for (int side : {-1,1})
+        {
+            Box({side*12.f,y,static_cast<float>(z)},3,5,.3f,{.30f,.39f,.24f,1});
+            Tree({side*12.f,y+.3f,static_cast<float>(z)},6.5f);
+        }
+    }
+    for (int i=0;i<80;++i)
+    {
+        const float a=2*Pi*i/80;
+        if (std::abs(std::sin(a))<.08f || std::abs(std::cos(a))<.08f) continue;
+        Tree({135*std::cos(a),.3f,135*std::sin(a)},5+(Hash(i)%3));
+    }
+    // Faceted cliffs and waterfalls around the moat; these are city scenery.
+    for (int i=0;i<80;++i)
+    {
+        const float a=2*Pi*i/80;
+        Cylinder({151*std::cos(a),-22,151*std::sin(a)},3.5f,8+(Hash(i)%10),
+                 {.35f,.38f,.34f,1},5,1.4f);
+        if (i%7==0)
+        {
+            const V p={152*std::cos(a),-21,152*std::sin(a)};
+            Box(p,3,1,20,{.40f,.69f,.72f,1},a+Pi/2);
+            Cylinder({p.x,-21.8f,p.z},5,.12f,{.61f,.78f,.75f,1},20);
+        }
+    }
+    m_landmarks={{{0,67,-7},L"중앙 왕성"},{{0,2,111},L"분수 광장"},
+                 {{0,15,145},L"라프도니아 정문"},{{64,36,43},L"시계탑 구역"},
+                 {{-61,32,42},L"교단 구역"},{{-104,10,-55},L"주거 구역"}};
 }
 
-void PrototypeWorld::Absorb(int slot)
-{
-    if (m_dead || m_dialogOpen || slot<0 || slot>=Slots()) return;
-    if (m_pending.empty()) { Toast(L"정수는 고블린 처치 시 낮은 확률로 드롭된다."); return; }
-    if (m_essences[slot]>=0) { Toast(L"이미 찬 슬롯이다. 신관에게 정수 제거를 의뢰하자."); return; }
-    m_essences[slot]=m_pending.front(); m_pending.erase(m_pending.begin());
-    Toast(L"고블린 정수 흡수 · 근접 마비독 / Q: 덫 생성\n인내심 +2 · 후각 +2 · 독내성 +3 · 손재주 +2 · 시각 +3");
-}
-
-void PrototypeWorld::UseTrap()
-{
-    if (m_dead || m_dialogOpen || m_area!=Area::Labyrinth) return;
-    if (!EssenceCount(0)) { Toast(L"고블린 정수를 흡수해야 덫을 생성할 수 있다."); return; }
-    if (m_trapCooldown>0) { Toast(L"덫이 아직 재사용 대기 중이다."); return; }
-    m_traps.push_back({m_x,m_y,12.f}); m_trapCooldown=6.f;
-    Toast(L"덫을 설치했다. 고블린을 유인하자.");
-}
-
-void PrototypeWorld::UseMedicine()
-{
-    if (m_dead || m_dialogOpen || m_medicineCooldown>0 || m_health>=100) return;
-    if (m_medicines==0) { Toast(L"회복약이 없다. 성지로 귀환하자."); return; }
-    --m_medicines; m_health=(std::min)(100,m_health+35); m_medicineCooldown=3.f;
-    Toast(L"회복약 사용 · 체력 35 회복");
-}
-
-void PrototypeWorld::WaitForOpening()
-{
-    if (m_dead || m_dialogOpen || m_area==Area::Labyrinth || m_gateOpen) return;
-    ++m_month; m_gateOpen=true; CreateCave();
-    Toast(L"다음 달 1일 자정 · 수정 동굴 입장 가능\n고블린과 보급 상자가 새로 배치된다. 첫 처치 경험치는 유지된다.");
-}
-
-void PrototypeWorld::RemoveEssence()
-{
-    if (m_dead || m_dialogOpen || NearestTarget().action!=Interaction::Shrine) return;
-    int slot=-1;
-    for (int i=0;i<Slots();++i) if (m_essences[i]>=0) slot=i;
-    if (slot<0 || m_coins<RemovalCost()) { Toast(L"흡수한 정수와 화폐 "+std::to_wstring(RemovalCost())+L"닢이 필요하다."); return; }
-    m_coins-=RemovalCost(); ++m_removals; m_essences[slot]=-1; m_traps.clear();
-    Toast(L"정수를 제거했다. 다음 비용: "+std::to_wstring(RemovalCost())+L"닢");
-}
-
-void PrototypeWorld::Die()
-{
-    m_health=0; m_dead=true; m_dialogOpen=false; m_moving=false; m_toastTime=0; m_attack=0;
-}
-
-void PrototypeWorld::ResetRun()
-{
-    m_enemies.clear(); m_traps.clear(); m_essences.fill(-1); m_pending.clear();
-    m_month=m_level=m_soul=1; m_health=100; m_body=10; m_mind=5; m_medicines=2;
-    m_stones=m_coins=m_experience=m_kills=m_removals=0;
-    m_firstKill=m_questAccepted=m_surveyed=m_reported=m_suppliesTaken=m_trained=m_resolveEarned=false;
-    m_dead=false; m_gateOpen=true; m_showHud=true; m_area=Area::Sanctuary;
-    m_x=m_cameraX=0; m_y=3; m_cameraY=2;
-    m_attack=m_invulnerable=m_stride=m_trapCooldown=m_medicineCooldown=0;
-    m_dialogOpen=m_moving=false;
-    Toast(L"바바리안 성지 · 첫 원정의 시작\n장로에게 다가가 E로 대화하자. 왼쪽 Shift: 달리기");
-}
-
-void PrototypeWorld::RestartAfterDeath() { if (m_dead) ResetRun(); }
-
-void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool running)
+void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 {
     m_time+=dt;
-    if (m_dead || m_dialogOpen) return;
-    for (float* timer : {&m_toastTime,&m_attack,&m_invulnerable,&m_trapCooldown,&m_medicineCooldown})
-        *timer=(std::max)(0.f,*timer-dt);
-    double dx=horizontal+2*vertical,dy=2*vertical-horizontal;
-    const double length=std::hypot(dx,dy);
-    m_moving=length>.01;
-    if (m_moving)
+    const float speed=65*dt*(fast ? 2.5f : 1.f)/m_zoom;
+    const float length=std::hypot(horizontal,vertical);
+    if (length>.01f)
     {
-        const double speed=(running ? 4.2 : 2.7)*dt/length;
-        Move(m_x,m_y,dx*speed,dy*speed); m_stride+=dt*(running ? 13 : 8);
+        const float h=horizontal/length*speed,v=vertical/length*speed;
+        m_cameraX+=h*std::cos(m_yaw)+v*std::sin(m_yaw);
+        m_cameraZ+=-h*std::sin(m_yaw)+v*std::cos(m_yaw);
+        const float radius=std::hypot(m_cameraX,m_cameraZ);
+        if (radius>225) { m_cameraX*=225/radius; m_cameraZ*=225/radius; }
+        m_view=0;
     }
-    if (m_area==Area::Labyrinth)
-    {
-        for (auto& trap : m_traps) trap.remaining-=dt;
-        for (auto& e : m_enemies)
-        {
-            if (e.hp<=0) continue;
-            for (float* timer : {&e.flash,&e.cooldown,&e.stun,&e.poisonCooldown})
-                *timer=(std::max)(0.f,*timer-dt);
-            for (auto& trap : m_traps)
-                if (trap.remaining>0 && Distance(e.x,e.y,trap.x,trap.y)<.8)
-                { e.stun=2.5f; e.windup=0; trap.remaining=0; }
-            if (e.stun>0) continue;
-            const double distance=Distance(m_x,m_y,e.x,e.y);
-            if (e.windup>0)
-            {
-                e.windup-=dt;
-                if (e.windup<=0)
-                {
-                    if (distance<1.35 && m_invulnerable<=0 && ClearPath(e.x,e.y,m_x,m_y))
-                    {
-                        m_health-=14; m_invulnerable=.5f;
-                        if (m_health<=0) { Die(); break; }
-                    }
-                    e.cooldown=1.1f;
-                }
-            }
-            else if (distance<1.15 && e.cooldown<=0 && ClearPath(e.x,e.y,m_x,m_y)) e.windup=.7f;
-            else if (distance>1 && distance<4.5 && ClearPath(e.x,e.y,m_x,m_y))
-            {
-                const double speed=1.25*dt/distance;
-                Move(e.x,e.y,(m_x-e.x)*speed,(m_y-e.y)*speed);
-            }
-        }
-        m_traps.erase(std::remove_if(m_traps.begin(),m_traps.end(),
-            [](const Trap& t) { return t.remaining<=0; }),m_traps.end());
-    }
-    const double follow=1.0-std::exp(-6.0*dt);
-    m_cameraX+=(m_x-m_cameraX)*follow; m_cameraY+=(m_y-1-m_cameraY)*follow;
 }
-
-void PrototypeWorld::Zoom(int direction)
+void PrototypeWorld::Zoom(int direction) { m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.55f,5.f); }
+void PrototypeWorld::Rotate(int direction)
 {
-    m_zoom=(std::clamp)(m_zoom+direction*.08f,.65f,1.45f);
+    m_yaw=std::remainder(m_yaw+direction*Pi/12,2*Pi);
+}
+void PrototypeWorld::TogglePitch() { m_pitch=m_pitch>.8f ? .65f : 1.12f; }
+void PrototypeWorld::Focus(int view)
+{
+    m_view=view; m_yaw=.12f; m_pitch=.65f;
+    m_cameraX=0; m_cameraZ=5; m_cameraHeight=12; m_zoom=.9f;
+    if (view==2) { m_cameraZ=115; m_cameraHeight=7; m_zoom=2.4f; }
+    if (view==3) { m_cameraZ=-5; m_cameraHeight=40; m_zoom=2.7f; }
+    if (view==4) { m_cameraX=88; m_cameraZ=45; m_cameraHeight=8; m_zoom=3; }
 }

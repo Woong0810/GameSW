@@ -2,92 +2,50 @@
 #include "PrototypeRenderer.h"
 #include <array>
 #include <cstdint>
-#include <random>
 #include <vector>
 
+// Rafdonia-only architectural blockout. All geometry is generated locally.
 class PrototypeWorld
 {
 public:
     explicit PrototypeWorld(PrototypeRenderer& renderer);
-    void Update(float dt, float horizontal, float vertical, bool running);
+    void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
-    void Interact();
-    void Attack();
-    void Absorb(int slot);
-    void RemoveEssence();
-    void UseTrap();
-    void UseMedicine();
-    void WaitForOpening();
-    void RestartAfterDeath();
     void Zoom(int direction);
-    void ToggleGrid() { m_grid = !m_grid; }
+    void Rotate(int direction);
+    void Focus(int view);
+    void TogglePitch();
+    void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
 private:
-    enum class Area { Sanctuary, City, Labyrinth };
-    enum class Kind { Hero, Guard, Clerk, Priest, Scout, Elder, Trainer, Enemy,
-                      Tower, Shop, Column, Brazier, Portal, ExitPortal, Crate, Crystal,
-                      Hut, Totem, Dummy, Rest, Road, Core, Rock };
-    struct Enemy
-    {
-        double x, y;
-        int hp = 52;
-        float cooldown = .8f, windup = 0, flash = 0, stun = 0, poisonCooldown = 0;
-    };
-    struct Drawable { double x, y; Kind kind; int detail = 0; };
-    struct Trap { double x, y; float remaining; };
-    enum class Interaction { None, Enter, Guild, Shrine, Scout, Return, ToCity,
-                             ToSanctuary, Elder, Trainer, Rest, Survey, Supplies };
-    struct Target { Interaction action; double x, y; const wchar_t* label; };
-    static std::uint64_t Hash(int x, int y, int seed);
-    static const wchar_t* EssenceName(int type);
-    bool Ground(int x, int y) const;
-    bool Walkable(double x, double y) const;
-    bool ClearPath(double ax, double ay, double bx, double by) const;
-    void Move(double& x, double& y, double dx, double dy) const;
-    void CreateCave();
-    void Enter(Area area);
-    void ResetRun();
-    std::vector<Drawable> Scenery() const;
-    std::vector<Target> Targets() const;
-    Target NearestTarget() const;
-    const wchar_t* AreaName() const;
-    std::wstring Objective() const;
-    void Say(const std::wstring& speaker, const std::wstring& words);
-    void Toast(const std::wstring& words);
-    int Slots() const { return m_level; }
-    int EssenceCount(int type) const;
-    int CombatPower() const;
-    int RemovalCost() const { return 15 * (m_removals + 1); }
-    void Defeat(Enemy& enemy);
-    void Die();
-    Point Project(double x, double y, float height = 0) const;
-    bool Visible(Point p, float margin = 250) const;
-    void Diamond(Point p, float w, float d, Color color);
-    void Box(Point p, float w, float d, float height, Color color);
-    void Ring(Point p, float rx, float ry, float thickness, Color color, float phase = 0);
-    void DrawGround();
-    void DrawProp(const Drawable& object);
-    void DrawActor(const Drawable& actor);
-    void DrawPortal(Point p, Color color, bool open, float size = 1.f);
-    void DrawUi();
-    void DrawMap(float x, float y, float scale);
+    struct V { float x, y, z; };
+    struct Face { std::array<V,3> vertices; Color color; };
+    struct Landmark { V position; const wchar_t* name; };
+    static std::uint32_t Hash(int value);
+    static Color Tint(Color color, float amount);
+    void Tri(V a,V b,V c,Color color,bool shade=true);
+    void Quad(V a,V b,V c,V d,Color color,bool shade=true);
+    void Box(V base,float width,float depth,float height,Color color,float angle=0);
+    void Cylinder(V base,float radius,float height,Color color,int segments=32,float topRadius=-1);
+    void Ring(float inner,float outer,float height,Color color,int segments=160);
+    void House(V base,float width,float depth,float height,Color roof,float angle);
+    void Tower(V base,float width,float height);
+    void Tree(V base,float height);
+    void Arch(V base,float span,float height,float depth,float angle=0);
+    void Wall(float radius,float base,float height,int sections);
+    void Fountain(V base,float radius);
+    void BuildCity();
+    float Scale() const;
+    V View(V point) const;
+    Point Project(V point) const;
+    void DrawBackdrop();
+    void DrawHud();
     PrototypeRenderer& m_renderer;
-    Area m_area = Area::Sanctuary;
-    std::vector<Enemy> m_enemies;
-    std::vector<Trap> m_traps;
-    std::array<int, 3> m_essences = {{-1, -1, -1}};
-    std::vector<int> m_pending;
-    std::mt19937 m_random{std::random_device{}()};
-    double m_x = 0, m_y = 3, m_cameraX = 0, m_cameraY = 2;
-    float m_time = 0, m_zoom = .95f, m_stride = 0, m_toastTime = 0;
-    float m_attack = 0, m_invulnerable = 0, m_trapCooldown = 0, m_medicineCooldown = 0;
-    int m_month = 1, m_health = 100, m_stones = 0, m_coins = 0;
-    int m_level = 1, m_experience = 0, m_body = 10, m_mind = 5, m_soul = 1;
-    int m_kills = 0, m_medicines = 2, m_removals = 0;
-    bool m_firstKill = false, m_questAccepted = false, m_surveyed = false, m_reported = false;
-    bool m_suppliesTaken = false, m_trained = false, m_resolveEarned = false;
-    bool m_dead = false, m_gateOpen = true, m_moving = false;
-    bool m_grid = false, m_atmosphere = true, m_showHud = true, m_dialogOpen = false;
-    std::wstring m_speaker, m_dialog, m_toast;
+    std::vector<Face> m_faces;
+    std::vector<Landmark> m_landmarks;
+    float m_time=0, m_zoom=1, m_yaw=.12f, m_pitch=.65f;
+    float m_cameraX=0, m_cameraZ=5, m_cameraHeight=12;
+    bool m_labels=false, m_atmosphere=true, m_showHud=true;
+    int m_view=1, m_houses=0;
 };
