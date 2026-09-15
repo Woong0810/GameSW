@@ -29,15 +29,15 @@ void PrototypeWorld::DrawBackdrop()
     for (int i=0;i<32;++i)
     {
         const float t=i/31.f;
-        m_renderer.Rect(0,h*i/32.f,w,h/32.f+1,{.32f+t*.13f,.42f+t*.14f,.48f+t*.09f,1});
+        m_renderer.Rect(0,h*i/32.f,w,h/32.f+1,{.12f+t*.08f,.17f+t*.09f,.24f+t*.08f,1});
     }
     if (m_atmosphere)
     {
-        m_renderer.Glow({w*.85f,h*.05f},w*.5f,h*.65f,{1.1f,.91f,.61f,.25f});
+        m_renderer.Glow({w*.85f,h*.05f},w*.5f,h*.65f,{.36f,.44f,.59f,.12f});
         for (int i=0;i<10;++i)
         {
             const float x=w*(i*.14f-.1f),y=h*(.12f+.04f*std::sin(i*1.7f));
-            m_renderer.Glow({x,y},w*.13f,h*.06f,{.76f,.80f,.78f,.16f});
+            m_renderer.Glow({x,y},w*.13f,h*.06f,{.30f,.36f,.43f,.12f});
         }
     }
 }
@@ -45,8 +45,11 @@ void PrototypeWorld::DrawBackdrop()
 void PrototypeWorld::Render()
 {
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
-    const std::array<ScreenLight,3> lights={{{w*.7f,h*.12f,w*1.3f,.3f,1.1f,1.04f,.89f},
-        {w*.4f,h*.6f,w,.10f,.85f,.96f,1.1f},{w*.5f,h*.5f,w,.08f,1.f,1.f,1.f}}};
+    const Point plaza=Project({0,2,111}),palace=Project({0,25,10});
+    // Cool overcast fill, with restrained warm accents anchored to city landmarks.
+    const std::array<ScreenLight,3> lights={{{w*.7f,h*.12f,w*1.3f,.16f,.64f,.78f,1.05f},
+        {plaza.x,plaza.y,35*Scale(),.28f,1.35f,.78f,.32f},
+        {palace.x,palace.y,24*Scale(),.18f,1.20f,.72f,.34f}}};
     m_renderer.Begin(m_time,m_atmosphere,lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
@@ -72,7 +75,7 @@ void PrototypeWorld::Render()
         {
             const float angle=i*6.2831853f/12+m_time*.003f;
             const Point p=Project({172*std::cos(angle),-12,172*std::sin(angle)});
-            m_renderer.Glow(p,24*scale,10*scale,{.70f,.78f,.76f,.16f});
+            m_renderer.Glow(p,24*scale,10*scale,{.32f,.40f,.46f,.14f});
         }
     m_renderer.EndScene();
     if (m_labels)

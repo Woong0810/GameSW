@@ -210,7 +210,8 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glUniform1i(m_atmosphere, atmosphere ? 1 : 0);
     glUniform1i(m_hdrScene, hdr ? 1 : 0);
     const Color env = m_post.environment ? m_environment : Color{ .62f, .72f, .82f, 1.f };
-    glUniform3f(m_environmentColor, env.r, env.g, env.b);
+    glUniform3f(m_environmentColor, env.r * m_post.environmentStrength,
+                env.g * m_post.environmentStrength, env.b * m_post.environmentStrength);
     std::array<float, 12> packed = {};
     for (size_t i = 0; i < lights.size(); ++i)
     {

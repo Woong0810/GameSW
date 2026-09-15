@@ -19,6 +19,7 @@ struct PostProcessSettings
 {
     bool enabled = true, bloom = true, vignette = true, edgeBlur = true, environment = true;
     float exposure = 1.35f;
+    float environmentStrength = 1.f; // Scene lighting; independent of the artistic FX toggle.
     float bloomThreshold = 0.8f, bloomStrength = 0.22f;
     float vignetteStrength = 0.48f, edgeBlurStrength = 0.85f;
     float edgeStart = 0.45f, edgeEnd = 1.15f;

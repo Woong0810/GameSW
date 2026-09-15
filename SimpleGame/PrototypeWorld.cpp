@@ -6,16 +6,18 @@
 namespace
 {
     constexpr float Pi=3.14159265359f;
-    constexpr Color Stone={.81f,.78f,.66f,1}, Trim={.94f,.88f,.71f,1};
-    constexpr Color Roof={.20f,.31f,.39f,1}, Gold={.72f,.54f,.24f,1};
-    constexpr Color Window={.14f,.23f,.28f,1}, Green={.30f,.40f,.24f,1};
+    constexpr Color Stone={.47f,.49f,.48f,1}, Trim={.61f,.60f,.54f,1};
+    constexpr Color Roof={.13f,.19f,.25f,1}, Gold={.52f,.39f,.19f,1};
+    constexpr Color Window={.07f,.11f,.15f,1}, Green={.18f,.25f,.20f,1};
+    constexpr Color WarmWindow={.95f,.65f,.30f,1};
+    constexpr Color Paving={.43f,.44f,.41f,1}, Water={.13f,.28f,.32f,1};
 }
 
 PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(renderer)
 {
     auto& post=m_renderer.Post();
-    post.exposure=1.22f; post.bloomStrength=.12f;
-    post.vignetteStrength=.22f; post.edgeBlurStrength=.18f;
+    post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
+    post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
     BuildCity();
     Focus(1);
@@ -37,7 +39,7 @@ void PrototypeWorld::Tri(V a,V b,V c,Color color,bool shade)
         const V n={u.y*v.z-u.z*v.y,u.z*v.x-u.x*v.z,u.x*v.y-u.y*v.x};
         const float length=std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z);
         if (length>.0001f)
-            color=Tint(color,.66f+.34f*(std::max)(0.f,(-.45f*n.x+.82f*n.y+.35f*n.z)/length));
+            color=Tint(color,.52f+.48f*(std::max)(0.f,(-.45f*n.x+.82f*n.y+.35f*n.z)/length));
     }
     m_faces.push_back({{{a,b,c}},color});
 }
@@ -102,8 +104,9 @@ void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle)
         for (int side : {-1,1})
         {
             const float x=side*w*.24f,y=h*.24f+floor*h*.43f;
+            const Color window=Hash(m_houses*11+floor*2+(side+1)/2)%7==0 ? WarmWindow : Window;
             Quad(at(x-.45f,y,d*.5f+.03f),at(x+.45f,y,d*.5f+.03f),
-                 at(x+.45f,y+1.25f,d*.5f+.03f),at(x-.45f,y+1.25f,d*.5f+.03f),Window,false);
+                 at(x+.45f,y+1.25f,d*.5f+.03f),at(x-.45f,y+1.25f,d*.5f+.03f),window,false);
         }
     Box(at(w*.22f,h+rise*.3f,-d*.2f),.8f,.8f,2,Stone,angle);
 }
@@ -176,10 +179,10 @@ void PrototypeWorld::Wall(float radius,float base,float height,int sections)
 void PrototypeWorld::Fountain(V p,float r)
 {
     Cylinder(p,r,1,Trim,48);
-    Cylinder({p.x,p.y+1.02f,p.z},r*.88f,.15f,{.28f,.61f,.66f,1},48);
+    Cylinder({p.x,p.y+1.02f,p.z},r*.88f,.15f,Water,48);
     Cylinder({p.x,p.y+1.2f,p.z},r*.22f,3,Stone,12);
     Cylinder({p.x,p.y+4.2f,p.z},r*.5f,.65f,Trim,32);
-    Cylinder({p.x,p.y+4.87f,p.z},r*.41f,.1f,{.42f,.76f,.78f,1},32);
+    Cylinder({p.x,p.y+4.87f,p.z},r*.41f,.1f,Tint(Water,1.2f),32);
     Cylinder({p.x,p.y+4.97f,p.z},.75f,4,Stone,8,.35f);
     Cylinder({p.x,p.y+8.97f,p.z},1.2f,2.1f,Gold,6,0);
 }
@@ -189,16 +192,16 @@ void PrototypeWorld::BuildCity()
     m_faces.clear(); m_houses=0;
     m_faces.reserve(100000);
     // Island, moat, two raised districts and a crown-like royal precinct.
-    Cylinder({0,-24,0},191,1.5f,{.18f,.34f,.38f,1},192);
-    Cylinder({0,-22,0},154,22,{.38f,.40f,.35f,1},128,150);
-    Cylinder({0,0,0},145,.12f,{.44f,.47f,.37f,1},192);
+    Cylinder({0,-24,0},191,1.5f,Water,192);
+    Cylinder({0,-22,0},154,22,{.26f,.29f,.28f,1},128,150);
+    Cylinder({0,0,0},145,.12f,{.29f,.32f,.27f,1},192);
     Cylinder({0,0,0},86,9,Stone,128);
     Cylinder({0,9,0},45,11,Stone,96);
-    Cylinder({0,20,0},42,.12f,{.67f,.68f,.52f,1},96);
+    Cylinder({0,20,0},42,.12f,{.38f,.40f,.32f,1},96);
     const float roads[][3]={{102,107,.17f},{121,126,.17f},{139,142,.17f},
                             {60,65,9.17f},{78,82,9.17f}};
     for (const auto& road : roads)
-        Ring(road[0],road[1],road[2],{.74f,.71f,.60f,1});
+        Ring(road[0],road[1],road[2],Paving);
     Ring(41,44,20.18f,Trim);
     // A straight processional avenue is kept free of buildings.
     for (int tier=0;tier<3;++tier)
@@ -206,7 +209,7 @@ void PrototypeWorld::BuildCity()
         const float y=tier==0 ? .22f : tier==1 ? 9.22f : 20.22f;
         const float edge=tier==0 ? 142.f : tier==1 ? 84.f : 43.f;
         Box({0,y,0},16,edge*2,.12f,Trim);
-        Box({0,y,0},edge*2,11,.10f,{.75f,.72f,.61f,1});
+        Box({0,y,0},edge*2,11,.10f,Paving);
     }
     // The lower road surfaces inside raised tiers are hidden by depth testing.
     for (int z=56;z<141;z+=7)
@@ -238,7 +241,7 @@ void PrototypeWorld::BuildCity()
             if (std::abs(x)<12 || std::abs(z)<10) continue;
             if (std::hypot(x,z-111)<22 || std::hypot(x-64,z-43)<15 ||
                 std::hypot(x+61,z-42)<14) continue;
-            const Color roof=hash%4==0 ? Color{.50f,.31f,.22f,1} : Tint(Roof,.85f+(hash%25)*.015f);
+            const Color roof=hash%4==0 ? Color{.31f,.23f,.20f,1} : Tint(Roof,.85f+(hash%25)*.015f);
             House({x,base,z},5.f+(hash%3),5.5f+((hash>>4)%3),5.f+((hash>>8)%6),roof,a+Pi/2);
         }
     }
@@ -316,7 +319,7 @@ void PrototypeWorld::BuildCity()
         const float y=z<44 ? 20.4f : z<84 ? 9.4f : .4f;
         for (int side : {-1,1})
         {
-            Box({side*12.f,y,static_cast<float>(z)},3,5,.3f,{.30f,.39f,.24f,1});
+            Box({side*12.f,y,static_cast<float>(z)},3,5,.3f,Green);
             Tree({side*12.f,y+.3f,static_cast<float>(z)},6.5f);
         }
     }
@@ -331,12 +334,12 @@ void PrototypeWorld::BuildCity()
     {
         const float a=2*Pi*i/80;
         Cylinder({151*std::cos(a),-22,151*std::sin(a)},3.5f,8+(Hash(i)%10),
-                 {.35f,.38f,.34f,1},5,1.4f);
+                 {.25f,.29f,.28f,1},5,1.4f);
         if (i%7==0)
         {
             const V p={152*std::cos(a),-21,152*std::sin(a)};
-            Box(p,3,1,20,{.40f,.69f,.72f,1},a+Pi/2);
-            Cylinder({p.x,-21.8f,p.z},5,.12f,{.61f,.78f,.75f,1},20);
+            Box(p,3,1,20,{.23f,.39f,.43f,1},a+Pi/2);
+            Cylinder({p.x,-21.8f,p.z},5,.12f,{.34f,.46f,.47f,1},20);
         }
     }
     m_landmarks={{{0,67,-7},L"중앙 왕성"},{{0,2,111},L"분수 광장"},
