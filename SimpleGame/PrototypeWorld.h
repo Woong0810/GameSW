@@ -17,6 +17,7 @@ public:
     void TogglePitch();
     void FollowPlayer();
     void ToggleObservation();
+    void ResetStudy();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -39,6 +40,15 @@ private:
     void Arch(V base,float span,float height,float depth,float angle=0);
     void Fountain(V base,float radius);
     void BuildCity();
+    void BuildScaleStudy();
+    void StudyFocus(int view);
+    void DrawStudyHud();
+    void DrawStudyMeasures();
+    static constexpr float StudyRoadWidth=12.f;
+    static constexpr float StudyPlayerHeight=2.f;
+    static constexpr float StudyWalkSpeed=2.6f;
+    static constexpr float StudyRunSpeed=5.2f;
+    bool m_scaleStudy=true;
     void BuildNoumtree();
     void CityWall(V a,V b,float height);
     void Roadway(V a,V b,float width);

@@ -5,6 +5,7 @@
 
 void PrototypeWorld::DrawHud()
 {
+    if (m_scaleStudy) { DrawStudyHud(); return; }
     if (!m_showHud) return;
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     const float u=(std::min)(w/1280.f,h/800.f);

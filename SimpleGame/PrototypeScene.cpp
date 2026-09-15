@@ -31,7 +31,7 @@ void PrototypeWorld::DrawBackdrop()
         const float t=i/31.f;
         m_renderer.Rect(0,h*i/32.f,w,h/32.f+1,{.12f+t*.08f,.17f+t*.09f,.24f+t*.08f,1});
     }
-    if (m_atmosphere)
+    if (m_atmosphere && !m_scaleStudy)
     {
         m_renderer.Glow({w*.85f,h*.05f},w*.5f,h*.65f,{.36f,.44f,.59f,.12f});
         for (int i=0;i<10;++i)
@@ -47,9 +47,11 @@ void PrototypeWorld::Render()
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     const Point plaza=Project({0,2,220}),palace=Project({0,20,-40});
     // Cool overcast fill, with restrained warm accents anchored to city landmarks.
-    const std::array<ScreenLight,3> lights={{{w*.7f,h*.12f,w*1.3f,.16f,.64f,.78f,1.05f},
+    std::array<ScreenLight,3> lights={{{w*.7f,h*.12f,w*1.3f,.16f,.64f,.78f,1.05f},
         {plaza.x,plaza.y,35*Scale(),.28f,1.35f,.78f,.32f},
         {palace.x,palace.y,24*Scale(),.18f,1.20f,.72f,.34f}}};
+    if (m_scaleStudy) lights={{{w*.5f,h*.1f,w*1.5f,.20f,.9f,.95f,1.f},
+                               {0,0,1,0,1,1,1},{0,0,1,0,1,1,1}}};
     m_renderer.Begin(m_time,m_atmosphere,lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
@@ -73,7 +75,7 @@ void PrototypeWorld::Render()
     m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
     m_renderer.SetDepthEnabled(false);
     // Sparse animated mist softens the island's edge without covering the central avenue.
-    if (m_atmosphere)
+    if (m_atmosphere && !m_scaleStudy)
         for (int i=0;i<12;++i)
         {
             const float angle=i*6.2831853f/12+m_time*.003f;
@@ -82,7 +84,7 @@ void PrototypeWorld::Render()
         }
     m_renderer.EndScene();
     // A small locator remains visible through tall buildings without changing their rendering.
-    const Point player=Project({m_player.x,m_player.y+3.6f,m_player.z});
+    const Point player=Project({m_player.x,m_player.y+(m_scaleStudy ? StudyPlayerHeight+.3f : 3.6f),m_player.z});
     if (m_showHud && player.x>40 && player.x<w-40 && player.y>25 && player.y<h-100)
     {
         m_renderer.Rect(player.x-35,player.y-23,70,22,{.05f,.07f,.09f,.88f});
@@ -90,7 +92,8 @@ void PrototypeWorld::Render()
         m_renderer.Polygon({{player.x-4,player.y-1},{player.x+4,player.y-1},
                             {player.x,player.y+4}},{.94f,.81f,.50f,1});
     }
-    if (m_labels)
+    if (m_scaleStudy && m_labels) DrawStudyMeasures();
+    if (m_labels && !m_scaleStudy)
         for (const auto& landmark : m_landmarks)
         {
             const Point p=Project(landmark.position);

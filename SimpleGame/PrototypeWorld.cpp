@@ -19,8 +19,11 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    BuildCity();
-    FollowPlayer();
+    // Keep the full city generator available, but do not run it during scale approval.
+    post.enabled=false;
+    post.exposure=1.1f; post.environmentStrength=.95f;
+    BuildScaleStudy();
+    ResetStudy();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -169,7 +172,8 @@ void PrototypeWorld::Fountain(V p,float r)
 void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 {
     m_time+=dt;
-    const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : 12*dt*(fast ? 1.8f : 1.f);
+    const float walkSpeed=m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12*(fast ? 1.8f : 1.f);
+    const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : walkSpeed*dt;
     const float length=std::hypot(horizontal,vertical);
     m_moving=false;
     if (length>.01f)
@@ -181,7 +185,8 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         {
             m_cameraX+=dx; m_cameraZ+=dz;
             const float radius=std::hypot(m_cameraX,m_cameraZ);
-            if (radius>390) { m_cameraX*=390/radius; m_cameraZ*=390/radius; }
+            const float limit=m_scaleStudy ? 45.f : 390.f;
+            if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
             m_view=0;
         }
         else
@@ -199,12 +204,12 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         const float blend=1-std::exp(-12*dt);
         m_cameraX+=(m_player.x-m_cameraX)*blend;
         m_cameraZ+=(m_player.z-m_cameraZ)*blend;
-        m_cameraHeight+=(m_player.y+2-m_cameraHeight)*blend;
+        m_cameraHeight+=(m_player.y+(m_scaleStudy ? 1.5f : 2.f)-m_cameraHeight)*blend;
     }
 }
 void PrototypeWorld::Zoom(int direction)
 {
-    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.35f,10.f);
+    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),m_scaleStudy ? 2.5f : .35f,m_scaleStudy ? 18.f : 10.f);
     if (!m_observing) m_walkZoom=m_zoom;
 }
 void PrototypeWorld::Rotate(int direction)
@@ -214,6 +219,7 @@ void PrototypeWorld::Rotate(int direction)
 void PrototypeWorld::TogglePitch() { m_pitch=m_pitch>.8f ? .65f : 1.12f; }
 void PrototypeWorld::Focus(int view)
 {
+    if (m_scaleStudy) { StudyFocus(view); return; }
     if (!m_observing) m_walkZoom=m_zoom;
     m_observing=true;
     m_view=view; m_yaw=.05f; m_pitch=.8f;
@@ -229,7 +235,7 @@ void PrototypeWorld::Focus(int view)
 void PrototypeWorld::FollowPlayer()
 {
     m_observing=false; m_view=0; m_zoom=m_walkZoom;
-    m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+2;
+    m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+(m_scaleStudy ? 1.5f : 2.f);
 }
 
 void PrototypeWorld::ToggleObservation()
@@ -245,10 +251,11 @@ void PrototypeWorld::Block(V base,float width,float depth,float height,float ang
 
 bool PrototypeWorld::CanStand(V p) const
 {
-    constexpr float radius=.65f;
+    const float radius=m_scaleStudy ? .40f : .65f;
     for (const auto& obstacle : m_obstacles)
     {
-        if (p.y+3<=obstacle.base.y || p.y+.35f>=obstacle.base.y+obstacle.height) continue;
+        if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)<=obstacle.base.y ||
+            p.y+.35f>=obstacle.base.y+obstacle.height) continue;
         const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
         const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
         const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
@@ -277,6 +284,7 @@ void PrototypeWorld::MovePlayer(float dx,float dz)
 
 void PrototypeWorld::BuildPlayer()
 {
+    const size_t firstFace=m_faces.size();
     // Temporary barbarian assembled from geometry; replace with the user's sprite later.
     const float swing=m_moving ? std::sin(m_stride)*.32f : 0;
     const float bob=m_moving ? std::abs(std::sin(m_stride))*.08f : 0;
@@ -300,4 +308,12 @@ void PrototypeWorld::BuildPlayer()
     for (int side : {-1,1}) Box(at(side*.16f,2.79f+bob,.33f),.10f,.04f,.09f,Window,-m_facing);
     Box(at(.98f,.70f+bob,.2f),.12f,.12f,1.7f,leather,-m_facing);
     Box(at(1.14f,1.88f+bob,.2f),.63f,.20f,.54f,{.64f,.68f,.69f,1},-m_facing);
+    if (m_scaleStudy)
+    {
+        const float scale=StudyPlayerHeight/3.25f;
+        for (size_t i=firstFace;i<m_faces.size();++i)
+            for (V& p : m_faces[i].vertices)
+                p={m_player.x+(p.x-m_player.x)*scale,m_player.y+(p.y-m_player.y)*scale,
+                   m_player.z+(p.z-m_player.z)*scale};
+    }
 }

@@ -83,6 +83,7 @@ void PrototypeWorld::CityWall(V a,V b,float height)
 
 void PrototypeWorld::BuildCity()
 {
+    m_scaleStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear(); m_houses=0;
     m_faces.reserve(260000);
     // Irregular convex enclosure. District outlines are clipped nearest-centre cells,
@@ -410,6 +411,11 @@ void PrototypeWorld::BuildNoumtree()
 
 bool PrototypeWorld::Ground(float x,float z,float& height) const
 {
+    if (m_scaleStudy)
+    {
+        height=.04f;
+        return x>=-27.5f && x<=27.5f && z>=-29.5f && z<=29.5f;
+    }
     // Flat connected city streets. Old circular terrace/stair tests must not survive this map.
     height=.4f;
     return Inside(m_boundary,x,z) || (std::abs(x)<=7.1f && z>=264 && z<=310.2f);
