@@ -20,6 +20,7 @@ void PrototypeWorld::BuildScaleStudy()
 
     // Exactly one building: 8 x 10 m footprint, 3 x 3.5 m floors, 3 m roof rise.
     // Facade faces the road (-X). No generated plots, signs, garden or street furniture.
+    m_buildingFaceBegin=m_faces.size();
     Box({14,0,0},8,10,10.5f,stone);
     Block({14,0,0},8,10,13.5f);
     Quad({9.6f,10.5f,-5.4f},{9.6f,10.5f,5.4f},{14,13.5f,5.4f},{14,13.5f,-5.4f},roof);
@@ -39,6 +40,7 @@ void PrototypeWorld::BuildScaleStudy()
     }
     Quad({9.96f,.02f,-.6f},{9.96f,2.2f,-.6f},{9.96f,2.2f,.6f},{9.96f,.02f,.6f},
          {.28f,.23f,.19f,1},false);
+    m_buildingFaceEnd=m_faces.size();
 
     // Plain wall segment, not the complete fortifications. No towers or gate yet.
     Box({0,0,-25},48,3,30,{.48f,.51f,.52f,1});
@@ -49,6 +51,7 @@ void PrototypeWorld::ResetStudy()
 {
     if (!m_scaleStudy) { FollowPlayer(); return; }
     m_player={0,.04f,8}; m_moving=false; m_stride=0; m_facing=3.14159265f;
+    m_buildingOpacity=1.f; m_occlusionHold=0;
     StudyFocus(2);
 }
 
@@ -102,7 +105,7 @@ void PrototypeWorld::DrawStudyHud()
     const Color panel={.05f,.07f,.09f,.92f},white={.91f,.92f,.90f,1},muted={.69f,.75f,.77f,1};
     m_renderer.Rect(20*u,20*u,312*u,73*u,panel);
     m_renderer.Text(36*u,30*u,L"1단계 · 크기와 카메라",white,23*u,286*u);
-    m_renderer.Text(36*u,66*u,L"도시 생성 중지 / 건물 한 채만 검토",muted,13*u,286*u);
+    m_renderer.Text(36*u,66*u,std::wstring(L"F9 건물 자동 반투명: ")+(m_occlusionFade ? L"켜짐" : L"꺼짐"),muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
     std::wostringstream camera;
     camera<<L"각도 "<<static_cast<int>(m_pitch*180/3.14159265f)<<L"°  ·  화면 폭 "

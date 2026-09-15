@@ -40,6 +40,7 @@ public:
     void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3>& lights);
     void Flush(bool world, GLuint texture = 0);
     void SetDepthEnabled(bool enabled);
+    void SetDepthWrite(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
     // Resolve the complete world image before drawing any UI/text.
     void EndScene();

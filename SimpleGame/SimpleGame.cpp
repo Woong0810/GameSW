@@ -94,6 +94,7 @@ namespace
         if (!world) return;
         if (key==GLUT_KEY_F1) world->ToggleGrid();
         if (key==GLUT_KEY_F2) world->ToggleAtmosphere();
+        if (key==GLUT_KEY_F9) world->ToggleOcclusionFade();
         auto& post=renderer->Post();
         if (key==GLUT_KEY_F3) post.enabled=!post.enabled;
         if (key==GLUT_KEY_F4) post.bloom=!post.bloom;
@@ -152,6 +153,7 @@ int main(int argc,char** argv)
              <<"TAB walk/observation | R reset player and camera | H HUD\n"
              <<"1 scale overview | 2 default walk camera | 3 higher walk camera\n"
              <<"F1 measurements | F2 lighting | ESC close\n"
+             <<"F9 automatic building transparency (independent of post FX)\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
              <<"Step 01 only: 2m player, 12m road, one three-storey building, 30m wall segment.\n"

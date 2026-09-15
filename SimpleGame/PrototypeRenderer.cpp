@@ -259,6 +259,13 @@ void PrototypeRenderer::SetDepthEnabled(bool enabled)
     else glDisable(GL_DEPTH_TEST);
 }
 
+void PrototypeRenderer::SetDepthWrite(bool enabled)
+{
+    // Submit the previous pass before changing depth writes for transparent geometry.
+    Flush(true);
+    glDepthMask(enabled ? GL_TRUE : GL_FALSE);
+}
+
 void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color)
 {
     m_vertices.push_back({a.x,a.y,color.r,color.g,color.b,color.a,0,0,da});

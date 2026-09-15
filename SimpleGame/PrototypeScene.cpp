@@ -58,8 +58,7 @@ void PrototypeWorld::Render()
     const float scale=Scale();
     const size_t cityFaces=m_faces.size();
     BuildPlayer();
-    for (const auto& face : m_faces)
-    {
+    const auto drawFace=[&](const Face& face,float opacity) {
         std::array<Point,3> p;
         std::array<float,3> depth;
         for (size_t i=0;i<3;++i)
@@ -69,8 +68,34 @@ void PrototypeWorld::Render()
             depth[i]=-v.z/1200.f;
         }
         if ((std::max)({p[0].x,p[1].x,p[2].x})<0 || (std::min)({p[0].x,p[1].x,p[2].x})>w ||
-            (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) continue;
-        m_renderer.DepthTriangle(p[0],p[1],p[2],depth[0],depth[1],depth[2],face.color);
+            (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) return;
+        Color color=face.color; color.a*=opacity;
+        m_renderer.DepthTriangle(p[0],p[1],p[2],depth[0],depth[1],depth[2],color);
+    };
+    const bool fading=m_scaleStudy && m_buildingOpacity<.999f && m_buildingFaceEnd<=cityFaces;
+    for (size_t i=0;i<m_faces.size();++i)
+    {
+        if (fading && i>=m_buildingFaceBegin && i<m_buildingFaceEnd) continue;
+        drawFace(m_faces[i],1.f);
+    }
+    if (fading)
+    {
+        // Opaque terrain/player first. Keep depth testing, but don't let a transparent
+        // wall write depth and hide the character. Sort all building faces far-to-near.
+        struct TransparentFace { size_t index; float depth; };
+        std::vector<TransparentFace> sorted;
+        sorted.reserve(m_buildingFaceEnd-m_buildingFaceBegin);
+        for (size_t i=m_buildingFaceBegin;i<m_buildingFaceEnd;++i)
+        {
+            const auto& v=m_faces[i].vertices;
+            sorted.push_back({i,(View(v[0]).z+View(v[1]).z+View(v[2]).z)/3});
+        }
+        std::stable_sort(sorted.begin(),sorted.end(),[](const TransparentFace& a,const TransparentFace& b) {
+            return a.depth<b.depth;
+        });
+        m_renderer.SetDepthWrite(false);
+        for (const auto& face : sorted) drawFace(m_faces[face.index],m_buildingOpacity);
+        m_renderer.SetDepthWrite(true);
     }
     m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
     m_renderer.SetDepthEnabled(false);
@@ -103,4 +128,40 @@ void PrototypeWorld::Render()
         }
     DrawHud();
     m_renderer.Flush(false);
+}
+
+bool PrototypeWorld::BuildingOccludesPlayer() const
+{
+    if (!m_scaleStudy || m_buildingFaceBegin>=m_buildingFaceEnd || m_buildingFaceEnd>m_faces.size()) return false;
+    // Test several points on the player's visible body against the actual roof/facade
+    // triangles. Camera-space XY is independent of zoom; Z distinguishes front/back.
+    for (float height : {.25f,.55f,.90f})
+        for (float side : {-.28f,0.f,.28f})
+        {
+            const V p=View({m_player.x+side*std::cos(m_yaw),m_player.y+StudyPlayerHeight*height,
+                            m_player.z-side*std::sin(m_yaw)});
+            for (size_t i=m_buildingFaceBegin;i<m_buildingFaceEnd;++i)
+            {
+                const auto& face=m_faces[i];
+                const V a=View(face.vertices[0]),b=View(face.vertices[1]),c=View(face.vertices[2]);
+                const float area=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+                if (std::abs(area)<.00001f) continue;
+                const float u=((b.y-c.y)*(p.x-c.x)+(c.x-b.x)*(p.y-c.y))/area;
+                const float v=((c.y-a.y)*(p.x-c.x)+(a.x-c.x)*(p.y-c.y))/area;
+                const float t=1-u-v;
+                if (u>=0 && v>=0 && t>=0 && u*a.z+v*b.z+t*c.z>p.z+.03f) return true;
+            }
+        }
+    return false;
+}
+
+void PrototypeWorld::UpdateBuildingFade(float dt)
+{
+    if (!m_scaleStudy) return;
+    if (m_occlusionFade && BuildingOccludesPlayer()) m_occlusionHold=.12f;
+    else m_occlusionHold=(std::max)(0.f,m_occlusionHold-dt);
+    const bool hidden=m_occlusionFade && m_occlusionHold>0;
+    const float target=hidden ? OccludedBuildingOpacity : 1.f;
+    const float speed=(1.f-OccludedBuildingOpacity)/(hidden ? .20f : .32f);
+    m_buildingOpacity+=(std::clamp)(target-m_buildingOpacity,-speed*dt,speed*dt);
 }

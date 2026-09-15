@@ -206,6 +206,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         m_cameraZ+=(m_player.z-m_cameraZ)*blend;
         m_cameraHeight+=(m_player.y+(m_scaleStudy ? 1.5f : 2.f)-m_cameraHeight)*blend;
     }
+    UpdateBuildingFade(dt);
 }
 void PrototypeWorld::Zoom(int direction)
 {

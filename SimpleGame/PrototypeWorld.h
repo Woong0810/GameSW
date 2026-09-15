@@ -18,6 +18,7 @@ public:
     void FollowPlayer();
     void ToggleObservation();
     void ResetStudy();
+    void ToggleOcclusionFade() { m_occlusionFade=!m_occlusionFade; }
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -44,6 +45,12 @@ private:
     void StudyFocus(int view);
     void DrawStudyHud();
     void DrawStudyMeasures();
+    bool BuildingOccludesPlayer() const;
+    void UpdateBuildingFade(float dt);
+    size_t m_buildingFaceBegin=0, m_buildingFaceEnd=0;
+    float m_buildingOpacity=1.f, m_occlusionHold=0.f;
+    bool m_occlusionFade=true;
+    static constexpr float OccludedBuildingOpacity=.18f;
     static constexpr float StudyRoadWidth=12.f;
     static constexpr float StudyPlayerHeight=2.f;
     static constexpr float StudyWalkSpeed=2.6f;
