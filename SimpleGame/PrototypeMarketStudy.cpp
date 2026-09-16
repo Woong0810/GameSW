@@ -29,7 +29,7 @@ void PrototypeWorld::BuildMarketStudy()
     m_marketStudy=true; m_scaleStudy=true; m_streetStudy=false; m_layoutStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
     m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_marketLamps.clear(); m_houses=0;
-    // Two connected local blocks inside district 5: X [-34,34], Z [-110,42].
+    // Market and northern workshops; BuildServiceBlock adds the eastern L-shaped extension.
     Box({0,-.3f,-34},68,152,.3f,{.30f,.32f,.31f,1});
     const auto pave=[&](float x,float z,float width,float depth,float y,Color color) {
         PaveStudy(x,z,width,depth,y,color);
@@ -102,4 +102,5 @@ void PrototypeWorld::BuildMarketStudy()
         {{-20,.1f,24.5f},L"상점 뒤편 골목"},{{20,.1f,11.5f},L"상업 연결 골목"},
         {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}};
     BuildWorkshopBlock();
+    BuildServiceBlock();
 }
