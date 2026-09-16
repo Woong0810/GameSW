@@ -45,7 +45,7 @@ void PrototypeWorld::BuildLayoutStudy()
         {L"11 라비기온",{125,0,-185},{},{.40f,.44f,.47f,1}},
         {L"12 라비기온",{-65,0,-215},{},{.44f,.48f,.50f,1}},
         {L"13 라비기온",{-193,0,-110},{},{.38f,.42f,.46f,1}},
-        {L"14 비프론",{-226,0,35},{},{.35f,.27f,.27f,1}}
+        {L"14 구역 · 추후 확정",{-226,0,35},{},{.33f,.34f,.35f,1}}
     };
     // Authored from the supplied diagram: core disk, inner band, outer band.
     // Shared 1-degree samples keep adjoining arcs identical, including at the seam.
@@ -192,7 +192,7 @@ void PrototypeWorld::DrawLayoutHud()
     if (!m_showHud) return;
     m_renderer.Rect(20*u,18*u,w-40*u,96*u,ink);
     m_renderer.Text(36*u,28*u,L"3단계 · 참조 도식 기반 14구역",white,22*u,w-72*u);
-    m_renderer.Text(36*u,60*u,L"황토: 왕가·상업 / 녹색: 노움트리 / 회색: 주거 / 적갈색: 비프론 / 청록 사각형: 포탈 광장 7곳",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,60*u,L"황토: 왕가·상업 / 녹색: 노움트리 / 회색: 주거·14구역 / 청록 사각형: 포탈 광장 7곳",muted,13*u,w-72*u);
     std::array<float,5> area={};
     for (size_t i=0;i<m_districts.size();++i)
     {
@@ -209,11 +209,11 @@ void PrototypeWorld::DrawLayoutHud()
     float total=0; for (float value : area) total+=value;
     std::wostringstream ratios;
     ratios<<std::fixed<<std::setprecision(1)<<L"면적 비율(인구 아님): ";
-    const wchar_t* names[]={L"카르논",L"컴멜비",L"노움트리",L"라비기온",L"비프론"};
+    const wchar_t* names[]={L"카르논",L"컴멜비",L"노움트리",L"라비기온",L"14구역"};
     for (size_t i=0;i<area.size();++i) ratios<<names[i]<<L" "<<(total>0 ? area[i]*100/total : 0)<<L"%  ";
     m_renderer.Text(36*u,86*u,ratios.str(),muted,12*u,w-72*u);
     m_renderer.Rect(20*u,h-103*u,w-40*u,83*u,ink);
     m_renderer.Text(36*u,h-93*u,L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · 1 전체 · 2 평면 · R 초기화 · 9 거리 샘플 · 8 배치도",white,13*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"3 카르논 · 4 주거 · 5 상업 · 6 노움트리 · 7 비프론 / 0 시장 거리 · L 도로 · F1 구역명 · H 안내",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,h-68*u,L"3 카르논 · 4 주거 · 5 상업 · 6 노움트리 · 7 14구역 / 0 시장 거리 · L 도로 · F1 구역명 · H 안내",muted,13*u,w-72*u);
     m_renderer.Text(36*u,h-43*u,L"축약 배치 검토용: 실제 크기·도보 시간 아님 / 성문·왕성·키아르비스는 자리만 표시 / 세부 건물 없음",muted,12*u,w-72*u);
 }
