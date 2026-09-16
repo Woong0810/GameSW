@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
 
 void PrototypeWorld::SelectStudy(bool layout)
 {
@@ -13,7 +14,7 @@ void PrototypeWorld::SelectStudy(bool layout)
     {
         BuildLayoutStudy();
         m_labels=true;
-        LayoutFocus(1);
+        LayoutFocus(2);
     }
     else
     {
@@ -29,54 +30,93 @@ void PrototypeWorld::BuildLayoutStudy()
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
     m_fadeBuildings.clear(); m_houses=0;
     // Compressed planning coordinates, NOT metres or a walkable city simulation.
-    m_boundary={{-315,0,-80},{-245,0,-225},{-70,0,-270},{120,0,-250},
-        {285,0,-145},{325,0,45},{260,0,200},{110,0,275},
-        {-80,0,275},{-250,0,210},{-320,0,60}};
     m_districts={
-        {L"1 카르논",{-10,0,-10},{},{.65f,.59f,.44f,1}},
-        {L"2 컴멜비",{-90,0,-75},{},{.50f,.44f,.36f,1}},
-        {L"3 컴멜비",{-100,0,40},{},{.55f,.48f,.39f,1}},
-        {L"4 컴멜비",{-10,0,100},{},{.51f,.45f,.37f,1}},
-        {L"5 컴멜비",{80,0,30},{},{.57f,.50f,.40f,1}},
-        {L"6 노움트리",{200,0,-10},{},{.27f,.52f,.25f,1}},
-        {L"7 라비기온",{-175,0,-165},{},{.39f,.43f,.46f,1}},
-        {L"8 라비기온",{-225,0,-25},{},{.43f,.46f,.49f,1}},
-        {L"9 라비기온",{-170,0,115},{},{.38f,.42f,.44f,1}},
-        {L"10 라비기온",{-70,0,220},{},{.44f,.47f,.49f,1}},
-        {L"11 라비기온",{100,0,195},{},{.40f,.44f,.47f,1}},
-        {L"12 라비기온",{120,0,-180},{},{.44f,.48f,.50f,1}},
-        {L"13 라비기온",{-20,0,-185},{},{.38f,.42f,.46f,1}},
-        {L"14 비프론",{-240,0,190},{},{.35f,.27f,.27f,1}}
+        {L"1 황도 · 카르논",{0,0,0},{},{.65f,.59f,.44f,1}},
+        {L"2 컴멜비",{72,0,-113},{},{.50f,.44f,.36f,1}},
+        {L"3 컴멜비",{-88,0,-109},{},{.55f,.48f,.39f,1}},
+        {L"4 컴멜비",{-135,0,18},{},{.51f,.45f,.37f,1}},
+        {L"5 컴멜비",{0,0,135},{},{.57f,.50f,.40f,1}},
+        {L"6 노움트리",{125,0,20},{},{.27f,.52f,.25f,1}},
+        {L"7 라비기온",{-142,0,178},{},{.39f,.43f,.46f,1}},
+        {L"8 라비기온",{30,0,220},{},{.43f,.46f,.49f,1}},
+        {L"9 라비기온",{190,0,135},{},{.38f,.42f,.44f,1}},
+        {L"10 라비기온",{228,0,-35},{},{.44f,.47f,.49f,1}},
+        {L"11 라비기온",{125,0,-185},{},{.40f,.44f,.47f,1}},
+        {L"12 라비기온",{-65,0,-215},{},{.44f,.48f,.50f,1}},
+        {L"13 라비기온",{-193,0,-110},{},{.38f,.42f,.46f,1}},
+        {L"14 비프론",{-226,0,35},{},{.35f,.27f,.27f,1}}
     };
-    // Clip shared half-planes so every district has a closed non-overlapping cell.
-    // This is a review proposal; seeds can move after area/adjacency feedback.
-    for (size_t i=0;i<m_districts.size();++i)
+    // Authored from the supplied diagram: core disk, inner band, outer band.
+    // Shared 1-degree samples keep adjoining arcs identical, including at the seam.
+    const auto polar=[](float radius,int degree) -> V {
+        const float angle=((degree%360+360)%360)*3.14159265359f/180;
+        return {radius*std::cos(angle),0,radius*std::sin(angle)};
+    };
+    const auto arc=[&](std::vector<V>& poly,float radius,int first,int last) {
+        const int step=first<=last ? 1 : -1;
+        for (int a=first;;a+=step) { poly.push_back(polar(radius,a)); if (a==last) break; }
+    };
+    const auto band=[&](int number,int innerStart,int innerEnd,int outerStart,int outerEnd,float innerRadius,float outerRadius) {
+        auto& poly=m_districts[number-1].boundary;
+        arc(poly,outerRadius,outerStart,outerEnd);
+        arc(poly,innerRadius,innerEnd,innerStart);
+    };
+    arc(m_boundary,260,0,359);
+    arc(m_districts[0].boundary,90,0,359);
+    band(2,-92,-27,-94,-28,90,175);
+    band(3,194,268,196,266,90,175);
+    band(4,124,194,125,196,90,175);
+    band(5,58,124,54,125,90,175);
+    // District 6's outer edge cuts inward as a straight chord, not a radial wedge.
+    auto& green=m_districts[5].boundary;
+    green.push_back(polar(175,-28));
+    arc(green,175,41,54);
+    arc(green,90,58,-27);
+    band(7,100,146,99,147,175,260);
+    band(8,54,100,56,99,175,260);
+    // District 9 wraps around that chord; retain this concavity in the mesh.
+    auto& nine=m_districts[8].boundary;
+    arc(nine,260,11,56);
+    arc(nine,175,54,41);
+    arc(nine,175,-28,12);
+    band(10,-38,12,-38,11,175,260);
+    band(11,-86,-38,-86,-38,175,260);
+    band(12,-124,-86,-124,-86,175,260);
+    band(13,-170,-124,-169,-124,175,260);
+    band(14,146,190,147,191,175,260);
+
+    // Annular and bent regions are concave. A triangle fan would paint across
+    // the core/adjacent districts, so triangulate actual boundaries with ear clipping.
+    const auto cross=[](V a,V b,V c) { return (b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x); };
+    for (auto& district : m_districts)
     {
-        auto poly=m_boundary;
-        const V c=m_districts[i].center;
-        for (size_t j=0;j<m_districts.size();++j)
+        const auto& poly=district.boundary;
+        std::vector<size_t> remaining;
+        for (size_t k=0;k<poly.size();++k) remaining.push_back(k);
+        while (remaining.size()>3)
         {
-            if (i==j || poly.empty()) continue;
-            const V d=m_districts[j].center;
-            const float nx=d.x-c.x,nz=d.z-c.z;
-            const float limit=(d.x*d.x+d.z*d.z-c.x*c.x-c.z*c.z)*.5f;
-            std::vector<V> clipped;
-            for (size_t k=0;k<poly.size();++k)
+            bool found=false;
+            for (size_t k=0;k<remaining.size();++k)
             {
-                const V a=poly[k],b=poly[(k+1)%poly.size()];
-                const float fa=a.x*nx+a.z*nz-limit,fb=b.x*nx+b.z*nz-limit;
-                if (fa<=0) clipped.push_back(a);
-                if ((fa<=0)!=(fb<=0))
+                const size_t ia=remaining[(k+remaining.size()-1)%remaining.size()];
+                const size_t ib=remaining[k],ic=remaining[(k+1)%remaining.size()];
+                const V a=poly[ia],b=poly[ib],c=poly[ic];
+                if (cross(a,b,c)<=.00001f) continue;
+                bool occupied=false;
+                for (size_t index : remaining)
                 {
-                    const float t=fa/(fa-fb);
-                    clipped.push_back({a.x+(b.x-a.x)*t,0,a.z+(b.z-a.z)*t});
+                    if (index==ia || index==ib || index==ic) continue;
+                    const V p=poly[index];
+                    if (cross(a,b,p)>=-.00001f && cross(b,c,p)>=-.00001f && cross(c,a,p)>=-.00001f)
+                    { occupied=true; break; }
                 }
+                if (occupied) continue;
+                Tri(a,b,c,district.ground,false);
+                remaining.erase(remaining.begin()+k); found=true; break;
             }
-            poly=clipped;
+            if (!found) throw std::runtime_error("Invalid authored district boundary");
         }
-        m_districts[i].boundary=poly;
-        for (size_t k=1;k+1<poly.size();++k)
-            Tri(poly[0],poly[k],poly[k+1],m_districts[i].ground,false);
+        Tri(poly[remaining[0]],poly[remaining[1]],poly[remaining[2]],district.ground,false);
     }
     const auto edge=[&](V a,V b,float width,Color color) {
         const float length=std::hypot(b.x-a.x,b.z-a.z);
@@ -94,16 +134,23 @@ void PrototypeWorld::BuildLayoutStudy()
     for (size_t k=0;k<m_boundary.size();++k)
         edge(m_boundary[k],m_boundary[(k+1)%m_boundary.size()],4,{.69f,.70f,.66f,1});
 
-    // Connected, uneven road network. Bifron has exactly one planned approach.
-    const int links[][2]={{0,1},{0,2},{0,3},{0,4},{1,2},{2,3},{3,4},
-        {1,6},{2,7},{2,8},{3,9},{4,10},{4,5},{5,11},{0,12},
-        {6,12},{12,11},{7,8},{9,10},{8,13}};
-    for (const auto& link : links)
-        Roadway(m_districts[link[0]].center,m_districts[link[1]].center,
-                link[1]==13 ? 4.f : 8.f);
-    Roadway({0,0,275},m_districts[3].center,12);
-    Box({0,.28f,271},24,9,.2f,{.77f,.68f,.46f,1}); // Gate footprint only.
-    Box({-10,.3f,-10},27,24,.5f,{.76f,.68f,.50f,1}); // Palace reservation, not a building.
+    // Diagonal outer-rim lines visible in the reference are structural lines,
+    // not extra numbered districts. Keep them within 7, 11 and 13 respectively.
+    for (const auto& ends : {std::array<int,2>{99,147},{-86,-38},{-169,-124}})
+        edge(polar(260,ends[0]),polar(260,ends[1]),1.2f,{.25f,.27f,.26f,1});
+    // Roads are provisional, not supplied by the district diagram. Follow adjacency.
+    const int links[][2]={{0,1},{0,2},{0,3},{0,4},{0,5},{1,2},{2,3},{3,4},
+        {4,5},{3,6},{4,7},{5,8},{8,9},{1,10},{2,11},{2,12},{3,13}};
+    if (m_layoutRoads)
+    {
+        for (const auto& link : links)
+            Roadway(m_districts[link[0]].center,m_districts[link[1]].center,
+                    link[1]==13 ? 4.f : 8.f);
+        Roadway({0,0,260},m_districts[4].center,12);
+        Roadway({116,0,-35},{116,0,65},7);
+    }
+    Box({0,.28f,256},24,9,.2f,{.77f,.68f,.46f,1}); // Gate remains a provisional location.
+    Box({0,.3f,0},27,24,.5f,{.76f,.68f,.50f,1});
     // Portal plaza reservations are squares, not fountains or active portals.
     for (size_t i=6;i<=12;++i)
     {
@@ -112,9 +159,8 @@ void PrototypeWorld::BuildLayoutStudy()
         Box({c.x,.41f,c.z},17,17,.10f,{.19f,.29f,.32f,1});
     }
     // Straight agricultural spine and a garden reservation within green district 6.
-    Roadway({200,0,-90},{200,0,85},7);
-    Box({225,.30f,0},28,38,.10f,{.51f,.65f,.32f,1});
-    Box({225,.41f,0},22,32,.10f,{.32f,.46f,.25f,1});
+    Box({125,.30f,38},22,28,.10f,{.51f,.65f,.32f,1});
+    Box({125,.41f,38},16,22,.10f,{.32f,.46f,.25f,1});
 }
 
 void PrototypeWorld::LayoutFocus(int view)
@@ -147,7 +193,7 @@ void PrototypeWorld::DrawLayoutHud()
         }
     if (!m_showHud) return;
     m_renderer.Rect(20*u,18*u,w-40*u,96*u,ink);
-    m_renderer.Text(36*u,28*u,L"3단계 · 라프도니아 14구역 배치안",white,22*u,w-72*u);
+    m_renderer.Text(36*u,28*u,L"3단계 · 참조 도식 기반 14구역",white,22*u,w-72*u);
     m_renderer.Text(36*u,60*u,L"황토: 왕가·상업 / 녹색: 노움트리 / 회색: 주거 / 적갈색: 비프론 / 청록 사각형: 포탈 광장 7곳",muted,13*u,w-72*u);
     std::array<float,5> area={};
     for (size_t i=0;i<m_districts.size();++i)
@@ -170,6 +216,6 @@ void PrototypeWorld::DrawLayoutHud()
     m_renderer.Text(36*u,86*u,ratios.str(),muted,12*u,w-72*u);
     m_renderer.Rect(20*u,h-103*u,w-40*u,83*u,ink);
     m_renderer.Text(36*u,h-93*u,L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · 1 전체 · 2 평면 · R 초기화 · 9 거리 샘플 · 8 배치도",white,13*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"3 카르논 · 4 주거 · 5 상업 · 6 노움트리 · 7 비프론 / F1 구역명 · H 안내",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,h-68*u,L"3 카르논 · 4 주거 · 5 상업 · 6 노움트리 · 7 비프론 / L 임시 도로 · F1 구역명 · H 안내",muted,13*u,w-72*u);
     m_renderer.Text(36*u,h-43*u,L"축약 배치 검토용: 실제 크기·도보 시간 아님 / 성문·왕성·키아르비스는 자리만 표시 / 세부 건물 없음",muted,12*u,w-72*u);
 }

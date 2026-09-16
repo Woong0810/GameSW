@@ -27,6 +27,12 @@ bool PrototypeWorld::Inside(const std::vector<V>& polygon,float x,float z)
 int PrototypeWorld::DistrictAt(float x,float z) const
 {
     if (!Inside(m_boundary,x,z)) return -1;
+    if (m_layoutStudy)
+    {
+        for (size_t i=0;i<m_districts.size();++i)
+            if (Inside(m_districts[i].boundary,x,z)) return static_cast<int>(i);
+        return -1;
+    }
     int nearest=-1;
     float best=std::numeric_limits<float>::max();
     for (size_t i=0;i<m_districts.size();++i)

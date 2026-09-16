@@ -80,6 +80,7 @@ namespace
         if (lower>='1' && lower<='7') world->Focus(lower-'0');
         if (lower=='8') world->SelectStudy(true);
         if (lower=='9') world->SelectStudy(false);
+        if (lower=='l') world->ToggleLayoutRoads();
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);

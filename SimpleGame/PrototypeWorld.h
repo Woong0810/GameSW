@@ -19,6 +19,7 @@ public:
     void ToggleObservation();
     void ResetStudy();
     void SelectStudy(bool layout);
+    void ToggleLayoutRoads() { if (m_layoutStudy) { m_layoutRoads=!m_layoutRoads; BuildLayoutStudy(); } }
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -62,6 +63,7 @@ private:
     bool m_scaleStudy=true;
     bool m_streetStudy=false;
     bool m_layoutStudy=false;
+    bool m_layoutRoads=false;
     void BuildNoumtree();
     void CityWall(V a,V b,float height);
     void Roadway(V a,V b,float width);
