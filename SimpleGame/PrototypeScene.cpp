@@ -8,13 +8,18 @@ float PrototypeWorld::Scale() const
     return (std::min)(m_renderer.Width()/460.f,m_renderer.Height()/340.f)*m_zoom;
 }
 
+void PrototypeWorld::RefreshViewBasis()
+{
+    m_yawCos=std::cos(m_yaw); m_yawSin=std::sin(m_yaw);
+    m_pitchCos=std::cos(m_pitch); m_pitchSin=std::sin(m_pitch);
+}
+
 PrototypeWorld::V PrototypeWorld::View(V p) const
 {
     const float x=p.x-m_cameraX,z=p.z-m_cameraZ,y=p.y-m_cameraHeight;
-    const float right=x*std::cos(m_yaw)-z*std::sin(m_yaw);
-    const float forward=x*std::sin(m_yaw)+z*std::cos(m_yaw);
-    return {right,forward*std::sin(m_pitch)-y*std::cos(m_pitch),
-            forward*std::cos(m_pitch)+y*std::sin(m_pitch)};
+    const float right=x*m_yawCos-z*m_yawSin;
+    const float forward=x*m_yawSin+z*m_yawCos;
+    return {right,forward*m_pitchSin-y*m_pitchCos,forward*m_pitchCos+y*m_pitchSin};
 }
 
 Point PrototypeWorld::Project(V p) const
@@ -44,6 +49,7 @@ void PrototypeWorld::DrawBackdrop()
 
 void PrototypeWorld::Render()
 {
+    RefreshViewBasis();
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     const Point plaza=Project({0,2,220}),palace=Project({0,20,-40});
     // Cool overcast fill, with restrained warm accents anchored to city landmarks.
@@ -60,7 +66,7 @@ void PrototypeWorld::Render()
     }
     if (m_marketStudy)
     {
-        const Point a=Project({-16,2.8f,4}),b=Project({16,2.8f,4});
+        const Point a=Project({-19,2.8f,-8}),b=Project({19,2.8f,-8});
         lights[1]={a.x,a.y,8*Scale(),.24f,1.2f,.75f,.34f};
         lights[2]={b.x,b.y,8*Scale(),.24f,1.2f,.75f,.34f};
     }
@@ -70,44 +76,55 @@ void PrototypeWorld::Render()
     const float scale=Scale();
     const size_t cityFaces=m_faces.size();
     if (!m_layoutStudy) BuildPlayer();
-    const auto drawFace=[&](const Face& face,float opacity) {
-        std::array<Point,3> p;
-        std::array<float,3> depth;
-        for (size_t i=0;i<3;++i)
-        {
-            const V v=View(face.vertices[i]);
-            p[i]={w*.5f+v.x*scale,h*.5f+v.y*scale};
-            depth[i]=-v.z/1200.f;
-        }
-        if ((std::max)({p[0].x,p[1].x,p[2].x})<0 || (std::min)({p[0].x,p[1].x,p[2].x})>w ||
-            (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) return;
-        Color color=face.color; color.a*=opacity;
-        m_renderer.DepthTriangle(p[0],p[1],p[2],depth[0],depth[1],depth[2],color);
+    const auto submit=[&](const ProjectedFace& face) {
+        m_renderer.DepthTriangle(face.points[0],face.points[1],face.points[2],
+                                face.depth[0],face.depth[1],face.depth[2],face.color);
     };
-    struct TransparentFace { size_t index; float depth,opacity; };
-    std::vector<TransparentFace> sorted;
+    m_transparentFaces.clear(); // Retain capacity across frames.
+    size_t group=0;
     for (size_t i=0;i<m_faces.size();++i)
     {
+        while (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].end) ++group;
         float opacity=1.f;
-        for (const auto& building : m_fadeBuildings)
-            if (i>=building.begin && i<building.end) { opacity=building.opacity; break; }
-        if (opacity<.999f)
+        if (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].begin)
         {
-            const auto& v=m_faces[i].vertices;
-            sorted.push_back({i,(View(v[0]).z+View(v[1]).z+View(v[2]).z)/3,opacity});
-            continue;
+            const auto& building=m_fadeBuildings[group];
+            if (i==building.begin)
+            {
+                V low,high; BuildingViewBounds(building,low,high);
+                if (high.x*scale+w*.5f<0 || low.x*scale+w*.5f>w ||
+                    high.y*scale+h*.5f<0 || low.y*scale+h*.5f>h)
+                {
+                    i=building.end-1; // Cull the whole building before projecting its detail.
+                    continue;
+                }
+            }
+            opacity=building.opacity;
         }
-        drawFace(m_faces[i],1.f);
+        ProjectedFace projected{};
+        projected.color=m_faces[i].color; projected.color.a*=opacity;
+        for (size_t vertex=0;vertex<3;++vertex)
+        {
+            const V v=View(m_faces[i].vertices[vertex]);
+            projected.points[vertex]={w*.5f+v.x*scale,h*.5f+v.y*scale};
+            projected.depth[vertex]=-v.z/1200.f;
+            projected.sortDepth+=v.z;
+        }
+        const auto& p=projected.points;
+        if ((std::max)({p[0].x,p[1].x,p[2].x})<0 || (std::min)({p[0].x,p[1].x,p[2].x})>w ||
+            (std::max)({p[0].y,p[1].y,p[2].y})<0 || (std::min)({p[0].y,p[1].y,p[2].y})>h) continue;
+        if (opacity<.999f) m_transparentFaces.push_back(projected);
+        else submit(projected);
     }
-    if (!sorted.empty())
+    if (!m_transparentFaces.empty())
     {
         // Opaque terrain/player first. Keep depth testing, but don't let a transparent
         // wall write depth and hide the character. Sort all building faces far-to-near.
-        std::stable_sort(sorted.begin(),sorted.end(),[](const TransparentFace& a,const TransparentFace& b) {
-            return a.depth<b.depth;
+        std::stable_sort(m_transparentFaces.begin(),m_transparentFaces.end(),[](const ProjectedFace& a,const ProjectedFace& b) {
+            return a.sortDepth<b.sortDepth;
         });
         m_renderer.SetDepthWrite(false);
-        for (const auto& face : sorted) drawFace(m_faces[face.index],face.opacity);
+        for (const auto& face : m_transparentFaces) submit(face);
         m_renderer.SetDepthWrite(true);
     }
     m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
@@ -143,34 +160,77 @@ void PrototypeWorld::Render()
     m_renderer.Flush(false);
 }
 
+void PrototypeWorld::RegisterFadeBuilding(size_t begin)
+{
+    if (begin>=m_faces.size()) return;
+    FadeBuilding building{begin,m_faces.size(),m_faces[begin].vertices[0],m_faces[begin].vertices[0]};
+    for (size_t i=begin;i<building.end;++i)
+        for (const V p : m_faces[i].vertices)
+        {
+            building.minimum.x=(std::min)(building.minimum.x,p.x);
+            building.minimum.y=(std::min)(building.minimum.y,p.y);
+            building.minimum.z=(std::min)(building.minimum.z,p.z);
+            building.maximum.x=(std::max)(building.maximum.x,p.x);
+            building.maximum.y=(std::max)(building.maximum.y,p.y);
+            building.maximum.z=(std::max)(building.maximum.z,p.z);
+        }
+    m_fadeBuildings.push_back(building);
+}
+
+void PrototypeWorld::BuildingViewBounds(const FadeBuilding& building,V& minimum,V& maximum) const
+{
+    minimum=maximum=View(building.minimum);
+    for (int corner=1;corner<8;++corner)
+    {
+        const V v=View({corner&1 ? building.maximum.x : building.minimum.x,
+                        corner&2 ? building.maximum.y : building.minimum.y,
+                        corner&4 ? building.maximum.z : building.minimum.z});
+        minimum.x=(std::min)(minimum.x,v.x); maximum.x=(std::max)(maximum.x,v.x);
+        minimum.y=(std::min)(minimum.y,v.y); maximum.y=(std::max)(maximum.y,v.y);
+        minimum.z=(std::min)(minimum.z,v.z); maximum.z=(std::max)(maximum.z,v.z);
+    }
+}
+
 bool PrototypeWorld::BuildingOccludesPlayer(const FadeBuilding& building) const
 {
     if (!m_scaleStudy || building.begin>=building.end || building.end>m_faces.size()) return false;
-    // Test several points on the player's visible body against the actual roof/facade
-    // triangles. Camera-space XY is independent of zoom; Z distinguishes front/back.
+    // Broad phase uses conservative bounds only; the final test still uses actual
+    // triangles so empty space beside a gable does not falsely hide the building.
+    V low,high; BuildingViewBounds(building,low,high);
+    std::array<V,9> samples{};
+    size_t count=0;
     for (float height : {.25f,.55f,.90f})
         for (float side : {-.28f,0.f,.28f})
         {
-            const V p=View({m_player.x+side*std::cos(m_yaw),m_player.y+StudyPlayerHeight*height,
-                            m_player.z-side*std::sin(m_yaw)});
-            for (size_t i=building.begin;i<building.end;++i)
-            {
-                const auto& face=m_faces[i];
-                const V a=View(face.vertices[0]),b=View(face.vertices[1]),c=View(face.vertices[2]);
-                const float area=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
-                if (std::abs(area)<.00001f) continue;
-                const float u=((b.y-c.y)*(p.x-c.x)+(c.x-b.x)*(p.y-c.y))/area;
-                const float v=((c.y-a.y)*(p.x-c.x)+(a.x-c.x)*(p.y-c.y))/area;
-                const float t=1-u-v;
-                if (u>=0 && v>=0 && t>=0 && u*a.z+v*b.z+t*c.z>p.z+.03f) return true;
-            }
+            const V p=View({m_player.x+side*m_yawCos,m_player.y+StudyPlayerHeight*height,
+                            m_player.z-side*m_yawSin});
+            if (p.x>=low.x && p.x<=high.x && p.y>=low.y && p.y<=high.y && p.z+.03f<high.z)
+                samples[count++]=p;
         }
+    if (count==0) return false;
+    for (size_t i=building.begin;i<building.end;++i)
+    {
+        const auto& face=m_faces[i];
+        const V a=View(face.vertices[0]),b=View(face.vertices[1]),c=View(face.vertices[2]);
+        const float area=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+        if (std::abs(area)<.00001f) continue;
+        const float inverseArea=1.f/area;
+        for (size_t sample=0;sample<count;++sample)
+        {
+            const V p=samples[sample];
+            const float u=((b.y-c.y)*(p.x-c.x)+(c.x-b.x)*(p.y-c.y))*inverseArea;
+            const float v=((c.y-a.y)*(p.x-c.x)+(a.x-c.x)*(p.y-c.y))*inverseArea;
+            const float t=1-u-v;
+            if (u>=0 && v>=0 && t>=0 && u*a.z+v*b.z+t*c.z>p.z+.03f) return true;
+        }
+    }
     return false;
 }
 
 void PrototypeWorld::UpdateBuildingFade(float dt)
 {
     if (!m_scaleStudy) return;
+    RefreshViewBasis();
     for (auto& building : m_fadeBuildings)
     {
         if (BuildingOccludesPlayer(building)) building.hold=.12f;

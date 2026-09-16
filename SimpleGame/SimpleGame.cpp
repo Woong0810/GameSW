@@ -14,9 +14,12 @@ but WITHOUT ANY WARRANTY.
 #include <chrono>
 #include <cctype>
 #include <iostream>
+#include <iomanip>
 #include <memory>
+#include <sstream>
 #include <Windows.h>
 #include "Dependencies/glew.h"
+#include "Dependencies/wglew.h"
 #include "Dependencies/freeglut.h"
 #include "PrototypeRenderer.h"
 #include "PrototypeWorld.h"
@@ -27,6 +30,21 @@ namespace
     std::unique_ptr<PrototypeWorld> world;
     std::array<bool,256> keys = {};
     std::chrono::steady_clock::time_point lastTick;
+    bool showPerformance=true,vsync=false;
+    double sampleSeconds=0,updateMs=0,renderMs=0,swapMs=0,maxFrameMs=0;
+    unsigned sampleFrames=0;
+    std::string frameReport="FPS WARMUP",costReport="";
+
+    void Tick(float dt);
+
+    void Idle()
+    {
+        // Presentation paces focused rendering when vsync is enabled. Do not add
+        // a fixed 16 ms wait AFTER doing CPU work. Yield in uncapped/background mode.
+        if (!vsync) SwitchToThread(); // No timer-granularity frame cap in diagnostic mode.
+        if (GetForegroundWindow()!=GetActiveWindow()) Sleep(30);
+        glutPostRedisplay();
+    }
 
     void Release()
     {
@@ -38,16 +56,50 @@ namespace
     void Display()
     {
         if (!world) return;
+        using Clock=std::chrono::steady_clock;
+        const auto start=Clock::now();
+        const double interval=std::chrono::duration<double>(start-lastTick).count();
+        lastTick=start;
+        Tick((std::min)(.05f,static_cast<float>(interval)));
+        const auto updated=Clock::now();
         world->Render();
+        const auto rendered=Clock::now();
+        if (showPerformance)
+        {
+            const float s=(std::min)(renderer->Width()/1280.f,renderer->Height()/800.f);
+            renderer->Rect(20*s,104*s,660*s,70*s,{.04f,.06f,.08f,.90f});
+            // ASCII mesh text avoids continuously creating GDI textures for changing FPS.
+            renderer->Text(30*s,112*s,frameReport,{.92f,.85f,.59f,1},1.5f*s);
+            renderer->Text(30*s,131*s,costReport,{.73f,.80f,.82f,1},1.3f*s);
+            const std::string geometry="TRI STATIC "+std::to_string(world->StaticTriangleCount())+
+                " / DRAW "+std::to_string(renderer->TriangleCount())+
+                "   F10 HUD / F11 VSYNC "+(vsync ? "ON" : "OFF");
+            renderer->Text(30*s,151*s,geometry,{.73f,.80f,.82f,1},1.3f*s);
+            renderer->Flush(false);
+        }
+        const auto swapping=Clock::now();
         glutSwapBuffers();
+        const auto done=Clock::now();
+        sampleSeconds+=interval; ++sampleFrames;
+        updateMs+=std::chrono::duration<double,std::milli>(updated-start).count();
+        renderMs+=std::chrono::duration<double,std::milli>(rendered-updated).count();
+        swapMs+=std::chrono::duration<double,std::milli>(done-swapping).count();
+        maxFrameMs=(std::max)(maxFrameMs,interval*1000);
+        if (sampleSeconds>=.5)
+        {
+            std::ostringstream frame,cost;
+            frame<<std::fixed<<std::setprecision(1)<<"FPS "<<sampleFrames/sampleSeconds
+                 <<" / FRAME "<<sampleSeconds*1000/sampleFrames<<" MS / MAX "<<maxFrameMs<<" MS";
+            cost<<std::fixed<<std::setprecision(2)<<"CPU UPDATE "<<updateMs/sampleFrames
+                <<" / RENDER "<<renderMs/sampleFrames<<" / SWAP "<<swapMs/sampleFrames<<" MS";
+            frameReport=frame.str(); costReport=cost.str();
+            sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=0; sampleFrames=0;
+        }
     }
 
-    void Tick(int)
+    void Tick(float dt)
     {
         if (!world) return;
-        const auto now=std::chrono::steady_clock::now();
-        const float dt=(std::min)(.05f,std::chrono::duration<float>(now-lastTick).count());
-        lastTick=now;
         // Avoid stuck movement when the user switches to another application.
         const bool focused=GetForegroundWindow()==GetActiveWindow();
         if (!focused) keys.fill(false);
@@ -55,8 +107,6 @@ namespace
         const float vertical=(keys['s'] ? 1.f : 0.f)-(keys['w'] ? 1.f : 0.f);
         const bool running=focused && (GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
         if (focused) world->Update(dt,horizontal,vertical,running);
-        glutPostRedisplay();
-        glutTimerFunc(16,Tick,0);
     }
 
     void Reshape(int width,int height)
@@ -105,6 +155,11 @@ namespace
         if (key==GLUT_KEY_F6) post.edgeBlur=!post.edgeBlur;
         if (key==GLUT_KEY_F7) post.environment=!post.environment;
         if (key==GLUT_KEY_F8) renderer->ReloadEnvironment();
+        if (key==GLUT_KEY_F10) showPerformance=!showPerformance;
+        if (key==GLUT_KEY_F11 && WGLEW_EXT_swap_control && wglSwapIntervalEXT)
+        {
+            if (wglSwapIntervalEXT(vsync ? 0 : 1)) vsync=!vsync;
+        }
     }
 
     void Wheel(int,int direction,int,int)
@@ -133,6 +188,8 @@ int main(int argc,char** argv)
     }
     // Older GLEW may leave GL_INVALID_ENUM after probing a core context.
     while (glGetError()!=GL_NO_ERROR) {}
+    if (WGLEW_EXT_swap_control && wglSwapIntervalEXT)
+        vsync=wglSwapIntervalEXT(1)!=FALSE;
     renderer=std::make_unique<PrototypeRenderer>(1280,800);
     if (!renderer->Ready())
     {
@@ -151,7 +208,7 @@ int main(int argc,char** argv)
     glutCloseFunc(Release);
     glutIgnoreKeyRepeat(1);
     lastTick=std::chrono::steady_clock::now();
-    glutTimerFunc(16,Tick,0);
+    glutIdleFunc(Idle);
     std::cout<<"0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
              <<"Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
              <<"WASD walk in street | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
@@ -161,7 +218,8 @@ int main(int argc,char** argv)
              <<"Occluding buildings always fade automatically, independently of post FX.\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Step 04: district 5 local market block, 10 buildings and 4 stalls.\n"
+             <<"Step 04: district 5 dense commercial block, 22 buildings and 4 stalls.\n"
+             <<"F10 performance overlay | F11 vsync (if supported) | use Release x64 for FPS review.\n"
              <<"F1 shows local place names in the market; scene changes reset the view.\n"
              <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();

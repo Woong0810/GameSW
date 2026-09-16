@@ -41,7 +41,7 @@ void PrototypeWorld::BuildScaleStudy()
     }
     Quad({9.96f,.02f,-.6f},{9.96f,2.2f,-.6f},{9.96f,2.2f,.6f},{9.96f,.02f,.6f},
          {.28f,.23f,.19f,1},false);
-    m_fadeBuildings.push_back({buildingBegin,m_faces.size()});
+    RegisterFadeBuilding(buildingBegin);
 
     // Plain wall segment, not the complete fortifications. No towers or gate yet.
     Box({0,0,-25},48,3,30,{.48f,.51f,.52f,1});
@@ -52,7 +52,7 @@ void PrototypeWorld::ResetStudy()
 {
     if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
-    m_player={0,.04f,m_marketStudy ? 40.f : 8.f}; m_moving=false; m_stride=0; m_facing=3.14159265f;
+    m_player={0,.04f,m_marketStudy ? 38.f : 8.f}; m_moving=false; m_stride=0; m_facing=3.14159265f;
     for (auto& building : m_fadeBuildings) { building.opacity=1.f; building.hold=0; }
     StudyFocus(2);
 }
@@ -122,7 +122,7 @@ void PrototypeWorld::DrawStudyHud()
     const Color panel={.05f,.07f,.09f,.92f},white={.91f,.92f,.90f,1},muted={.69f,.75f,.77f,1};
     m_renderer.Rect(20*u,20*u,312*u,73*u,panel);
     m_renderer.Text(36*u,30*u,m_marketStudy ? L"4단계 · 5구역 시장 거리" : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
-    m_renderer.Text(36*u,66*u,m_marketStudy ? L"컴멜비 일부 / 건물 10채 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
+    m_renderer.Text(36*u,66*u,m_marketStudy ? L"촘촘한 상업 골목 / 건물 22채 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
     std::wostringstream camera;
     camera<<L"각도 "<<static_cast<int>(m_pitch*180/3.14159265f)<<L"°  ·  화면 폭 "

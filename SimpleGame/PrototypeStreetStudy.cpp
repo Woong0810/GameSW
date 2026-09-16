@@ -88,7 +88,8 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
         Box({center.x,floor*3.5f-.14f,center.z},8.2f,10.2f,.22f,wood);
     const float x=center.x,z=center.z;
     // Street-facing gables replace the long, plain eaves of the earlier blockout.
-    // Weathered wooden shingles: staggered joints, varied boards and sparse grain.
+    // Four broad wooden courses per slope: retain the silhouette without hundreds
+    // of individual shingles/grain polygons on every building.
     for (int slope : {-1,1})
     {
         const auto roofPatch=[&](float a,float b,float v0,float v1,float lift,Color color) {
@@ -99,24 +100,10 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
         };
         Quad(at(0,15,-.45f),at(0,15,8.45f),at(slope*5.4f,10.5f,8.45f),
              at(slope*5.4f,10.5f,-.45f),Tint(roof,.62f),false);
-        for (int row=0;row<12;++row)
+        for (int row=0;row<4;++row)
         {
-            for (int board=-1;board<16;++board)
-            {
-                const float start=-.45f+(board+(row%2)*.5f)*(8.9f/16);
-                const float v0=(std::max)(-.45f,start+.012f);
-                const float v1=(std::min)(8.45f,start+8.9f/16-.012f);
-                if (v1<=v0) continue;
-                const auto seed=Hash(m_houses*1000+(slope+1)*200+row*17+board+1);
-                const float a=row/12.f,b=(row+.94f+(seed%3)*.01f)/12;
-                const float shade=(slope==side ? .98f : .80f)*(.89f+(seed%13)*.018f);
-                roofPatch(a,b,v0,v1,.014f,Tint(roof,shade));
-                if (seed%3==0 && v1-v0>.2f)
-                {
-                    const float grain=v0+(v1-v0)*(.3f+(seed%5)*.08f);
-                    roofPatch(a+.012f,b-.01f,grain,grain+.018f,.026f,Tint(roof,shade*.78f));
-                }
-            }
+            const float shade=(slope==side ? .98f : .80f)*(1.f-(row%2)*.10f);
+            roofPatch(row/4.f,(row+.97f)/4.f,-.45f,8.45f,.014f,Tint(roof,shade));
         }
     }
     Box(at(0,14.96f,4),8.95f,.18f,.16f,wood);
@@ -142,17 +129,8 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
     // Exposed beams on the alley walls as well as the street frontage.
     for (int end : {-1,1})
         for (float dx : {-3.8f,0.f,3.8f})
-            Box({x+dx,3.5f,z+end*5.09f},.19f,.035f,7,wood);
-    for (int row=0;row<5;++row)
-        for (int corner : {-1,1})
-            Box(at(corner*4.85f,row*.60f+.5f,.03f),.22f,.45f,.29f,Tint(stone,1.08f));
-    // Uneven ground-floor stone courses, kept clear of the door and windows.
-    for (int row=0;row<5;++row)
-        for (int bay : {-1,1})
-            panel(bay*1.35f,.55f+row*.53f,.62f,.44f,-.035f,
-                  Tint(stone,.80f+((row+variant)%3)*.07f));
-    for (float u : {-4.5f,-1.4f,1.4f,4.5f})
-        Box(at(u,3.08f,-.13f),.36f,.24f,.42f,wood);
+            Quad({x+dx-.095f,3.5f,z+end*5.09f},{x+dx+.095f,3.5f,z+end*5.09f},
+                 {x+dx+.095f,10.5f,z+end*5.09f},{x+dx-.095f,10.5f,z+end*5.09f},wood,false);
     for (int floor=0;floor<3;++floor)
         for (int bay : {-1,1})
         {
@@ -166,25 +144,23 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
                 panel(u,y,1.25f,1.45f,v+offset,glass);
                 panel(u,y,.09f,1.45f,v+offset*2,wood);
                 panel(u,y+.70f,1.25f,.09f,v+offset*2,wood);
-                for (int shutter : {-1,1})
-                {
-                    panel(u+shutter*.94f,y,.43f,1.45f,v+offset,wood);
-                    for (float bar : {.24f,1.12f})
-                        panel(u+shutter*.94f,y+bar,.45f,.075f,v+offset*2,iron);
-                }
             }
             for (int end : {-1,1})
             {
-                Box({x+bay*2.f,y-.1f,z+end*5.12f},1.1f,.045f,1.6f,wood);
-                Box({x+bay*2.f,y,z+end*5.15f},.85f,.025f,1.35f,{.20f,.25f,.27f,1});
+                const float wx=x+bay*2.f,wz=z+end*5.12f;
+                Quad({wx-.55f,y-.1f,wz},{wx+.55f,y-.1f,wz},
+                     {wx+.55f,y+1.5f,wz},{wx-.55f,y+1.5f,wz},wood,false);
+                Quad({wx-.425f,y,wz+end*.02f},{wx+.425f,y,wz+end*.02f},
+                     {wx+.425f,y+1.35f,wz+end*.02f},{wx-.425f,y+1.35f,wz+end*.02f},
+                     {.20f,.25f,.27f,1},false);
             }
         }
     // Round-headed plank door with a segmented stone arch; visual only, no interior.
     panel(0,.02f,1.9f,1.8f,-.13f,trim);
     panel(0,.02f,1.4f,1.8f,-.15f,wood);
-    for (int segment=0;segment<12;++segment)
+    for (int segment=0;segment<6;++segment)
     {
-        const float a=segment*3.14159265f/12,b=(segment+1)*3.14159265f/12;
+        const float a=segment*3.14159265f/6,b=(segment+1)*3.14159265f/6;
         Tri(at(0,1.82f,-.15f),at(.7f*std::cos(a),1.82f+.7f*std::sin(a),-.15f),
             at(.7f*std::cos(b),1.82f+.7f*std::sin(b),-.15f),wood,false);
         Quad(at(.72f*std::cos(a),1.82f+.72f*std::sin(a),-.13f),
@@ -192,8 +168,6 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
              at(.98f*std::cos(b),1.82f+.98f*std::sin(b),-.13f),
              at(.72f*std::cos(b),1.82f+.72f*std::sin(b),-.13f),Tint(stone,.86f+(segment%2)*.12f),false);
     }
-    for (int plank=-2;plank<=2;++plank)
-        panel(plank*.23f,.04f,.022f,2.22f,-.18f,iron);
     for (float y : {.5f,1.55f}) panel(0,y,1.3f,.10f,-.19f,iron);
     panel(.4f,1.1f,.13f,.13f,-.20f,{.61f,.51f,.32f,1});
     if (variant!=2)
@@ -202,16 +176,9 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
         Quad(at(-2,2.65f,-1.1f),at(2,2.65f,-1.1f),at(2,3.05f,-.12f),at(-2,3.05f,-.12f),cloth,false);
         panel(0,2.45f,4,.20f,-1.1f,cloth);
         // Hanging sign projects perpendicular to the facade, above walking height.
-        Box(at(3.65f,4.35f,-.65f),1.5f,.10f,.10f,iron);
-        for (float v : {-.3f,-1.15f}) Box(at(3.65f,4.02f,v),.045f,.045f,.35f,iron);
+        Box(at(3.65f,4.08f,-.65f),1.5f,.10f,.10f,iron);
         Box(at(3.65f,3.3f,-.72f),1.25f,.14f,.78f,wood);
-        for (int face : {-1,1})
-        {
-            const Color ink={.68f,.59f,.40f,1};
-            Box(at(3.65f+face*.08f,3.61f,-.72f),.70f,.025f,.10f,ink);
-            Box(at(3.65f+face*.08f,3.42f,-.72f),variant==0 ? .38f : .16f,.025f,.30f,ink);
-        }
     }
     // Attached details fade with the building; collision is unaffected.
-    m_fadeBuildings.push_back({begin,m_faces.size()});
+    RegisterFadeBuilding(begin);
 }

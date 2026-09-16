@@ -11,6 +11,7 @@ public:
     explicit PrototypeWorld(PrototypeRenderer& renderer);
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
+    size_t StaticTriangleCount() const { return m_faces.size(); }
     void Zoom(int direction);
     void Rotate(int direction);
     void Focus(int view);
@@ -31,7 +32,8 @@ private:
     struct Obstacle { V base; float width, depth, height, angle; };
     struct District { const wchar_t* name; V center; std::vector<V> boundary; Color ground; };
     struct Road { V a,b; float width; };
-    struct FadeBuilding { size_t begin,end; float opacity=1.f, hold=0.f; };
+    struct FadeBuilding { size_t begin,end; V minimum,maximum; float opacity=1.f, hold=0.f; };
+    struct ProjectedFace { std::array<Point,3> points; std::array<float,3> depth; Color color; float sortDepth; };
     static std::uint32_t Hash(int value);
     static Color Tint(Color color, float amount);
     void Tri(V a,V b,V c,Color color,bool shade=true);
@@ -55,8 +57,11 @@ private:
     void DrawStudyHud();
     void DrawStudyMeasures();
     bool BuildingOccludesPlayer(const FadeBuilding& building) const;
+    void RegisterFadeBuilding(size_t begin);
+    void BuildingViewBounds(const FadeBuilding& building,V& minimum,V& maximum) const;
     void UpdateBuildingFade(float dt);
     std::vector<FadeBuilding> m_fadeBuildings;
+    std::vector<ProjectedFace> m_transparentFaces;
     static constexpr float OccludedBuildingOpacity=.18f;
     static constexpr float StudyRoadWidth=12.f;
     static constexpr float StudyPlayerHeight=2.f;
@@ -80,6 +85,8 @@ private:
     void BuildPlayer();
     float Scale() const;
     V View(V point) const;
+    void RefreshViewBasis();
+    float m_yawCos=1,m_yawSin=0,m_pitchCos=1,m_pitchSin=0;
     Point Project(V point) const;
     void DrawBackdrop();
     void DrawHud();
