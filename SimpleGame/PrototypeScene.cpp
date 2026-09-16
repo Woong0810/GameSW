@@ -58,6 +58,12 @@ void PrototypeWorld::Render()
         lights[1]={a.x,a.y,7*Scale(),.24f,1.2f,.75f,.34f};
         lights[2]={b.x,b.y,7*Scale(),.24f,1.2f,.75f,.34f};
     }
+    if (m_marketStudy)
+    {
+        const Point a=Project({-16,2.8f,4}),b=Project({16,2.8f,4});
+        lights[1]={a.x,a.y,8*Scale(),.24f,1.2f,.75f,.34f};
+        lights[2]={b.x,b.y,8*Scale(),.24f,1.2f,.75f,.34f};
+    }
     m_renderer.Begin(m_time,m_atmosphere && !m_layoutStudy,lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);

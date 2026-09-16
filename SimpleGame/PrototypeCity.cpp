@@ -418,6 +418,11 @@ void PrototypeWorld::BuildNoumtree()
 
 bool PrototypeWorld::Ground(float x,float z,float& height) const
 {
+    if (m_marketStudy)
+    {
+        height=.04f;
+        return x>=-39.5f && x<=39.5f && z>=-49.5f && z<=49.5f;
+    }
     if (m_scaleStudy)
     {
         height=.04f;

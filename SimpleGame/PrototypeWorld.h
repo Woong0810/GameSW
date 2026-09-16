@@ -19,6 +19,7 @@ public:
     void ToggleObservation();
     void ResetStudy();
     void SelectStudy(bool layout);
+    void SelectMarketStudy();
     void ToggleLayoutRoads() { if (m_layoutStudy) { m_layoutRoads=!m_layoutRoads; BuildLayoutStudy(); } }
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
@@ -45,6 +46,7 @@ private:
     void BuildCity();
     void BuildScaleStudy();
     void BuildStreetStudy();
+    void BuildMarketStudy();
     void BuildLayoutStudy();
     void LayoutFocus(int view);
     void DrawLayoutHud();
@@ -62,6 +64,7 @@ private:
     static constexpr float StudyRunSpeed=5.2f;
     bool m_scaleStudy=true;
     bool m_streetStudy=false;
+    bool m_marketStudy=false;
     bool m_layoutStudy=false;
     bool m_layoutRoads=false;
     void BuildNoumtree();
