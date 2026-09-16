@@ -61,14 +61,16 @@ void PrototypeWorld::BuildLayoutStudy()
         arc(poly,outerRadius,outerStart,outerEnd);
         arc(poly,innerRadius,innerEnd,innerStart);
     };
+    // Scale area, not diameter: keep 70% of the previous 90-unit-radius core.
+    const float coreRadius=90.f*std::sqrt(.70f);
     arc(m_boundary,260,0,359);
-    arc(m_districts[0].boundary,90,0,359);
-    band(2,-92,-27,-94,-28,90,175);
-    band(3,194,268,196,266,90,175);
-    band(4,124,194,125,196,90,175);
-    band(5,58,124,54,125,90,175);
+    arc(m_districts[0].boundary,coreRadius,0,359);
+    band(2,-92,-27,-94,-28,coreRadius,175);
+    band(3,194,268,196,266,coreRadius,175);
+    band(4,124,194,125,196,coreRadius,175);
+    band(5,58,124,54,125,coreRadius,175);
     // The ring arc is the actual district boundary; the chord is an internal line.
-    band(6,-27,58,-28,54,90,175);
+    band(6,-27,58,-28,54,coreRadius,175);
     band(7,100,146,99,147,175,260);
     band(8,54,100,56,99,175,260);
     band(9,12,54,11,56,175,260);
