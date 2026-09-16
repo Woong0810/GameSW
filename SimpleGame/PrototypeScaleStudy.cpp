@@ -7,7 +7,7 @@
 
 void PrototypeWorld::BuildScaleStudy()
 {
-    m_scaleStudy=true;
+    m_layoutStudy=false; m_scaleStudy=true;
     m_streetStudy=false; m_fadeBuildings.clear();
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
     m_landmarks.clear(); m_boundary.clear(); m_houses=1;
@@ -50,6 +50,7 @@ void PrototypeWorld::BuildScaleStudy()
 
 void PrototypeWorld::ResetStudy()
 {
+    if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
     m_player={0,.04f,8}; m_moving=false; m_stride=0; m_facing=3.14159265f;
     for (auto& building : m_fadeBuildings) { building.opacity=1.f; building.hold=0; }
@@ -117,7 +118,7 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Rect(20*u,h-105*u,w-40*u,85*u,panel);
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치",
                     white,14*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"1 전체 비율   2 기본 보행 시점   3 높은 보행 시점   F1 치수   H 안내   F3 후처리 (기본 꺼짐)",
+    m_renderer.Text(36*u,h-68*u,L"1 전체 비율   2 기본 보행   3 높은 보행   8 구역 배치도   F1 치수   H 안내   F3 후처리",
                     muted,13*u,w-72*u);
     m_renderer.Text(36*u,h-43*u,L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
                     muted,12*u,w-72*u);

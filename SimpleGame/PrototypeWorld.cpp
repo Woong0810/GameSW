@@ -19,11 +19,10 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Keep the full city generator available, but only run the short street for review.
+    // Start with the district plan; the approved street remains available on key 9.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
-    BuildStreetStudy();
-    ResetStudy();
+    SelectStudy(true);
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -210,6 +209,11 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 }
 void PrototypeWorld::Zoom(int direction)
 {
+    if (m_layoutStudy)
+    {
+        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.28f,2.4f);
+        return;
+    }
     m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),m_scaleStudy ? 2.5f : .35f,m_scaleStudy ? 18.f : 10.f);
     if (!m_observing) m_walkZoom=m_zoom;
 }
@@ -217,9 +221,14 @@ void PrototypeWorld::Rotate(int direction)
 {
     m_yaw=std::remainder(m_yaw+direction*Pi/12,2*Pi);
 }
-void PrototypeWorld::TogglePitch() { m_pitch=m_pitch>.8f ? .65f : 1.12f; }
+void PrototypeWorld::TogglePitch()
+{
+    if (m_layoutStudy) { m_pitch=m_pitch>1.4f ? 1.05f : 1.5707963f; return; }
+    m_pitch=m_pitch>.8f ? .65f : 1.12f;
+}
 void PrototypeWorld::Focus(int view)
 {
+    if (m_layoutStudy) { LayoutFocus(view); return; }
     if (m_scaleStudy) { StudyFocus(view); return; }
     if (!m_observing) m_walkZoom=m_zoom;
     m_observing=true;
@@ -235,6 +244,7 @@ void PrototypeWorld::Focus(int view)
 
 void PrototypeWorld::FollowPlayer()
 {
+    if (m_layoutStudy) { LayoutFocus(1); return; }
     m_observing=false; m_view=0; m_zoom=m_walkZoom;
     m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+(m_scaleStudy ? 1.5f : 2.f);
 }

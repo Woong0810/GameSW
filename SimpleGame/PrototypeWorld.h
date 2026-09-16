@@ -18,6 +18,7 @@ public:
     void FollowPlayer();
     void ToggleObservation();
     void ResetStudy();
+    void SelectStudy(bool layout);
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -43,6 +44,9 @@ private:
     void BuildCity();
     void BuildScaleStudy();
     void BuildStreetStudy();
+    void BuildLayoutStudy();
+    void LayoutFocus(int view);
+    void DrawLayoutHud();
     void StreetBuilding(V center,int side,int variant);
     void StudyFocus(int view);
     void DrawStudyHud();
@@ -57,6 +61,7 @@ private:
     static constexpr float StudyRunSpeed=5.2f;
     bool m_scaleStudy=true;
     bool m_streetStudy=false;
+    bool m_layoutStudy=false;
     void BuildNoumtree();
     void CityWall(V a,V b,float height);
     void Roadway(V a,V b,float width);

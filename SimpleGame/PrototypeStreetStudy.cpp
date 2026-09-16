@@ -5,7 +5,7 @@
 
 void PrototypeWorld::BuildStreetStudy()
 {
-    m_scaleStudy=true; m_streetStudy=true;
+    m_layoutStudy=false; m_scaleStudy=true; m_streetStudy=true;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
     m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_houses=0;
     // Deliberately bounded to the approved 56 x 60 m scale-study site.

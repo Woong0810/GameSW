@@ -78,6 +78,8 @@ namespace
         if (key=='\t') world->ToggleObservation();
         if (lower=='h') world->ToggleHud();
         if (lower>='1' && lower<='7') world->Focus(lower-'0');
+        if (lower=='8') world->SelectStudy(true);
+        if (lower=='9') world->SelectStudy(false);
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
@@ -116,7 +118,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Step 02 - Street Study");
+    const int window=glutCreateWindow("Dungeon & Stone | Step 03 - District Layout");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -148,14 +150,16 @@ int main(int argc,char** argv)
     glutIgnoreKeyRepeat(1);
     lastTick=std::chrono::steady_clock::now();
     glutTimerFunc(16,Tick,0);
-    std::cout<<"WASD walk | LEFT SHIFT run | Q/E orbit | V pitch | wheel/+/- zoom\n"
+    std::cout<<"8 district layout (default) | 9 approved street sample\n"
+             <<"Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
+             <<"WASD walk in street | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
              <<"TAB walk/observation | R reset player and camera | H HUD\n"
              <<"1 scale overview | 2 default walk camera | 3 higher walk camera\n"
              <<"F1 measurements | F2 lighting | ESC close\n"
              <<"Occluding buildings always fade automatically, independently of post FX.\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Step 02: six three-storey buildings, four side alleys, 12m road and 30m wall segment.\n"
+             <<"Step 03: 14 district areas, main routes and 7 plaza reservations; no detailed city buildings.\n"
              <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
     // Normally Release has already been called by freeglut.

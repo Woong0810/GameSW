@@ -31,7 +31,7 @@ void PrototypeWorld::DrawBackdrop()
         const float t=i/31.f;
         m_renderer.Rect(0,h*i/32.f,w,h/32.f+1,{.12f+t*.08f,.17f+t*.09f,.24f+t*.08f,1});
     }
-    if (m_atmosphere && !m_scaleStudy)
+    if (m_atmosphere && !m_scaleStudy && !m_layoutStudy)
     {
         m_renderer.Glow({w*.85f,h*.05f},w*.5f,h*.65f,{.36f,.44f,.59f,.12f});
         for (int i=0;i<10;++i)
@@ -58,12 +58,12 @@ void PrototypeWorld::Render()
         lights[1]={a.x,a.y,7*Scale(),.24f,1.2f,.75f,.34f};
         lights[2]={b.x,b.y,7*Scale(),.24f,1.2f,.75f,.34f};
     }
-    m_renderer.Begin(m_time,m_atmosphere,lights);
+    m_renderer.Begin(m_time,m_atmosphere && !m_layoutStudy,lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
     const float scale=Scale();
     const size_t cityFaces=m_faces.size();
-    BuildPlayer();
+    if (!m_layoutStudy) BuildPlayer();
     const auto drawFace=[&](const Face& face,float opacity) {
         std::array<Point,3> p;
         std::array<float,3> depth;
@@ -107,7 +107,7 @@ void PrototypeWorld::Render()
     m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
     m_renderer.SetDepthEnabled(false);
     // Sparse animated mist softens the island's edge without covering the central avenue.
-    if (m_atmosphere && !m_scaleStudy)
+    if (m_atmosphere && !m_scaleStudy && !m_layoutStudy)
         for (int i=0;i<12;++i)
         {
             const float angle=i*6.2831853f/12+m_time*.003f;
@@ -117,7 +117,7 @@ void PrototypeWorld::Render()
     m_renderer.EndScene();
     // A small locator remains visible through tall buildings without changing their rendering.
     const Point player=Project({m_player.x,m_player.y+(m_scaleStudy ? StudyPlayerHeight+.3f : 3.6f),m_player.z});
-    if (m_showHud && player.x>40 && player.x<w-40 && player.y>25 && player.y<h-100)
+    if (!m_layoutStudy && m_showHud && player.x>40 && player.x<w-40 && player.y>25 && player.y<h-100)
     {
         m_renderer.Rect(player.x-35,player.y-23,70,22,{.05f,.07f,.09f,.88f});
         m_renderer.Text(player.x-29,player.y-21,L"바바리안",{.94f,.81f,.50f,1},12,62);
@@ -125,7 +125,7 @@ void PrototypeWorld::Render()
                             {player.x,player.y+4}},{.94f,.81f,.50f,1});
     }
     if (m_scaleStudy && m_labels) DrawStudyMeasures();
-    if (m_labels && !m_scaleStudy)
+    if (m_labels && !m_scaleStudy && !m_layoutStudy)
         for (const auto& landmark : m_landmarks)
         {
             const Point p=Project(landmark.position);
