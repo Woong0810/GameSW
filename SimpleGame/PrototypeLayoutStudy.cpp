@@ -67,18 +67,11 @@ void PrototypeWorld::BuildLayoutStudy()
     band(3,194,268,196,266,90,175);
     band(4,124,194,125,196,90,175);
     band(5,58,124,54,125,90,175);
-    // District 6's outer edge cuts inward as a straight chord, not a radial wedge.
-    auto& green=m_districts[5].boundary;
-    green.push_back(polar(175,-28));
-    arc(green,175,41,54);
-    arc(green,90,58,-27);
+    // The ring arc is the actual district boundary; the chord is an internal line.
+    band(6,-27,58,-28,54,90,175);
     band(7,100,146,99,147,175,260);
     band(8,54,100,56,99,175,260);
-    // District 9 wraps around that chord; retain this concavity in the mesh.
-    auto& nine=m_districts[8].boundary;
-    arc(nine,260,11,56);
-    arc(nine,175,54,41);
-    arc(nine,175,-28,12);
+    band(9,12,54,11,56,175,260);
     band(10,-38,12,-38,11,175,260);
     band(11,-86,-38,-86,-38,175,260);
     band(12,-124,-86,-124,-86,175,260);
@@ -138,6 +131,8 @@ void PrototypeWorld::BuildLayoutStudy()
     // not extra numbered districts. Keep them within 7, 11 and 13 respectively.
     for (const auto& ends : {std::array<int,2>{99,147},{-86,-38},{-169,-124}})
         edge(polar(260,ends[0]),polar(260,ends[1]),1.2f,{.25f,.27f,.26f,1});
+    // Preserve the reference's slanted line without cutting away the green arc.
+    edge(polar(175,-28),polar(175,41),1.2f,{.25f,.27f,.26f,1});
     // Roads are provisional, not supplied by the district diagram. Follow adjacency.
     const int links[][2]={{0,1},{0,2},{0,3},{0,4},{0,5},{1,2},{2,3},{3,4},
         {4,5},{3,6},{4,7},{5,8},{8,9},{1,10},{2,11},{2,12},{3,13}};
