@@ -57,9 +57,10 @@ void PrototypeWorld::BuildStreetStudy()
     }
 }
 
-void PrototypeWorld::StreetBuilding(V center,int side,int variant)
+void PrototypeWorld::StreetBuilding(V center,int side,int variant,float angle,V stretch)
 {
     const size_t begin=m_faces.size();
+    const size_t obstacleBegin=m_obstacles.size();
     ++m_houses;
     const Color stone=Tint({.57f,.59f,.58f,1},1.f-variant*.035f);
     const Color trim={.46f,.49f,.49f,1},wood={.24f,.20f,.17f,1};
@@ -179,6 +180,25 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant)
         Box(at(3.65f,4.08f,-.65f),1.5f,.10f,.10f,iron);
         Box(at(3.65f,3.3f,-.72f),1.25f,.14f,.78f,wood);
     }
-    // Attached details fade with the building; collision is unaffected.
+    // Reuse the low-poly module at different proportions/orientations. Transform
+    // both geometry and its ground footprint before caching the fade bounds.
+    if (angle!=0 || stretch.x!=1 || stretch.y!=1 || stretch.z!=1)
+    {
+        const float cosine=std::cos(angle),sine=std::sin(angle);
+        const auto transform=[&](V p) -> V {
+            const float x=(p.x-center.x)*stretch.x,z=(p.z-center.z)*stretch.z;
+            return {center.x+x*cosine-z*sine,center.y+(p.y-center.y)*stretch.y,
+                    center.z+x*sine+z*cosine};
+        };
+        for (size_t i=begin;i<m_faces.size();++i)
+            for (V& p : m_faces[i].vertices) p=transform(p);
+        for (size_t i=obstacleBegin;i<m_obstacles.size();++i)
+        {
+            auto& obstacle=m_obstacles[i];
+            obstacle.base=transform(obstacle.base);
+            obstacle.width*=stretch.x; obstacle.depth*=stretch.z;
+            obstacle.height*=stretch.y; obstacle.angle+=angle;
+        }
+    }
     RegisterFadeBuilding(begin);
 }

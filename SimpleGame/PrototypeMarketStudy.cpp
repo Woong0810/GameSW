@@ -9,25 +9,30 @@ void PrototypeWorld::SelectMarketStudy()
     ResetStudy();
 }
 
+void PrototypeWorld::PaveStudy(float x,float z,float width,float depth,float y,Color color)
+{
+    const int cols=static_cast<int>(std::ceil(width/2)),rows=static_cast<int>(std::ceil(depth/2));
+    const float dx=width/cols,dz=depth/rows;
+    Quad({x-width/2,y-.002f,z-depth/2},{x-width/2,y-.002f,z+depth/2},
+         {x+width/2,y-.002f,z+depth/2},{x+width/2,y-.002f,z-depth/2},Tint(color,.75f),false);
+    for (int row=0;row<rows;++row)
+        for (int col=0;col<cols;++col)
+        {
+            const float a=x-width/2+col*dx+.025f,b=z-depth/2+row*dz+.025f;
+            const Color stone=Tint(color,.95f+(Hash(row*cols+col)%7)*.012f);
+            Quad({a,y,b},{a,y,b+dz-.05f},{a+dx-.05f,y,b+dz-.05f},{a+dx-.05f,y,b},stone,false);
+        }
+}
+
 void PrototypeWorld::BuildMarketStudy()
 {
     m_marketStudy=true; m_scaleStudy=true; m_streetStudy=false; m_layoutStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
-    m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_houses=0;
-    // A walkable local block INSIDE district 5, not a replacement for its city-map shape.
-    Box({0,-.3f,0},68,84,.3f,{.30f,.32f,.31f,1});
+    m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_marketLamps.clear(); m_houses=0;
+    // Two connected local blocks inside district 5: X [-34,34], Z [-110,42].
+    Box({0,-.3f,-34},68,152,.3f,{.30f,.32f,.31f,1});
     const auto pave=[&](float x,float z,float width,float depth,float y,Color color) {
-        const int cols=static_cast<int>(std::ceil(width/2)),rows=static_cast<int>(std::ceil(depth/2));
-        const float dx=width/cols,dz=depth/rows;
-        Quad({x-width/2,y-.002f,z-depth/2},{x-width/2,y-.002f,z+depth/2},
-             {x+width/2,y-.002f,z+depth/2},{x+width/2,y-.002f,z-depth/2},Tint(color,.75f),false);
-        for (int row=0;row<rows;++row)
-            for (int col=0;col<cols;++col)
-            {
-                const float a=x-width/2+col*dx+.025f,b=z-depth/2+row*dz+.025f;
-                const Color stone=Tint(color,.95f+(Hash(row*cols+col)%7)*.012f);
-                Quad({a,y,b},{a,y,b+dz-.05f},{a+dx-.05f,y,b+dz-.05f},{a+dx-.05f,y,b},stone,false);
-            }
+        PaveStudy(x,z,width,depth,y,color);
     };
     pave(0,0,12,82,.022f,{.43f,.44f,.42f,1});
     for (int side : {-1,1})
@@ -80,11 +85,7 @@ void PrototypeWorld::BuildMarketStudy()
     for (int side : {-1,1})
     {
         const V p={side*19.f,0,-8};
-        Box(p,.45f,.45f,.25f,{.35f,.37f,.36f,1});
-        Box({p.x,.25f,p.z},.12f,.12f,2.4f,{.17f,.19f,.18f,1});
-        Box({p.x,2.65f,p.z},.4f,.4f,.5f,{.76f,.54f,.28f,1});
-        Box({p.x,3.15f,p.z},.55f,.55f,.12f,{.22f,.25f,.23f,1});
-        Block(p,.55f,.55f,3.27f);
+        MarketLamp(p);
         Box({side*16.f,0,-8},.8f,2.8f,.52f,{.32f,.26f,.18f,1});
         Block({side*16.f,0,-8},.8f,2.8f,.52f);
     }
@@ -99,5 +100,6 @@ void PrototypeWorld::BuildMarketStudy()
     m_landmarks={{{0,.1f,38},L"시장 진입 대로"},{{0,.1f,-8},L"컴멜비 노점 소광장"},
         {{14,11,31},L"여관 · 외관"},{{-26,11,18},L"공방 · 외관"},
         {{-20,.1f,24.5f},L"상점 뒤편 골목"},{{20,.1f,11.5f},L"상업 연결 골목"},
-        {{0,.1f,-40},L"대로 북쪽 · 검토 경계"}};
+        {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}};
+    BuildWorkshopBlock();
 }

@@ -59,6 +59,14 @@ void PrototypeWorld::ResetStudy()
 
 void PrototypeWorld::StudyFocus(int view)
 {
+    if (view==4 && m_marketStudy)
+    {
+        if (!m_observing) m_walkZoom=m_zoom;
+        m_observing=true; m_view=4;
+        m_cameraX=0; m_cameraZ=-74; m_cameraHeight=6;
+        m_yaw=.15f; m_pitch=1.05f; m_zoom=3.4f;
+        return;
+    }
     if (view<1 || view>3) return;
     if (view==1)
     {
@@ -68,7 +76,7 @@ void PrototypeWorld::StudyFocus(int view)
         m_yaw=.4f; m_pitch=.8f; m_zoom=3.6f;
         if (m_marketStudy)
         {
-            m_cameraZ=0; m_cameraHeight=5; m_yaw=.25f; m_pitch=1.05f; m_zoom=2.5f;
+            m_cameraZ=-34; m_cameraHeight=5; m_yaw=.15f; m_pitch=1.05f; m_zoom=1.55f;
         }
         return;
     }
@@ -121,8 +129,9 @@ void PrototypeWorld::DrawStudyHud()
     const float u=(std::min)(w/1280.f,h/800.f);
     const Color panel={.05f,.07f,.09f,.92f},white={.91f,.92f,.90f,1},muted={.69f,.75f,.77f,1};
     m_renderer.Rect(20*u,20*u,312*u,73*u,panel);
-    m_renderer.Text(36*u,30*u,m_marketStudy ? L"4단계 · 5구역 시장 거리" : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
-    m_renderer.Text(36*u,66*u,m_marketStudy ? L"촘촘한 상업 골목 / 건물 22채 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
+    const bool northBlock=m_marketStudy && (m_observing ? m_cameraZ : m_player.z)<-42;
+    m_renderer.Text(36*u,30*u,m_marketStudy ? (northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리") : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
+    m_renderer.Text(36*u,66*u,m_marketStudy ? L"연결된 두 블록 / 건물 35동 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
     std::wostringstream camera;
     camera<<L"각도 "<<static_cast<int>(m_pitch*180/3.14159265f)<<L"°  ·  화면 폭 "
@@ -133,8 +142,10 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Rect(20*u,h-105*u,w-40*u,85*u,panel);
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치",
                     white,14*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
+    m_renderer.Text(36*u,h-68*u,m_marketStudy
+                    ? L"1 전체   2 기본 보행   3 높은 보행   4 여관·공방 관찰   0 시작점   8 배치도   9 거리   F1 장소   H 안내"
+                    : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"검토: 대로 → 시장 → 옆 골목 → 공방 뒤편 / 건물·차양 자동 반투명 / 상점 외관만 구현" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
+    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"북쪽으로: 시장 → 포장 교차로 → 서쪽 여관 안뜰 / 동쪽 공방 골목 → 뒤편 순환로 · F10 성능 표시" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
                     muted,12*u,w-72*u);
 }

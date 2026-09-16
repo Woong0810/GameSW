@@ -184,7 +184,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         {
             m_cameraX+=dx; m_cameraZ+=dz;
             const float radius=std::hypot(m_cameraX,m_cameraZ);
-            const float limit=m_marketStudy ? 65.f : m_scaleStudy ? 45.f : 390.f;
+            const float limit=m_marketStudy ? 140.f : m_scaleStudy ? 45.f : 390.f;
             if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
             m_view=0;
         }
@@ -214,7 +214,7 @@ void PrototypeWorld::Zoom(int direction)
         m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.28f,2.4f);
         return;
     }
-    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),m_scaleStudy ? 2.5f : .35f,m_scaleStudy ? 18.f : 10.f);
+    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),m_marketStudy ? 1.2f : m_scaleStudy ? 2.5f : .35f,m_scaleStudy ? 18.f : 10.f);
     if (!m_observing) m_walkZoom=m_zoom;
 }
 void PrototypeWorld::Rotate(int direction)

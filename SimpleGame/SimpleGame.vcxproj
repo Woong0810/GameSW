@@ -180,6 +180,7 @@
     <ClCompile Include="PrototypeStreetStudy.cpp" />
     <ClCompile Include="PrototypeLayoutStudy.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
+    <ClCompile Include="PrototypeWorkshopBlock.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />

@@ -175,7 +175,7 @@ int main(int argc,char** argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
     glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Step 04 - Commelby Market");
+    const int window=glutCreateWindow("Dungeon & Stone | Commelby Market, Inn & Workshops");
     if (window<=0) return 1;
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental=GL_TRUE;
@@ -218,7 +218,9 @@ int main(int argc,char** argv)
              <<"Occluding buildings always fade automatically, independently of post FX.\n"
              <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
              <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Step 04: district 5 dense commercial block, 22 buildings and 4 stalls.\n"
+             <<"Step 04: two connected district 5 blocks, 35 building wings and 4 stalls.\n"
+             <<"Walk north from the market to the inn courtyard and workshop lanes.\n"
+             <<"1 both blocks overview | 4 inn/workshop overview (camera only) | 2 resume walk\n"
              <<"F10 performance overlay | F11 vsync (if supported) | use Release x64 for FPS review.\n"
              <<"F1 shows local place names in the market; scene changes reset the view.\n"
              <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";

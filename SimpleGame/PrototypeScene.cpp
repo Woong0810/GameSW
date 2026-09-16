@@ -66,9 +66,26 @@ void PrototypeWorld::Render()
     }
     if (m_marketStudy)
     {
-        const Point a=Project({-19,2.8f,-8}),b=Project({19,2.8f,-8});
-        lights[1]={a.x,a.y,8*Scale(),.24f,1.2f,.75f,.34f};
-        lights[2]={b.x,b.y,8*Scale(),.24f,1.2f,.75f,.34f};
+        // Keep the same two local light slots as the market grows. Choose nearby
+        // lamps on the CPU instead of adding a fragment-shader loop per fixture.
+        std::array<float,2> distance={1.e30f,1.e30f};
+        std::array<V,2> nearest{};
+        for (const V lamp : m_marketLamps)
+        {
+            const float dx=lamp.x-m_cameraX,dz=lamp.z-m_cameraZ,d=dx*dx+dz*dz;
+            if (d<distance[0])
+            {
+                distance[1]=distance[0]; nearest[1]=nearest[0];
+                distance[0]=d; nearest[0]=lamp;
+            }
+            else if (d<distance[1]) { distance[1]=d; nearest[1]=lamp; }
+        }
+        for (size_t i=0;i<2;++i)
+        {
+            const Point p=Project(nearest[i]);
+            const float strength=.24f*(std::clamp)(1.f-distance[i]/(32.f*32.f),0.f,1.f);
+            lights[i+1]={p.x,p.y,8*Scale(),strength,1.2f,.75f,.34f};
+        }
     }
     m_renderer.Begin(m_time,m_atmosphere && !m_layoutStudy,lights);
     DrawBackdrop();

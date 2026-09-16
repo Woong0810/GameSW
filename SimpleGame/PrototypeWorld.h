@@ -49,10 +49,14 @@ private:
     void BuildScaleStudy();
     void BuildStreetStudy();
     void BuildMarketStudy();
+    void BuildWorkshopBlock();
+    void PaveStudy(float x,float z,float width,float depth,float y,Color color);
+    void MarketLamp(V base);
+    std::vector<V> m_marketLamps;
     void BuildLayoutStudy();
     void LayoutFocus(int view);
     void DrawLayoutHud();
-    void StreetBuilding(V center,int side,int variant);
+    void StreetBuilding(V center,int side,int variant,float angle=0,V stretch={1,1,1});
     void StudyFocus(int view);
     void DrawStudyHud();
     void DrawStudyMeasures();
