@@ -4,7 +4,7 @@
 void PrototypeWorld::BuildServiceBlock()
 {
     // Third local block: east of the market, X [34,98], Z [-42,42].
-    // The missing north-east quadrant stays outside the walkable ground.
+    // BuildGuildBlock connects along this block's northern edge.
     constexpr float Pi=3.14159265f;
     const Color paving={.43f,.44f,.42f,1},lane={.37f,.39f,.38f,1};
     const Color wood={.29f,.23f,.18f,1},stone={.48f,.49f,.47f,1};

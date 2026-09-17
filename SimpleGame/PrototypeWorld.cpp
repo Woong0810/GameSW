@@ -184,7 +184,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         {
             m_cameraX+=dx; m_cameraZ+=dz;
             const float radius=std::hypot(m_cameraX,m_cameraZ);
-            const float limit=m_marketStudy ? 140.f : m_scaleStudy ? 45.f : 390.f;
+            const float limit=m_marketStudy ? 160.f : m_scaleStudy ? 45.f : 390.f;
             if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
             m_view=0;
         }

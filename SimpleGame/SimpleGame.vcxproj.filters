@@ -74,6 +74,9 @@
     <ClCompile Include="PrototypeServiceBlock.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeGuildBlock.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeScene.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

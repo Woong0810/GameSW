@@ -59,6 +59,14 @@ void PrototypeWorld::ResetStudy()
 
 void PrototypeWorld::StudyFocus(int view)
 {
+    if (view==6 && m_marketStudy)
+    {
+        if (!m_observing) m_walkZoom=m_zoom;
+        m_observing=true; m_view=6;
+        m_cameraX=66; m_cameraZ=-76; m_cameraHeight=6;
+        m_yaw=.15f; m_pitch=1.05f; m_zoom=3.4f;
+        return;
+    }
     if (view==5 && m_marketStudy)
     {
         if (!m_observing) m_walkZoom=m_zoom;
@@ -139,9 +147,9 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Rect(20*u,20*u,312*u,73*u,panel);
     const bool northBlock=m_marketStudy && (m_observing ? m_cameraZ : m_player.z)<-42;
     const bool eastBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>34;
-    const wchar_t* marketTitle=eastBlock ? L"5구역 · 생활시설 거리" : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
+    const wchar_t* marketTitle=eastBlock ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리") : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
     m_renderer.Text(36*u,30*u,m_marketStudy ? marketTitle : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
-    m_renderer.Text(36*u,66*u,m_marketStudy ? L"연결된 세 블록 / 건물 48동 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
+    m_renderer.Text(36*u,66*u,m_marketStudy ? L"연결된 네 블록 / 건물 53동 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
     std::wostringstream camera;
     camera<<L"각도 "<<static_cast<int>(m_pitch*180/3.14159265f)<<L"°  ·  화면 폭 "
@@ -153,9 +161,9 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치",
                     white,14*u,w-72*u);
     m_renderer.Text(36*u,h-68*u,m_marketStudy
-                    ? L"1 전체   2 보행   3 높은 보행   4 여관·공방   5 생활시설   0 시작점   8 배치도   9 거리   F1 장소   H 안내"
+                    ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 길드  0 시작점  8 배치도  9 거리  F1 장소  H 안내"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"시장 북쪽: 여관·공방 / 동쪽 연결 골목: 행정청·승강장·전문 상점 / 시설 외관 검토 · F10 성능" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
+    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"시장 북쪽 교차로 → 동쪽 길드 광장 / 생활시설 뒤편 길에서도 연결 · 외관 검토 · F10 성능" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
                     muted,12*u,w-72*u);
 }

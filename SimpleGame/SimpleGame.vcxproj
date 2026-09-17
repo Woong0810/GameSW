@@ -182,6 +182,7 @@
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />
     <ClCompile Include="PrototypeServiceBlock.cpp" />
+    <ClCompile Include="PrototypeGuildBlock.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
