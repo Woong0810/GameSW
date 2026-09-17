@@ -52,6 +52,7 @@ private:
     void BuildWorkshopBlock();
     void BuildServiceBlock();
     void BuildGuildBlock();
+    void BuildExchangeBlock();
     void PaveStudy(float x,float z,float width,float depth,float y,Color color);
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;
