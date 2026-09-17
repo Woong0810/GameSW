@@ -58,7 +58,7 @@ void PrototypeWorld::BuildExchangeBlock()
 
     // Six compact shops frame the exchange without occupying its approach or side alleys.
     for (int side : {-1,1})
-        for (float z : {-102.f,-81.f,-54.f})
+        for (float z : {-102.f,-81.f,-57.f})
             StreetBuilding({122+side*14.f,0,z},side,z==-102.f ? 2 : side<0 ? 0 : 1);
 
     // A rate board is a visual placeholder, with no invented prices or interaction.
