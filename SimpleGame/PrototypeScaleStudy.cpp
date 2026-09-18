@@ -52,14 +52,22 @@ void PrototypeWorld::ResetStudy()
 {
     if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
-    m_player=m_marketStudy ? V{122,.04f,-70} : V{0,.04f,8};
-    m_moving=false; m_stride=0; m_facing=3.14159265f;
+    m_player=m_marketStudy ? V{128.5f,.04f,-2} : V{0,.04f,8};
+    m_moving=false; m_stride=0; m_facing=m_marketStudy ? 3.14159265f/2 : 3.14159265f;
     for (auto& building : m_fadeBuildings) { building.opacity=1.f; building.hold=0; }
     StudyFocus(2);
 }
 
 void PrototypeWorld::StudyFocus(int view)
 {
+    if (view==10 && m_marketStudy)
+    {
+        if (!m_observing) m_walkZoom=m_zoom;
+        m_observing=true; m_view=10;
+        m_cameraX=122; m_cameraZ=0; m_cameraHeight=5;
+        m_yaw=.15f; m_pitch=1.05f; m_zoom=3.4f;
+        return;
+    }
     if (view==7 && m_marketStudy)
     {
         if (!m_observing) m_walkZoom=m_zoom;
@@ -157,9 +165,11 @@ void PrototypeWorld::DrawStudyHud()
     const bool northBlock=m_marketStudy && (m_observing ? m_cameraZ : m_player.z)<-42;
     const bool eastBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>34;
     const bool exchangeBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>98;
-    const wchar_t* marketTitle=exchangeBlock ? L"5구역 · 환전소 거리" : eastBlock ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리") : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
+    const wchar_t* marketTitle=exchangeBlock ? (northBlock ? L"5구역 · 환전소 거리" : L"5구역 · 지부 골목") : eastBlock ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리") : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
     m_renderer.Text(36*u,30*u,m_marketStudy ? marketTitle : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
-    m_renderer.Text(36*u,66*u,m_marketStudy ? L"연결된 다섯 블록 / 건물 60동 · 노점 4개" : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용",muted,13*u,286*u);
+    const std::wstring summary=m_marketStudy ? L"연결된 여섯 블록 / 건물 "+std::to_wstring(m_houses)+L"동 · 노점 4개"
+        : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용";
+    m_renderer.Text(36*u,66*u,summary,muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
     std::wostringstream camera;
     camera<<L"각도 "<<static_cast<int>(m_pitch*180/3.14159265f)<<L"°  ·  화면 폭 "
@@ -171,9 +181,9 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치",
                     white,14*u,w-72*u);
     m_renderer.Text(36*u,h-68*u,m_marketStudy
-                    ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 길드  7 환전소  0 초기화  8 배치도  9 거리  F1 장소"
+                    ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  0 초기화  8 배치도  9 거리"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"R / 0 환전소 앞 복귀 · 서쪽 연결 길 → 길드 광장 · 시설 외관 검토 · F10 성능 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
+    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"R / 0 일반 지부 앞 복귀 · 북쪽 환전소 / 서쪽 생활시설 · F1 장소 · F10 성능 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
                     muted,12*u,w-72*u);
 }

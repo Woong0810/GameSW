@@ -105,4 +105,5 @@ void PrototypeWorld::BuildMarketStudy()
     BuildServiceBlock();
     BuildGuildBlock();
     BuildExchangeBlock();
+    BuildBranchBlock();
 }

@@ -19,7 +19,7 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Start near the latest exchange block; keys 8 and 9 keep earlier studies available.
+    // Start near the latest ordinary guild branch; keys 8 and 9 preserve earlier studies.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
     SelectMarketStudy();

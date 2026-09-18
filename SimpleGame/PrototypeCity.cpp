@@ -421,9 +421,7 @@ bool PrototypeWorld::Ground(float x,float z,float& height) const
     if (m_marketStudy)
     {
         height=.04f;
-        const bool city=x>=-33.5f && x<=97.5f && z>=-109.5f && z<=41.5f;
-        const bool exchange=x>=97.5f && x<=145.5f && z>=-109.5f && z<=-42.5f;
-        return city || exchange;
+        return x>=-33.5f && x<=145.5f && z>=-109.5f && z<=41.5f;
     }
     if (m_scaleStudy)
     {

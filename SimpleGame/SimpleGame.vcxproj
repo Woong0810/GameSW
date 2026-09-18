@@ -184,6 +184,7 @@
     <ClCompile Include="PrototypeServiceBlock.cpp" />
     <ClCompile Include="PrototypeGuildBlock.cpp" />
     <ClCompile Include="PrototypeExchangeBlock.cpp" />
+    <ClCompile Include="PrototypeBranchBlock.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
