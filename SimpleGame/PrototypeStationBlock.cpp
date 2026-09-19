@@ -164,11 +164,13 @@ void PrototypeWorld::BuildStationBlock()
         for (int i=0;i<4;++i)
         {
             const float x=156+16.f*i;
-            const BuildingUse use=i==0 ? BuildingUse::Inn : BuildingUse::Shop;
+            const BuildingUse use=m_lodgingStudy && i==1 && z>0 ? BuildingUse::GuildBranch :
+                                  i==0 ? BuildingUse::Inn : BuildingUse::Shop;
             StreetBuilding({x,0,z},1,i%3,z<0 ? -Pi/2 : Pi/2,{1,.94f+.03f*i,1},use);
+            if (use==BuildingUse::GuildBranch) GuildBranchSign({x,0,z},Pi/2);
         }
     m_landmarks.push_back({{156,4,-25},L"마차길 여관"});
-    m_landmarks.push_back({{172,4,25},L"여행 잡화점"});
+    m_landmarks.push_back({{172,4,25},m_lodgingStudy ? L"승강장 블록 · 일반 지부" : L"여행 잡화점"});
     m_landmarks.push_back({{188,4,25},L"마부의 주점"});
 
     for (float x : {158.f,177.f,196.f})
@@ -223,7 +225,7 @@ void PrototypeWorld::BuildStationBlock()
     m_landmarks.push_back({{168,4.3f,16},L"5구역 공용 승강장"});
     m_landmarks.push_back({{178,2.3f,9},L"매표원 · 목적지 안내"});
     m_landmarks.push_back({{182.5f,3.4f,15},L"요금·목적지 안내판"});
-    m_landmarks.push_back({{177,.1f,3.8f},L"승강장 앞 · 시작 위치"});
+    m_landmarks.push_back({{177,.1f,3.8f},L"승강장 앞"});
     m_landmarks.push_back({{210,.1f,0},L"마차 출발 대로"});
-    m_landmarks.push_back({{148,.1f,0},L"지부 골목 연결로"});
+    m_landmarks.push_back({{148,.1f,0},m_lodgingStudy ? L"12 숙박·주거 연결로" : L"지부 골목 연결로"});
 }

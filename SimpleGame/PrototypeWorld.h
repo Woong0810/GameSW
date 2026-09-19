@@ -25,6 +25,7 @@ public:
     void SelectStudy(bool layout);
     void SelectMarketStudy();
     void SelectDistrictPlan();
+    void SelectLodgingStudy();
     void ToggleLayoutRoads();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
@@ -59,6 +60,8 @@ private:
     void BuildExchangeBlock();
     void BuildBranchBlock();
     void BuildStationBlock();
+    void GuildBranchSign(V base,float angle=0);
+    bool m_lodgingStudy=false;
     void StationCarriage(V base,bool noble,float angle);
     void StationAttendant(V base,float angle,bool seated=false);
     void PaveStudy(float x,float z,float width,float depth,float y,Color color);

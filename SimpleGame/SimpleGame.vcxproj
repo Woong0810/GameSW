@@ -191,6 +191,7 @@
     <ClCompile Include="PrototypeExchangeBlock.cpp" />
     <ClCompile Include="PrototypeBranchBlock.cpp" />
     <ClCompile Include="PrototypeStationBlock.cpp" />
+    <ClCompile Include="PrototypeLodgingStudy.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />

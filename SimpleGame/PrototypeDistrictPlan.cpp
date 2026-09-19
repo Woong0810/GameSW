@@ -6,6 +6,7 @@
 
 void PrototypeWorld::SelectDistrictPlan()
 {
+    m_lodgingStudy=false;
     BuildDistrictPlan();
     m_labels=true; m_moving=false; m_stride=0;
     DistrictPlanFocus(1);
@@ -211,5 +212,5 @@ void PrototypeWorld::DrawDistrictPlanHud()
     m_renderer.Rect(20*u,h-103*u,w-40*u,83*u,ink);
     m_renderer.Text(36*u,h-94*u,L"1 전체 · 2 사선 · 3 시장 · 4 본점/환전 · 5 행정 · 6/N 승강장 · 7/B 지부 · R 전체 복귀",white,13*u,w-72*u);
     m_renderer.Text(36*u,h-69*u,L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · L 도로 · F1 명칭 · F10 성능 · H 안내",muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-44*u,L"P 이 배치안 · 0 기존 일곱 블록 보행 · 8 도시 구역도 · 9 거리 샘플 / 상세 건물 이동·생성 전 위치 검토",muted,12*u,w-72*u);
+    m_renderer.Text(36*u,h-44*u,L"J 승강장–숙박·주거 보행 · P 이 배치안 · 0 기존 일곱 블록 · 8 도시 구역도 · 9 거리 샘플",muted,12*u,w-72*u);
 }

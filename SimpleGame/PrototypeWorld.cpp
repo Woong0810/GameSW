@@ -19,10 +19,10 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Start with the district planning review; 0 retains the walkable station prototype.
+    // Start at the new station/lodging walking segment; P opens its district plan.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
-    SelectDistrictPlan();
+    SelectLodgingStudy();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)

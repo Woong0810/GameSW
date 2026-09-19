@@ -8,7 +8,7 @@ struct BuildingVector { float x, y, z; };
 struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; };
 struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; };
 
-enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station };
+enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station, Lodging };
 enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch };
 
 // Local geometry is immutable after creation. Side stays in the key to preserve
