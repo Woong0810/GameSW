@@ -182,11 +182,16 @@ BuildingMesh StreetMeshBuilder::Build(int side,int variant)
 }
 }
 
-const BuildingMesh& PrototypeBuildingLibrary::Get(BuildingModelKey key)
+size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
     if ((key.side!=-1 && key.side!=1) || key.variant<0 || key.variant>2)
         throw std::invalid_argument("Unknown building model key");
-    auto& model=m_models[(key.side==1 ? 3 : 0)+key.variant];
+    return (key.side==1 ? 3 : 0)+key.variant;
+}
+
+const BuildingMesh& PrototypeBuildingLibrary::Get(BuildingModelKey key)
+{
+    auto& model=m_models[ModelIndex(key)];
     if (model.faces.empty()) model=StreetMeshBuilder{}.Build(key.side,key.variant);
     return model;
 }

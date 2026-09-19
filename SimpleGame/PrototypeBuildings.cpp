@@ -17,6 +17,7 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
         !std::isfinite(placement.position.y) || !std::isfinite(placement.position.z))
         throw std::invalid_argument("Invalid building placement transform");
     const BuildingMesh& mesh=m_buildingLibrary.Get(placement.model);
+    m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(placement.model),mesh);
     const float cosine=std::cos(placement.angle),sine=std::sin(placement.angle);
     const auto transform=[&](V p) -> V {
         const float x=p.x*scale.x,z=p.z*scale.z;
@@ -24,8 +25,8 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
                 placement.position.z+x*sine+z*cosine};
     };
     const size_t faceBegin=m_faces.size(),obstacleBegin=m_obstacles.size();
-    // Compatibility bake for the current CPU projection/transparency renderer.
-    // This is model reuse at scene construction, not a GPU instanced draw call.
+    // Keep CPU faces for exact occlusion tests, sorted transparency and I-key A/B.
+    // Fully opaque model faces use the shared GPU mesh during normal rendering.
     for (const auto& source : mesh.faces)
     {
         Face face=source;
@@ -41,7 +42,7 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
         m_obstacles.push_back(obstacle);
     }
     RegisterFadeBuilding(faceBegin);
-    m_buildingInstances.push_back({placement,faceBegin,m_faces.size(),obstacleBegin,
+    m_buildingInstances.push_back({placement,faceBegin,m_faces.size(),m_faces.size(),obstacleBegin,
                                   m_obstacles.size(),m_fadeBuildings.size()-1});
     ++m_houses;
 }

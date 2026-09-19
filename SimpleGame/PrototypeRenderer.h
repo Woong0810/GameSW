@@ -9,6 +9,12 @@
 
 struct Point { float x, y; };
 struct Color { float r, g, b, a; };
+struct BuildingMesh;
+struct BuildingPlacement;
+struct BuildingCamera
+{
+    float x,y,z,yawCos,yawSin,pitchCos,pitchSin,scale;
+};
 struct ScreenLight
 {
     float x, y, radius, strength;
@@ -57,7 +63,30 @@ public:
     void Text(float x, float y, const std::wstring& text, Color color,
               float pixelHeight = 20.f, float maxWidth = 0.f);
     size_t TriangleCount() const { return m_triangleCount; }
+    bool PrepareBuildingModel(size_t modelId,const BuildingMesh& mesh);
+    bool QueueBuildingInstance(const BuildingPlacement& placement,float opacity);
+    void DrawBuildingInstances(const BuildingCamera& camera);
+    void ToggleBuildingInstancing() { m_buildingInstancingEnabled=!m_buildingInstancingEnabled; }
+    const char* BuildingInstancingStatus() const;
+    size_t InstancedBuildingCount() const { return m_instancedBuildings; }
+    size_t BuildingDrawCount() const { return m_buildingDraws; }
 private:
+    struct BuildingVertex { float x,y,z,r,g,b,a; };
+    struct BuildingGpuInstance { float x,y,z,sx,sy,sz,cosine,sine,opacity; };
+    struct BuildingGpuMesh
+    {
+        GLuint vao=0,vertices=0,instances=0;
+        GLsizei vertexCount=0;
+        size_t capacity=0;
+        bool failed=false;
+        std::vector<BuildingGpuInstance> pending;
+    };
+    void ReleaseBuildingModel(BuildingGpuMesh& model);
+    bool ReserveBuildingInstances(BuildingGpuMesh& model,size_t count);
+    std::array<BuildingGpuMesh,6> m_buildingMeshes;
+    bool m_buildingInstancingEnabled=true,m_buildingInstancingSupported=false;
+    GLint m_instanced=-1,m_buildingCamera=-1,m_buildingBasis=-1,m_buildingScale=-1;
+    size_t m_instancedBuildings=0,m_buildingDraws=0;
     struct Vertex { float x, y, r, g, b, a; float u = 0, v = 0, depth = 0; };
     struct TextTexture { GLuint texture = 0; int width = 0, height = 0; };
     TextTexture RasterizeText(const std::wstring& text);

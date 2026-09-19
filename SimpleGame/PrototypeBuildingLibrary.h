@@ -32,12 +32,14 @@ struct BuildingPlacement
 struct BuildingInstance
 {
     BuildingPlacement placement;
-    size_t faceBegin, faceEnd, obstacleBegin, obstacleEnd, fadeGroup;
+    // meshFaceEnd never includes per-facility attachments; faceEnd does.
+    size_t faceBegin, meshFaceEnd, faceEnd, obstacleBegin, obstacleEnd, fadeGroup;
 };
 
 class PrototypeBuildingLibrary
 {
 public:
+    static size_t ModelIndex(BuildingModelKey key);
     const BuildingMesh& Get(BuildingModelKey key);
     size_t CachedModelCount() const;
 private:

@@ -185,6 +185,6 @@ void PrototypeWorld::DrawStudyHud()
                     ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  0 초기화  8 배치도  9 거리"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"R / 0 일반 지부 앞 복귀 · 북쪽 환전소 / 서쪽 생활시설 · F1 장소 · F10 성능 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / 걷기 2.6 · 달리기 5.2 m/s",
+    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"R / 0 지부 앞 복귀 · F1 장소 · F10 성능 · I GPU 인스턴싱 비교 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
                     muted,12*u,w-72*u);
 }

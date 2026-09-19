@@ -148,6 +148,14 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_hdrScene = glGetUniformLocation(m_program, "u_HDRScene");
     m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
     m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
+    m_instanced = glGetUniformLocation(m_program, "u_Instanced");
+    m_buildingCamera = glGetUniformLocation(m_program, "u_BuildingCamera");
+    m_buildingBasis = glGetUniformLocation(m_program, "u_BuildingBasis");
+    m_buildingScale = glGetUniformLocation(m_program, "u_BuildingScale");
+    m_buildingInstancingSupported = GLEW_VERSION_3_3 && m_instanced>=0 &&
+        m_buildingCamera>=0 && m_buildingBasis>=0 && m_buildingScale>=0;
+    if (!m_buildingInstancingSupported)
+        std::cerr << "Building instancing unavailable; using CPU projection. Check copied Prototype.vs.\n";
     glGenVertexArrays(1, &m_vao);
     glGenBuffers(1, &m_vbo);
     glBindVertexArray(m_vao);
@@ -169,6 +177,7 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
 
 PrototypeRenderer::~PrototypeRenderer()
 {
+    for (auto& model : m_buildingMeshes) ReleaseBuildingModel(model);
     ReleasePostTargets();
     if (m_composite) glDeleteProgram(m_composite);
     if (m_filter) glDeleteProgram(m_filter);
@@ -191,6 +200,8 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
 {
     m_vertices.clear();
     m_triangleCount = 0;
+    m_instancedBuildings=0; m_buildingDraws=0;
+    for (auto& model : m_buildingMeshes) model.pending.clear();
     m_frameTime = time;
     glBindFramebuffer(GL_FRAMEBUFFER, m_targets[0]);
     glViewport(0, 0, m_width, m_height);
@@ -206,6 +217,7 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glUseProgram(m_program);
     glUniform2f(m_view, static_cast<float>(m_width), static_cast<float>(m_height));
+    glUniform1i(m_instanced, 0);
     glUniform1f(m_time, time);
     glUniform1i(m_atmosphere, atmosphere ? 1 : 0);
     glUniform1i(m_hdrScene, hdr ? 1 : 0);
@@ -231,6 +243,7 @@ void PrototypeRenderer::Flush(bool world, GLuint texture)
 {
     if (m_vertices.empty()) return;
     glUseProgram(m_program);
+    glUniform1i(m_instanced, 0);
     glUniform1i(m_world, world ? 1 : 0);
     glUniform1i(m_textured, texture ? 1 : 0);
     glUniform1i(m_textMask, 0);

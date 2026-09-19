@@ -98,10 +98,11 @@ void PrototypeWorld::Render()
                                 face.depth[0],face.depth[1],face.depth[2],face.color);
     };
     m_transparentFaces.clear(); // Retain capacity across frames.
-    size_t group=0;
+    size_t group=0,instance=0;
     for (size_t i=0;i<m_faces.size();++i)
     {
         while (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].end) ++group;
+        while (instance<m_buildingInstances.size() && i>=m_buildingInstances[instance].faceEnd) ++instance;
         float opacity=1.f;
         if (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].begin)
         {
@@ -118,6 +119,14 @@ void PrototypeWorld::Render()
             }
             opacity=building.opacity;
         }
+        if (instance<m_buildingInstances.size() && i==m_buildingInstances[instance].faceBegin &&
+            m_renderer.QueueBuildingInstance(m_buildingInstances[instance].placement,opacity))
+        {
+            // Cull happened above. Skip only shared model faces; unique signs and porches
+            // still use this building's opacity in the CPU pass. Fading buildings queue nothing.
+            i=m_buildingInstances[instance].meshFaceEnd-1;
+            continue;
+        }
         ProjectedFace projected{};
         projected.color=m_faces[i].color; projected.color.a*=opacity;
         for (size_t vertex=0;vertex<3;++vertex)
@@ -133,6 +142,8 @@ void PrototypeWorld::Render()
         if (opacity<.999f) m_transparentFaces.push_back(projected);
         else submit(projected);
     }
+    m_renderer.DrawBuildingInstances({m_cameraX,m_cameraHeight,m_cameraZ,
+                                     m_yawCos,m_yawSin,m_pitchCos,m_pitchSin,scale});
     if (!m_transparentFaces.empty())
     {
         // Opaque terrain/player first. Keep depth testing, but don't let a transparent

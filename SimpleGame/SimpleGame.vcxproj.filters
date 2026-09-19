@@ -50,6 +50,9 @@
     <ClCompile Include="PrototypeRenderer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeInstancing.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypePostProcess.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
