@@ -4,6 +4,7 @@
 
 void PrototypeWorld::SelectMarketStudy()
 {
+    m_districtPlan=false;
     BuildMarketStudy();
     m_labels=false;
     ResetStudy();

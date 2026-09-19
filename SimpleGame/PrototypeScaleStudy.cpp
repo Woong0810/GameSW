@@ -51,6 +51,7 @@ void PrototypeWorld::BuildScaleStudy()
 
 void PrototypeWorld::ResetStudy()
 {
+    if (m_districtPlan) { DistrictPlanFocus(1); return; }
     if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
     m_player=m_marketStudy ? V{177,.04f,3.8f} : V{0,.04f,8};
@@ -202,6 +203,6 @@ void PrototypeWorld::DrawStudyHud()
                     ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  N 승강장  0 초기화  8 배치도  9 거리"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"R / 0 승강장 앞 복귀 · F1 장소 · F10 성능 · I GPU 인스턴싱 비교 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
+    m_renderer.Text(36*u,h-43*u,m_marketStudy ? L"P 5구역 배치안 · R / 0 승강장 앞 · F1 장소 · F10 성능 · I GPU 비교 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
                     muted,12*u,w-72*u);
 }

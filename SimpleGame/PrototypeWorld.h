@@ -24,7 +24,8 @@ public:
     void ResetStudy();
     void SelectStudy(bool layout);
     void SelectMarketStudy();
-    void ToggleLayoutRoads() { if (m_layoutStudy) { m_layoutRoads=!m_layoutRoads; BuildLayoutStudy(); } }
+    void SelectDistrictPlan();
+    void ToggleLayoutRoads();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
@@ -64,6 +65,13 @@ private:
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;
     void BuildLayoutStudy();
+    void DefineDistrictBoundaries();
+    void BuildDistrictPlan();
+    void DistrictPlanFocus(int view);
+    void DrawDistrictPlanHud();
+    struct PlanLot { const wchar_t* name; V center; std::array<V,4> boundary; Color color; bool anchor; };
+    std::vector<PlanLot> m_planLots;
+    bool m_districtPlan=false,m_planRoads=true;
     void LayoutFocus(int view);
     void DrawLayoutHud();
     void StreetBuilding(V center,int side,int variant,float angle=0,V stretch={1,1,1},

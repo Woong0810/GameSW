@@ -8,6 +8,7 @@
 
 void PrototypeWorld::SelectStudy(bool layout)
 {
+    m_districtPlan=false;
     m_marketStudy=false;
     m_layoutStudy=layout;
     m_moving=false; m_stride=0;
@@ -25,12 +26,9 @@ void PrototypeWorld::SelectStudy(bool layout)
     }
 }
 
-void PrototypeWorld::BuildLayoutStudy()
+void PrototypeWorld::DefineDistrictBoundaries()
 {
-    m_buildingInstances.clear();
-    m_layoutStudy=true; m_scaleStudy=false; m_streetStudy=false;
-    m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
-    m_fadeBuildings.clear(); m_houses=0;
+    m_boundary.clear();
     // Compressed planning coordinates, NOT metres or a walkable city simulation.
     m_districts={
         {L"1 황도 · 카르논",{0,0,0},{},{.65f,.59f,.44f,1}},
@@ -81,6 +79,26 @@ void PrototypeWorld::BuildLayoutStudy()
     band(12,-124,-86,-124,-86,175,260);
     band(13,-170,-124,-169,-124,175,260);
     band(14,146,190,147,191,175,260);
+}
+
+void PrototypeWorld::ToggleLayoutRoads()
+{
+    if (m_districtPlan) { m_planRoads=!m_planRoads; BuildDistrictPlan(); }
+    else if (m_layoutStudy) { m_layoutRoads=!m_layoutRoads; BuildLayoutStudy(); }
+}
+
+void PrototypeWorld::BuildLayoutStudy()
+{
+    m_buildingInstances.clear();
+    m_districtPlan=false;
+    m_layoutStudy=true; m_scaleStudy=false; m_streetStudy=false;
+    m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
+    m_fadeBuildings.clear(); m_houses=0;
+    DefineDistrictBoundaries();
+    const auto polar=[](float radius,int degree) -> V {
+        const float angle=((degree%360+360)%360)*3.14159265359f/180;
+        return {radius*std::cos(angle),0,radius*std::sin(angle)};
+    };
 
     // Annular and bent regions are concave. A triangle fan would paint across
     // the core/adjacent districts, so triangulate actual boundaries with ear clipping.

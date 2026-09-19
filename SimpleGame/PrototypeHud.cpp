@@ -5,6 +5,7 @@
 
 void PrototypeWorld::DrawHud()
 {
+    if (m_districtPlan) { DrawDistrictPlanHud(); return; }
     if (m_layoutStudy) { DrawLayoutHud(); return; }
     if (m_scaleStudy) { DrawStudyHud(); return; }
     if (!m_showHud) return;

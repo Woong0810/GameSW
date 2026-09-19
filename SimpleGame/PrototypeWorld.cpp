@@ -19,10 +19,10 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Start at the carriage station; keys 8 and 9 preserve earlier studies.
+    // Start with the district planning review; 0 retains the walkable station prototype.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
-    SelectMarketStudy();
+    SelectDistrictPlan();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -184,7 +184,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         {
             m_cameraX+=dx; m_cameraZ+=dz;
             const float radius=std::hypot(m_cameraX,m_cameraZ);
-            const float limit=m_marketStudy ? 260.f : m_scaleStudy ? 45.f : 390.f;
+            const float limit=m_districtPlan ? 950.f : m_marketStudy ? 260.f : m_scaleStudy ? 45.f : 390.f;
             if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
             m_view=0;
         }
@@ -209,6 +209,11 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 }
 void PrototypeWorld::Zoom(int direction)
 {
+    if (m_districtPlan)
+    {
+        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.35f,2.4f);
+        return;
+    }
     if (m_layoutStudy)
     {
         m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.28f,2.4f);
@@ -228,6 +233,7 @@ void PrototypeWorld::TogglePitch()
 }
 void PrototypeWorld::Focus(int view)
 {
+    if (m_districtPlan) { DistrictPlanFocus(view); return; }
     if (m_layoutStudy) { LayoutFocus(view); return; }
     if (m_scaleStudy) { StudyFocus(view); return; }
     if (!m_observing) m_walkZoom=m_zoom;
@@ -244,6 +250,7 @@ void PrototypeWorld::Focus(int view)
 
 void PrototypeWorld::FollowPlayer()
 {
+    if (m_districtPlan) { DistrictPlanFocus(1); return; }
     if (m_layoutStudy) { LayoutFocus(1); return; }
     m_observing=false; m_view=0; m_zoom=m_walkZoom;
     m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+(m_scaleStudy ? 1.5f : 2.f);
