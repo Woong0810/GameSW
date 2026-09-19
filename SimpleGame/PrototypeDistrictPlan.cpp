@@ -79,7 +79,7 @@ void PrototypeWorld::BuildDistrictPlan()
     // Parcel edges shift at junctions. Interior alleys will be authored after review.
     const wchar_t* names[21]={
         L"01 대로 상업",L"02 전문 점포",L"D 길드 본점",L"E 환전소",L"03 혼합 상업",L"C 행정·생활",L"04 중산층 주거",
-        L"05 골목 상업",L"F 일반 지부",L"06 여관·주점",L"07 전문 상점",L"A 시장",L"08 점포·주거",L"09 공방 상가",
+        L"05 골목 상업",L"F 기존 지부",L"06 여관·주점",L"07 전문 상점",L"A 시장",L"08 점포·주거",L"09 공방 상가",
         L"10 외곽 혼합",L"11 창고·하역",L"12 숙박·마구간",L"G 공용 승강장",L"13 도매·물류",L"B 여관·공방",L"14 공방·주거"
     };
     const auto isAnchor=[](int i) { return i==2 || i==3 || i==5 || i==8 || i==11 || i==17 || i==19; };
@@ -108,6 +108,7 @@ void PrototypeWorld::BuildDistrictPlan()
             V center={0,.3f,0};
             for (V p : inset) { center.x+=p.x*.25f; center.z+=p.z*.25f; }
             const bool anchor=isAnchor(id);
+            const bool hasBranch=id!=2; // D guild headquarters replaces this block's ordinary branch.
             Color color=anchor ? Color{.56f,.43f,.27f,1} : Color{.38f,.43f,.42f,1};
             if (!anchor && (id==6 || id==12 || id==20)) color={.37f,.43f,.49f,1};
             if (!anchor && (id==15 || id==16 || id==18)) color={.44f,.37f,.33f,1};
@@ -116,7 +117,14 @@ void PrototypeWorld::BuildDistrictPlan()
             for (size_t i=0;i<4;++i)
                 stroke(inset[i],inset[(i+1)%4],anchor ? 1.5f : .8f,.16f,
                        anchor ? Color{.87f,.68f,.39f,1} : Color{.53f,.57f,.54f,1});
-            m_planLots.push_back({names[id],center,inset,color,anchor});
+            // Pale diamond reserves one ordinary branch inside every non-HQ block.
+            // It is a planning marker, not another generated building.
+            if (hasBranch)
+            {
+                Cylinder({center.x,.20f,center.z},4.2f,.13f,{.73f,.84f,.78f,1},4);
+                Cylinder({center.x,.34f,center.z},2.2f,.08f,{.18f,.31f,.29f,1},4);
+            }
+            m_planLots.push_back({names[id],center,inset,color,anchor,hasBranch});
         }
 
     const auto road=[&](V a,V b,float width) {
@@ -181,7 +189,8 @@ void PrototypeWorld::DrawDistrictPlanHud()
             std::wstring name=lot.name;
             const bool detail=m_zoom>=.75f;
             if (!detail) name=name.substr(0,name.find(L' '));
-            const float width=(detail ? 98.f : 30.f)*u;
+            else if (lot.hasBranch) name+=L" · 지부";
+            const float width=(detail ? 126.f : 30.f)*u;
             m_renderer.Rect(p.x-width*.5f,p.y-11*u,width,22*u,ink);
             m_renderer.Text(p.x-width*.5f+4*u,p.y-9*u,name,
                            lot.anchor ? Color{1.f,.78f,.43f,1} : white,12*u,width-8*u);
@@ -197,8 +206,8 @@ void PrototypeWorld::DrawDistrictPlanHud()
     if (!m_showHud) return;
     m_renderer.Rect(20*u,18*u,w-40*u,82*u,ink);
     m_renderer.Text(36*u,27*u,L"5구역 컴멜비 · 주요 도로와 블록 분산 배치안",white,22*u,w-72*u);
-    m_renderer.Text(36*u,56*u,L"A 시장 · B 여관/공방 · C 행정/생활 · D 본점 · E 환전소 · F 일반 지부 · G 승강장",white,13*u,w-72*u);
-    m_renderer.Text(36*u,79*u,L"01~14 일반 블록 후보(확대 시 명칭) / 청록 연결점 5곳 / 실제 크기·이동 시간 미정",muted,12*u,w-72*u);
+    m_renderer.Text(36*u,56*u,L"A 시장 · B 여관/공방 · C 행정/생활 · D 본점 · E 환전소 · F 기존 지부 · G 승강장",white,13*u,w-72*u);
+    m_renderer.Text(36*u,79*u,L"마름모: 일반 지부 20곳(D 본점 제외) / 01~14 일반 블록 / 청록: 구역 연결점 5곳",muted,12*u,w-72*u);
     m_renderer.Rect(20*u,h-103*u,w-40*u,83*u,ink);
     m_renderer.Text(36*u,h-94*u,L"1 전체 · 2 사선 · 3 시장 · 4 본점/환전 · 5 행정 · 6/N 승강장 · 7/B 지부 · R 전체 복귀",white,13*u,w-72*u);
     m_renderer.Text(36*u,h-69*u,L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · L 도로 · F1 명칭 · F10 성능 · H 안내",muted,13*u,w-72*u);

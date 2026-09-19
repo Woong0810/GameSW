@@ -69,7 +69,14 @@ private:
     void BuildDistrictPlan();
     void DistrictPlanFocus(int view);
     void DrawDistrictPlanHud();
-    struct PlanLot { const wchar_t* name; V center; std::array<V,4> boundary; Color color; bool anchor; };
+    struct PlanLot
+    {
+        const wchar_t* name;
+        V center;
+        std::array<V,4> boundary;
+        Color color;
+        bool anchor,hasBranch;
+    };
     std::vector<PlanLot> m_planLots;
     bool m_districtPlan=false,m_planRoads=true;
     void LayoutFocus(int view);
