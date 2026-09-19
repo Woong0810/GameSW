@@ -28,6 +28,7 @@ void PrototypeWorld::GuildBranchSign(V base,float angle)
 
 void PrototypeWorld::SelectLodgingStudy()
 {
+    m_districtWorld=false;
     m_lodgingStudy=true; m_districtPlan=false; m_layoutStudy=false;
     m_scaleStudy=true; m_marketStudy=true; m_streetStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
@@ -36,6 +37,14 @@ void PrototypeWorld::SelectLodgingStudy()
     // Local metre-scale review of adjacent 12, G and 13. District plan coordinates
     // remain a separate schematic; this is not a conversion of the entire city.
     BuildStationBlock();
+    BuildLodgingBlock();
+    BuildLogisticsBlock();
+    m_labels=true;
+    ResetStudy();
+}
+
+void PrototypeWorld::BuildLodgingBlock()
+{
     m_buildingBlock=BuildingBlock::Lodging;
     constexpr float Pi=3.14159265f;
     const Color ground={.30f,.32f,.31f,1},paving={.46f,.46f,.42f,1};
@@ -91,7 +100,4 @@ void PrototypeWorld::SelectLodgingStudy()
     m_landmarks.push_back({{116,5,15},L"여행용품 점포 · 상층 주거"});
     m_landmarks.push_back({{143,.1f,0},L"승강장 ↔ 숙박 연결로"});
     m_landmarks.push_back({{107,.1f,0},L"승강장 ↔ 숙박 거리 · 폭 12m"});
-    BuildLogisticsBlock();
-    m_labels=true;
-    ResetStudy();
 }

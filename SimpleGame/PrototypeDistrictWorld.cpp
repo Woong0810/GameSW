@@ -1,0 +1,221 @@
+#include "stdafx.h"
+#include "PrototypeWorld.h"
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+void PrototypeWorld::SelectDistrictWorld()
+{
+    m_districtWorld=true;
+    m_worldChunks.clear(); m_loadedChunkOrder.clear();
+    // One schematic unit becomes two metres; recenter without changing the outline.
+    const bool roads=m_planRoads;
+    m_planRoads=true;
+    BuildDistrictPlan();
+    m_planRoads=roads;
+    const auto world=[](V p) -> V { return {p.x*2,p.y*.08f,(p.z-500)*2}; };
+    for (auto& face : m_faces) for (V& p : face.vertices) p=world(p);
+    for (V& p : m_boundary) p=world(p);
+    for (auto& district : m_districts)
+    {
+        district.center=world(district.center);
+        for (V& p : district.boundary) p=world(p);
+    }
+    for (auto& road : m_roads) { road.a=world(road.a); road.b=world(road.b); road.width*=2; }
+    for (auto& landmark : m_landmarks) landmark.position=world(landmark.position);
+    m_mainRoadCount=m_roads.size();
+    for (size_t i=0;i<m_planLots.size();++i)
+    {
+        auto& lot=m_planLots[i];
+        lot.center=world(lot.center);
+        for (V& p : lot.boundary) p=world(p);
+        DistrictChunk chunk;
+        chunk.lot=i; chunk.detailed=i>=16 && i<=18;
+        chunk.minimum=chunk.maximum=lot.boundary[0];
+        for (V p : lot.boundary)
+        {
+            chunk.minimum.x=(std::min)(chunk.minimum.x,p.x); chunk.maximum.x=(std::max)(chunk.maximum.x,p.x);
+            chunk.minimum.z=(std::min)(chunk.minimum.z,p.z); chunk.maximum.z=(std::max)(chunk.maximum.z,p.z);
+        }
+        chunk.minimum.y=0; chunk.maximum.y=25;
+        m_worldChunks.push_back(chunk);
+    }
+    m_districtWorld=true; m_districtPlan=false; m_layoutStudy=false; m_lodgingStudy=false;
+    m_marketStudy=true; m_scaleStudy=true; m_streetStudy=false;
+    m_labels=true;
+    ResetStudy();
+}
+
+void PrototypeWorld::DistrictLink(V a,V b,float width)
+{
+    const float length=std::hypot(b.x-a.x,b.z-a.z);
+    if (length<.01f) return;
+    const float nx=-(b.z-a.z)*width/(2*length),nz=(b.x-a.x)*width/(2*length);
+    Quad({a.x+nx,.028f,a.z+nz},{a.x-nx,.028f,a.z-nz},
+         {b.x-nx,.028f,b.z-nz},{b.x+nx,.028f,b.z+nz},{.43f,.44f,.41f,1},false);
+    m_roads.push_back({a,b,width});
+}
+
+void PrototypeWorld::LoadDistrictChunk(size_t index)
+{
+    auto& chunk=m_worldChunks[index];
+    if (chunk.loaded || !chunk.detailed) return;
+    const auto& lot=m_planLots[chunk.lot];
+    const auto& q=lot.boundary;
+    // Align the template with the average tangent of this parcel. No building scaling.
+    const float angle=std::atan2(q[2].z-q[1].z+q[3].z-q[0].z,q[2].x-q[1].x+q[3].x-q[0].x);
+    const float c=std::cos(angle),s=std::sin(angle);
+    const float origin=chunk.lot==16 ? 108.f : chunk.lot==17 ? 180.f : 252.f;
+    const float halfWidth=chunk.lot==17 ? 34.f : 38.f;
+    const auto transform=[&](V p) -> V {
+        const float x=p.x-origin;
+        return {lot.center.x+x*c-p.z*s,p.y,lot.center.z+x*s+p.z*c};
+    };
+    const std::vector<V> parcel(q.begin(),q.end());
+    for (float x : {-halfWidth-2,halfWidth+2}) for (float z : {-44.f,44.f})
+    {
+        const V p=transform({origin+x,0,z});
+        if (!Inside(parcel,p.x,p.z)) throw std::runtime_error("District template exceeds its reserved parcel");
+    }
+    chunk.faceBegin=m_faces.size();
+    const size_t obstacleBegin=m_obstacles.size(),instanceBegin=m_buildingInstances.size();
+    const size_t fadeBegin=m_fadeBuildings.size(),lampBegin=m_marketLamps.size(),labelBegin=m_landmarks.size();
+    chunk.obstacleBegin=obstacleBegin; chunk.instanceBegin=instanceBegin;
+    if (chunk.lot==16) BuildLodgingBlock();
+    else if (chunk.lot==17) BuildStationBlock();
+    else BuildLogisticsBlock();
+    // Transform every representation together, including CPU faces, collision,
+    // GPU placement, facade attachments, lamps and labels.
+    for (size_t i=chunk.faceBegin;i<m_faces.size();++i)
+        for (V& p : m_faces[i].vertices) p=transform(p);
+    for (size_t i=obstacleBegin;i<m_obstacles.size();++i)
+    {
+        auto& obstacle=m_obstacles[i];
+        obstacle.base=transform(obstacle.base); obstacle.angle+=angle;
+    }
+    for (size_t i=instanceBegin;i<m_buildingInstances.size();++i)
+    {
+        auto& p=m_buildingInstances[i].placement;
+        p.position=transform(p.position); p.angle+=angle;
+        p.parcel=static_cast<int>(chunk.lot);
+    }
+    for (size_t i=fadeBegin;i<m_fadeBuildings.size();++i)
+    {
+        auto& group=m_fadeBuildings[i];
+        group.minimum=group.maximum=m_faces[group.begin].vertices[0];
+        for (size_t f=group.begin;f<group.end;++f) for (V p : m_faces[f].vertices)
+        {
+            group.minimum.x=(std::min)(group.minimum.x,p.x); group.maximum.x=(std::max)(group.maximum.x,p.x);
+            group.minimum.y=(std::min)(group.minimum.y,p.y); group.maximum.y=(std::max)(group.maximum.y,p.y);
+            group.minimum.z=(std::min)(group.minimum.z,p.z); group.maximum.z=(std::max)(group.maximum.z,p.z);
+        }
+    }
+    for (size_t i=lampBegin;i<m_marketLamps.size();++i) m_marketLamps[i]=transform(m_marketLamps[i]);
+    for (size_t i=labelBegin;i<m_landmarks.size();++i)
+    {
+        auto& label=m_landmarks[i];
+        label.position=transform(label.position);
+        if (std::wstring(label.name).find(L"시작 위치")!=std::wstring::npos) label.name=L"물류 블록 진입로";
+    }
+    // Connect the two clear avenue ends to the nearest shared road, across the setback.
+    // Search only the common road graph, never a previously generated block's connector.
+    for (float side : {-1.f,1.f})
+    {
+        const V a=transform({origin+side*halfWidth,0,0});
+        V nearest{}; float best=1.e30f;
+        for (size_t r=0;r<m_mainRoadCount;++r)
+        {
+            const auto& road=m_roads[r];
+            const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,length2=dx*dx+dz*dz;
+            if (length2<.001f) continue;
+            const float t=(std::clamp)(((a.x-road.a.x)*dx+(a.z-road.a.z)*dz)/length2,0.f,1.f);
+            const V b={road.a.x+t*dx,0,road.a.z+t*dz};
+            const float distance=std::hypot(b.x-a.x,b.z-a.z);
+            if (distance<best) { best=distance; nearest=b; }
+        }
+        DistrictLink(a,nearest,12);
+    }
+    chunk.faceEnd=m_faces.size(); chunk.loaded=true;
+    chunk.obstacleEnd=m_obstacles.size(); chunk.instanceEnd=m_buildingInstances.size();
+    m_loadedChunkOrder.push_back(index); // Append order is also face range order.
+}
+
+void PrototypeWorld::UpdateDistrictChunks()
+{
+    if (!m_districtWorld) return;
+    const float scale=(std::max)(.001f,Scale());
+    const float radius=std::hypot(m_renderer.Width()/scale,m_renderer.Height()/scale)/
+                       (2*(std::max)(.5f,std::sin(m_pitch)))+40;
+    const auto distance=[](const DistrictChunk& chunk,float x,float z) {
+        const float dx=(std::max)({chunk.minimum.x-x,0.f,x-chunk.maximum.x});
+        const float dz=(std::max)({chunk.minimum.z-z,0.f,z-chunk.maximum.z});
+        return std::hypot(dx,dz);
+    };
+    for (size_t i=0;i<m_worldChunks.size();++i)
+    {
+        auto& chunk=m_worldChunks[i];
+        chunk.active=chunk.detailed && (distance(chunk,m_cameraX,m_cameraZ)<radius ||
+                                       distance(chunk,m_player.x,m_player.z)<35);
+        if (chunk.active && !chunk.loaded) LoadDistrictChunk(i);
+    }
+    // Loaded CPU data is cached until scene exit. Inactive chunks skip rendering
+    // and occlusion work; GPU originals remain shared across every placement.
+}
+
+void PrototypeWorld::DistrictWorldFocus(int view)
+{
+    if (view==2 || view==3)
+    {
+        m_walkZoom=10; m_yaw=.4f; m_pitch=view==2 ? .7f : 1.05f;
+        FollowPlayer(); m_view=view;
+    }
+    else
+    {
+        if (!m_observing) m_walkZoom=m_zoom;
+        m_observing=true; m_view=view; m_yaw=0; m_pitch=1.05f;
+        m_cameraX=0; m_cameraZ=-90; m_cameraHeight=0; m_zoom=.23f;
+        size_t lot=21;
+        if (view==4 || view==11 || view==10) lot=17;
+        if (view==5) lot=16;
+        if (view==6) lot=18;
+        if (view==7) lot=2;
+        if (lot<21) { m_cameraX=m_planLots[lot].center.x; m_cameraZ=m_planLots[lot].center.z; m_zoom=2.4f; }
+    }
+    UpdateDistrictChunks();
+}
+
+void PrototypeWorld::DrawDistrictWorldHud()
+{
+    const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
+    const float u=(std::min)(w/1280.f,h/800.f);
+    const Color ink={.04f,.06f,.08f,.92f},white={.94f,.91f,.83f,1},muted={.74f,.79f,.78f,1};
+    if (m_labels)
+    {
+        for (size_t i=0;i<m_planLots.size();++i)
+        {
+            const auto& lot=m_planLots[i]; const Point p=Project(lot.center);
+            if (p.x<90*u || p.x>w-90*u || p.y<115*u || p.y>h-120*u) continue;
+            const std::wstring name=std::wstring(lot.name)+(m_worldChunks[i].detailed ? L" · 상세" : L" · 예정지");
+            m_renderer.Rect(p.x-86*u,p.y-12*u,172*u,24*u,ink);
+            m_renderer.Text(p.x-82*u,p.y-10*u,name,white,12*u,164*u);
+        }
+        if (m_zoom>.75f) for (const auto& label : m_landmarks)
+        {
+            const Point p=Project(label.position);
+            if (p.x<90*u || p.x>w-90*u || p.y<145*u || p.y>h-130*u) continue;
+            m_renderer.Rect(p.x-86*u,p.y-12*u,172*u,24*u,ink);
+            m_renderer.Text(p.x-82*u,p.y-10*u,std::wstring(label.name),muted,12*u,164*u);
+        }
+    }
+    if (!m_showHud) return;
+    size_t active=0;
+    for (const auto& chunk : m_worldChunks) if (chunk.loaded && chunk.active) ++active;
+    m_renderer.Rect(20*u,20*u,w-40*u,76*u,ink);
+    m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 전체 보행 맵 통합",white,23*u,w-72*u);
+    m_renderer.Text(36*u,63*u,L"21개 구획 / 상세 블록 3곳 / 활성 "+std::to_wstring(active)+
+        L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 공통 건물 "+std::to_wstring(m_houses)+L"동",muted,13*u,w-72*u);
+    m_renderer.Rect(20*u,h-104*u,w-40*u,84*u,ink);
+    m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 승강장 복귀",white,13*u,w-72*u);
+    m_renderer.Text(36*u,h-68*u,L"1 전체 · 2 보행 · 3 높은 보행 · 4/N 승강장 · 5 숙박 · 6 물류 · 7 본점 예정지",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,h-43*u,L"K 통합 맵 · P 배치도 · J 세 블록 샘플 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교",muted,12*u,w-72*u);
+}

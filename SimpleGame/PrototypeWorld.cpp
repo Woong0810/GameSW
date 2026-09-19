@@ -19,10 +19,10 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Start at the logistics extension; P opens the district plan.
+    // Start inside the integrated fifth district; P is the schematic, J the sample.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
-    SelectLodgingStudy();
+    SelectDistrictWorld();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -171,6 +171,7 @@ void PrototypeWorld::Fountain(V p,float r)
 void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 {
     m_time+=dt;
+    if (m_districtWorld) UpdateDistrictChunks();
     const float walkSpeed=m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12*(fast ? 1.8f : 1.f);
     const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : walkSpeed*dt;
     const float length=std::hypot(horizontal,vertical);
@@ -184,7 +185,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         {
             m_cameraX+=dx; m_cameraZ+=dz;
             const float radius=std::hypot(m_cameraX,m_cameraZ);
-            const float limit=m_districtPlan ? 950.f : m_lodgingStudy ? 340.f : m_marketStudy ? 260.f : m_scaleStudy ? 45.f : 390.f;
+            const float limit=m_districtWorld ? 1200.f : m_districtPlan ? 950.f : m_lodgingStudy ? 340.f : m_marketStudy ? 260.f : m_scaleStudy ? 45.f : 390.f;
             if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
             m_view=0;
         }
@@ -209,6 +210,12 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 }
 void PrototypeWorld::Zoom(int direction)
 {
+    if (m_districtWorld)
+    {
+        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.18f,18.f);
+        if (!m_observing) m_walkZoom=m_zoom;
+        return;
+    }
     if (m_districtPlan)
     {
         m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.35f,2.4f);
@@ -233,6 +240,7 @@ void PrototypeWorld::TogglePitch()
 }
 void PrototypeWorld::Focus(int view)
 {
+    if (m_districtWorld) { DistrictWorldFocus(view); return; }
     if (m_districtPlan) { DistrictPlanFocus(view); return; }
     if (m_layoutStudy) { LayoutFocus(view); return; }
     if (m_scaleStudy) { StudyFocus(view); return; }

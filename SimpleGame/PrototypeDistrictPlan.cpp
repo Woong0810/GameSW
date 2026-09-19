@@ -6,6 +6,7 @@
 
 void PrototypeWorld::SelectDistrictPlan()
 {
+    m_districtWorld=false;
     m_lodgingStudy=false;
     BuildDistrictPlan();
     m_labels=true; m_moving=false; m_stride=0;
@@ -120,7 +121,7 @@ void PrototypeWorld::BuildDistrictPlan()
                        anchor ? Color{.87f,.68f,.39f,1} : Color{.53f,.57f,.54f,1});
             // Pale diamond reserves one ordinary branch inside every non-HQ block.
             // It is a planning marker, not another generated building.
-            if (hasBranch)
+            if (hasBranch && !(m_districtWorld && id>=16 && id<=18))
             {
                 Cylinder({center.x,.20f,center.z},4.2f,.13f,{.73f,.84f,.78f,1},4);
                 Cylinder({center.x,.34f,center.z},2.2f,.08f,{.18f,.31f,.29f,1},4);
@@ -212,5 +213,5 @@ void PrototypeWorld::DrawDistrictPlanHud()
     m_renderer.Rect(20*u,h-103*u,w-40*u,83*u,ink);
     m_renderer.Text(36*u,h-94*u,L"1 전체 · 2 사선 · 3 시장 · 4 본점/환전 · 5 행정 · 6/N 승강장 · 7/B 지부 · R 전체 복귀",white,13*u,w-72*u);
     m_renderer.Text(36*u,h-69*u,L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · L 도로 · F1 명칭 · F10 성능 · H 안내",muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-44*u,L"J 숙박–승강장–물류 보행 · P 이 배치안 · 0 기존 일곱 블록 · 8 도시 구역도 · 9 거리 샘플",muted,12*u,w-72*u);
+    m_renderer.Text(36*u,h-44*u,L"K 5구역 전체 보행 · J 세 블록 샘플 · P 이 배치안 · 0 기존 블록 · 8 도시 구역도 · 9 거리",muted,12*u,w-72*u);
 }

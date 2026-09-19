@@ -26,6 +26,7 @@ public:
     void SelectMarketStudy();
     void SelectDistrictPlan();
     void SelectLodgingStudy();
+    void SelectDistrictWorld();
     void ToggleLayoutRoads();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
@@ -61,6 +62,7 @@ private:
     void BuildBranchBlock();
     void BuildStationBlock();
     void BuildLogisticsBlock();
+    void BuildLodgingBlock();
     void GuildBranchSign(V base,float angle=0);
     bool m_lodgingStudy=false;
     void StationCarriage(V base,bool noble,float angle);
@@ -82,6 +84,22 @@ private:
         bool anchor,hasBranch;
     };
     std::vector<PlanLot> m_planLots;
+    struct DistrictChunk
+    {
+        size_t lot=0,faceBegin=0,faceEnd=0;
+        size_t obstacleBegin=0,obstacleEnd=0,instanceBegin=0,instanceEnd=0;
+        V minimum{},maximum{};
+        bool detailed=false,loaded=false,active=false;
+    };
+    std::vector<DistrictChunk> m_worldChunks;
+    std::vector<size_t> m_loadedChunkOrder;
+    size_t m_mainRoadCount=0;
+    bool m_districtWorld=false;
+    void LoadDistrictChunk(size_t index);
+    void UpdateDistrictChunks();
+    void DistrictWorldFocus(int view);
+    void DrawDistrictWorldHud();
+    void DistrictLink(V a,V b,float width);
     bool m_districtPlan=false,m_planRoads=true;
     void LayoutFocus(int view);
     void DrawLayoutHud();

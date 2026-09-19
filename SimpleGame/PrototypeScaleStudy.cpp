@@ -51,6 +51,14 @@ void PrototypeWorld::BuildScaleStudy()
 
 void PrototypeWorld::ResetStudy()
 {
+    if (m_districtWorld)
+    {
+        m_player=m_planLots[17].center; m_player.y=.04f;
+        m_stride=0; m_moving=false; m_facing=3.14159265f;
+        for (auto& building : m_fadeBuildings) { building.opacity=1; building.hold=0; }
+        DistrictWorldFocus(2);
+        return;
+    }
     if (m_districtPlan) { DistrictPlanFocus(1); return; }
     if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
@@ -220,6 +228,6 @@ void PrototypeWorld::DrawStudyHud()
                     ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  N 승강장  0 초기화  8 배치도  9 거리"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
                     muted,13*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,m_lodgingStudy ? L"J 새 보행 구간 · R 연결로 복귀 · P 배치안 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교 · H 안내" : m_marketStudy ? L"J 새 보행 구간 · P 5구역 배치안 · R / 0 승강장 앞 · F1 장소 · F10 성능 · I GPU 비교 · H 안내" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
+    m_renderer.Text(36*u,h-43*u,m_lodgingStudy ? L"K 전체 보행 · J 세 블록 샘플 · R 연결로 · P 배치안 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교" : m_marketStudy ? L"K 전체 보행 · J 세 블록 샘플 · P 배치안 · R 승강장 앞 · F1 장소 · F10 성능 · I GPU 비교" : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
                     muted,12*u,w-72*u);
 }

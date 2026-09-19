@@ -4,6 +4,7 @@
 
 void PrototypeWorld::SelectMarketStudy()
 {
+    m_districtWorld=false;
     m_lodgingStudy=false;
     m_districtPlan=false;
     BuildMarketStudy();

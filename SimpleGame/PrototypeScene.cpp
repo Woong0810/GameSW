@@ -49,6 +49,7 @@ void PrototypeWorld::DrawBackdrop()
 
 void PrototypeWorld::Render()
 {
+    if (m_districtWorld) UpdateDistrictChunks();
     RefreshViewBasis();
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     const Point plaza=Project({0,2,220}),palace=Project({0,20,-40});
@@ -98,9 +99,18 @@ void PrototypeWorld::Render()
                                 face.depth[0],face.depth[1],face.depth[2],face.color);
     };
     m_transparentFaces.clear(); // Retain capacity across frames.
-    size_t group=0,instance=0;
+    size_t group=0,instance=0,chunkOrder=0;
     for (size_t i=0;i<m_faces.size();++i)
     {
+        if (m_districtWorld)
+        {
+            while (chunkOrder<m_loadedChunkOrder.size() && i>=m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd) ++chunkOrder;
+            if (chunkOrder<m_loadedChunkOrder.size())
+            {
+                const auto& chunk=m_worldChunks[m_loadedChunkOrder[chunkOrder]];
+                if (i==chunk.faceBegin && !chunk.active) { i=chunk.faceEnd-1; continue; }
+            }
+        }
         while (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].end) ++group;
         while (instance<m_buildingInstances.size() && i>=m_buildingInstances[instance].faceEnd) ++instance;
         float opacity=1.f;
@@ -175,7 +185,7 @@ void PrototypeWorld::Render()
         m_renderer.Polygon({{player.x-4,player.y-1},{player.x+4,player.y-1},
                             {player.x,player.y+4}},{.94f,.81f,.50f,1});
     }
-    if (m_scaleStudy && m_labels) DrawStudyMeasures();
+    if (m_scaleStudy && m_labels && !m_districtWorld) DrawStudyMeasures();
     if (m_labels && !m_scaleStudy && !m_layoutStudy)
         for (const auto& landmark : m_landmarks)
         {
@@ -259,8 +269,15 @@ void PrototypeWorld::UpdateBuildingFade(float dt)
 {
     if (!m_scaleStudy) return;
     RefreshViewBasis();
+    size_t chunkOrder=0;
     for (auto& building : m_fadeBuildings)
     {
+        if (m_districtWorld)
+        {
+            while (chunkOrder<m_loadedChunkOrder.size() && building.begin>=m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd) ++chunkOrder;
+            if (chunkOrder<m_loadedChunkOrder.size() && !m_worldChunks[m_loadedChunkOrder[chunkOrder]].active)
+            { building.opacity=1; building.hold=0; continue; }
+        }
         if (BuildingOccludesPlayer(building)) building.hold=.12f;
         else building.hold=(std::max)(0.f,building.hold-dt);
         const bool hidden=building.hold>0;

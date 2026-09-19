@@ -28,6 +28,7 @@ struct BuildingPlacement
     int district=0; // 0 identifies the isolated street sample, not a city district.
     BuildingBlock block=BuildingBlock::StreetSample;
     BuildingUse use=BuildingUse::Unassigned;
+    int parcel=-1; // District plan lot index; -1 denotes an isolated sample.
 };
 struct BuildingInstance
 {

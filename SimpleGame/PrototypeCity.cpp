@@ -419,6 +419,13 @@ void PrototypeWorld::BuildNoumtree()
 
 bool PrototypeWorld::Ground(float x,float z,float& height) const
 {
+    if (m_districtWorld)
+    {
+        height=.04f;
+        // Keep the character radius inside the shared district polygon.
+        return Inside(m_boundary,x-.4f,z) && Inside(m_boundary,x+.4f,z) &&
+               Inside(m_boundary,x,z-.4f) && Inside(m_boundary,x,z+.4f);
+    }
     if (m_lodgingStudy)
     {
         height=.04f;

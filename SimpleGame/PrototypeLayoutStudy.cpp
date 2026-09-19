@@ -8,6 +8,7 @@
 
 void PrototypeWorld::SelectStudy(bool layout)
 {
+    m_districtWorld=false;
     m_lodgingStudy=false;
     m_districtPlan=false;
     m_marketStudy=false;

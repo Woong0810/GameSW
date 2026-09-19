@@ -139,6 +139,7 @@ namespace
         if (lower=='n') world->Focus(11);
         if (lower=='p') world->SelectDistrictPlan();
         if (lower=='j') world->SelectLodgingStudy();
+        if (lower=='k') world->SelectDistrictWorld();
         if (lower=='8') world->SelectStudy(true);
         if (lower=='9') world->SelectStudy(false);
         if (lower=='0') world->SelectMarketStudy();
