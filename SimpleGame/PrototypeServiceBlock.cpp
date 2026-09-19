@@ -102,7 +102,8 @@ void PrototypeWorld::BuildServiceBlock()
     FinishBuildingAttachments();
     m_landmarks.push_back({{62,6.5f,-25.5f},L"5구역 행정청"});
 
-    // A flush waiting platform: transport type and travel rules are still unspecified.
+    // Former placeholder stop is now a civic rest shelter. The district's one
+    // carriage station has moved to BuildStationBlock, with room for waiting teams.
     // Low paving stays walkable; only the bench, posts and notice board block movement.
     PaveStudy(68,-13,3.6f,8,.033f,{.51f,.48f,.40f,1});
     const size_t stopBegin=m_faces.size();
@@ -119,7 +120,7 @@ void PrototypeWorld::BuildServiceBlock()
     Box({68,1.6f,-18},1.35f,.16f,.75f,stone);
     Block({68,0,-18},.3f,.3f,2.5f);
     RegisterFadeBuilding(stopBegin);
-    m_landmarks.push_back({{68,3.5f,-13},L"공용 승강장 · 대기 구역"});
+    m_landmarks.push_back({{68,3.5f,-13},L"행정청 앞 쉼터"});
 
     // Tavern-side furniture leaves the cross street open.
     for (float z : {30.f,34.f})

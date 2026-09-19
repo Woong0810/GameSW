@@ -67,7 +67,7 @@ void PrototypeWorld::BuildBranchBlock()
     MarketLamp({124,0,1.8f});
     MarketLamp({141.5f,0,36});
     m_landmarks.push_back({{131.5f,6.5f,-2},L"탐험가 길드 일반 지부"});
-    m_landmarks.push_back({{128.5f,.1f,-2},L"일반 지부 앞 · 시작 위치"});
+    m_landmarks.push_back({{128.5f,.1f,-2},L"일반 지부 앞"});
     m_landmarks.push_back({{121,2.8f,-5.7f},L"모집·공시 게시판 · 외관"});
     m_landmarks.push_back({{113.5f,.1f,13},L"밀집 상업 골목"});
     m_landmarks.push_back({{128.5f,.1f,-42},L"환전소 연결 골목"});

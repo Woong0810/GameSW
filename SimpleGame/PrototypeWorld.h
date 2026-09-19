@@ -57,6 +57,9 @@ private:
     void BuildGuildBlock();
     void BuildExchangeBlock();
     void BuildBranchBlock();
+    void BuildStationBlock();
+    void StationCarriage(V base,bool noble,float angle);
+    void StationAttendant(V base,float angle,bool seated=false);
     void PaveStudy(float x,float z,float width,float depth,float y,Color color);
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;

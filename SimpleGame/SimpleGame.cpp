@@ -136,6 +136,7 @@ namespace
         if (lower=='h') world->ToggleHud();
         if (lower>='1' && lower<='7') world->Focus(lower-'0');
         if (lower=='b') world->Focus(10);
+        if (lower=='n') world->Focus(11);
         if (lower=='8') world->SelectStudy(true);
         if (lower=='9') world->SelectStudy(false);
         if (lower=='0') world->SelectMarketStudy();
