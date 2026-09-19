@@ -1,5 +1,6 @@
 #pragma once
 #include "PrototypeRenderer.h"
+#include "PrototypeBuildingLibrary.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -12,6 +13,8 @@ public:
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
     size_t StaticTriangleCount() const { return m_faces.size(); }
+    size_t BuildingModelCount() const { return m_buildingLibrary.CachedModelCount(); }
+    size_t BuildingPlacementCount() const { return m_buildingInstances.size(); }
     void Zoom(int direction);
     void Rotate(int direction);
     void Focus(int view);
@@ -26,10 +29,10 @@ public:
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
 private:
-    struct V { float x, y, z; };
-    struct Face { std::array<V,3> vertices; Color color; };
+    using V=BuildingVector;
+    using Face=BuildingFace;
     struct Landmark { V position; const wchar_t* name; };
-    struct Obstacle { V base; float width, depth, height, angle; };
+    using Obstacle=BuildingObstacle;
     struct District { const wchar_t* name; V center; std::vector<V> boundary; Color ground; };
     struct Road { V a,b; float width; };
     struct FadeBuilding { size_t begin,end; V minimum,maximum; float opacity=1.f, hold=0.f; };
@@ -60,7 +63,13 @@ private:
     void BuildLayoutStudy();
     void LayoutFocus(int view);
     void DrawLayoutHud();
-    void StreetBuilding(V center,int side,int variant,float angle=0,V stretch={1,1,1});
+    void StreetBuilding(V center,int side,int variant,float angle=0,V stretch={1,1,1},
+                        BuildingUse use=BuildingUse::Unassigned);
+    void PlaceBuilding(const BuildingPlacement& placement);
+    void FinishBuildingAttachments();
+    PrototypeBuildingLibrary m_buildingLibrary;
+    std::vector<BuildingInstance> m_buildingInstances;
+    BuildingBlock m_buildingBlock=BuildingBlock::StreetSample;
     void StudyFocus(int view);
     void DrawStudyHud();
     void DrawStudyMeasures();

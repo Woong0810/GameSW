@@ -3,6 +3,7 @@
 
 void PrototypeWorld::BuildBranchBlock()
 {
+    m_buildingBlock=BuildingBlock::Branch;
     // Sixth local block fills the south-east gap: X [98,146], Z [-42,42].
     // One ordinary guild branch and thirteen shops, not another headquarters.
     const Color lane={.37f,.39f,.37f,1},paving={.43f,.44f,.41f,1};
@@ -25,12 +26,10 @@ void PrototypeWorld::BuildBranchBlock()
             const float x=106+col*15.f,z=-32+row*15.f;
             // Slight height changes keep the frontage readable without extra geometry.
             StreetBuilding({x,0,z},col==0 ? -1 : 1,(col+row)%3,0,
-                           {1,.94f+.03f*((col+row)%3),1});
+                           {1,.94f+.03f*((col+row)%3),1},BuildingUse::Shop);
         }
 
-    const size_t branchBegin=m_faces.size();
-    StreetBuilding({136,0,-2},1,2);
-    m_fadeBuildings.pop_back();
+    StreetBuilding({136,0,-2},1,2,0,{1,1,1},BuildingUse::GuildBranch);
     // Match the headquarters' temporary emblem on a shop-sized stone frontage.
     const auto panel=[&](float z,float y,float width,float height,float x,Color color) {
         Quad({x,y,z-width/2},{x,y,z+width/2},
@@ -50,7 +49,7 @@ void PrototypeWorld::BuildBranchBlock()
         for (float offset : {-.4f,.4f})
             panel(z+offset,1.1f,.6f,1.05f,131.69f,{.64f,.59f,.46f,1});
     }
-    RegisterFadeBuilding(branchBegin);
+    FinishBuildingAttachments();
 
     // A single board and bench stay inside the vacant plot, clear of every through lane.
     const size_t boardBegin=m_faces.size();

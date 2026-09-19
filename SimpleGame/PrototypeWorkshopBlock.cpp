@@ -14,6 +14,7 @@ void PrototypeWorld::MarketLamp(V p)
 
 void PrototypeWorld::BuildWorkshopBlock()
 {
+    m_buildingBlock=BuildingBlock::Workshops;
     // Authored extension north of the first market. References guide enclosed
     // courtyards, staggered frontage and warm shop windows, at blockout detail.
     constexpr float Pi=3.14159265f;
@@ -37,9 +38,9 @@ void PrototypeWorld::BuildWorkshopBlock()
     // Each wing has its own collision and fade range, so a whole block never vanishes.
     PaveStudy(-18.5f,-70,19,17,.028f,{.48f,.46f,.41f,1});
     PaveStudy(-8,-70,8,12,.029f,{.47f,.45f,.40f,1});
-    StreetBuilding({-18,0,-57},1,0,Pi/2,{1,1.13f,1.8f});
-    StreetBuilding({-18,0,-83},1,0,-Pi/2,{1,1.13f,1.8f});
-    StreetBuilding({-28,0,-70},-1,1,0,{1,1.2f,1.6f});
+    StreetBuilding({-18,0,-57},1,0,Pi/2,{1,1.13f,1.8f},BuildingUse::Inn);
+    StreetBuilding({-18,0,-83},1,0,-Pi/2,{1,1.13f,1.8f},BuildingUse::Inn);
+    StreetBuilding({-28,0,-70},-1,1,0,{1,1.2f,1.6f},BuildingUse::Inn);
 
     // Public well, a few benches and a muted red awning identify the inn court.
     Cylinder({-20,0,-70},1.1f,.8f,stone,12);
@@ -65,12 +66,12 @@ void PrototypeWorld::BuildWorkshopBlock()
     alley({8,0,-64.5f},{33,0,-64.5f},3);
     alley({8,0,-78.5f},{20,0,-78.5f},2.8f);
     alley({20,0,-78.5f},{33,0,-79.5f},2.8f);
-    StreetBuilding({13.5f,0,-57},1,1,-.035f,{1,1.03f,1});
-    StreetBuilding({13,0,-72},1,0,.025f);
-    StreetBuilding({14,0,-85},1,1,-.025f,{1,1.12f,1});
-    StreetBuilding({26.5f,0,-58},1,2,.025f,{.95f,.93f,1});
-    StreetBuilding({27,0,-72.5f},1,1,-.03f);
-    StreetBuilding({26,0,-87},1,2,.04f,{1.1f,.96f,1});
+    StreetBuilding({13.5f,0,-57},1,1,-.035f,{1,1.03f,1},BuildingUse::Workshop);
+    StreetBuilding({13,0,-72},1,0,.025f,{1,1,1},BuildingUse::Workshop);
+    StreetBuilding({14,0,-85},1,1,-.025f,{1,1.12f,1},BuildingUse::Workshop);
+    StreetBuilding({26.5f,0,-58},1,2,.025f,{.95f,.93f,1},BuildingUse::Workshop);
+    StreetBuilding({27,0,-72.5f},1,1,-.03f,{1,1,1},BuildingUse::Workshop);
+    StreetBuilding({26,0,-87},1,2,.04f,{1.1f,.96f,1},BuildingUse::Workshop);
 
     // Four shops enclose the far end while leaving a return route on both sides.
     StreetBuilding({-14,0,-100},-1,1,.035f);

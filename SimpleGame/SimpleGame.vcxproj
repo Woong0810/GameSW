@@ -168,6 +168,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PrototypeWorld.h" />
+    <ClInclude Include="PrototypeBuildingLibrary.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
@@ -175,6 +176,8 @@
     <ClCompile Include="PrototypeRenderer.cpp" />
     <ClCompile Include="PrototypePostProcess.cpp" />
     <ClCompile Include="PrototypeWorld.cpp" />
+    <ClCompile Include="PrototypeBuildingLibrary.cpp" />
+    <ClCompile Include="PrototypeBuildings.cpp" />
     <ClCompile Include="PrototypeCity.cpp" />
     <ClCompile Include="PrototypeScaleStudy.cpp" />
     <ClCompile Include="PrototypeStreetStudy.cpp" />

@@ -26,6 +26,7 @@ void PrototypeWorld::PaveStudy(float x,float z,float width,float depth,float y,C
 
 void PrototypeWorld::BuildMarketStudy()
 {
+    m_buildingInstances.clear(); m_buildingBlock=BuildingBlock::Market;
     m_marketStudy=true; m_scaleStudy=true; m_streetStudy=false; m_layoutStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
     m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_marketLamps.clear(); m_houses=0;

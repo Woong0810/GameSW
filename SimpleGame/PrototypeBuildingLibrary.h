@@ -1,0 +1,45 @@
+#pragma once
+#include "PrototypeRenderer.h"
+#include <array>
+#include <cstddef>
+#include <vector>
+
+struct BuildingVector { float x, y, z; };
+struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; };
+struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; };
+
+enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch };
+enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch };
+
+// Local geometry is immutable after creation. Side stays in the key to preserve
+// mirrored facade details and the prototype's baked face shading exactly.
+struct BuildingModelKey { int side=1, variant=0; };
+struct BuildingMesh
+{
+    std::vector<BuildingFace> faces;
+    std::vector<BuildingObstacle> obstacles;
+};
+struct BuildingPlacement
+{
+    BuildingModelKey model;
+    BuildingVector position;
+    float angle=0;
+    BuildingVector scale={1,1,1};
+    int district=0; // 0 identifies the isolated street sample, not a city district.
+    BuildingBlock block=BuildingBlock::StreetSample;
+    BuildingUse use=BuildingUse::Unassigned;
+};
+struct BuildingInstance
+{
+    BuildingPlacement placement;
+    size_t faceBegin, faceEnd, obstacleBegin, obstacleEnd, fadeGroup;
+};
+
+class PrototypeBuildingLibrary
+{
+public:
+    const BuildingMesh& Get(BuildingModelKey key);
+    size_t CachedModelCount() const;
+private:
+    std::array<BuildingMesh,6> m_models;
+};

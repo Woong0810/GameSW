@@ -4,6 +4,7 @@
 
 void PrototypeWorld::BuildExchangeBlock()
 {
+    m_buildingBlock=BuildingBlock::Exchange;
     // Fifth local block, east of the guild: X [98,146], Z [-110,-42].
     // The exchange is a separate shop; currency transactions are not implemented here.
     constexpr float Pi=3.14159265f;
@@ -23,9 +24,7 @@ void PrototypeWorld::BuildExchangeBlock()
     // Narrow passages connect the forecourt to the rear lane beside the exchange.
     for (float x : {113.f,131.f}) PaveStudy(x,-87,1.6f,18,.031f,lane);
 
-    const size_t exchangeBegin=m_faces.size();
-    StreetBuilding({122,0,-88},1,2,-Pi/2,{1.3f,1.05f,1.6f});
-    m_fadeBuildings.pop_back();
+    StreetBuilding({122,0,-88},1,2,-Pi/2,{1.3f,1.05f,1.6f},BuildingUse::Exchange);
     const auto panel=[&](float x,float y,float z,float w,float h,Color color) {
         Quad({x-w/2,y,z},{x+w/2,y,z},{x+w/2,y+h,z},{x-w/2,y+h,z},color,false);
     };
@@ -54,7 +53,7 @@ void PrototypeWorld::BuildExchangeBlock()
     }
     panel(122,5.3f,-82.33f,.8f,.1f,gold);
     Tri({122.5f,5.35f,-82.33f},{122.2f,5.6f,-82.33f},{122.2f,5.1f,-82.33f},gold,false);
-    RegisterFadeBuilding(exchangeBegin);
+    FinishBuildingAttachments();
 
     // Six compact shops frame the exchange without occupying its approach or side alleys.
     for (int side : {-1,1})

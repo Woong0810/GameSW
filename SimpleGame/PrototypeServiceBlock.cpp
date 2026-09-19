@@ -3,6 +3,7 @@
 
 void PrototypeWorld::BuildServiceBlock()
 {
+    m_buildingBlock=BuildingBlock::Services;
     // Third local block: east of the market, X [34,98], Z [-42,42].
     // BuildGuildBlock connects along this block's northern edge.
     constexpr float Pi=3.14159265f;
@@ -25,10 +26,7 @@ void PrototypeWorld::BuildServiceBlock()
 
     enum class Sign { Sword,Shield,Goods,Mug,Crystal,Flask };
     const auto shop=[&](V p,int side,int variant,const wchar_t* name,Sign symbol) {
-        const size_t begin=m_faces.size();
-        StreetBuilding(p,side,variant);
-        // Extend the just-created building group to include its wall sign.
-        m_fadeBuildings.pop_back();
+        StreetBuilding(p,side,variant,0,{1,1,1},BuildingUse::Shop);
         const float faceX=p.x-side*4.25f;
         const auto panel=[&](float u,float y,float width,float height,Color color,float lift=0.f) {
             const float x=faceX-side*lift;
@@ -71,7 +69,7 @@ void PrototypeWorld::BuildServiceBlock()
             panel(0,4.10f,.12f,.62f,wood,.025f);
             panel(0,4.37f,.95f,.10f,wood,.025f);
         }
-        RegisterFadeBuilding(begin);
+        FinishBuildingAttachments();
         m_landmarks.push_back({{p.x-side*5.3f,3.8f,p.z},name});
     };
 
@@ -82,14 +80,12 @@ void PrototypeWorld::BuildServiceBlock()
     shop({48,0,32},-1,0,L"주점",Sign::Mug);
     shop({76,0,-17},1,1,L"마법 상점",Sign::Crystal);
     shop({76,0,-4},1,1,L"연금술·마법 공방",Sign::Flask);
-    StreetBuilding({76,0,9},1,2);
-    StreetBuilding({76,0,32},1,2);
-    for (float z : {-17.f,-4.f,9.f,32.f}) StreetBuilding({89,0,z},1,2);
+    StreetBuilding({76,0,9},1,2,0,{1,1,1},BuildingUse::Residence);
+    StreetBuilding({76,0,32},1,2,0,{1,1,1},BuildingUse::Residence);
+    for (float z : {-17.f,-4.f,9.f,32.f}) StreetBuilding({89,0,z},1,2,0,{1,1,1},BuildingUse::Residence);
 
     // Broad, slightly taller stone frontage and restrained banners mark the administration.
-    const size_t officeBegin=m_faces.size();
-    StreetBuilding({62,0,-31},1,2,-Pi/2,{1.05f,1.18f,1.8f});
-    m_fadeBuildings.pop_back();
+    StreetBuilding({62,0,-31},1,2,-Pi/2,{1.05f,1.18f,1.8f},BuildingUse::Administration);
     for (float x : {55.4f,68.6f})
     {
         Box({x,0,-26.1f},.5f,.6f,5.8f,stone);
@@ -103,7 +99,7 @@ void PrototypeWorld::BuildServiceBlock()
         Quad({x-.06f,6.4f,-26.63f},{x+.06f,6.4f,-26.63f},
              {x+.06f,8.8f,-26.63f},{x-.06f,8.8f,-26.63f},ink,false);
     }
-    RegisterFadeBuilding(officeBegin);
+    FinishBuildingAttachments();
     m_landmarks.push_back({{62,6.5f,-25.5f},L"5구역 행정청"});
 
     // A flush waiting platform: transport type and travel rules are still unspecified.

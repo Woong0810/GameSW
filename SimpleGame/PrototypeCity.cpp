@@ -89,6 +89,7 @@ void PrototypeWorld::CityWall(V a,V b,float height)
 
 void PrototypeWorld::BuildCity()
 {
+    m_buildingInstances.clear();
     m_layoutStudy=false; m_scaleStudy=false;
     m_streetStudy=false; m_fadeBuildings.clear();
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear(); m_houses=0;

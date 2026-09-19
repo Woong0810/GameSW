@@ -7,6 +7,7 @@
 
 void PrototypeWorld::BuildScaleStudy()
 {
+    m_buildingInstances.clear();
     m_layoutStudy=false; m_scaleStudy=true;
     m_streetStudy=false; m_fadeBuildings.clear();
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();

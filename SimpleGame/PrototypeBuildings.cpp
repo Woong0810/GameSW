@@ -1,0 +1,61 @@
+#include "stdafx.h"
+#include "PrototypeWorld.h"
+#include <cmath>
+#include <stdexcept>
+
+void PrototypeWorld::StreetBuilding(V center,int side,int variant,float angle,V stretch,BuildingUse use)
+{
+    PlaceBuilding({{side,variant},center,angle,stretch,m_marketStudy ? 5 : 0,m_buildingBlock,use});
+}
+
+void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
+{
+    const V scale=placement.scale;
+    if (!(scale.x>0 && scale.y>0 && scale.z>0) ||
+        !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z) ||
+        !std::isfinite(placement.angle) || !std::isfinite(placement.position.x) ||
+        !std::isfinite(placement.position.y) || !std::isfinite(placement.position.z))
+        throw std::invalid_argument("Invalid building placement transform");
+    const BuildingMesh& mesh=m_buildingLibrary.Get(placement.model);
+    const float cosine=std::cos(placement.angle),sine=std::sin(placement.angle);
+    const auto transform=[&](V p) -> V {
+        const float x=p.x*scale.x,z=p.z*scale.z;
+        return {placement.position.x+x*cosine-z*sine,placement.position.y+p.y*scale.y,
+                placement.position.z+x*sine+z*cosine};
+    };
+    const size_t faceBegin=m_faces.size(),obstacleBegin=m_obstacles.size();
+    // Compatibility bake for the current CPU projection/transparency renderer.
+    // This is model reuse at scene construction, not a GPU instanced draw call.
+    for (const auto& source : mesh.faces)
+    {
+        Face face=source;
+        for (V& p : face.vertices) p=transform(p);
+        m_faces.push_back(face);
+    }
+    for (const auto& source : mesh.obstacles)
+    {
+        Obstacle obstacle=source;
+        obstacle.base=transform(obstacle.base);
+        obstacle.width*=scale.x; obstacle.depth*=scale.z; obstacle.height*=scale.y;
+        obstacle.angle+=placement.angle;
+        m_obstacles.push_back(obstacle);
+    }
+    RegisterFadeBuilding(faceBegin);
+    m_buildingInstances.push_back({placement,faceBegin,m_faces.size(),obstacleBegin,
+                                  m_obstacles.size(),m_fadeBuildings.size()-1});
+    ++m_houses;
+}
+
+void PrototypeWorld::FinishBuildingAttachments()
+{
+    // Call immediately after appending a placed building's signs/porch geometry.
+    // Record the complete instance and refresh the one fade group it owns.
+    if (m_buildingInstances.empty() || m_fadeBuildings.empty() ||
+        m_buildingInstances.back().fadeGroup!=m_fadeBuildings.size()-1)
+        throw std::logic_error("Building attachments must follow their owning building");
+    auto& instance=m_buildingInstances.back();
+    m_fadeBuildings.pop_back();
+    RegisterFadeBuilding(instance.faceBegin);
+    instance.faceEnd=m_faces.size();
+    instance.obstacleEnd=m_obstacles.size();
+}

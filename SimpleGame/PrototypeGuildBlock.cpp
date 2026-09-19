@@ -4,6 +4,7 @@
 
 void PrototypeWorld::BuildGuildBlock()
 {
+    m_buildingBlock=BuildingBlock::Guild;
     // Fourth local block completes the north-east corner, X [34,98], Z [-110,-42].
     // One guild headquarters consists of a central hall and two attached wings.
     const Color stone={.46f,.49f,.47f,1},trim={.57f,.56f,.51f,1};
@@ -99,8 +100,8 @@ void PrototypeWorld::BuildGuildBlock()
 
     // South-facing doors open onto the plaza, clear of the central hall's footprint.
     // Attached wings have independent fade bounds; the headquarters remains one facility.
-    StreetBuilding({47,0,-82},1,2,-3.14159265f/2,{3,.9f,.8f});
-    StreetBuilding({85,0,-82},1,2,-3.14159265f/2,{3,.9f,.8f});
+    StreetBuilding({47,0,-82},1,2,-3.14159265f/2,{3,.9f,.8f},BuildingUse::GuildWing);
+    StreetBuilding({85,0,-82},1,2,-3.14159265f/2,{3,.9f,.8f},BuildingUse::GuildWing);
     StreetBuilding({46,0,-56},-1,0);
     StreetBuilding({86,0,-56},1,1);
 

@@ -67,7 +67,7 @@ namespace
         if (showPerformance)
         {
             const float s=(std::min)(renderer->Width()/1280.f,renderer->Height()/800.f);
-            renderer->Rect(20*s,104*s,660*s,70*s,{.04f,.06f,.08f,.90f});
+            renderer->Rect(20*s,104*s,660*s,91*s,{.04f,.06f,.08f,.90f});
             // ASCII mesh text avoids continuously creating GDI textures for changing FPS.
             renderer->Text(30*s,112*s,frameReport,{.92f,.85f,.59f,1},1.5f*s);
             renderer->Text(30*s,131*s,costReport,{.73f,.80f,.82f,1},1.3f*s);
@@ -75,6 +75,9 @@ namespace
                 " / DRAW "+std::to_string(renderer->TriangleCount())+
                 "   F10 HUD / F11 VSYNC "+(vsync ? "ON" : "OFF");
             renderer->Text(30*s,151*s,geometry,{.73f,.80f,.82f,1},1.3f*s);
+            const std::string buildings="BUILDING MODELS "+std::to_string(world->BuildingModelCount())+
+                " / PLACED "+std::to_string(world->BuildingPlacementCount())+" / GPU INST OFF";
+            renderer->Text(30*s,172*s,buildings,{.73f,.80f,.82f,1},1.3f*s);
             renderer->Flush(false);
         }
         const auto swapping=Clock::now();

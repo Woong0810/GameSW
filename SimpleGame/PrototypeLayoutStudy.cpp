@@ -27,6 +27,7 @@ void PrototypeWorld::SelectStudy(bool layout)
 
 void PrototypeWorld::BuildLayoutStudy()
 {
+    m_buildingInstances.clear();
     m_layoutStudy=true; m_scaleStudy=false; m_streetStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
     m_fadeBuildings.clear(); m_houses=0;
