@@ -60,6 +60,7 @@ private:
     void BuildExchangeBlock();
     void BuildBranchBlock();
     void BuildStationBlock();
+    void BuildLogisticsBlock();
     void GuildBranchSign(V base,float angle=0);
     bool m_lodgingStudy=false;
     void StationCarriage(V base,bool noble,float angle);

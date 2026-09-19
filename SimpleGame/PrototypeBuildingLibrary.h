@@ -8,8 +8,8 @@ struct BuildingVector { float x, y, z; };
 struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; };
 struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; };
 
-enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station, Lodging };
-enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch };
+enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station, Lodging, Logistics };
+enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch, Warehouse, Wholesale };
 
 // Local geometry is immutable after creation. Side stays in the key to preserve
 // mirrored facade details and the prototype's baked face shading exactly.

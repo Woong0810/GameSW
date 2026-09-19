@@ -104,6 +104,9 @@
     <ClCompile Include="PrototypeLodgingStudy.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeLogisticsBlock.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeScene.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

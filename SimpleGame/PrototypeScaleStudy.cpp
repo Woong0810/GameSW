@@ -54,9 +54,9 @@ void PrototypeWorld::ResetStudy()
     if (m_districtPlan) { DistrictPlanFocus(1); return; }
     if (m_layoutStudy) { LayoutFocus(1); return; }
     if (!m_scaleStudy) { FollowPlayer(); return; }
-    m_player=m_lodgingStudy ? V{143,.04f,0} : m_marketStudy ? V{177,.04f,3.8f} : V{0,.04f,8};
+    m_player=m_lodgingStudy ? V{216,.04f,0} : m_marketStudy ? V{177,.04f,3.8f} : V{0,.04f,8};
     m_moving=false; m_stride=0; m_facing=m_marketStudy ? 0 : 3.14159265f;
-    if (m_lodgingStudy) m_facing=-1.5707963f;
+    if (m_lodgingStudy) m_facing=1.5707963f;
     for (auto& building : m_fadeBuildings) { building.opacity=1.f; building.hold=0; }
     StudyFocus(2);
 }
@@ -68,11 +68,12 @@ void PrototypeWorld::StudyFocus(int view)
         if (!m_observing) m_walkZoom=m_zoom;
         m_observing=true; m_view=view; m_cameraHeight=4;
         m_yaw=.12f; m_pitch=1.05f;
-        m_cameraX=142; m_cameraZ=0; m_zoom=2.25f;
+        m_cameraX=180; m_cameraZ=0; m_zoom=1.6f;
         if (view==4) { m_cameraX=89; m_cameraZ=-18; m_zoom=5; }
         if (view==5) { m_cameraX=107; m_cameraZ=23; m_zoom=4; }
         if (view==6 || view==11) { m_cameraX=180; m_zoom=3.2f; }
-        if (view==7 || view==10) { m_cameraX=128; m_cameraZ=-15; m_zoom=5; }
+        if (view==7) { m_cameraX=252; m_zoom=3.2f; }
+        if (view==10) { m_cameraX=225; m_cameraZ=16; m_zoom=5; }
         return;
     }
     if (view==11 && m_marketStudy)
@@ -188,10 +189,11 @@ void PrototypeWorld::DrawStudyHud()
     const bool northBlock=m_marketStudy && (m_observing ? m_cameraZ : m_player.z)<-42;
     const bool eastBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>34;
     const bool exchangeBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>98;
-    const bool stationBlock=m_marketStudy && (m_observing ? m_cameraX : m_player.x)>146;
-    const wchar_t* marketTitle=m_lodgingStudy ? (stationBlock ? L"G · 공용 승강장" : L"12 · 숙박·주거 거리") : stationBlock ? L"5구역 · 공용 승강장" : exchangeBlock ? (northBlock ? L"5구역 · 환전소 거리" : L"5구역 · 지부 골목") : eastBlock ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리") : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
+    const bool logisticsBlock=m_lodgingStudy && (m_observing ? m_cameraX : m_player.x)>=214;
+    const bool stationBlock=m_marketStudy && !logisticsBlock && (m_observing ? m_cameraX : m_player.x)>146;
+    const wchar_t* marketTitle=m_lodgingStudy ? (logisticsBlock ? L"13 · 도매·물류 거리" : stationBlock ? L"G · 공용 승강장" : L"12 · 숙박·주거 거리") : stationBlock ? L"5구역 · 공용 승강장" : exchangeBlock ? (northBlock ? L"5구역 · 환전소 거리" : L"5구역 · 지부 골목") : eastBlock ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리") : northBlock ? L"5구역 · 여관과 공방 거리" : L"5구역 · 컴멜비 시장 거리";
     m_renderer.Text(36*u,30*u,m_marketStudy ? marketTitle : m_streetStudy ? L"2단계 · 성벽 안쪽 거리" : L"1단계 · 크기와 카메라",white,23*u,286*u);
-    const std::wstring summary=m_lodgingStudy ? L"두 블록 / 건물 "+std::to_wstring(m_houses)+L"동 · 일반 지부 2곳" : m_marketStudy ? L"연결된 일곱 블록 / 건물 "+std::to_wstring(m_houses)+L"동 · 노점 4개"
+    const std::wstring summary=m_lodgingStudy ? L"세 블록 / 건물 "+std::to_wstring(m_houses)+L"동 · 일반 지부 3곳" : m_marketStudy ? L"연결된 일곱 블록 / 건물 "+std::to_wstring(m_houses)+L"동 · 노점 4개"
         : m_streetStudy ? L"건물 6채 / 골목 4곳 / 자동 반투명" : L"건물 자동 반투명 · 항상 적용";
     m_renderer.Text(36*u,66*u,summary,muted,13*u,286*u);
     const wchar_t* mode=m_observing ? L"전체 비율 관찰" : L"플레이어 보행";
@@ -213,7 +215,7 @@ void PrototypeWorld::DrawStudyHud()
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치",
                     white,14*u,w-72*u);
     m_renderer.Text(36*u,h-68*u,m_lodgingStudy
-                    ? L"1 전체  2 보행  3 높은 보행  4 여관 안뜰  5 주거 골목  6/N 승강장  7/B 일반 지부"
+                    ? L"1 전체  2 보행  3 높은 보행  4 여관  5 주거  6/N 승강장  7 도매·물류  B 물류 지부"
                     : m_marketStudy
                     ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  N 승강장  0 초기화  8 배치도  9 거리"
                     : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",

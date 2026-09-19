@@ -33,7 +33,7 @@ void PrototypeWorld::SelectLodgingStudy()
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
     m_boundary.clear(); m_districts.clear(); m_planLots.clear();
     m_fadeBuildings.clear(); m_buildingInstances.clear(); m_marketLamps.clear(); m_houses=0;
-    // Local metre-scale review of adjacent G and 12. District plan coordinates
+    // Local metre-scale review of adjacent 12, G and 13. District plan coordinates
     // remain a separate schematic; this is not a conversion of the entire city.
     BuildStationBlock();
     m_buildingBlock=BuildingBlock::Lodging;
@@ -89,8 +89,9 @@ void PrototypeWorld::SelectLodgingStudy()
     m_landmarks.push_back({{129.5f,6,-15},L"숙박·주거 블록 · 일반 지부"});
     m_landmarks.push_back({{107,.1f,23},L"중산층 주거 · 순환 골목"});
     m_landmarks.push_back({{116,5,15},L"여행용품 점포 · 상층 주거"});
-    m_landmarks.push_back({{143,.1f,0},L"두 블록 연결 · 시작 위치"});
+    m_landmarks.push_back({{143,.1f,0},L"승강장 ↔ 숙박 연결로"});
     m_landmarks.push_back({{107,.1f,0},L"승강장 ↔ 숙박 거리 · 폭 12m"});
+    BuildLogisticsBlock();
     m_labels=true;
     ResetStudy();
 }
