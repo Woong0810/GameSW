@@ -11,9 +11,9 @@ void PrototypeWorld::BuildBranchBlock()
     const Color ink={.71f,.61f,.41f,1},iron={.17f,.20f,.20f,1};
     Box({122,-.3f,0},48,84,.3f,{.30f,.32f,.31f,1});
     // Both cross streets overlap the service block; northern lanes join the exchange.
-    for (float z : {-39.f,39.f}) PaveStudy(120,z,52,4,.026f,paving);
-    for (float x : {100.5f,143.5f}) PaveStudy(x,-3.5f,2.8f,85,.025f,lane);
-    for (float x : {113.5f,128.5f}) PaveStudy(x,-3.5f,4,85,.027f,lane);
+    for (float z : {-39.f,39.f}) PaveStudy(m_districtWorld ? 122.f : 120.f,z,m_districtWorld ? 48.f : 52.f,4,.026f,paving);
+    for (float x : {100.5f,143.5f}) PaveStudy(x,m_districtWorld ? 0.f : -3.5f,2.8f,m_districtWorld ? 84.f : 85.f,.025f,lane);
+    for (float x : {113.5f,128.5f}) PaveStudy(x,m_districtWorld ? 0.f : -3.5f,4,m_districtWorld ? 84.f : 85.f,.027f,lane);
     // Five close-set rows leave 4.8 m between their collision footprints.
     for (float z : {-24.5f,-9.5f,5.5f,20.5f}) PaveStudy(122,z,48,4.8f,.028f,lane);
     // Remove one middle shop plot for a modest meeting pocket opposite the branch.

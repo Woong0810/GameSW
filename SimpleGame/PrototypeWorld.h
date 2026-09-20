@@ -27,6 +27,7 @@ public:
     void SelectDistrictPlan();
     void SelectLodgingStudy();
     void SelectDistrictWorld();
+    void NextDistrictFacility();
     void ToggleLayoutRoads();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
@@ -55,6 +56,7 @@ private:
     void BuildScaleStudy();
     void BuildStreetStudy();
     void BuildMarketStudy();
+    void BuildMarketBlock();
     void BuildWorkshopBlock();
     void BuildServiceBlock();
     void BuildGuildBlock();
@@ -89,6 +91,7 @@ private:
         size_t lot=0,faceBegin=0,faceEnd=0;
         size_t obstacleBegin=0,obstacleEnd=0,instanceBegin=0,instanceEnd=0;
         size_t fadeBegin=0,fadeEnd=0;
+        size_t entryRoadBegin=0,entryRoadEnd=0;
         V minimum{},maximum{};
         bool detailed=false,loaded=false,active=false;
     };
@@ -96,6 +99,16 @@ private:
     std::vector<size_t> m_loadedChunkOrder;
     size_t m_mainRoadCount=0;
     bool m_districtWorld=false;
+    struct DistrictCore
+    {
+        V origin{},offset{},half{},review{};
+        std::array<V,2> exits{};
+        float exitWidth=12;
+        bool hasBranch=false, exitsAlongZ=false;
+    };
+    static bool DistrictCoreLayout(size_t lot,DistrictCore& core);
+    void VisitDistrictCore(size_t lot);
+    size_t m_reviewCore=0;
     void LoadDistrictChunk(size_t index);
     void FillDistrictChunk(size_t index);
     void UpdateDistrictChunks();

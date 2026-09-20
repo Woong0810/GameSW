@@ -53,10 +53,8 @@ void PrototypeWorld::ResetStudy()
 {
     if (m_districtWorld)
     {
-        m_player=m_planLots[17].center; m_player.y=.04f;
-        m_stride=0; m_moving=false; m_facing=3.14159265f;
-        for (auto& building : m_fadeBuildings) { building.opacity=1; building.hold=0; }
-        DistrictWorldFocus(2);
+        m_reviewCore=0;
+        VisitDistrictCore(11);
         return;
     }
     if (m_districtPlan) { DistrictPlanFocus(1); return; }

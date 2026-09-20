@@ -14,6 +14,13 @@ void PrototypeWorld::SelectMarketStudy()
 
 void PrototypeWorld::PaveStudy(float x,float z,float width,float depth,float y,Color color)
 {
+    if (m_districtWorld)
+    {
+        // Large city views reuse broad paving surfaces rather than thousands of tiles.
+        Quad({x-width/2,y,z-depth/2},{x-width/2,y,z+depth/2},
+             {x+width/2,y,z+depth/2},{x+width/2,y,z-depth/2},color,false);
+        return;
+    }
     const int cols=static_cast<int>(std::ceil(width/2)),rows=static_cast<int>(std::ceil(depth/2));
     const float dx=width/cols,dz=depth/rows;
     Quad({x-width/2,y-.002f,z-depth/2},{x-width/2,y-.002f,z+depth/2},
@@ -35,6 +42,19 @@ void PrototypeWorld::BuildMarketStudy()
     m_landmarks.clear(); m_boundary.clear(); m_fadeBuildings.clear(); m_marketLamps.clear(); m_houses=0;
     // Western market/workshops; service and guild blocks complete the eastern half.
     Box({0,-.3f,-34},68,152,.3f,{.30f,.32f,.31f,1});
+    BuildMarketBlock();
+    BuildWorkshopBlock();
+    BuildServiceBlock();
+    BuildGuildBlock();
+    BuildExchangeBlock();
+    BuildBranchBlock();
+    BuildStationBlock();
+}
+
+void PrototypeWorld::BuildMarketBlock()
+{
+    m_buildingBlock=BuildingBlock::Market;
+    if (m_districtWorld) Box({0,-.3f,0},68,84,.3f,{.30f,.32f,.31f,1});
     const auto pave=[&](float x,float z,float width,float depth,float y,Color color) {
         PaveStudy(x,z,width,depth,y,color);
     };
@@ -101,14 +121,8 @@ void PrototypeWorld::BuildMarketStudy()
         Cylinder({p.x,.72f,p.z},.44f,.09f,{.20f,.22f,.21f,1},8);
         Block(p,.9f,.9f,.95f);
     }
-    m_landmarks={{{0,.1f,38},L"시장 진입 대로"},{{0,.1f,-8},L"컴멜비 노점 소광장"},
+    m_landmarks.insert(m_landmarks.end(),{{{0,.1f,38},L"시장 진입 대로"},{{0,.1f,-8},L"컴멜비 노점 소광장"},
         {{14,11,31},L"여관 · 외관"},{{-26,11,18},L"공방 · 외관"},
         {{-20,.1f,24.5f},L"상점 뒤편 골목"},{{20,.1f,11.5f},L"상업 연결 골목"},
-        {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}};
-    BuildWorkshopBlock();
-    BuildServiceBlock();
-    BuildGuildBlock();
-    BuildExchangeBlock();
-    BuildBranchBlock();
-    BuildStationBlock();
+        {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}});
 }

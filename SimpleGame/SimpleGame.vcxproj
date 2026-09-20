@@ -186,6 +186,7 @@
     <ClCompile Include="PrototypeDistrictPlan.cpp" />
     <ClCompile Include="PrototypeDistrictWorld.cpp" />
     <ClCompile Include="PrototypeDistrictFill.cpp" />
+    <ClCompile Include="PrototypeDistrictCore.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />
     <ClCompile Include="PrototypeServiceBlock.cpp" />

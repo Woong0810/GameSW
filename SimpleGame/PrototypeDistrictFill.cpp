@@ -28,17 +28,10 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         low.z=(std::min)(low.z,boundary[i].z); high.z=(std::max)(high.z,boundary[i].z);
     }
     const size_t id=chunk.lot;
-    const bool existing=id>=16 && id<=18;
-    const bool reserved=lot.anchor && !existing;
-    const float keepX=existing ? (id==17 ? 38.f : 42.f) : reserved ? 32.f : 0;
-    const float keepZ=existing ? 46.f : reserved ? 36.f : 0;
-    // The existing facility is only the protected core of its larger parcel.
-    if (reserved)
-    {
-        Quad(world({-keepX,.021f,-keepZ}),world({keepX,.021f,-keepZ}),
-             world({keepX,.021f,keepZ}),world({-keepX,.021f,keepZ}),{.37f,.38f,.35f,1},false);
-        m_landmarks.push_back({world({0,.2f,0}),L"핵심 시설 이전 예정 · 진입 공간"});
-    }
+    DistrictCore core;
+    const bool hasCore=DistrictCoreLayout(id,core);
+    const float keepX=hasCore ? core.half.x+4 : 0,keepZ=hasCore ? core.half.z+4 : 0;
+    const bool needsBranch=lot.hasBranch && !core.hasBranch;
     enum class Kind { Commerce,Workshop,Lodging,Residential,Warehouse };
     Kind kind=Kind::Commerce;
     if (id==6 || id==12 || id==20) kind=Kind::Residential;
@@ -63,9 +56,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     const auto mix=[](V a,V b,float t) -> V { return {a.x+(b.x-a.x)*t,0,a.z+(b.z-a.z)*t}; };
     std::vector<Road> lanes;
     // The original facility connectors also remain clear of infill buildings.
-    if (existing)
-        for (size_t r=m_roads.size()-2;r<m_roads.size();++r)
-            lanes.push_back({local(m_roads[r].a),local(m_roads[r].b),m_roads[r].width});
+    for (size_t r=chunk.entryRoadBegin;r<chunk.entryRoadEnd;++r)
+        lanes.push_back({local(m_roads[r].a),local(m_roads[r].b),m_roads[r].width});
     const auto emit=[&](V a,V b,float width) {
         if (std::hypot(b.x-a.x,b.z-a.z)<.1f) return;
         lanes.push_back({a,b,width});
@@ -101,7 +93,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         if (first>=last) return;
         const V begin=mix(a,b,first),end=mix(a,b,last);
         float enter=0,leave=1;
-        if ((existing || reserved) && intersects(begin,end,-keepX-width,keepX+width,-keepZ-width,keepZ+width,enter,leave))
+        if (hasCore && intersects(begin,end,core.offset.x-keepX-width,core.offset.x+keepX+width,
+                                  core.offset.z-keepZ-width,core.offset.z+keepZ+width,enter,leave))
         {
             emit(begin,mix(begin,end,enter),width);
             emit(mix(begin,end,leave),end,width);
@@ -149,7 +142,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
                     const float dx=b.x-a.x,dz=b.z-a.z;
                     if (dx*(p.z+z-a.z)-dz*(p.x+x-a.x)<std::hypot(dx,dz)*1.5f) valid=false;
                 }
-            if ((existing || reserved) && std::abs(p.x)<keepX+hx && std::abs(p.z)<keepZ+hz) valid=false;
+            if (hasCore && std::abs(p.x-core.offset.x)<keepX+hx && std::abs(p.z-core.offset.z)<keepZ+hz) valid=false;
             for (const auto& lane : lanes)
             {
                 float enter,leave;
@@ -165,12 +158,12 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     std::stable_sort(buildings.begin(),buildings.end(),[](const Candidate& a,const Candidate& b) {
         return std::hypot(a.local.x,a.local.z)<std::hypot(b.local.x,b.local.z);
     });
-    if (lot.hasBranch && !existing && buildings.empty()) throw std::runtime_error("No frontage available for guild branch");
+    if (needsBranch && buildings.empty()) throw std::runtime_error("No frontage available for guild branch");
     m_buildingBlock=BuildingBlock::DistrictInfill;
     for (size_t i=0;i<buildings.size();++i)
     {
         auto p=buildings[i];
-        const bool branch=lot.hasBranch && !existing && i==0;
+        const bool branch=needsBranch && i==0;
         if (branch) { p.use=BuildingUse::GuildBranch; p.scale={1,1,1}; }
         const V position=world(p.local);
         PlaceBuilding({{1,p.variant},position,p.angle,p.scale,5,BuildingBlock::DistrictInfill,p.use,static_cast<int>(id)});

@@ -19,7 +19,7 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(rendere
     post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
     post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
     post.edgeStart=.85f; post.edgeEnd=1.45f;
-    // Start inside the integrated fifth district; P is the schematic, J the sample.
+    // Start at the integrated market; G tours facilities, P is the schematic.
     post.enabled=false;
     post.exposure=1.1f; post.environmentStrength=.95f;
     SelectDistrictWorld();
@@ -240,6 +240,7 @@ void PrototypeWorld::TogglePitch()
 }
 void PrototypeWorld::Focus(int view)
 {
+    if (view>11 && !m_districtWorld) return;
     if (m_districtWorld) { DistrictWorldFocus(view); return; }
     if (m_districtPlan) { DistrictPlanFocus(view); return; }
     if (m_layoutStudy) { LayoutFocus(view); return; }

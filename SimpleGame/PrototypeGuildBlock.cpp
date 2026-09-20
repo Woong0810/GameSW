@@ -16,8 +16,11 @@ void PrototypeWorld::BuildGuildBlock()
     PaveStudy(66,-47,64,8,.026f,{.46f,.46f,.42f,1});
     for (float x : {39.f,93.f}) PaveStudy(x,-75,3,66,.024f,lane);
     PaveStudy(66,-108,64,3,.026f,lane);
-    PaveStudy(39,-40,3,14,.027f,lane);
-    PaveStudy(83,-40,3,14,.027f,lane);
+    if (!m_districtWorld)
+    {
+        PaveStudy(39,-40,3,14,.027f,lane);
+        PaveStudy(83,-40,3,14,.027f,lane);
+    }
     PaveStudy(66,-63,10,32,.028f,{.47f,.46f,.42f,1});
     PaveStudy(66,-63,24,20,.030f,{.49f,.48f,.43f,1});
     PaveStudy(66,-64.5f,60,3,.031f,lane);

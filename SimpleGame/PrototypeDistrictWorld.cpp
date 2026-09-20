@@ -61,9 +61,11 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     auto& chunk=m_worldChunks[index];
     if (chunk.loaded || !chunk.detailed) return;
     const auto& lot=m_planLots[chunk.lot];
+    DistrictCore core;
+    const bool hasCore=DistrictCoreLayout(chunk.lot,core);
     chunk.faceBegin=m_faces.size(); chunk.obstacleBegin=m_obstacles.size();
     chunk.instanceBegin=m_buildingInstances.size(); chunk.fadeBegin=m_fadeBuildings.size();
-    if (chunk.lot<16 || chunk.lot>18)
+    if (!hasCore)
     {
         FillDistrictChunk(index);
         chunk.faceEnd=m_faces.size(); chunk.obstacleEnd=m_obstacles.size();
@@ -75,25 +77,32 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     // Align the template with the average tangent of this parcel. No building scaling.
     const float angle=std::atan2(q[2].z-q[1].z+q[3].z-q[0].z,q[2].x-q[1].x+q[3].x-q[0].x);
     const float c=std::cos(angle),s=std::sin(angle);
-    const float origin=chunk.lot==16 ? 108.f : chunk.lot==17 ? 180.f : 252.f;
-    const float halfWidth=chunk.lot==17 ? 34.f : 38.f;
     const auto transform=[&](V p) -> V {
-        const float x=p.x-origin;
-        return {lot.center.x+x*c-p.z*s,p.y,lot.center.z+x*s+p.z*c};
+        const float x=p.x-core.origin.x+core.offset.x,z=p.z-core.origin.z+core.offset.z;
+        return {lot.center.x+x*c-z*s,p.y,lot.center.z+x*s+z*c};
     };
     const std::vector<V> parcel(q.begin(),q.end());
-    for (float x : {-halfWidth-2,halfWidth+2}) for (float z : {-44.f,44.f})
+    for (float x : {-core.half.x-2,core.half.x+2}) for (float z : {-core.half.z-2,core.half.z+2})
     {
-        const V p=transform({origin+x,0,z});
+        const V p=transform({core.origin.x+x,0,core.origin.z+z});
         if (!Inside(parcel,p.x,p.z)) throw std::runtime_error("District template exceeds its reserved parcel");
     }
     chunk.faceBegin=m_faces.size();
     const size_t obstacleBegin=m_obstacles.size(),instanceBegin=m_buildingInstances.size();
     const size_t fadeBegin=m_fadeBuildings.size(),lampBegin=m_marketLamps.size(),labelBegin=m_landmarks.size();
     chunk.obstacleBegin=obstacleBegin; chunk.instanceBegin=instanceBegin;
-    if (chunk.lot==16) BuildLodgingBlock();
-    else if (chunk.lot==17) BuildStationBlock();
-    else BuildLogisticsBlock();
+    switch (chunk.lot)
+    {
+    case 2: BuildGuildBlock(); break;
+    case 3: BuildExchangeBlock(); break;
+    case 5: BuildServiceBlock(); break;
+    case 8: BuildBranchBlock(); break;
+    case 11: BuildMarketBlock(); break;
+    case 16: BuildLodgingBlock(); break;
+    case 17: BuildStationBlock(); break;
+    case 18: BuildLogisticsBlock(); break;
+    case 19: BuildWorkshopBlock(); break;
+    }
     // Transform every representation together, including CPU faces, collision,
     // GPU placement, facade attachments, lamps and labels.
     for (size_t i=chunk.faceBegin;i<m_faces.size();++i)
@@ -127,24 +136,46 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         label.position=transform(label.position);
         if (std::wstring(label.name).find(L"시작 위치")!=std::wstring::npos) label.name=L"물류 블록 진입로";
     }
-    // Connect the two clear avenue ends to the nearest shared road, across the setback.
+    // Leave along each authored street first, then turn outside the core footprint.
     // Search only the common road graph, never a previously generated block's connector.
-    for (float side : {-1.f,1.f})
+    chunk.entryRoadBegin=m_roads.size();
+    for (const V exit : core.exits)
     {
-        const V a=transform({origin+side*halfWidth,0,0});
+        const V a=transform({core.origin.x+exit.x,0,core.origin.z+exit.z});
+        const float sign=(core.exitsAlongZ ? exit.z : exit.x)<0 ? -1.f : 1.f;
+        const float edge=(core.exitsAlongZ ? core.half.z : core.half.x)+core.exitWidth*.5f+1;
+        V stem=exit;
+        if (core.exitsAlongZ) stem.z=sign*(edge+4); else stem.x=sign*(edge+4);
+        const V turn=transform({core.origin.x+stem.x,0,core.origin.z+stem.z});
+        const auto outward=[&](V p) {
+            const float x=p.x-lot.center.x,z=p.z-lot.center.z;
+            return sign*(core.exitsAlongZ ? -x*s+z*c-core.offset.z : x*c+z*s-core.offset.x);
+        };
         V nearest{}; float best=1.e30f;
         for (size_t r=0;r<m_mainRoadCount;++r)
         {
             const auto& road=m_roads[r];
-            const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,length2=dx*dx+dz*dz;
+            V ra=road.a,rb=road.b;
+            const float da=outward(ra)-edge,db=outward(rb)-edge;
+            if (da<0 && db<0) continue;
+            if (da<0 || db<0)
+            {
+                const float t=da/(da-db);
+                const V clipped={ra.x+t*(rb.x-ra.x),0,ra.z+t*(rb.z-ra.z)};
+                if (da<0) ra=clipped; else rb=clipped;
+            }
+            const float dx=rb.x-ra.x,dz=rb.z-ra.z,length2=dx*dx+dz*dz;
             if (length2<.001f) continue;
-            const float t=(std::clamp)(((a.x-road.a.x)*dx+(a.z-road.a.z)*dz)/length2,0.f,1.f);
-            const V b={road.a.x+t*dx,0,road.a.z+t*dz};
-            const float distance=std::hypot(b.x-a.x,b.z-a.z);
+            const float t=(std::clamp)(((turn.x-ra.x)*dx+(turn.z-ra.z)*dz)/length2,0.f,1.f);
+            const V b={ra.x+t*dx,0,ra.z+t*dz};
+            const float distance=std::hypot(b.x-turn.x,b.z-turn.z);
             if (distance<best) { best=distance; nearest=b; }
         }
-        DistrictLink(a,nearest,12);
+        if (best==1.e30f) throw std::runtime_error("District entrance has no clear shared-road connection");
+        DistrictLink(a,turn,core.exitWidth);
+        DistrictLink(turn,nearest,core.exitWidth);
     }
+    chunk.entryRoadEnd=m_roads.size();
     FillDistrictChunk(index);
     chunk.faceEnd=m_faces.size(); chunk.loaded=true;
     chunk.obstacleEnd=m_obstacles.size(); chunk.instanceEnd=m_buildingInstances.size();
@@ -203,11 +234,15 @@ void PrototypeWorld::DistrictWorldFocus(int view)
         m_observing=true; m_view=view; m_yaw=0; m_pitch=1.05f;
         m_cameraX=0; m_cameraZ=-90; m_cameraHeight=0; m_zoom=.23f;
         size_t lot=21;
-        if (view==4 || view==11) lot=17;
-        if (view==10) lot=7;
-        if (view==5) lot=16;
-        if (view==6) lot=18;
+        if (view==4) lot=11;
+        if (view==5) lot=19;
+        if (view==6) lot=5;
         if (view==7) lot=2;
+        if (view==10) lot=8;
+        if (view==11) lot=17;
+        if (view==12) lot=3;
+        if (view==13) lot=16;
+        if (view==14) lot=18;
         if (lot<21) { m_cameraX=m_planLots[lot].center.x; m_cameraZ=m_planLots[lot].center.z; m_zoom=2.4f; }
     }
     UpdateDistrictChunks();
@@ -252,12 +287,12 @@ void PrototypeWorld::DrawDistrictWorldHud()
         if (chunk.loaded && m_planLots[chunk.lot].hasBranch) ++branches;
     }
     m_renderer.Rect(20*u,20*u,w-40*u,76*u,ink);
-    m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 상업 골목과 생활권 일괄 배치",white,23*u,w-72*u);
+    m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",white,23*u,w-72*u);
     m_renderer.Text(36*u,63*u,L"21개 부지 / 활성 "+std::to_wstring(active)+
         L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 건물 "+std::to_wstring(m_houses)+
         L"동 / 지부 "+std::to_wstring(branches)+L"/20",muted,13*u,w-72*u);
     m_renderer.Rect(20*u,h-104*u,w-40*u,84*u,ink);
-    m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 승강장 복귀",white,13*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"1 전체 · 2 보행 · 3 높은 보행 · 4/N 승강장 · 5 숙박 · 6 물류 · 7 본점 예정지 · B 상업 골목",muted,12*u,w-72*u);
-    m_renderer.Text(36*u,h-43*u,L"K 통합 맵 · P 배치도 · J 세 블록 샘플 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교",muted,12*u,w-72*u);
+    m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시장 · G 다음 시설로 이동",white,12*u,w-72*u);
+    m_renderer.Text(36*u,h-68*u,L"4 시장 · 5 여관/공방 · 6 행정 · 7 본점 · T 환전소 · B 지부 · N 승강장 · Y 숙박 · U 물류",muted,12*u,w-72*u);
+    m_renderer.Text(36*u,h-43*u,L"1 전체 · 2/3 보행 · K 통합 · P 배치도 · J/0 이전 샘플 · F1 장소 · F10 성능 · I GPU 비교",muted,12*u,w-72*u);
 }

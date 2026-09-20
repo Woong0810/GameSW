@@ -20,6 +20,7 @@ void PrototypeWorld::BuildWorkshopBlock()
     constexpr float Pi=3.14159265f;
     const Color lane={.39f,.40f,.38f,1},stone={.46f,.48f,.47f,1};
     const Color wood={.30f,.23f,.17f,1},iron={.16f,.18f,.19f,1};
+    if (m_districtWorld) Box({0,-.3f,-75},68,68,.3f,{.30f,.32f,.31f,1});
     PaveStudy(0,-75,12,68,.022f,{.43f,.44f,.42f,1});
     for (int side : {-1,1})
     {

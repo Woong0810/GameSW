@@ -137,6 +137,10 @@ namespace
         if (lower>='1' && lower<='7') world->Focus(lower-'0');
         if (lower=='b') world->Focus(10);
         if (lower=='n') world->Focus(11);
+        if (lower=='t') world->Focus(12);
+        if (lower=='y') world->Focus(13);
+        if (lower=='u') world->Focus(14);
+        if (lower=='g') world->NextDistrictFacility();
         if (lower=='p') world->SelectDistrictPlan();
         if (lower=='j') world->SelectLodgingStudy();
         if (lower=='k') world->SelectDistrictWorld();
