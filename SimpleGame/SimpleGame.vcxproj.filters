@@ -83,6 +83,9 @@
     <ClCompile Include="PrototypeDistrictWorld.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeDistrictFill.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeMarketStudy.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

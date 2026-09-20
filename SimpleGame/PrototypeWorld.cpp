@@ -278,18 +278,34 @@ void PrototypeWorld::Block(V base,float width,float depth,float height,float ang
 bool PrototypeWorld::CanStand(V p) const
 {
     const float radius=m_scaleStudy ? .40f : .65f;
-    for (const auto& obstacle : m_obstacles)
+    const auto clear=[&](size_t begin,size_t end) {
+        for (size_t i=begin;i<end;++i)
+        {
+            const auto& obstacle=m_obstacles[i];
+            if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)<=obstacle.base.y ||
+                p.y+.35f>=obstacle.base.y+obstacle.height) continue;
+            const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
+            const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
+            const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
+            const float ox=(std::max)(0.f,std::abs(x)-obstacle.width*.5f);
+            const float oz=(std::max)(0.f,std::abs(z)-obstacle.depth*.5f);
+            if (ox*ox+oz*oz<radius*radius) return false;
+        }
+        return true;
+    };
+    if (m_districtWorld)
     {
-        if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)<=obstacle.base.y ||
-            p.y+.35f>=obstacle.base.y+obstacle.height) continue;
-        const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
-        const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
-        const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
-        const float ox=(std::max)(0.f,std::abs(x)-obstacle.width*.5f);
-        const float oz=(std::max)(0.f,std::abs(z)-obstacle.depth*.5f);
-        if (ox*ox+oz*oz<radius*radius) return false;
+        // Collision is independent of camera visibility. Only inspect parcels
+        // near the requested player position, including boundaries shared by two.
+        for (const auto& chunk : m_worldChunks)
+        {
+            if (!chunk.loaded || p.x<chunk.minimum.x-radius || p.x>chunk.maximum.x+radius ||
+                p.z<chunk.minimum.z-radius || p.z>chunk.maximum.z+radius) continue;
+            if (!clear(chunk.obstacleBegin,chunk.obstacleEnd)) return false;
+        }
+        return true;
     }
-    return true;
+    return clear(0,m_obstacles.size());
 }
 
 void PrototypeWorld::MovePlayer(float dx,float dz)

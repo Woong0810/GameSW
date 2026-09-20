@@ -270,13 +270,14 @@ void PrototypeWorld::UpdateBuildingFade(float dt)
     if (!m_scaleStudy) return;
     RefreshViewBasis();
     size_t chunkOrder=0;
-    for (auto& building : m_fadeBuildings)
+    for (size_t i=0;i<m_fadeBuildings.size();++i)
     {
+        auto& building=m_fadeBuildings[i];
         if (m_districtWorld)
         {
             while (chunkOrder<m_loadedChunkOrder.size() && building.begin>=m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd) ++chunkOrder;
             if (chunkOrder<m_loadedChunkOrder.size() && !m_worldChunks[m_loadedChunkOrder[chunkOrder]].active)
-            { building.opacity=1; building.hold=0; continue; }
+            { i=m_worldChunks[m_loadedChunkOrder[chunkOrder]].fadeEnd-1; continue; }
         }
         if (BuildingOccludesPlayer(building)) building.hold=.12f;
         else building.hold=(std::max)(0.f,building.hold-dt);

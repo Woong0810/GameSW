@@ -88,6 +88,7 @@ private:
     {
         size_t lot=0,faceBegin=0,faceEnd=0;
         size_t obstacleBegin=0,obstacleEnd=0,instanceBegin=0,instanceEnd=0;
+        size_t fadeBegin=0,fadeEnd=0;
         V minimum{},maximum{};
         bool detailed=false,loaded=false,active=false;
     };
@@ -96,6 +97,7 @@ private:
     size_t m_mainRoadCount=0;
     bool m_districtWorld=false;
     void LoadDistrictChunk(size_t index);
+    void FillDistrictChunk(size_t index);
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);
     void DrawDistrictWorldHud();

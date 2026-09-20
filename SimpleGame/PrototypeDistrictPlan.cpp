@@ -115,13 +115,13 @@ void PrototypeWorld::BuildDistrictPlan()
             if (!anchor && (id==6 || id==12 || id==20)) color={.37f,.43f,.49f,1};
             if (!anchor && (id==15 || id==16 || id==18)) color={.44f,.37f,.33f,1};
             if (id==17) color={.48f,.39f,.56f,1};
-            Quad(inset[0],inset[1],inset[2],inset[3],color,false);
+            Quad(inset[0],inset[1],inset[2],inset[3],m_districtWorld ? Color{.30f,.32f,.31f,1} : color,false);
             for (size_t i=0;i<4;++i)
                 stroke(inset[i],inset[(i+1)%4],anchor ? 1.5f : .8f,.16f,
-                       anchor ? Color{.87f,.68f,.39f,1} : Color{.53f,.57f,.54f,1});
+                       m_districtWorld ? Color{.38f,.40f,.38f,1} : anchor ? Color{.87f,.68f,.39f,1} : Color{.53f,.57f,.54f,1});
             // Pale diamond reserves one ordinary branch inside every non-HQ block.
             // It is a planning marker, not another generated building.
-            if (hasBranch && !(m_districtWorld && id>=16 && id<=18))
+            if (hasBranch && !m_districtWorld)
             {
                 Cylinder({center.x,.20f,center.z},4.2f,.13f,{.73f,.84f,.78f,1},4);
                 Cylinder({center.x,.34f,center.z},2.2f,.08f,{.18f,.31f,.29f,1},4);
@@ -131,7 +131,8 @@ void PrototypeWorld::BuildDistrictPlan()
 
     const auto road=[&](V a,V b,float width) {
         m_roads.push_back({a,b,width});
-        if (m_planRoads) stroke(a,b,width,.09f,width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1});
+        if (m_planRoads) stroke(a,b,width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
+                               width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1});
     };
     for (int row=0;row<4;++row)
         for (int col=0;col<7;++col)

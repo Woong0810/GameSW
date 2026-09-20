@@ -30,7 +30,7 @@ void PrototypeWorld::SelectDistrictWorld()
         lot.center=world(lot.center);
         for (V& p : lot.boundary) p=world(p);
         DistrictChunk chunk;
-        chunk.lot=i; chunk.detailed=i>=16 && i<=18;
+        chunk.lot=i; chunk.detailed=true;
         chunk.minimum=chunk.maximum=lot.boundary[0];
         for (V p : lot.boundary)
         {
@@ -61,6 +61,16 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     auto& chunk=m_worldChunks[index];
     if (chunk.loaded || !chunk.detailed) return;
     const auto& lot=m_planLots[chunk.lot];
+    chunk.faceBegin=m_faces.size(); chunk.obstacleBegin=m_obstacles.size();
+    chunk.instanceBegin=m_buildingInstances.size(); chunk.fadeBegin=m_fadeBuildings.size();
+    if (chunk.lot<16 || chunk.lot>18)
+    {
+        FillDistrictChunk(index);
+        chunk.faceEnd=m_faces.size(); chunk.obstacleEnd=m_obstacles.size();
+        chunk.instanceEnd=m_buildingInstances.size(); chunk.fadeEnd=m_fadeBuildings.size();
+        chunk.loaded=true; m_loadedChunkOrder.push_back(index);
+        return;
+    }
     const auto& q=lot.boundary;
     // Align the template with the average tangent of this parcel. No building scaling.
     const float angle=std::atan2(q[2].z-q[1].z+q[3].z-q[0].z,q[2].x-q[1].x+q[3].x-q[0].x);
@@ -135,8 +145,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         }
         DistrictLink(a,nearest,12);
     }
+    FillDistrictChunk(index);
     chunk.faceEnd=m_faces.size(); chunk.loaded=true;
     chunk.obstacleEnd=m_obstacles.size(); chunk.instanceEnd=m_buildingInstances.size();
+    chunk.fadeEnd=m_fadeBuildings.size();
     m_loadedChunkOrder.push_back(index); // Append order is also face range order.
 }
 
@@ -151,13 +163,29 @@ void PrototypeWorld::UpdateDistrictChunks()
         const float dz=(std::max)({chunk.minimum.z-z,0.f,z-chunk.maximum.z});
         return std::hypot(dx,dz);
     };
+    size_t pending=m_worldChunks.size(); float nearest=1.e30f;
     for (size_t i=0;i<m_worldChunks.size();++i)
     {
         auto& chunk=m_worldChunks[i];
+        const bool wasActive=chunk.active;
         chunk.active=chunk.detailed && (distance(chunk,m_cameraX,m_cameraZ)<radius ||
                                        distance(chunk,m_player.x,m_player.z)<35);
-        if (chunk.active && !chunk.loaded) LoadDistrictChunk(i);
+        if (wasActive && !chunk.active && chunk.loaded)
+            for (size_t f=chunk.fadeBegin;f<chunk.fadeEnd;++f)
+                { m_fadeBuildings[f].opacity=1; m_fadeBuildings[f].hold=0; }
+        if (chunk.active && !chunk.loaded)
+        {
+            // Collision around the player must be ready before movement. Other visible
+            // parcels are generated one per call, avoiding an all-city generation burst.
+            if (distance(chunk,m_player.x,m_player.z)<35) LoadDistrictChunk(i);
+            else
+            {
+                const float d=distance(chunk,m_cameraX,m_cameraZ);
+                if (d<nearest) { nearest=d; pending=i; }
+            }
+        }
     }
+    if (pending<m_worldChunks.size()) LoadDistrictChunk(pending);
     // Loaded CPU data is cached until scene exit. Inactive chunks skip rendering
     // and occlusion work; GPU originals remain shared across every placement.
 }
@@ -175,7 +203,8 @@ void PrototypeWorld::DistrictWorldFocus(int view)
         m_observing=true; m_view=view; m_yaw=0; m_pitch=1.05f;
         m_cameraX=0; m_cameraZ=-90; m_cameraHeight=0; m_zoom=.23f;
         size_t lot=21;
-        if (view==4 || view==11 || view==10) lot=17;
+        if (view==4 || view==11) lot=17;
+        if (view==10) lot=7;
         if (view==5) lot=16;
         if (view==6) lot=18;
         if (view==7) lot=2;
@@ -191,31 +220,44 @@ void PrototypeWorld::DrawDistrictWorldHud()
     const Color ink={.04f,.06f,.08f,.92f},white={.94f,.91f,.83f,1},muted={.74f,.79f,.78f,1};
     if (m_labels)
     {
+        std::vector<Point> labels;
         for (size_t i=0;i<m_planLots.size();++i)
         {
             const auto& lot=m_planLots[i]; const Point p=Project(lot.center);
             if (p.x<90*u || p.x>w-90*u || p.y<115*u || p.y>h-120*u) continue;
-            const std::wstring name=std::wstring(lot.name)+(m_worldChunks[i].detailed ? L" · 상세" : L" · 예정지");
+            const std::wstring name=std::wstring(lot.name)+(m_worldChunks[i].loaded ? L"" : L" · 준비 중");
             m_renderer.Rect(p.x-86*u,p.y-12*u,172*u,24*u,ink);
             m_renderer.Text(p.x-82*u,p.y-10*u,name,white,12*u,164*u);
+            labels.push_back(p);
         }
-        if (m_zoom>.75f) for (const auto& label : m_landmarks)
+        // Dense districts need fewer labels: reject overlaps in screen space.
+        if (m_zoom>3.f) for (const auto& label : m_landmarks)
         {
             const Point p=Project(label.position);
             if (p.x<90*u || p.x>w-90*u || p.y<145*u || p.y>h-130*u) continue;
+            bool overlaps=false;
+            for (Point used : labels) if (std::abs(used.x-p.x)<178*u && std::abs(used.y-p.y)<30*u)
+                { overlaps=true; break; }
+            if (overlaps) continue;
+            labels.push_back(p);
             m_renderer.Rect(p.x-86*u,p.y-12*u,172*u,24*u,ink);
             m_renderer.Text(p.x-82*u,p.y-10*u,std::wstring(label.name),muted,12*u,164*u);
         }
     }
     if (!m_showHud) return;
-    size_t active=0;
-    for (const auto& chunk : m_worldChunks) if (chunk.loaded && chunk.active) ++active;
+    size_t active=0,branches=0;
+    for (const auto& chunk : m_worldChunks)
+    {
+        if (chunk.loaded && chunk.active) ++active;
+        if (chunk.loaded && m_planLots[chunk.lot].hasBranch) ++branches;
+    }
     m_renderer.Rect(20*u,20*u,w-40*u,76*u,ink);
-    m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 전체 보행 맵 통합",white,23*u,w-72*u);
-    m_renderer.Text(36*u,63*u,L"21개 구획 / 상세 블록 3곳 / 활성 "+std::to_wstring(active)+
-        L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 공통 건물 "+std::to_wstring(m_houses)+L"동",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 상업 골목과 생활권 일괄 배치",white,23*u,w-72*u);
+    m_renderer.Text(36*u,63*u,L"21개 부지 / 활성 "+std::to_wstring(active)+
+        L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 건물 "+std::to_wstring(m_houses)+
+        L"동 / 지부 "+std::to_wstring(branches)+L"/20",muted,13*u,w-72*u);
     m_renderer.Rect(20*u,h-104*u,w-40*u,84*u,ink);
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 승강장 복귀",white,13*u,w-72*u);
-    m_renderer.Text(36*u,h-68*u,L"1 전체 · 2 보행 · 3 높은 보행 · 4/N 승강장 · 5 숙박 · 6 물류 · 7 본점 예정지",muted,13*u,w-72*u);
+    m_renderer.Text(36*u,h-68*u,L"1 전체 · 2 보행 · 3 높은 보행 · 4/N 승강장 · 5 숙박 · 6 물류 · 7 본점 예정지 · B 상업 골목",muted,12*u,w-72*u);
     m_renderer.Text(36*u,h-43*u,L"K 통합 맵 · P 배치도 · J 세 블록 샘플 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교",muted,12*u,w-72*u);
 }
