@@ -160,6 +160,7 @@ private:
     void DistrictWorldFocus(int view);
     void DrawDistrictWorldHud();
     void DistrictLink(V a,V b,float width);
+    void RoadStrip(const std::vector<V>& path,float width,float y,Color color,bool visible=true);
     bool m_districtPlan=false,m_planRoads=true;
     void LayoutFocus(int view);
     void DrawLayoutHud();

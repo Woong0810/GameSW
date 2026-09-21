@@ -131,21 +131,30 @@ void PrototypeWorld::BuildDistrictPlan()
         }
 
     const auto road=[&](V a,V b,float width) {
-        ActorScope actor(*this,"Road");
-        m_roads.push_back({a,b,width,actor.id});
-        if (m_planRoads) stroke(a,b,width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
-                               width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1});
+        RoadStrip({a,b},width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
+                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads);
     };
     for (int row=0;row<4;++row)
+    {
+        std::vector<V> path;
         for (int col=0;col<7;++col)
-            for (int step=0;step<8;++step)
+            for (int step=0;step<16;++step)
             {
                 const float a=seams[row][col],span=seams[row][col+1]-a;
-                road(point(levels[row],a+span*step/8),point(levels[row],a+span*(step+1)/8),8);
+                path.push_back(point(levels[row],a+span*step/16));
             }
+        path.push_back(point(levels[row],seams[row][7]));
+        RoadStrip(path,8,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
+                  Color{.57f,.57f,.51f,1},m_planRoads);
+    }
     for (int col=0;col<8;++col)
-        for (int row=0;row<3;++row)
-            road(point(levels[row],seams[row][col]),point(levels[row+1],seams[row+1][col]),col==3 ? 12.f : 6.f);
+    {
+        std::vector<V> path;
+        for(int row=0;row<4;++row) path.push_back(point(levels[row],seams[row][col]));
+        const float width=col==3 ? 12.f : 6.f;
+        RoadStrip(path,width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
+                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads);
+    }
     // Connections are to neighbouring districts, never to the outside city wall.
     const V imperial=point(0,seams[0][3]),east=point(levels[1],0),west=point(levels[2],1);
     const V south=point(1,seams[3][3]),southWest=point(1,seams[3][6]);

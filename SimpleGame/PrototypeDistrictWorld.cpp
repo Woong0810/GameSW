@@ -46,15 +46,51 @@ void PrototypeWorld::SelectDistrictWorld()
     ResetStudy();
 }
 
+void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Color color,bool visible)
+{
+    if(path.size()<2 || width<=0) return;
+    std::vector<V> points;
+    for(V p:path)
+        if(points.empty() || std::hypot(p.x-points.back().x,p.z-points.back().z)>.001f)
+            points.push_back(p);
+    if(points.size()<2) return;
+    ActorScope actor(*this,"Road strip",false);
+    std::vector<V> normals,left,right;
+    for(size_t i=1;i<points.size();++i)
+    {
+        const V a=points[i-1],b=points[i];
+        const float length=std::hypot(b.x-a.x,b.z-a.z);
+        normals.push_back({-(b.z-a.z)/length,0,(b.x-a.x)/length});
+        // Navigation and building clearance use precisely the rendered centerline.
+        m_roads.push_back({a,b,width,actor.id});
+    }
+    if(!visible) return;
+    for(size_t i=0;i<points.size();++i)
+    {
+        V offset=normals[i==points.size()-1 ? i-1 : i];
+        float extent=width*.5f;
+        if(i>0 && i+1<points.size())
+        {
+            const V a=normals[i-1],b=normals[i];
+            const float nx=a.x+b.x,nz=a.z+b.z,length=std::hypot(nx,nz);
+            if(length>.001f)
+            {
+                offset={nx/length,0,nz/length};
+                // Bounded miter avoids spikes at acute turns. Both neighbouring
+                // quads use exactly the same cross-section, so no cracks open.
+                extent/=(std::max)(.5f,offset.x*b.x+offset.z*b.z);
+            }
+        }
+        left.push_back({points[i].x+offset.x*extent,y,points[i].z+offset.z*extent});
+        right.push_back({points[i].x-offset.x*extent,y,points[i].z-offset.z*extent});
+    }
+    for(size_t i=1;i<points.size();++i)
+        Quad(left[i-1],right[i-1],right[i],left[i],color,false);
+}
+
 void PrototypeWorld::DistrictLink(V a,V b,float width)
 {
-    ActorScope actor(*this,"Road",false);
-    const float length=std::hypot(b.x-a.x,b.z-a.z);
-    if (length<.01f) return;
-    const float nx=-(b.z-a.z)*width/(2*length),nz=(b.x-a.x)*width/(2*length);
-    Quad({a.x+nx,.028f,a.z+nz},{a.x-nx,.028f,a.z-nz},
-         {b.x-nx,.028f,b.z-nz},{b.x+nx,.028f,b.z+nz},{.43f,.44f,.41f,1},false);
-    m_roads.push_back({a,b,width,actor.id});
+    RoadStrip({a,b},width,.028f,{.43f,.44f,.41f,1});
 }
 
 void PrototypeWorld::LoadDistrictChunk(size_t index)
@@ -177,8 +213,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
             if (distance<best) { best=distance; nearest=b; }
         }
         if (best==1.e30f) throw std::runtime_error("District entrance has no clear shared-road connection");
-        DistrictLink(a,turn,core.exitWidth);
-        DistrictLink(turn,nearest,core.exitWidth);
+        RoadStrip({a,turn,nearest},core.exitWidth,.028f,{.43f,.44f,.41f,1});
     }
     chunk.entryRoadEnd=m_roads.size();
     FillDistrictChunk(index);
