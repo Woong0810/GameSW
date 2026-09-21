@@ -250,6 +250,7 @@ void PrototypeRenderer::FilterImage(GLuint source, int destination, float dx, fl
     glUniform1i(glGetUniformLocation(m_filter, "u_Extract"), extract ? 1 : 0);
     glUniform1f(glGetUniformLocation(m_filter, "u_Threshold"), m_post.bloomThreshold);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    ++m_drawCalls;
 }
 
 void PrototypeRenderer::EndScene()
@@ -296,6 +297,7 @@ void PrototypeRenderer::EndScene()
     glUniform1f(glGetUniformLocation(m_composite, "u_Exposure"), m_post.exposure);
     glUniform1f(glGetUniformLocation(m_composite, "u_Time"), m_frameTime);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    ++m_drawCalls;
     glBindVertexArray(0);
     for (int i = 2; i >= 0; --i)
     {

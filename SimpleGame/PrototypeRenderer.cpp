@@ -200,6 +200,7 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
 {
     m_vertices.clear();
     m_triangleCount = 0;
+    m_drawCalls = 0;
     m_instancedBuildings=0; m_buildingDraws=0;
     for (auto& model : m_buildingMeshes) model.pending.clear();
     m_frameTime = time;
@@ -253,6 +254,7 @@ void PrototypeRenderer::Flush(bool world, GLuint texture)
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(Vertex), m_vertices.data(), GL_STREAM_DRAW);
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(m_vertices.size()));
+    ++m_drawCalls;
     glBindVertexArray(0);
     m_triangleCount += m_vertices.size() / 3;
     m_vertices.clear();

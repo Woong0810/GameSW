@@ -33,7 +33,7 @@ namespace
     bool showPerformance=true,vsync=false;
     double sampleSeconds=0,updateMs=0,renderMs=0,swapMs=0,maxFrameMs=0;
     unsigned sampleFrames=0;
-    std::string frameReport="FPS WARMUP",costReport="";
+    size_t sampleDrawCalls=0,minDrawCalls=0,maxDrawCalls=0;
 
     void Tick(float dt);
 
@@ -64,29 +64,12 @@ namespace
         const auto updated=Clock::now();
         world->Render();
         const auto rendered=Clock::now();
-        if (showPerformance)
-        {
-            const float s=(std::min)(renderer->Width()/1280.f,renderer->Height()/800.f);
-            renderer->Rect(20*s,104*s,660*s,111*s,{.04f,.06f,.08f,.90f});
-            // ASCII mesh text avoids continuously creating GDI textures for changing FPS.
-            renderer->Text(30*s,112*s,frameReport,{.92f,.85f,.59f,1},1.5f*s);
-            renderer->Text(30*s,131*s,costReport,{.73f,.80f,.82f,1},1.3f*s);
-            const std::string geometry="TRI STATIC "+std::to_string(world->StaticTriangleCount())+
-                " / DRAW "+std::to_string(renderer->TriangleCount())+
-                "   F10 HUD / F11 VSYNC "+(vsync ? "ON" : "OFF");
-            renderer->Text(30*s,151*s,geometry,{.73f,.80f,.82f,1},1.3f*s);
-            const std::string buildings="BUILDING MODELS "+std::to_string(world->BuildingModelCount())+
-                " / PLACED "+std::to_string(world->BuildingPlacementCount())+
-                " / GPU INST "+renderer->BuildingInstancingStatus();
-            renderer->Text(30*s,172*s,buildings,{.73f,.80f,.82f,1},1.3f*s);
-            const std::string instances="GPU BLD "+std::to_string(renderer->InstancedBuildingCount())+
-                " / BATCH "+std::to_string(renderer->BuildingDrawCount())+" / I COMPARE ON-OFF";
-            renderer->Text(30*s,192*s,instances,{.73f,.80f,.82f,1},1.3f*s);
-            renderer->Flush(false);
-        }
         const auto swapping=Clock::now();
         glutSwapBuffers();
         const auto done=Clock::now();
+        const size_t draws=renderer->DrawCallCount();
+        minDrawCalls=sampleFrames ? (std::min)(minDrawCalls,draws) : draws;
+        maxDrawCalls=(std::max)(maxDrawCalls,draws); sampleDrawCalls+=draws;
         sampleSeconds+=interval; ++sampleFrames;
         updateMs+=std::chrono::duration<double,std::milli>(updated-start).count();
         renderMs+=std::chrono::duration<double,std::milli>(rendered-updated).count();
@@ -99,8 +82,23 @@ namespace
                  <<" / FRAME "<<sampleSeconds*1000/sampleFrames<<" MS / MAX "<<maxFrameMs<<" MS";
             cost<<std::fixed<<std::setprecision(2)<<"CPU UPDATE "<<updateMs/sampleFrames
                 <<" / RENDER "<<renderMs/sampleFrames<<" / SWAP "<<swapMs/sampleFrames<<" MS";
-            frameReport=frame.str(); costReport=cost.str();
+            if(showPerformance)
+            {
+                std::ostringstream report;
+                report<<"[PERF] "<<frame.str()<<" | DRAW CALLS/FRAME last="<<draws
+                      <<" avg="<<std::fixed<<std::setprecision(1)<<static_cast<double>(sampleDrawCalls)/sampleFrames
+                      <<" min="<<minDrawCalls<<" max="<<maxDrawCalls
+                      <<" | "<<cost.str()<<" | TRI="<<renderer->TriangleCount()
+                      <<" GPU INST="<<renderer->InstancedBuildingCount()
+                      <<" BATCH="<<renderer->BuildingDrawCount()
+                      <<" STATIC TRI="<<world->StaticTriangleCount()
+                      <<" MODELS="<<world->BuildingModelCount()<<" PLACED="<<world->BuildingPlacementCount()
+                      <<" INSTANCING="<<renderer->BuildingInstancingStatus()
+                      <<" VSYNC="<<(vsync ? "ON" : "OFF");
+                std::cout<<report.str()<<'\n';
+            }
             sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=0; sampleFrames=0;
+            sampleDrawCalls=minDrawCalls=maxDrawCalls=0;
         }
     }
 
@@ -172,7 +170,11 @@ namespace
         if (key==GLUT_KEY_F6) post.edgeBlur=!post.edgeBlur;
         if (key==GLUT_KEY_F7) post.environment=!post.environment;
         if (key==GLUT_KEY_F8) renderer->ReloadEnvironment();
-        if (key==GLUT_KEY_F10) showPerformance=!showPerformance;
+        if (key==GLUT_KEY_F10)
+        {
+            showPerformance=!showPerformance;
+            std::cout<<"[PERF] console logging "<<(showPerformance ? "ON" : "OFF")<<'\n';
+        }
         if (key==GLUT_KEY_F11 && WGLEW_EXT_swap_control && wglSwapIntervalEXT)
         {
             if (wglSwapIntervalEXT(vsync ? 0 : 1)) vsync=!vsync;
@@ -241,7 +243,7 @@ int main(int argc,char** argv)
              <<"1 all blocks | 4 inn/workshops | 5 public services | 6 guild HQ | 7 exchange | 2 resume walk\n"
              <<"Guild HQ: east from the northern market junction, or north via the service rear lanes.\n"
              <<"Walk east through the market alleys to the administration, transit stop and shops.\n"
-             <<"F10 performance overlay | F11 vsync (if supported) | use Release x64 for FPS review.\n"
+             <<"F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
              <<"F1 shows local place names in the market; scene changes reset the view.\n"
              <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();

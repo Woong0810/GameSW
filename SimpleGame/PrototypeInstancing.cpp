@@ -133,6 +133,7 @@ void PrototypeRenderer::DrawBuildingInstances(const BuildingCamera& camera)
         glBufferSubData(GL_ARRAY_BUFFER,0,static_cast<GLsizeiptr>(model.pending.size()*sizeof(BuildingGpuInstance)),
                         model.pending.data());
         glDrawArraysInstanced(GL_TRIANGLES,0,model.vertexCount,static_cast<GLsizei>(model.pending.size()));
+        ++m_drawCalls;
         m_triangleCount+=static_cast<size_t>(model.vertexCount/3)*model.pending.size();
         m_instancedBuildings+=model.pending.size(); ++m_buildingDraws;
         model.pending.clear();

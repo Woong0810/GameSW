@@ -63,6 +63,7 @@ public:
     void Text(float x, float y, const std::wstring& text, Color color,
               float pixelHeight = 20.f, float maxWidth = 0.f);
     size_t TriangleCount() const { return m_triangleCount; }
+    size_t DrawCallCount() const { return m_drawCalls; }
     bool PrepareBuildingModel(size_t modelId,const BuildingMesh& mesh);
     bool QueueBuildingInstance(const BuildingPlacement& placement,float opacity);
     void DrawBuildingInstances(const BuildingCamera& camera);
@@ -113,6 +114,7 @@ private:
     Color m_environment = { .62f, .72f, .82f, 1.f };
     bool m_environmentLoaded = false;
     size_t m_triangleCount = 0;
+    size_t m_drawCalls = 0; // Actual glDraw submissions, including UI and post-processing.
     std::vector<Vertex> m_vertices;
     std::map<std::wstring, TextTexture> m_textCache;
 };
