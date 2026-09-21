@@ -21,7 +21,7 @@ void PrototypeWorld::SelectDistrictWorld()
         district.center=world(district.center);
         for (V& p : district.boundary) p=world(p);
     }
-    for (auto& road : m_roads) { road.a=world(road.a); road.b=world(road.b); road.width*=2; }
+    for (auto& road : m_roads) { road.a=world(road.a); road.b=world(road.b); road.width*=2; road.surfaceY*=.08f; }
     for (auto& landmark : m_landmarks) landmark.position=world(landmark.position);
     m_mainRoadCount=m_roads.size();
     for (size_t i=0;i<m_planLots.size();++i)
@@ -55,6 +55,7 @@ void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Co
             points.push_back(p);
     if(points.size()<2) return;
     ActorScope actor(*this,"Road strip",false);
+    const size_t firstRoad=m_roads.size();
     std::vector<V> normals,left,right;
     for(size_t i=1;i<points.size();++i)
     {
@@ -62,7 +63,7 @@ void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Co
         const float length=std::hypot(b.x-a.x,b.z-a.z);
         normals.push_back({-(b.z-a.z)/length,0,(b.x-a.x)/length});
         // Navigation and building clearance use precisely the rendered centerline.
-        m_roads.push_back({a,b,width,actor.id});
+        m_roads.push_back({a,b,width,actor.id,y,color,visible});
     }
     if(!visible) return;
     for(size_t i=0;i<points.size();++i)
@@ -86,6 +87,68 @@ void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Co
     }
     for(size_t i=1;i<points.size();++i)
         Quad(left[i-1],right[i-1],right[i],left[i],color,false);
+    RoadJunctions(firstRoad);
+}
+
+void PrototypeWorld::RoadJunctions(size_t firstRoad)
+{
+    // Only newly appended roads against existing roads: generation-time work,
+    // including connections introduced by lazy-loaded parcels. Same-path joins
+    // already share vertices in RoadStrip and need no additional geometry.
+    const auto cross=[](V a,V b) { return a.x*b.z-a.z*b.x; };
+    for(size_t i=firstRoad;i<m_roads.size();++i)
+        for(size_t j=0;j<firstRoad;++j)
+        {
+            const auto& a=m_roads[i]; const auto& b=m_roads[j];
+            if(!a.visible || !b.visible || !a.actor || !b.actor || a.actor==b.actor) continue;
+            constexpr float tolerance=.08f;
+            if((std::max)(a.a.x,a.b.x)+tolerance<(std::min)(b.a.x,b.b.x) ||
+               (std::max)(b.a.x,b.b.x)+tolerance<(std::min)(a.a.x,a.b.x) ||
+               (std::max)(a.a.z,a.b.z)+tolerance<(std::min)(b.a.z,b.b.z) ||
+               (std::max)(b.a.z,b.b.z)+tolerance<(std::min)(a.a.z,a.b.z)) continue;
+            const V da={a.b.x-a.a.x,0,a.b.z-a.a.z},db={b.b.x-b.a.x,0,b.b.z-b.a.z};
+            const float la=std::hypot(da.x,da.z),lb=std::hypot(db.x,db.z);
+            if(la<.001f || lb<.001f) continue;
+            const float determinant=cross(da,db);
+            if(std::abs(determinant)<.001f*la*lb) continue; // Parallel strips already overlap.
+            const V delta={b.a.x-a.a.x,0,b.a.z-a.a.z};
+            float ta=cross(delta,db)/determinant,tb=cross(delta,da)/determinant;
+            if(ta<-tolerance/la || ta>1+tolerance/la || tb<-tolerance/lb || tb>1+tolerance/lb) continue;
+            ta=(std::clamp)(ta,0.f,1.f); tb=(std::clamp)(tb,0.f,1.f);
+            // A small convex patch connects the road mouths without extending
+            // along an infinite edge intersection at very acute angles.
+            const float y=(std::max)(a.surfaceY,b.surfaceY)+.001f;
+            std::vector<V> rim;
+            const auto mouth=[&](const Road& road,V direction,float length,float t) {
+                const V p={road.a.x+direction.x*t,y,road.a.z+direction.z*t};
+                const float ux=direction.x/length,uz=direction.z/length;
+                const float half=road.width*.5f;
+                const float reach=(std::min)(a.width,b.width)*.5f;
+                for(float along : {-(std::min)(reach,t*length),(std::min)(reach,(1-t)*length)})
+                    for(float side : {-half,half})
+                        rim.push_back({p.x+ux*along-uz*side,y,p.z+uz*along+ux*side});
+            };
+            mouth(a,da,la,ta); mouth(b,db,lb,tb);
+            std::sort(rim.begin(),rim.end(),[](V p,V q){return p.x==q.x ? p.z<q.z : p.x<q.x;});
+            rim.erase(std::unique(rim.begin(),rim.end(),[](V p,V q){return p.x==q.x && p.z==q.z;}),rim.end());
+            if(rim.size()<3) continue;
+            const auto turn=[&](V p,V q,V r){return cross({q.x-p.x,0,q.z-p.z},{r.x-p.x,0,r.z-p.z});};
+            std::vector<V> hull;
+            for(V p:rim) {
+                while(hull.size()>1 && turn(hull[hull.size()-2],hull.back(),p)<=0) hull.pop_back();
+                hull.push_back(p);
+            }
+            const size_t lower=hull.size();
+            for(size_t k=rim.size()-1;k>0;--k) {
+                const V p=rim[k-1];
+                while(hull.size()>lower && turn(hull[hull.size()-2],hull.back(),p)<=0) hull.pop_back();
+                hull.push_back(p);
+            }
+            hull.pop_back();
+            ActorScope junction(*this,"Road junction",false);
+            const Color color=a.width>=b.width ? a.color : b.color;
+            for(size_t k=1;k+1<hull.size();++k) Tri(hull[0],hull[k],hull[k+1],color,false);
+        }
 }
 
 void PrototypeWorld::DistrictLink(V a,V b,float width)

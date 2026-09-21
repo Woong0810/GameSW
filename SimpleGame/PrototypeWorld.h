@@ -81,7 +81,10 @@ private:
     struct District { const wchar_t* name; V center; std::vector<V> boundary; Color ground; };
     // Authored layout coordinates for future chunk generation. Runtime road
     // geometry is controlled by the actor; editing it does not rewrite the plan.
-    struct Road { V a,b; float width; ActorId actor=0; };
+    struct Road {
+        V a,b; float width; ActorId actor=0;
+        float surfaceY=.028f; Color color={.43f,.44f,.41f,1}; bool visible=true;
+    };
     struct FadeBuilding { size_t begin,end; V minimum,maximum; float opacity=1.f, hold=0.f; };
     struct ProjectedFace { std::array<Point,3> points; std::array<float,3> depth; Color color; float sortDepth; };
     static std::uint32_t Hash(int value);
@@ -161,6 +164,7 @@ private:
     void DrawDistrictWorldHud();
     void DistrictLink(V a,V b,float width);
     void RoadStrip(const std::vector<V>& path,float width,float y,Color color,bool visible=true);
+    void RoadJunctions(size_t firstRoad);
     bool m_districtPlan=false,m_planRoads=true;
     void LayoutFocus(int view);
     void DrawLayoutHud();
