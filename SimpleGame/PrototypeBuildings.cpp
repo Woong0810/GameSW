@@ -2,6 +2,7 @@
 #include "PrototypeWorld.h"
 #include <cmath>
 #include <stdexcept>
+#include <unordered_set>
 
 void PrototypeWorld::StreetBuilding(V center,int side,int variant,float angle,V stretch,BuildingUse use)
 {
@@ -59,10 +60,24 @@ void PrototypeWorld::FinishBuildingAttachments()
         throw std::logic_error("Building attachments must follow their owning building");
     auto& instance=m_buildingInstances.back();
     const ActorId owner=m_faces[instance.faceBegin].actor;
+    // Direct Tri calls can belong to the enclosing block rather than a prop.
+    // Transfer those faces to an attachment; never reparent the block below
+    // its own building (which would create a hierarchy cycle).
+    std::unordered_set<ActorId> ancestors;
+    for(const Actor* parent=m_sceneGraph.Find(owner);parent;parent=m_sceneGraph.Find(parent->Parent()))
+        ancestors.insert(parent->Id());
+    ActorId sharedAttachment=0;
     for(size_t i=instance.meshFaceEnd;i<m_faces.size();++i)
     {
-        const ActorId child=m_faces[i].actor;
-        if(child && child!=owner) m_sceneGraph.Reparent(child,owner);
+        auto& face=m_faces[i];
+        const ActorId child=face.actor;
+        if(child==owner) continue;
+        if(!child || ancestors.count(child))
+        {
+            if(!sharedAttachment) sharedAttachment=m_sceneGraph.Create("Building attachment",owner);
+            face.actor=sharedAttachment;
+        }
+        else m_sceneGraph.Reparent(child,owner);
     }
     m_fadeBuildings.pop_back();
     RegisterFadeBuilding(instance.faceBegin);
