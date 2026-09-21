@@ -18,6 +18,7 @@ void PrototypeWorld::BuildDistrictPlan()
     m_districtPlan=true; m_layoutStudy=true;
     m_marketStudy=false; m_scaleStudy=false; m_streetStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
+    ResetActors();
     m_fadeBuildings.clear(); m_buildingInstances.clear(); m_marketLamps.clear();
     m_planLots.clear(); m_houses=0;
     // Reuse the approved city boundary, including the reduced imperial district.
@@ -130,7 +131,8 @@ void PrototypeWorld::BuildDistrictPlan()
         }
 
     const auto road=[&](V a,V b,float width) {
-        m_roads.push_back({a,b,width});
+        ActorScope actor(*this,"Road");
+        m_roads.push_back({a,b,width,actor.id});
         if (m_planRoads) stroke(a,b,width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
                                width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1});
     };
@@ -159,7 +161,7 @@ void PrototypeWorld::BuildDistrictPlan()
     {
         const V p=entries[i];
         Cylinder({p.x,.22f,p.z},3.5f,.15f,{.41f,.72f,.70f,1},8);
-        m_landmarks.push_back({{p.x,.5f,p.z},entryNames[i]});
+        AddLandmark({{p.x,.5f,p.z},entryNames[i]});
     }
 }
 
@@ -200,6 +202,7 @@ void PrototypeWorld::DrawDistrictPlanHud()
         }
         for (const auto& entry : m_landmarks)
         {
+            if(!ActorActive(entry.actor)) continue;
             const Point p=Project(entry.position);
             if (p.x<65*u || p.x>w-65*u || p.y<120*u || p.y>h-113*u) continue;
             m_renderer.Rect(p.x-61*u,p.y-10*u,122*u,20*u,ink);

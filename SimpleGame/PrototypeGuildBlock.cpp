@@ -4,6 +4,7 @@
 
 void PrototypeWorld::BuildGuildBlock()
 {
+    ActorScope actor(*this,"Guild headquarters block",true);
     m_buildingBlock=BuildingBlock::Guild;
     // Fourth local block completes the north-east corner, X [34,98], Z [-110,-42].
     // One guild headquarters consists of a central hall and two attached wings.
@@ -128,11 +129,11 @@ void PrototypeWorld::BuildGuildBlock()
     }
     MarketLamp({59,0,-51});
     MarketLamp({73,0,-69});
-    m_landmarks.push_back({{66,12,-75.5f},L"5구역 탐험가 길드 본점"});
-    m_landmarks.push_back({{66,.1f,-62},L"길드 진입 광장"});
-    m_landmarks.push_back({{55,2.7f,-59},L"모집·공시 게시판"});
-    m_landmarks.push_back({{77,2.7f,-59},L"현상수배 게시판"});
-    m_landmarks.push_back({{39,.1f,-47},L"시장 ↔ 길드 본점"});
-    m_landmarks.push_back({{83,.1f,-43},L"생활시설 연결 길"});
-    m_landmarks.push_back({{66,.1f,-108},L"길드 뒤편 순환로"});
+    AddLandmark({{66,12,-75.5f},L"5구역 탐험가 길드 본점"});
+    AddLandmark({{66,.1f,-62},L"길드 진입 광장"});
+    AddLandmark({{55,2.7f,-59},L"모집·공시 게시판"});
+    AddLandmark({{77,2.7f,-59},L"현상수배 게시판"});
+    AddLandmark({{39,.1f,-47},L"시장 ↔ 길드 본점"});
+    AddLandmark({{83,.1f,-43},L"생활시설 연결 길"});
+    AddLandmark({{66,.1f,-108},L"길드 뒤편 순환로"});
 }

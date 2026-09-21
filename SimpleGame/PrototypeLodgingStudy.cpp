@@ -33,6 +33,7 @@ void PrototypeWorld::SelectLodgingStudy()
     m_scaleStudy=true; m_marketStudy=true; m_streetStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_landmarks.clear(); m_roads.clear();
     m_boundary.clear(); m_districts.clear(); m_planLots.clear();
+    ResetActors();
     m_fadeBuildings.clear(); m_buildingInstances.clear(); m_marketLamps.clear(); m_houses=0;
     // Local metre-scale review of adjacent 12, G and 13. District plan coordinates
     // remain a separate schematic; this is not a conversion of the entire city.
@@ -45,6 +46,7 @@ void PrototypeWorld::SelectLodgingStudy()
 
 void PrototypeWorld::BuildLodgingBlock()
 {
+    ActorScope actor(*this,"Lodging block",true);
     m_buildingBlock=BuildingBlock::Lodging;
     constexpr float Pi=3.14159265f;
     const Color ground={.30f,.32f,.31f,1},paving={.46f,.46f,.42f,1};
@@ -93,11 +95,11 @@ void PrototypeWorld::BuildLodgingBlock()
     Block({86,0,27},1,1,.8f);
     RegisterFadeBuilding(furniture);
     for (V p : {V{102,0,-9},V{139,0,9},V{110,0,26},V{75,0,-8}}) MarketLamp(p);
-    m_landmarks.push_back({{89,4,-24},L"12 숙박·주거 · 안뜰 여관"});
-    m_landmarks.push_back({{89,.1f,-12},L"여관 안뜰 진입"});
-    m_landmarks.push_back({{129.5f,6,-15},L"숙박·주거 블록 · 일반 지부"});
-    m_landmarks.push_back({{107,.1f,23},L"중산층 주거 · 순환 골목"});
-    m_landmarks.push_back({{116,5,15},L"여행용품 점포 · 상층 주거"});
-    m_landmarks.push_back({{143,.1f,0},L"승강장 ↔ 숙박 연결로"});
-    m_landmarks.push_back({{107,.1f,0},L"승강장 ↔ 숙박 거리 · 폭 12m"});
+    AddLandmark({{89,4,-24},L"12 숙박·주거 · 안뜰 여관"});
+    AddLandmark({{89,.1f,-12},L"여관 안뜰 진입"});
+    AddLandmark({{129.5f,6,-15},L"숙박·주거 블록 · 일반 지부"});
+    AddLandmark({{107,.1f,23},L"중산층 주거 · 순환 골목"});
+    AddLandmark({{116,5,15},L"여행용품 점포 · 상층 주거"});
+    AddLandmark({{143,.1f,0},L"승강장 ↔ 숙박 연결로"});
+    AddLandmark({{107,.1f,0},L"승강장 ↔ 숙박 거리 · 폭 12m"});
 }

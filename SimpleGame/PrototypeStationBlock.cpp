@@ -6,6 +6,7 @@
 // each team is one culling/fade group, independent of the building GPU catalog.
 void PrototypeWorld::StationAttendant(V p,float angle,bool seated)
 {
+    ActorScope actor(*this,"Attendant",false);
     const float c=std::cos(angle),s=std::sin(angle);
     const auto at=[&](float x,float y,float z) -> V {
         return {p.x+x*c-z*s,p.y+y,p.z+x*s+z*c};
@@ -30,6 +31,7 @@ void PrototypeWorld::StationAttendant(V p,float angle,bool seated)
 
 void PrototypeWorld::StationCarriage(V p,bool noble,float angle)
 {
+    ActorScope actor(*this,"Carriage",false);
     constexpr float Pi=3.14159265f;
     const size_t begin=m_faces.size();
     const float c=std::cos(angle),s=std::sin(angle),half=noble ? 1.35f : 1.1f;
@@ -145,6 +147,7 @@ void PrototypeWorld::StationCarriage(V p,bool noble,float angle)
 
 void PrototypeWorld::BuildStationBlock()
 {
+    ActorScope actor(*this,"Station block",true);
     constexpr float Pi=3.14159265f;
     m_buildingBlock=BuildingBlock::Station;
     // Seventh block: X [146,214], Z [-42,42]. Do not extend the northern void's ground.
@@ -169,21 +172,21 @@ void PrototypeWorld::BuildStationBlock()
             StreetBuilding({x,0,z},1,i%3,z<0 ? -Pi/2 : Pi/2,{1,.94f+.03f*i,1},use);
             if (use==BuildingUse::GuildBranch) GuildBranchSign({x,0,z},Pi/2);
         }
-    m_landmarks.push_back({{156,4,-25},L"마차길 여관"});
-    m_landmarks.push_back({{172,4,25},(m_lodgingStudy || m_districtWorld) ? L"승강장 블록 · 일반 지부" : L"여행 잡화점"});
-    m_landmarks.push_back({{188,4,25},L"마부의 주점"});
+    AddLandmark({{156,4,-25},L"마차길 여관"});
+    AddLandmark({{172,4,25},(m_lodgingStudy || m_districtWorld) ? L"승강장 블록 · 일반 지부" : L"여행 잡화점"});
+    AddLandmark({{188,4,25},L"마부의 주점"});
 
     for (float x : {158.f,177.f,196.f})
     {
         StationCarriage({x,0,-17},false,0);
         for (float edge : {-2.2f,2.2f})
             Box({x+edge,.029f,-16},.10f,10,.01f,{.60f,.54f,.41f,1});
-        m_landmarks.push_back({{x,3.6f,-17},L"일반 마차 · 대기"});
+        AddLandmark({{x,3.6f,-17},L"일반 마차 · 대기"});
     }
     StationCarriage({201,0,17},true,Pi);
     for (float edge : {-2.5f,2.5f})
         Box({201+edge,.029f,16},.10f,10,.01f,{.52f,.40f,.25f,1});
-    m_landmarks.push_back({{201,3.8f,17},L"귀족칸 · 평민 이용 불가"});
+    AddLandmark({{201,3.8f,17},L"귀족칸 · 평민 이용 불가"});
 
     // Sheltered pedestrian waiting area. Only posts/furniture collide, never the roof footprint.
     const size_t shelter=m_faces.size();
@@ -222,10 +225,10 @@ void PrototypeWorld::BuildStationBlock()
     }
     RegisterFadeBuilding(luggage);
     MarketLamp({151,0,8}); MarketLamp({209,0,-8});
-    m_landmarks.push_back({{168,4.3f,16},L"5구역 공용 승강장"});
-    m_landmarks.push_back({{178,2.3f,9},L"매표원 · 목적지 안내"});
-    m_landmarks.push_back({{182.5f,3.4f,15},L"요금·목적지 안내판"});
-    m_landmarks.push_back({{177,.1f,3.8f},L"승강장 앞"});
-    m_landmarks.push_back({{210,.1f,0},L"마차 출발 대로"});
-    m_landmarks.push_back({{148,.1f,0},(m_lodgingStudy || m_districtWorld) ? L"12 숙박·주거 연결로" : L"지부 골목 연결로"});
+    AddLandmark({{168,4.3f,16},L"5구역 공용 승강장"});
+    AddLandmark({{178,2.3f,9},L"매표원 · 목적지 안내"});
+    AddLandmark({{182.5f,3.4f,15},L"요금·목적지 안내판"});
+    AddLandmark({{177,.1f,3.8f},L"승강장 앞"});
+    AddLandmark({{210,.1f,0},L"마차 출발 대로"});
+    AddLandmark({{148,.1f,0},(m_lodgingStudy || m_districtWorld) ? L"12 숙박·주거 연결로" : L"지부 골목 연결로"});
 }

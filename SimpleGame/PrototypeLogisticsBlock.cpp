@@ -4,6 +4,7 @@
 
 void PrototypeWorld::BuildLogisticsBlock()
 {
+    ActorScope actor(*this,"Logistics block",true);
     // Third local block: X [214,290], Z [-42,42]. Keep the avenue continuous.
     m_buildingBlock=BuildingBlock::Logistics;
     constexpr float Pi=3.14159265f;
@@ -79,11 +80,11 @@ void PrototypeWorld::BuildLogisticsBlock()
         RegisterFadeBuilding(begin);
     }
     for (V p : {V{219,0,9},V{263,0,-9},V{285,0,26}}) MarketLamp(p);
-    m_landmarks.push_back({{216,.1f,0},L"13 도매·물류 진입 · 시작 위치"});
-    m_landmarks.push_back({{254,7,-28},L"공동 물류 창고 · 화물 출입문"});
-    m_landmarks.push_back({{254,.1f,-15},L"하역 마당 · 대로와 분리"});
-    m_landmarks.push_back({{225,6,11.5f},L"도매·물류 블록 · 일반 지부"});
-    m_landmarks.push_back({{261,5,11.5f},L"도매 점포 거리"});
-    m_landmarks.push_back({{252,.1f,23.5f},L"포장·수리 공방 연결 골목"});
-    m_landmarks.push_back({{286,.1f,0},L"동쪽 검토 경계"});
+    AddLandmark({{216,.1f,0},L"13 도매·물류 진입 · 시작 위치"});
+    AddLandmark({{254,7,-28},L"공동 물류 창고 · 화물 출입문"});
+    AddLandmark({{254,.1f,-15},L"하역 마당 · 대로와 분리"});
+    AddLandmark({{225,6,11.5f},L"도매·물류 블록 · 일반 지부"});
+    AddLandmark({{261,5,11.5f},L"도매 점포 거리"});
+    AddLandmark({{252,.1f,23.5f},L"포장·수리 공방 연결 골목"});
+    AddLandmark({{286,.1f,0},L"동쪽 검토 경계"});
 }

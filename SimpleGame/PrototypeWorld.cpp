@@ -43,15 +43,17 @@ void PrototypeWorld::Tri(V a,V b,V c,Color color,bool shade)
         if (length>.0001f)
             color=Tint(color,.52f+.48f*(std::max)(0.f,(-.45f*n.x+.82f*n.y+.35f*n.z)/length));
     }
-    m_faces.push_back({{{a,b,c}},color});
+    m_faces.push_back({{{a,b,c}},color,m_currentActor?m_currentActor:m_actorParent});
 }
 void PrototypeWorld::Quad(V a,V b,V c,V d,Color color,bool shade)
 {
+    ActorScope actor(*this,"Surface",false,true);
     Tri(a,b,c,color,shade); Tri(a,c,d,color,shade);
 }
 
 void PrototypeWorld::Box(V p,float w,float d,float h,Color color,float angle)
 {
+    ActorScope actor(*this,"Box",false,true);
     const auto at=[&](float x,float y,float z) -> V {
         return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
     };
@@ -63,6 +65,7 @@ void PrototypeWorld::Box(V p,float w,float d,float h,Color color,float angle)
 
 void PrototypeWorld::Cylinder(V p,float radius,float height,Color color,int segments,float topRadius)
 {
+    ActorScope actor(*this,"Cylinder",false,true);
     if (topRadius<0) topRadius=radius;
     const V center={p.x,p.y+height,p.z};
     for (int i=0;i<segments;++i)
@@ -80,6 +83,7 @@ void PrototypeWorld::Cylinder(V p,float radius,float height,Color color,int segm
 
 void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle,float condition)
 {
+    ActorScope actor(*this,"House",false);
     ++m_houses;
     Block(p,w,d,h,angle);
     const Color facade=Tint(Stone,condition*(.85f+(Hash(m_houses)%17)*.008f));
@@ -113,6 +117,7 @@ void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle,fl
 
 void PrototypeWorld::Tower(V p,float width,float height)
 {
+    ActorScope actor(*this,"Tower",false);
     Block(p,width,width,height);
     Box(p,width,width,height,Stone);
     Box({p.x,p.y+height-1,p.z},width+1,width+1,1.4f,Trim);
@@ -124,6 +129,7 @@ void PrototypeWorld::Tower(V p,float width,float height)
 
 void PrototypeWorld::Tree(V p,float h)
 {
+    ActorScope actor(*this,"Tree",false);
     Block(p,.65f,.65f,h*.4f);
     Box(p,.65f,.65f,h*.4f,{.30f,.24f,.16f,1});
     Cylinder({p.x,p.y+h*.2f,p.z},h*.3f,h*.65f,Green,7,0);
@@ -132,6 +138,7 @@ void PrototypeWorld::Tree(V p,float h)
 
 void PrototypeWorld::Arch(V p,float span,float height,float depth,float angle)
 {
+    ActorScope actor(*this,"Arch",false);
     const auto at=[&](float x,float y,float z) -> V {
         return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
     };
@@ -156,6 +163,7 @@ void PrototypeWorld::Arch(V p,float span,float height,float depth,float angle)
 
 void PrototypeWorld::Fountain(V p,float r)
 {
+    ActorScope actor(*this,"Fountain",false);
     // Conservative square footprint keeps the character outside the basin.
     Block(p,2*r,2*r,10);
     Cylinder(p,r,1,Trim,48);
@@ -170,13 +178,15 @@ void PrototypeWorld::Fountain(V p,float r)
 
 void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
 {
+    SyncActors();
+    SyncPlayerActor();
     m_time+=dt;
-    if (m_districtWorld) UpdateDistrictChunks();
+    if (m_districtWorld) { UpdateDistrictChunks(); SyncActors(); }
     const float walkSpeed=m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12*(fast ? 1.8f : 1.f);
     const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : walkSpeed*dt;
     const float length=std::hypot(horizontal,vertical);
     m_moving=false;
-    if (length>.01f)
+    if (length>.01f && (m_observing || ActorActive(m_playerActor)))
     {
         const float h=horizontal/length*speed,v=vertical/length*speed;
         const float dx=h*std::cos(m_yaw)+v*std::sin(m_yaw);
@@ -206,6 +216,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
         m_cameraZ+=(m_player.z-m_cameraZ)*blend;
         m_cameraHeight+=(m_player.y+(m_scaleStudy ? 1.5f : 2.f)-m_cameraHeight)*blend;
     }
+    SyncPlayerActor();
     UpdateBuildingFade(dt);
 }
 void PrototypeWorld::Zoom(int direction)
@@ -272,19 +283,23 @@ void PrototypeWorld::ToggleObservation()
 
 void PrototypeWorld::Block(V base,float width,float depth,float height,float angle)
 {
-    m_obstacles.push_back({base,width,depth,height,angle});
+    const ActorId actor=m_currentActor?m_currentActor:(!m_faces.empty()?m_faces.back().actor:m_actorParent);
+    m_obstacles.push_back({base,width,depth,height,angle,true,actor});
 }
 
 
 bool PrototypeWorld::CanStand(V p) const
 {
-    const float radius=m_scaleStudy ? .40f : .65f;
+    const Actor* player=m_sceneGraph.Find(m_playerActor);
+    const float playerScale=player?player->WorldTransform().scale:1.f;
+    const float radius=(m_scaleStudy ? .40f : .65f)*playerScale;
     const auto clear=[&](size_t begin,size_t end) {
         for (size_t i=begin;i<end;++i)
         {
             const auto& obstacle=m_obstacles[i];
-            if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)<=obstacle.base.y ||
-                p.y+.35f>=obstacle.base.y+obstacle.height) continue;
+            if (!obstacle.enabled) continue;
+            if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)*playerScale<=obstacle.base.y ||
+                p.y+.35f*playerScale>=obstacle.base.y+obstacle.height) continue;
             const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
             const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
             const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
@@ -327,6 +342,9 @@ void PrototypeWorld::MovePlayer(float dx,float dz)
 
 void PrototypeWorld::BuildPlayer()
 {
+    SyncPlayerActor();
+    const ActorId previousActor=m_currentActor;
+    m_currentActor=m_playerActor; m_capturingPlayer=true;
     const size_t firstFace=m_faces.size();
     // Temporary barbarian assembled from geometry; replace with the user's sprite later.
     const float swing=m_moving ? std::sin(m_stride)*.32f : 0;
@@ -359,4 +377,10 @@ void PrototypeWorld::BuildPlayer()
                 p={m_player.x+(p.x-m_player.x)*scale,m_player.y+(p.y-m_player.y)*scale,
                    m_player.z+(p.z-m_player.z)*scale};
     }
+    const float actorScale=m_sceneGraph.Find(m_playerActor)->WorldTransform().scale;
+    if(actorScale!=1.f)
+        for(size_t i=firstFace;i<m_faces.size();++i) for(V& p:m_faces[i].vertices)
+            p={m_player.x+(p.x-m_player.x)*actorScale,m_player.y+(p.y-m_player.y)*actorScale,
+               m_player.z+(p.z-m_player.z)*actorScale};
+    m_capturingPlayer=false; m_currentActor=previousActor;
 }

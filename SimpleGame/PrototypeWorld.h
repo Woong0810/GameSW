@@ -1,9 +1,11 @@
 #pragma once
 #include "PrototypeRenderer.h"
 #include "PrototypeBuildingLibrary.h"
+#include "SceneGraph.h"
 #include <array>
 #include <cstdint>
 #include <vector>
+#include <unordered_set>
 
 // Rafdonia-only architectural blockout. All geometry is generated locally.
 class PrototypeWorld
@@ -28,17 +30,58 @@ public:
     void SelectLodgingStudy();
     void SelectDistrictWorld();
     void NextDistrictFacility();
+    SceneGraph& Actors() { return m_sceneGraph; }
+    size_t ActorCount() const { return m_sceneGraph.Order().size(); }
     void ToggleLayoutRoads();
     void ToggleGrid() { m_labels = !m_labels; }
     void ToggleAtmosphere() { m_atmosphere = !m_atmosphere; }
     void ToggleHud() { m_showHud = !m_showHud; }
 private:
+    void ResetActors();
+    void CaptureActors();
+    void SyncActors();
+    void SyncPlayerActor();
+    bool ActorActive(ActorId id) const;
+    SceneGraph m_sceneGraph;
+    std::unordered_set<ActorId> m_groupActors;
+    ActorId m_actorRoot=0,m_actorParent=0,m_currentActor=0,m_playerActor=0,m_groundActor=0;
+    bool m_capturingPlayer=false;
+    struct ActorScope
+    {
+        PrototypeWorld& world;
+        ActorId previousParent,previousActor,id;
+        ActorScope(PrototypeWorld& owner,const char* name,bool group=false,bool onlyIfEmpty=false);
+        ~ActorScope();
+        ActorScope(const ActorScope&)=delete;
+        ActorScope& operator=(const ActorScope&)=delete;
+    };
+    struct ActorBinding
+    {
+        ActorId actor=0;
+        std::uint64_t revision=0;
+        ActorTransform authored{};
+        bool initialized=false,retired=false;
+        std::vector<size_t> faceIndices,obstacleIndices,instanceIndices,fadeIndices,lightIndices,labelIndices;
+        std::vector<BuildingFace> faces;
+        std::vector<BuildingObstacle> obstacles;
+        std::vector<BuildingPlacement> placements;
+        std::vector<BuildingVector> lights,labels;
+    };
+    std::vector<ActorBinding> m_actorBindings;
+    std::unordered_map<ActorId,size_t> m_actorBindingIndex;
+    size_t m_capturedFaces=0,m_capturedObstacles=0,m_capturedInstances=0,m_capturedFades=0,m_capturedLights=0,m_capturedLabels=0;
+    ActorVector m_publishedPlayer{};
+    float m_publishedFacing=0;
+    bool m_playerPublished=false;
     using V=BuildingVector;
     using Face=BuildingFace;
-    struct Landmark { V position; const wchar_t* name; };
+    struct Landmark { V position; const wchar_t* name; ActorId actor=0; };
+    void AddLandmark(Landmark landmark);
     using Obstacle=BuildingObstacle;
     struct District { const wchar_t* name; V center; std::vector<V> boundary; Color ground; };
-    struct Road { V a,b; float width; };
+    // Authored layout coordinates for future chunk generation. Runtime road
+    // geometry is controlled by the actor; editing it does not rewrite the plan.
+    struct Road { V a,b; float width; ActorId actor=0; };
     struct FadeBuilding { size_t begin,end; V minimum,maximum; float opacity=1.f, hold=0.f; };
     struct ProjectedFace { std::array<Point,3> points; std::array<float,3> depth; Color color; float sortDepth; };
     static std::uint32_t Hash(int value);
@@ -72,6 +115,7 @@ private:
     void PaveStudy(float x,float z,float width,float depth,float y,Color color);
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;
+    std::vector<ActorId> m_lampActors;
     void BuildLayoutStudy();
     void DefineDistrictBoundaries();
     void BuildDistrictPlan();
@@ -94,6 +138,7 @@ private:
         size_t entryRoadBegin=0,entryRoadEnd=0;
         V minimum{},maximum{};
         bool detailed=false,loaded=false,active=false;
+        ActorId actor=0;
     };
     std::vector<DistrictChunk> m_worldChunks;
     std::vector<size_t> m_loadedChunkOrder;

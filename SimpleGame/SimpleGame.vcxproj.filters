@@ -36,6 +36,8 @@
     <ClInclude Include="PrototypeWorld.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Actor.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="SceneGraph.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PrototypeBuildingLibrary.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -59,6 +61,9 @@
     <ClCompile Include="PrototypeWorld.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Actor.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeActors.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeBuildingLibrary.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

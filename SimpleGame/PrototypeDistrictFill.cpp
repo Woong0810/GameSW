@@ -170,7 +170,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         if (branch)
         {
             GuildBranchSign(position,p.angle);
-            m_landmarks.push_back({{position.x,4,position.z},L"탐험가 길드 · 일반 지부"});
+            AddLandmark({{position.x,4,position.z},L"탐험가 길드 · 일반 지부"});
         }
     }
 }

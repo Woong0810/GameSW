@@ -7,6 +7,7 @@
 
 void PrototypeWorld::BuildScaleStudy()
 {
+    ResetActors();
     m_buildingInstances.clear();
     m_layoutStudy=false; m_scaleStudy=true;
     m_streetStudy=false; m_fadeBuildings.clear();
@@ -155,6 +156,7 @@ void PrototypeWorld::DrawStudyMeasures()
     {
         for (const auto& landmark : m_landmarks)
         {
+            if(!ActorActive(landmark.actor)) continue;
             const Point p=Project(landmark.position);
             if (p.x<75 || p.x>w-75 || p.y<110 || p.y>h-120) continue;
             m_renderer.Rect(p.x-72,p.y-12,144,24,{.05f,.07f,.09f,.92f});

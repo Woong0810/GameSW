@@ -10,6 +10,7 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant,float angle,V 
 
 void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
 {
+    ActorScope actor(*this,"Building");
     const V scale=placement.scale;
     if (!(scale.x>0 && scale.y>0 && scale.z>0) ||
         !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z) ||
@@ -30,12 +31,14 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
     for (const auto& source : mesh.faces)
     {
         Face face=source;
+        face.actor=actor.id;
         for (V& p : face.vertices) p=transform(p);
         m_faces.push_back(face);
     }
     for (const auto& source : mesh.obstacles)
     {
         Obstacle obstacle=source;
+        obstacle.actor=actor.id;
         obstacle.base=transform(obstacle.base);
         obstacle.width*=scale.x; obstacle.depth*=scale.z; obstacle.height*=scale.y;
         obstacle.angle+=placement.angle;
@@ -55,6 +58,12 @@ void PrototypeWorld::FinishBuildingAttachments()
         m_buildingInstances.back().fadeGroup!=m_fadeBuildings.size()-1)
         throw std::logic_error("Building attachments must follow their owning building");
     auto& instance=m_buildingInstances.back();
+    const ActorId owner=m_faces[instance.faceBegin].actor;
+    for(size_t i=instance.meshFaceEnd;i<m_faces.size();++i)
+    {
+        const ActorId child=m_faces[i].actor;
+        if(child && child!=owner) m_sceneGraph.Reparent(child,owner);
+    }
     m_fadeBuildings.pop_back();
     RegisterFadeBuilding(instance.faceBegin);
     instance.faceEnd=m_faces.size();

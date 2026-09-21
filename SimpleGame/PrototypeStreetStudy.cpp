@@ -5,6 +5,7 @@
 
 void PrototypeWorld::BuildStreetStudy()
 {
+    ResetActors();
     m_buildingInstances.clear(); m_buildingBlock=BuildingBlock::StreetSample;
     m_layoutStudy=false; m_scaleStudy=true; m_streetStudy=true;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
@@ -40,12 +41,14 @@ void PrototypeWorld::BuildStreetStudy()
             StreetBuilding({side*14.f,0,-14.f+row*14.f},side,(row+(side==1 ? 1 : 0))%3);
         for (int end : {-1,1})
         {
+            ActorScope lamp(*this,"Lamp");
             const V p={side*8.6f,0,end*20.5f};
             Box(p,.42f,.42f,.25f,{.36f,.38f,.38f,1});
             Box({p.x,.25f,p.z},.12f,.12f,2.35f,{.17f,.20f,.21f,1});
             Box({p.x,2.6f,p.z},.38f,.38f,.48f,{.73f,.52f,.28f,1});
             Box({p.x,3.08f,p.z},.52f,.52f,.12f,{.19f,.22f,.24f,1});
             Block(p,.45f,.45f,3.2f);
+            m_marketLamps.push_back({p.x,2.8f,p.z}); m_lampActors.push_back(lamp.id);
         }
     }
     // Keep the 30 m reference wall; no new gate or full fortifications yet.

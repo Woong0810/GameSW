@@ -48,18 +48,22 @@ void PrototypeWorld::SelectDistrictWorld()
 
 void PrototypeWorld::DistrictLink(V a,V b,float width)
 {
+    ActorScope actor(*this,"Road",false);
     const float length=std::hypot(b.x-a.x,b.z-a.z);
     if (length<.01f) return;
     const float nx=-(b.z-a.z)*width/(2*length),nz=(b.x-a.x)*width/(2*length);
     Quad({a.x+nx,.028f,a.z+nz},{a.x-nx,.028f,a.z-nz},
          {b.x-nx,.028f,b.z-nz},{b.x+nx,.028f,b.z+nz},{.43f,.44f,.41f,1},false);
-    m_roads.push_back({a,b,width});
+    m_roads.push_back({a,b,width,actor.id});
 }
 
 void PrototypeWorld::LoadDistrictChunk(size_t index)
 {
     auto& chunk=m_worldChunks[index];
     if (chunk.loaded || !chunk.detailed) return;
+    CaptureActors();
+    ActorScope blockActor(*this,"District parcel",true);
+    chunk.actor=blockActor.id;
     const auto& lot=m_planLots[chunk.lot];
     DistrictCore core;
     const bool hasCore=DistrictCoreLayout(chunk.lot,core);
@@ -70,6 +74,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         FillDistrictChunk(index);
         chunk.faceEnd=m_faces.size(); chunk.obstacleEnd=m_obstacles.size();
         chunk.instanceEnd=m_buildingInstances.size(); chunk.fadeEnd=m_fadeBuildings.size();
+        CaptureActors();
         chunk.loaded=true; m_loadedChunkOrder.push_back(index);
         return;
     }
@@ -181,11 +186,13 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     chunk.obstacleEnd=m_obstacles.size(); chunk.instanceEnd=m_buildingInstances.size();
     chunk.fadeEnd=m_fadeBuildings.size();
     m_loadedChunkOrder.push_back(index); // Append order is also face range order.
+    CaptureActors();
 }
 
 void PrototypeWorld::UpdateDistrictChunks()
 {
     if (!m_districtWorld) return;
+    if(!m_sceneGraph.Find(m_actorParent)) return;
     const float scale=(std::max)(.001f,Scale());
     const float radius=std::hypot(m_renderer.Width()/scale,m_renderer.Height()/scale)/
                        (2*(std::max)(.5f,std::sin(m_pitch)))+40;
@@ -268,6 +275,7 @@ void PrototypeWorld::DrawDistrictWorldHud()
         // Dense districts need fewer labels: reject overlaps in screen space.
         if (m_zoom>3.f) for (const auto& label : m_landmarks)
         {
+            if(!ActorActive(label.actor)) continue;
             const Point p=Project(label.position);
             if (p.x<90*u || p.x>w-90*u || p.y<145*u || p.y>h-130*u) continue;
             bool overlaps=false;
@@ -290,7 +298,7 @@ void PrototypeWorld::DrawDistrictWorldHud()
     m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",white,23*u,w-72*u);
     m_renderer.Text(36*u,63*u,L"21개 부지 / 활성 "+std::to_wstring(active)+
         L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 건물 "+std::to_wstring(m_houses)+
-        L"동 / 지부 "+std::to_wstring(branches)+L"/20",muted,13*u,w-72*u);
+        L"동 / 지부 "+std::to_wstring(branches)+L"/20 / Actor "+std::to_wstring(ActorCount()),muted,13*u,w-72*u);
     m_renderer.Rect(20*u,h-104*u,w-40*u,84*u,ink);
     m_renderer.Text(36*u,h-94*u,L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시장 · G 다음 시설로 이동",white,12*u,w-72*u);
     m_renderer.Text(36*u,h-68*u,L"4 시장 · 5 여관/공방 · 6 행정 · 7 본점 · T 환전소 · B 지부 · N 승강장 · Y 숙박 · U 물류",muted,12*u,w-72*u);

@@ -91,6 +91,7 @@ void PrototypeWorld::ToggleLayoutRoads()
 
 void PrototypeWorld::BuildLayoutStudy()
 {
+    ResetActors();
     m_buildingInstances.clear();
     m_districtPlan=false;
     m_layoutStudy=true; m_scaleStudy=false; m_streetStudy=false;

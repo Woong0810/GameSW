@@ -50,6 +50,7 @@ void PrototypeWorld::DrawBackdrop()
 void PrototypeWorld::Render()
 {
     if (m_districtWorld) UpdateDistrictChunks();
+    SyncActors();
     RefreshViewBasis();
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     const Point plaza=Project({0,2,220}),palace=Project({0,20,-40});
@@ -65,14 +66,16 @@ void PrototypeWorld::Render()
         lights[1]={a.x,a.y,7*Scale(),.24f,1.2f,.75f,.34f};
         lights[2]={b.x,b.y,7*Scale(),.24f,1.2f,.75f,.34f};
     }
-    if (m_marketStudy)
+    if (m_marketStudy || m_streetStudy)
     {
         // Keep the same two local light slots as the market grows. Choose nearby
         // lamps on the CPU instead of adding a fragment-shader loop per fixture.
         std::array<float,2> distance={1.e30f,1.e30f};
         std::array<V,2> nearest{};
-        for (const V lamp : m_marketLamps)
+        for (size_t lampIndex=0;lampIndex<m_marketLamps.size();++lampIndex)
         {
+            if(!ActorActive(m_lampActors[lampIndex])) continue;
+            const V lamp=m_marketLamps[lampIndex];
             const float dx=lamp.x-m_cameraX,dz=lamp.z-m_cameraZ,d=dx*dx+dz*dz;
             if (d<distance[0])
             {
@@ -93,7 +96,7 @@ void PrototypeWorld::Render()
     m_renderer.SetDepthEnabled(true);
     const float scale=Scale();
     const size_t cityFaces=m_faces.size();
-    if (!m_layoutStudy) BuildPlayer();
+    if (!m_layoutStudy && ActorActive(m_playerActor)) BuildPlayer();
     const auto submit=[&](const ProjectedFace& face) {
         m_renderer.DepthTriangle(face.points[0],face.points[1],face.points[2],
                                 face.depth[0],face.depth[1],face.depth[2],face.color);
@@ -102,6 +105,7 @@ void PrototypeWorld::Render()
     size_t group=0,instance=0,chunkOrder=0;
     for (size_t i=0;i<m_faces.size();++i)
     {
+        if(!m_faces[i].visible) continue;
         if (m_districtWorld)
         {
             while (chunkOrder<m_loadedChunkOrder.size() && i>=m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd) ++chunkOrder;
@@ -113,6 +117,12 @@ void PrototypeWorld::Render()
         }
         while (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].end) ++group;
         while (instance<m_buildingInstances.size() && i>=m_buildingInstances[instance].faceEnd) ++instance;
+        if (instance<m_buildingInstances.size() && i==m_buildingInstances[instance].faceBegin &&
+            !m_buildingInstances[instance].active)
+        {
+            i=m_buildingInstances[instance].faceEnd-1;
+            continue;
+        }
         float opacity=1.f;
         if (group<m_fadeBuildings.size() && i>=m_fadeBuildings[group].begin)
         {
@@ -189,6 +199,7 @@ void PrototypeWorld::Render()
     if (m_labels && !m_scaleStudy && !m_layoutStudy)
         for (const auto& landmark : m_landmarks)
         {
+            if(!ActorActive(landmark.actor)) continue;
             const Point p=Project(landmark.position);
             if (p.x<0 || p.x>w-174 || p.y<85 || p.y>h-100) continue;
             m_renderer.Rect(p.x-6,p.y-5,174,27,{.08f,.12f,.15f,.86f});
@@ -273,6 +284,7 @@ void PrototypeWorld::UpdateBuildingFade(float dt)
     for (size_t i=0;i<m_fadeBuildings.size();++i)
     {
         auto& building=m_fadeBuildings[i];
+        if(!m_faces[building.begin].visible) continue;
         if (m_districtWorld)
         {
             while (chunkOrder<m_loadedChunkOrder.size() && building.begin>=m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd) ++chunkOrder;

@@ -4,16 +4,19 @@
 
 void PrototypeWorld::MarketLamp(V p)
 {
+    ActorScope actor(*this,"Lamp");
     Box(p,.45f,.45f,.25f,{.35f,.37f,.36f,1});
     Box({p.x,p.y+.25f,p.z},.12f,.12f,2.4f,{.17f,.19f,.18f,1});
     Box({p.x,p.y+2.65f,p.z},.4f,.4f,.5f,{.76f,.54f,.28f,1});
     Box({p.x,p.y+3.15f,p.z},.55f,.55f,.12f,{.22f,.25f,.23f,1});
     Block(p,.55f,.55f,3.27f);
     m_marketLamps.push_back({p.x,p.y+2.8f,p.z});
+    m_lampActors.push_back(actor.id);
 }
 
 void PrototypeWorld::BuildWorkshopBlock()
 {
+    ActorScope actor(*this,"Workshop block",true);
     m_buildingBlock=BuildingBlock::Workshops;
     // Authored extension north of the first market. References guide enclosed
     // courtyards, staggered frontage and warm shop windows, at blockout detail.
@@ -113,10 +116,10 @@ void PrototypeWorld::BuildWorkshopBlock()
     }
     RegisterFadeBuilding(cargoBegin);
 
-    m_landmarks.push_back({{-18,15,-57},L"여관 · 남쪽 동"});
-    m_landmarks.push_back({{-16,.1f,-70},L"여관 안뜰 · 공동 우물"});
-    m_landmarks.push_back({{20.5f,.1f,-72},L"대장간 작업 골목"});
-    m_landmarks.push_back({{28,.1f,-48},L"목재 하역장"});
-    m_landmarks.push_back({{0,.1f,-93.5f},L"상점 뒤편 순환로"});
-    m_landmarks.push_back({{0,.1f,-108},L"북쪽 · 검토 경계"});
+    AddLandmark({{-18,15,-57},L"여관 · 남쪽 동"});
+    AddLandmark({{-16,.1f,-70},L"여관 안뜰 · 공동 우물"});
+    AddLandmark({{20.5f,.1f,-72},L"대장간 작업 골목"});
+    AddLandmark({{28,.1f,-48},L"목재 하역장"});
+    AddLandmark({{0,.1f,-93.5f},L"상점 뒤편 순환로"});
+    AddLandmark({{0,.1f,-108},L"북쪽 · 검토 경계"});
 }

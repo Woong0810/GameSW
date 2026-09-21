@@ -3,6 +3,7 @@
 
 void PrototypeWorld::BuildServiceBlock()
 {
+    ActorScope actor(*this,"Administration block",true);
     m_buildingBlock=BuildingBlock::Services;
     // Third local block: east of the market, X [34,98], Z [-42,42].
     // BuildGuildBlock connects along this block's northern edge.
@@ -70,7 +71,7 @@ void PrototypeWorld::BuildServiceBlock()
             panel(0,4.37f,.95f,.10f,wood,.025f);
         }
         FinishBuildingAttachments();
-        m_landmarks.push_back({{p.x-side*5.3f,3.8f,p.z},name});
+        AddLandmark({{p.x-side*5.3f,3.8f,p.z},name});
     };
 
     // Shop fronts face the 8 m service street; rear lanes serve upper-floor homes.
@@ -100,7 +101,7 @@ void PrototypeWorld::BuildServiceBlock()
              {x+.06f,8.8f,-26.63f},{x-.06f,8.8f,-26.63f},ink,false);
     }
     FinishBuildingAttachments();
-    m_landmarks.push_back({{62,6.5f,-25.5f},L"5구역 행정청"});
+    AddLandmark({{62,6.5f,-25.5f},L"5구역 행정청"});
 
     // Former placeholder stop is now a civic rest shelter. The district's one
     // carriage station has moved to BuildStationBlock, with room for waiting teams.
@@ -120,7 +121,7 @@ void PrototypeWorld::BuildServiceBlock()
     Box({68,1.6f,-18},1.35f,.16f,.75f,stone);
     Block({68,0,-18},.3f,.3f,2.5f);
     RegisterFadeBuilding(stopBegin);
-    m_landmarks.push_back({{68,3.5f,-13},L"행정청 앞 쉼터"});
+    AddLandmark({{68,3.5f,-13},L"행정청 앞 쉼터"});
 
     // Tavern-side furniture leaves the cross street open.
     for (float z : {30.f,34.f})
@@ -130,6 +131,6 @@ void PrototypeWorld::BuildServiceBlock()
     }
     MarketLamp({57,0,-13});
     MarketLamp({67,0,20});
-    m_landmarks.push_back({{38,.1f,24.5f},L"시장 ↔ 생활시설 거리"});
-    m_landmarks.push_back({{84,.1f,16},L"중산층 주거 · 후면 골목"});
+    AddLandmark({{38,.1f,24.5f},L"시장 ↔ 생활시설 거리"});
+    AddLandmark({{84,.1f,16},L"중산층 주거 · 후면 골목"});
 }

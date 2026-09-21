@@ -1,12 +1,13 @@
 #pragma once
 #include "PrototypeRenderer.h"
+#include "Actor.h"
 #include <array>
 #include <cstddef>
 #include <vector>
 
 struct BuildingVector { float x, y, z; };
-struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; };
-struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; };
+struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; ActorId actor=0; bool visible=true; };
+struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; bool enabled=true; ActorId actor=0; };
 
 enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station, Lodging, Logistics, DistrictInfill };
 enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch, Warehouse, Wholesale };
@@ -35,6 +36,7 @@ struct BuildingInstance
     BuildingPlacement placement;
     // meshFaceEnd never includes per-facility attachments; faceEnd does.
     size_t faceBegin, meshFaceEnd, faceEnd, obstacleBegin, obstacleEnd, fadeGroup;
+    bool active=true;
 };
 
 class PrototypeBuildingLibrary

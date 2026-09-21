@@ -14,6 +14,7 @@ void PrototypeWorld::SelectMarketStudy()
 
 void PrototypeWorld::PaveStudy(float x,float z,float width,float depth,float y,Color color)
 {
+    ActorScope actor(*this,"Paving",false);
     if (m_districtWorld)
     {
         // Large city views reuse broad paving surfaces rather than thousands of tiles.
@@ -36,6 +37,7 @@ void PrototypeWorld::PaveStudy(float x,float z,float width,float depth,float y,C
 
 void PrototypeWorld::BuildMarketStudy()
 {
+    ResetActors();
     m_buildingInstances.clear(); m_buildingBlock=BuildingBlock::Market;
     m_marketStudy=true; m_scaleStudy=true; m_streetStudy=false; m_layoutStudy=false;
     m_faces.clear(); m_obstacles.clear(); m_districts.clear(); m_roads.clear();
@@ -53,6 +55,7 @@ void PrototypeWorld::BuildMarketStudy()
 
 void PrototypeWorld::BuildMarketBlock()
 {
+    ActorScope actor(*this,"Market block",true);
     m_buildingBlock=BuildingBlock::Market;
     if (m_districtWorld) Box({0,-.3f,0},68,84,.3f,{.30f,.32f,.31f,1});
     const auto pave=[&](float x,float z,float width,float depth,float y,Color color) {
@@ -121,8 +124,9 @@ void PrototypeWorld::BuildMarketBlock()
         Cylinder({p.x,.72f,p.z},.44f,.09f,{.20f,.22f,.21f,1},8);
         Block(p,.9f,.9f,.95f);
     }
-    m_landmarks.insert(m_landmarks.end(),{{{0,.1f,38},L"시장 진입 대로"},{{0,.1f,-8},L"컴멜비 노점 소광장"},
+    const Landmark labels[]={{{0,.1f,38},L"시장 진입 대로"},{{0,.1f,-8},L"컴멜비 노점 소광장"},
         {{14,11,31},L"여관 · 외관"},{{-26,11,18},L"공방 · 외관"},
         {{-20,.1f,24.5f},L"상점 뒤편 골목"},{{20,.1f,11.5f},L"상업 연결 골목"},
-        {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}});
+        {{0,.1f,-45},L"시장 ↔ 여관·공방 거리"}};
+    for(const auto& label:labels) AddLandmark(label);
 }

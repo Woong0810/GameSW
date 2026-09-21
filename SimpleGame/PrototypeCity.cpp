@@ -46,9 +46,10 @@ int PrototypeWorld::DistrictAt(float x,float z) const
 
 void PrototypeWorld::Roadway(V a,V b,float width)
 {
+    ActorScope actor(*this,"Road",false);
     const float length=std::hypot(b.x-a.x,b.z-a.z);
     if (length<.01f) return;
-    m_roads.push_back({a,b,width});
+    m_roads.push_back({a,b,width,actor.id});
     Box({(a.x+b.x)/2,.19f,(a.z+b.z)/2},length,width,.08f,
         width>=12 ? Trim : Color{.39f,.40f,.37f,1},std::atan2(b.z-a.z,b.x-a.x));
 }
@@ -66,6 +67,7 @@ bool PrototypeWorld::NearRoad(V p,float clearance) const
 
 void PrototypeWorld::CityWall(V a,V b,float height)
 {
+    ActorScope actor(*this,"Wall",false);
     const float length=std::hypot(b.x-a.x,b.z-a.z);
     if (length<.1f) return;
     const float angle=std::atan2(b.z-a.z,b.x-a.x);
@@ -89,6 +91,7 @@ void PrototypeWorld::CityWall(V a,V b,float height)
 
 void PrototypeWorld::BuildCity()
 {
+    ResetActors();
     m_buildingInstances.clear();
     m_layoutStudy=false; m_scaleStudy=false;
     m_streetStudy=false; m_fadeBuildings.clear();
@@ -145,7 +148,7 @@ void PrototypeWorld::BuildCity()
             V a=poly[0],b=poly[k],d=poly[k+1]; a.y=b.y=d.y=.12f;
             Tri(a,b,d,m_districts[i].ground,false);
         }
-        m_landmarks.push_back({{c.x,20,c.z},m_districts[i].name});
+        AddLandmark({{c.x,20,c.z},m_districts[i].name});
     }
     // Solid city foundation and cold surrounding moat.
     Cylinder({0,-20,0},370,1,Water,144);
@@ -182,7 +185,7 @@ void PrototypeWorld::BuildCity()
     Box({0,.15f,287},16,48,.12f,Trim);
     for (int i=0;i<4;++i) Arch({0,-19,270+i*12.f},10,16,16,Pi/2);
     for (int side : {-1,1}) Box({side*8.f,.4f,287},.7f,48,2,Stone);
-    m_landmarks.push_back({{0,40,265},L"기계식 대성문"});
+    AddLandmark({{0,40,265},L"기계식 대성문"});
 
     // Connected street graph with bends. Reservation is shared by housing and scenery.
     Roadway({0,0,265},{0,0,0},18);
@@ -248,7 +251,7 @@ void PrototypeWorld::BuildCity()
     Tower({0,31,-58},8,38);
     Arch({0,.3f,-40},9,16,3);
     Fountain({22,.3f,-20},5);
-    m_landmarks.push_back({{0,78,-58},L"카르논 왕성"});
+    AddLandmark({{0,78,-58},L"카르논 왕성"});
 
     const wchar_t* businesses[]={L"시장",L"공방 거리",L"여관",L"교역 상가"};
     for (int i=1;i<=4;++i)
@@ -265,7 +268,7 @@ void PrototypeWorld::BuildCity()
         }
         if (!shopPlaced) continue;
         House(shop,10,9,10.2f,Roof,0,1.f);
-        m_landmarks.push_back({{shop.x,17,shop.z},businesses[i-1]});
+        AddLandmark({{shop.x,17,shop.z},businesses[i-1]});
         if (i==2)
         {
             Box({shop.x+3,10.5f,shop.z-2},1.8f,1.8f,8,Stone);
@@ -378,10 +381,10 @@ void PrototypeWorld::BuildNoumtree()
     }
     Cylinder({153,.18f,39},10,.06f,Water,32); Block({153,0,39},20,20,1);
     Box({165,.24f,39},6,3,.12f,Trim);
-    m_landmarks.push_back({{180,22,-34},L"키아르비스 휴양지"});
-    m_landmarks.push_back({{153,3,-22},L"온천"});
-    m_landmarks.push_back({{204,3,34},L"승마장"});
-    m_landmarks.push_back({{153,3,39},L"낚시터"});
+    AddLandmark({{180,22,-34},L"키아르비스 휴양지"});
+    AddLandmark({{153,3,-22},L"온천"});
+    AddLandmark({{204,3,34},L"승마장"});
+    AddLandmark({{153,3,39},L"낚시터"});
 
     // Irrigation channel, split at the straight avenue so the crossing stays walkable.
     for (const auto& span : std::array<std::array<float,2>,2>{{{{-95,-9}},{{9,95}}}})
@@ -419,31 +422,36 @@ void PrototypeWorld::BuildNoumtree()
 
 bool PrototypeWorld::Ground(float x,float z,float& height) const
 {
+    const Actor* ground=m_sceneGraph.Find(m_groundActor);
+    if(!ground || !ground->Active()) return false;
+    const auto& transform=ground->WorldTransform();
+    const auto local=transform.Inverse({x,transform.position.y,z});
+    x=local.x; z=local.z;
     if (m_districtWorld)
     {
-        height=.04f;
+        height=transform.position.y+.04f*transform.scale;
         // Keep the character radius inside the shared district polygon.
         return Inside(m_boundary,x-.4f,z) && Inside(m_boundary,x+.4f,z) &&
                Inside(m_boundary,x,z-.4f) && Inside(m_boundary,x,z+.4f);
     }
     if (m_lodgingStudy)
     {
-        height=.04f;
+        height=transform.position.y+.04f*transform.scale;
         return x>=70.5f && x<=289.5f && z>=-41.5f && z<=41.5f;
     }
     if (m_marketStudy)
     {
-        height=.04f;
+        height=transform.position.y+.04f*transform.scale;
         const bool original=x>=-33.5f && x<=145.5f && z>=-109.5f && z<=41.5f;
         const bool station=x>=145.f && x<=213.5f && z>=-41.5f && z<=41.5f;
         return original || station;
     }
     if (m_scaleStudy)
     {
-        height=.04f;
+        height=transform.position.y+.04f*transform.scale;
         return x>=-27.5f && x<=27.5f && z>=-29.5f && z<=29.5f;
     }
     // Flat connected city streets. Old circular terrace/stair tests must not survive this map.
-    height=.4f;
+    height=transform.position.y+.4f*transform.scale;
     return Inside(m_boundary,x,z) || (std::abs(x)<=7.1f && z>=264 && z<=310.2f);
 }

@@ -4,6 +4,7 @@
 
 void PrototypeWorld::BuildExchangeBlock()
 {
+    ActorScope actor(*this,"Exchange block",true);
     m_buildingBlock=BuildingBlock::Exchange;
     // Fifth local block, east of the guild: X [98,146], Z [-110,-42].
     // The exchange is a separate shop; currency transactions are not implemented here.
@@ -73,9 +74,9 @@ void PrototypeWorld::BuildExchangeBlock()
     RegisterFadeBuilding(benchBegin);
     MarketLamp({117,0,-66.5f});
     MarketLamp({133,0,-92.5f});
-    m_landmarks.push_back({{122,6.6f,-81.7f},L"마석·스톤 환전소"});
-    m_landmarks.push_back({{122,.1f,-70},L"환전소 앞 대기 공간"});
-    m_landmarks.push_back({{99,.1f,-64.5f},L"길드 ↔ 환전소 거리"});
-    m_landmarks.push_back({{128.5f,2.6f,-73.5f},L"환전 안내판 · 외관"});
-    m_landmarks.push_back({{122,.1f,-95.1f},L"환전소 뒤편 골목"});
+    AddLandmark({{122,6.6f,-81.7f},L"마석·스톤 환전소"});
+    AddLandmark({{122,.1f,-70},L"환전소 앞 대기 공간"});
+    AddLandmark({{99,.1f,-64.5f},L"길드 ↔ 환전소 거리"});
+    AddLandmark({{128.5f,2.6f,-73.5f},L"환전 안내판 · 외관"});
+    AddLandmark({{122,.1f,-95.1f},L"환전소 뒤편 골목"});
 }
