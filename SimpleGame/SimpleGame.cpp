@@ -94,6 +94,7 @@ namespace
                       <<" STATIC TRI="<<world->StaticTriangleCount()
                       <<" MODELS="<<world->BuildingModelCount()<<" PLACED="<<world->BuildingPlacementCount()
                       <<" PROPS="<<world->InteriorPropCount()
+                      <<" NPC="<<world->VisibleNpcCount()<<"/"<<world->NpcCount()
                       <<" INSTANCING="<<renderer->BuildingInstancingStatus()
                       <<" VSYNC="<<(vsync ? "ON" : "OFF");
                 std::cout<<report.str()<<'\n';
@@ -148,6 +149,8 @@ namespace
         if (lower=='0') world->SelectMarketStudy();
         if (lower=='l') world->ToggleLayoutRoads();
         if (lower=='i') renderer->ToggleBuildingInstancing();
+        if (lower=='m') world->SkipNpcTime();
+        if (lower=='x') world->ToggleNpcTime();
         if (lower=='+' || lower=='=') world->Zoom(1);
         if (lower=='-') world->Zoom(-1);
         if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);

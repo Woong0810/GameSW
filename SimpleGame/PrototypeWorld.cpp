@@ -218,6 +218,7 @@ void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
     }
     SyncPlayerActor();
     UpdateBuildingFade(dt);
+    if(m_districtWorld) UpdateNpcs(dt);
 }
 void PrototypeWorld::Zoom(int direction)
 {

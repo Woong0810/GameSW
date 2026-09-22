@@ -15,6 +15,7 @@ class StreetMeshBuilder
 public:
     BuildingMesh Build(int side,int variant);
     BuildingMesh BuildProp(InteriorProp kind);
+    BuildingMesh BuildNpc(int role);
 private:
     BuildingMesh mesh;
     static Color Tint(Color color,float amount);
@@ -228,6 +229,12 @@ BuildingMesh StreetMeshBuilder::BuildProp(InteriorProp kind)
 
 size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
+    if(key.npc!=-1)
+    {
+        if(key.npc<0 || key.npc>2 || key.prop!=InteriorProp::None)
+            throw std::invalid_argument("Unknown NPC model key");
+        return 10+key.npc;
+    }
     if(key.prop!=InteriorProp::None)
     {
         const int prop=static_cast<int>(key.prop);
@@ -242,8 +249,9 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 const BuildingMesh& PrototypeBuildingLibrary::Get(BuildingModelKey key)
 {
     auto& model=m_models[ModelIndex(key)];
-    if (model.faces.empty()) model=key.prop==InteriorProp::None ?
-        StreetMeshBuilder{}.Build(key.side,key.variant) : StreetMeshBuilder{}.BuildProp(key.prop);
+    if (model.faces.empty()) model=key.npc>=0 ? StreetMeshBuilder{}.BuildNpc(key.npc) :
+        key.prop==InteriorProp::None ? StreetMeshBuilder{}.Build(key.side,key.variant) :
+        StreetMeshBuilder{}.BuildProp(key.prop);
     return model;
 }
 
@@ -252,4 +260,29 @@ size_t PrototypeBuildingLibrary::CachedModelCount() const
     size_t count=0;
     for (const auto& model : m_models) if (!model.faces.empty()) ++count;
     return count;
+}
+
+BuildingMesh StreetMeshBuilder::BuildNpc(int role)
+{
+    const Color cloth=role==0 ? Color{.37f,.43f,.32f,1} :
+        role==1 ? Color{.49f,.28f,.23f,1} : Color{.34f,.36f,.43f,1};
+    const Color skin={.67f,.49f,.35f,1},leather={.23f,.18f,.13f,1};
+    for(float side:{-1.f,1.f})
+    {
+        Box({side*.15f,0,.06f},.23f,.38f,.17f,leather);
+        Box({side*.15f,.17f,0},.19f,.23f,.57f,leather);
+        Box({side*.34f,.87f,.02f},.17f,.25f,.48f,cloth);
+        Box({side*.34f,.76f,.10f},.16f,.18f,.18f,skin);
+    }
+    Box({0,.72f,0},.53f,.37f,.65f,cloth);
+    Box({0,1.4f,0},.33f,.33f,.34f,skin);
+    Box({0,1.69f,0},.39f,.39f,.12f,leather);
+    Box({0,1.54f,.173f},.20f,.025f,.035f,leather);
+    if(role==1) Box({.32f,.85f,.05f},.18f,.30f,.30f,leather);
+    if(role==2)
+    {
+        Box({0,.80f,.43f},.67f,.48f,.46f,{.43f,.31f,.20f,1});
+        Box({0,1.20f,.43f},.71f,.50f,.08f,leather);
+    }
+    return std::move(mesh);
 }

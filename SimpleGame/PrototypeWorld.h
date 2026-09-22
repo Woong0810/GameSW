@@ -2,6 +2,7 @@
 #include "PrototypeRenderer.h"
 #include "PrototypeBuildingLibrary.h"
 #include "SceneGraph.h"
+#include "NpcSimulation.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -18,6 +19,10 @@ public:
     size_t BuildingModelCount() const { return m_buildingLibrary.CachedModelCount(); }
     size_t BuildingPlacementCount() const { return m_buildingInstances.size(); }
     size_t InteriorPropCount() const;
+    size_t NpcCount() const { return m_npcs.size(); }
+    size_t VisibleNpcCount() const { return m_visibleNpcs; }
+    void SkipNpcTime();
+    void ToggleNpcTime() { m_npcPaused=!m_npcPaused; }
     void Zoom(int direction);
     void Rotate(int direction);
     void Focus(int view);
@@ -163,6 +168,16 @@ private:
     void FillDistrictChunk(size_t index);
     void DressDistrictChunk(size_t index);
     void FillInteriorProps(size_t index);
+    void BuildBlockNpcs(size_t index);
+    void UpdateNpcs(float dt);
+    void DrawNpcs();
+    void DrawNpcHud();
+    struct NpcBlock { std::vector<NpcNavNode> graph; };
+    std::vector<NpcBlock> m_npcBlocks;
+    std::vector<NpcState> m_npcs;
+    double m_gameMinutes=6*60+50;
+    bool m_npcPaused=false;
+    size_t m_visibleNpcs=0;
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);
     void DrawDistrictWorldHud();

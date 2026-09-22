@@ -203,6 +203,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         chunk.instanceEnd=m_buildingInstances.size(); chunk.fadeEnd=m_fadeBuildings.size();
         CaptureActors();
         chunk.loaded=true; m_loadedChunkOrder.push_back(index);
+        BuildBlockNpcs(index);
         return;
     }
     const auto& q=lot.boundary;
@@ -305,6 +306,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     chunk.fadeEnd=m_fadeBuildings.size();
     m_loadedChunkOrder.push_back(index); // Append order is also face range order.
     CaptureActors();
+    BuildBlockNpcs(index);
 }
 
 void PrototypeWorld::UpdateDistrictChunks()
@@ -406,6 +408,7 @@ void PrototypeWorld::DrawDistrictWorldHud()
         }
     }
     if (!m_showHud) return;
+    DrawNpcHud();
     size_t active=0,branches=0;
     for (const auto& chunk : m_worldChunks)
     {
@@ -414,7 +417,7 @@ void PrototypeWorld::DrawDistrictWorldHud()
     }
     m_renderer.Rect(20*u,20*u,w-40*u,76*u,ink);
     m_renderer.Text(36*u,29*u,L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",white,23*u,w-72*u);
-    m_renderer.Text(36*u,63*u,L"21개 부지 / 활성 "+std::to_wstring(active)+
+    m_renderer.Text(36*u,63*u,L"21개 블록 / 활성 "+std::to_wstring(active)+
         L" · 생성 "+std::to_wstring(m_loadedChunkOrder.size())+L" / 건물 "+std::to_wstring(m_houses)+
         L"동 / 지부 "+std::to_wstring(branches)+L"/20 / Actor "+std::to_wstring(ActorCount()),muted,13*u,w-72*u);
     m_renderer.Rect(20*u,h-104*u,w-40*u,84*u,ink);

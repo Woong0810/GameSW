@@ -1,0 +1,305 @@
+#include "stdafx.h"
+#include "PrototypeWorld.h"
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <unordered_map>
+
+namespace
+{
+float Distance(ActorVector a,ActorVector b) { return std::hypot(a.x-b.x,a.z-b.z); }
+const wchar_t* RoleName(NpcRole role)
+{
+    return role==NpcRole::Resident ? L"주민" : role==NpcRole::Merchant ? L"상인" : L"짐꾼";
+}
+const wchar_t* ActivityName(NpcActivity activity)
+{
+    switch(activity)
+    {
+    case NpcActivity::Home: return L"집 앞 대기";
+    case NpcActivity::Work: return L"일터 활동";
+    case NpcActivity::Rest: return L"휴식";
+    case NpcActivity::Travelling: return L"이동 중";
+    default: return L"경로 없음";
+    }
+}
+}
+
+void PrototypeWorld::BuildBlockNpcs(size_t index)
+{
+    if(m_npcBlocks.size()<m_worldChunks.size()) m_npcBlocks.resize(m_worldChunks.size());
+    auto& graph=m_npcBlocks[index].graph;
+    if(!graph.empty()) return;
+    const auto& chunk=m_worldChunks[index];
+    const auto& lot=m_planLots[chunk.lot];
+    const std::vector<V> polygon(lot.boundary.begin(),lot.boundary.end());
+    std::vector<Road> roads;
+    for(size_t r=0;r<m_roads.size();++r)
+        if(r<m_mainRoadCount || r>=chunk.generatedRoadBegin) roads.push_back(m_roads[r]);
+    std::vector<Obstacle> obstacles;
+    float reachX=0,reachZ=0;
+    for(const V p:lot.boundary)
+    {
+        reachX=(std::max)(reachX,std::abs(p.x-lot.center.x));
+        reachZ=(std::max)(reachZ,std::abs(p.z-lot.center.z));
+    }
+    for(const auto& obstacle:m_obstacles)
+        if(std::abs(obstacle.base.x-lot.center.x)<reachX+std::hypot(obstacle.width,obstacle.depth) &&
+           std::abs(obstacle.base.z-lot.center.z)<reachZ+std::hypot(obstacle.width,obstacle.depth))
+            obstacles.push_back(obstacle);
+    const auto clear=[&](ActorVector p) {
+        if(!Inside(polygon,p.x,p.z)) return false;
+        bool onRoad=false;
+        for(const auto& road:roads)
+        {
+            const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,l2=dx*dx+dz*dz;
+            const float t=l2>.0001f ? (std::clamp)(((p.x-road.a.x)*dx+(p.z-road.a.z)*dz)/l2,0.f,1.f) : 0;
+            if(std::hypot(p.x-road.a.x-dx*t,p.z-road.a.z-dz*t)<=road.width*.5f-.48f)
+            { onRoad=true; break; }
+        }
+        if(!onRoad) return false;
+        for(const auto& obstacle:obstacles)
+        {
+            if(!obstacle.enabled) continue;
+            const float c=std::cos(obstacle.angle),s=std::sin(obstacle.angle);
+            const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
+            if(std::abs(dx*c+dz*s)<obstacle.width*.5f+.55f &&
+               std::abs(-dx*s+dz*c)<obstacle.depth*.5f+.55f) return false;
+        }
+        return true;
+    };
+    // Offset lanes keep pedestrians away from the middle of broad carriage roads.
+    for(const auto& road:roads)
+    {
+        const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,length=std::hypot(dx,dz);
+        if(length<.1f) continue;
+        const int samples=static_cast<int>(std::ceil(length/2.5f));
+        for(int i=0;i<=samples && graph.size()<1000;++i)
+        for(float side:{-1.f,1.f})
+        {
+            if(graph.size()>=1000) break;
+            const float offset=road.width>5 ? road.width*.5f-1.1f : .3f;
+            const float t=static_cast<float>(i)/samples;
+            const ActorVector p={road.a.x+dx*t-dz/length*offset*side,.04f,
+                                 road.a.z+dz*t+dx/length*offset*side};
+            if(!clear(p)) continue;
+            bool duplicate=false;
+            for(const auto& node:graph) if(Distance(p,node.position)<.65f) { duplicate=true; break; }
+            if(!duplicate) graph.push_back({p,{}});
+        }
+    }
+    const auto cell=[](int x,int z) -> std::uint64_t {
+        return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x))<<32)|static_cast<std::uint32_t>(z);
+    };
+    std::unordered_map<std::uint64_t,std::vector<size_t>> buckets;
+    for(size_t i=0;i<graph.size();++i)
+    {
+        const auto p=graph[i].position;
+        const int x=static_cast<int>(std::floor(p.x/4)),z=static_cast<int>(std::floor(p.z/4));
+        for(int ox=-1;ox<=1;++ox) for(int oz=-1;oz<=1;++oz)
+        {
+            const auto found=buckets.find(cell(x+ox,z+oz));
+            if(found==buckets.end()) continue;
+            for(size_t j:found->second)
+            {
+                const auto q=graph[j].position;
+                const float length=Distance(p,q);
+                if(length>3.8f) continue;
+                bool walkable=true;
+                const int steps=static_cast<int>(std::ceil(length/.25f));
+                for(int step=1;step<steps;++step)
+                {
+                    const float t=static_cast<float>(step)/steps;
+                    if(!clear({p.x+(q.x-p.x)*t,.04f,p.z+(q.z-p.z)*t})) { walkable=false; break; }
+                }
+                if(walkable) { graph[i].neighbors.push_back(j); graph[j].neighbors.push_back(i); }
+            }
+        }
+        buckets[cell(x,z)].push_back(i);
+    }
+    // Restrict destinations to one connected component. Never teleport across a broken path.
+    std::vector<bool> visited(graph.size(),false);
+    std::vector<size_t> component;
+    for(size_t start=0;start<graph.size();++start) if(!visited[start])
+    {
+        std::vector<size_t> found={start}; visited[start]=true;
+        for(size_t i=0;i<found.size();++i) for(size_t next:graph[found[i]].neighbors)
+            if(!visited[next]) { visited[next]=true; found.push_back(next); }
+        if(found.size()>component.size()) component=std::move(found);
+    }
+    if(component.size()<12)
+    {
+        std::cout<<"[NPC] block="<<chunk.lot+1<<" no sufficiently connected pedestrian route\n";
+        return;
+    }
+    std::vector<size_t> homes,shops,warehouses,rest;
+    for(size_t i=chunk.instanceBegin;i<chunk.instanceEnd;++i)
+    {
+        const auto& p=m_buildingInstances[i].placement;
+        if(p.model.prop!=InteriorProp::None) continue;
+        const float offset=-p.model.side*(4*p.scale.x+2);
+        const ActorVector door={p.position.x+offset*std::cos(p.angle),.04f,p.position.z+offset*std::sin(p.angle)};
+        size_t nearest=component[0]; float best=18;
+        bool found=false;
+        for(size_t node:component)
+        {
+            const float d=Distance(door,graph[node].position);
+            if(d<best) { best=d; nearest=node; found=true; }
+        }
+        if(!found) continue;
+        auto* pool=p.use==BuildingUse::Residence ? &homes : p.use==BuildingUse::Inn ? &rest :
+            (p.use==BuildingUse::Warehouse || p.use==BuildingUse::Wholesale) ? &warehouses :
+            (p.use==BuildingUse::Shop || p.use==BuildingUse::Workshop) ? &shops : nullptr;
+        if(pool && std::find(pool->begin(),pool->end(),nearest)==pool->end()) pool->push_back(nearest);
+    }
+    size_t created=0,fallbacks=0;
+    std::vector<size_t> reserved;
+    for(size_t i=0;i<8;++i)
+    {
+        NpcState npc;
+        npc.block=index; npc.role=static_cast<NpcRole>(i%3);
+        npc.speed=1.25f+static_cast<float>(i%4)*.1f;
+        const int shift=static_cast<int>(i%4)*5;
+        npc.schedule=npc.role==NpcRole::Merchant ? NpcSchedule{8*60+shift,18*60+shift,21*60+shift} :
+            npc.role==NpcRole::Porter ? NpcSchedule{6*60+shift,17*60+shift,20*60+shift} :
+                                      NpcSchedule{7*60+shift,16*60+shift,22*60+shift};
+        const auto choose=[&](const std::vector<size_t>& pool,size_t seed) {
+            if(pool.empty()) { ++fallbacks; return component[seed%component.size()]; }
+            return pool[seed%pool.size()];
+        };
+        npc.places={choose(homes,i*17+chunk.lot),
+            choose(npc.role==NpcRole::Porter ? warehouses : shops,i*31+5),choose(rest,i*43+11)};
+        for(size_t place=1;place<3;++place)
+            if(Distance(graph[npc.places[place]].position,graph[npc.places[place-1]].position)<8)
+            {
+                ++fallbacks;
+                size_t far=npc.places[place]; float best=0;
+                for(size_t node:component)
+                {
+                    const float d=Distance(graph[node].position,graph[npc.places[place-1]].position);
+                    if(d>best) { best=d; far=node; }
+                }
+                npc.places[place]=far;
+            }
+        // Spread outdoor waiting positions so several households do not share one point.
+        bool space=true;
+        const size_t reservedBegin=reserved.size();
+        for(size_t place=0;place<3;++place)
+        {
+            size_t selected=graph.size(); float best=1.e30f;
+            for(size_t node:component)
+            {
+                bool free=true;
+                for(size_t used:reserved) if(Distance(graph[node].position,graph[used].position)<1.3f)
+                    { free=false; break; }
+                const float distance=Distance(graph[node].position,graph[npc.places[place]].position);
+                if(free && distance<best) { best=distance; selected=node; }
+            }
+            if(selected==graph.size()) { space=false; break; }
+            if(best>8) ++fallbacks;
+            npc.places[place]=selected; reserved.push_back(selected);
+        }
+        if(!space) { reserved.resize(reservedBegin); break; }
+        npc.actor=m_sceneGraph.Create("NPC block "+std::to_string(chunk.lot+1)+" person "+std::to_string(i+1),chunk.actor);
+        NpcSimulation::Settle(npc,graph,npc.schedule.Destination(m_gameMinutes));
+        m_sceneGraph.SetLocalTransform(npc.actor,{npc.position,0,1});
+        m_npcs.push_back(std::move(npc)); ++created;
+    }
+    for(int role=0;role<3;++role)
+    {
+        const BuildingModelKey key={1,0,InteriorProp::None,role};
+        m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(key),m_buildingLibrary.Get(key));
+    }
+    m_sceneGraph.Update();
+    std::cout<<"[NPC] block="<<chunk.lot+1<<" population="<<created<<" nav nodes="<<graph.size()
+             <<" connected="<<component.size()<<" public-point fallbacks="<<fallbacks<<'\n';
+}
+
+void PrototypeWorld::SkipNpcTime()
+{
+    if(m_districtWorld) m_gameMinutes+=240;
+}
+
+void PrototypeWorld::UpdateNpcs(float dt)
+{
+    if(!m_npcPaused) m_gameMinutes+=dt*2.0; // One day = twelve minutes of focused play.
+    for(auto& npc:m_npcs)
+    {
+        if(!m_sceneGraph.Find(npc.actor) || npc.block>=m_npcBlocks.size()) continue;
+        const auto& graph=m_npcBlocks[npc.block].graph;
+        const int destination=npc.schedule.Destination(m_gameMinutes);
+        const bool active=m_worldChunks[npc.block].active && ActorActive(npc.actor);
+        if(!active)
+        {
+            if(!m_npcPaused && (npc.destination!=destination || npc.activity==NpcActivity::Travelling))
+                NpcSimulation::Settle(npc,graph,destination);
+        }
+        else if(!m_npcPaused)
+        {
+            if(npc.destination!=destination) NpcSimulation::Plan(npc,graph,destination);
+            NpcSimulation::Advance(npc,graph,dt);
+        }
+        m_sceneGraph.SetLocalTransform(npc.actor,{npc.position,npc.yaw,1});
+    }
+    m_sceneGraph.Update();
+}
+
+void PrototypeWorld::DrawNpcs()
+{
+    m_visibleNpcs=0;
+    const float scale=Scale(),w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
+    for(const auto& npc:m_npcs)
+    {
+        const auto* actor=m_sceneGraph.Find(npc.actor);
+        if(!actor || !actor->Active() || !m_worldChunks[npc.block].active) continue;
+        const auto& transform=actor->WorldTransform();
+        const V center={transform.position.x,transform.position.y,transform.position.z};
+        const Point screen=Project(center);
+        const float margin=3*scale*transform.scale;
+        if(screen.x<-margin || screen.x>w+margin || screen.y<-margin || screen.y>h+margin) continue;
+        ++m_visibleNpcs;
+        const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(npc.role)},center,
+            transform.yaw,{transform.scale,transform.scale,transform.scale}};
+        if(m_renderer.QueueBuildingInstance(placement,1)) continue;
+        // I-key and unavailable GPU instancing retain the same immutable mesh and depth.
+        for(const auto& face:m_buildingLibrary.Get(placement.model).faces)
+        {
+            Point points[3]; float depths[3];
+            for(size_t i=0;i<3;++i)
+            {
+                const auto p=face.vertices[i]; const auto world=transform.Apply({p.x,p.y,p.z});
+                const auto v=View({world.x,world.y,world.z});
+                points[i]={w*.5f+v.x*scale,h*.5f+v.y*scale}; depths[i]=-v.z/1200.f;
+            }
+            m_renderer.DepthTriangle(points[0],points[1],points[2],depths[0],depths[1],depths[2],face.color);
+        }
+    }
+}
+
+void PrototypeWorld::DrawNpcHud()
+{
+    const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
+    const float u=(std::min)(w/1280.f,h/800.f);
+    const int minute=static_cast<int>(std::fmod(m_gameMinutes,1440.0));
+    const auto two=[](int value) { return (value<10 ? L"0" : L"")+std::to_wstring(value); };
+    const std::wstring text=L"생활 시간 "+two(minute/60)+L":"+two(minute%60)+
+        (m_npcPaused ? L" · 정지" : L" · 진행")+L" | NPC "+std::to_wstring(m_visibleNpcs)+L"/"+
+        std::to_wstring(m_npcs.size())+L" | M +4시간 · X 일과 일시정지";
+    m_renderer.Rect(20*u,100*u,w-40*u,28*u,{.04f,.06f,.08f,.9f});
+    m_renderer.Text(36*u,104*u,text,{.9f,.85f,.7f,1},13*u,w-72*u);
+    if(m_labels && m_zoom>3)
+    {
+        size_t count=0;
+        for(const auto& npc:m_npcs)
+        {
+            const auto* actor=m_sceneGraph.Find(npc.actor);
+            if(!actor || !actor->Active() || !m_worldChunks[npc.block].active) continue;
+            const auto world=actor->WorldTransform().Apply({0,2,0});
+            const auto p=Project({world.x,world.y,world.z});
+            if(p.x<80*u || p.x>w-80*u || p.y<155*u || p.y>h-130*u) continue;
+            m_renderer.Text(p.x-55*u,p.y,std::wstring(RoleName(npc.role))+L" · "+ActivityName(npc.activity),
+                {.93f,.85f,.65f,1},12*u,180*u);
+            if(++count==6) break;
+        }
+    }
+}

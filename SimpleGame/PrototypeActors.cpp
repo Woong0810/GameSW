@@ -18,6 +18,7 @@ PrototypeWorld::ActorScope::~ActorScope()
 }
 void PrototypeWorld::ResetActors()
 {
+    m_npcs.clear(); m_npcBlocks.clear(); m_gameMinutes=6*60+50; m_npcPaused=false; m_visibleNpcs=0;
     m_sceneGraph.Clear(); m_actorBindings.clear(); m_actorBindingIndex.clear(); m_lampActors.clear(); m_marketLamps.clear();
     m_actorRoot=m_sceneGraph.Create("World");
     m_actorParent=m_sceneGraph.Create("City",m_actorRoot); m_currentActor=0;

@@ -162,6 +162,7 @@ void PrototypeWorld::Render()
         if (opacity<.999f) m_transparentFaces.push_back(projected);
         else submit(projected);
     }
+    if(m_districtWorld) DrawNpcs();
     m_renderer.DrawBuildingInstances({m_cameraX,m_cameraHeight,m_cameraZ,
                                      m_yawCos,m_yawSin,m_pitchCos,m_pitchSin,scale});
     if (!m_transparentFaces.empty())

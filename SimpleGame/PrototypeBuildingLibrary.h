@@ -15,7 +15,7 @@ enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administrat
 // Local geometry is immutable after creation. Side stays in the key to preserve
 // mirrored facade details and the prototype's baked face shading exactly.
 enum class InteriorProp { None, Crates, Timber, Workbench, Laundry };
-struct BuildingModelKey { int side=1, variant=0; InteriorProp prop=InteriorProp::None; };
+struct BuildingModelKey { int side=1, variant=0; InteriorProp prop=InteriorProp::None; int npc=-1; };
 struct BuildingMesh
 {
     std::vector<BuildingFace> faces;
