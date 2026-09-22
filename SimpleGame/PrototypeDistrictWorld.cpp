@@ -240,43 +240,33 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         label.position=transform(label.position);
         if (std::wstring(label.name).find(L"시작 위치")!=std::wstring::npos) label.name=L"물류 블록 진입로";
     }
-    // Leave along each authored street first, then turn outside the core footprint.
+    // Extend the authored street axis to the boulevard. Nearest-point routing
+    // used to diverge diagonally from the parallel infill street, leaving slivers.
     // Search only the common road graph, never a previously generated block's connector.
     chunk.entryRoadBegin=m_roads.size();
     for (const V exit : core.exits)
     {
         const V a=transform({core.origin.x+exit.x,0,core.origin.z+exit.z});
         const float sign=(core.exitsAlongZ ? exit.z : exit.x)<0 ? -1.f : 1.f;
-        const float edge=(core.exitsAlongZ ? core.half.z : core.half.x)+core.exitWidth*.5f+1;
-        V stem=exit;
-        if (core.exitsAlongZ) stem.z=sign*(edge+4); else stem.x=sign*(edge+4);
-        const V turn=transform({core.origin.x+stem.x,0,core.origin.z+stem.z});
-        const auto outward=[&](V p) {
-            const float x=p.x-lot.center.x,z=p.z-lot.center.z;
-            return sign*(core.exitsAlongZ ? -x*s+z*c-core.offset.z : x*c+z*s-core.offset.x);
-        };
+        const V direction=core.exitsAlongZ ? V{-sign*s,0,sign*c} : V{sign*c,0,sign*s};
         V nearest{}; float best=1.e30f;
         for (size_t r=0;r<m_mainRoadCount;++r)
         {
             const auto& road=m_roads[r];
-            V ra=road.a,rb=road.b;
-            const float da=outward(ra)-edge,db=outward(rb)-edge;
-            if (da<0 && db<0) continue;
-            if (da<0 || db<0)
-            {
-                const float t=da/(da-db);
-                const V clipped={ra.x+t*(rb.x-ra.x),0,ra.z+t*(rb.z-ra.z)};
-                if (da<0) ra=clipped; else rb=clipped;
+            const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z;
+            const float determinant=direction.x*dz-direction.z*dx;
+            if(std::abs(determinant)<.00001f) continue;
+            const float ox=road.a.x-a.x,oz=road.a.z-a.z;
+            const float distance=(ox*dz-oz*dx)/determinant;
+            const float along=(ox*direction.z-oz*direction.x)/determinant;
+            if(distance<.01f || along<-.00001f || along>1.00001f) continue;
+            if(distance<best) {
+                best=distance;
+                nearest={a.x+direction.x*distance,0,a.z+direction.z*distance};
             }
-            const float dx=rb.x-ra.x,dz=rb.z-ra.z,length2=dx*dx+dz*dz;
-            if (length2<.001f) continue;
-            const float t=(std::clamp)(((turn.x-ra.x)*dx+(turn.z-ra.z)*dz)/length2,0.f,1.f);
-            const V b={ra.x+t*dx,0,ra.z+t*dz};
-            const float distance=std::hypot(b.x-turn.x,b.z-turn.z);
-            if (distance<best) { best=distance; nearest=b; }
         }
         if (best==1.e30f) throw std::runtime_error("District entrance has no clear shared-road connection");
-        RoadStrip({a,turn,nearest},core.exitWidth,.028f,{.43f,.44f,.41f,1});
+        RoadStrip({a,nearest},core.exitWidth,.028f,{.43f,.44f,.41f,1});
     }
     chunk.entryRoadEnd=m_roads.size();
     FillDistrictChunk(index);
