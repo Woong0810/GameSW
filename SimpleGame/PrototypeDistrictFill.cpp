@@ -58,8 +58,52 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     // The original facility connectors also remain clear of infill buildings.
     for (size_t r=chunk.entryRoadBegin;r<chunk.entryRoadEnd;++r)
         lanes.push_back({local(m_roads[r].a),local(m_roads[r].b),m_roads[r].width});
-    const auto emit=[&](V a,V b,float width) {
+    // Only these roads are known to reach the common road network. Do not
+    // attach to arbitrary unfinished alleys, which could create isolated loops.
+    std::vector<Road> access=lanes;
+    const auto project=[&](V p,const Road& road) -> V {
+        const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,length=dx*dx+dz*dz;
+        if(length<.001f) return road.a;
+        return mix(road.a,road.b,(std::clamp)(((p.x-road.a.x)*dx+(p.z-road.a.z)*dz)/length,0.f,1.f));
+    };
+    const auto emit=[&](V a,V b,float width,bool shareParallel=true) {
         if (std::hypot(b.x-a.x,b.z-a.z)<.1f) return;
+        for(const auto& existing:access)
+        {
+            if(!shareParallel) break;
+            if(existing.width<width) continue;
+            const float dx=b.x-a.x,dz=b.z-a.z,ex=existing.b.x-existing.a.x,ez=existing.b.z-existing.a.z;
+            const float length=std::hypot(dx,dz),extent=std::hypot(ex,ez);
+            if(extent<.1f || std::abs(dx*ex+dz*ez)<.985f*length*extent) continue;
+            const V pa=project(a,existing),pb=project(b,existing);
+            // Reuse only a covered longitudinal interval; endpoint projection
+            // must not collapse a longer alley into a short unrelated road.
+            if(std::hypot(pb.x-pa.x,pb.z-pa.z)<length*.98f) continue;
+            if(std::hypot(a.x-pa.x,a.z-pa.z)>(existing.width+width)*.5f+2.f ||
+               std::hypot(b.x-pb.x,b.z-pb.z)>(existing.width+width)*.5f+2.f) continue;
+            float enter,leave;
+            const auto blocked=[&](V p,V q) {
+                return hasCore && intersects(p,q,core.offset.x-keepX-width*.5f,core.offset.x+keepX+width*.5f,
+                                             core.offset.z-keepZ-width*.5f,core.offset.z+keepZ+width*.5f,enter,leave);
+            };
+            if(blocked(a,pa) || blocked(b,pb)) continue;
+            for(const Road feeder : {Road{a,pa,width},Road{b,pb,width}})
+                if(std::hypot(feeder.b.x-feeder.a.x,feeder.b.z-feeder.a.z)>.1f)
+                {
+                    lanes.push_back(feeder);
+                    DistrictLink(world(feeder.a),world(feeder.b),width);
+                }
+            return;
+        }
+        // A fully covered segment needs no second surface or junction patches.
+        for(const auto& existing:lanes)
+        {
+            if(existing.width<width) continue;
+            const V pa=project(a,existing),pb=project(b,existing);
+            const float margin=(existing.width-width)*.5f+.01f;
+            if(std::hypot(a.x-pa.x,a.z-pa.z)<=margin &&
+               std::hypot(b.x-pb.x,b.z-pb.z)<=margin) return;
+        }
         lanes.push_back({a,b,width});
         DistrictLink(world(a),world(b),width);
     };
@@ -75,7 +119,23 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
             const float d=std::hypot(p.x-start.x,p.z-start.z);
             if (d<distance) { distance=d; best=p; }
         }
-        emit(a,local(best),width);
+        V destination=local(best);
+        // Prefer a short feeder into an existing access road. This replaces
+        // near-parallel independent runs to the boulevard with a shared exit.
+        for(const auto& existing:access)
+        {
+            if(existing.width+0.01f<width) continue;
+            const V p=project(a,existing);
+            const float d=std::hypot(p.x-a.x,p.z-a.z);
+            if(d>=distance || d>(existing.width+width)*.5f+8.f) continue;
+            float enter,leave;
+            if(hasCore && intersects(a,p,core.offset.x-keepX-width*.5f,core.offset.x+keepX+width*.5f,
+                                     core.offset.z-keepZ-width*.5f,core.offset.z+keepZ+width*.5f,enter,leave)) continue;
+            distance=d; destination=p;
+        }
+        emit(a,destination,width,false);
+        if(std::hypot(destination.x-a.x,destination.z-a.z)>.1f)
+            access.push_back({a,destination,width});
     };
     const auto street=[&](V a,V b,float width) {
         // Clip the full strip to the convex parcel with an extra edge clearance.
