@@ -188,6 +188,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     CaptureActors();
     ActorScope blockActor(*this,"District parcel",true);
     chunk.actor=blockActor.id;
+    chunk.generatedRoadBegin=m_roads.size();
     const auto& lot=m_planLots[chunk.lot];
     DistrictCore core;
     const bool hasCore=DistrictCoreLayout(chunk.lot,core);

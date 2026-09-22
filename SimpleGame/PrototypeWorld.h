@@ -139,6 +139,7 @@ private:
         size_t obstacleBegin=0,obstacleEnd=0,instanceBegin=0,instanceEnd=0;
         size_t fadeBegin=0,fadeEnd=0;
         size_t entryRoadBegin=0,entryRoadEnd=0;
+        size_t generatedRoadBegin=0;
         V minimum{},maximum{};
         bool detailed=false,loaded=false,active=false;
         ActorId actor=0;
