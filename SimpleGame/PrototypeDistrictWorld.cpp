@@ -196,6 +196,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     if (!hasCore)
     {
         FillDistrictChunk(index);
+        DressDistrictChunk(index);
         chunk.faceEnd=m_faces.size(); chunk.obstacleEnd=m_obstacles.size();
         chunk.instanceEnd=m_buildingInstances.size(); chunk.fadeEnd=m_fadeBuildings.size();
         CaptureActors();
@@ -295,6 +296,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     }
     chunk.entryRoadEnd=m_roads.size();
     FillDistrictChunk(index);
+    DressDistrictChunk(index);
     chunk.faceEnd=m_faces.size(); chunk.loaded=true;
     chunk.obstacleEnd=m_obstacles.size(); chunk.instanceEnd=m_buildingInstances.size();
     chunk.fadeEnd=m_fadeBuildings.size();

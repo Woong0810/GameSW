@@ -159,6 +159,7 @@ private:
     size_t m_reviewCore=0;
     void LoadDistrictChunk(size_t index);
     void FillDistrictChunk(size_t index);
+    void DressDistrictChunk(size_t index);
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);
     void DrawDistrictWorldHud();
