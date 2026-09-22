@@ -132,7 +132,7 @@ void PrototypeWorld::BuildDistrictPlan()
 
     const auto road=[&](V a,V b,float width) {
         RoadStrip({a,b},width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
-                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads);
+                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads,true);
     };
     for (int row=0;row<4;++row)
     {
@@ -145,7 +145,7 @@ void PrototypeWorld::BuildDistrictPlan()
             }
         path.push_back(point(levels[row],seams[row][7]));
         RoadStrip(path,8,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
-                  Color{.57f,.57f,.51f,1},m_planRoads);
+                  Color{.57f,.57f,.51f,1},m_planRoads,true);
     }
     for (int col=0;col<8;++col)
     {
@@ -153,7 +153,7 @@ void PrototypeWorld::BuildDistrictPlan()
         for(int row=0;row<4;++row) path.push_back(point(levels[row],seams[row][col]));
         const float width=col==3 ? 12.f : 6.f;
         RoadStrip(path,width,.09f,m_districtWorld ? Color{.43f,.44f,.41f,1} :
-                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads);
+                  width>10 ? Color{.78f,.68f,.44f,1} : Color{.57f,.57f,.51f,1},m_planRoads,true);
     }
     // Connections are to neighbouring districts, never to the outside city wall.
     const V imperial=point(0,seams[0][3]),east=point(levels[1],0),west=point(levels[2],1);

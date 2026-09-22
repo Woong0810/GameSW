@@ -46,7 +46,7 @@ void PrototypeWorld::SelectDistrictWorld()
     ResetStudy();
 }
 
-void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Color color,bool visible)
+void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Color color,bool visible,bool sidewalks)
 {
     if(path.size()<2 || width<=0) return;
     std::vector<V> points;
@@ -87,6 +87,29 @@ void PrototypeWorld::RoadStrip(const std::vector<V>& path,float width,float y,Co
     }
     for(size_t i=1;i<points.size();++i)
         Quad(left[i-1],right[i-1],right[i],left[i],color,false);
+    if(sidewalks)
+    {
+        // Partition the existing reserved road width instead of widening into
+        // building plots. Planning units become two metres in the city view.
+        ActorScope pavement(*this,"Sidewalk",false);
+        const float walkWidth=(std::min)(.9f,width*.15f),kerbWidth=.08f;
+        const Color paving={.53f,.53f,.48f,1},kerb={.63f,.61f,.54f,1};
+        const auto inset=[&](V outer,V center,float distance) -> V {
+            const float ratio=1-distance/(width*.5f);
+            return {center.x+(outer.x-center.x)*ratio,y+.02f,center.z+(outer.z-center.z)*ratio};
+        };
+        for(size_t i=1;i<points.size();++i)
+            for(int side=0;side<2;++side)
+            {
+                const auto& edge=side==0 ? left : right;
+                const V a=inset(edge[i-1],points[i-1],0),b=inset(edge[i],points[i],0);
+                const V c=inset(edge[i],points[i],walkWidth),d=inset(edge[i-1],points[i-1],walkWidth);
+                Quad(a,b,c,d,paving,false);
+                const V e=inset(edge[i],points[i],walkWidth+kerbWidth);
+                const V f=inset(edge[i-1],points[i-1],walkWidth+kerbWidth);
+                Quad(d,c,e,f,kerb,false);
+            }
+    }
     RoadJunctions(firstRoad);
 }
 
@@ -117,7 +140,9 @@ void PrototypeWorld::RoadJunctions(size_t firstRoad)
             ta=(std::clamp)(ta,0.f,1.f); tb=(std::clamp)(tb,0.f,1.f);
             // A small convex patch connects the road mouths without extending
             // along an infinite edge intersection at very acute angles.
-            const float y=(std::max)(a.surfaceY,b.surfaceY)+.001f;
+            // The intersection surface sits above the visual sidewalk bands,
+            // opening them at every connected road mouth, including lazy roads.
+            const float y=(std::max)(a.surfaceY,b.surfaceY)+.04f;
             std::vector<V> rim;
             const auto mouth=[&](const Road& road,V direction,float length,float t) {
                 const V p={road.a.x+direction.x*t,y,road.a.z+direction.z*t};
