@@ -93,6 +93,7 @@ namespace
                       <<" BATCH="<<renderer->BuildingDrawCount()
                       <<" STATIC TRI="<<world->StaticTriangleCount()
                       <<" MODELS="<<world->BuildingModelCount()<<" PLACED="<<world->BuildingPlacementCount()
+                      <<" PROPS="<<world->InteriorPropCount()
                       <<" INSTANCING="<<renderer->BuildingInstancingStatus()
                       <<" VSYNC="<<(vsync ? "ON" : "OFF");
                 std::cout<<report.str()<<'\n';

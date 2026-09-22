@@ -17,6 +17,7 @@ public:
     size_t StaticTriangleCount() const { return m_faces.size(); }
     size_t BuildingModelCount() const { return m_buildingLibrary.CachedModelCount(); }
     size_t BuildingPlacementCount() const { return m_buildingInstances.size(); }
+    size_t InteriorPropCount() const;
     void Zoom(int direction);
     void Rotate(int direction);
     void Focus(int view);
@@ -161,6 +162,7 @@ private:
     void LoadDistrictChunk(size_t index);
     void FillDistrictChunk(size_t index);
     void DressDistrictChunk(size_t index);
+    void FillInteriorProps(size_t index);
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);
     void DrawDistrictWorldHud();

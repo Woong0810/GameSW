@@ -193,6 +193,7 @@
     <ClCompile Include="PrototypeDistrictFill.cpp" />
     <ClCompile Include="PrototypeStreetFurniture.cpp" />
     <ClCompile Include="PrototypeShopfront.cpp" />
+    <ClCompile Include="PrototypeInteriorProps.cpp" />
     <ClCompile Include="PrototypeDistrictCore.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />

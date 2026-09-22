@@ -11,7 +11,7 @@ void PrototypeWorld::StreetBuilding(V center,int side,int variant,float angle,V 
 
 void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
 {
-    ActorScope actor(*this,"Building");
+    ActorScope actor(*this,placement.model.prop==InteriorProp::None ? "Building" : "Interior prop cluster");
     const V scale=placement.scale;
     if (!(scale.x>0 && scale.y>0 && scale.z>0) ||
         !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z) ||
@@ -48,7 +48,7 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement& placement)
     RegisterFadeBuilding(faceBegin);
     m_buildingInstances.push_back({placement,faceBegin,m_faces.size(),m_faces.size(),obstacleBegin,
                                   m_obstacles.size(),m_fadeBuildings.size()-1});
-    ++m_houses;
+    if(placement.model.prop==InteriorProp::None) ++m_houses;
 }
 
 void PrototypeWorld::FinishBuildingAttachments()

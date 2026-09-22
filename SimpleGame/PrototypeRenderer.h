@@ -10,6 +10,8 @@
 struct Point { float x, y; };
 struct Color { float r, g, b, a; };
 struct BuildingMesh;
+inline constexpr size_t SharedBuildingModelCount=6;
+inline constexpr size_t SharedModelCount=10; // Six buildings and four interior prop clusters.
 struct BuildingPlacement;
 struct BuildingCamera
 {
@@ -84,7 +86,7 @@ private:
     };
     void ReleaseBuildingModel(BuildingGpuMesh& model);
     bool ReserveBuildingInstances(BuildingGpuMesh& model,size_t count);
-    std::array<BuildingGpuMesh,6> m_buildingMeshes;
+    std::array<BuildingGpuMesh,SharedModelCount> m_buildingMeshes;
     bool m_buildingInstancingEnabled=true,m_buildingInstancingSupported=false;
     GLint m_instanced=-1,m_buildingCamera=-1,m_buildingBasis=-1,m_buildingScale=-1;
     size_t m_instancedBuildings=0,m_buildingDraws=0;

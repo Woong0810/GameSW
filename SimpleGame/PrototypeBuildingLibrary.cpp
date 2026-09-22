@@ -14,6 +14,7 @@ class StreetMeshBuilder
 {
 public:
     BuildingMesh Build(int side,int variant);
+    BuildingMesh BuildProp(InteriorProp kind);
 private:
     BuildingMesh mesh;
     static Color Tint(Color color,float amount);
@@ -182,8 +183,57 @@ BuildingMesh StreetMeshBuilder::Build(int side,int variant)
 }
 }
 
+BuildingMesh StreetMeshBuilder::BuildProp(InteriorProp kind)
+{
+    const Color wood={.34f,.25f,.17f,1}, edge={.22f,.17f,.12f,1};
+    if(kind==InteriorProp::Crates)
+    {
+        for(const V p : {V{-.65f,0,0},V{.65f,0,.2f},V{-.65f,.85f,0}})
+        {
+            Box(p,1.1f,.95f,.8f,wood);
+            for(float z : {-.37f,.37f}) Box({p.x,p.y+.8f,p.z+z},1.15f,.10f,.08f,edge);
+            for(float x : {-.43f,.43f}) Box({p.x+x,p.y,p.z-.49f},.10f,.06f,.8f,edge);
+        }
+        Block({0,0,.1f},2.5f,1.2f,1.75f);
+    }
+    else if(kind==InteriorProp::Timber)
+    {
+        for(float x : {-.8f,.8f}) Box({x,0,0},.22f,1.65f,.2f,edge);
+        for(int row=0;row<3;++row)
+            for(int k=0;k<3-row;++k)
+                Box({0,.2f+row*.23f,(k-(2-row)*.5f)*.4f},2.8f,.34f,.21f,wood);
+        Block({0,0,0},2.8f,1.65f,.9f);
+    }
+    else if(kind==InteriorProp::Workbench)
+    {
+        Box({0,.95f,0},2.4f,1.1f,.18f,wood);
+        for(float x : {-.95f,.95f}) for(float z : {-.38f,.38f}) Box({x,0,z},.16f,.16f,.95f,edge);
+        Box({-.5f,1.13f,0},.75f,.45f,.3f,{.25f,.27f,.27f,1});
+        Box({.55f,1.13f,.1f},.8f,.14f,.12f,edge);
+        Box({0,.28f,0},1.9f,.8f,.12f,wood);
+        Block({0,0,0},2.4f,1.1f,1.45f);
+    }
+    else if(kind==InteriorProp::Laundry)
+    {
+        for(float x : {-1.3f,1.3f}) Box({x,0,0},.12f,.12f,2.1f,edge);
+        Box({0,2,0},2.7f,.05f,.05f,edge);
+        for(int k=0;k<3;++k)
+            Box({(k-1)*.8f,1.05f+(k%2)*.2f,0},.63f,.04f,.9f-(k%2)*.2f,
+                k%2 ? Color{.40f,.34f,.29f,1} : Color{.57f,.54f,.45f,1});
+        // Reserve the whole rack footprint rather than letting players walk through cloth.
+        Block({0,0,0},2.8f,.6f,2.1f);
+    }
+    return std::move(mesh);
+}
+
 size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
+    if(key.prop!=InteriorProp::None)
+    {
+        const int prop=static_cast<int>(key.prop);
+        if(prop<1 || prop>4) throw std::invalid_argument("Unknown interior prop model");
+        return SharedBuildingModelCount+prop-1;
+    }
     if ((key.side!=-1 && key.side!=1) || key.variant<0 || key.variant>2)
         throw std::invalid_argument("Unknown building model key");
     return (key.side==1 ? 3 : 0)+key.variant;
@@ -192,7 +242,8 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 const BuildingMesh& PrototypeBuildingLibrary::Get(BuildingModelKey key)
 {
     auto& model=m_models[ModelIndex(key)];
-    if (model.faces.empty()) model=StreetMeshBuilder{}.Build(key.side,key.variant);
+    if (model.faces.empty()) model=key.prop==InteriorProp::None ?
+        StreetMeshBuilder{}.Build(key.side,key.variant) : StreetMeshBuilder{}.BuildProp(key.prop);
     return model;
 }
 
