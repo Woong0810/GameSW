@@ -94,6 +94,9 @@
     <ClCompile Include="PrototypeStreetFurniture.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeShopfront.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeDistrictCore.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

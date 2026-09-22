@@ -174,6 +174,7 @@ private:
                         BuildingUse use=BuildingUse::Unassigned);
     void PlaceBuilding(const BuildingPlacement& placement);
     void FinishBuildingAttachments();
+    void AddShopfrontDetails(const BuildingPlacement& placement,unsigned seed);
     PrototypeBuildingLibrary m_buildingLibrary;
     std::vector<BuildingInstance> m_buildingInstances;
     BuildingBlock m_buildingBlock=BuildingBlock::StreetSample;

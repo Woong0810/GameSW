@@ -220,13 +220,20 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     });
     if (needsBranch && buildings.empty()) throw std::runtime_error("No frontage available for guild branch");
     m_buildingBlock=BuildingBlock::DistrictInfill;
+    size_t decoratedShops=0;
     for (size_t i=0;i<buildings.size();++i)
     {
         auto p=buildings[i];
         const bool branch=needsBranch && i==0;
         if (branch) { p.use=BuildingUse::GuildBranch; p.scale={1,1,1}; }
         const V position=world(p.local);
-        PlaceBuilding({{1,p.variant},position,p.angle,p.scale,5,BuildingBlock::DistrictInfill,p.use,static_cast<int>(id)});
+        const BuildingPlacement placement={{1,p.variant},position,p.angle,p.scale,5,BuildingBlock::DistrictInfill,p.use,static_cast<int>(id)};
+        PlaceBuilding(placement);
+        if(p.use==BuildingUse::Shop && p.variant!=2 && decoratedShops<6 && i%2==0)
+        {
+            AddShopfrontDetails(placement,Hash(static_cast<int>(id*131+i)));
+            ++decoratedShops;
+        }
         if (branch)
         {
             GuildBranchSign(position,p.angle);
