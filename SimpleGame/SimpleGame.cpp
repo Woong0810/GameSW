@@ -146,6 +146,9 @@ void KeyDown(unsigned char key, int, int)
 
     if (key == 27)
     {
+        if (world->CloseNpcDialogue())
+            return;
+
         glutLeaveMainLoop();
         return;
     }
@@ -219,11 +222,14 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'x')
         world->ToggleNpcTime();
 
+    if (lower == 'f')
+        world->InteractNpc();
+
     if (lower == '+' || lower == '=')
-        world->Zoom(1);
+        world->AdjustPlayerSpeed(1);
 
     if (lower == '-')
-        world->Zoom(-1);
+        world->AdjustPlayerSpeed(-1);
 
     if (lower == '[')
         renderer->Post().exposure = (std::max)(.1f, renderer->Post().exposure - .1f);
@@ -340,7 +346,8 @@ int main(int argc, char **argv)
     glutIdleFunc(Idle);
     std::cout << "0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
               << "Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
-              << "WASD walk in street | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
+              << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
+              << "F talk/next/close | ESC closes dialogue first | speed 0.5x to 8x, step 0.5x\n"
               << "TAB walk/observation | R reset player and camera | H HUD\n"
               << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
               << "F1 measurements | F2 lighting | ESC close\n"

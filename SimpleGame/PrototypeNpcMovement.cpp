@@ -63,6 +63,12 @@ void PrototypeWorld::UpdateNpcs(float dt)
         if (!actor || !actor->Active() || npc.block >= m_npcBlocks.size())
             continue;
 
+        if (npc.actor == m_dialogueNpc)
+        {
+            npc.moving = false;
+            continue; // Only the conversation partner pauses; the city keeps its schedule.
+        }
+
         const auto *parent = m_sceneGraph.Find(actor->Parent());
         const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
         const auto &graph = m_npcBlocks[npc.block].graph;

@@ -455,10 +455,11 @@ void PrototypeWorld::DrawNpcs()
             continue;
 
         ++m_visibleNpcs;
-        const BuildingPlacement placement = {{1, 0, InteriorProp::None, static_cast<int>(npc.role), Pose(npc)},
-                                             center,
-                                             transform.yaw,
-                                             {transform.scale, transform.scale, transform.scale}};
+        const BuildingPlacement placement = {
+            {1, 0, InteriorProp::None, static_cast<int>(npc.role), npc.actor == m_dialogueNpc ? 0 : Pose(npc)},
+            center,
+            transform.yaw,
+            {transform.scale, transform.scale, transform.scale}};
 
         if (m_renderer.QueueBuildingInstance(placement, 1))
             continue;

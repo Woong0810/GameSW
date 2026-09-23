@@ -217,6 +217,11 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     SyncActors();
     SyncPlayerActor();
     m_time += dt;
+    if (m_dialogueNpc)
+        UpdateNpcInteraction();
+
+    if (m_dialogueNpc)
+        horizontal = vertical = 0;
 
     if (m_districtWorld)
     {
@@ -225,7 +230,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12 * (fast ? 1.8f : 1.f);
-    const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom : walkSpeed * dt;
+    const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom : walkSpeed * m_playerSpeedMultiplier * dt;
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
 
@@ -279,6 +284,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     if (m_districtWorld)
         UpdateNpcs(dt);
+
+    UpdateNpcInteraction();
 }
 
 void PrototypeWorld::Zoom(int direction)

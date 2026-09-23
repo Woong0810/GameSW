@@ -281,6 +281,7 @@ void PrototypeWorld::Render()
         }
 
     DrawHud();
+    DrawInteractionHud();
     m_renderer.Flush(false);
 }
 

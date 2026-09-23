@@ -30,6 +30,8 @@ PrototypeWorld::ActorScope::~ActorScope()
 
 void PrototypeWorld::ResetActors()
 {
+    CloseNpcDialogue();
+    m_nearbyNpc = 0;
     m_npcs.clear();
     m_npcBlocks.clear();
     m_gameMinutes = 6 * 60 + 50;

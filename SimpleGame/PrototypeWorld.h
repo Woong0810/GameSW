@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <vector>
 #include <unordered_set>
+#include <string>
 
 // Rafdonia-only architectural blockout. All geometry is generated locally.
 class PrototypeWorld
@@ -16,6 +17,9 @@ public:
     explicit PrototypeWorld(PrototypeRenderer &renderer);
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
+    void InteractNpc();
+    bool CloseNpcDialogue();
+    void AdjustPlayerSpeed(int direction);
 
     size_t StaticTriangleCount() const
     {
@@ -280,6 +284,14 @@ private:
     bool NpcPlayerClear(V from, V to, float radius, float height) const;
     void DrawNpcs();
     void DrawNpcHud();
+
+    bool CanTalkTo(const NpcState &npc) const;
+    void UpdateNpcInteraction();
+    void DrawInteractionHud();
+    ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
+    int m_dialoguePage = 0;
+    std::wstring m_dialogueRole, m_dialogueText;
+    float m_playerSpeedMultiplier = 1.f;
 
     struct NpcBlock
     {

@@ -186,6 +186,7 @@
     <ClCompile Include="NpcSimulation.cpp" />
     <ClCompile Include="NpcCollision.cpp" />
     <ClCompile Include="PrototypeNpcMovement.cpp" />
+    <ClCompile Include="PrototypeNpcInteraction.cpp" />
     <ClCompile Include="PrototypeNpcs.cpp" />
     <ClCompile Include="PrototypeActors.cpp" />
     <ClCompile Include="PrototypeBuildingLibrary.cpp" />
