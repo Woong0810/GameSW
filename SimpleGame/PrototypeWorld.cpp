@@ -314,6 +314,7 @@ bool PrototypeWorld::CanStand(V p) const
     {
         // Collision is independent of camera visibility. Only inspect parcels
         // near the requested player position, including boundaries shared by two.
+        if(!NpcPlayerClear(m_player,p,radius,(m_scaleStudy ? StudyPlayerHeight : 3.f)*playerScale)) return false;
         for (const auto& chunk : m_worldChunks)
         {
             if (!chunk.loaded || p.x<chunk.minimum.x-radius || p.x>chunk.maximum.x+radius ||

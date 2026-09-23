@@ -11,7 +11,7 @@ struct Point { float x, y; };
 struct Color { float r, g, b, a; };
 struct BuildingMesh;
 inline constexpr size_t SharedBuildingModelCount=6;
-inline constexpr size_t SharedModelCount=13; // Six buildings, four props, three dynamic NPC models.
+inline constexpr size_t SharedModelCount=22; // Six buildings, four props, 3 NPC roles x 4 shared poses.
 struct BuildingPlacement;
 struct BuildingCamera
 {

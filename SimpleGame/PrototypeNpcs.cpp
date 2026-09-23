@@ -23,6 +23,25 @@ const wchar_t* ActivityName(NpcActivity activity)
     default: return L"경로 없음";
     }
 }
+const wchar_t* ActionName(const NpcState& npc)
+{
+    if(npc.yielding) return npc.activity==NpcActivity::Travelling ? L"비켜가는 중" : L"양보 대기";
+    if(npc.waiting) return L"통행 대기";
+    if(npc.activity==NpcActivity::Work)
+        return npc.role==NpcRole::Resident ? L"물품 정리" : npc.role==NpcRole::Merchant ? L"손님 맞이" : L"짐 점검";
+    return ActivityName(npc.activity);
+}
+int Pose(const NpcState& npc)
+{
+    if(npc.moving) return std::sin(npc.stride)>=0 ? 1 : 2;
+    if(npc.waiting || npc.yielding) return 0;
+    if(npc.activity==NpcActivity::Work)
+    {
+        const float phase=std::fmod(npc.actionTime+static_cast<float>(npc.actor%7)*.37f,3.f);
+        return phase<1.1f ? 3 : 0;
+    }
+    return 0;
+}
 }
 
 void PrototypeWorld::BuildBlockNpcs(size_t index)
@@ -54,7 +73,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         {
             const float dx=road.b.x-road.a.x,dz=road.b.z-road.a.z,l2=dx*dx+dz*dz;
             const float t=l2>.0001f ? (std::clamp)(((p.x-road.a.x)*dx+(p.z-road.a.z)*dz)/l2,0.f,1.f) : 0;
-            if(std::hypot(p.x-road.a.x-dx*t,p.z-road.a.z-dz*t)<=road.width*.5f-.48f)
+            if(std::hypot(p.x-road.a.x-dx*t,p.z-road.a.z-dz*t)<=road.width*.5f-NpcCollision::Radius-.05f)
             { onRoad=true; break; }
         }
         if(!onRoad) return false;
@@ -63,8 +82,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             if(!obstacle.enabled) continue;
             const float c=std::cos(obstacle.angle),s=std::sin(obstacle.angle);
             const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
-            if(std::abs(dx*c+dz*s)<obstacle.width*.5f+.55f &&
-               std::abs(-dx*s+dz*c)<obstacle.depth*.5f+.55f) return false;
+            if(std::abs(dx*c+dz*s)<obstacle.width*.5f+NpcCollision::Radius+.05f &&
+               std::abs(-dx*s+dz*c)<obstacle.depth*.5f+NpcCollision::Radius+.05f) return false;
         }
         return true;
     };
@@ -78,7 +97,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         for(float side:{-1.f,1.f})
         {
             if(graph.size()>=1000) break;
-            const float offset=road.width>5 ? road.width*.5f-1.1f : .3f;
+            const float offset=road.width>5 ? road.width*.5f-1.1f : road.width>3.2f ? road.width*.5f-.9f :
+                (std::max)(0.f,(std::min)(.3f,road.width*.5f-NpcCollision::Radius-.1f));
             const float t=static_cast<float>(i)/samples;
             const ActorVector p={road.a.x+dx*t-dz/length*offset*side,.04f,
                                  road.a.z+dz*t+dx/length*offset*side};
@@ -190,7 +210,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             for(size_t node:component)
             {
                 bool free=true;
-                for(size_t used:reserved) if(Distance(graph[node].position,graph[used].position)<1.3f)
+                for(size_t used:reserved) if(Distance(graph[node].position,graph[used].position)<2*NpcCollision::Radius+.1f)
                     { free=false; break; }
                 const float distance=Distance(graph[node].position,graph[npc.places[place]].position);
                 if(free && distance<best) { best=distance; selected=node; }
@@ -202,12 +222,20 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if(!space) { reserved.resize(reservedBegin); break; }
         npc.actor=m_sceneGraph.Create("NPC block "+std::to_string(chunk.lot+1)+" person "+std::to_string(i+1),chunk.actor);
         NpcSimulation::Settle(npc,graph,npc.schedule.Destination(m_gameMinutes));
+        const auto* owner=m_sceneGraph.Find(chunk.actor);
+        const auto parent=owner ? owner->WorldTransform() : ActorTransform{};
+        const auto bodies=NpcBodies(true);
+        const auto p=parent.Apply(npc.position);
+        if(NpcCollision::Blocker(npc.actor,p,p,NpcCollision::Radius*parent.scale,NpcCollision::Height*parent.scale,bodies))
+        {
+            m_sceneGraph.Remove(npc.actor); reserved.resize(reservedBegin); continue;
+        }
         m_sceneGraph.SetLocalTransform(npc.actor,{npc.position,0,1});
         m_npcs.push_back(std::move(npc)); ++created;
     }
-    for(int role=0;role<3;++role)
+    for(int role=0;role<3;++role) for(int pose=0;pose<4;++pose)
     {
-        const BuildingModelKey key={1,0,InteriorProp::None,role};
+        const BuildingModelKey key={1,0,InteriorProp::None,role,pose};
         m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(key),m_buildingLibrary.Get(key));
     }
     m_sceneGraph.Update();
@@ -218,30 +246,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 void PrototypeWorld::SkipNpcTime()
 {
     if(m_districtWorld) m_gameMinutes+=240;
-}
-
-void PrototypeWorld::UpdateNpcs(float dt)
-{
-    if(!m_npcPaused) m_gameMinutes+=dt*2.0; // One day = twelve minutes of focused play.
-    for(auto& npc:m_npcs)
-    {
-        if(!m_sceneGraph.Find(npc.actor) || npc.block>=m_npcBlocks.size()) continue;
-        const auto& graph=m_npcBlocks[npc.block].graph;
-        const int destination=npc.schedule.Destination(m_gameMinutes);
-        const bool active=m_worldChunks[npc.block].active && ActorActive(npc.actor);
-        if(!active)
-        {
-            if(!m_npcPaused && (npc.destination!=destination || npc.activity==NpcActivity::Travelling))
-                NpcSimulation::Settle(npc,graph,destination);
-        }
-        else if(!m_npcPaused)
-        {
-            if(npc.destination!=destination) NpcSimulation::Plan(npc,graph,destination);
-            NpcSimulation::Advance(npc,graph,dt);
-        }
-        m_sceneGraph.SetLocalTransform(npc.actor,{npc.position,npc.yaw,1});
-    }
-    m_sceneGraph.Update();
 }
 
 void PrototypeWorld::DrawNpcs()
@@ -258,7 +262,7 @@ void PrototypeWorld::DrawNpcs()
         const float margin=3*scale*transform.scale;
         if(screen.x<-margin || screen.x>w+margin || screen.y<-margin || screen.y>h+margin) continue;
         ++m_visibleNpcs;
-        const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(npc.role)},center,
+        const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(npc.role),Pose(npc)},center,
             transform.yaw,{transform.scale,transform.scale,transform.scale}};
         if(m_renderer.QueueBuildingInstance(placement,1)) continue;
         // I-key and unavailable GPU instancing retain the same immutable mesh and depth.
@@ -284,7 +288,7 @@ void PrototypeWorld::DrawNpcHud()
     const auto two=[](int value) { return (value<10 ? L"0" : L"")+std::to_wstring(value); };
     const std::wstring text=L"생활 시간 "+two(minute/60)+L":"+two(minute%60)+
         (m_npcPaused ? L" · 정지" : L" · 진행")+L" | NPC "+std::to_wstring(m_visibleNpcs)+L"/"+
-        std::to_wstring(m_npcs.size())+L" | M +4시간 · X 일과 일시정지";
+        std::to_wstring(m_npcs.size())+L" · 통행 대기 "+std::to_wstring(WaitingNpcCount())+L" | M +4시간 · X 일과 정지";
     m_renderer.Rect(20*u,100*u,w-40*u,28*u,{.04f,.06f,.08f,.9f});
     m_renderer.Text(36*u,104*u,text,{.9f,.85f,.7f,1},13*u,w-72*u);
     if(m_labels && m_zoom>3)
@@ -297,7 +301,7 @@ void PrototypeWorld::DrawNpcHud()
             const auto world=actor->WorldTransform().Apply({0,2,0});
             const auto p=Project({world.x,world.y,world.z});
             if(p.x<80*u || p.x>w-80*u || p.y<155*u || p.y>h-130*u) continue;
-            m_renderer.Text(p.x-55*u,p.y,std::wstring(RoleName(npc.role))+L" · "+ActivityName(npc.activity),
+            m_renderer.Text(p.x-55*u,p.y,std::wstring(RoleName(npc.role))+L" · "+ActionName(npc),
                 {.93f,.85f,.65f,1},12*u,180*u);
             if(++count==6) break;
         }

@@ -95,6 +95,7 @@ namespace
                       <<" MODELS="<<world->BuildingModelCount()<<" PLACED="<<world->BuildingPlacementCount()
                       <<" PROPS="<<world->InteriorPropCount()
                       <<" NPC="<<world->VisibleNpcCount()<<"/"<<world->NpcCount()
+                      <<" NPC WAIT="<<world->WaitingNpcCount()
                       <<" INSTANCING="<<renderer->BuildingInstancingStatus()
                       <<" VSYNC="<<(vsync ? "ON" : "OFF");
                 std::cout<<report.str()<<'\n';

@@ -3,6 +3,7 @@
 #include "PrototypeBuildingLibrary.h"
 #include "SceneGraph.h"
 #include "NpcSimulation.h"
+#include "NpcCollision.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -21,6 +22,11 @@ public:
     size_t InteriorPropCount() const;
     size_t NpcCount() const { return m_npcs.size(); }
     size_t VisibleNpcCount() const { return m_visibleNpcs; }
+    size_t WaitingNpcCount() const {
+        size_t count=0;
+        for(const auto& npc:m_npcs) if(npc.waiting && m_worldChunks[npc.block].active && ActorActive(npc.actor)) ++count;
+        return count;
+    }
     void SkipNpcTime();
     void ToggleNpcTime() { m_npcPaused=!m_npcPaused; }
     void Zoom(int direction);
@@ -170,6 +176,8 @@ private:
     void FillInteriorProps(size_t index);
     void BuildBlockNpcs(size_t index);
     void UpdateNpcs(float dt);
+    std::vector<NpcCollisionBody> NpcBodies(bool includePlayer) const;
+    bool NpcPlayerClear(V from,V to,float radius,float height) const;
     void DrawNpcs();
     void DrawNpcHud();
     struct NpcBlock { std::vector<NpcNavNode> graph; };

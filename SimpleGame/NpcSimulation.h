@@ -2,6 +2,7 @@
 #include "Actor.h"
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <vector>
 
 enum class NpcRole { Resident, Merchant, Porter };
@@ -26,6 +27,8 @@ struct NpcState
     std::vector<size_t> route;
     ActorVector position;
     float yaw=0, speed=1.4f;
+    float blockedFor=0,repathAfter=0,holdFor=0,actionTime=0,stride=0;
+    bool waiting=false,yielding=false,moving=false;
     int destination=-1;
     NpcActivity activity=NpcActivity::Home;
 };
@@ -34,7 +37,9 @@ struct NpcState
 class NpcSimulation
 {
 public:
-    static bool Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int destination);
+    using EdgeClear=std::function<bool(ActorVector,ActorVector)>;
+    static bool Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int destination,const EdgeClear& clear={});
+    static bool PlanNode(NpcState& npc,const std::vector<NpcNavNode>& graph,size_t target,const EdgeClear& clear={});
     static void Advance(NpcState& npc,const std::vector<NpcNavNode>& graph,float seconds);
     static void Settle(NpcState& npc,const std::vector<NpcNavNode>& graph,int destination);
 };

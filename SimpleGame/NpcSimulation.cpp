@@ -13,13 +13,20 @@ int NpcSchedule::Destination(double minutes) const
     return time<leaveWork ? 1 : 2;
 }
 
-bool NpcSimulation::Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int destination)
+bool NpcSimulation::Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int destination,const EdgeClear& clear)
 {
     npc.destination=destination;
-    npc.route.clear(); npc.routeCursor=0;
-    if(destination<0 || destination>2 || npc.node>=graph.size() || npc.places[destination]>=graph.size())
+    if(destination<0 || destination>2)
     { npc.activity=NpcActivity::Unreachable; return false; }
-    const size_t target=npc.places[destination],missing=graph.size();
+    return PlanNode(npc,graph,npc.places[destination],clear);
+}
+
+bool NpcSimulation::PlanNode(NpcState& npc,const std::vector<NpcNavNode>& graph,size_t target,const EdgeClear& clear)
+{
+    if(npc.node>=graph.size() || target>=graph.size() ||
+       (clear && !clear(npc.position,graph[npc.node].position)))
+    { npc.activity=NpcActivity::Unreachable; return false; }
+    const size_t missing=graph.size();
     std::vector<float> distance(graph.size(),(std::numeric_limits<float>::max)());
     std::vector<size_t> parent(graph.size(),missing);
     using Entry=std::pair<float,size_t>;
@@ -35,6 +42,7 @@ bool NpcSimulation::Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int 
         {
             if(next>=graph.size()) continue;
             const auto b=graph[next].position;
+            if(clear && !clear(a,b)) continue;
             const float cost=current.first+std::hypot(a.x-b.x,a.z-b.z);
             if(cost>=distance[next]) continue;
             distance[next]=cost; parent[next]=current.second; open.push({cost,next});
@@ -42,6 +50,7 @@ bool NpcSimulation::Plan(NpcState& npc,const std::vector<NpcNavNode>& graph,int 
     }
     if(target!=npc.node && parent[target]==missing)
     { npc.activity=NpcActivity::Unreachable; return false; }
+    npc.route.clear(); npc.routeCursor=0;
     for(size_t node=target;node!=npc.node;node=parent[node]) npc.route.push_back(node);
     // Return to the current edge's start before taking a newly planned route.
     npc.route.push_back(npc.node);
@@ -81,5 +90,7 @@ void NpcSimulation::Settle(NpcState& npc,const std::vector<NpcNavNode>& graph,in
     if(destination<0 || destination>2 || npc.places[destination]>=graph.size()) return;
     npc.node=npc.places[destination]; npc.position=graph[npc.node].position;
     npc.destination=destination; npc.route.clear(); npc.routeCursor=0;
+    npc.blockedFor=npc.repathAfter=npc.holdFor=0;
+    npc.waiting=npc.yielding=npc.moving=false;
     npc.activity=destination==0 ? NpcActivity::Home : destination==1 ? NpcActivity::Work : NpcActivity::Rest;
 }
