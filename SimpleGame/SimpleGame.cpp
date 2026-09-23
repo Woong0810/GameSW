@@ -26,203 +26,308 @@ but WITHOUT ANY WARRANTY.
 
 namespace
 {
-    std::unique_ptr<PrototypeRenderer> renderer;
-    std::unique_ptr<PrototypeWorld> world;
-    std::array<bool,256> keys = {};
-    std::chrono::steady_clock::time_point lastTick;
-    bool showPerformance=true,vsync=false;
-    double sampleSeconds=0,updateMs=0,renderMs=0,swapMs=0,maxFrameMs=0;
-    unsigned sampleFrames=0;
-    size_t sampleDrawCalls=0,minDrawCalls=0,maxDrawCalls=0;
+std::unique_ptr<PrototypeRenderer> renderer;
+std::unique_ptr<PrototypeWorld> world;
+std::array<bool, 256> keys = {};
+std::chrono::steady_clock::time_point lastTick;
+bool showPerformance = true, vsync = false;
+double sampleSeconds = 0, updateMs = 0, renderMs = 0, swapMs = 0, maxFrameMs = 0;
+unsigned sampleFrames = 0;
+size_t sampleDrawCalls = 0, minDrawCalls = 0, maxDrawCalls = 0;
 
-    void Tick(float dt);
+void Tick(float dt);
 
-    void Idle()
+void Idle()
+{
+    // Presentation paces focused rendering when vsync is enabled. Do not add
+    // a fixed 16 ms wait AFTER doing CPU work. Yield in uncapped/background mode.
+    if (!vsync)
+        SwitchToThread(); // No timer-granularity frame cap in diagnostic mode.
+    if (GetForegroundWindow() != GetActiveWindow())
+        Sleep(30);
+    glutPostRedisplay();
+}
+
+void Release()
+{
+    // freeglut calls the close callback while its GL context is still current.
+    world.reset();
+    renderer.reset();
+}
+
+void Display()
+{
+    if (!world)
+        return;
+
+    using Clock = std::chrono::steady_clock;
+    const auto start = Clock::now();
+    const double interval = std::chrono::duration<double>(start - lastTick).count();
+    lastTick = start;
+    Tick((std::min)(.05f, static_cast<float>(interval)));
+    const auto updated = Clock::now();
+    world->Render();
+    const auto rendered = Clock::now();
+    const auto swapping = Clock::now();
+    glutSwapBuffers();
+    const auto done = Clock::now();
+    const size_t draws = renderer->DrawCallCount();
+    minDrawCalls = sampleFrames ? (std::min)(minDrawCalls, draws) : draws;
+    maxDrawCalls = (std::max)(maxDrawCalls, draws);
+    sampleDrawCalls += draws;
+    sampleSeconds += interval;
+    ++sampleFrames;
+    updateMs += std::chrono::duration<double, std::milli>(updated - start).count();
+    renderMs += std::chrono::duration<double, std::milli>(rendered - updated).count();
+    swapMs += std::chrono::duration<double, std::milli>(done - swapping).count();
+    maxFrameMs = (std::max)(maxFrameMs, interval * 1000);
+
+    if (sampleSeconds >= .5)
     {
-        // Presentation paces focused rendering when vsync is enabled. Do not add
-        // a fixed 16 ms wait AFTER doing CPU work. Yield in uncapped/background mode.
-        if (!vsync) SwitchToThread(); // No timer-granularity frame cap in diagnostic mode.
-        if (GetForegroundWindow()!=GetActiveWindow()) Sleep(30);
-        glutPostRedisplay();
-    }
+        std::ostringstream frame, cost;
+        frame << std::fixed << std::setprecision(1) << "FPS " << sampleFrames / sampleSeconds << " / FRAME "
+              << sampleSeconds * 1000 / sampleFrames << " MS / MAX " << maxFrameMs << " MS";
+        cost << std::fixed << std::setprecision(2) << "CPU UPDATE " << updateMs / sampleFrames << " / RENDER "
+             << renderMs / sampleFrames << " / SWAP " << swapMs / sampleFrames << " MS";
 
-    void Release()
-    {
-        // freeglut calls the close callback while its GL context is still current.
-        world.reset();
-        renderer.reset();
-    }
-
-    void Display()
-    {
-        if (!world) return;
-        using Clock=std::chrono::steady_clock;
-        const auto start=Clock::now();
-        const double interval=std::chrono::duration<double>(start-lastTick).count();
-        lastTick=start;
-        Tick((std::min)(.05f,static_cast<float>(interval)));
-        const auto updated=Clock::now();
-        world->Render();
-        const auto rendered=Clock::now();
-        const auto swapping=Clock::now();
-        glutSwapBuffers();
-        const auto done=Clock::now();
-        const size_t draws=renderer->DrawCallCount();
-        minDrawCalls=sampleFrames ? (std::min)(minDrawCalls,draws) : draws;
-        maxDrawCalls=(std::max)(maxDrawCalls,draws); sampleDrawCalls+=draws;
-        sampleSeconds+=interval; ++sampleFrames;
-        updateMs+=std::chrono::duration<double,std::milli>(updated-start).count();
-        renderMs+=std::chrono::duration<double,std::milli>(rendered-updated).count();
-        swapMs+=std::chrono::duration<double,std::milli>(done-swapping).count();
-        maxFrameMs=(std::max)(maxFrameMs,interval*1000);
-        if (sampleSeconds>=.5)
+        if (showPerformance)
         {
-            std::ostringstream frame,cost;
-            frame<<std::fixed<<std::setprecision(1)<<"FPS "<<sampleFrames/sampleSeconds
-                 <<" / FRAME "<<sampleSeconds*1000/sampleFrames<<" MS / MAX "<<maxFrameMs<<" MS";
-            cost<<std::fixed<<std::setprecision(2)<<"CPU UPDATE "<<updateMs/sampleFrames
-                <<" / RENDER "<<renderMs/sampleFrames<<" / SWAP "<<swapMs/sampleFrames<<" MS";
-            if(showPerformance)
-            {
-                std::ostringstream report;
-                report<<"[PERF] "<<frame.str()<<" | DRAW CALLS/FRAME last="<<draws
-                      <<" avg="<<std::fixed<<std::setprecision(1)<<static_cast<double>(sampleDrawCalls)/sampleFrames
-                      <<" min="<<minDrawCalls<<" max="<<maxDrawCalls
-                      <<" | "<<cost.str()<<" | TRI="<<renderer->TriangleCount()
-                      <<" GPU INST="<<renderer->InstancedBuildingCount()
-                      <<" BATCH="<<renderer->BuildingDrawCount()
-                      <<" STATIC TRI="<<world->StaticTriangleCount()
-                      <<" MODELS="<<world->BuildingModelCount()<<" PLACED="<<world->BuildingPlacementCount()
-                      <<" PROPS="<<world->InteriorPropCount()
-                      <<" NPC="<<world->VisibleNpcCount()<<"/"<<world->NpcCount()
-                      <<" NPC WAIT="<<world->WaitingNpcCount()
-                      <<" INSTANCING="<<renderer->BuildingInstancingStatus()
-                      <<" VSYNC="<<(vsync ? "ON" : "OFF");
-                std::cout<<report.str()<<'\n';
-            }
-            sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=0; sampleFrames=0;
-            sampleDrawCalls=minDrawCalls=maxDrawCalls=0;
+            std::ostringstream report;
+            report << "[PERF] " << frame.str() << " | DRAW CALLS/FRAME last=" << draws << " avg=" << std::fixed
+                   << std::setprecision(1) << static_cast<double>(sampleDrawCalls) / sampleFrames
+                   << " min=" << minDrawCalls << " max=" << maxDrawCalls << " | " << cost.str()
+                   << " | TRI=" << renderer->TriangleCount() << " GPU INST=" << renderer->InstancedBuildingCount()
+                   << " BATCH=" << renderer->BuildingDrawCount() << " STATIC TRI=" << world->StaticTriangleCount()
+                   << " MODELS=" << world->BuildingModelCount() << " PLACED=" << world->BuildingPlacementCount()
+                   << " PROPS=" << world->InteriorPropCount() << " NPC=" << world->VisibleNpcCount() << "/"
+                   << world->NpcCount() << " NPC WAIT=" << world->WaitingNpcCount()
+                   << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC=" << (vsync ? "ON" : "OFF");
+            std::cout << report.str() << '\n';
         }
-    }
 
-    void Tick(float dt)
-    {
-        if (!world) return;
-        // Avoid stuck movement when the user switches to another application.
-        const bool focused=GetForegroundWindow()==GetActiveWindow();
-        if (!focused) keys.fill(false);
-        const float horizontal=(keys['d'] ? 1.f : 0.f)-(keys['a'] ? 1.f : 0.f);
-        const float vertical=(keys['s'] ? 1.f : 0.f)-(keys['w'] ? 1.f : 0.f);
-        const bool running=focused && (GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
-        if (focused) world->Update(dt,horizontal,vertical,running);
-    }
-
-    void Reshape(int width,int height)
-    {
-        if (renderer) renderer->Resize(width,height);
-    }
-
-    void KeyDown(unsigned char key,int,int)
-    {
-        const auto lower=static_cast<unsigned char>(std::tolower(key));
-        const bool first=!keys[lower];
-        keys[lower]=true;
-        if (!world || !first) return;
-        if (key==27) { glutLeaveMainLoop(); return; }
-        if (lower=='q') world->Rotate(-1);
-        if (lower=='e') world->Rotate(1);
-        if (lower=='v') world->TogglePitch();
-        if (lower=='r') world->ResetStudy();
-        if (key=='\t') world->ToggleObservation();
-        if (lower=='h') world->ToggleHud();
-        if (lower>='1' && lower<='7') world->Focus(lower-'0');
-        if (lower=='b') world->Focus(10);
-        if (lower=='n') world->Focus(11);
-        if (lower=='t') world->Focus(12);
-        if (lower=='y') world->Focus(13);
-        if (lower=='u') world->Focus(14);
-        if (lower=='g') world->NextDistrictFacility();
-        if (lower=='p') world->SelectDistrictPlan();
-        if (lower=='j') world->SelectLodgingStudy();
-        if (lower=='k') world->SelectDistrictWorld();
-        if (lower=='8') world->SelectStudy(true);
-        if (lower=='9') world->SelectStudy(false);
-        if (lower=='0') world->SelectMarketStudy();
-        if (lower=='l') world->ToggleLayoutRoads();
-        if (lower=='i') renderer->ToggleBuildingInstancing();
-        if (lower=='m') world->SkipNpcTime();
-        if (lower=='x') world->ToggleNpcTime();
-        if (lower=='+' || lower=='=') world->Zoom(1);
-        if (lower=='-') world->Zoom(-1);
-        if (lower=='[') renderer->Post().exposure=(std::max)(.1f,renderer->Post().exposure-.1f);
-        if (lower==']') renderer->Post().exposure=(std::min)(5.f,renderer->Post().exposure+.1f);
-    }
-
-    void KeyUp(unsigned char key,int,int)
-    {
-        keys[static_cast<unsigned char>(std::tolower(key))]=false;
-    }
-
-    void SpecialKey(int key,int,int)
-    {
-        if (!world) return;
-        if (key==GLUT_KEY_F1) world->ToggleGrid();
-        if (key==GLUT_KEY_F2) world->ToggleAtmosphere();
-        auto& post=renderer->Post();
-        if (key==GLUT_KEY_F3) post.enabled=!post.enabled;
-        if (key==GLUT_KEY_F4) post.bloom=!post.bloom;
-        if (key==GLUT_KEY_F5) post.vignette=!post.vignette;
-        if (key==GLUT_KEY_F6) post.edgeBlur=!post.edgeBlur;
-        if (key==GLUT_KEY_F7) post.environment=!post.environment;
-        if (key==GLUT_KEY_F8) renderer->ReloadEnvironment();
-        if (key==GLUT_KEY_F10)
-        {
-            showPerformance=!showPerformance;
-            std::cout<<"[PERF] console logging "<<(showPerformance ? "ON" : "OFF")<<'\n';
-        }
-        if (key==GLUT_KEY_F11 && WGLEW_EXT_swap_control && wglSwapIntervalEXT)
-        {
-            if (wglSwapIntervalEXT(vsync ? 0 : 1)) vsync=!vsync;
-        }
-    }
-
-    void Wheel(int,int direction,int,int)
-    {
-        if (world) world->Zoom(direction);
+        sampleSeconds = updateMs = renderMs = swapMs = maxFrameMs = 0;
+        sampleFrames = 0;
+        sampleDrawCalls = minDrawCalls = maxDrawCalls = 0;
     }
 }
 
-int main(int argc,char** argv)
+void Tick(float dt)
 {
-    glutInit(&argc,argv);
-    glutInitContextVersion(3,3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA|GLUT_DEPTH);
-    glutInitWindowSize(1280,800);
-    const int window=glutCreateWindow("Dungeon & Stone | Commelby District 5 Blocks");
-    if (window<=0) return 1;
-    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
-    glewExperimental=GL_TRUE;
-    const GLenum status=glewInit();
-    if (status!=GLEW_OK || !GLEW_VERSION_3_3)
+    if (!world)
+        return;
+
+    // Avoid stuck movement when the user switches to another application.
+    const bool focused = GetForegroundWindow() == GetActiveWindow();
+
+    if (!focused)
+        keys.fill(false);
+    const float horizontal = (keys['d'] ? 1.f : 0.f) - (keys['a'] ? 1.f : 0.f);
+    const float vertical = (keys['s'] ? 1.f : 0.f) - (keys['w'] ? 1.f : 0.f);
+    const bool running = focused && (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
+
+    if (focused)
+        world->Update(dt, horizontal, vertical, running);
+}
+
+void Reshape(int width, int height)
+{
+    if (renderer)
+        renderer->Resize(width, height);
+}
+
+void KeyDown(unsigned char key, int, int)
+{
+    const auto lower = static_cast<unsigned char>(std::tolower(key));
+    const bool first = !keys[lower];
+    keys[lower] = true;
+
+    if (!world || !first)
+        return;
+
+    if (key == 27)
     {
-        std::cerr<<"OpenGL 3.3 required. GLEW: "<<glewGetErrorString(status)<<'\n';
+        glutLeaveMainLoop();
+        return;
+    }
+
+    if (lower == 'q')
+        world->Rotate(-1);
+
+    if (lower == 'e')
+        world->Rotate(1);
+
+    if (lower == 'v')
+        world->TogglePitch();
+
+    if (lower == 'r')
+        world->ResetStudy();
+
+    if (key == '\t')
+        world->ToggleObservation();
+
+    if (lower == 'h')
+        world->ToggleHud();
+
+    if (lower >= '1' && lower <= '7')
+        world->Focus(lower - '0');
+
+    if (lower == 'b')
+        world->Focus(10);
+
+    if (lower == 'n')
+        world->Focus(11);
+
+    if (lower == 't')
+        world->Focus(12);
+
+    if (lower == 'y')
+        world->Focus(13);
+
+    if (lower == 'u')
+        world->Focus(14);
+
+    if (lower == 'g')
+        world->NextDistrictFacility();
+
+    if (lower == 'p')
+        world->SelectDistrictPlan();
+
+    if (lower == 'j')
+        world->SelectLodgingStudy();
+
+    if (lower == 'k')
+        world->SelectDistrictWorld();
+
+    if (lower == '8')
+        world->SelectStudy(true);
+
+    if (lower == '9')
+        world->SelectStudy(false);
+
+    if (lower == '0')
+        world->SelectMarketStudy();
+
+    if (lower == 'l')
+        world->ToggleLayoutRoads();
+
+    if (lower == 'i')
+        renderer->ToggleBuildingInstancing();
+
+    if (lower == 'm')
+        world->SkipNpcTime();
+
+    if (lower == 'x')
+        world->ToggleNpcTime();
+
+    if (lower == '+' || lower == '=')
+        world->Zoom(1);
+
+    if (lower == '-')
+        world->Zoom(-1);
+
+    if (lower == '[')
+        renderer->Post().exposure = (std::max)(.1f, renderer->Post().exposure - .1f);
+
+    if (lower == ']')
+        renderer->Post().exposure = (std::min)(5.f, renderer->Post().exposure + .1f);
+}
+
+void KeyUp(unsigned char key, int, int)
+{
+    keys[static_cast<unsigned char>(std::tolower(key))] = false;
+}
+
+void SpecialKey(int key, int, int)
+{
+    if (!world)
+        return;
+
+    if (key == GLUT_KEY_F1)
+        world->ToggleGrid();
+
+    if (key == GLUT_KEY_F2)
+        world->ToggleAtmosphere();
+    auto &post = renderer->Post();
+
+    if (key == GLUT_KEY_F3)
+        post.enabled = !post.enabled;
+
+    if (key == GLUT_KEY_F4)
+        post.bloom = !post.bloom;
+
+    if (key == GLUT_KEY_F5)
+        post.vignette = !post.vignette;
+
+    if (key == GLUT_KEY_F6)
+        post.edgeBlur = !post.edgeBlur;
+
+    if (key == GLUT_KEY_F7)
+        post.environment = !post.environment;
+
+    if (key == GLUT_KEY_F8)
+        renderer->ReloadEnvironment();
+
+    if (key == GLUT_KEY_F10)
+    {
+        showPerformance = !showPerformance;
+        std::cout << "[PERF] console logging " << (showPerformance ? "ON" : "OFF") << '\n';
+    }
+
+    if (key == GLUT_KEY_F11 && WGLEW_EXT_swap_control && wglSwapIntervalEXT)
+    {
+        if (wglSwapIntervalEXT(vsync ? 0 : 1))
+            vsync = !vsync;
+    }
+}
+
+void Wheel(int, int direction, int, int)
+{
+    if (world)
+        world->Zoom(direction);
+}
+}
+
+int main(int argc, char **argv)
+{
+    glutInit(&argc, argv);
+    glutInitContextVersion(3, 3);
+    glutInitContextProfile(GLUT_CORE_PROFILE);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
+    glutInitWindowSize(1280, 800);
+    const int window = glutCreateWindow("Dungeon & Stone | Commelby District 5 Blocks");
+
+    if (window <= 0)
+        return 1;
+
+    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+    glewExperimental = GL_TRUE;
+    const GLenum status = glewInit();
+
+    if (status != GLEW_OK || !GLEW_VERSION_3_3)
+    {
+        std::cerr << "OpenGL 3.3 required. GLEW: " << glewGetErrorString(status) << '\n';
         glutDestroyWindow(window);
         return 1;
     }
+
     // Older GLEW may leave GL_INVALID_ENUM after probing a core context.
-    while (glGetError()!=GL_NO_ERROR) {}
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
+
     if (WGLEW_EXT_swap_control && wglSwapIntervalEXT)
-        vsync=wglSwapIntervalEXT(1)!=FALSE;
-    renderer=std::make_unique<PrototypeRenderer>(1280,800);
+        vsync = wglSwapIntervalEXT(1) != FALSE;
+    renderer = std::make_unique<PrototypeRenderer>(1280, 800);
+
     if (!renderer->Ready())
     {
-        std::cerr<<"Renderer initialization failed. See shader diagnostics above.\n";
+        std::cerr << "Renderer initialization failed. See shader diagnostics above.\n";
         renderer.reset();
         glutDestroyWindow(window);
         return 1;
     }
-    world=std::make_unique<PrototypeWorld>(*renderer);
+
+    world = std::make_unique<PrototypeWorld>(*renderer);
     glutDisplayFunc(Display);
     glutReshapeFunc(Reshape);
     glutKeyboardFunc(KeyDown);
@@ -231,29 +336,29 @@ int main(int argc,char** argv)
     glutMouseWheelFunc(Wheel);
     glutCloseFunc(Release);
     glutIgnoreKeyRepeat(1);
-    lastTick=std::chrono::steady_clock::now();
+    lastTick = std::chrono::steady_clock::now();
     glutIdleFunc(Idle);
-    std::cout<<"0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
-             <<"Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
-             <<"WASD walk in street | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
-             <<"TAB walk/observation | R reset player and camera | H HUD\n"
-             <<"1 scale overview | 2 default walk camera | 3 higher walk camera\n"
-             <<"F1 measurements | F2 lighting | ESC close\n"
-             <<"Occluding buildings always fade automatically, independently of post FX.\n"
-             <<"F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
-             <<"F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-             <<"Step 04: five connected district 5 blocks, 60 building wings and 4 stalls.\n"
-             <<"Start at the exchange forecourt. R or 0 returns there; walk west to the guild.\n"
-             <<"Walk north from the market to the inn courtyard and workshop lanes.\n"
-             <<"1 all blocks | 4 inn/workshops | 5 public services | 6 guild HQ | 7 exchange | 2 resume walk\n"
-             <<"Guild HQ: east from the northern market junction, or north via the service rear lanes.\n"
-             <<"Walk east through the market alleys to the administration, transit stop and shops.\n"
-             <<"F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
-             <<"F1 shows local place names in the market; scene changes reset the view.\n"
-             <<"Full city generation is inactive. Artistic post FX are OFF by default.\n";
+    std::cout << "0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
+              << "Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
+              << "WASD walk in street | LEFT SHIFT fast | Q/E orbit | V pitch | wheel/+/- zoom\n"
+              << "TAB walk/observation | R reset player and camera | H HUD\n"
+              << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
+              << "F1 measurements | F2 lighting | ESC close\n"
+              << "Occluding buildings always fade automatically, independently of post FX.\n"
+              << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
+              << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
+              << "Step 04: five connected district 5 blocks, 60 building wings and 4 stalls.\n"
+              << "Start at the exchange forecourt. R or 0 returns there; walk west to the guild.\n"
+              << "Walk north from the market to the inn courtyard and workshop lanes.\n"
+              << "1 all blocks | 4 inn/workshops | 5 public services | 6 guild HQ | 7 exchange | 2 resume walk\n"
+              << "Guild HQ: east from the northern market junction, or north via the service rear lanes.\n"
+              << "Walk east through the market alleys to the administration, transit stop and shops.\n"
+              << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
+              << "F1 shows local place names in the market; scene changes reset the view.\n"
+              << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
+
     // Normally Release has already been called by freeglut.
     Release();
     return 0;
 }
-

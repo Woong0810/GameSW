@@ -7,16 +7,25 @@
 #include <string>
 #include <vector>
 
-struct Point { float x, y; };
-struct Color { float r, g, b, a; };
+struct Point
+{
+    float x, y;
+};
+
+struct Color
+{
+    float r, g, b, a;
+};
 struct BuildingMesh;
-inline constexpr size_t SharedBuildingModelCount=6;
-inline constexpr size_t SharedModelCount=22; // Six buildings, four props, 3 NPC roles x 4 shared poses.
+inline constexpr size_t SharedBuildingModelCount = 6;
+inline constexpr size_t SharedModelCount = 22; // Six buildings, four props, 3 NPC roles x 4 shared poses.
 struct BuildingPlacement;
+
 struct BuildingCamera
 {
-    float x,y,z,yawCos,yawSin,pitchCos,pitchSin,scale;
+    float x, y, z, yawCos, yawSin, pitchCos, pitchSin, scale;
 };
+
 struct ScreenLight
 {
     float x, y, radius, strength;
@@ -39,20 +48,40 @@ class PrototypeRenderer
 public:
     PrototypeRenderer(int width, int height);
     ~PrototypeRenderer();
-    PrototypeRenderer(const PrototypeRenderer&) = delete;
-    PrototypeRenderer& operator=(const PrototypeRenderer&) = delete;
-    bool Ready() const { return m_program && m_vao && m_vbo && m_composite && m_filter && m_targets[0] && m_depthBuffer; }
+    PrototypeRenderer(const PrototypeRenderer &) = delete;
+    PrototypeRenderer &operator=(const PrototypeRenderer &) = delete;
+
+    bool Ready() const
+    {
+        return m_program && m_vao && m_vbo && m_composite && m_filter && m_targets[0] && m_depthBuffer;
+    }
+
     void Resize(int width, int height);
-    int Width() const { return m_width; }
-    int Height() const { return m_height; }
-    void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3>& lights);
+
+    int Width() const
+    {
+        return m_width;
+    }
+
+    int Height() const
+    {
+        return m_height;
+    }
+
+    void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights);
     void Flush(bool world, GLuint texture = 0);
     void SetDepthEnabled(bool enabled);
     void SetDepthWrite(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
+
     // Resolve the complete world image before drawing any UI/text.
     void EndScene();
-    PostProcessSettings& Post() { return m_post; }
+
+    PostProcessSettings &Post()
+    {
+        return m_post;
+    }
+
     void ReloadEnvironment();
     std::string PostStatus() const;
     void Polygon(std::initializer_list<Point> points, Color color);
@@ -60,42 +89,86 @@ public:
     void Line(Point a, Point b, float width, Color color);
     void Ellipse(Point center, float rx, float ry, Color color);
     void Glow(Point center, float rx, float ry, Color color);
-    void Text(float x, float y, const std::string& text, Color color, float scale = 2.f);
+    void Text(float x, float y, const std::string &text, Color color, float scale = 2.f);
+
     // Unicode UI text, rasterized with a Windows Korean font and cached as an alpha texture.
-    void Text(float x, float y, const std::wstring& text, Color color,
-              float pixelHeight = 20.f, float maxWidth = 0.f);
-    size_t TriangleCount() const { return m_triangleCount; }
-    size_t DrawCallCount() const { return m_drawCalls; }
-    bool PrepareBuildingModel(size_t modelId,const BuildingMesh& mesh);
-    bool QueueBuildingInstance(const BuildingPlacement& placement,float opacity);
-    void DrawBuildingInstances(const BuildingCamera& camera);
-    void ToggleBuildingInstancing() { m_buildingInstancingEnabled=!m_buildingInstancingEnabled; }
-    const char* BuildingInstancingStatus() const;
-    size_t InstancedBuildingCount() const { return m_instancedBuildings; }
-    size_t BuildingDrawCount() const { return m_buildingDraws; }
+    void Text(float x, float y, const std::wstring &text, Color color, float pixelHeight = 20.f, float maxWidth = 0.f);
+
+    size_t TriangleCount() const
+    {
+        return m_triangleCount;
+    }
+
+    size_t DrawCallCount() const
+    {
+        return m_drawCalls;
+    }
+
+    bool PrepareBuildingModel(size_t modelId, const BuildingMesh &mesh);
+    bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
+    void DrawBuildingInstances(const BuildingCamera &camera);
+
+    void ToggleBuildingInstancing()
+    {
+        m_buildingInstancingEnabled = !m_buildingInstancingEnabled;
+    }
+
+    const char *BuildingInstancingStatus() const;
+
+    size_t InstancedBuildingCount() const
+    {
+        return m_instancedBuildings;
+    }
+
+    size_t BuildingDrawCount() const
+    {
+        return m_buildingDraws;
+    }
+
 private:
-    struct BuildingVertex { float x,y,z,r,g,b,a; };
-    struct BuildingGpuInstance { float x,y,z,sx,sy,sz,cosine,sine,opacity; };
+    struct BuildingVertex
+    {
+        float x, y, z, r, g, b, a;
+    };
+
+    struct BuildingGpuInstance
+    {
+        float x, y, z, sx, sy, sz, cosine, sine, opacity;
+    };
+
     struct BuildingGpuMesh
     {
-        GLuint vao=0,vertices=0,instances=0;
-        GLsizei vertexCount=0;
-        size_t capacity=0;
-        bool failed=false;
+        GLuint vao = 0, vertices = 0, instances = 0;
+        GLsizei vertexCount = 0;
+        size_t capacity = 0;
+        bool failed = false;
         std::vector<BuildingGpuInstance> pending;
     };
-    void ReleaseBuildingModel(BuildingGpuMesh& model);
-    bool ReserveBuildingInstances(BuildingGpuMesh& model,size_t count);
-    std::array<BuildingGpuMesh,SharedModelCount> m_buildingMeshes;
-    bool m_buildingInstancingEnabled=true,m_buildingInstancingSupported=false;
-    GLint m_instanced=-1,m_buildingCamera=-1,m_buildingBasis=-1,m_buildingScale=-1;
-    size_t m_instancedBuildings=0,m_buildingDraws=0;
-    struct Vertex { float x, y, r, g, b, a; float u = 0, v = 0, depth = 0; };
-    struct TextTexture { GLuint texture = 0; int width = 0, height = 0; };
-    TextTexture RasterizeText(const std::wstring& text);
+
+    void ReleaseBuildingModel(BuildingGpuMesh &model);
+    bool ReserveBuildingInstances(BuildingGpuMesh &model, size_t count);
+
+    std::array<BuildingGpuMesh, SharedModelCount> m_buildingMeshes;
+    bool m_buildingInstancingEnabled = true, m_buildingInstancingSupported = false;
+    GLint m_instanced = -1, m_buildingCamera = -1, m_buildingBasis = -1, m_buildingScale = -1;
+    size_t m_instancedBuildings = 0, m_buildingDraws = 0;
+
+    struct Vertex
+    {
+        float x, y, r, g, b, a;
+        float u = 0, v = 0, depth = 0;
+    };
+
+    struct TextTexture
+    {
+        GLuint texture = 0;
+        int width = 0, height = 0;
+    };
+
+    TextTexture RasterizeText(const std::wstring &text);
     void Triangle(Point a, Point b, Point c, Color ca, Color cb, Color cc);
-    GLuint LoadShader(const char* name, GLenum type);
-    GLuint LoadPostProgram(const char* fragment);
+    GLuint LoadShader(const char *name, GLenum type);
+    GLuint LoadPostProgram(const char *fragment);
     void InitPostProcessing();
     void ResizePostTargets();
     void ReleasePostTargets();
@@ -106,17 +179,22 @@ private:
     GLint m_textured = -1, m_textMask = -1;
     GLint m_hdrScene = -1, m_environmentColor = -1;
     GLint m_lightColors = -1;
+
     PostProcessSettings m_post;
+
     // Scene at full resolution; scene blur and bloom use separate half-resolution pairs.
     std::array<GLuint, 5> m_targets = {}, m_images = {};
     GLuint m_depthBuffer = 0;
     GLuint m_composite = 0, m_filter = 0, m_fullscreenVao = 0;
     int m_halfWidth = 1, m_halfHeight = 1;
     float m_frameTime = 0;
-    Color m_environment = { .62f, .72f, .82f, 1.f };
+
+    Color m_environment = {.62f, .72f, .82f, 1.f};
     bool m_environmentLoaded = false;
+
     size_t m_triangleCount = 0;
     size_t m_drawCalls = 0; // Actual glDraw submissions, including UI and post-processing.
+
     std::vector<Vertex> m_vertices;
     std::map<std::wstring, TextTexture> m_textCache;
 };

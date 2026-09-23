@@ -5,384 +5,581 @@
 
 namespace
 {
-    constexpr float Pi=3.14159265359f;
-    constexpr Color Stone={.47f,.49f,.48f,1}, Trim={.61f,.60f,.54f,1};
-    constexpr Color Roof={.13f,.19f,.25f,1}, Gold={.52f,.39f,.19f,1};
-    constexpr Color Window={.07f,.11f,.15f,1}, Green={.18f,.25f,.20f,1};
-    constexpr Color WarmWindow={.95f,.65f,.30f,1};
-    constexpr Color Paving={.43f,.44f,.41f,1}, Water={.13f,.28f,.32f,1};
+constexpr float Pi = 3.14159265359f;
+constexpr Color Stone = {.47f, .49f, .48f, 1}, Trim = {.61f, .60f, .54f, 1};
+constexpr Color Roof = {.13f, .19f, .25f, 1}, Gold = {.52f, .39f, .19f, 1};
+constexpr Color Window = {.07f, .11f, .15f, 1}, Green = {.18f, .25f, .20f, 1};
+constexpr Color WarmWindow = {.95f, .65f, .30f, 1};
+constexpr Color Paving = {.43f, .44f, .41f, 1}, Water = {.13f, .28f, .32f, 1};
 }
 
-PrototypeWorld::PrototypeWorld(PrototypeRenderer& renderer) : m_renderer(renderer)
+PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(renderer)
 {
-    auto& post=m_renderer.Post();
-    post.exposure=.95f; post.environmentStrength=.72f; post.bloomStrength=.10f;
-    post.vignetteStrength=.34f; post.edgeBlurStrength=.18f;
-    post.edgeStart=.85f; post.edgeEnd=1.45f;
+    auto &post = m_renderer.Post();
+    post.exposure = .95f;
+    post.environmentStrength = .72f;
+    post.bloomStrength = .10f;
+    post.vignetteStrength = .34f;
+    post.edgeBlurStrength = .18f;
+    post.edgeStart = .85f;
+    post.edgeEnd = 1.45f;
+
     // Start at the integrated market; G tours facilities, P is the schematic.
-    post.enabled=false;
-    post.exposure=1.1f; post.environmentStrength=.95f;
+    post.enabled = false;
+    post.exposure = 1.1f;
+    post.environmentStrength = .95f;
     SelectDistrictWorld();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
 {
-    std::uint32_t x=static_cast<std::uint32_t>(value)+0x9e3779b9U;
-    x=(x^(x>>16))*0x85ebca6bU; x=(x^(x>>13))*0xc2b2ae35U;
-    return x^(x>>16);
+    std::uint32_t x = static_cast<std::uint32_t>(value) + 0x9e3779b9U;
+    x = (x ^ (x >> 16)) * 0x85ebca6bU;
+    x = (x ^ (x >> 13)) * 0xc2b2ae35U;
+    return x ^ (x >> 16);
 }
-Color PrototypeWorld::Tint(Color c,float f) { return {c.r*f,c.g*f,c.b*f,c.a}; }
 
-void PrototypeWorld::Tri(V a,V b,V c,Color color,bool shade)
+Color PrototypeWorld::Tint(Color c, float f)
+{
+    return {c.r * f, c.g * f, c.b * f, c.a};
+}
+
+void PrototypeWorld::Tri(V a, V b, V c, Color color, bool shade)
 {
     if (shade)
     {
-        const V u={b.x-a.x,b.y-a.y,b.z-a.z},v={c.x-a.x,c.y-a.y,c.z-a.z};
-        const V n={u.y*v.z-u.z*v.y,u.z*v.x-u.x*v.z,u.x*v.y-u.y*v.x};
-        const float length=std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z);
-        if (length>.0001f)
-            color=Tint(color,.52f+.48f*(std::max)(0.f,(-.45f*n.x+.82f*n.y+.35f*n.z)/length));
+        const V u = {b.x - a.x, b.y - a.y, b.z - a.z}, v = {c.x - a.x, c.y - a.y, c.z - a.z};
+        const V n = {u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x};
+        const float length = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+
+        if (length > .0001f)
+            color = Tint(color, .52f + .48f * (std::max)(0.f, (-.45f * n.x + .82f * n.y + .35f * n.z) / length));
     }
-    m_faces.push_back({{{a,b,c}},color,m_currentActor?m_currentActor:m_actorParent});
-}
-void PrototypeWorld::Quad(V a,V b,V c,V d,Color color,bool shade)
-{
-    ActorScope actor(*this,"Surface",false,true);
-    Tri(a,b,c,color,shade); Tri(a,c,d,color,shade);
+
+    m_faces.push_back({{{a, b, c}}, color, m_currentActor ? m_currentActor : m_actorParent});
 }
 
-void PrototypeWorld::Box(V p,float w,float d,float h,Color color,float angle)
+void PrototypeWorld::Quad(V a, V b, V c, V d, Color color, bool shade)
 {
-    ActorScope actor(*this,"Box",false,true);
-    const auto at=[&](float x,float y,float z) -> V {
-        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
+    ActorScope actor(*this, "Surface", false, true);
+    Tri(a, b, c, color, shade);
+    Tri(a, c, d, color, shade);
+}
+
+void PrototypeWorld::Box(V p, float w, float d, float h, Color color, float angle)
+{
+    ActorScope actor(*this, "Box", false, true);
+    const auto at = [&](float x, float y, float z) -> V {
+        return {p.x + x * std::cos(angle) - z * std::sin(angle), p.y + y,
+                p.z + x * std::sin(angle) + z * std::cos(angle)};
     };
-    const V a=at(-w/2,0,-d/2),b=at(w/2,0,-d/2),c=at(w/2,0,d/2),e=at(-w/2,0,d/2);
-    const V A=at(-w/2,h,-d/2),B=at(w/2,h,-d/2),C=at(w/2,h,d/2),E=at(-w/2,h,d/2);
-    Quad(A,E,C,B,color);
-    Quad(a,A,B,b,color); Quad(b,B,C,c,color); Quad(c,C,E,e,color); Quad(e,E,A,a,color);
+    const V a = at(-w / 2, 0, -d / 2), b = at(w / 2, 0, -d / 2), c = at(w / 2, 0, d / 2), e = at(-w / 2, 0, d / 2);
+    const V A = at(-w / 2, h, -d / 2), B = at(w / 2, h, -d / 2), C = at(w / 2, h, d / 2), E = at(-w / 2, h, d / 2);
+    Quad(A, E, C, B, color);
+    Quad(a, A, B, b, color);
+    Quad(b, B, C, c, color);
+    Quad(c, C, E, e, color);
+    Quad(e, E, A, a, color);
 }
 
-void PrototypeWorld::Cylinder(V p,float radius,float height,Color color,int segments,float topRadius)
+void PrototypeWorld::Cylinder(V p, float radius, float height, Color color, int segments, float topRadius)
 {
-    ActorScope actor(*this,"Cylinder",false,true);
-    if (topRadius<0) topRadius=radius;
-    const V center={p.x,p.y+height,p.z};
-    for (int i=0;i<segments;++i)
+    ActorScope actor(*this, "Cylinder", false, true);
+
+    if (topRadius < 0)
+        topRadius = radius;
+    const V center = {p.x, p.y + height, p.z};
+
+    for (int i = 0; i < segments; ++i)
     {
-        const float a=2*Pi*i/segments,b=2*Pi*(i+1)/segments;
-        const V lowA={p.x+std::cos(a)*radius,p.y,p.z+std::sin(a)*radius};
-        const V lowB={p.x+std::cos(b)*radius,p.y,p.z+std::sin(b)*radius};
-        const V highA={p.x+std::cos(a)*topRadius,p.y+height,p.z+std::sin(a)*topRadius};
-        const V highB={p.x+std::cos(b)*topRadius,p.y+height,p.z+std::sin(b)*topRadius};
-        Quad(lowA,highA,highB,lowB,color);
-        if (topRadius>0) Tri(center,highB,highA,color);
+        const float a = 2 * Pi * i / segments, b = 2 * Pi * (i + 1) / segments;
+        const V lowA = {p.x + std::cos(a) * radius, p.y, p.z + std::sin(a) * radius};
+        const V lowB = {p.x + std::cos(b) * radius, p.y, p.z + std::sin(b) * radius};
+        const V highA = {p.x + std::cos(a) * topRadius, p.y + height, p.z + std::sin(a) * topRadius};
+        const V highB = {p.x + std::cos(b) * topRadius, p.y + height, p.z + std::sin(b) * topRadius};
+        Quad(lowA, highA, highB, lowB, color);
+
+        if (topRadius > 0)
+            Tri(center, highB, highA, color);
     }
 }
 
-
-void PrototypeWorld::House(V p,float w,float d,float h,Color roof,float angle,float condition)
+void PrototypeWorld::House(V p, float w, float d, float h, Color roof, float angle, float condition)
 {
-    ActorScope actor(*this,"House",false);
+    ActorScope actor(*this, "House", false);
     ++m_houses;
-    Block(p,w,d,h,angle);
-    const Color facade=Tint(Stone,condition*(.85f+(Hash(m_houses)%17)*.008f));
-    Box(p,w,d,h,facade,angle);
-    const auto at=[&](float x,float y,float z) -> V {
-        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
+    Block(p, w, d, h, angle);
+    const Color facade = Tint(Stone, condition * (.85f + (Hash(m_houses) % 17) * .008f));
+    Box(p, w, d, h, facade, angle);
+    const auto at = [&](float x, float y, float z) -> V {
+        return {p.x + x * std::cos(angle) - z * std::sin(angle), p.y + y,
+                p.z + x * std::sin(angle) + z * std::cos(angle)};
     };
-    const float rise=w*.58f;
-    Quad(at(-w*.6f,h,-d*.6f),at(-w*.6f,h,d*.6f),at(0,h+rise,d*.6f),at(0,h+rise,-d*.6f),roof);
-    Quad(at(0,h+rise,-d*.6f),at(0,h+rise,d*.6f),at(w*.6f,h,d*.6f),at(w*.6f,h,-d*.6f),roof);
-    Tri(at(-w*.5f,h,d*.5f),at(w*.5f,h,d*.5f),at(0,h+rise,d*.5f),facade);
-    Tri(at(w*.5f,h,-d*.5f),at(-w*.5f,h,-d*.5f),at(0,h+rise,-d*.5f),facade);
+    const float rise = w * .58f;
+    Quad(at(-w * .6f, h, -d * .6f), at(-w * .6f, h, d * .6f), at(0, h + rise, d * .6f), at(0, h + rise, -d * .6f),
+         roof);
+    Quad(at(0, h + rise, -d * .6f), at(0, h + rise, d * .6f), at(w * .6f, h, d * .6f), at(w * .6f, h, -d * .6f), roof);
+    Tri(at(-w * .5f, h, d * .5f), at(w * .5f, h, d * .5f), at(0, h + rise, d * .5f), facade);
+    Tri(at(w * .5f, h, -d * .5f), at(-w * .5f, h, -d * .5f), at(0, h + rise, -d * .5f), facade);
+
     // Windows are real small quads on the facade, not image textures.
-    const int floors=(std::max)(1,static_cast<int>(h/3.4f));
-    for (int floor=0;floor<floors;++floor)
-        for (int side : {-1,1})
+    const int floors = (std::max)(1, static_cast<int>(h / 3.4f));
+
+    for (int floor = 0; floor < floors; ++floor)
+        for (int side : {-1, 1})
         {
-            const float x=side*w*.24f,y=1.1f+floor*h/floors;
-            const Color window=Hash(m_houses*11+floor*2+(side+1)/2)%7==0 ? WarmWindow : Window;
-            Quad(at(x-.45f,y,d*.5f+.03f),at(x+.45f,y,d*.5f+.03f),
-                 at(x+.45f,y+1.25f,d*.5f+.03f),at(x-.45f,y+1.25f,d*.5f+.03f),window,false);
+            const float x = side * w * .24f, y = 1.1f + floor * h / floors;
+            const Color window = Hash(m_houses * 11 + floor * 2 + (side + 1) / 2) % 7 == 0 ? WarmWindow : Window;
+            Quad(at(x - .45f, y, d * .5f + .03f), at(x + .45f, y, d * .5f + .03f),
+                 at(x + .45f, y + 1.25f, d * .5f + .03f), at(x - .45f, y + 1.25f, d * .5f + .03f), window, false);
         }
-    Box(at(w*.22f,h+rise*.3f,-d*.2f),.8f,.8f,2,facade,angle);
-    if (condition<.82f)
+
+    Box(at(w * .22f, h + rise * .3f, -d * .2f), .8f, .8f, 2, facade, angle);
+
+    if (condition < .82f)
     {
         // Patchwork masonry and boarded windows make poorer alleys legible close up.
-        Box(at(-w*.22f,1,d*.5f+.08f),w*.35f,.15f,1.4f,Tint(facade,.65f),angle);
-        Box(at(w*.24f,2,d*.5f+.14f),1.3f,.18f,.24f,{.29f,.22f,.17f,1},angle);
+        Box(at(-w * .22f, 1, d * .5f + .08f), w * .35f, .15f, 1.4f, Tint(facade, .65f), angle);
+        Box(at(w * .24f, 2, d * .5f + .14f), 1.3f, .18f, .24f, {.29f, .22f, .17f, 1}, angle);
     }
 }
 
-void PrototypeWorld::Tower(V p,float width,float height)
+void PrototypeWorld::Tower(V p, float width, float height)
 {
-    ActorScope actor(*this,"Tower",false);
-    Block(p,width,width,height);
-    Box(p,width,width,height,Stone);
-    Box({p.x,p.y+height-1,p.z},width+1,width+1,1.4f,Trim);
-    Cylinder({p.x,p.y+height+.4f,p.z},width*.78f,width*1.5f,Roof,4,0);
-    Cylinder({p.x,p.y+height+width*1.5f,p.z},.22f,3.5f,Gold,6,.07f);
-    for (int side : {-1,1})
-        Box({p.x+side*width*.24f,p.y+height*.57f,p.z+width*.5f+.03f},.65f,.07f,height*.21f,Window);
+    ActorScope actor(*this, "Tower", false);
+    Block(p, width, width, height);
+    Box(p, width, width, height, Stone);
+    Box({p.x, p.y + height - 1, p.z}, width + 1, width + 1, 1.4f, Trim);
+    Cylinder({p.x, p.y + height + .4f, p.z}, width * .78f, width * 1.5f, Roof, 4, 0);
+    Cylinder({p.x, p.y + height + width * 1.5f, p.z}, .22f, 3.5f, Gold, 6, .07f);
+
+    for (int side : {-1, 1})
+        Box({p.x + side * width * .24f, p.y + height * .57f, p.z + width * .5f + .03f}, .65f, .07f, height * .21f,
+            Window);
 }
 
-void PrototypeWorld::Tree(V p,float h)
+void PrototypeWorld::Tree(V p, float h)
 {
-    ActorScope actor(*this,"Tree",false);
-    Block(p,.65f,.65f,h*.4f);
-    Box(p,.65f,.65f,h*.4f,{.30f,.24f,.16f,1});
-    Cylinder({p.x,p.y+h*.2f,p.z},h*.3f,h*.65f,Green,7,0);
-    Cylinder({p.x,p.y+h*.5f,p.z},h*.22f,h*.55f,Tint(Green,1.15f),7,0);
+    ActorScope actor(*this, "Tree", false);
+    Block(p, .65f, .65f, h * .4f);
+    Box(p, .65f, .65f, h * .4f, {.30f, .24f, .16f, 1});
+    Cylinder({p.x, p.y + h * .2f, p.z}, h * .3f, h * .65f, Green, 7, 0);
+    Cylinder({p.x, p.y + h * .5f, p.z}, h * .22f, h * .55f, Tint(Green, 1.15f), 7, 0);
 }
 
-void PrototypeWorld::Arch(V p,float span,float height,float depth,float angle)
+void PrototypeWorld::Arch(V p, float span, float height, float depth, float angle)
 {
-    ActorScope actor(*this,"Arch",false);
-    const auto at=[&](float x,float y,float z) -> V {
-        return {p.x+x*std::cos(angle)-z*std::sin(angle),p.y+y,p.z+x*std::sin(angle)+z*std::cos(angle)};
+    ActorScope actor(*this, "Arch", false);
+    const auto at = [&](float x, float y, float z) -> V {
+        return {p.x + x * std::cos(angle) - z * std::sin(angle), p.y + y,
+                p.z + x * std::sin(angle) + z * std::cos(angle)};
     };
-    const float r=span*.5f,spring=height-r;
-    Block(at(-r-1,0,0),2,depth,height,angle);
-    Block(at(r+1,0,0),2,depth,height,angle);
-    Box(at(-r-1,0,0),2,depth,height,Stone,angle);
-    Box(at(r+1,0,0),2,depth,height,Stone,angle);
+    const float r = span * .5f, spring = height - r;
+    Block(at(-r - 1, 0, 0), 2, depth, height, angle);
+    Block(at(r + 1, 0, 0), 2, depth, height, angle);
+    Box(at(-r - 1, 0, 0), 2, depth, height, Stone, angle);
+    Box(at(r + 1, 0, 0), 2, depth, height, Stone, angle);
+
     // Curved masonry above the opening. The arch remains genuinely hollow.
-    for (int i=0;i<12;++i)
+    for (int i = 0; i < 12; ++i)
     {
-        const float a=Pi*i/12,b=Pi*(i+1)/12;
-        const float x1=std::cos(a)*r,x2=std::cos(b)*r;
-        const float y1=spring+std::sin(a)*r,y2=spring+std::sin(b)*r;
-        Quad(at(x1,y1,depth/2),at(x1,height+2,depth/2),at(x2,height+2,depth/2),at(x2,y2,depth/2),Stone);
-        Quad(at(x2,y2,-depth/2),at(x2,height+2,-depth/2),at(x1,height+2,-depth/2),at(x1,y1,-depth/2),Stone);
-        Quad(at(x1,y1,-depth/2),at(x1,y1,depth/2),at(x2,y2,depth/2),at(x2,y2,-depth/2),Tint(Stone,.8f));
+        const float a = Pi * i / 12, b = Pi * (i + 1) / 12;
+        const float x1 = std::cos(a) * r, x2 = std::cos(b) * r;
+        const float y1 = spring + std::sin(a) * r, y2 = spring + std::sin(b) * r;
+        Quad(at(x1, y1, depth / 2), at(x1, height + 2, depth / 2), at(x2, height + 2, depth / 2), at(x2, y2, depth / 2),
+             Stone);
+        Quad(at(x2, y2, -depth / 2), at(x2, height + 2, -depth / 2), at(x1, height + 2, -depth / 2),
+             at(x1, y1, -depth / 2), Stone);
+        Quad(at(x1, y1, -depth / 2), at(x1, y1, depth / 2), at(x2, y2, depth / 2), at(x2, y2, -depth / 2),
+             Tint(Stone, .8f));
     }
-    Box(at(0,height+2,0),span+4,depth+1,1,Trim,angle);
+
+    Box(at(0, height + 2, 0), span + 4, depth + 1, 1, Trim, angle);
 }
 
-
-void PrototypeWorld::Fountain(V p,float r)
+void PrototypeWorld::Fountain(V p, float r)
 {
-    ActorScope actor(*this,"Fountain",false);
+    ActorScope actor(*this, "Fountain", false);
+
     // Conservative square footprint keeps the character outside the basin.
-    Block(p,2*r,2*r,10);
-    Cylinder(p,r,1,Trim,48);
-    Cylinder({p.x,p.y+1.02f,p.z},r*.88f,.15f,Water,48);
-    Cylinder({p.x,p.y+1.2f,p.z},r*.22f,3,Stone,12);
-    Cylinder({p.x,p.y+4.2f,p.z},r*.5f,.65f,Trim,32);
-    Cylinder({p.x,p.y+4.87f,p.z},r*.41f,.1f,Tint(Water,1.2f),32);
-    Cylinder({p.x,p.y+4.97f,p.z},.75f,4,Stone,8,.35f);
-    Cylinder({p.x,p.y+8.97f,p.z},1.2f,2.1f,Gold,6,0);
+    Block(p, 2 * r, 2 * r, 10);
+    Cylinder(p, r, 1, Trim, 48);
+    Cylinder({p.x, p.y + 1.02f, p.z}, r * .88f, .15f, Water, 48);
+    Cylinder({p.x, p.y + 1.2f, p.z}, r * .22f, 3, Stone, 12);
+    Cylinder({p.x, p.y + 4.2f, p.z}, r * .5f, .65f, Trim, 32);
+    Cylinder({p.x, p.y + 4.87f, p.z}, r * .41f, .1f, Tint(Water, 1.2f), 32);
+    Cylinder({p.x, p.y + 4.97f, p.z}, .75f, 4, Stone, 8, .35f);
+    Cylinder({p.x, p.y + 8.97f, p.z}, 1.2f, 2.1f, Gold, 6, 0);
 }
 
-
-void PrototypeWorld::Update(float dt,float horizontal,float vertical,bool fast)
+void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
     SyncActors();
     SyncPlayerActor();
-    m_time+=dt;
-    if (m_districtWorld) { UpdateDistrictChunks(); SyncActors(); }
-    const float walkSpeed=m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12*(fast ? 1.8f : 1.f);
-    const float speed=m_observing ? 65*dt*(fast ? 2.5f : 1.f)/m_zoom : walkSpeed*dt;
-    const float length=std::hypot(horizontal,vertical);
-    m_moving=false;
-    if (length>.01f && (m_observing || ActorActive(m_playerActor)))
+    m_time += dt;
+
+    if (m_districtWorld)
     {
-        const float h=horizontal/length*speed,v=vertical/length*speed;
-        const float dx=h*std::cos(m_yaw)+v*std::sin(m_yaw);
-        const float dz=-h*std::sin(m_yaw)+v*std::cos(m_yaw);
+        UpdateDistrictChunks();
+        SyncActors();
+    }
+
+    const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12 * (fast ? 1.8f : 1.f);
+    const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom : walkSpeed * dt;
+    const float length = std::hypot(horizontal, vertical);
+    m_moving = false;
+
+    if (length > .01f && (m_observing || ActorActive(m_playerActor)))
+    {
+        const float h = horizontal / length * speed, v = vertical / length * speed;
+        const float dx = h * std::cos(m_yaw) + v * std::sin(m_yaw);
+        const float dz = -h * std::sin(m_yaw) + v * std::cos(m_yaw);
+
         if (m_observing)
         {
-            m_cameraX+=dx; m_cameraZ+=dz;
-            const float radius=std::hypot(m_cameraX,m_cameraZ);
-            const float limit=m_districtWorld ? 1200.f : m_districtPlan ? 950.f : m_lodgingStudy ? 340.f : m_marketStudy ? 260.f : m_scaleStudy ? 45.f : 390.f;
-            if (radius>limit) { m_cameraX*=limit/radius; m_cameraZ*=limit/radius; }
-            m_view=0;
+            m_cameraX += dx;
+            m_cameraZ += dz;
+            const float radius = std::hypot(m_cameraX, m_cameraZ);
+            const float limit = m_districtWorld  ? 1200.f
+                                : m_districtPlan ? 950.f
+                                : m_lodgingStudy ? 340.f
+                                : m_marketStudy  ? 260.f
+                                : m_scaleStudy   ? 45.f
+                                                 : 390.f;
+
+            if (radius > limit)
+            {
+                m_cameraX *= limit / radius;
+                m_cameraZ *= limit / radius;
+            }
+
+            m_view = 0;
         }
         else
         {
-            m_facing=std::atan2(dx,dz);
-            const V before=m_player;
-            MovePlayer(dx,dz);
-            const float distance=std::hypot(m_player.x-before.x,m_player.z-before.z);
-            m_moving=distance>.001f;
-            m_stride+=distance*1.8f;
+            m_facing = std::atan2(dx, dz);
+            const V before = m_player;
+            MovePlayer(dx, dz);
+            const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
+            m_moving = distance > .001f;
+            m_stride += distance * 1.8f;
         }
     }
+
     if (!m_observing)
     {
-        const float blend=1-std::exp(-12*dt);
-        m_cameraX+=(m_player.x-m_cameraX)*blend;
-        m_cameraZ+=(m_player.z-m_cameraZ)*blend;
-        m_cameraHeight+=(m_player.y+(m_scaleStudy ? 1.5f : 2.f)-m_cameraHeight)*blend;
+        const float blend = 1 - std::exp(-12 * dt);
+        m_cameraX += (m_player.x - m_cameraX) * blend;
+        m_cameraZ += (m_player.z - m_cameraZ) * blend;
+        m_cameraHeight += (m_player.y + (m_scaleStudy ? 1.5f : 2.f) - m_cameraHeight) * blend;
     }
+
     SyncPlayerActor();
     UpdateBuildingFade(dt);
-    if(m_districtWorld) UpdateNpcs(dt);
+
+    if (m_districtWorld)
+        UpdateNpcs(dt);
 }
+
 void PrototypeWorld::Zoom(int direction)
 {
     if (m_districtWorld)
     {
-        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.18f,18.f);
-        if (!m_observing) m_walkZoom=m_zoom;
+        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .18f, 18.f);
+
+        if (!m_observing)
+            m_walkZoom = m_zoom;
         return;
     }
+
     if (m_districtPlan)
     {
-        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.35f,2.4f);
+        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .35f, 2.4f);
         return;
     }
+
     if (m_layoutStudy)
     {
-        m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),.28f,2.4f);
+        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .28f, 2.4f);
         return;
     }
-    m_zoom=(std::clamp)(m_zoom*std::pow(1.15f,static_cast<float>(direction)),m_marketStudy ? 1.2f : m_scaleStudy ? 2.5f : .35f,m_scaleStudy ? 18.f : 10.f);
-    if (!m_observing) m_walkZoom=m_zoom;
+
+    m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)),
+                          m_marketStudy  ? 1.2f
+                          : m_scaleStudy ? 2.5f
+                                         : .35f,
+                          m_scaleStudy ? 18.f : 10.f);
+
+    if (!m_observing)
+        m_walkZoom = m_zoom;
 }
+
 void PrototypeWorld::Rotate(int direction)
 {
-    m_yaw=std::remainder(m_yaw+direction*Pi/12,2*Pi);
+    m_yaw = std::remainder(m_yaw + direction * Pi / 12, 2 * Pi);
 }
+
 void PrototypeWorld::TogglePitch()
 {
-    if (m_layoutStudy) { m_pitch=m_pitch>1.4f ? 1.05f : 1.5707963f; return; }
-    m_pitch=m_pitch>.8f ? .65f : 1.12f;
+    if (m_layoutStudy)
+    {
+        m_pitch = m_pitch > 1.4f ? 1.05f : 1.5707963f;
+        return;
+    }
+
+    m_pitch = m_pitch > .8f ? .65f : 1.12f;
 }
+
 void PrototypeWorld::Focus(int view)
 {
-    if (view>11 && !m_districtWorld) return;
-    if (m_districtWorld) { DistrictWorldFocus(view); return; }
-    if (m_districtPlan) { DistrictPlanFocus(view); return; }
-    if (m_layoutStudy) { LayoutFocus(view); return; }
-    if (m_scaleStudy) { StudyFocus(view); return; }
-    if (!m_observing) m_walkZoom=m_zoom;
-    m_observing=true;
-    m_view=view; m_yaw=.05f; m_pitch=.8f;
-    m_cameraX=0; m_cameraZ=5; m_cameraHeight=10; m_zoom=.56f;
-    if (view==2) { m_cameraZ=250; m_cameraHeight=15; m_zoom=2; }
-    if (view==3) { m_cameraZ=-35; m_cameraHeight=25; m_zoom=1.7f; }
-    if (view==4) { m_cameraX=-175; m_cameraZ=100; m_cameraHeight=8; m_zoom=2; }
-    if (view==5) { m_cameraX=-95; m_cameraZ=10; m_cameraHeight=8; m_zoom=1.8f; }
-    if (view==6) { m_cameraX=185; m_cameraHeight=8; m_zoom=1.3f; }
-    if (view==7) { m_cameraX=-228; m_cameraZ=178; m_cameraHeight=8; m_zoom=2; }
+    if (view > 11 && !m_districtWorld)
+        return;
+
+    if (m_districtWorld)
+    {
+        DistrictWorldFocus(view);
+        return;
+    }
+
+    if (m_districtPlan)
+    {
+        DistrictPlanFocus(view);
+        return;
+    }
+
+    if (m_layoutStudy)
+    {
+        LayoutFocus(view);
+        return;
+    }
+
+    if (m_scaleStudy)
+    {
+        StudyFocus(view);
+        return;
+    }
+
+    if (!m_observing)
+        m_walkZoom = m_zoom;
+    m_observing = true;
+    m_view = view;
+    m_yaw = .05f;
+    m_pitch = .8f;
+    m_cameraX = 0;
+    m_cameraZ = 5;
+    m_cameraHeight = 10;
+    m_zoom = .56f;
+
+    if (view == 2)
+    {
+        m_cameraZ = 250;
+        m_cameraHeight = 15;
+        m_zoom = 2;
+    }
+
+    if (view == 3)
+    {
+        m_cameraZ = -35;
+        m_cameraHeight = 25;
+        m_zoom = 1.7f;
+    }
+
+    if (view == 4)
+    {
+        m_cameraX = -175;
+        m_cameraZ = 100;
+        m_cameraHeight = 8;
+        m_zoom = 2;
+    }
+
+    if (view == 5)
+    {
+        m_cameraX = -95;
+        m_cameraZ = 10;
+        m_cameraHeight = 8;
+        m_zoom = 1.8f;
+    }
+
+    if (view == 6)
+    {
+        m_cameraX = 185;
+        m_cameraHeight = 8;
+        m_zoom = 1.3f;
+    }
+
+    if (view == 7)
+    {
+        m_cameraX = -228;
+        m_cameraZ = 178;
+        m_cameraHeight = 8;
+        m_zoom = 2;
+    }
 }
 
 void PrototypeWorld::FollowPlayer()
 {
-    if (m_districtPlan) { DistrictPlanFocus(1); return; }
-    if (m_layoutStudy) { LayoutFocus(1); return; }
-    m_observing=false; m_view=0; m_zoom=m_walkZoom;
-    m_cameraX=m_player.x; m_cameraZ=m_player.z; m_cameraHeight=m_player.y+(m_scaleStudy ? 1.5f : 2.f);
+    if (m_districtPlan)
+    {
+        DistrictPlanFocus(1);
+        return;
+    }
+
+    if (m_layoutStudy)
+    {
+        LayoutFocus(1);
+        return;
+    }
+
+    m_observing = false;
+    m_view = 0;
+    m_zoom = m_walkZoom;
+    m_cameraX = m_player.x;
+    m_cameraZ = m_player.z;
+    m_cameraHeight = m_player.y + (m_scaleStudy ? 1.5f : 2.f);
 }
 
 void PrototypeWorld::ToggleObservation()
 {
-    if (m_observing) FollowPlayer(); else Focus(1);
+    if (m_observing)
+        FollowPlayer();
+    else
+        Focus(1);
 }
 
-void PrototypeWorld::Block(V base,float width,float depth,float height,float angle)
+void PrototypeWorld::Block(V base, float width, float depth, float height, float angle)
 {
-    const ActorId actor=m_currentActor?m_currentActor:(!m_faces.empty()?m_faces.back().actor:m_actorParent);
-    m_obstacles.push_back({base,width,depth,height,angle,true,actor});
+    const ActorId actor = m_currentActor ? m_currentActor : (!m_faces.empty() ? m_faces.back().actor : m_actorParent);
+    m_obstacles.push_back({base, width, depth, height, angle, true, actor});
 }
-
 
 bool PrototypeWorld::CanStand(V p) const
 {
-    const Actor* player=m_sceneGraph.Find(m_playerActor);
-    const float playerScale=player?player->WorldTransform().scale:1.f;
-    const float radius=(m_scaleStudy ? .40f : .65f)*playerScale;
-    const auto clear=[&](size_t begin,size_t end) {
-        for (size_t i=begin;i<end;++i)
+    const Actor *player = m_sceneGraph.Find(m_playerActor);
+    const float playerScale = player ? player->WorldTransform().scale : 1.f;
+    const float radius = (m_scaleStudy ? .40f : .65f) * playerScale;
+    const auto clear = [&](size_t begin, size_t end) {
+        for (size_t i = begin; i < end; ++i)
         {
-            const auto& obstacle=m_obstacles[i];
-            if (!obstacle.enabled) continue;
-            if (p.y+(m_scaleStudy ? StudyPlayerHeight : 3.f)*playerScale<=obstacle.base.y ||
-                p.y+.35f*playerScale>=obstacle.base.y+obstacle.height) continue;
-            const float dx=p.x-obstacle.base.x,dz=p.z-obstacle.base.z;
-            const float x=dx*std::cos(obstacle.angle)+dz*std::sin(obstacle.angle);
-            const float z=-dx*std::sin(obstacle.angle)+dz*std::cos(obstacle.angle);
-            const float ox=(std::max)(0.f,std::abs(x)-obstacle.width*.5f);
-            const float oz=(std::max)(0.f,std::abs(z)-obstacle.depth*.5f);
-            if (ox*ox+oz*oz<radius*radius) return false;
+            const auto &obstacle = m_obstacles[i];
+
+            if (!obstacle.enabled)
+                continue;
+
+            if (p.y + (m_scaleStudy ? StudyPlayerHeight : 3.f) * playerScale <= obstacle.base.y ||
+                p.y + .35f * playerScale >= obstacle.base.y + obstacle.height)
+                continue;
+
+            const float dx = p.x - obstacle.base.x, dz = p.z - obstacle.base.z;
+            const float x = dx * std::cos(obstacle.angle) + dz * std::sin(obstacle.angle);
+            const float z = -dx * std::sin(obstacle.angle) + dz * std::cos(obstacle.angle);
+            const float ox = (std::max)(0.f, std::abs(x) - obstacle.width * .5f);
+            const float oz = (std::max)(0.f, std::abs(z) - obstacle.depth * .5f);
+
+            if (ox * ox + oz * oz < radius * radius)
+                return false;
         }
+
         return true;
     };
+
     if (m_districtWorld)
     {
         // Collision is independent of camera visibility. Only inspect parcels
         // near the requested player position, including boundaries shared by two.
-        if(!NpcPlayerClear(m_player,p,radius,(m_scaleStudy ? StudyPlayerHeight : 3.f)*playerScale)) return false;
-        for (const auto& chunk : m_worldChunks)
+        if (!NpcPlayerClear(m_player, p, radius, (m_scaleStudy ? StudyPlayerHeight : 3.f) * playerScale))
+            return false;
+
+        for (const auto &chunk : m_worldChunks)
         {
-            if (!chunk.loaded || p.x<chunk.minimum.x-radius || p.x>chunk.maximum.x+radius ||
-                p.z<chunk.minimum.z-radius || p.z>chunk.maximum.z+radius) continue;
-            if (!clear(chunk.obstacleBegin,chunk.obstacleEnd)) return false;
+            if (!chunk.loaded || p.x < chunk.minimum.x - radius || p.x > chunk.maximum.x + radius ||
+                p.z < chunk.minimum.z - radius || p.z > chunk.maximum.z + radius)
+                continue;
+
+            if (!clear(chunk.obstacleBegin, chunk.obstacleEnd))
+                return false;
         }
+
         return true;
     }
-    return clear(0,m_obstacles.size());
+
+    return clear(0, m_obstacles.size());
 }
 
-void PrototypeWorld::MovePlayer(float dx,float dz)
+void PrototypeWorld::MovePlayer(float dx, float dz)
 {
     // Short steps avoid tunnelling while running; axis fallback slides along walls.
-    const int steps=(std::max)(1,static_cast<int>(std::ceil(std::hypot(dx,dz)/.2f)));
-    const auto attempt=[&](float x,float z) {
-        V next={m_player.x+x,m_player.y,m_player.z+z};
-        if (!Ground(next.x,next.z,next.y) || std::abs(next.y-m_player.y)>1.6f || !CanStand(next)) return false;
-        m_player=next; return true;
+    const int steps = (std::max)(1, static_cast<int>(std::ceil(std::hypot(dx, dz) / .2f)));
+    const auto attempt = [&](float x, float z) {
+        V next = {m_player.x + x, m_player.y, m_player.z + z};
+
+        if (!Ground(next.x, next.z, next.y) || std::abs(next.y - m_player.y) > 1.6f || !CanStand(next))
+            return false;
+
+        m_player = next;
+        return true;
     };
-    for (int i=0;i<steps;++i)
-        if (!attempt(dx/steps,dz/steps))
+
+    for (int i = 0; i < steps; ++i)
+        if (!attempt(dx / steps, dz / steps))
         {
-            attempt(dx/steps,0); attempt(0,dz/steps);
+            attempt(dx / steps, 0);
+            attempt(0, dz / steps);
         }
 }
 
 void PrototypeWorld::BuildPlayer()
 {
     SyncPlayerActor();
-    const ActorId previousActor=m_currentActor;
-    m_currentActor=m_playerActor; m_capturingPlayer=true;
-    const size_t firstFace=m_faces.size();
+    const ActorId previousActor = m_currentActor;
+    m_currentActor = m_playerActor;
+    m_capturingPlayer = true;
+    const size_t firstFace = m_faces.size();
+
     // Temporary barbarian assembled from geometry; replace with the user's sprite later.
-    const float swing=m_moving ? std::sin(m_stride)*.32f : 0;
-    const float bob=m_moving ? std::abs(std::sin(m_stride))*.08f : 0;
-    const auto at=[&](float x,float y,float z) -> V {
-        return {m_player.x+x*std::cos(m_facing)+z*std::sin(m_facing),m_player.y+y,
-                m_player.z-x*std::sin(m_facing)+z*std::cos(m_facing)};
+    const float swing = m_moving ? std::sin(m_stride) * .32f : 0;
+    const float bob = m_moving ? std::abs(std::sin(m_stride)) * .08f : 0;
+    const auto at = [&](float x, float y, float z) -> V {
+        return {m_player.x + x * std::cos(m_facing) + z * std::sin(m_facing), m_player.y + y,
+                m_player.z - x * std::sin(m_facing) + z * std::cos(m_facing)};
     };
-    const Color skin={.79f,.56f,.37f,1},leather={.27f,.15f,.11f,1},fur={.58f,.53f,.44f,1};
-    Cylinder({m_player.x,m_player.y+.03f,m_player.z},.85f,.035f,{.46f,.36f,.19f,1},24);
-    for (int side : {-1,1})
+    const Color skin = {.79f, .56f, .37f, 1}, leather = {.27f, .15f, .11f, 1}, fur = {.58f, .53f, .44f, 1};
+    Cylinder({m_player.x, m_player.y + .03f, m_player.z}, .85f, .035f, {.46f, .36f, .19f, 1}, 24);
+
+    for (int side : {-1, 1})
     {
-        Box(at(side*.3f,.08f,side*swing),.43f,.62f,.55f,leather,-m_facing);
-        Box(at(side*.3f,.58f,side*swing*.5f),.42f,.45f,.65f,skin,-m_facing);
-        Box(at(side*.76f,1.33f+bob,-side*swing),.39f,.43f,1.0f,skin,-m_facing);
+        Box(at(side * .3f, .08f, side * swing), .43f, .62f, .55f, leather, -m_facing);
+        Box(at(side * .3f, .58f, side * swing * .5f), .42f, .45f, .65f, skin, -m_facing);
+        Box(at(side * .76f, 1.33f + bob, -side * swing), .39f, .43f, 1.0f, skin, -m_facing);
     }
-    Box(at(0,1.1f+bob,0),1.05f,.65f,.45f,leather,-m_facing);
-    Box(at(0,1.5f+bob,0),1.3f,.72f,.95f,skin,-m_facing);
-    Box(at(0,1.38f+bob,0),1.18f,.77f,.18f,fur,-m_facing);
-    Box(at(0,2.46f+bob,0),.62f,.63f,.65f,skin,-m_facing);
-    Box(at(0,3.03f+bob,-.03f),.71f,.70f,.22f,leather,-m_facing);
-    for (int side : {-1,1}) Box(at(side*.16f,2.79f+bob,.33f),.10f,.04f,.09f,Window,-m_facing);
-    Box(at(.98f,.70f+bob,.2f),.12f,.12f,1.7f,leather,-m_facing);
-    Box(at(1.14f,1.88f+bob,.2f),.63f,.20f,.54f,{.64f,.68f,.69f,1},-m_facing);
+
+    Box(at(0, 1.1f + bob, 0), 1.05f, .65f, .45f, leather, -m_facing);
+    Box(at(0, 1.5f + bob, 0), 1.3f, .72f, .95f, skin, -m_facing);
+    Box(at(0, 1.38f + bob, 0), 1.18f, .77f, .18f, fur, -m_facing);
+    Box(at(0, 2.46f + bob, 0), .62f, .63f, .65f, skin, -m_facing);
+    Box(at(0, 3.03f + bob, -.03f), .71f, .70f, .22f, leather, -m_facing);
+
+    for (int side : {-1, 1})
+        Box(at(side * .16f, 2.79f + bob, .33f), .10f, .04f, .09f, Window, -m_facing);
+    Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
+    Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
+
     if (m_scaleStudy)
     {
-        const float scale=StudyPlayerHeight/3.25f;
-        for (size_t i=firstFace;i<m_faces.size();++i)
-            for (V& p : m_faces[i].vertices)
-                p={m_player.x+(p.x-m_player.x)*scale,m_player.y+(p.y-m_player.y)*scale,
-                   m_player.z+(p.z-m_player.z)*scale};
+        const float scale = StudyPlayerHeight / 3.25f;
+
+        for (size_t i = firstFace; i < m_faces.size(); ++i)
+            for (V &p : m_faces[i].vertices)
+                p = {m_player.x + (p.x - m_player.x) * scale, m_player.y + (p.y - m_player.y) * scale,
+                     m_player.z + (p.z - m_player.z) * scale};
     }
-    const float actorScale=m_sceneGraph.Find(m_playerActor)->WorldTransform().scale;
-    if(actorScale!=1.f)
-        for(size_t i=firstFace;i<m_faces.size();++i) for(V& p:m_faces[i].vertices)
-            p={m_player.x+(p.x-m_player.x)*actorScale,m_player.y+(p.y-m_player.y)*actorScale,
-               m_player.z+(p.z-m_player.z)*actorScale};
-    m_capturingPlayer=false; m_currentActor=previousActor;
+
+    const float actorScale = m_sceneGraph.Find(m_playerActor)->WorldTransform().scale;
+
+    if (actorScale != 1.f)
+        for (size_t i = firstFace; i < m_faces.size(); ++i)
+            for (V &p : m_faces[i].vertices)
+                p = {m_player.x + (p.x - m_player.x) * actorScale, m_player.y + (p.y - m_player.y) * actorScale,
+                     m_player.z + (p.z - m_player.z) * actorScale};
+    m_capturingPlayer = false;
+    m_currentActor = previousActor;
 }

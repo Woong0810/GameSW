@@ -5,47 +5,108 @@
 #include <cstddef>
 #include <vector>
 
-struct BuildingVector { float x, y, z; };
-struct BuildingFace { std::array<BuildingVector,3> vertices; Color color; ActorId actor=0; bool visible=true; };
-struct BuildingObstacle { BuildingVector base; float width, depth, height, angle; bool enabled=true; ActorId actor=0; };
+struct BuildingVector
+{
+    float x, y, z;
+};
 
-enum class BuildingBlock { StreetSample, Market, Workshops, Services, Guild, Exchange, Branch, Station, Lodging, Logistics, DistrictInfill };
-enum class BuildingUse { Unassigned, Shop, Residence, Inn, Workshop, Administration, GuildWing, Exchange, GuildBranch, Warehouse, Wholesale };
+struct BuildingFace
+{
+    std::array<BuildingVector, 3> vertices;
+    Color color;
+    ActorId actor = 0;
+    bool visible = true;
+};
+
+struct BuildingObstacle
+{
+    BuildingVector base;
+    float width, depth, height, angle;
+    bool enabled = true;
+    ActorId actor = 0;
+};
+
+enum class BuildingBlock
+{
+    StreetSample,
+    Market,
+    Workshops,
+    Services,
+    Guild,
+    Exchange,
+    Branch,
+    Station,
+    Lodging,
+    Logistics,
+    DistrictInfill
+};
+enum class BuildingUse
+{
+    Unassigned,
+    Shop,
+    Residence,
+    Inn,
+    Workshop,
+    Administration,
+    GuildWing,
+    Exchange,
+    GuildBranch,
+    Warehouse,
+    Wholesale
+};
 
 // Local geometry is immutable after creation. Side stays in the key to preserve
 // mirrored facade details and the prototype's baked face shading exactly.
-enum class InteriorProp { None, Crates, Timber, Workbench, Laundry };
-struct BuildingModelKey { int side=1, variant=0; InteriorProp prop=InteriorProp::None; int npc=-1,pose=0; };
+enum class InteriorProp
+{
+    None,
+    Crates,
+    Timber,
+    Workbench,
+    Laundry
+};
+
+struct BuildingModelKey
+{
+    int side = 1, variant = 0;
+    InteriorProp prop = InteriorProp::None;
+    int npc = -1, pose = 0;
+};
+
 struct BuildingMesh
 {
     std::vector<BuildingFace> faces;
     std::vector<BuildingObstacle> obstacles;
 };
+
 struct BuildingPlacement
 {
     BuildingModelKey model;
     BuildingVector position;
-    float angle=0;
-    BuildingVector scale={1,1,1};
-    int district=0; // 0 identifies the isolated street sample, not a city district.
-    BuildingBlock block=BuildingBlock::StreetSample;
-    BuildingUse use=BuildingUse::Unassigned;
-    int parcel=-1; // District plan lot index; -1 denotes an isolated sample.
+    float angle = 0;
+    BuildingVector scale = {1, 1, 1};
+    int district = 0; // 0 identifies the isolated street sample, not a city district.
+    BuildingBlock block = BuildingBlock::StreetSample;
+    BuildingUse use = BuildingUse::Unassigned;
+    int parcel = -1; // District plan lot index; -1 denotes an isolated sample.
 };
+
 struct BuildingInstance
 {
     BuildingPlacement placement;
+
     // meshFaceEnd never includes per-facility attachments; faceEnd does.
     size_t faceBegin, meshFaceEnd, faceEnd, obstacleBegin, obstacleEnd, fadeGroup;
-    bool active=true;
+    bool active = true;
 };
 
 class PrototypeBuildingLibrary
 {
 public:
     static size_t ModelIndex(BuildingModelKey key);
-    const BuildingMesh& Get(BuildingModelKey key);
+    const BuildingMesh &Get(BuildingModelKey key);
     size_t CachedModelCount() const;
+
 private:
-    std::array<BuildingMesh,SharedModelCount> m_models;
+    std::array<BuildingMesh, SharedModelCount> m_models;
 };
