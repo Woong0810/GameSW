@@ -18,7 +18,7 @@ public:
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
     void InteractNpc();
-    bool CloseNpcDialogue();
+    void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
 
     size_t StaticTriangleCount() const

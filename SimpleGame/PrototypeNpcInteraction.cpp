@@ -169,14 +169,12 @@ void PrototypeWorld::InteractNpc()
         CloseNpcDialogue();
 }
 
-bool PrototypeWorld::CloseNpcDialogue()
+void PrototypeWorld::CloseNpcDialogue()
 {
-    const bool wasOpen = m_dialogueNpc != 0;
     m_dialogueNpc = 0;
     m_dialoguePage = 0;
     m_dialogueRole.clear();
     m_dialogueText.clear();
-    return wasOpen;
 }
 
 void PrototypeWorld::AdjustPlayerSpeed(int direction)
@@ -200,8 +198,8 @@ void PrototypeWorld::DrawInteractionHud()
         m_renderer.Rect(24 * u, y, w - 48 * u, 112 * u, {.035f, .045f, .06f, .97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
-        m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료 · Esc 닫기" : L"F 다음 대사 · Esc 닫기",
-                        {.7f, .8f, .8f, 1}, 14 * u, w - 80 * u);
+        m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
+                        14 * u, w - 80 * u);
     }
     else if (m_nearbyNpc)
     {

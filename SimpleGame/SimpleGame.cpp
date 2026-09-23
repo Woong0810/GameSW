@@ -146,9 +146,6 @@ void KeyDown(unsigned char key, int, int)
 
     if (key == 27)
     {
-        if (world->CloseNpcDialogue())
-            return;
-
         glutLeaveMainLoop();
         return;
     }
@@ -347,7 +344,7 @@ int main(int argc, char **argv)
     std::cout << "0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
               << "Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
               << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
-              << "F talk/next/close | ESC closes dialogue first | speed 0.5x to 8x, step 0.5x\n"
+              << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
               << "TAB walk/observation | R reset player and camera | H HUD\n"
               << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
               << "F1 measurements | F2 lighting | ESC close\n"
