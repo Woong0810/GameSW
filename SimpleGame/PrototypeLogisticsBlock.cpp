@@ -114,7 +114,7 @@ void PrototypeWorld::BuildLogisticsBlock()
 
     for (V p : {V{219, 0, 9}, V{263, 0, -9}, V{285, 0, 26}})
         MarketLamp(p);
-    AddLandmark({{216, .1f, 0}, L"13 도매·물류 진입 · 시작 위치"});
+    AddLandmark({{216, .1f, 0}, L"19 도매·물류 진입 · 시작 위치"});
     AddLandmark({{254, 7, -28}, L"공동 물류 창고 · 화물 출입문"});
     AddLandmark({{254, .1f, -15}, L"하역 마당 · 대로와 분리"});
     AddLandmark({{225, 6, 11.5f}, L"도매·물류 블록 · 일반 지부"});

@@ -351,9 +351,9 @@ void PrototypeWorld::DrawStudyHud()
     const bool exchangeBlock = m_marketStudy && (m_observing ? m_cameraX : m_player.x) > 98;
     const bool logisticsBlock = m_lodgingStudy && (m_observing ? m_cameraX : m_player.x) >= 214;
     const bool stationBlock = m_marketStudy && !logisticsBlock && (m_observing ? m_cameraX : m_player.x) > 146;
-    const wchar_t *marketTitle = m_lodgingStudy  ? (logisticsBlock ? L"13 · 도매·물류 거리"
-                                                    : stationBlock ? L"G · 공용 승강장"
-                                                                   : L"12 · 숙박·주거 거리")
+    const wchar_t *marketTitle = m_lodgingStudy  ? (logisticsBlock ? L"19 · 도매·물류 거리"
+                                                    : stationBlock ? L"18 · 공용 승강장"
+                                                                   : L"17 · 숙박·주거 거리")
                                  : stationBlock  ? L"5구역 · 공용 승강장"
                                  : exchangeBlock ? (northBlock ? L"5구역 · 환전소 거리" : L"5구역 · 지부 골목")
                                  : eastBlock     ? (northBlock ? L"5구역 · 탐험가 길드 본점" : L"5구역 · 생활시설 거리")

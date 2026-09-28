@@ -126,7 +126,7 @@ void PrototypeWorld::BuildLodgingBlock()
 
     for (V p : {V{102, 0, -9}, V{139, 0, 9}, V{110, 0, 26}, V{75, 0, -8}})
         MarketLamp(p);
-    AddLandmark({{89, 4, -24}, L"12 숙박·주거 · 안뜰 여관"});
+    AddLandmark({{89, 4, -24}, L"17 숙박·주거 · 안뜰 여관"});
     AddLandmark({{89, .1f, -12}, L"여관 안뜰 진입"});
     AddLandmark({{129.5f, 6, -15}, L"숙박·주거 블록 · 일반 지부"});
     AddLandmark({{107, .1f, 23}, L"중산층 주거 · 순환 골목"});

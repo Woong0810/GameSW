@@ -287,5 +287,5 @@ void PrototypeWorld::BuildStationBlock()
     AddLandmark({{182.5f, 3.4f, 15}, L"요금·목적지 안내판"});
     AddLandmark({{177, .1f, 3.8f}, L"승강장 앞"});
     AddLandmark({{210, .1f, 0}, L"마차 출발 대로"});
-    AddLandmark({{148, .1f, 0}, (m_lodgingStudy || m_districtWorld) ? L"12 숙박·주거 연결로" : L"지부 골목 연결로"});
+    AddLandmark({{148, .1f, 0}, (m_lodgingStudy || m_districtWorld) ? L"17 숙박·주거 연결로" : L"지부 골목 연결로"});
 }

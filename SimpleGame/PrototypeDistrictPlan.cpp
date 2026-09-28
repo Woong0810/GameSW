@@ -121,11 +121,11 @@ void PrototypeWorld::BuildDistrictPlan()
                                {.02f, .15f, .29f, .45f, .60f, .75f, .88f, .98f}};
 
     // Parcel edges shift at junctions. Interior alleys will be authored after review.
-    const wchar_t *names[21] = {L"01 대로 상업", L"02 전문 점포",   L"D 길드 본점",   L"E 환전소",     L"03 혼합 상업",
-                                L"C 행정·생활",  L"04 중산층 주거", L"05 골목 상업",  L"F 기존 지부",  L"06 여관·주점",
-                                L"07 전문 상점", L"A 시장",         L"08 점포·주거",  L"09 공방 상가", L"10 외곽 혼합",
-                                L"11 창고·하역", L"12 숙박·주거",   L"G 공용 승강장", L"13 도매·물류", L"B 여관·공방",
-                                L"14 공방·주거"};
+    const wchar_t *names[21] = {L"01 대로 상업", L"02 전문 점포",   L"03 길드 본점",   L"04 환전소",    L"05 혼합 상업",
+                                L"06 행정·생활", L"07 중산층 주거", L"08 골목 상업",   L"09 기존 지부", L"10 여관·주점",
+                                L"11 전문 상점", L"12 시장",        L"13 점포·주거",   L"14 공방 상가", L"15 외곽 혼합",
+                                L"16 창고·하역", L"17 숙박·주거",   L"18 공용 승강장", L"19 도매·물류", L"20 여관·공방",
+                                L"21 공방·주거"};
     const auto isAnchor = [](int i) { return i == 2 || i == 3 || i == 5 || i == 8 || i == 11 || i == 17 || i == 19; };
 
     for (int row = 0; row < 3; ++row)
@@ -330,10 +330,11 @@ void PrototypeWorld::DrawDistrictPlanHud()
 
     m_renderer.Rect(20 * u, 18 * u, w - 40 * u, 82 * u, ink);
     m_renderer.Text(36 * u, 27 * u, L"5구역 컴멜비 · 주요 도로와 블록 분산 배치안", white, 22 * u, w - 72 * u);
-    m_renderer.Text(36 * u, 56 * u, L"A 시장 · B 여관/공방 · C 행정/생활 · D 본점 · E 환전소 · F 기존 지부 · G 승강장",
-                    white, 13 * u, w - 72 * u);
-    m_renderer.Text(36 * u, 79 * u, L"마름모: 일반 지부 20곳(D 본점 제외) / 01~14 일반 블록 / 청록: 구역 연결점 5곳",
-                    muted, 12 * u, w - 72 * u);
+    m_renderer.Text(36 * u, 56 * u,
+                    L"12 시장 · 20 여관/공방 · 06 행정/생활 · 03 본점 · 04 환전소 · 09 지부 · 18 승강장", white, 13 * u,
+                    w - 72 * u);
+    m_renderer.Text(36 * u, 79 * u, L"마름모: 일반 지부 20곳(03 본점 제외) / 01~21 블록 / 청록: 구역 연결점 5곳", muted,
+                    12 * u, w - 72 * u);
     m_renderer.Rect(20 * u, h - 103 * u, w - 40 * u, 83 * u, ink);
     m_renderer.Text(36 * u, h - 94 * u,
                     L"1 전체 · 2 사선 · 3 시장 · 4 본점/환전 · 5 행정 · 6/N 승강장 · 7/B 지부 · R 전체 복귀", white,
