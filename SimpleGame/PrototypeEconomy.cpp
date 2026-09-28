@@ -44,9 +44,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     if (!m_inventoryOpen)
         return false;
 
-    if (key == 8)
-        m_inventoryOpen = m_exchangeOpen = false;
-    else if (m_exchangeOpen && key >= '1' && key <= '3')
+    if (m_exchangeOpen && key >= '1' && key <= '3')
     {
         m_exchangeGrade = key == '1' ? 9 : key == '2' ? 8 : 0;
         m_exchangeResult.clear();
@@ -124,7 +122,7 @@ void PrototypeWorld::DrawEconomyHud()
         m_renderer.Text(px, py, value, color, size * u, 530 * u);
     };
     m_renderer.Rect(x, y, 570 * u, 430 * u, ink);
-    text(x + 20 * u, y + 16 * u, L"인벤토리                         I / Backspace 닫기", white, 21);
+    text(x + 20 * u, y + 16 * u, L"인벤토리                         I 닫기", white, 21);
     text(x + 20 * u, y + 52 * u, L"소유 스톤  " + std::to_wstring(m_inventory.Stones()), gold, 20);
 
     for (int row = 0; row < 2; ++row)
@@ -183,7 +181,7 @@ void PrototypeWorld::DrawEconomyHud()
     m_renderer.Rect(ex + 20 * u, y + 266 * u, 260 * u, 42 * u,
                     ready ? Color{.24f, .35f, .29f, 1} : Color{.15f, .16f, .17f, 1});
     text(ex + 34 * u, y + 275 * u, ready ? L"F 환전하기" : L"환전할 수 없습니다", ready ? white : muted);
-    text(ex + 310 * u, y + 275 * u, L"Backspace 취소", muted);
+    text(ex + 310 * u, y + 275 * u, L"I 닫기", muted);
     text(ex + 20 * u, y + 331 * u, m_exchangeResult, gold, 14);
     text(ex + 20 * u, y + 387 * u, L"확정하면 선택한 마석이 차감되고 스톤이 지급됩니다.", muted, 14);
 }

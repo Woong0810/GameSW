@@ -165,9 +165,6 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'r')
         world->ResetStudy();
 
-    if (key == '\t')
-        world->ToggleObservation();
-
     if (lower == 'h')
         world->ToggleHud();
 
@@ -225,7 +222,7 @@ void KeyDown(unsigned char key, int, int)
             world->InteractNpc();
     }
 
-    if (lower == '+' || lower == '=')
+    if (lower == '+')
         world->AdjustPlayerSpeed(1);
 
     if (lower == '-')
@@ -350,27 +347,27 @@ int main(int argc, char **argv)
     glutIgnoreKeyRepeat(1);
     lastTick = std::chrono::steady_clock::now();
     glutIdleFunc(Idle);
-    std::cout << "0 Commelby market (default) | 8 district layout | 9 approved street sample\n"
-              << "Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
+    std::cout << "Default: K integrated district 5 (21 blocks). K rebuilds scene and resets test inventory.\n"
+              << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
               << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
               << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
               << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
-              << "I inventory | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | Backspace cancel\n"
+              << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"
               << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
-              << "TAB walk/observation | R reset player and camera | H HUD\n"
-              << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
-              << "F1 measurements | F2 lighting | ESC close\n"
+              << "K scene: R return to market | G teleport to next facility | H base HUD\n"
+              << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
+              << "K camera only: 4 market | 5 inn/workshop | 6 administration | 7 guild HQ\n"
+              << "K camera only: B branch | N carriage station | T exchange | Y lodging | U logistics\n"
+              << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
+              << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
+              << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
+              << "K NPC schedule: M advance 4 hours | X pause/resume\n"
+              << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
               << "Occluding buildings always fade automatically, independently of post FX.\n"
               << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
               << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-              << "Step 04: five connected district 5 blocks, 60 building wings and 4 stalls.\n"
-              << "Start at the exchange forecourt. R or 0 returns there; walk west to the guild.\n"
-              << "Walk north from the market to the inn courtyard and workshop lanes.\n"
-              << "1 all blocks | 4 inn/workshops | 5 public services | 6 guild HQ | 7 exchange | 2 resume walk\n"
-              << "Guild HQ: east from the northern market junction, or north via the service rear lanes.\n"
-              << "Walk east through the market alleys to the administration, transit stop and shops.\n"
               << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
-              << "F1 shows local place names in the market; scene changes reset the view.\n"
+              << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys/wheel remain active.\n"
               << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
 

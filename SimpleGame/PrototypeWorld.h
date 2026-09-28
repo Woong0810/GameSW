@@ -77,7 +77,6 @@ public:
     void Focus(int view);
     void TogglePitch();
     void FollowPlayer();
-    void ToggleObservation();
     void ResetStudy();
     void SelectStudy(bool layout);
     void SelectMarketStudy();

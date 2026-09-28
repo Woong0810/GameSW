@@ -448,14 +448,6 @@ void PrototypeWorld::FollowPlayer()
     m_cameraHeight = m_player.y + (m_scaleStudy ? 1.5f : 2.f);
 }
 
-void PrototypeWorld::ToggleObservation()
-{
-    if (m_observing)
-        FollowPlayer();
-    else
-        Focus(1);
-}
-
 void PrototypeWorld::Block(V base, float width, float depth, float height, float angle)
 {
     const ActorId actor = m_currentActor ? m_currentActor : (!m_faces.empty() ? m_faces.back().actor : m_actorParent);

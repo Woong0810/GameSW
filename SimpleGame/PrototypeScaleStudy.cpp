@@ -73,17 +73,9 @@ void PrototypeWorld::ResetStudy()
         return;
     }
 
-    if (m_districtPlan)
-    {
-        DistrictPlanFocus(1);
+    // Map overview belongs to key 1; R only resets a walking position.
+    if (m_districtPlan || m_layoutStudy)
         return;
-    }
-
-    if (m_layoutStudy)
-    {
-        LayoutFocus(1);
-        return;
-    }
 
     if (!m_scaleStudy)
     {
@@ -110,6 +102,10 @@ void PrototypeWorld::ResetStudy()
 
 void PrototypeWorld::StudyFocus(int view)
 {
+    // N is the sole station shortcut in the lodging sample.
+    if (m_lodgingStudy && view == 6)
+        return;
+
     if (m_lodgingStudy && view != 2 && view != 3)
     {
         if (!m_observing)
@@ -137,7 +133,7 @@ void PrototypeWorld::StudyFocus(int view)
             m_zoom = 4;
         }
 
-        if (view == 6 || view == 11)
+        if (view == 11)
         {
             m_cameraX = 180;
             m_zoom = 3.2f;
@@ -388,12 +384,11 @@ void PrototypeWorld::DrawStudyHud()
     }
 
     m_renderer.Rect(20 * u, h - 215 * u, w - 40 * u, 85 * u, panel);
-    m_renderer.Text(36 * u, h - 204 * u,
-                    L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치", white,
-                    14 * u, w - 72 * u);
+    m_renderer.Text(36 * u, h - 204 * u, L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · R 시작 위치",
+                    white, 14 * u, w - 72 * u);
     m_renderer.Text(
         36 * u, h - 178 * u,
-        m_lodgingStudy ? L"1 전체  2 보행  3 높은 보행  4 여관  5 주거  6/N 승강장  7 도매·물류  B 물류 지부"
+        m_lodgingStudy ? L"1 전체  2 보행  3 높은 보행  4 여관  5 주거  N 승강장  7 도매·물류  B 물류 지부"
         : m_marketStudy
             ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  N 승강장  0 초기화  8 배치도  9 거리"
             : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",

@@ -74,11 +74,11 @@ void PrototypeWorld::DrawHud()
                     muted, 13 * u, 190 * u);
 
     m_renderer.Rect(22 * u, h - 202 * u, w - 44 * u, 70 * u, ink);
-    m_renderer.Text(
-        40 * u, h - 190 * u,
-        m_observing ? L"관찰 모드 | WASD 카메라 이동   휠 확대   Q / E 회전   V 시점 높이   R / Tab 플레이어 복귀"
-                    : L"WASD 이동   왼쪽 Shift 달리기   휠 확대   Q / E 회전   V 시점 높이   Tab 도시 관찰   R 추적",
-        ivory, 15 * u, w - 80 * u);
+    m_renderer.Text(40 * u, h - 190 * u,
+                    m_observing
+                        ? L"관찰 모드 | WASD 카메라 이동   휠 확대   Q / E 회전   V 시점 높이   R 플레이어 복귀"
+                        : L"WASD 이동   왼쪽 Shift 달리기   휠 확대   Q / E 회전   V 시점 높이   1 도시 관찰   R 추적",
+                    ivory, 15 * u, w - 80 * u);
     m_renderer.Text(
         40 * u, h - 162 * u,
         L"관찰: 1 전체  2 성문  3 왕성  4 주거  5 상업  6 노움트리  7 비프론 | F1 구역명  F3 후처리  H 안내", muted,
