@@ -285,7 +285,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     chunk.generatedRoadBegin = m_roads.size();
     const auto &lot = m_planLots[chunk.lot];
     DistrictCore core;
-    const bool hasCore = DistrictCoreLayout(chunk.lot, core);
+    const bool hasCore = DistrictCoreLayout(chunk.lot, core, true);
     chunk.faceBegin = m_faces.size();
     chunk.obstacleBegin = m_obstacles.size();
     chunk.instanceBegin = m_buildingInstances.size();
@@ -310,7 +310,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     const auto &q = lot.boundary;
 
     // Align the template with the average tangent of this parcel. No building scaling.
-    const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
+    const float angle = DistrictLayoutAngle(q);
     const float c = std::cos(angle), s = std::sin(angle);
     const auto transform = [&](V p) -> V {
         const float x = p.x - core.origin.x + core.offset.x, z = p.z - core.origin.z + core.offset.z;
@@ -371,6 +371,8 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         BuildWorkshopBlock();
         break;
     }
+
+    OrientDistrictFrontages(instanceBegin, labelBegin, angle);
 
     // Transform every representation together, including CPU faces, collision,
     // GPU placement, facade attachments, lamps and labels.

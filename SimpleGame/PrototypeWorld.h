@@ -276,7 +276,9 @@ private:
         bool hasBranch = false, exitsAlongZ = false;
     };
 
-    static bool DistrictCoreLayout(size_t lot, DistrictCore &core);
+    bool DistrictCoreLayout(size_t lot, DistrictCore &core, bool cameraFacing = false) const;
+    static float DistrictLayoutAngle(const std::array<V, 4> &boundary);
+    void OrientDistrictFrontages(size_t instanceBegin, size_t labelBegin, float blockAngle);
     void VisitDistrictCore(size_t lot);
     size_t m_reviewCore = 0;
     void LoadDistrictChunk(size_t index);

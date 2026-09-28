@@ -55,7 +55,7 @@ void PrototypeWorld::BuildTransportStop(size_t index)
     if (index == 17)
     {
         // Existing ticket attendant is authored at (178, 9), station origin (180, 0).
-        const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
+        const float angle = DistrictLayoutAngle(q);
         boarding = {lot.center.x - 2 * std::cos(angle) - 7 * std::sin(angle), .04f,
                     lot.center.z - 2 * std::sin(angle) + 7 * std::cos(angle)};
         center = boarding;

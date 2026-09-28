@@ -281,6 +281,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
             for (V p : face.vertices)
             {
                 extent[variant].x = (std::max)(extent[variant].x, std::abs(p.x));
+                extent[variant].y = (std::max)(extent[variant].y, p.y);
                 extent[variant].z = (std::max)(extent[variant].z, std::abs(p.z));
             }
 
@@ -292,83 +293,129 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         float angle;
         int variant;
         BuildingUse use;
+        float halfX, halfZ;
     };
 
     std::vector<Candidate> buildings;
 
-    for (int row = static_cast<int>(std::floor(low.z / stepZ)); row <= static_cast<int>(std::ceil(high.z / stepZ));
-         ++row)
-        for (int col = static_cast<int>(std::floor(low.x / stepX)); col <= static_cast<int>(std::ceil(high.x / stepX));
-             ++col)
-        {
-            const unsigned seed = Hash(static_cast<int>(id) * 7919 + (row + 128) * 193 + col + 128);
-            const int variant = kind == Kind::Residential || kind == Kind::Warehouse ? 2 : static_cast<int>(seed % 3);
-            V scale = {.96f + (seed % 3) * .035f, .94f + ((seed / 3) % 4) * .045f, .94f + ((seed / 13) % 3) * .04f};
-            BuildingUse use = BuildingUse::Shop;
-
-            if (kind == Kind::Residential)
-                use = BuildingUse::Residence;
-
-            if (kind == Kind::Workshop)
+    // Keep the original grid first; then fit full-sized buildings into remaining
+    // gaps on a half-cell grid. Never remove a first-pass building for density.
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        const float gridX = pass == 0 ? stepX : stepX * .5f;
+        const float gridZ = pass == 0 ? stepZ : stepZ * .5f;
+        for (int row = static_cast<int>(std::floor(low.z / gridZ)); row <= static_cast<int>(std::ceil(high.z / gridZ));
+             ++row)
+            for (int col = static_cast<int>(std::floor(low.x / gridX));
+                 col <= static_cast<int>(std::ceil(high.x / gridX)); ++col)
             {
-                use = BuildingUse::Workshop;
-                scale.x = 1.15f;
-                scale.z = 1.18f;
-            }
+                const unsigned seed = Hash(static_cast<int>(id) * 7919 + (row + 128) * 193 + col + 128);
+                const int variant =
+                    kind == Kind::Residential || kind == Kind::Warehouse ? 2 : static_cast<int>(seed % 3);
+                V scale = {.96f + (seed % 3) * .035f, .94f + ((seed / 3) % 4) * .045f, .94f + ((seed / 13) % 3) * .04f};
+                BuildingUse use = BuildingUse::Shop;
 
-            if (kind == Kind::Warehouse)
-            {
-                use = BuildingUse::Warehouse;
-                scale = {1.45f, .72f, 1.55f};
-            }
+                if (kind == Kind::Residential)
+                    use = BuildingUse::Residence;
 
-            if (kind == Kind::Lodging)
-                use = seed % 4 == 0 ? BuildingUse::Inn : seed % 3 == 0 ? BuildingUse::Shop : BuildingUse::Residence;
-            const V p = {(col + .5f) * stepX, 0, (row + .5f) * stepZ};
-
-            // Also fit the unscaled branch which may replace the first candidate.
-            const float hx = extent[variant].z * (std::max)(1.f, scale.z) + .35f;
-            const float hz = extent[variant].x * (std::max)(1.f, scale.x) + .35f;
-            bool valid = true;
-
-            for (float x : {-hx, hx})
-                for (float z : {-hz, hz})
-                    for (size_t e = 0; e < 4; ++e)
-                    {
-                        const V a = boundary[e], b = boundary[(e + 1) % 4];
-                        const float dx = b.x - a.x, dz = b.z - a.z;
-
-                        if (dx * (p.z + z - a.z) - dz * (p.x + x - a.x) < std::hypot(dx, dz) * 1.5f)
-                            valid = false;
-                    }
-
-            if (hasCore && std::abs(p.x - core.offset.x) < keepX + hx && std::abs(p.z - core.offset.z) < keepZ + hz)
-                valid = false;
-
-            for (const auto &lane : lanes)
-            {
-                float enter, leave;
-                const float pad = lane.width * .5f + .35f;
-
-                if (intersects(lane.a, lane.b, p.x - hx - pad, p.x + hx + pad, p.z - hz - pad, p.z + hz + pad, enter,
-                               leave))
+                if (kind == Kind::Workshop)
                 {
-                    valid = false;
-                    break;
+                    use = BuildingUse::Workshop;
+                    scale.x = 1.15f;
+                    scale.z = 1.18f;
                 }
+
+                if (kind == Kind::Warehouse)
+                {
+                    use = BuildingUse::Warehouse;
+                    scale = {1.45f, .72f, 1.55f};
+                }
+
+                if (kind == Kind::Lodging)
+                    use = seed % 4 == 0 ? BuildingUse::Inn : seed % 3 == 0 ? BuildingUse::Shop : BuildingUse::Residence;
+                const V p = {(col + .5f) * gridX, 0, (row + .5f) * gridZ};
+
+                // Also fit the unscaled branch which may replace the first candidate.
+                const float hx = extent[variant].z * (std::max)(1.f, scale.z) + .35f;
+                const float hz = extent[variant].x * (std::max)(1.f, scale.x) + .35f;
+                bool valid = true;
+
+                for (float x : {-hx, hx})
+                    for (float z : {-hz, hz})
+                        for (size_t e = 0; e < 4; ++e)
+                        {
+                            const V a = boundary[e], b = boundary[(e + 1) % 4];
+                            const float dx = b.x - a.x, dz = b.z - a.z;
+
+                            if (dx * (p.z + z - a.z) - dz * (p.x + x - a.x) < std::hypot(dx, dz) * 1.5f)
+                                valid = false;
+                        }
+
+                if (hasCore && std::abs(p.x - core.offset.x) < keepX + hx && std::abs(p.z - core.offset.z) < keepZ + hz)
+                    valid = false;
+
+                for (const auto &lane : lanes)
+                {
+                    float enter, leave;
+                    const float pad = lane.width * .5f + .35f;
+
+                    if (intersects(lane.a, lane.b, p.x - hx - pad, p.x + hx + pad, p.z - hz - pad, p.z + hz + pad,
+                                   enter, leave))
+                    {
+                        valid = false;
+                        break;
+                    }
+                }
+
+                if (!valid)
+                    continue;
+
+                for (const auto &existing : buildings)
+                    if (std::abs(p.x - existing.local.x) < hx + existing.halfX + 1.f &&
+                        std::abs(p.z - existing.local.z) < hz + existing.halfZ + 1.f)
+                    {
+                        valid = false;
+                        break;
+                    }
+                if (!valid)
+                    continue;
+
+                // New filler must not take the view corridor of a main facility.
+                // This does not discard any building accepted on the original grid.
+                if (pass == 1 && hasCore)
+                {
+                    const float length = (std::max)(0.f, extent[variant].y * scale.y - 1.f) / std::tan(.7f) + 2.f;
+                    for (size_t i = chunk.instanceBegin; i < m_buildingInstances.size(); ++i)
+                    {
+                        const auto &main = m_buildingInstances[i].placement;
+                        if (main.model.prop != InteriorProp::None || main.model.npc >= 0 ||
+                            main.use == BuildingUse::Residence || main.use == BuildingUse::Unassigned)
+                            continue;
+
+                        const float front = -main.model.side * (4.25f * main.scale.x + 2.f);
+                        const V entrance = local({main.position.x + front * std::cos(main.angle), 0,
+                                                  main.position.z + front * std::sin(main.angle)});
+                        const V end = {entrance.x + std::sin(angle + .4f) * length, 0,
+                                       entrance.z + std::cos(angle + .4f) * length};
+                        float enter, leave;
+                        if (intersects(entrance, end, p.x - hx - 1.f, p.x + hx + 1.f, p.z - hz - 1.f, p.z + hz + 1.f,
+                                       enter, leave))
+                        {
+                            valid = false;
+                            break;
+                        }
+                    }
+                }
+                if (!valid)
+                    continue;
+
+                const float facing = row % 2 == 0 ? Pi / 2 : -Pi / 2;
+                if (TransportReserved(world(p), std::hypot(hx, hz)))
+                    continue;
+
+                buildings.push_back({p, scale, angle + facing, variant, use, hx, hz});
             }
-
-            if (!valid)
-                continue;
-
-            if (seed % 17 == 0 && kind != Kind::Commerce)
-                continue; // Small courtyards / work yards.
-            const float facing = row % 2 == 0 ? Pi / 2 : -Pi / 2;
-            if (TransportReserved(world(p), std::hypot(hx, hz)))
-                continue;
-
-            buildings.push_back({p, scale, angle + facing, variant, use});
-        }
+    }
 
     std::stable_sort(buildings.begin(), buildings.end(), [](const Candidate &a, const Candidate &b) {
         return std::hypot(a.local.x, a.local.z) < std::hypot(b.local.x, b.local.z);
@@ -388,6 +435,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         {
             p.use = BuildingUse::GuildBranch;
             p.scale = {1, 1, 1};
+            if (-std::sin(p.angle + .4f) < 0)
+                p.angle += Pi;
         }
 
         const V position = world(p.local);

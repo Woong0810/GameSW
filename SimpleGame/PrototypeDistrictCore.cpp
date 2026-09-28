@@ -2,7 +2,68 @@
 #include "PrototypeWorld.h"
 #include <cmath>
 
-bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core)
+float PrototypeWorld::DistrictLayoutAngle(const std::array<V, 4> &q)
+{
+    constexpr float Pi = 3.14159265359f;
+    float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
+    // Parcel tangent has two equivalent directions. Local +Z is the authored
+    // facility forecourt: choose the direction facing the default yaw (0.4).
+    if (std::cos(angle + .4f) < 0)
+        angle += Pi;
+    return std::remainder(angle, 2 * Pi);
+}
+
+void PrototypeWorld::OrientDistrictFrontages(size_t instanceBegin, size_t labelBegin, float blockAngle)
+{
+    constexpr float Pi = 3.14159265359f;
+    // Record label ownership before any rotations. Freestanding street labels
+    // stay in place; labels close to the original facade follow that facade.
+    std::vector<size_t> owners(m_landmarks.size() - labelBegin, m_buildingInstances.size());
+    for (size_t l = labelBegin; l < m_landmarks.size(); ++l)
+    {
+        float nearest = 3.f;
+        for (size_t i = instanceBegin; i < m_buildingInstances.size(); ++i)
+        {
+            const auto &p = m_buildingInstances[i].placement;
+            const float front = -p.model.side * 4.25f * p.scale.x;
+            const float x = p.position.x + front * std::cos(p.angle);
+            const float z = p.position.z + front * std::sin(p.angle);
+            const float distance = std::hypot(m_landmarks[l].position.x - x, m_landmarks[l].position.z - z);
+            if (distance < nearest)
+            {
+                nearest = distance;
+                owners[l - labelBegin] = i;
+            }
+        }
+    }
+
+    for (size_t i = instanceBegin; i < m_buildingInstances.size(); ++i)
+    {
+        auto &instance = m_buildingInstances[i];
+        auto &p = instance.placement;
+        if (p.use == BuildingUse::Residence || p.use == BuildingUse::Unassigned || p.model.prop != InteriorProp::None ||
+            p.model.npc >= 0 || -p.model.side * std::sin(p.angle + blockAngle + .4f) >= 0)
+            continue;
+
+        const auto flip = [&](V point) -> V {
+            return {2 * p.position.x - point.x, point.y, 2 * p.position.z - point.z};
+        };
+        for (size_t f = instance.faceBegin; f < instance.faceEnd; ++f)
+            for (V &point : m_faces[f].vertices)
+                point = flip(point);
+        for (size_t o = instance.obstacleBegin; o < instance.obstacleEnd; ++o)
+        {
+            m_obstacles[o].base = flip(m_obstacles[o].base);
+            m_obstacles[o].angle += Pi;
+        }
+        for (size_t l = labelBegin; l < m_landmarks.size(); ++l)
+            if (owners[l - labelBegin] == i)
+                m_landmarks[l].position = flip(m_landmarks[l].position);
+        p.angle += Pi;
+    }
+}
+
+bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cameraFacing) const
 {
     core = {};
 
@@ -84,6 +145,16 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core)
         return false;
     }
 
+    // Preserve the original world-space fitting offset when the parcel basis
+    // reverses. The asymmetric administration parcel needs this small shift.
+    const auto &q = m_planLots[lot].boundary;
+    const float original = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
+    if (cameraFacing && std::cos(original + .4f) < 0)
+    {
+        core.offset.x = -core.offset.x;
+        core.offset.z = -core.offset.z;
+    }
+
     return true;
 }
 
@@ -94,12 +165,12 @@ void PrototypeWorld::VisitDistrictCore(size_t index)
 
     DistrictCore core;
 
-    if (!DistrictCoreLayout(index, core))
+    if (!DistrictCoreLayout(index, core, true))
         return;
 
     const auto &lot = m_planLots[index];
     const auto &q = lot.boundary;
-    const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
+    const float angle = DistrictLayoutAngle(q);
     const float x = core.review.x + core.offset.x, z = core.review.z + core.offset.z;
     m_player = {lot.center.x + x * std::cos(angle) - z * std::sin(angle), .04f,
                 lot.center.z + x * std::sin(angle) + z * std::cos(angle)};
