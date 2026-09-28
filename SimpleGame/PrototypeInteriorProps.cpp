@@ -92,7 +92,7 @@ void PrototypeWorld::FillInteriorProps(size_t index)
             const V offset = offsets[(attempt + seed % 7) % 7];
             const V p = {building.position.x + offset.x * bc - offset.z * bs, .04f,
                          building.position.z + offset.x * bs + offset.z * bc};
-            bool clear = Inside(polygon, p.x, p.z);
+            bool clear = Inside(polygon, p.x, p.z) && !TransportReserved(p, radius);
 
             for (size_t edge = 0; clear && edge < 4; ++edge)
                 if (distanceToSegment(p, q[edge], q[(edge + 1) % 4]) < radius + 1.5f)

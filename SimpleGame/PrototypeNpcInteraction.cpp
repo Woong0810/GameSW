@@ -77,6 +77,11 @@ bool PrototypeWorld::CanTalkTo(const NpcState &npc) const
         std::abs(target.y - m_player.y) > 1.5f)
         return false;
 
+    return ClearInteractionPath({target.x, target.y, target.z});
+}
+
+bool PrototypeWorld::ClearInteractionPath(V target) const
+{
     // Intersect the sight segment with each enabled oriented obstacle at chest height.
     for (const auto &obstacle : m_obstacles)
     {
@@ -201,7 +206,7 @@ void PrototypeWorld::DrawInteractionHud()
         m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
                         14 * u, w - 80 * u);
     }
-    else if (m_nearbyNpc)
+    else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0)
     {
         const auto *actor = m_sceneGraph.Find(m_nearbyNpc);
         if (!actor)

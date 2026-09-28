@@ -32,6 +32,13 @@ void PrototypeWorld::ResetActors()
 {
     CloseNpcDialogue();
     m_nearbyNpc = 0;
+    m_transportMenu = m_transportDestination = -1;
+    m_transportMessage.clear();
+    m_playerStones = 10000;
+
+    for (auto &stop : m_transportStops)
+        stop.actor = 0;
+
     m_npcs.clear();
     m_npcBlocks.clear();
     m_gameMinutes = 6 * 60 + 50;

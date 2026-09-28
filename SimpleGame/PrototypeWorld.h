@@ -20,6 +20,8 @@ public:
     void InteractNpc();
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
+    bool InteractTransport();
+    bool TransportKey(unsigned char key);
 
     size_t StaticTriangleCount() const
     {
@@ -286,12 +288,32 @@ private:
     void DrawNpcHud();
 
     bool CanTalkTo(const NpcState &npc) const;
+    bool ClearInteractionPath(V target) const;
     void UpdateNpcInteraction();
     void DrawInteractionHud();
     ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
     int m_dialoguePage = 0;
     std::wstring m_dialogueRole, m_dialogueText;
     float m_playerSpeedMultiplier = 1.f;
+
+    struct TransportStop
+    {
+        size_t lot;
+        ActorId actor = 0;
+        V center{}, boarding{};
+    };
+
+    std::array<TransportStop, 5> m_transportStops = {{{1}, {5}, {10}, {17}, {19}}};
+    int m_transportMenu = -1, m_transportDestination = -1;
+    int m_playerStones = 10000;
+    std::wstring m_transportMessage;
+
+    void BuildTransportStop(size_t index);
+    bool TransportReserved(V point, float radius) const;
+    int NearbyTransport() const;
+    void UpdateTransport();
+    void TravelToStop(int destination);
+    void DrawTransportHud();
 
     struct NpcBlock
     {

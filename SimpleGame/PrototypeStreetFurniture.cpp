@@ -76,7 +76,7 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
     sites.erase(std::remove_if(
                     sites.begin(), sites.end(),
                     [&](const Site &site) {
-                        bool clear = true;
+                        bool clear = !TransportReserved(site.p, 1.2f);
 
                         for (const auto &road : m_roads)
                             if (road.actor != site.road)

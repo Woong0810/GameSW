@@ -150,6 +150,9 @@ void KeyDown(unsigned char key, int, int)
         return;
     }
 
+    if (world->TransportKey(lower))
+        return;
+
     if (lower == 'q')
         world->Rotate(-1);
 
@@ -220,7 +223,10 @@ void KeyDown(unsigned char key, int, int)
         world->ToggleNpcTime();
 
     if (lower == 'f')
-        world->InteractNpc();
+    {
+        if (!world->InteractTransport())
+            world->InteractNpc();
+    }
 
     if (lower == '+' || lower == '=')
         world->AdjustPlayerSpeed(1);
@@ -345,6 +351,7 @@ int main(int argc, char **argv)
               << "Layout: WASD pan | 1 overview | 2 top view | 3-7 district focus | R reset\n"
               << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
               << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
+              << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
               << "TAB walk/observation | R reset player and camera | H HUD\n"
               << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
               << "F1 measurements | F2 lighting | ESC close\n"

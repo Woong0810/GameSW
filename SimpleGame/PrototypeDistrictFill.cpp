@@ -284,6 +284,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
                 extent[variant].z = (std::max)(extent[variant].z, std::abs(p.z));
             }
 
+    BuildTransportStop(index);
+
     struct Candidate
     {
         V local, scale;
@@ -362,6 +364,9 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
             if (seed % 17 == 0 && kind != Kind::Commerce)
                 continue; // Small courtyards / work yards.
             const float facing = row % 2 == 0 ? Pi / 2 : -Pi / 2;
+            if (TransportReserved(world(p), std::hypot(hx, hz)))
+                continue;
+
             buildings.push_back({p, scale, angle + facing, variant, use});
         }
 

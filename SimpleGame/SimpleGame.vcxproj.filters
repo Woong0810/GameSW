@@ -69,6 +69,7 @@
     <ClCompile Include="NpcCollision.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcMovement.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeTransport.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcs.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeActors.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeBuildingLibrary.cpp">
