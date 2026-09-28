@@ -322,15 +322,15 @@ void PrototypeWorld::DrawLayoutHud()
     for (size_t i = 0; i < area.size(); ++i)
         ratios << names[i] << L" " << (total > 0 ? area[i] * 100 / total : 0) << L"%  ";
     m_renderer.Text(36 * u, 86 * u, ratios.str(), muted, 12 * u, w - 72 * u);
-    m_renderer.Rect(20 * u, h - 103 * u, w - 40 * u, 83 * u, ink);
+    m_renderer.Rect(20 * u, h - 213 * u, w - 40 * u, 83 * u, ink);
     m_renderer.Text(
-        36 * u, h - 93 * u,
+        36 * u, h - 203 * u,
         L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · 1 전체 · 2 평면 · R 초기화 · 9 거리 샘플 · 8 배치도", white,
         13 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 68 * u,
+    m_renderer.Text(36 * u, h - 178 * u,
                     L"3 카르논 · 4 주거 · 5 상업 · 6 노움트리 · 7 14구역 / 0 시장 거리 · L 도로 · F1 구역명 · H 안내",
                     muted, 13 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 43 * u,
+    m_renderer.Text(36 * u, h - 153 * u,
                     L"축약 배치 검토용: 실제 크기·도보 시간 아님 / 성문·왕성·키아르비스는 자리만 표시 / 세부 건물 없음",
                     muted, 12 * u, w - 72 * u);
 }

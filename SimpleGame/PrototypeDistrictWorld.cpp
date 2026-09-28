@@ -422,6 +422,9 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
             label.name = L"물류 블록 진입로";
     }
 
+    if (chunk.lot == 3)
+        m_exchangeApproach = transform(m_exchangeApproach);
+
     // Extend the authored street axis to the boulevard. Nearest-point routing
     // used to diverge diagonally from the parallel infill street, leaving slivers.
     // Search only the common road graph, never a previously generated block's connector.
@@ -675,15 +678,9 @@ void PrototypeWorld::DrawDistrictWorldHud()
                         std::to_wstring(m_loadedChunkOrder.size()) + L" / 건물 " + std::to_wstring(m_houses) +
                         L"동 / 지부 " + std::to_wstring(branches) + L"/20 / Actor " + std::to_wstring(ActorCount()),
                     muted, 13 * u, w - 72 * u);
-    m_renderer.Rect(20 * u, h - 104 * u, w - 40 * u, 84 * u, ink);
+    m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
     m_renderer.Text(
-        36 * u, h - 94 * u,
-        L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시장 · G 다음 시설로 이동",
+        36 * u, h - 151 * u,
+        L"WASD 이동 · Shift 달리기 · F 상호작용 · I 인벤토리 · G 시설 이동 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
         white, 12 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 68 * u,
-                    L"4 시장 · 5 여관/공방 · 6 행정 · 7 본점 · T 환전소 · B 지부 · N 승강장 · Y 숙박 · U 물류", muted,
-                    12 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 43 * u,
-                    L"1 전체 · 2/3 보행 · K 통합 · P 배치도 · J/0 이전 샘플 · F1 장소 · F10 성능 · I GPU 비교", muted,
-                    12 * u, w - 72 * u);
 }

@@ -34,7 +34,16 @@ void PrototypeWorld::ResetActors()
     m_nearbyNpc = 0;
     m_transportMenu = m_transportDestination = -1;
     m_transportMessage.clear();
-    m_playerStones = 10000;
+    m_inventory.ResetPrototype();
+    m_exchangePolicy = {};
+    m_inventoryOpen = m_exchangeOpen = false;
+    m_exchangeGrade = 0;
+    m_exchangeActor = 0;
+    m_exchangeResult.clear();
+    m_systemMessages.Clear();
+    m_systemMessages.Push(L"[테스트 지급] 10,000스톤을 획득했습니다.", SystemMessageKind::Gain);
+    m_systemMessages.Push(L"[테스트 지급] 9등급 마석 10개, 8등급 마석 2개를 획득했습니다. I로 인벤토리 확인.",
+                          SystemMessageKind::Gain);
 
     for (auto &stop : m_transportStops)
         stop.actor = 0;

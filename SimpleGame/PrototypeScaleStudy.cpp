@@ -387,22 +387,22 @@ void PrototypeWorld::DrawStudyHud()
         m_renderer.Text(w - 320 * u, 190 * u, L"외관 검토 중 · 매표와 출발은 추후 구현", muted, 12 * u, 290 * u);
     }
 
-    m_renderer.Rect(20 * u, h - 105 * u, w - 40 * u, 85 * u, panel);
-    m_renderer.Text(36 * u, h - 94 * u,
+    m_renderer.Rect(20 * u, h - 215 * u, w - 40 * u, 85 * u, panel);
+    m_renderer.Text(36 * u, h - 204 * u,
                     L"WASD 이동 · LeftShift 달리기 · 휠 확대 · Q/E 회전 · V 각도 · Tab 관찰/보행 · R 시작 위치", white,
                     14 * u, w - 72 * u);
     m_renderer.Text(
-        36 * u, h - 68 * u,
+        36 * u, h - 178 * u,
         m_lodgingStudy ? L"1 전체  2 보행  3 높은 보행  4 여관  5 주거  6/N 승강장  7 도매·물류  B 물류 지부"
         : m_marketStudy
             ? L"1 전체  2 보행  3 높은 보행  4 여관·공방  5 생활시설  6 본점  7 환전소  B 지부  N 승강장  0 초기화  8 배치도  9 거리"
             : L"1 전체   2 기본 보행   3 높은 보행   0 시장 거리   8 배치도   9 거리 샘플   F1 장소/치수   H 안내",
         muted, 13 * u, w - 72 * u);
     m_renderer.Text(
-        36 * u, h - 43 * u,
+        36 * u, h - 153 * u,
         m_lodgingStudy
-            ? L"K 전체 보행 · J 세 블록 샘플 · R 연결로 · P 배치안 · 0 기존 장면 · F1 장소 · F10 성능 · I GPU 비교"
-        : m_marketStudy ? L"K 전체 보행 · J 세 블록 샘플 · P 배치안 · R 승강장 앞 · F1 장소 · F10 성능 · I GPU 비교"
-                        : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / I GPU 인스턴싱 비교",
+            ? L"K 전체 보행 · J 세 블록 샘플 · R 연결로 · P 배치안 · 0 기존 장면 · F1 장소 · F10 성능 · F9 GPU 비교"
+        : m_marketStudy ? L"K 전체 보행 · J 세 블록 샘플 · P 배치안 · R 승강장 앞 · F1 장소 · F10 성능 · F9 GPU 비교"
+                        : L"검토 기준: 캐릭터 2 m / 도로 12 m / 층고 3.5 m / 성벽 30 m / F9 GPU 인스턴싱 비교",
         muted, 12 * u, w - 72 * u);
 }

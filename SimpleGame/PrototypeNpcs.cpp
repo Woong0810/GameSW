@@ -464,7 +464,7 @@ void PrototypeWorld::DrawNpcs()
         if (m_renderer.QueueBuildingInstance(placement, 1))
             continue;
 
-        // I-key and unavailable GPU instancing retain the same immutable mesh and depth.
+        // F9-key and unavailable GPU instancing retain the same immutable mesh and depth.
         for (const auto &face : m_buildingLibrary.Get(placement.model).faces)
         {
             Point points[3];

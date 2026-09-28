@@ -8,7 +8,7 @@ void PrototypeWorld::BuildExchangeBlock()
     m_buildingBlock = BuildingBlock::Exchange;
 
     // Fifth local block, east of the guild: X [98,146], Z [-110,-42].
-    // The exchange is a separate shop; currency transactions are not implemented here.
+    // Transactions and inventory are controlled by PrototypeEconomy.cpp.
     constexpr float Pi = 3.14159265f;
     const Color paving = {.43f, .44f, .41f, 1}, lane = {.37f, .39f, .37f, 1};
     const Color stone = {.48f, .49f, .46f, 1}, wood = {.29f, .23f, .17f, 1};
@@ -94,4 +94,11 @@ void PrototypeWorld::BuildExchangeBlock()
     AddLandmark({{99, .1f, -64.5f}, L"길드 ↔ 환전소 거리"});
     AddLandmark({{128.5f, 2.6f, -73.5f}, L"환전 안내판 · 외관"});
     AddLandmark({{122, .1f, -95.1f}, L"환전소 뒤편 골목"});
+
+    ActorScope clerk(*this, "Exchange clerk", true);
+    m_exchangeActor = clerk.id;
+    m_exchangeApproach = {122, .04f, -74.5f};
+    StationAttendant({122, 0, -77}, 0);
+    Block({122, 0, -77}, .85f, .8f, 1.8f);
+    AddLandmark({{122, 2.6f, -77}, L"환전소 직원 · F 마석 환전"});
 }

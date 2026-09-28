@@ -4,6 +4,8 @@
 #include "SceneGraph.h"
 #include "NpcSimulation.h"
 #include "NpcCollision.h"
+#include "PlayerInventory.h"
+#include "SystemMessageLog.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -22,6 +24,9 @@ public:
     void AdjustPlayerSpeed(int direction);
     bool InteractTransport();
     bool TransportKey(unsigned char key);
+    bool EconomyKey(unsigned char key);
+    bool InteractExchange();
+    void PreviewStatusMessage();
 
     size_t StaticTriangleCount() const
     {
@@ -305,7 +310,6 @@ private:
 
     std::array<TransportStop, 5> m_transportStops = {{{1}, {5}, {10}, {17}, {19}}};
     int m_transportMenu = -1, m_transportDestination = -1;
-    int m_playerStones = 10000;
     std::wstring m_transportMessage;
 
     void BuildTransportStop(size_t index);
@@ -314,6 +318,21 @@ private:
     void UpdateTransport();
     void TravelToStop(int destination);
     void DrawTransportHud();
+
+    PlayerInventory m_inventory;
+    ExchangePolicy m_exchangePolicy;
+    SystemMessageLog m_systemMessages;
+    bool m_inventoryOpen = false, m_exchangeOpen = false;
+    int m_exchangeGrade = 0;
+    ActorId m_exchangeActor = 0;
+    V m_exchangeApproach{};
+    std::wstring m_exchangeResult;
+
+    bool NearExchange() const;
+    void UpdateEconomy(float dt);
+    void ConfirmExchange();
+    void DrawEconomyHud();
+    void DrawSystemMessages();
 
     struct NpcBlock
     {

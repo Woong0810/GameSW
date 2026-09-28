@@ -199,14 +199,14 @@ void PrototypeWorld::DrawInteractionHud()
 
     if (m_dialogueNpc)
     {
-        const float y = h - 240 * u;
+        const float y = h - 280 * u;
         m_renderer.Rect(24 * u, y, w - 48 * u, 112 * u, {.035f, .045f, .06f, .97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
                         14 * u, w - 80 * u);
     }
-    else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0)
+    else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0 && !NearExchange() && !m_inventoryOpen)
     {
         const auto *actor = m_sceneGraph.Find(m_nearbyNpc);
         if (!actor)

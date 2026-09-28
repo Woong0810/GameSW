@@ -335,14 +335,14 @@ void PrototypeWorld::DrawDistrictPlanHud()
                     w - 72 * u);
     m_renderer.Text(36 * u, 79 * u, L"마름모: 일반 지부 20곳(03 본점 제외) / 01~21 블록 / 청록: 구역 연결점 5곳", muted,
                     12 * u, w - 72 * u);
-    m_renderer.Rect(20 * u, h - 103 * u, w - 40 * u, 83 * u, ink);
-    m_renderer.Text(36 * u, h - 94 * u,
+    m_renderer.Rect(20 * u, h - 213 * u, w - 40 * u, 83 * u, ink);
+    m_renderer.Text(36 * u, h - 204 * u,
                     L"1 전체 · 2 사선 · 3 시장 · 4 본점/환전 · 5 행정 · 6/N 승강장 · 7/B 지부 · R 전체 복귀", white,
                     13 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 69 * u,
+    m_renderer.Text(36 * u, h - 179 * u,
                     L"WASD 지도 이동 · 휠 확대 · Q/E 회전 · V 각도 · L 도로 · F1 명칭 · F10 성능 · H 안내", muted,
                     13 * u, w - 72 * u);
-    m_renderer.Text(36 * u, h - 44 * u,
+    m_renderer.Text(36 * u, h - 154 * u,
                     L"K 5구역 전체 보행 · J 세 블록 샘플 · P 이 배치안 · 0 기존 블록 · 8 도시 구역도 · 9 거리", muted,
                     12 * u, w - 72 * u);
 }

@@ -263,9 +263,10 @@ void PrototypeWorld::TravelToStop(int destination)
     if (destination < 0 || destination >= static_cast<int>(m_transportStops.size()) || destination == m_transportMenu)
         return;
 
-    if (m_playerStones < BarbarianFare)
+    if (m_inventory.Stones() < BarbarianFare)
     {
         m_transportMessage = L"스톤이 부족합니다. 바바리안 요금은 500스톤입니다.";
+        m_systemMessages.Push(m_transportMessage);
         return;
     }
 
@@ -315,7 +316,12 @@ void PrototypeWorld::TravelToStop(int destination)
         return;
     }
 
-    m_playerStones -= BarbarianFare;
+    if (!m_inventory.Spend(BarbarianFare))
+    {
+        m_player = before;
+        return;
+    }
+    m_systemMessages.Push(L"[소비] 마차 이용료 500스톤을 지불했습니다.", SystemMessageKind::Loss);
     m_moving = false;
     m_stride = 0;
     m_transportMenu = m_transportDestination = -1;
@@ -335,8 +341,8 @@ void PrototypeWorld::DrawTransportHud()
 
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
-    m_renderer.Text(480 * u, 138 * u, L"보유 " + std::to_wstring(m_playerStones) + L" 스톤", {.95f, .83f, .55f, 1},
-                    14 * u, 260 * u);
+    m_renderer.Text(480 * u, 138 * u, L"보유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤",
+                    {.95f, .83f, .55f, 1}, 14 * u, 260 * u);
 
     if (m_transportMenu < 0)
     {

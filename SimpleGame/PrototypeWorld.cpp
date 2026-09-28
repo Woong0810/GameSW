@@ -218,11 +218,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     SyncPlayerActor();
     m_time += dt;
     UpdateTransport();
+    UpdateEconomy(dt);
 
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
-    if (m_dialogueNpc || m_transportMenu >= 0)
+    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen)
         horizontal = vertical = 0;
 
     if (m_districtWorld)

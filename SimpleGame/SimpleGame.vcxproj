@@ -168,6 +168,8 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PrototypeWorld.h" />
+    <ClInclude Include="PlayerInventory.h" />
+    <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="NpcSimulation.h" />
@@ -188,6 +190,9 @@
     <ClCompile Include="PrototypeNpcMovement.cpp" />
     <ClCompile Include="PrototypeNpcInteraction.cpp" />
     <ClCompile Include="PrototypeTransport.cpp" />
+    <ClCompile Include="PlayerInventory.cpp" />
+    <ClCompile Include="SystemMessageLog.cpp" />
+    <ClCompile Include="PrototypeEconomy.cpp" />
     <ClCompile Include="PrototypeNpcs.cpp" />
     <ClCompile Include="PrototypeActors.cpp" />
     <ClCompile Include="PrototypeBuildingLibrary.cpp" />

@@ -283,6 +283,8 @@ void PrototypeWorld::Render()
     DrawHud();
     DrawInteractionHud();
     DrawTransportHud();
+    DrawEconomyHud();
+    DrawSystemMessages();
     m_renderer.Flush(false);
 }
 

@@ -28,7 +28,7 @@ void PrototypeWorld::PlaceBuilding(const BuildingPlacement &placement)
     };
     const size_t faceBegin = m_faces.size(), obstacleBegin = m_obstacles.size();
 
-    // Keep CPU faces for exact occlusion tests, sorted transparency and I-key A/B.
+    // Keep CPU faces for exact occlusion tests, sorted transparency and F9-key A/B.
     // Fully opaque model faces use the shared GPU mesh during normal rendering.
     for (const auto &source : mesh.faces)
     {

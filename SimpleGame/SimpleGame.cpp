@@ -150,7 +150,7 @@ void KeyDown(unsigned char key, int, int)
         return;
     }
 
-    if (world->TransportKey(lower))
+    if (world->EconomyKey(lower) || world->TransportKey(lower))
         return;
 
     if (lower == 'q')
@@ -213,9 +213,6 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'l')
         world->ToggleLayoutRoads();
 
-    if (lower == 'i')
-        renderer->ToggleBuildingInstancing();
-
     if (lower == 'm')
         world->SkipNpcTime();
 
@@ -224,7 +221,7 @@ void KeyDown(unsigned char key, int, int)
 
     if (lower == 'f')
     {
-        if (!world->InteractTransport())
+        if (!world->InteractExchange() && !world->InteractTransport())
             world->InteractNpc();
     }
 
@@ -275,6 +272,12 @@ void SpecialKey(int key, int, int)
 
     if (key == GLUT_KEY_F8)
         renderer->ReloadEnvironment();
+
+    if (key == GLUT_KEY_F9)
+        renderer->ToggleBuildingInstancing();
+
+    if (key == GLUT_KEY_F12)
+        world->PreviewStatusMessage();
 
     if (key == GLUT_KEY_F10)
     {
@@ -352,6 +355,8 @@ int main(int argc, char **argv)
               << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
               << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
               << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
+              << "I inventory | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | Backspace cancel\n"
+              << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
               << "TAB walk/observation | R reset player and camera | H HUD\n"
               << "1 scale overview | 2 default walk camera | 3 higher walk camera\n"
               << "F1 measurements | F2 lighting | ESC close\n"
