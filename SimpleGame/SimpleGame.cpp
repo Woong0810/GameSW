@@ -150,7 +150,7 @@ void KeyDown(unsigned char key, int, int)
         return;
     }
 
-    if (world->EconomyKey(lower) || world->TransportKey(lower))
+    if (world->EconomyKey(lower) || world->TransportKey(lower) || world->LabyrinthKey(lower))
         return;
 
     if (lower == 'q')

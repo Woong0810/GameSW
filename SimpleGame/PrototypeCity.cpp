@@ -589,6 +589,11 @@ void PrototypeWorld::BuildNoumtree()
 
 bool PrototypeWorld::Ground(float x, float z, float &height) const
 {
+    if (m_crystalCave)
+    {
+        height = .04f;
+        return CaveGround(x, z);
+    }
     const Actor *ground = m_sceneGraph.Find(m_groundActor);
 
     if (!ground || !ground->Active())

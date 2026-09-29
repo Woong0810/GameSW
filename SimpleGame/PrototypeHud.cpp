@@ -5,6 +5,11 @@
 
 void PrototypeWorld::DrawHud()
 {
+    if (m_crystalCave)
+    {
+        DrawCaveHud();
+        return;
+    }
     if (m_districtWorld)
     {
         DrawDistrictWorldHud();

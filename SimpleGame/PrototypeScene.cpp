@@ -54,6 +54,8 @@ void PrototypeWorld::DrawBackdrop()
 
 void PrototypeWorld::Render()
 {
+    if (m_crystalCave)
+        UpdateCaveChunks();
     if (m_districtWorld)
         UpdateDistrictChunks();
     SyncActors();
@@ -212,7 +214,7 @@ void PrototypeWorld::Render()
             (std::max)({p[0].y, p[1].y, p[2].y}) < 0 || (std::min)({p[0].y, p[1].y, p[2].y}) > h)
             continue;
 
-        if (opacity < .999f)
+        if (projected.color.a < .999f)
             m_transparentFaces.push_back(projected);
         else
             submit(projected);
@@ -262,7 +264,7 @@ void PrototypeWorld::Render()
                            {.94f, .81f, .50f, 1});
     }
 
-    if (m_scaleStudy && m_labels && !m_districtWorld)
+    if (m_scaleStudy && m_labels && !m_districtWorld && !m_crystalCave)
         DrawStudyMeasures();
 
     if (m_labels && !m_scaleStudy && !m_layoutStudy)

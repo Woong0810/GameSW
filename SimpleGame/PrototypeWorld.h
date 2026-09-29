@@ -84,6 +84,7 @@ public:
     void SelectLodgingStudy();
     void SelectDistrictWorld(int district = 0);
     bool InteractDistrict();
+    bool LabyrinthKey(unsigned char key);
     void NextDistrictFacility();
 
     SceneGraph &Actors()
@@ -272,6 +273,24 @@ private:
     V m_districtGate{}, m_portalApproach{};
     void BuildRavigionPlaza();
     void TravelDistrict();
+    bool m_crystalCave = false;
+
+    struct CaveChunk
+    {
+        ActorId actor = 0;
+        int x = 0, z = 0;
+    };
+
+    std::vector<CaveChunk> m_caveChunks;
+    void EnterCrystalCave();
+    void ReturnFromCrystalCave();
+    void UpdateCaveChunks();
+    void BuildCaveChunk(CaveChunk &chunk);
+    void CaveFocus(int view);
+    void DrawCaveHud();
+    static bool CaveFloor(int x, int z);
+    bool CaveGround(float x, float z) const;
+    void PortalVisual(V position);
 
     struct DistrictCore
     {

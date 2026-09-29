@@ -209,6 +209,7 @@
     <ClCompile Include="PrototypeInteriorProps.cpp" />
     <ClCompile Include="PrototypeDistrictCore.cpp" />
     <ClCompile Include="PrototypeRavigion.cpp" />
+    <ClCompile Include="PrototypeCrystalCave.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />
     <ClCompile Include="PrototypeServiceBlock.cpp" />

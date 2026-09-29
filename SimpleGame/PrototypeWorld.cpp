@@ -217,6 +217,13 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     SyncActors();
     SyncPlayerActor();
     m_time += dt;
+    if (m_crystalCave)
+    {
+        UpdateCaveChunks();
+        SyncActors();
+        if (!m_npcPaused)
+            m_gameMinutes += dt * 2;
+    }
     UpdateTransport();
     UpdateEconomy(dt);
 
@@ -293,6 +300,14 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
 void PrototypeWorld::Zoom(int direction)
 {
+    if (m_crystalCave)
+    {
+        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .8f, 18.f);
+        if (!m_observing)
+            m_walkZoom = m_zoom;
+        return;
+    }
+
     if (m_districtWorld)
     {
         m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .18f, 18.f);
@@ -342,6 +357,11 @@ void PrototypeWorld::TogglePitch()
 
 void PrototypeWorld::Focus(int view)
 {
+    if (m_crystalCave)
+    {
+        CaveFocus(view);
+        return;
+    }
     if (view > 11 && !m_districtWorld)
         return;
 

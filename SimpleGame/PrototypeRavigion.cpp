@@ -24,9 +24,21 @@ void PrototypeWorld::BuildRavigionPlaza()
         const float a = i * .78539816339f;
         Box({std::cos(a) * 11.6f, .095f, std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
     }
-    m_portalApproach = {0, .04f, 13};
-    AddLandmark({{0, 1, 0}, L"차원광장 · 미궁 포탈 개방 예정지"});
-    AddLandmark({{0, .2f, 22}, L"원정 집결로 · F 광장 안내"});
+    PortalVisual({0, .1f, 0});
+    m_portalApproach = {0, .04f, 5};
+    AddLandmark({{0, 7, 0}, L"차원 포탈 · F 수정동굴 진입"});
+    AddLandmark({{0, .2f, 22}, L"원정 집결로 · 포탈 상시 개방 테스트"});
+    for (float x : {-7.f, 7.f})
+    {
+        ActorScope guard(*this, "Dimension square guard", true);
+        StationAttendant({x, 0, 5}, 0);
+        Box({x, .8f, 5}, .8f, .6f, .6f, {.35f, .40f, .44f, 1});
+        Box({x, 1.65f, 5}, .6f, .55f, .35f, {.44f, .47f, .49f, 1});
+        Box({x + .7f, 0, 5}, .08f, .08f, 3, wood);
+        Cylinder({x + .7f, 3, 5}, .15f, .45f, border, 4, 0);
+        Block({x, 0, 5}, 1.7f, .8f, 3.5f);
+        AddLandmark({{x, 2.6f, 5}, L"차원광장 경비병"});
+    }
 
     // All service facades open towards the assembly ground's camera-facing side.
     StreetBuilding({-22, 0, -27}, 1, 0, -1.57079632679f, {1, 1, 1}, BuildingUse::GuildBranch);
@@ -102,9 +114,9 @@ bool PrototypeWorld::InteractDistrict()
         return true;
     }
     if (m_activeDistrict == 7 && m_worldChunks.size() > 11 && m_worldChunks[11].loaded &&
-        std::hypot(m_player.x - m_portalApproach.x, m_player.z - m_portalApproach.z) < 12.f)
+        std::hypot(m_player.x - m_portalApproach.x, m_player.z - m_portalApproach.z) < 4.f)
     {
-        m_systemMessages.Push(L"차원광장: 미궁 포탈은 매월 1일 자정에 열립니다. 미궁 진입은 다음 구현 단계입니다.");
+        EnterCrystalCave();
         return true;
     }
     return false;

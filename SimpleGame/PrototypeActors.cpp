@@ -30,6 +30,8 @@ PrototypeWorld::ActorScope::~ActorScope()
 
 void PrototypeWorld::ResetActors()
 {
+    m_crystalCave = false;
+    m_caveChunks.clear();
     CloseNpcDialogue();
     m_nearbyNpc = 0;
     m_transportMenu = m_transportDestination = -1;
