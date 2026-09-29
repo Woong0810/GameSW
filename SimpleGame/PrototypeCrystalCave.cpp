@@ -280,10 +280,12 @@ void PrototypeWorld::UpdateCaveChunks()
     // No full-map geometry generation on zoom-out.
     if (m_caveBuiltChunks > 96)
         ClearCaveGeometry();
+
+    const float viewportDiagonal =
+        std::hypot(static_cast<float>(m_renderer.Width()), static_cast<float>(m_renderer.Height()));
     const float radius =
-        (std::min)(140.f, std::hypot(m_renderer.Width(), m_renderer.Height()) /
-                                  ((std::max)(.01f, Scale()) * 2 * (std::max)(.5f, std::sin(m_pitch))) +
-                              12);
+        (std::min)(140.f,
+                   viewportDiagonal / ((std::max)(.01f, Scale()) * 2.f * (std::max)(.5f, std::sin(m_pitch))) + 12.f);
     const float halfDiagonal = ChunkCells * m_caveLayout.Settings().cellSize * .707107f;
     for (auto &chunk : m_caveChunks)
     {
