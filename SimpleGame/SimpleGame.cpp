@@ -150,6 +150,9 @@ void KeyDown(unsigned char key, int, int)
         return;
     }
 
+    if (lower == '\t' && world->LabyrinthKey(lower))
+        return;
+
     if (world->EconomyKey(lower) || world->TransportKey(lower) || world->LabyrinthKey(lower))
         return;
 

@@ -60,6 +60,14 @@ void PrototypeWorld::DrawBackdrop()
 
 void PrototypeWorld::Render()
 {
+    if (m_crystalCave && m_caveMapOpen)
+    {
+        m_renderer.Begin(m_time, false, {});
+        m_renderer.EndScene();
+        DrawCaveMap();
+        m_renderer.Flush(false);
+        return;
+    }
     if (m_crystalCave)
         UpdateCaveChunks();
     if (m_districtWorld)

@@ -83,6 +83,7 @@ void PrototypeWorld::EnterCrystalCave()
         return;
     }
     ClearCaveGeometry();
+    BuildCaveMap();
 
     static std::mt19937 entryRandom(std::random_device{}());
     const auto &entries = m_caveLayout.Entries();
@@ -117,8 +118,8 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     const auto rockColor = [&](float x, float z, float factor) -> Color {
         const float light = m_caveLayout.Illumination(x, z);
         const float ambient = 1 - m_caveLayout.Darkness(x, z);
-        return {(.009f * ambient + light * .21f) * factor, (.012f * ambient + light * .25f) * factor,
-                (.02f * ambient + light * .34f) * factor, 1};
+        return {(.009f * ambient + light * .25f) * factor, (.012f * ambient + light * .43f) * factor,
+                (.02f * ambient + light * .65f) * factor, 1};
     };
 
     struct Corner
@@ -204,7 +205,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         {
             ActorScope actor(*this, "Luminous blue violet crystal");
             const V p{crystal.position.x, .3f, crystal.position.z};
-            const Color color{.24f + crystal.hue * .17f, .48f - crystal.hue * .1f, .85f, 1};
+            const Color color{.35f + crystal.hue * .14f, .85f - crystal.hue * .12f, 1.65f, 1};
             for (int i = 0; i < 5; ++i)
             {
                 const float a = i * 1.256637f, b = (i + 1) * 1.256637f;
@@ -344,6 +345,14 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
 {
     if (!m_crystalCave)
         return false;
+    if (key == '\t')
+    {
+        m_caveMapOpen = !m_caveMapOpen;
+        m_inventoryOpen = false;
+        return true;
+    }
+    if (m_caveMapOpen)
+        return true;
     if (key == 'r')
     {
         ReturnFromCrystalCave();
@@ -372,9 +381,10 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
     m_renderer.Text(36, 60, L"거대 고정 통로망 · 수정빛과 암흑지대 · 몬스터 스폰 데이터 준비 / 전투·2층 미구현",
                     {.7f, .77f, .81f, 1}, 13, w - 72);
-    m_renderer.Text(30, h - 151,
-                    L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · 1 주변 · 2 보행 · 4 중앙 점검 · R 테스트 복귀",
-                    {.85f, .89f, .91f, 1}, 13, w - 60);
+    m_renderer.Text(
+        30, h - 151,
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · Tab 전체 지도 · 1 주변 · 2 보행 · 4 중앙 · R 복귀",
+        {.85f, .89f, .91f, 1}, 13, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))
         {
@@ -382,4 +392,61 @@ void PrototypeWorld::DrawCaveHud()
             if (p.x > 20 && p.x < w - 180 && p.y > 95 && p.y < h - 180)
                 m_renderer.Text(p.x, p.y, label.name, {.61f, .85f, .94f, 1}, 12, 220);
         }
+}
+
+void PrototypeWorld::BuildCaveMap()
+{
+    m_caveMapSpans.clear();
+    const auto &config = m_caveLayout.Settings();
+    for (int z = 0; z < config.cells - 1; ++z)
+    {
+        int start = -1;
+        for (int x = 0; x < config.cells; ++x)
+        {
+            const auto p = m_caveLayout.Vertex(x, z);
+            const bool floor = x < config.cells - 1 &&
+                               m_caveLayout.Sample(p.x + config.cellSize * .5f, p.z + config.cellSize * .5f) >= 0;
+            if (floor && start < 0)
+                start = x;
+            if (!floor && start >= 0)
+            {
+                m_caveMapSpans.push_back({start, z, x - start});
+                start = -1;
+            }
+        }
+    }
+}
+
+void PrototypeWorld::DrawCaveMap()
+{
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const float side = (std::max)(1.f, (std::min)(w - 60.f, h - 130.f));
+    const float left = (w - side) * .5f, top = 75.f;
+    const float cells = static_cast<float>(m_caveLayout.Settings().cells - 1), pixel = side / cells;
+    const float extent = -2.f * m_caveLayout.Origin();
+    const auto project = [&](float x, float z) -> Point {
+        return {left + (x - m_caveLayout.Origin()) / extent * side, top + (z - m_caveLayout.Origin()) / extent * side};
+    };
+    m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
+    m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
+    m_renderer.Text(25, 48, L"Tab 닫기 · 지도 확인 중 이동/시간 정지 · 위쪽이 북쪽", {.65f, .75f, .86f, 1}, 14, w - 50);
+    m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
+    for (const auto &span : m_caveMapSpans)
+        m_renderer.Rect(left + span.x * pixel, top + span.z * pixel, span.length * pixel, pixel, {.32f, .48f, .61f, 1});
+    const wchar_t *names[] = {L"북 포탈", L"동 포탈", L"남 포탈", L"서 포탈"};
+    for (int i = 0; i < 4; ++i)
+    {
+        const auto location = m_caveLayout.Portals()[i];
+        const Point p = project(location.x, location.z);
+        m_renderer.Ellipse(p, 4, 4, {.25f, .7f, 1, 1});
+        m_renderer.Text(p.x - 22, p.y - 22, names[i], {.55f, .81f, 1, 1}, 13, 70);
+    }
+    const Point center = project(0, 0), player = project(m_player.x, m_player.z);
+    m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});
+    m_renderer.Text(center.x + 7, center.y - 17, L"중앙 기념비", {.87f, .88f, .93f, 1}, 13, 100);
+    m_renderer.Ellipse(player, 5, 5, {1, .77f, .24f, 1});
+    m_renderer.Text(player.x + 8, player.y + 4, L"현재 위치", {1, .82f, .4f, 1}, 13, 85);
+    const float scaleWidth = 500.f / extent * side;
+    m_renderer.Line({left, top + side + 15}, {left + scaleWidth, top + side + 15}, 2, {.7f, .8f, .9f, 1});
+    m_renderer.Text(left + scaleWidth + 8, top + side + 5, L"500m", {.7f, .8f, .9f, 1}, 13, 55);
 }

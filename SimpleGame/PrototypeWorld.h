@@ -284,6 +284,16 @@ private:
 
     std::vector<CaveChunk> m_caveChunks;
     CrystalCaveLayout m_caveLayout;
+    bool m_caveMapOpen = false;
+
+    struct CaveMapSpan
+    {
+        int x, z, length;
+    };
+
+    std::vector<CaveMapSpan> m_caveMapSpans;
+    void BuildCaveMap();
+    void DrawCaveMap();
     int m_caveBuiltChunks = 0;
     void ClearCaveGeometry();
     void EnterCrystalCave();

@@ -214,6 +214,8 @@ void PrototypeWorld::Fountain(V p, float r)
 
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
+    if (m_crystalCave && m_caveMapOpen)
+        return;
     SyncActors();
     SyncPlayerActor();
     m_time += dt;
@@ -301,6 +303,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
 void PrototypeWorld::Zoom(int direction)
 {
+    if (m_crystalCave && m_caveMapOpen)
+        return;
     if (m_crystalCave)
     {
         m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), 4.f, 18.f);

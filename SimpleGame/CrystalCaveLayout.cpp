@@ -231,7 +231,7 @@ void CrystalCaveLayout::Generate(const Config &config)
     {
         const int x = static_cast<int>(std::round((crystal.position.x - Origin()) / config.cellSize));
         const int z = static_cast<int>(std::round((crystal.position.z - Origin()) / config.cellSize));
-        const int reach = static_cast<int>(24 / config.cellSize);
+        const int reach = static_cast<int>(36.f / config.cellSize);
         for (int dz = -reach; dz <= reach; ++dz)
             for (int dx = -reach; dx <= reach; ++dx)
             {
@@ -240,7 +240,9 @@ void CrystalCaveLayout::Generate(const Config &config)
                 const float light =
                     (std::max)(0.f, 1 - std::hypot(static_cast<float>(dx), static_cast<float>(dz)) / reach);
                 auto &value = m_light[(z + dz) * config.cells + x + dx];
-                value = (std::min)(1.f, value + light * light * .85f);
+                const auto target = Vertex(x + dx, z + dz);
+                const float darknessFade = 1.f - Darkness(target.x, target.z);
+                value = (std::min)(1.f, value + light * light * 1.3f * darknessFade);
             }
     }
 

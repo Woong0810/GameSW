@@ -31,6 +31,7 @@ PrototypeWorld::ActorScope::~ActorScope()
 void PrototypeWorld::ResetActors()
 {
     m_crystalCave = false;
+    m_caveMapOpen = false;
     m_caveChunks.clear();
     CloseNpcDialogue();
     m_nearbyNpc = 0;
