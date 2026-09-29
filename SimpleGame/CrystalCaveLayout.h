@@ -48,6 +48,8 @@ public:
         Point position;
         float height;
         float hue;
+        Point inward = {0, 1};
+        float baseHeight = 0;
     };
 
     struct Spawn

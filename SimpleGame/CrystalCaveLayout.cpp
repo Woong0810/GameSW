@@ -218,14 +218,48 @@ void CrystalCaveLayout::Generate(const Config &config)
     for (int i = 0; i < 5; ++i)
         m_crystals.push_back({{std::cos(i * 1.256637f) * 7, std::sin(i * 1.256637f) * 7}, 2.3f, i * .19f});
 
-    for (int z = 1; z < config.cells - 1; ++z)
-        for (int x = 1; x < config.cells - 1; ++x)
+    // Anchor clusters on the exact clipped wall contour, not negative-density grid
+    // vertices outside the floor. This uses the renderer's same two triangles.
+    const auto wallCluster = [&](const std::array<Point, 3> &points, const std::array<float, 3> &density) {
+        std::array<Point, 2> crossings{};
+        int count = 0;
+        for (int i = 0; i < 3; ++i)
         {
-            const float d = Density(x, z);
-            const Point p = Vertex(x, z);
-            if (d < -2.5f || d > 0 || rng.Unit() >= .43f * (1 - Darkness(p.x, p.z)))
+            const int j = (i + 1) % 3;
+            if ((density[i] >= 0) == (density[j] >= 0))
                 continue;
-            m_crystals.push_back({p, rng.Range(1.1f, 3.8f), rng.Unit()});
+            const float t = density[i] / (density[i] - density[j]);
+            crossings[count++] = {points[i].x + (points[j].x - points[i].x) * t,
+                                  points[i].z + (points[j].z - points[i].z) * t};
+        }
+        if (count != 2 || Distance(crossings[0], crossings[1]) < 1.2f)
+            return;
+        const float t = rng.Range(.25f, .75f);
+        const Point p{crossings[0].x + (crossings[1].x - crossings[0].x) * t,
+                      crossings[0].z + (crossings[1].z - crossings[0].z) * t};
+        if (rng.Unit() >= .22f * (1 - Darkness(p.x, p.z)))
+            return;
+        Point inward{-(crossings[1].z - crossings[0].z), crossings[1].x - crossings[0].x};
+        const float length = std::hypot(inward.x, inward.z);
+        inward.x /= length;
+        inward.z /= length;
+        if (Sample(p.x + inward.x * .3f, p.z + inward.z * .3f) < 0)
+        {
+            inward.x = -inward.x;
+            inward.z = -inward.z;
+        }
+        const Point root{p.x + inward.x * .18f, p.z + inward.z * .18f};
+        if (Sample(root.x, root.z) <= 0)
+            return;
+        m_crystals.push_back({root, rng.Range(1.2f, 2.9f), rng.Unit(), inward, rng.Range(.25f, 1.2f)});
+    };
+    for (int z = 0; z < config.cells - 1; ++z)
+        for (int x = 0; x < config.cells - 1; ++x)
+        {
+            const Point a = Vertex(x, z), b = Vertex(x + 1, z), c = Vertex(x + 1, z + 1), d = Vertex(x, z + 1);
+            const float da = Density(x, z), db = Density(x + 1, z), dc = Density(x + 1, z + 1), dd = Density(x, z + 1);
+            wallCluster({a, b, c}, {da, db, dc});
+            wallCluster({a, c, d}, {da, dc, dd});
         }
     for (const auto &crystal : m_crystals)
     {
@@ -237,12 +271,16 @@ void CrystalCaveLayout::Generate(const Config &config)
             {
                 if (x + dx < 0 || z + dz < 0 || x + dx >= config.cells || z + dz >= config.cells)
                     continue;
-                const float light =
-                    (std::max)(0.f, 1 - std::hypot(static_cast<float>(dx), static_cast<float>(dz)) / reach);
                 auto &value = m_light[(z + dz) * config.cells + x + dx];
                 const auto target = Vertex(x + dx, z + dz);
+                const float distance = Distance(target, crystal.position);
+                const float broad = (std::max)(0.f, 1 - distance / 36.f);
+                const float core = (std::max)(0.f, 1 - distance / 14.f);
                 const float darknessFade = 1.f - Darkness(target.x, target.z);
-                value = (std::min)(1.f, value + light * light * 1.3f * darknessFade);
+                // Dominant local light preserves pools of blue and dark gaps even
+                // where multiple clusters are close together.
+                const float light = (.22f * broad * broad + .95f * core * core) * darknessFade;
+                value = (std::max)(value, (std::min)(1.f, light));
             }
     }
 

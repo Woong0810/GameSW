@@ -10,6 +10,15 @@ namespace
 constexpr int ChunkCells = 16;
 const wchar_t *PortalNames[] = {L"북 포탈 · 2층 연결 준비 중", L"동 포탈 · 2층 연결 준비 중",
                                 L"남 포탈 · 2층 연결 준비 중", L"서 포탈 · 2층 연결 준비 중"};
+
+float RockNoise(float x, float z, uint32_t salt = 0)
+{
+    uint32_t value = static_cast<uint32_t>(static_cast<int>(std::floor(x * 17.f))) * 73856093u ^
+                     static_cast<uint32_t>(static_cast<int>(std::floor(z * 17.f))) * 19349663u ^ salt;
+    value = (value ^ (value >> 16)) * 0x85ebca6bu;
+    value = (value ^ (value >> 13)) * 0xc2b2ae35u;
+    return ((value ^ (value >> 16)) & 65535u) / 65535.f;
+}
 }
 
 bool PrototypeWorld::CaveGround(float x, float z) const
@@ -118,8 +127,26 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     const auto rockColor = [&](float x, float z, float factor) -> Color {
         const float light = m_caveLayout.Illumination(x, z);
         const float ambient = 1 - m_caveLayout.Darkness(x, z);
-        return {(.009f * ambient + light * .25f) * factor, (.012f * ambient + light * .43f) * factor,
-                (.02f * ambient + light * .65f) * factor, 1};
+        const float neutral = .047f * ambient + light * .29f;
+        const float blue = light * light;
+        const float grain = .82f + RockNoise(x, z) * .34f;
+        return {(neutral * .87f + blue * .008f) * factor * grain, (neutral * .97f + blue * .038f) * factor * grain,
+                (neutral * 1.1f + blue * .15f) * factor * grain, 1};
+    };
+    const auto floorFacet = [&](V a, V b, V c) {
+        const float x = (a.x + b.x + c.x) / 3.f, z = (a.z + b.z + c.z) / 3.f;
+        Tri(a, b, c, rockColor(x, z, 1), false);
+        const float area = std::abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+        if (area < .35f || RockNoise(x, z, 21) < .58f)
+            return;
+        // An inset broken slab and its hairline crack stay inside the floor triangle.
+        const V A{x + (a.x - x) * .68f, .012f, z + (a.z - z) * .68f};
+        const V B{x + (b.x - x) * .68f, .012f, z + (b.z - z) * .68f};
+        const V C{x + (c.x - x) * .68f, .012f, z + (c.z - z) * .68f};
+        Tri(A, B, C, rockColor(x, z, .75f + RockNoise(x, z, 7) * .5f), false);
+        const V inside{x, .018f, z};
+        Tri({A.x, .018f, A.z}, {B.x, .018f, B.z},
+            {B.x + (inside.x - B.x) * .045f, .018f, B.z + (inside.z - B.z) * .045f}, rockColor(x, z, .38f), false);
     };
 
     struct Corner
@@ -150,9 +177,14 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         ActorScope terrain(*this, "Cave floor and rock edge", false, true);
         for (size_t i = 1; i + 1 < floor.size(); ++i)
         {
-            const float x = (floor[0].x + floor[i].x + floor[i + 1].x) / 3,
-                        z = (floor[0].z + floor[i].z + floor[i + 1].z) / 3;
-            Tri(floor[0], floor[i], floor[i + 1], rockColor(x, z, 1), false);
+            const V a = floor[0], b = floor[i], c = floor[i + 1];
+            const V ab{(a.x + b.x) * .5f, 0, (a.z + b.z) * .5f};
+            const V bc{(b.x + c.x) * .5f, 0, (b.z + c.z) * .5f};
+            const V ca{(c.x + a.x) * .5f, 0, (c.z + a.z) * .5f};
+            floorFacet(a, ab, ca);
+            floorFacet(ab, b, bc);
+            floorFacet(ca, bc, c);
+            floorFacet(ab, bc, ca);
         }
         if (edge.size() == 2)
         {
@@ -162,7 +194,6 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             };
             const V A = high(a), B = high(b);
             const size_t begin = m_faces.size();
-            Quad(a, b, B, A, rockColor((a.x + b.x) * .5f, (a.z + b.z) * .5f, 1.35f), false);
             // Uneven rock lip lies on the solid side, never across the walking strip.
             float nx = -(b.z - a.z), nz = b.x - a.x;
             const float length = std::hypot(nx, nz);
@@ -175,8 +206,27 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                     nx = -nx;
                     nz = -nz;
                 }
-                Quad(A, B, {B.x + nx * 2, B.y - .7f, B.z + nz * 2}, {A.x + nx * 2, A.y - .7f, A.z + nz * 2},
-                     rockColor(a.x, a.z, .95f), false);
+                // Layered, faceted rock mass; all relief extends into the solid side.
+                const V midA{a.x + nx * .32f, A.y * .38f, a.z + nz * .32f};
+                const V midB{b.x + nx * .32f, B.y * .38f, b.z + nz * .32f};
+                const V ridgeA{a.x + nx * .65f, A.y * .73f, a.z + nz * .65f};
+                const V ridgeB{b.x + nx * .65f, B.y * .73f, b.z + nz * .65f};
+                const std::array<V, 4> left = {a, midA, ridgeA, A}, right = {b, midB, ridgeB, B};
+                const float x = (a.x + b.x) * .5f, z = (a.z + b.z) * .5f;
+                for (int layer = 0; layer < 3; ++layer)
+                {
+                    Tri(left[layer], right[layer], right[layer + 1], rockColor(x, z, .68f + layer * .09f), false);
+                    Tri(left[layer], right[layer + 1], left[layer + 1],
+                        rockColor(x + .31f, z + .17f, .96f - layer * .09f), false);
+                }
+                Quad(A, B, {B.x + nx * 2.5f, B.y - 1.1f, B.z + nz * 2.5f},
+                     {A.x + nx * 2.5f, A.y - 1.1f, A.z + nz * 2.5f}, rockColor(x, z, .55f), false);
+                if (length > 1.5f)
+                {
+                    const V rock{x + nx * .75f, 0, z + nz * .75f};
+                    Cylinder(rock, .65f + RockNoise(x, z, 9) * .35f, .7f + RockNoise(x, z, 10) * 1.1f,
+                             rockColor(x, z, .88f), 5, .22f);
+                }
             }
             RegisterFadeBuilding(begin);
         }
@@ -204,14 +254,40 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         if (owns(crystal.position.x, crystal.position.z))
         {
             ActorScope actor(*this, "Luminous blue violet crystal");
-            const V p{crystal.position.x, .3f, crystal.position.z};
-            const Color color{.35f + crystal.hue * .14f, .85f - crystal.hue * .12f, 1.65f, 1};
-            for (int i = 0; i < 5; ++i)
+            const V p{crystal.position.x, crystal.baseHeight, crystal.position.z};
+            const float nx = crystal.inward.x, nz = crystal.inward.z;
+            // A visible stone socket joins each cluster to the wall or central bedrock.
+            Cylinder({p.x, p.y - .1f, p.z}, .53f, .35f, rockColor(p.x, p.z, .85f), 5, .35f);
+            for (int shard = 0; shard < 3; ++shard)
             {
-                const float a = i * 1.256637f, b = (i + 1) * 1.256637f;
-                Tri({p.x + std::cos(a) * .55f, p.y, p.z + std::sin(a) * .55f},
-                    {p.x + std::cos(b) * .55f, p.y, p.z + std::sin(b) * .55f},
-                    {p.x + .25f, p.y + crystal.height, p.z - .15f}, color, false);
+                const float offset = shard == 0 ? 0.f : (shard == 1 ? -.34f : .32f);
+                const float height = crystal.height * (shard == 0 ? 1.f : (shard == 1 ? .57f : .41f));
+                const float radius = shard == 0 ? .28f : .16f;
+                const V root{p.x - nz * offset, p.y + .18f, p.z + nx * offset};
+                const V shoulder{root.x + nx * height * .16f, root.y + height * .69f, root.z + nz * height * .16f};
+                const V tip{root.x + nx * height * .28f, root.y + height, root.z + nz * height * .28f};
+                for (int face = 0; face < 5; ++face)
+                {
+                    const float a = face * 1.256637f, b = (face + 1) * 1.256637f;
+                    const V lowA{root.x + std::cos(a) * radius, root.y, root.z + std::sin(a) * radius};
+                    const V lowB{root.x + std::cos(b) * radius, root.y, root.z + std::sin(b) * radius};
+                    const V highA{shoulder.x + std::cos(a) * radius * .85f, shoulder.y,
+                                  shoulder.z + std::sin(a) * radius * .85f};
+                    const V highB{shoulder.x + std::cos(b) * radius * .85f, shoulder.y,
+                                  shoulder.z + std::sin(b) * radius * .85f};
+                    const float highlight = (face == 1 || face == 4) ? 1.f : .48f;
+                    const Color body{(.035f + crystal.hue * .05f) * highlight, .39f * highlight, 1.12f * highlight, 1};
+                    Quad(lowA, lowB, highB, highA, body, false);
+                    Tri(highA, highB, tip, {.12f * highlight, .61f * highlight, 1.55f * highlight, 1}, false);
+                    if (face == 1)
+                    {
+                        const float ox = std::cos((a + b) * .5f) * .012f, oz = std::sin((a + b) * .5f) * .012f;
+                        Tri({highA.x + ox, highA.y + .004f, highA.z + oz},
+                            {highA.x + (highB.x - highA.x) * .14f + ox, highA.y + .004f,
+                             highA.z + (highB.z - highA.z) * .14f + oz},
+                            {tip.x + ox, tip.y + .004f, tip.z + oz}, {.46f, .88f, 1.85f, 1}, false);
+                    }
+                }
             }
         }
 
