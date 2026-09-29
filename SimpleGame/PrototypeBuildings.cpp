@@ -6,7 +6,15 @@
 
 void PrototypeWorld::StreetBuilding(V center, int side, int variant, float angle, V stretch, BuildingUse use)
 {
-    PlaceBuilding({{side, variant}, center, angle, stretch, m_marketStudy ? 5 : 0, m_buildingBlock, use});
+    PlaceBuilding({{side, variant},
+                   center,
+                   angle,
+                   stretch,
+                   m_districtWorld ? m_activeDistrict
+                   : m_marketStudy ? 5
+                                   : 0,
+                   m_buildingBlock,
+                   use});
 }
 
 void PrototypeWorld::PlaceBuilding(const BuildingPlacement &placement)

@@ -82,7 +82,8 @@ public:
     void SelectMarketStudy();
     void SelectDistrictPlan();
     void SelectLodgingStudy();
-    void SelectDistrictWorld();
+    void SelectDistrictWorld(int district = 0);
+    bool InteractDistrict();
     void NextDistrictFacility();
 
     SceneGraph &Actors()
@@ -267,6 +268,10 @@ private:
     std::vector<size_t> m_loadedChunkOrder;
     size_t m_mainRoadCount = 0;
     bool m_districtWorld = false;
+    int m_activeDistrict = 5;
+    V m_districtGate{}, m_portalApproach{};
+    void BuildRavigionPlaza();
+    void TravelDistrict();
 
     struct DistrictCore
     {

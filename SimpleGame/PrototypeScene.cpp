@@ -399,7 +399,9 @@ void PrototypeWorld::UpdateBuildingFade(float dt)
                    building.begin >= m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceEnd)
                 ++chunkOrder;
 
-            if (chunkOrder < m_loadedChunkOrder.size() && !m_worldChunks[m_loadedChunkOrder[chunkOrder]].active)
+            if (chunkOrder < m_loadedChunkOrder.size() &&
+                building.begin >= m_worldChunks[m_loadedChunkOrder[chunkOrder]].faceBegin &&
+                !m_worldChunks[m_loadedChunkOrder[chunkOrder]].active)
             {
                 i = m_worldChunks[m_loadedChunkOrder[chunkOrder]].fadeEnd - 1;
                 continue;

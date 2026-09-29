@@ -282,7 +282,8 @@ void PrototypeWorld::BuildStationBlock()
     RegisterFadeBuilding(luggage);
     MarketLamp({151, 0, 8});
     MarketLamp({209, 0, -8});
-    AddLandmark({{168, 4.3f, 16}, L"5구역 공용 승강장"});
+    AddLandmark(
+        {{168, 4.3f, 16}, m_districtWorld && m_activeDistrict == 7 ? L"7구역 공용 승강장" : L"5구역 공용 승강장"});
     AddLandmark({{178, 2.3f, 9}, L"매표원 · 목적지 안내"});
     AddLandmark({{182.5f, 3.4f, 15}, L"요금·목적지 안내판"});
     AddLandmark({{177, .1f, 3.8f}, L"승강장 앞"});

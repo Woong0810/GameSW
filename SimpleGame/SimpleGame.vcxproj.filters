@@ -113,6 +113,9 @@
     <ClCompile Include="PrototypeInteriorProps.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeRavigion.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypeDistrictCore.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

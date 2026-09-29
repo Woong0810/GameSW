@@ -4,8 +4,10 @@
 #include <cmath>
 #include <stdexcept>
 
-void PrototypeWorld::SelectDistrictWorld()
+void PrototypeWorld::SelectDistrictWorld(int district)
 {
+    if (district == 5 || district == 7)
+        m_activeDistrict = district;
     m_districtWorld = true;
     m_worldChunks.clear();
     m_loadedChunkOrder.clear();
@@ -15,7 +17,11 @@ void PrototypeWorld::SelectDistrictWorld()
     m_planRoads = true;
     BuildDistrictPlan();
     m_planRoads = roads;
-    const auto world = [](V p) -> V { return {p.x * 2, p.y * .08f, (p.z - 500) * 2}; };
+    const auto world = [&](V p) -> V {
+        return m_activeDistrict == 7 ? V{p.x * 2 + 1136, p.y * .08f, p.z * 2 - 1424}
+                                     : V{p.x * 2, p.y * .08f, (p.z - 500) * 2};
+    };
+    m_districtGate = world(m_districtGate);
 
     for (auto &face : m_faces)
         for (V &p : face.vertices)
@@ -43,6 +49,29 @@ void PrototypeWorld::SelectDistrictWorld()
     for (auto &landmark : m_landmarks)
         landmark.position = world(landmark.position);
     m_mainRoadCount = m_roads.size();
+    AddLandmark({{m_districtGate.x, 2, m_districtGate.z},
+                 m_activeDistrict == 7 ? L"F · 5구역 컴멜비로 이동" : L"F · 7구역 라비기온으로 이동"});
+    MarketLamp({m_districtGate.x - 7, 0, m_districtGate.z});
+    MarketLamp({m_districtGate.x + 7, 0, m_districtGate.z});
+    if (m_activeDistrict == 7)
+    {
+        // District 7 occupies the outer ring. The outer edge is a city wall,
+        // not another district exit. Keep it outside the last residential row.
+        for (int degree = 99; degree < 147; ++degree)
+        {
+            ActorScope wall(*this, "District 7 outer city wall");
+            const float a = degree * .01745329252f, b = (degree + 1) * .01745329252f;
+            const V p = world({1040 * std::cos(a), 0, 1040 * std::sin(a)});
+            const V q = world({1040 * std::cos(b), 0, 1040 * std::sin(b)});
+            const V center = {(p.x + q.x) * .5f, 0, (p.z + q.z) * .5f};
+            const float angle = std::atan2(q.z - p.z, q.x - p.x), length = std::hypot(q.x - p.x, q.z - p.z);
+            const size_t begin = m_faces.size();
+            Box(center, length + .1f, 4, 30, {.30f, .32f, .33f, 1}, angle);
+            Box({center.x, 29, center.z}, length + .1f, 5, 1.5f, {.39f, .40f, .39f, 1}, angle);
+            Block(center, length + .1f, 4, 30, angle);
+            RegisterFadeBuilding(begin);
+        }
+    }
 
     for (size_t i = 0; i < m_planLots.size(); ++i)
     {
@@ -330,6 +359,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     chunk.faceBegin = m_faces.size();
     const size_t obstacleBegin = m_obstacles.size(), instanceBegin = m_buildingInstances.size();
     const size_t fadeBegin = m_fadeBuildings.size(), lampBegin = m_marketLamps.size(), labelBegin = m_landmarks.size();
+    const size_t authoredRoadBegin = m_roads.size();
     chunk.obstacleBegin = obstacleBegin;
     chunk.instanceBegin = instanceBegin;
 
@@ -352,7 +382,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         break;
 
     case 11:
-        BuildMarketBlock();
+        if (m_activeDistrict == 7)
+            BuildRavigionPlaza();
+        else
+            BuildMarketBlock();
         break;
 
     case 16:
@@ -373,6 +406,12 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     }
 
     OrientDistrictFrontages(instanceBegin, labelBegin, angle);
+
+    for (size_t i = authoredRoadBegin; i < m_roads.size(); ++i)
+    {
+        m_roads[i].a = transform(m_roads[i].a);
+        m_roads[i].b = transform(m_roads[i].b);
+    }
 
     // Transform every representation together, including CPU faces, collision,
     // GPU placement, facade attachments, lamps and labels.
@@ -426,6 +465,8 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
 
     if (chunk.lot == 3)
         m_exchangeApproach = transform(m_exchangeApproach);
+    if (m_activeDistrict == 7 && chunk.lot == 11)
+        m_portalApproach = transform(m_portalApproach);
 
     // Extend the authored street axis to the boulevard. Nearest-point routing
     // used to diverge diagonally from the parallel infill street, leaving slivers.
@@ -564,6 +605,12 @@ void PrototypeWorld::DistrictWorldFocus(int view)
         m_cameraZ = -90;
         m_cameraHeight = 0;
         m_zoom = .23f;
+        if (m_activeDistrict == 7)
+        {
+            m_cameraX = 120;
+            m_cameraZ = -20;
+            m_zoom = .28f;
+        }
         size_t lot = 21;
 
         if (view == 4)
@@ -674,7 +721,10 @@ void PrototypeWorld::DrawDistrictWorldHud()
     }
 
     m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
-    m_renderer.Text(36 * u, 29 * u, L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회", white, 23 * u, w - 72 * u);
+    m_renderer.Text(36 * u, 29 * u,
+                    m_activeDistrict == 7 ? L"7구역 라비기온 · 차원광장과 시민 생활권 · G 시설 순회"
+                                          : L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",
+                    white, 23 * u, w - 72 * u);
     m_renderer.Text(36 * u, 63 * u,
                     L"21개 블록 / 활성 " + std::to_wstring(active) + L" · 생성 " +
                         std::to_wstring(m_loadedChunkOrder.size()) + L" / 건물 " + std::to_wstring(m_houses) +

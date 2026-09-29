@@ -218,7 +218,7 @@ void KeyDown(unsigned char key, int, int)
 
     if (lower == 'f')
     {
-        if (!world->InteractExchange() && !world->InteractTransport())
+        if (!world->InteractDistrict() && !world->InteractExchange() && !world->InteractTransport())
             world->InteractNpc();
     }
 
@@ -303,7 +303,7 @@ int main(int argc, char **argv)
     glutInitContextProfile(GLUT_CORE_PROFILE);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(1280, 800);
-    const int window = glutCreateWindow("Dungeon & Stone | Commelby District 5 Blocks");
+    const int window = glutCreateWindow("Dungeon & Stone | Rafdonia Districts 5 and 7");
 
     if (window <= 0)
         return 1;
@@ -347,28 +347,30 @@ int main(int argc, char **argv)
     glutIgnoreKeyRepeat(1);
     lastTick = std::chrono::steady_clock::now();
     glutIdleFunc(Idle);
-    std::cout << "Default: K integrated district 5 (21 blocks). K rebuilds scene and resets test inventory.\n"
-              << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
-              << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
-              << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
-              << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
-              << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"
-              << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
-              << "K scene: R return to market | G teleport to next facility | H base HUD\n"
-              << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
-              << "K camera only: 4 market | 5 inn/workshop | 6 administration | 7 guild HQ\n"
-              << "K camera only: B branch | N carriage station | T exchange | Y lodging | U logistics\n"
-              << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
-              << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
-              << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
-              << "K NPC schedule: M advance 4 hours | X pause/resume\n"
-              << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
-              << "Occluding buildings always fade automatically, independently of post FX.\n"
-              << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
-              << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-              << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
-              << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys/wheel remain active.\n"
-              << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
+    std::cout
+        << "Default: district 7 dimension square (21 blocks). K rebuilds current district and resets test inventory.\n"
+        << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
+        << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
+        << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
+        << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
+        << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
+        << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"
+        << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
+        << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
+        << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
+        << "K camera only: 4 square/market | 5 inn/workshop | 6 administration | 7 guild HQ\n"
+        << "K camera only: B branch | N carriage station | T exchange | Y lodging | U logistics\n"
+        << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
+        << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
+        << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
+        << "K NPC schedule: M advance 4 hours | X pause/resume\n"
+        << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
+        << "Occluding buildings always fade automatically, independently of post FX.\n"
+        << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
+        << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
+        << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
+        << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys/wheel remain active.\n"
+        << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
 
     // Normally Release has already been called by freeglut.

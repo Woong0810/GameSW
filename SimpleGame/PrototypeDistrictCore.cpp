@@ -74,6 +74,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         core.review = {0, 0, 30};
         core.exits = {V{0, 0, -41}, V{0, 0, 41}};
         core.exitsAlongZ = true;
+        core.hasBranch = m_activeDistrict == 7;
         break;
 
     case 19: // B inn / workshops
@@ -193,6 +194,15 @@ void PrototypeWorld::NextDistrictFacility()
         return;
 
     constexpr size_t order[] = {11, 19, 5, 2, 3, 8, 17, 16, 18};
-    m_reviewCore = (m_reviewCore + 1) % 9;
+    m_reviewCore = (m_reviewCore + 1) % 10;
+    if (m_reviewCore == 9)
+    {
+        m_player = {m_districtGate.x, .04f, m_districtGate.z};
+        m_stride = 0;
+        m_moving = false;
+        DistrictWorldFocus(2);
+        m_systemMessages.Push(m_activeDistrict == 7 ? L"F: 5구역 컴멜비로 이동" : L"F: 7구역 라비기온으로 이동");
+        return;
+    }
     VisitDistrictCore(order[m_reviewCore]);
 }

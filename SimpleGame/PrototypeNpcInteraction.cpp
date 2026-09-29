@@ -49,7 +49,7 @@ const wchar_t *Greeting(const NpcState &npc)
     return L"안녕하세요. 이 동네에는 처음 오셨나요?";
 }
 
-const wchar_t *Information(NpcRole role)
+const wchar_t *Information(NpcRole role, int district)
 {
     switch (role)
     {
@@ -58,7 +58,8 @@ const wchar_t *Information(NpcRole role)
     case NpcRole::Porter:
         return L"다른 지역으로 가려면 공용 승강장을 찾아보세요. 마차가 대기하고 있습니다.";
     default:
-        return L"이곳은 5구역 컴멜비입니다. 큰길 뒤편에도 상점과 여관이 많지요.";
+        return district == 7 ? L"이곳은 7구역 라비기온입니다. 차원광장 주변에는 원정을 준비하는 탐험가들이 모이지요."
+                             : L"이곳은 5구역 컴멜비입니다. 큰길 뒤편에도 상점과 여관이 많지요.";
     }
 }
 }
@@ -169,7 +170,7 @@ void PrototypeWorld::InteractNpc()
         m_moving = false;
     }
     else if (++m_dialoguePage == 1)
-        m_dialogueText = Information(found->role);
+        m_dialogueText = Information(found->role, m_activeDistrict);
     else
         CloseNpcDialogue();
 }

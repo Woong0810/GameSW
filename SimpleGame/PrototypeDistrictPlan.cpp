@@ -6,6 +6,7 @@
 
 void PrototypeWorld::SelectDistrictPlan()
 {
+    m_activeDistrict = 5;
     m_districtWorld = false;
     m_lodgingStudy = false;
     BuildDistrictPlan();
@@ -36,7 +37,8 @@ void PrototypeWorld::BuildDistrictPlan()
     // Reuse the approved city boundary, including the reduced imperial district.
     // Four planning units per city-map unit is magnification, NOT a metre conversion.
     DefineDistrictBoundaries();
-    const auto district = m_districts[4];
+    const bool ravigion = m_districtWorld && m_activeDistrict == 7;
+    const auto district = m_districts[ravigion ? 6 : 4];
     m_boundary = district.boundary;
 
     for (V &p : m_boundary)
@@ -46,7 +48,10 @@ void PrototypeWorld::BuildDistrictPlan()
     }
 
     m_districts.clear();
-    m_districts.push_back({L"5 컴멜비", {0, 0, 500}, m_boundary, {.27f, .29f, .28f, 1}});
+    m_districts.push_back({ravigion ? L"7 라비기온" : L"5 컴멜비",
+                           ravigion ? V{-568, 0, 712} : V{0, 0, 500},
+                           m_boundary,
+                           {.27f, .29f, .28f, 1}});
     const auto cross = [](V a, V b, V c) { return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); };
 
     // Exact concave outline: do not fill the imperial district's circular cutout.
@@ -96,6 +101,12 @@ void PrototypeWorld::BuildDistrictPlan()
     constexpr float Pi = 3.14159265359f;
     const float inner = 4 * 90.f * std::sqrt(.70f);
     const auto point = [&](float t, float u) -> V {
+        if (ravigion)
+        {
+            const float a = (100 + 46 * u) * Pi / 180, b = (99 + 48 * u) * Pi / 180;
+            return {700 * std::cos(a) * (1 - t) + 1040 * std::cos(b) * t, 0,
+                    700 * std::sin(a) * (1 - t) + 1040 * std::sin(b) * t};
+        }
         const float a = (58 + 66 * u) * Pi / 180, b = (54 + 71 * u) * Pi / 180;
         return {inner * std::cos(a) * (1 - t) + 700 * std::cos(b) * t, 0,
                 inner * std::sin(a) * (1 - t) + 700 * std::sin(b) * t};
@@ -127,6 +138,12 @@ void PrototypeWorld::BuildDistrictPlan()
                                 L"16 창고·하역", L"17 숙박·주거",   L"18 공용 승강장", L"19 도매·물류", L"20 여관·공방",
                                 L"21 공방·주거"};
     const auto isAnchor = [](int i) { return i == 2 || i == 3 || i == 5 || i == 8 || i == 11 || i == 17 || i == 19; };
+    const wchar_t *ravigionNames[21] = {
+        L"01 대로 생활상가",  L"02 탐험 장비 거리", L"03 길드 본점",   L"04 환전소 거리",    L"05 시민 주거",
+        L"06 행정·생활",      L"07 밀집 주거",      L"08 주거 골목",   L"09 길드 지부 골목", L"10 탐험가 여관",
+        L"11 원정 준비 상가", L"12 차원광장",       L"13 시민 주거",   L"14 수선·공방",      L"15 안쪽 주거",
+        L"16 공동 창고",      L"17 숙박·주거",      L"18 공용 승강장", L"19 생활 물류",      L"20 여관·공방",
+        L"21 낡은 주거"};
 
     for (int row = 0; row < 3; ++row)
         for (int col = 0; col < 7; ++col)
@@ -192,7 +209,7 @@ void PrototypeWorld::BuildDistrictPlan()
                 Cylinder({center.x, .34f, center.z}, 2.2f, .08f, {.18f, .31f, .29f, 1}, 4);
             }
 
-            m_planLots.push_back({names[id], center, inset, color, anchor, hasBranch});
+            m_planLots.push_back({ravigion ? ravigionNames[id] : names[id], center, inset, color, anchor, hasBranch});
         }
 
     const auto road = [&](V a, V b, float width) {
@@ -239,11 +256,22 @@ void PrototypeWorld::BuildDistrictPlan()
     road(imperial, point(levels[0], seams[0][3]), 12);
     road(east, point(levels[1], seams[1][0]), 8);
     road(west, point(levels[2], seams[2][7]), 8);
-    road(south, point(levels[3], seams[3][3]), 12);
-    road(southWest, point(levels[3], seams[3][6]), 8);
+    if (!ravigion)
+    {
+        road(south, point(levels[3], seams[3][3]), 12);
+        road(southWest, point(levels[3], seams[3][6]), 8);
+    }
+    m_districtGate = ravigion ? point(.035f, seams[0][3]) : point(.965f, seams[3][6]);
     const V entries[] = {imperial, east, west, south, southWest};
     const wchar_t *entryNames[] = {L"1구역 카르논 연결", L"6구역 노움트리 연결", L"4구역 컴멜비 연결",
                                    L"8구역 라비기온 연결", L"7구역 라비기온 연결"};
+    if (ravigion)
+    {
+        entryNames[0] = L"5구역 컴멜비 연결";
+        entryNames[1] = L"8구역 경계 · 미개방";
+        entryNames[2] = L"14구역 경계 · 미개방";
+        entryNames[3] = entryNames[4] = L"라프도니아 외성 방향";
+    }
 
     for (int i = 0; i < 5; ++i)
     {

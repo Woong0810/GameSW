@@ -57,6 +57,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
 
     if (id == 15 || id == 18)
         kind = Kind::Warehouse;
+    if (m_activeDistrict == 7 && (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
+        kind = Kind::Residential;
     const float stepX = kind == Kind::Warehouse     ? 26.f
                         : kind == Kind::Workshop    ? 20.f
                         : kind == Kind::Residential ? 18.f
@@ -441,7 +443,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
 
         const V position = world(p.local);
         const BuildingPlacement placement = {
-            {1, p.variant}, position, p.angle, p.scale, 5, BuildingBlock::DistrictInfill, p.use, static_cast<int>(id)};
+            {1, p.variant},      position, p.angle, p.scale, m_activeDistrict, BuildingBlock::DistrictInfill, p.use,
+            static_cast<int>(id)};
         PlaceBuilding(placement);
 
         if (p.use == BuildingUse::Shop && p.variant != 2 && decoratedShops < 6 && i % 2 == 0)
