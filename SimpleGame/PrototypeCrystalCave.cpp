@@ -3,45 +3,18 @@
 #include <algorithm>
 #include <cmath>
 #include <random>
+#include <cstdio>
 
 namespace
 {
-constexpr float Tile = 6.f, Origin = -84.f;
-constexpr int Cells = 29, ChunkCells = 8;
-
-struct Area
-{
-    int x0, z0, x1, z1;
-};
-
-// Authored rooms and corridors. These coordinates never depend on the entry RNG.
-constexpr Area Areas[] = {{10, 10, 18, 18}, {11, 2, 17, 7}, {11, 21, 17, 27}, {2, 11, 7, 17},   {21, 11, 27, 17},
-                          {3, 3, 7, 7},     {21, 3, 25, 7}, {3, 21, 7, 25},   {21, 21, 25, 25}, {13, 5, 15, 24},
-                          {5, 13, 24, 15},  {5, 4, 23, 6},  {5, 22, 23, 24},  {4, 5, 6, 23},    {22, 5, 24, 23}};
-constexpr int Entries[][2] = {{14, 14}, {5, 5}, {23, 5}, {5, 23}, {23, 23}, {14, 24}};
-constexpr int Portals[][2] = {{14, 3}, {25, 14}, {14, 26}, {3, 14}};
+constexpr int ChunkCells = 16;
 const wchar_t *PortalNames[] = {L"북 포탈 · 2층 연결 준비 중", L"동 포탈 · 2층 연결 준비 중",
                                 L"남 포탈 · 2층 연결 준비 중", L"서 포탈 · 2층 연결 준비 중"};
 }
 
-bool PrototypeWorld::CaveFloor(int x, int z)
-{
-    if (x < 0 || z < 0 || x >= Cells || z >= Cells)
-        return false;
-    for (const auto &a : Areas)
-        if (x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1)
-            return true;
-    return false;
-}
-
 bool PrototypeWorld::CaveGround(float x, float z) const
 {
-    for (float dx : {-.45f, .45f})
-        for (float dz : {-.45f, .45f})
-            if (!CaveFloor(static_cast<int>(std::floor((x + dx - Origin) / Tile + .5f)),
-                           static_cast<int>(std::floor((z + dz - Origin) / Tile + .5f))))
-                return false;
-    return true;
+    return m_caveLayout.Walkable(x, z);
 }
 
 void PrototypeWorld::PortalVisual(V p)
@@ -60,13 +33,14 @@ void PrototypeWorld::PortalVisual(V p)
         Box({p.x, p.y + y, p.z + .03f}, 5.8f, .04f, .08f, {.60f, .87f, .93f, 1});
 }
 
-void PrototypeWorld::EnterCrystalCave()
+void PrototypeWorld::ClearCaveGeometry()
 {
     const auto inventory = m_inventory;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
     const double minutes = m_gameMinutes;
     const bool paused = m_npcPaused;
+    const bool inventoryOpen = m_inventoryOpen;
     m_districtWorld = m_districtPlan = m_layoutStudy = m_marketStudy = m_streetStudy = m_lodgingStudy = false;
     m_faces.clear();
     m_obstacles.clear();
@@ -81,27 +55,51 @@ void PrototypeWorld::EnterCrystalCave()
     m_loadedChunkOrder.clear();
     ResetActors();
     m_crystalCave = m_scaleStudy = true;
+    m_caveBuiltChunks = 0;
     m_houses = 0;
     m_inventory = inventory;
     m_exchangePolicy = policy;
     m_systemMessages = messages;
     m_gameMinutes = minutes;
     m_npcPaused = paused;
-    for (int z = 0; z < Cells; z += ChunkCells)
-        for (int x = 0; x < Cells; x += ChunkCells)
+    m_inventoryOpen = inventoryOpen;
+    for (int z = 0; z < m_caveLayout.Settings().cells - 1; z += ChunkCells)
+        for (int x = 0; x < m_caveLayout.Settings().cells - 1; x += ChunkCells)
             m_caveChunks.push_back({0, x, z});
+    SyncPlayerActor();
+}
+
+void PrototypeWorld::EnterCrystalCave()
+{
+    // Generate/validate before destroying the city, so invalid content leaves it intact.
+    try
+    {
+        m_caveLayout.Generate(CrystalCaveLayout::Config{});
+    }
+    catch (const std::exception &error)
+    {
+        std::printf("[CAVE] generation rejected: %s\n", error.what());
+        m_systemMessages.Push(L"수정동굴 연결 검증에 실패했습니다. 도시에서 진입을 중단합니다.");
+        return;
+    }
+    ClearCaveGeometry();
 
     static std::mt19937 entryRandom(std::random_device{}());
-    const int entry = std::uniform_int_distribution<int>(0, 5)(entryRandom);
-    m_player = {Origin + Entries[entry][0] * Tile, .04f, Origin + Entries[entry][1] * Tile};
+    const auto &entries = m_caveLayout.Entries();
+    const auto entry = entries[std::uniform_int_distribution<size_t>(0, entries.size() - 1)(entryRandom)];
+    m_player = {entry.x, .04f, entry.z};
     m_stride = 0;
     m_moving = false;
     CaveFocus(2);
     UpdateCaveChunks();
     SyncPlayerActor();
     SyncActors();
+    std::printf("[CAVE] seed=%u version=%d extent=%.0fm spawn-sites=%zu crystals=%zu connected=YES\n",
+                m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
+                m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"[프로토타입] R 도시 복귀 · 1 전체 지도 · 2 보행. 2층과 전투는 아직 미구현입니다.");
+    m_systemMessages.Push(
+        L"[프로토타입] R 도시 복귀 · 1 주변 관찰 · 2 보행 · 4 중앙 공동 점검. 몬스터는 스폰 데이터만 준비됐습니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -109,36 +107,168 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     CaptureActors();
     ActorScope scope(*this, "Crystal cave streaming chunk", true);
     chunk.actor = scope.id;
-    for (int z = chunk.z; z < (std::min)(Cells, chunk.z + ChunkCells); ++z)
-        for (int x = chunk.x; x < (std::min)(Cells, chunk.x + ChunkCells); ++x)
+    ++m_caveBuiltChunks;
+    const auto &config = m_caveLayout.Settings();
+    const auto owns = [&](float x, float z) {
+        const auto low = m_caveLayout.Vertex(chunk.x, chunk.z);
+        return x >= low.x && z >= low.z && x < low.x + ChunkCells * config.cellSize &&
+               z < low.z + ChunkCells * config.cellSize;
+    };
+    const auto rockColor = [&](float x, float z, float factor) -> Color {
+        const float light = m_caveLayout.Illumination(x, z);
+        const float ambient = 1 - m_caveLayout.Darkness(x, z);
+        return {(.009f * ambient + light * .21f) * factor, (.012f * ambient + light * .25f) * factor,
+                (.02f * ambient + light * .34f) * factor, 1};
+    };
+
+    struct Corner
+    {
+        V p;
+        float density;
+    };
+
+    // Clip two triangles against the signed passage field. The collision sampler
+    // interpolates these SAME triangles, including their diagonal, at any chunk seam.
+    const auto surface = [&](std::array<Corner, 3> input) {
+        std::vector<V> floor, edge;
+        for (int i = 0; i < 3; ++i)
         {
-            const V p = {Origin + x * Tile, 0, Origin + z * Tile};
-            if (CaveFloor(x, z))
+            const auto &a = input[i], &b = input[(i + 1) % 3];
+            if (a.density >= 0)
+                floor.push_back(a.p);
+            if ((a.density >= 0) != (b.density >= 0))
             {
-                const float tone = .22f + ((x * 7 + z * 3) % 4) * .015f;
-                Quad({p.x - 3, 0, p.z - 3}, {p.x + 3, 0, p.z - 3}, {p.x + 3, 0, p.z + 3}, {p.x - 3, 0, p.z + 3},
-                     {tone, tone + .04f, tone + .07f, 1}, false);
+                const float t = a.density / (a.density - b.density);
+                const V p{a.p.x + (b.p.x - a.p.x) * t, 0, a.p.z + (b.p.z - a.p.z) * t};
+                floor.push_back(p);
+                edge.push_back(p);
             }
-            else if (CaveFloor(x - 1, z) || CaveFloor(x + 1, z) || CaveFloor(x, z - 1) || CaveFloor(x, z + 1))
+        }
+        if (floor.size() < 3)
+            return;
+        ActorScope terrain(*this, "Cave floor and rock edge", false, true);
+        for (size_t i = 1; i + 1 < floor.size(); ++i)
+        {
+            const float x = (floor[0].x + floor[i].x + floor[i + 1].x) / 3,
+                        z = (floor[0].z + floor[i].z + floor[i + 1].z) / 3;
+            Tri(floor[0], floor[i], floor[i + 1], rockColor(x, z, 1), false);
+        }
+        if (edge.size() == 2)
+        {
+            const V a = edge[0], b = edge[1];
+            const auto high = [](V p) -> V {
+                return {p.x, 4.8f + std::sin(p.x * .37f + p.z * .24f) * 1.2f + std::cos(p.z * .31f) * .7f, p.z};
+            };
+            const V A = high(a), B = high(b);
+            const size_t begin = m_faces.size();
+            Quad(a, b, B, A, rockColor((a.x + b.x) * .5f, (a.z + b.z) * .5f, 1.35f), false);
+            // Uneven rock lip lies on the solid side, never across the walking strip.
+            float nx = -(b.z - a.z), nz = b.x - a.x;
+            const float length = std::hypot(nx, nz);
+            if (length > .001f)
+            {
+                nx /= length;
+                nz /= length;
+                if (m_caveLayout.Sample((a.x + b.x) * .5f + nx, (a.z + b.z) * .5f + nz) > 0)
+                {
+                    nx = -nx;
+                    nz = -nz;
+                }
+                Quad(A, B, {B.x + nx * 2, B.y - .7f, B.z + nz * 2}, {A.x + nx * 2, A.y - .7f, A.z + nz * 2},
+                     rockColor(a.x, a.z, .95f), false);
+            }
+            RegisterFadeBuilding(begin);
+        }
+    };
+
+    {
+        // One terrain mesh Actor per chunk, rather than one Actor per triangle.
+        ActorScope mesh(*this, "Cave chunk terrain mesh");
+        for (int z = chunk.z; z < (std::min)(config.cells - 1, chunk.z + ChunkCells); ++z)
+            for (int x = chunk.x; x < (std::min)(config.cells - 1, chunk.x + ChunkCells); ++x)
+            {
+                const auto corner = [&](int xx, int zz) -> Corner {
+                    const auto p = m_caveLayout.Vertex(xx, zz);
+                    return {{p.x, 0, p.z}, m_caveLayout.Density(xx, zz)};
+                };
+                const auto a = corner(x, z), b = corner(x + 1, z), c = corner(x + 1, z + 1), d = corner(x, z + 1);
+                if ((std::max)({a.density, b.density, c.density, d.density}) < 0)
+                    continue;
+                surface({a, b, c});
+                surface({a, c, d});
+            }
+    }
+
+    for (const auto &crystal : m_caveLayout.Crystals())
+        if (owns(crystal.position.x, crystal.position.z))
+        {
+            ActorScope actor(*this, "Luminous blue violet crystal");
+            const V p{crystal.position.x, .3f, crystal.position.z};
+            const Color color{.24f + crystal.hue * .17f, .48f - crystal.hue * .1f, .85f, 1};
+            for (int i = 0; i < 5; ++i)
+            {
+                const float a = i * 1.256637f, b = (i + 1) * 1.256637f;
+                Tri({p.x + std::cos(a) * .55f, p.y, p.z + std::sin(a) * .55f},
+                    {p.x + std::cos(b) * .55f, p.y, p.z + std::sin(b) * .55f},
+                    {p.x + .25f, p.y + crystal.height, p.z - .15f}, color, false);
+            }
+        }
+
+    for (const auto &landmark : m_caveLayout.Landmarks())
+        if (owns(landmark.position.x, landmark.position.z))
+        {
+            ActorScope actor(*this, landmark.kind == CrystalCaveLayout::LandmarkKind::Pool ? "Underground pool"
+                                                                                           : "Natural boulder");
+            const auto p = landmark.position;
+            if (landmark.kind == CrystalCaveLayout::LandmarkKind::Pool)
+            {
+                const float light = m_caveLayout.Illumination(p.x, p.z);
+                const Color water{.012f + light * .09f, .018f + light * .15f, .028f + light * .20f, 1};
+                for (int i = 0; i < 18; ++i)
+                {
+                    const float a = i * .34906585f, b = (i + 1) * .34906585f;
+                    Tri({p.x, .025f, p.z},
+                        {p.x + std::cos(a) * landmark.radius, .025f, p.z + std::sin(a) * landmark.radius},
+                        {p.x + std::cos(b) * landmark.radius, .025f, p.z + std::sin(b) * landmark.radius}, water,
+                        false);
+                }
+            }
+            else
             {
                 const size_t begin = m_faces.size();
-                const float height = 3.5f + ((x + z * 3) % 3) * .6f;
-                Box(p, 6, 6, height, {.19f, .24f, .29f, 1});
-                Block(p, 6, 6, height);
-                if ((x + z) % 3 == 0)
-                {
-                    Cylinder({p.x, height, p.z}, .8f, 2.6f, {.25f, .65f, .77f, 1}, 5, 0);
-                    Cylinder({p.x + 1.2f, height, p.z - .7f}, .5f, 1.5f, {.39f, .76f, .82f, 1}, 5, 0);
-                }
+                Cylinder({p.x, 0, p.z}, landmark.radius, landmark.radius * .85f, rockColor(p.x, p.z, 1.3f), 7,
+                         landmark.radius * .35f);
                 RegisterFadeBuilding(begin);
             }
-            for (int i = 0; i < 4; ++i)
-                if (x == Portals[i][0] && z == Portals[i][1])
-                {
-                    PortalVisual({p.x, .04f, p.z});
-                    AddLandmark({{p.x, 7.5f, p.z}, PortalNames[i]});
-                }
         }
+
+    if (owns(0, 0))
+    {
+        ActorScope monument(*this, "Diflan Groundel Gavrilius monument");
+        const size_t begin = m_faces.size();
+        Cylinder({0, 0, 0}, 3, 1.2f, rockColor(0, 0, 1.5f), 8);
+        Cylinder({0, 1.2f, 0}, 1.7f, 7, rockColor(0, 0, 1.7f), 4, .9f);
+        Cylinder({0, 8.2f, 0}, .9f, 2, rockColor(0, 0, 1.7f), 4, 0);
+        RegisterFadeBuilding(begin);
+        AddLandmark({{0, 11, 0}, L"디플란 그라운델 가브릴리우스 기념비"});
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        const auto p = m_caveLayout.Portals()[i];
+        if (!owns(p.x, p.z))
+            continue;
+        // A suspended portal, without an invented architectural gate or altar.
+        ActorScope portal(*this, "Floor two portal reservation");
+        for (int segment = 0; segment < 24; ++segment)
+        {
+            const float a = segment * .2617994f, b = (segment + 1) * .2617994f;
+            Quad({p.x + std::cos(a) * 2.3f, 3 + std::sin(a) * 3, p.z},
+                 {p.x + std::cos(b) * 2.3f, 3 + std::sin(b) * 3, p.z},
+                 {p.x + std::cos(b) * 1.9f, 3 + std::sin(b) * 2.6f, p.z},
+                 {p.x + std::cos(a) * 1.9f, 3 + std::sin(a) * 2.6f, p.z}, {.18f, .52f, .85f, 1}, false);
+        }
+        AddLandmark({{p.x, 7.5f, p.z}, PortalNames[i]});
+    }
     CaptureActors();
 }
 
@@ -146,14 +276,21 @@ void PrototypeWorld::UpdateCaveChunks()
 {
     if (!m_crystalCave)
         return;
-    const float radius = std::hypot(m_renderer.Width(), m_renderer.Height()) /
-                             ((std::max)(.01f, Scale()) * 2 * (std::max)(.5f, std::sin(m_pitch))) +
-                         18;
+    // Retain a bounded geometry cache; topology/spawn data survive cache recycling.
+    // No full-map geometry generation on zoom-out.
+    if (m_caveBuiltChunks > 96)
+        ClearCaveGeometry();
+    const float radius =
+        (std::min)(140.f, std::hypot(m_renderer.Width(), m_renderer.Height()) /
+                                  ((std::max)(.01f, Scale()) * 2 * (std::max)(.5f, std::sin(m_pitch))) +
+                              12);
+    const float halfDiagonal = ChunkCells * m_caveLayout.Settings().cellSize * .707107f;
     for (auto &chunk : m_caveChunks)
     {
-        const float x = Origin + (chunk.x + 3.5f) * Tile, z = Origin + (chunk.z + 3.5f) * Tile;
-        const bool active =
-            std::hypot(x - m_cameraX, z - m_cameraZ) < radius + 34 || std::hypot(x - m_player.x, z - m_player.z) < 55;
+        const auto center = m_caveLayout.Vertex(chunk.x + ChunkCells / 2, chunk.z + ChunkCells / 2);
+        const float x = center.x, z = center.z;
+        const bool active = std::hypot(x - m_cameraX, z - m_cameraZ) < radius + halfDiagonal ||
+                            std::hypot(x - m_player.x, z - m_player.z) < 70;
         if (active && !chunk.actor)
             BuildCaveChunk(chunk);
         if (chunk.actor)
@@ -163,18 +300,22 @@ void PrototypeWorld::UpdateCaveChunks()
 
 void PrototypeWorld::CaveFocus(int view)
 {
-    if (view != 1 && view != 2 && view != 3)
+    if (view < 1 || view > 4)
         return;
     m_yaw = .4f;
     m_pitch = view == 2 ? .85f : 1.3f;
     if (view == 1)
     {
         m_observing = true;
-        m_cameraX = m_cameraZ = m_cameraHeight = 0;
-        m_zoom = 1.1f;
+        m_cameraX = m_player.x;
+        m_cameraZ = m_player.z;
+        m_cameraHeight = 0;
+        m_zoom = 4;
     }
     else
     {
+        if (view == 4)
+            m_player = {0, .04f, 12};
         m_walkZoom = 10;
         FollowPlayer();
     }
@@ -209,7 +350,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     if (key == 'f')
     {
         for (int i = 0; i < 4; ++i)
-            if (std::hypot(m_player.x - Origin - Portals[i][0] * Tile, m_player.z - Origin - Portals[i][1] * Tile) < 7)
+            if (std::hypot(m_player.x - m_caveLayout.Portals()[i].x, m_player.z - m_caveLayout.Portals()[i].z) < 7)
             {
                 m_systemMessages.Push(std::wstring(PortalNames[i]) + L". 연결할 2층 필드는 아직 구현하지 않았습니다.");
                 return true;
@@ -227,10 +368,10 @@ void PrototypeWorld::DrawCaveHud()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     m_renderer.Rect(20, 20, w - 40, 68, {.025f, .04f, .07f, .94f});
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
-    m_renderer.Text(36, 60, L"고정 맵 · 분기와 순환 통로 · 동/서/남/북 포탈은 2층 연결 준비 중", {.7f, .77f, .81f, 1},
-                    13, w - 72);
+    m_renderer.Text(36, 60, L"거대 고정 통로망 · 수정빛과 암흑지대 · 몬스터 스폰 데이터 준비 / 전투·2층 미구현",
+                    {.7f, .77f, .81f, 1}, 13, w - 72);
     m_renderer.Text(30, h - 151,
-                    L"WASD 이동 · LeftShift 달리기 · -/+ 속도 · I 소지품 · 1 지도 · 2 보행 · R 테스트 도시 복귀",
+                    L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · 1 주변 · 2 보행 · 4 중앙 점검 · R 테스트 복귀",
                     {.85f, .89f, .91f, 1}, 13, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

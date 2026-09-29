@@ -168,6 +168,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PrototypeWorld.h" />
+    <ClInclude Include="CrystalCaveLayout.h" />
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
@@ -210,6 +211,7 @@
     <ClCompile Include="PrototypeDistrictCore.cpp" />
     <ClCompile Include="PrototypeRavigion.cpp" />
     <ClCompile Include="PrototypeCrystalCave.cpp" />
+    <ClCompile Include="CrystalCaveLayout.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />
     <ClCompile Include="PrototypeServiceBlock.cpp" />

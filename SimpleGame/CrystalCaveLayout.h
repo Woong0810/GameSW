@@ -1,0 +1,129 @@
+#pragma once
+#include <array>
+#include <cstdint>
+#include <vector>
+
+// Renderer-independent, deterministic content recipe. Increasing the version is
+// required when changing topology: saved exploration belongs to this map identity.
+class CrystalCaveLayout
+{
+public:
+    struct Config
+    {
+        uint32_t seed = 170103;
+        int version = 2;
+        int cells = 641;
+        float cellSize = 4.f;
+        int nodeRows = 23;
+        float loopChance = .57f;
+        float centralRadius = 30.f;
+    };
+
+    struct Point
+    {
+        float x = 0, z = 0;
+    };
+    enum class Monster
+    {
+        Goblin,
+        Gnome,
+        Ghoul,
+        BladeWolf
+    };
+    enum class LandmarkKind
+    {
+        Pool,
+        Boulder
+    };
+
+    struct Landmark
+    {
+        Point position;
+        float radius;
+        LandmarkKind kind;
+    };
+
+    struct Crystal
+    {
+        Point position;
+        float height;
+        float hue;
+    };
+
+    struct Spawn
+    {
+        uint32_t id;
+        Point position;
+        Monster monster;
+        // Placement data, not a live combat actor or a monthly respawn timer.
+    };
+
+    struct DarkPatch
+    {
+        Point position;
+        float radius, transition;
+    };
+
+    void Generate(const Config &config);
+
+    const Config &Settings() const
+    {
+        return m_config;
+    }
+
+    float Origin() const
+    {
+        return -(m_config.cells - 1) * m_config.cellSize * .5f;
+    }
+
+    Point Vertex(int x, int z) const;
+    float Density(int x, int z) const;
+    float Sample(float x, float z) const;
+    bool Walkable(float x, float z, float radius = .55f) const;
+    float Illumination(float x, float z) const;
+    float Darkness(float x, float z) const;
+
+    bool Connected() const
+    {
+        return m_connected;
+    }
+
+    const std::vector<Crystal> &Crystals() const
+    {
+        return m_crystals;
+    }
+
+    const std::vector<Landmark> &Landmarks() const
+    {
+        return m_landmarks;
+    }
+
+    const std::vector<Spawn> &Spawns() const
+    {
+        return m_spawns;
+    }
+
+    const std::vector<Point> &Entries() const
+    {
+        return m_entries;
+    }
+
+    const std::array<Point, 4> &Portals() const
+    {
+        return m_portals;
+    }
+
+private:
+    Config m_config;
+    std::vector<float> m_density, m_light;
+    std::vector<Crystal> m_crystals;
+    std::vector<Landmark> m_landmarks;
+    std::vector<Spawn> m_spawns;
+    std::vector<Point> m_entries;
+    std::vector<DarkPatch> m_darkPatches;
+    std::array<Point, 4> m_portals{};
+    bool m_connected = false;
+
+    void Carve(Point p, float radius);
+    bool ValidateConnections(const std::vector<Point> &nodes) const;
+};

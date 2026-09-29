@@ -6,6 +6,7 @@
 #include "NpcCollision.h"
 #include "PlayerInventory.h"
 #include "SystemMessageLog.h"
+#include "CrystalCaveLayout.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -282,13 +283,15 @@ private:
     };
 
     std::vector<CaveChunk> m_caveChunks;
+    CrystalCaveLayout m_caveLayout;
+    int m_caveBuiltChunks = 0;
+    void ClearCaveGeometry();
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
     void CaveFocus(int view);
     void DrawCaveHud();
-    static bool CaveFloor(int x, int z);
     bool CaveGround(float x, float z) const;
     void PortalVisual(V position);
 

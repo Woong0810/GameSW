@@ -255,12 +255,13 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             m_cameraX += dx;
             m_cameraZ += dz;
             const float radius = std::hypot(m_cameraX, m_cameraZ);
-            const float limit = m_districtWorld  ? 1200.f
-                                : m_districtPlan ? 950.f
-                                : m_lodgingStudy ? 340.f
-                                : m_marketStudy  ? 260.f
-                                : m_scaleStudy   ? 45.f
-                                                 : 390.f;
+            const float limit = m_crystalCave     ? -m_caveLayout.Origin() * 1.42f
+                                : m_districtWorld ? 1200.f
+                                : m_districtPlan  ? 950.f
+                                : m_lodgingStudy  ? 340.f
+                                : m_marketStudy   ? 260.f
+                                : m_scaleStudy    ? 45.f
+                                                  : 390.f;
 
             if (radius > limit)
             {
@@ -302,7 +303,7 @@ void PrototypeWorld::Zoom(int direction)
 {
     if (m_crystalCave)
     {
-        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), .8f, 18.f);
+        m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), 4.f, 18.f);
         if (!m_observing)
             m_walkZoom = m_zoom;
         return;

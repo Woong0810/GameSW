@@ -34,6 +34,12 @@ void PrototypeWorld::DrawBackdrop()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
 
+    if (m_crystalCave)
+    {
+        m_renderer.Rect(0, 0, w, h, {.003f, .005f, .009f, 1});
+        return;
+    }
+
     for (int i = 0; i < 32; ++i)
     {
         const float t = i / 31.f;
@@ -115,7 +121,8 @@ void PrototypeWorld::Render()
         }
     }
 
-    m_renderer.Begin(m_time, m_atmosphere && !m_layoutStudy, lights);
+    // Cave surface colors contain local crystal illumination; never add city daylight.
+    m_renderer.Begin(m_time, m_atmosphere && !m_layoutStudy && !m_crystalCave, lights);
     DrawBackdrop();
     m_renderer.SetDepthEnabled(true);
     const float scale = Scale();

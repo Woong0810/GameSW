@@ -1,0 +1,302 @@
+#include "stdafx.h"
+#include "CrystalCaveLayout.h"
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace
+{
+float Distance(CrystalCaveLayout::Point a, CrystalCaveLayout::Point b)
+{
+    return std::hypot(a.x - b.x, a.z - b.z);
+}
+
+// Explicit integer PRNG rather than implementation-dependent uniform distributions.
+struct Random
+{
+    uint32_t state;
+
+    uint32_t Next()
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return state;
+    }
+
+    float Unit()
+    {
+        return (Next() & 0xffffff) / 16777216.f;
+    }
+
+    float Range(float a, float b)
+    {
+        return a + (b - a) * Unit();
+    }
+};
+}
+
+CrystalCaveLayout::Point CrystalCaveLayout::Vertex(int x, int z) const
+{
+    return {Origin() + x * m_config.cellSize, Origin() + z * m_config.cellSize};
+}
+
+float CrystalCaveLayout::Density(int x, int z) const
+{
+    if (x < 0 || z < 0 || x >= m_config.cells || z >= m_config.cells || m_density.empty())
+        return -100.f;
+    return m_density[z * m_config.cells + x];
+}
+
+float CrystalCaveLayout::Sample(float x, float z) const
+{
+    const float gx = (x - Origin()) / m_config.cellSize, gz = (z - Origin()) / m_config.cellSize;
+    const int ix = static_cast<int>(std::floor(gx)), iz = static_cast<int>(std::floor(gz));
+    const float u = gx - ix, v = gz - iz;
+    const float a = Density(ix, iz), b = Density(ix + 1, iz), c = Density(ix + 1, iz + 1), d = Density(ix, iz + 1);
+    // Exact same diagonal and linear interpolation as the rendered clipped triangles.
+    return u >= v ? a * (1 - u) + b * (u - v) + c * v : a * (1 - v) + c * u + d * (v - u);
+}
+
+bool CrystalCaveLayout::Walkable(float x, float z, float radius) const
+{
+    if (Sample(x, z) < radius)
+        return false;
+    for (int i = 0; i < 8; ++i)
+    {
+        const float angle = i * .785398163f;
+        if (Sample(x + std::cos(angle) * radius, z + std::sin(angle) * radius) <= 0)
+            return false;
+    }
+    if (std::hypot(x, z) < 3.f + radius)
+        return false; // Central monument footprint, also used by spawn validation.
+    for (const auto &landmark : m_landmarks)
+        if (Distance({x, z}, landmark.position) < landmark.radius + radius)
+            return false;
+    return true;
+}
+
+void CrystalCaveLayout::Carve(Point p, float radius)
+{
+    const int n = m_config.cells;
+    const float s = m_config.cellSize;
+    const int x0 = (std::max)(1, static_cast<int>((p.x - radius - Origin()) / s) - 1);
+    const int z0 = (std::max)(1, static_cast<int>((p.z - radius - Origin()) / s) - 1);
+    const int x1 = (std::min)(n - 2, static_cast<int>((p.x + radius - Origin()) / s) + 2);
+    const int z1 = (std::min)(n - 2, static_cast<int>((p.z + radius - Origin()) / s) + 2);
+    for (int z = z0; z <= z1; ++z)
+        for (int x = x0; x <= x1; ++x)
+            m_density[z * n + x] = (std::max)(m_density[z * n + x], radius - Distance(Vertex(x, z), p));
+}
+
+float CrystalCaveLayout::Darkness(float x, float z) const
+{
+    // Broad, irregular outer belt. No dependence on monster direction/region.
+    const float extent = -Origin();
+    const float edge = (std::max)(std::abs(x), std::abs(z));
+    const float ripple = std::sin(x * .008f + z * .003f) * 55 + std::cos(z * .011f) * 30;
+    float dark = (std::clamp)((edge + ripple - extent * .66f) / (extent * .18f), 0.f, 1.f);
+    for (const auto &patch : m_darkPatches)
+        dark = (std::max)(dark, (std::clamp)((patch.radius + patch.transition - Distance({x, z}, patch.position)) /
+                                                 patch.transition,
+                                             0.f, 1.f));
+    return dark;
+}
+
+float CrystalCaveLayout::Illumination(float x, float z) const
+{
+    if (m_light.empty())
+        return 0;
+    const float gx = (x - Origin()) / m_config.cellSize, gz = (z - Origin()) / m_config.cellSize;
+    const int ix = (std::clamp)(static_cast<int>(gx), 0, m_config.cells - 2);
+    const int iz = (std::clamp)(static_cast<int>(gz), 0, m_config.cells - 2);
+    const float u = (std::clamp)(gx - ix, 0.f, 1.f), v = (std::clamp)(gz - iz, 0.f, 1.f);
+    const int i = iz * m_config.cells + ix;
+    return (m_light[i] * (1 - u) + m_light[i + 1] * u) * (1 - v) +
+           (m_light[i + m_config.cells] * (1 - u) + m_light[i + m_config.cells + 1] * u) * v;
+}
+
+void CrystalCaveLayout::Generate(const Config &config)
+{
+    if (config.cells < 129 || config.cells > 1025 || config.cells % 2 == 0 || !std::isfinite(config.cellSize) ||
+        config.cellSize < 2 || config.cellSize > 8 || config.nodeRows < 7 || config.nodeRows > 45 ||
+        config.nodeRows % 2 == 0 || !std::isfinite(config.centralRadius) || config.centralRadius < 16 ||
+        !std::isfinite(config.loopChance) || config.loopChance < 0 || config.loopChance > 1)
+        throw std::invalid_argument("Invalid crystal cave content recipe");
+    m_config = config;
+    m_density.assign(config.cells * config.cells, -100.f);
+    m_light.assign(m_density.size(), 0.f);
+    m_crystals.clear();
+    m_landmarks.clear();
+    m_spawns.clear();
+    m_entries.clear();
+    m_darkPatches = {{{-145, 85}, 36, 65}, {{180, -230}, 65, 80}, {{-340, -110}, 48, 70}};
+    Random rng{config.seed ? config.seed : 1};
+
+    const int rows = config.nodeRows, middle = rows / 2;
+    const float extent = -Origin() * .9f, spacing = 2 * extent / (rows - 1);
+    std::vector<Point> nodes;
+    for (int z = 0; z < rows; ++z)
+        for (int x = 0; x < rows; ++x)
+        {
+            Point p{-extent + x * spacing + rng.Range(-.32f, .32f) * spacing,
+                    -extent + z * spacing + rng.Range(-.32f, .32f) * spacing};
+            if (x == middle && z == middle)
+                p = {0, 0};
+            nodes.push_back(p);
+            Carve(p, rng.Range(8, 20));
+        }
+
+    const auto connect = [&](Point a, Point b) {
+        const float length = Distance(a, b);
+        const float nx = -(b.z - a.z) / length, nz = (b.x - a.x) / length;
+        const float bend = rng.Range(-.3f, .3f) * length;
+        const float width = rng.Range(5.5f, 11.f), phase = rng.Range(0, 6.28f);
+        const int steps = static_cast<int>(length / 1.5f) + 1;
+        for (int i = 0; i <= steps; ++i)
+        {
+            const float t = static_cast<float>(i) / steps;
+            const float offset = std::sin(t * 3.14159265f) * bend + std::sin(t * 6.2831853f) * bend * .25f;
+            Carve({a.x + (b.x - a.x) * t + nx * offset, a.z + (b.z - a.z) * t + nz * offset},
+                  width + std::sin(t * 15 + phase) * 1.3f);
+        }
+    };
+
+    // A connected spanning backbone, additional cycles and diagonal connections.
+    // Jittered nodes and curved edges avoid a visible grid or fourfold symmetry.
+    for (int z = 0; z < rows; ++z)
+        for (int x = 0; x < rows; ++x)
+        {
+            const int i = z * rows + x;
+            if (!i)
+                continue;
+            const bool left = x > 0 && (z == 0 || rng.Unit() < .5f);
+            connect(nodes[i], nodes[left ? i - 1 : i - rows]);
+            if (x > 0 && z > 0 && rng.Unit() < config.loopChance)
+                connect(nodes[i], nodes[left ? i - rows : i - 1]);
+            if (x > 0 && z > 0 && rng.Unit() < .16f)
+                connect(nodes[i], nodes[i - rows - 1]);
+        }
+
+    Carve({0, 0}, config.centralRadius);
+    const int portalIndices[] = {middle - 2, (middle + 1) * rows + rows - 1, (rows - 1) * rows + middle + 3,
+                                 (middle - 2) * rows};
+    for (int i = 0; i < 4; ++i)
+    {
+        m_portals[i] = nodes[portalIndices[i]];
+        Carve(m_portals[i], 18);
+    }
+
+    // Water and boulders sit inside side alcoves, never used as route color codes.
+    for (size_t i = 8; i < nodes.size(); i += 9)
+    {
+        if (Distance(nodes[i], {0, 0}) < 65)
+            continue;
+        const float a = rng.Range(0, 6.2831853f);
+        Point p{nodes[i].x + std::cos(a) * 20, nodes[i].z + std::sin(a) * 20};
+        connect(nodes[i], p);
+        Carve(p, 13);
+        m_landmarks.push_back({p, rng.Range(3.f, 6.f), i % 2 ? LandmarkKind::Pool : LandmarkKind::Boulder});
+    }
+
+    m_connected = ValidateConnections(nodes);
+    if (!m_connected)
+    {
+        // Obstacle placement must not invalidate the traversable backbone.
+        m_landmarks.clear();
+        m_connected = ValidateConnections(nodes);
+    }
+    if (!m_connected)
+        throw std::runtime_error("Crystal cave passage connectivity validation failed");
+
+    m_entries.push_back({0, 12});
+    for (const auto &p : nodes)
+        if (Distance(p, {0, 0}) > 80 && Distance(p, {0, 0}) < 350 && Walkable(p.x, p.z))
+            m_entries.push_back(p);
+
+    // A few natural crystal clusters illuminate the central memorial, not a new altar.
+    for (int i = 0; i < 5; ++i)
+        m_crystals.push_back({{std::cos(i * 1.256637f) * 7, std::sin(i * 1.256637f) * 7}, 2.3f, i * .19f});
+
+    for (int z = 1; z < config.cells - 1; ++z)
+        for (int x = 1; x < config.cells - 1; ++x)
+        {
+            const float d = Density(x, z);
+            const Point p = Vertex(x, z);
+            if (d < -2.5f || d > 0 || rng.Unit() >= .43f * (1 - Darkness(p.x, p.z)))
+                continue;
+            m_crystals.push_back({p, rng.Range(1.1f, 3.8f), rng.Unit()});
+        }
+    for (const auto &crystal : m_crystals)
+    {
+        const int x = static_cast<int>(std::round((crystal.position.x - Origin()) / config.cellSize));
+        const int z = static_cast<int>(std::round((crystal.position.z - Origin()) / config.cellSize));
+        const int reach = static_cast<int>(24 / config.cellSize);
+        for (int dz = -reach; dz <= reach; ++dz)
+            for (int dx = -reach; dx <= reach; ++dx)
+            {
+                if (x + dx < 0 || z + dz < 0 || x + dx >= config.cells || z + dz >= config.cells)
+                    continue;
+                const float light =
+                    (std::max)(0.f, 1 - std::hypot(static_cast<float>(dx), static_cast<float>(dz)) / reach);
+                auto &value = m_light[(z + dz) * config.cells + x + dx];
+                value = (std::min)(1.f, value + light * light * .85f);
+            }
+    }
+
+    uint32_t spawnId = 1;
+    for (const auto &p : nodes)
+    {
+        if (!Walkable(p.x, p.z) || Distance(p, {0, 0}) < 45)
+            continue;
+        Monster type = std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? Monster::Ghoul : Monster::BladeWolf)
+                                                     : (p.z < 0 ? Monster::Goblin : Monster::Gnome);
+        if (Distance(p, {0, 0}) < 250)
+            type = static_cast<Monster>((spawnId - 1) % 4);
+        m_spawns.push_back({spawnId++, p, type});
+    }
+    // All four species have explicit sites inside the central mixed territory.
+    for (int i = 0; i < 4; ++i)
+    {
+        const Point p{std::cos(i * 1.57f + .4f) * 21, std::sin(i * 1.57f + .4f) * 21};
+        if (Walkable(p.x, p.z))
+            m_spawns.push_back({spawnId++, p, static_cast<Monster>(i)});
+    }
+}
+
+bool CrystalCaveLayout::ValidateConnections(const std::vector<Point> &nodes) const
+{
+    const int n = m_config.cells;
+    std::vector<unsigned char> seen(n * n, 0);
+    std::vector<int> pending;
+    const auto index = [&](Point p) {
+        return static_cast<int>(std::round((p.z - Origin()) / m_config.cellSize)) * n +
+               static_cast<int>(std::round((p.x - Origin()) / m_config.cellSize));
+    };
+    const int start = index({0, 12});
+    seen[start] = 1;
+    pending.push_back(start);
+    for (size_t read = 0; read < pending.size(); ++read)
+    {
+        const int id = pending[read], x = id % n, z = id / n;
+        const int dx[] = {-1, 1, 0, 0}, dz[] = {0, 0, -1, 1};
+        for (int k = 0; k < 4; ++k)
+        {
+            const int xx = x + dx[k], zz = z + dz[k];
+            if (xx < 1 || zz < 1 || xx >= n - 1 || zz >= n - 1 || seen[zz * n + xx])
+                continue;
+            const Point p = Vertex(xx, zz), previous = Vertex(x, z);
+            if (!Walkable(p.x, p.z) || !Walkable((p.x + previous.x) * .5f, (p.z + previous.z) * .5f))
+                continue;
+            seen[zz * n + xx] = 1;
+            pending.push_back(zz * n + xx);
+        }
+    }
+    for (const auto &p : nodes)
+        if (Distance(p, {0, 0}) > 5 && !seen[index(p)])
+            return false;
+    for (const auto &p : m_portals)
+        if (!seen[index(p)])
+            return false;
+    return true;
+}
