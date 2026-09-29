@@ -306,6 +306,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     for (size_t i = 0; i < 8; ++i)
     {
+        // A gathering square has residents and shop staff, not freight work.
+        // Keep the existing roles/schedules, with four people instead of eight.
+        if (m_activeDistrict == 7 && chunk.lot == 11 && (i >= 6 || i % 3 == 2))
+            continue;
         NpcState npc;
         npc.block = index;
         npc.role = static_cast<NpcRole>(i % 3);

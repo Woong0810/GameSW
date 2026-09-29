@@ -49,6 +49,17 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                 // Outside edge of the sidewalk or local alley, leaving its center open.
                 const float offset = road.width * .5f - .4f;
                 const V p = {middle.x + nx * side * offset, road.surfaceY + .002f, middle.z + nz * side * offset};
+                // The dimension square has a hand-authored symmetric furniture
+                // layout. Automatic street dressing is restricted to its outside.
+                if (m_activeDistrict == 7 && lot == 11)
+                {
+                    const float angle = DistrictLayoutAngle(boundary);
+                    const float dx = p.x - center.x, dz = p.z - center.z;
+                    const float x = dx * std::cos(angle) + dz * std::sin(angle);
+                    const float z = -dx * std::sin(angle) + dz * std::cos(angle);
+                    if (std::abs(x) < 36.f && std::abs(z) < 44.f)
+                        continue;
+                }
                 const float distance = std::hypot(p.x - center.x, p.z - center.z);
                 bool owned = main || Inside(polygon, p.x, p.z);
 

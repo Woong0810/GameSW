@@ -12,20 +12,20 @@ void PrototypeWorld::BuildRavigionPlaza()
     // The portal area is a flat assembly ground: no fountain or impassable pedestal.
     PaveStudy(0, 0, 68, 84, .025f, paving);
     PaveStudy(0, 0, 12, 84, .03f, border);
-    PaveStudy(0, 0, 68, 8, .032f, border);
+    PaveStudy(0, 0, 68, 12, .032f, border);
     // Navigation lanes share the flat square; their surfaces are already paved.
     RoadStrip({{0, 0, -41}, {0, 0, 41}}, 12, .03f, border, false);
-    RoadStrip({{-33, 0, 0}, {33, 0, 0}}, 8, .032f, border, false);
-    Cylinder({0, .035f, -3}, 14, .015f, border, 48);
-    Cylinder({0, .055f, -3}, 12.6f, .015f, {.27f, .31f, .33f, 1}, 48);
-    Cylinder({0, .075f, -3}, 10.9f, .015f, paving, 48);
+    RoadStrip({{-33, 0, 0}, {33, 0, 0}}, 12, .032f, border, false);
+    Cylinder({0, .035f, 0}, 14, .015f, border, 48);
+    Cylinder({0, .055f, 0}, 12.6f, .015f, {.27f, .31f, .33f, 1}, 48);
+    Cylinder({0, .075f, 0}, 10.9f, .015f, paving, 48);
     for (int i = 0; i < 8; ++i)
     {
         const float a = i * .78539816339f;
-        Box({std::cos(a) * 11.6f, .095f, -3 + std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
+        Box({std::cos(a) * 11.6f, .095f, std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
     }
     m_portalApproach = {0, .04f, 13};
-    AddLandmark({{0, 1, -3}, L"차원광장 · 미궁 포탈 개방 예정지"});
+    AddLandmark({{0, 1, 0}, L"차원광장 · 미궁 포탈 개방 예정지"});
     AddLandmark({{0, .2f, 22}, L"원정 집결로 · F 광장 안내"});
 
     // All service facades open towards the assembly ground's camera-facing side.
@@ -33,15 +33,15 @@ void PrototypeWorld::BuildRavigionPlaza()
     GuildBranchSign({-22, 3.5f, -21.5f});
     FinishBuildingAttachments();
     AddLandmark({{-22, 4, -20}, L"차원광장 탐험가 길드 일반 지부"});
-    StreetBuilding({22, 0, -27}, 1, 1, -1.57079632679f, {1, 1, 1}, BuildingUse::Shop);
+    StreetBuilding({22, 0, -27}, 1, 0, -1.57079632679f, {1, 1, 1}, BuildingUse::Shop);
     AddLandmark({{22, 4, -20}, L"원정 보급 잡화점"});
 
     for (float x : {-29.f, 29.f})
-        for (float z : {-12.f, 10.f, 30.f})
+        for (float z : {-34.f, -17.f, 17.f, 34.f})
             MarketLamp({x, 0, z});
 
     for (float x : {-24.f, 24.f})
-        for (float z : {8.f, 23.f})
+        for (float z : {-12.f, 12.f})
         {
             ActorScope bench(*this, "Expedition waiting bench");
             Box({x, .45f, z}, 4, .6f, .15f, wood);
