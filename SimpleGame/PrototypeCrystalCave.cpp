@@ -129,7 +129,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         const float ambient = 1 - m_caveLayout.Darkness(x, z);
         const float neutral = .047f * ambient + light * .29f;
         const float blue = light * light;
-        const float grain = .82f + RockNoise(x, z) * .34f;
+        const float grain = (.82f + RockNoise(x, z) * .34f) * 1.12f;
         return {(neutral * .87f + blue * .008f) * factor * grain, (neutral * .97f + blue * .038f) * factor * grain,
                 (neutral * 1.1f + blue * .15f) * factor * grain, 1};
     };

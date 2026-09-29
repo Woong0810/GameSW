@@ -25,7 +25,7 @@ void PrototypeWorld::BuildRavigionPlaza()
         Box({std::cos(a) * 11.6f, .095f, std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
     }
     PortalVisual({0, .1f, 0});
-    m_portalApproach = {0, .04f, 5};
+    m_portalApproach = {0, .04f, 0};
     AddLandmark({{0, 7, 0}, L"차원 포탈 · F 수정동굴 진입"});
     AddLandmark({{0, .2f, 22}, L"원정 집결로 · 포탈 상시 개방 테스트"});
     for (float x : {-7.f, 7.f})
@@ -113,11 +113,23 @@ bool PrototypeWorld::InteractDistrict()
         TravelDistrict();
         return true;
     }
-    if (m_activeDistrict == 7 && m_worldChunks.size() > 11 && m_worldChunks[11].loaded &&
-        std::hypot(m_player.x - m_portalApproach.x, m_player.z - m_portalApproach.z) < 4.f)
+    if (CanEnterDimensionPortal())
     {
         EnterCrystalCave();
         return true;
     }
     return false;
+}
+
+bool PrototypeWorld::CanEnterDimensionPortal() const
+{
+    if (!m_districtWorld || m_activeDistrict != 7 || m_observing || m_dialogueNpc || m_transportMenu >= 0 ||
+        m_inventoryOpen || !ActorActive(m_playerActor) || m_worldChunks.size() <= 11 || !m_worldChunks[11].loaded ||
+        !m_worldChunks[11].active)
+        return false;
+
+    // The center is transformed together with the visible portal in LoadDistrictChunk.
+    // Accept approach from either side, including standing in the portal itself.
+    return std::hypot(m_player.x - m_portalApproach.x, m_player.z - m_portalApproach.z) <= 8.f &&
+           std::abs(m_player.y - m_portalApproach.y) < 2.f;
 }

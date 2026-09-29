@@ -273,6 +273,7 @@ private:
     int m_activeDistrict = 5;
     V m_districtGate{}, m_portalApproach{};
     void BuildRavigionPlaza();
+    bool CanEnterDimensionPortal() const;
     void TravelDistrict();
     bool m_crystalCave = false;
 

@@ -207,6 +207,11 @@ void PrototypeWorld::DrawInteractionHud()
         m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
                         14 * u, w - 80 * u);
     }
+    else if (CanEnterDimensionPortal())
+    {
+        m_renderer.Rect(24 * u, h - 220 * u, w - 48 * u, 40 * u, {.035f, .07f, .11f, .96f});
+        m_renderer.Text(40 * u, h - 213 * u, L"F 수정동굴 진입", {.55f, .82f, 1, 1}, 18 * u, w - 80 * u);
+    }
     else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0 && !NearExchange() && !m_inventoryOpen)
     {
         const auto *actor = m_sceneGraph.Find(m_nearbyNpc);
