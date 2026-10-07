@@ -1,0 +1,19 @@
+{
+  "name": "player_pixel_barbarian",
+  "style": "illustrated_pixel",
+  "height_m": 2.1,
+  "body_width": 1.05,
+  "fur_shoulder": false,
+  "beard": false,
+  "seed": 17,
+  "palette": {
+    "skin": [191, 128, 87], "skin_light": [218, 158, 110],
+    "skin_shadow": [159, 93, 63], "hair": [66, 36, 27],
+    "leather": [70, 40, 29], "fur": [179, 164, 130],
+    "wood": [109, 68, 39], "steel": [108, 125, 139],
+    "steel_edge": [176, 187, 192], "cloth": [131, 43, 32],
+    "eye": [19, 17, 21], "gold": [173, 126, 54],
+    "mouth": [100, 49, 31], "wrap": [223, 208, 174],
+    "stone": [66, 78, 86], "empty": [64, 64, 64]
+  }
+}

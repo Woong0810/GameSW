@@ -1,0 +1,12 @@
+{
+  "name":"player_warrior_style_review", "style":"warrior", "refined":true,
+  "style_review":true, "flat_palette":true,
+  "height_m":2.0, "body_width":1.0, "seed":17,
+  "palette": {
+    "skin":[213,155,119], "skin_light":[235,185,139], "skin_shadow":[130,73,65],
+    "hair":[116,57,43], "leather":[87,53,48], "fur":[193,172,128],
+    "wood":[109,68,39], "steel":[130,130,143], "steel_edge":[196,191,187],
+    "cloth":[132,40,44], "eye":[29,22,30], "gold":[173,126,54],
+    "mouth":[100,49,31], "wrap":[230,211,177], "stone":[66,78,86], "empty":[64,64,64]
+  }
+}

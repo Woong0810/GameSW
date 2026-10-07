@@ -1,0 +1,23 @@
+# 유지할 제작 원본과 애셋
+
+2026-10-08 미커밋 모델링 산출물을 정리했다. 재사용 제작 스크립트는
+`Tools/Blender`, `Tools/TripoSR`, `Tools/Hunyuan3D`에 모두 보존한다.
+로컬 모델 가중치와 Python 환경은 각 도구의 `.runtime`에 남겨두며 Git에서 제외한다.
+
+현재 플레이어 제작 경로:
+
+- `Characters/player_concept/multiview_v001`: 원본 정면·측면·후면 이미지.
+- `Characters/player_hunyuan/multiview_v001`: 정렬된 입력 이미지와 최초 원형 메시.
+- `Characters/player_hunyuan/multiview_v003`: 17,998삼각형으로 단순화한 메시와 설정 기록.
+- `Characters/player_hunyuan/uv_rebuild_v012`: 최종 색상·UV·텍스처, 편집용 bake_source.blend, GLB, UV 검사 자료와 대표 미리보기.
+- `Characters/player_hunyuan/rig_v003`: 편집용 리그·Walk 애니메이션, GLB와 실제 포즈 렌더.
+- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh와 player.walk.
+
+`Characters/player_sprite/v003`와 `Characters/player_triposr/references`는
+재사용할 스타일·얼굴 참고 이미지로 남겼다. `Equipment/axe/v001`은 독립 무기 원본이다.
+
+사용하지 않는 초기 Blender/TripoSR 모델, Hunyuan 텍스처·UV 실험 버전,
+이전 리그, 중복 미리보기, Blender 자동 백업과 Python 캐시는 제거했다.
+각 도구 문서에 남은 옛 버전 예시는 제작 이력 또는 새로 생성할 출력 경로다.
+기존 버전을 입력으로 지정하는 역사적 예시는 해당 입력을 다시 생성하거나
+보존된 최종 경로로 바꿔야 한다. 원본 및 최종 애셋을 자동 정리 대상으로 취급하지 않는다.

@@ -1,0 +1,11 @@
+{
+  "name":"player_adult_warrior", "style":"warrior", "flat_palette":true,
+  "height_m":2.1, "body_width":1.0, "seed":17,
+  "palette": {
+    "skin":[206,149,112], "skin_light":[221,165,124], "skin_shadow":[145,88,67],
+    "hair":[96,47,36], "leather":[77,46,38], "fur":[167,153,118],
+    "wood":[109,68,39], "steel":[119,121,133], "steel_edge":[177,179,186],
+    "cloth":[124,43,40], "eye":[29,23,26], "gold":[173,126,54],
+    "mouth":[100,49,31], "wrap":[220,201,170], "stone":[66,78,86], "empty":[64,64,64]
+  }
+}

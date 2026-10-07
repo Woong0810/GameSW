@@ -1,0 +1,11 @@
+{
+  "name":"player_reference_sheet", "style":"warrior", "reference_sheet":true,
+  "flat_palette":true,"height_m":2.1,"body_width":1,"seed":17,"triangle_budget":7500,
+  "palette": {
+    "skin":[216,164,123],"skin_light":[228,177,139],"skin_shadow":[149,101,76],
+    "hair":[138,89,54],"leather":[77,46,38],"fur":[167,153,118],
+    "wood":[109,68,39],"steel":[119,121,133],"steel_edge":[177,179,186],
+    "cloth":[138,61,53],"eye":[30,24,21],"gold":[173,126,54],
+    "mouth":[110,69,53],"wrap":[229,211,184],"stone":[122,104,91],"empty":[64,64,64]
+  }
+}

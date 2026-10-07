@@ -1,0 +1,8 @@
+{
+  "triangles": 172,
+  "origin": "grip center",
+  "attachment": "socket.hand.R or socket.hand.L",
+  "skinned": false,
+  "blender_axes": "handle +Z, blade +X",
+  "gltf_axes": "handle +Y, blade +X"
+}

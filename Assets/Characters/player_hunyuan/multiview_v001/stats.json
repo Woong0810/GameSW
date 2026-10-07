@@ -1,0 +1,24 @@
+{
+  "model": "tencent/Hunyuan3D-2mv",
+  "seed": 42,
+  "steps": 30,
+  "resolution": 256,
+  "triangles": 292600,
+  "vertices": 146298,
+  "watertight": true,
+  "bounds": [
+    [
+      -0.6485950946807861,
+      -0.9982931017875671,
+      -0.30723756551742554
+    ],
+    [
+      0.6407526135444641,
+      0.9892145395278931,
+      0.30334028601646423
+    ]
+  ],
+  "generation_seconds": 103.94707699981518,
+  "total_seconds": 132.64567100000568,
+  "peak_allocated_mib": 2810.48828125
+}

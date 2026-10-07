@@ -1,0 +1,7 @@
+{
+  "source": "Assets\\Characters\\player_hunyuan\\multiview_v001\\mesh.glb",
+  "input_triangles": 292600,
+  "triangles": 17998,
+  "vertices": 8998,
+  "method": "weighted smoothing after coarse decimation; protected head"
+}

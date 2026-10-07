@@ -1,8 +1,11 @@
 /.vs/
+/Tools/TripoSR/.runtime/
+/Tools/Hunyuan3D/.runtime/
 /Debug/
 /Release/
 /x64/
 /SimpleGame/x64/
+/SimpleGame/SimpleGame/x64/
 
 *.exe
 *.dll
@@ -18,4 +21,10 @@
 *.suo
 *.db
 *.vcxproj.user
+
+# Regenerable authoring caches, Blender backups and raw diagnostic captures.
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+*-smoke.ppm
 

@@ -1,0 +1,59 @@
+{
+  "triangles": 17998,
+  "texture_size": 2048,
+  "owners": {
+    "front": 2369,
+    "back": 2650,
+    "continued": 7014,
+    "left_arm": 341,
+    "simple_materials": 5624
+  },
+  "continuation_iterations": 600,
+  "residual": 0.00024821609712999404,
+  "chart_rectangles": [
+    [
+      0.02,
+      0.55,
+      0.48,
+      0.98
+    ],
+    [
+      0.52,
+      0.55,
+      0.98,
+      0.98
+    ],
+    [
+      0.02,
+      0.26,
+      0.37,
+      0.53
+    ],
+    [
+      0.39,
+      0.28,
+      0.67,
+      0.53
+    ],
+    [
+      0.7,
+      0.28,
+      0.98,
+      0.53
+    ],
+    [
+      0.39,
+      0.02,
+      0.67,
+      0.25
+    ],
+    [
+      0.7,
+      0.02,
+      0.98,
+      0.25
+    ]
+  ],
+  "isolated_folded_triangles": 252,
+  "method": "exclusive per-face references with harmonic surface continuation; anatomical UV panels"
+}

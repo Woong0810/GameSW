@@ -1,0 +1,11 @@
+{
+  "name":"player_chibi_barbarian", "style":"chibi", "flat_palette":true,
+  "height_m":2.1, "body_width":1.0, "seed":17,
+  "palette": {
+    "skin":[213,155,109], "skin_light":[227,174,125], "skin_shadow":[159,99,69],
+    "hair":[58,32,29], "leather":[79,40,38], "fur":[185,171,139],
+    "wood":[109,68,39], "steel":[112,118,133], "steel_edge":[187,187,195],
+    "cloth":[138,44,45], "eye":[22,17,23], "gold":[173,126,54],
+    "mouth":[100,49,31], "wrap":[235,222,194], "stone":[66,78,86], "empty":[64,64,64]
+  }
+}

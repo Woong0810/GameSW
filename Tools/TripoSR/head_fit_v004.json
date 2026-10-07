@@ -1,0 +1,10 @@
+{
+  "body": "Assets/Characters/player_triposr/v004/mesh.glb",
+  "head": "Assets/Characters/player_triposr/head_v001/mesh.glb",
+  "output": "Assets/Characters/player_triposr/v008",
+  "body_cut_z": 0.390,
+  "head_cut_z": -0.300,
+  "head_scale": 0.200,
+  "head_yaw_degrees": 15,
+  "neck_gap": 0.004
+}
