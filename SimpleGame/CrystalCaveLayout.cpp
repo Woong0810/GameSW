@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <queue>
+#include <functional>
 
 namespace
 {
@@ -289,8 +291,8 @@ void CrystalCaveLayout::Generate(const Config &config)
     {
         if (!Walkable(p.x, p.z) || Distance(p, {0, 0}) < 45)
             continue;
-        Monster type = std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? Monster::Ghoul : Monster::BladeWolf)
-                                                     : (p.z < 0 ? Monster::Goblin : Monster::Gnome);
+        Monster type = std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? Monster::Gnome : Monster::BladeWolf)
+                                                     : (p.z < 0 ? Monster::Goblin : Monster::Ghoul);
         if (Distance(p, {0, 0}) < 250)
             type = static_cast<Monster>((spawnId - 1) % 4);
         m_spawns.push_back({spawnId++, p, type});
@@ -302,6 +304,157 @@ void CrystalCaveLayout::Generate(const Config &config)
         if (Walkable(p.x, p.z))
             m_spawns.push_back({spawnId++, p, static_cast<Monster>(i)});
     }
+}
+
+std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() const
+{
+    std::vector<Spawn> population;
+    for (const auto &spawn : m_spawns)
+        if (Walkable(spawn.position.x, spawn.position.z, 1.25f))
+            population.push_back(spawn);
+
+    const size_t originalCount = population.size();
+    std::vector<int> groupSizes(originalCount);
+    const int sizes[] = {1, 2, 3, 4, 4, 4};
+    size_t total = 0;
+    for (size_t i = 0; i < originalCount; ++i)
+    {
+        population[i].groupId = population[i].id;
+        groupSizes[i] = sizes[i % 6];
+        total += groupSizes[i];
+    }
+    // Three individuals per original site overall: 1.5 times the previous paired population.
+    for (size_t i = 0; total < originalCount * 3; i = (i + 1) % originalCount)
+        if (groupSizes[i] < 4)
+        {
+            ++groupSizes[i];
+            ++total;
+        }
+    uint32_t nextId = 1;
+    for (const auto &spawn : m_spawns)
+        nextId = (std::max)(nextId, spawn.id + 1);
+
+    for (size_t i = 0; i < originalCount; ++i)
+    {
+        for (int member = 1; member < groupSizes[i]; ++member)
+        {
+            Spawn companion = population[i];
+            bool placed = false;
+            for (float radius = 2.8f; radius <= 20.f && !placed; radius += 1.4f)
+                for (int direction = 0; direction < 32; ++direction)
+                {
+                    const float angle = direction * .19634954f;
+                    const Point p{population[i].position.x + std::cos(angle) * radius,
+                                  population[i].position.z + std::sin(angle) * radius};
+                    if (!Walkable(p.x, p.z, 1.25f))
+                        continue;
+                    bool clear = true;
+                    for (const auto &other : population)
+                        if (Distance(p, other.position) < 2.6f)
+                            clear = false;
+                    // Keep the new individual in the same passage as its source site.
+                    for (float t = .1f; t < 1.f && clear; t += .1f)
+                        if (!Walkable(population[i].position.x + (p.x - population[i].position.x) * t,
+                                      population[i].position.z + (p.z - population[i].position.z) * t, 1.25f))
+                            clear = false;
+                    if (clear)
+                    {
+                        companion.position = p;
+                        placed = true;
+                        break;
+                    }
+                }
+            if (!placed)
+                throw std::runtime_error("No safe companion spawn in crystal cave");
+            companion.id = nextId++;
+            population.push_back(companion);
+        }
+    }
+    std::sort(population.begin(), population.end(), [](const Spawn &a, const Spawn &b) {
+        return a.groupId != b.groupId ? a.groupId < b.groupId : a.id < b.id;
+    });
+    return population;
+}
+
+bool CrystalCaveLayout::ClearSight(Point from, Point to) const
+{
+    const int steps = (std::max)(1, static_cast<int>(std::ceil(Distance(from, to) / .5f)));
+    for (int i = 0; i <= steps; ++i)
+    {
+        const float t = static_cast<float>(i) / steps;
+        if (Sample(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t) <= 0)
+            return false;
+    }
+    return true;
+}
+
+bool CrystalCaveLayout::ClearWalk(Point from, Point to, float radius) const
+{
+    const int steps = (std::max)(1, static_cast<int>(std::ceil(Distance(from, to) / .4f)));
+    for (int i = 0; i <= steps; ++i)
+    {
+        const float t = static_cast<float>(i) / steps;
+        if (!Walkable(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t, radius))
+            return false;
+    }
+    return true;
+}
+
+std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, Point to) const
+{
+    if (ClearWalk(from, to))
+        return {to};
+    // Bounded local A*: 2m nodes, checked edges and no diagonal corner cutting.
+    constexpr int width = 65, middle = width / 2, count = width * width;
+    const auto point = [&](int id) -> Point {
+        return {from.x + (id % width - middle) * 2.f, from.z + (id / width - middle) * 2.f};
+    };
+    std::vector<float> cost(count, 1.e30f);
+    std::vector<int> parent(count, -1);
+    std::vector<bool> closed(count, false);
+    using Entry = std::pair<float, int>;
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+    const int start = middle * width + middle;
+    cost[start] = 0;
+    open.push({Distance(from, to), start});
+    int finish = -1, visits = 0;
+    while (!open.empty() && visits < 1200)
+    {
+        const int id = open.top().second;
+        open.pop();
+        if (closed[id])
+            continue;
+        closed[id] = true;
+        ++visits;
+        const Point p = point(id);
+        if (Distance(p, to) < 2.5f && ClearSight(p, to))
+        {
+            finish = id;
+            break;
+        }
+        for (int dz = -1; dz <= 1; ++dz)
+            for (int dx = -1; dx <= 1; ++dx)
+            {
+                const int x = id % width + dx, z = id / width + dz;
+                if ((!dx && !dz) || x < 0 || z < 0 || x >= width || z >= width)
+                    continue;
+                const int next = z * width + x;
+                const Point q = point(next);
+                const float candidate = cost[id] + Distance(p, q);
+                if (closed[next] || candidate >= cost[next] || !ClearWalk(p, q))
+                    continue;
+                parent[next] = id;
+                cost[next] = candidate;
+                open.push({candidate + Distance(q, to), next});
+            }
+    }
+    std::vector<Point> result;
+    if (finish < 0)
+        return result;
+    for (int id = finish; id != start; id = parent[id])
+        result.push_back(point(id));
+    std::reverse(result.begin(), result.end());
+    return result;
 }
 
 bool CrystalCaveLayout::ValidateConnections(const std::vector<Point> &nodes) const

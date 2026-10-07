@@ -1,12 +1,13 @@
 #pragma once
 #include "Actor.h"
+#include "CharacterDimensions.h"
 #include <vector>
 
 struct NpcCollisionBody
 {
     ActorId actor = 0;
     ActorVector position;
-    float radius = .78f, height = 1.9f;
+    float radius = .78f, height = CharacterDimensions::ResidentHeight;
 };
 
 // Upright circles with vertical overlap, shared by player and NPC movement.
@@ -14,7 +15,7 @@ struct NpcCollisionBody
 class NpcCollision
 {
 public:
-    static constexpr float Radius = .78f, Height = 1.9f;
+    static constexpr float Radius = .78f, Height = CharacterDimensions::ResidentHeight;
     static ActorId Blocker(ActorId self, ActorVector from, ActorVector to, float radius, float height,
                            const std::vector<NpcCollisionBody> &bodies);
 };

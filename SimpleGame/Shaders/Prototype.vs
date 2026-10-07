@@ -7,6 +7,10 @@ layout(location = 4) in vec3 a_InstancePosition;
 layout(location = 5) in vec3 a_InstanceScale;
 layout(location = 6) in vec2 a_InstanceRotation; // cosine, sine
 layout(location = 7) in float a_InstanceOpacity;
+layout(location = 8) in vec4 a_Joints;
+layout(location = 9) in vec4 a_Weights;
+uniform bool u_PlayerSkinned;
+uniform mat4 u_PlayerBones[9];
 uniform vec2 u_View;
 uniform bool u_Instanced;
 uniform vec3 u_BuildingCamera;
@@ -23,7 +27,16 @@ void main()
     float depth = a_Depth;
     if (u_Instanced)
     {
-        vec3 local = a_Position * a_InstanceScale;
+        vec3 position = a_Position;
+        if (u_PlayerSkinned)
+        {
+            mat4 skin = u_PlayerBones[int(a_Joints.x)] * a_Weights.x
+                      + u_PlayerBones[int(a_Joints.y)] * a_Weights.y
+                      + u_PlayerBones[int(a_Joints.z)] * a_Weights.z
+                      + u_PlayerBones[int(a_Joints.w)] * a_Weights.w;
+            position = (skin * vec4(position, 1.0)).xyz;
+        }
+        vec3 local = position * a_InstanceScale;
         float c = a_InstanceRotation.x, s = a_InstanceRotation.y;
         vec3 world = a_InstancePosition + vec3(local.x*c-local.z*s, local.y, local.x*s+local.z*c);
         vec3 p = world - u_BuildingCamera;
@@ -34,7 +47,6 @@ void main()
         pixel = u_View*0.5 + vec2(right,down)*u_BuildingScale;
         depth = -nearDepth/1200.0;
         v_Color.a *= a_InstanceOpacity;
-        v_TexCoord = vec2(0.0);
     }
     v_Pixel = pixel;
     gl_Position = vec4(pixel.x / u_View.x * 2.0 - 1.0,

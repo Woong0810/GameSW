@@ -1,5 +1,6 @@
 #pragma once
 #include "PrototypeRenderer.h"
+#include "CharacterDimensions.h"
 #include "PrototypeBuildingLibrary.h"
 #include "SceneGraph.h"
 #include "NpcSimulation.h"
@@ -7,6 +8,7 @@
 #include "PlayerInventory.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
+#include "MonsterJudgment.h"
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -285,7 +287,94 @@ private:
 
     std::vector<CaveChunk> m_caveChunks;
     CrystalCaveLayout m_caveLayout;
+
+    struct CaveMonster
+    {
+        enum class State
+        {
+            Alert,
+            Roam,
+            Stalk,
+            Scent,
+            Chase,
+            Hidden,
+            Ambush,
+            Return,
+            Flee
+        };
+        ActorId actor = 0;
+        CrystalCaveLayout::Spawn spawn{};
+        V position{};
+        float heading = 0, timer = 0, stride = 0;
+        bool active = false, moving = false;
+        State state = State::Roam;
+        V target{};
+        float memory = 0, decision = 0, routeTimer = 0;
+        float awareness = 0;
+        int allies = 1, explorers = 0;
+        std::vector<CrystalCaveLayout::Point> route;
+        size_t waypoint = 0;
+        uint64_t scentId = 0;
+        int hp = 60;
+        int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
+        float attackTime = 0;
+
+        MonsterJudgment::State judgment{};
+        size_t groupBegin = 0, groupEnd = 0;
+        unsigned observedDeaths = 0;
+        float nextJudgment = 0, lastJudgment = 0, judgmentInterval = 0;
+        float lastDanger = -100, fleeStarted = 0, nextEscape = 0;
+        float lastAllyDeath = -100;
+        float nextGroupSample = 0;
+        V dangerPosition{};
+        uint64_t judgmentCount = 0;
+        bool judgmentDirty = false;
+
+        float nextDirectCheck = 0;
+        V directFrom{}, directTo{};
+        bool directClear = false;
+
+        float nextVisionRefresh = 0;
+        V visionOrigin{};
+        std::array<V, 48> visionEdges{};
+    };
+
+    int m_cavePlayerHp = 100;
+    int m_cavePlayerDamage = 100; // One-hit kills make group-loss behavior easy to inspect.
+    float m_caveProtection = 0, m_caveInvulnerability = 0;
+    float m_caveAttackTime = 0, m_caveAttackHeading = 0;
+    bool m_caveAttackHit = false;
+    void UpdateCaveCombat(float dt);
+    void EvaluateCaveJudgment(CaveMonster &monster);
+    void ObserveCaveDeath(CaveMonster &observer, size_t victim);
+    void SelectCaveEscape(CaveMonster &monster, int &routeBudget);
+    float m_caveAiTime = 0;
+
+    struct CaveScent
+    {
+        V position{};
+        float age = 0;
+        uint64_t id = 0;
+    };
+
+    std::vector<CaveScent> m_caveScents;
+    uint64_t m_caveScentId = 0;
+    V m_caveLastPlayer{};
+    bool m_caveHasPlayerSample = false;
+    float m_caveNoiseRadius = 0;
+    void ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget);
+    const wchar_t *CaveMonsterStateName(const CaveMonster &monster) const;
+    bool CaveInVision(const CaveMonster &monster, V target) const;
+    void BuildCaveVision();
+    bool m_showCaveVision = true;
+
+    std::vector<CaveMonster> m_caveMonsters;
+    int m_caveTestRegion = -1;
+    void UpdateCaveMonsters(float dt);
+    void BuildCaveMonsters();
+    void CycleCaveTestRegion();
     bool m_caveMapOpen = false;
+    float m_caveMapZoom = 1.f;
 
     struct CaveMapSpan
     {
@@ -417,7 +506,7 @@ private:
 
     static constexpr float OccludedBuildingOpacity = .18f;
     static constexpr float StudyRoadWidth = 12.f;
-    static constexpr float StudyPlayerHeight = 2.f;
+    static constexpr float StudyPlayerHeight = CharacterDimensions::PlayerHeight;
     static constexpr float StudyWalkSpeed = 2.6f;
     static constexpr float StudyRunSpeed = 5.2f;
 
@@ -458,6 +547,7 @@ private:
     V m_player = {0, .4f, 240};
     float m_facing = 3.14159265f, m_stride = 0, m_walkZoom = 6.f;
     bool m_observing = false, m_moving = false;
+    float m_playerWalkBlend = 0, m_playerRunBlend = 0;
 
     float m_time = 0, m_zoom = 1, m_yaw = .12f, m_pitch = .65f;
     float m_cameraX = 0, m_cameraZ = 5, m_cameraHeight = 12;

@@ -8,6 +8,17 @@
 namespace
 {
 constexpr int ChunkCells = 16;
+
+struct CaveVisionProfile
+{
+    float forward, peripheral, outerCos;
+};
+
+constexpr CaveVisionProfile VisionProfiles[] = {
+    {24.f, 7.f, .05f}, {24.f, 9.f, -.1f}, {12.f, 4.f, .25f}, {28.f, 9.f, .15f}};
+const wchar_t *MonsterNames[] = {L"고블린", L"노움", L"구울", L"칼날 늑대"};
+const wchar_t *RegionNames[] = {L"중앙 혼합권역",  L"북쪽 고블린 권역",    L"남쪽 구울 권역",
+                                L"서쪽 노움 권역", L"동쪽 칼날 늑대 권역", L"암흑지대"};
 const wchar_t *PortalNames[] = {L"북 포탈 · 2층 연결 준비 중", L"동 포탈 · 2층 연결 준비 중",
                                 L"남 포탈 · 2층 연결 준비 중", L"서 포탈 · 2층 연결 준비 중"};
 
@@ -63,6 +74,11 @@ void PrototypeWorld::ClearCaveGeometry()
     m_worldChunks.clear();
     m_loadedChunkOrder.clear();
     ResetActors();
+    for (auto &monster : m_caveMonsters)
+    {
+        monster.actor = 0;
+        monster.active = false;
+    }
     m_crystalCave = m_scaleStudy = true;
     m_caveBuiltChunks = 0;
     m_houses = 0;
@@ -80,10 +96,12 @@ void PrototypeWorld::ClearCaveGeometry()
 
 void PrototypeWorld::EnterCrystalCave()
 {
+    std::vector<CrystalCaveLayout::Spawn> population;
     // Generate/validate before destroying the city, so invalid content leaves it intact.
     try
     {
         m_caveLayout.Generate(CrystalCaveLayout::Config{});
+        population = m_caveLayout.MonsterPopulation();
     }
     catch (const std::exception &error)
     {
@@ -91,25 +109,89 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"수정동굴 연결 검증에 실패했습니다. 도시에서 진입을 중단합니다.");
         return;
     }
-    ClearCaveGeometry();
-    BuildCaveMap();
+    m_caveMonsters.clear();
+    m_caveScents.clear();
+    m_caveHasPlayerSample = false;
+    m_caveTestRegion = -1;
+    m_cavePlayerHp = 100;
+    m_caveAiTime = 0;
+    m_caveProtection = 5.f;
+    m_caveInvulnerability = m_caveAttackTime = 0;
+    for (const auto &spawn : population)
+        if (m_caveLayout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
+        {
+            CaveMonster monster;
+            monster.spawn = spawn;
+            monster.position = {spawn.position.x, .04f, spawn.position.z};
+            monster.heading = spawn.id * 2.399963f;
+            monster.timer = .7f + (spawn.id % 11) * .23f;
+            monster.decision = (spawn.id % 13) * .03f;
+            m_caveMonsters.push_back(monster);
+        }
+    for (size_t begin = 0; begin < m_caveMonsters.size();)
+    {
+        size_t end = begin + 1;
+        while (end < m_caveMonsters.size() && m_caveMonsters[end].spawn.groupId == m_caveMonsters[begin].spawn.groupId)
+            ++end;
+        for (size_t i = begin; i < end; ++i)
+        {
+            auto &monster = m_caveMonsters[i];
+            monster.groupBegin = begin;
+            monster.groupEnd = end;
+            monster.nextJudgment = (monster.spawn.id % 17) * .035f;
+            monster.nextGroupSample = monster.nextJudgment;
+        }
+        begin = end;
+    }
+    std::printf("[CAVE] monsters=%zu group-size=1..4\n", m_caveMonsters.size());
 
     static std::mt19937 entryRandom(std::random_device{}());
     const auto &entries = m_caveLayout.Entries();
-    const auto entry = entries[std::uniform_int_distribution<size_t>(0, entries.size() - 1)(entryRandom)];
+    std::vector<CrystalCaveLayout::Point> safeEntries;
+    for (const auto &candidate : entries)
+        if (std::none_of(m_caveMonsters.begin(), m_caveMonsters.end(), [&](const CaveMonster &monster) {
+                return std::hypot(candidate.x - monster.position.x, candidate.z - monster.position.z) < 45.f;
+            }))
+            safeEntries.push_back(candidate);
+    // Dense populations can occupy all authored entries. Search nearby walkable floor instead.
+    if (safeEntries.empty())
+        for (int z = 2; z < m_caveLayout.Settings().cells - 2; z += 4)
+            for (int x = 2; x < m_caveLayout.Settings().cells - 2; x += 4)
+            {
+                const auto candidate = m_caveLayout.Vertex(x, z);
+                if (std::hypot(candidate.x, candidate.z) > 400.f ||
+                    !m_caveLayout.Walkable(candidate.x, candidate.z, 1.25f))
+                    continue;
+                if (std::none_of(m_caveMonsters.begin(), m_caveMonsters.end(), [&](const CaveMonster &monster) {
+                        return std::hypot(candidate.x - monster.position.x, candidate.z - monster.position.z) < 45.f;
+                    }))
+                    safeEntries.push_back(candidate);
+            }
+    // Never silently accept an unsafe spawn or reduce the monster population.
+    auto entry = entries.front();
+    if (!safeEntries.empty())
+        entry = safeEntries[std::uniform_int_distribution<size_t>(0, safeEntries.size() - 1)(entryRandom)];
+    else
+    {
+        m_caveMonsters.clear();
+        m_systemMessages.Push(L"몬스터와 45m 이상 떨어진 진입 지점이 없어 입장을 취소했습니다.");
+        return;
+    }
+    ClearCaveGeometry();
+    BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
     m_stride = 0;
     m_moving = false;
     CaveFocus(2);
     UpdateCaveChunks();
+    UpdateCaveMonsters(0);
     SyncPlayerActor();
     SyncActors();
     std::printf("[CAVE] seed=%u version=%d extent=%.0fm spawn-sites=%zu crystals=%zu connected=YES\n",
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(
-        L"[프로토타입] R 도시 복귀 · 1 주변 관찰 · 2 보행 · 4 중앙 공동 점검. 몬스터는 스폰 데이터만 준비됐습니다.");
+    m_systemMessages.Push(L"Space 기본 공격 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -127,11 +209,12 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     const auto rockColor = [&](float x, float z, float factor) -> Color {
         const float light = m_caveLayout.Illumination(x, z);
         const float ambient = 1 - m_caveLayout.Darkness(x, z);
-        const float neutral = .047f * ambient + light * .29f;
+        const float neutral = .047f * ambient;
         const float blue = light * light;
-        const float grain = (.82f + RockNoise(x, z) * .34f) * 1.12f;
-        return {(neutral * .87f + blue * .008f) * factor * grain, (neutral * .97f + blue * .038f) * factor * grain,
-                (neutral * 1.1f + blue * .15f) * factor * grain, 1};
+        const float grain = (.82f + RockNoise(x, z) * .34f) * 1.12f * 3.96f;
+        return {(neutral * .87f + light * .16f + blue * .015f) * factor * grain,
+                (neutral * .97f + light * .23f + blue * .035f) * factor * grain,
+                (neutral * 1.1f + light * .32f + blue * .15f) * factor * grain, 1};
     };
     const auto floorFacet = [&](V a, V b, V c) {
         const float x = (a.x + b.x + c.x) / 3.f, z = (a.z + b.z + c.z) / 3.f;
@@ -258,6 +341,8 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             const float nx = crystal.inward.x, nz = crystal.inward.z;
             // A visible stone socket joins each cluster to the wall or central bedrock.
             Cylinder({p.x, p.y - .1f, p.z}, .53f, .35f, rockColor(p.x, p.z, .85f), 5, .35f);
+            constexpr float crystalBrightness = .6048f;
+
             for (int shard = 0; shard < 3; ++shard)
             {
                 const float offset = shard == 0 ? 0.f : (shard == 1 ? -.34f : .32f);
@@ -275,17 +360,18 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                                   shoulder.z + std::sin(a) * radius * .85f};
                     const V highB{shoulder.x + std::cos(b) * radius * .85f, shoulder.y,
                                   shoulder.z + std::sin(b) * radius * .85f};
-                    const float highlight = (face == 1 || face == 4) ? 1.f : .48f;
-                    const Color body{(.035f + crystal.hue * .05f) * highlight, .39f * highlight, 1.12f * highlight, 1};
+                    const float highlight = ((face == 1 || face == 4) ? 1.f : .48f) * crystalBrightness;
+                    const Color body{(.015f + crystal.hue * .02f) * highlight, .16f * highlight, 1.12f * highlight, 1};
                     Quad(lowA, lowB, highB, highA, body, false);
-                    Tri(highA, highB, tip, {.12f * highlight, .61f * highlight, 1.55f * highlight, 1}, false);
+                    Tri(highA, highB, tip, {.025f * highlight, .24f * highlight, 1.55f * highlight, 1}, false);
                     if (face == 1)
                     {
                         const float ox = std::cos((a + b) * .5f) * .012f, oz = std::sin((a + b) * .5f) * .012f;
                         Tri({highA.x + ox, highA.y + .004f, highA.z + oz},
                             {highA.x + (highB.x - highA.x) * .14f + ox, highA.y + .004f,
                              highA.z + (highB.z - highA.z) * .14f + oz},
-                            {tip.x + ox, tip.y + .004f, tip.z + oz}, {.46f, .88f, 1.85f, 1}, false);
+                            {tip.x + ox, tip.y + .004f, tip.z + oz},
+                            {.045f * crystalBrightness, .32f * crystalBrightness, 1.85f * crystalBrightness, 1}, false);
                     }
                 }
             }
@@ -299,15 +385,39 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             const auto p = landmark.position;
             if (landmark.kind == CrystalCaveLayout::LandmarkKind::Pool)
             {
-                const float light = m_caveLayout.Illumination(p.x, p.z);
-                const Color water{.012f + light * .09f, .018f + light * .15f, .028f + light * .20f, 1};
-                for (int i = 0; i < 18; ++i)
+                // Keep the rocky bank inside the existing circular collision footprint.
+                // An uneven waterline and locally lit ripples distinguish water from a void.
+                const auto edge = [&](int index, float scale, float height) -> V {
+                    const float angle = (index % 24) * .26179939f;
+                    const float irregular = .82f + .10f * std::sin(angle * 3 + p.x) + .05f * std::cos(angle * 5 + p.z);
+                    return {p.x + std::cos(angle) * landmark.radius * irregular * scale, height,
+                            p.z + std::sin(angle) * landmark.radius * irregular * scale};
+                };
+                const auto waterFace = [&](V a, V b, V c, float reflection) {
+                    const float x = (a.x + b.x + c.x) / 3, z = (a.z + b.z + c.z) / 3;
+                    const float light = m_caveLayout.Illumination(x, z);
+                    const float ambient = 1 - m_caveLayout.Darkness(x, z);
+                    const float brightness = (.045f * ambient + .32f * light) * reflection * 3.96f;
+                    Tri(a, b, c, {brightness * .48f, brightness * .80f, brightness * 1.4f, 1}, false);
+                };
+
+                for (int i = 0; i < 24; ++i)
                 {
-                    const float a = i * .34906585f, b = (i + 1) * .34906585f;
-                    Tri({p.x, .025f, p.z},
-                        {p.x + std::cos(a) * landmark.radius, .025f, p.z + std::sin(a) * landmark.radius},
-                        {p.x + std::cos(b) * landmark.radius, .025f, p.z + std::sin(b) * landmark.radius}, water,
-                        false);
+                    const V a = edge(i, 1, .06f), b = edge(i + 1, 1, .06f);
+                    const V innerA = edge(i, .62f, .06f), innerB = edge(i + 1, .62f, .06f);
+                    waterFace({p.x, .06f, p.z}, innerA, innerB, .78f);
+                    waterFace(innerA, a, b, 1.05f);
+                    waterFace(innerA, b, innerB, .96f);
+
+                    const float angleA = i * .26179939f, angleB = (i + 1) * .26179939f;
+                    const V bankA{p.x + std::cos(angleA) * landmark.radius, .09f,
+                                  p.z + std::sin(angleA) * landmark.radius};
+                    const V bankB{p.x + std::cos(angleB) * landmark.radius, .09f,
+                                  p.z + std::sin(angleB) * landmark.radius};
+                    Quad(a, bankA, bankB, b, rockColor(a.x, a.z, 1.25f), false);
+
+                    if (i % 3 == 0)
+                        waterFace(edge(i, .70f, .075f), edge(i + 1, .70f, .075f), edge(i + 1, .73f, .075f), 1.65f);
                 }
             }
             else
@@ -377,6 +487,906 @@ void PrototypeWorld::UpdateCaveChunks()
     }
 }
 
+bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target) const
+{
+    const auto profile = VisionProfiles[static_cast<int>(monster.spawn.monster)];
+    const float dx = target.x - monster.position.x, dz = target.z - monster.position.z;
+    const float distance = std::hypot(dx, dz);
+    if (distance < 2.5f)
+        return true;
+    const float dot = (-std::sin(monster.heading) * dx + std::cos(monster.heading) * dz) / distance;
+    const float darkness = m_caveLayout.Darkness(target.x, target.z);
+    if (darkness >= .95f)
+        return false;
+    if (dot > .65f && distance < 6.f)
+        return true;
+    const float centrality = (std::clamp)((dot - profile.outerCos) / (1.f - profile.outerCos), 0.f, 1.f);
+    const float range = (profile.peripheral + (profile.forward - profile.peripheral) * centrality) *
+                        (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
+    return dot > profile.outerCos && distance < range;
+}
+
+void PrototypeWorld::BuildCaveVision()
+{
+    // Temporary debug geometry, discarded with the animated actor faces after rendering.
+    const auto distanceSquared = [&](const CaveMonster *monster) {
+        const float x = monster->position.x - m_player.x, z = monster->position.z - m_player.z;
+        return x * x + z * z;
+    };
+    std::vector<CaveMonster *> nearby;
+    for (auto &monster : m_caveMonsters)
+        if (monster.active && distanceSquared(&monster) < 35.f * 35.f)
+            nearby.push_back(&monster);
+    std::partial_sort(
+        nearby.begin(), nearby.begin() + (std::min)(size_t(8), nearby.size()), nearby.end(),
+        [&](const CaveMonster *a, const CaveMonster *b) { return distanceSquared(a) < distanceSquared(b); });
+    if (nearby.size() > 8)
+        nearby.resize(8);
+    const ActorId previousActor = m_currentActor;
+    for (auto *monster : nearby)
+    {
+        m_currentActor = monster->actor;
+        constexpr int segments = 48;
+        auto &edge = monster->visionEdges;
+        if (m_caveAiTime >= monster->nextVisionRefresh)
+        {
+            monster->nextVisionRefresh = m_caveAiTime + .1f;
+            monster->visionOrigin = {monster->position.x, .045f, monster->position.z};
+            for (int i = 0; i < segments; ++i)
+            {
+                const float angle = i * 6.2831853f / segments;
+                const float x = std::sin(angle), z = std::cos(angle);
+                edge[i] = monster->visionOrigin;
+                for (float distance = .5f; distance < 33.f; distance += .5f)
+                {
+                    const V p{monster->position.x + x * distance, .045f, monster->position.z + z * distance};
+                    if (!CaveInVision(*monster, p) || m_caveLayout.Sample(p.x, p.z) <= 0)
+                        break;
+                    edge[i] = p;
+                }
+            }
+        }
+        const Color color = monster->state == CaveMonster::State::Chase
+                                ? Color{1.f, .15f, .08f, .13f}
+                                : (monster->memory > 0 ? Color{1.f, .65f, .1f, .13f} : Color{.15f, .9f, .45f, .10f});
+        for (int i = 0; i < segments; ++i)
+            Tri(monster->visionOrigin, edge[i], edge[(i + 1) % segments], color, false);
+    }
+    m_currentActor = previousActor;
+}
+
+const wchar_t *PrototypeWorld::CaveMonsterStateName(const CaveMonster &monster) const
+{
+    if (monster.state == CaveMonster::State::Flee)
+        return L"도주";
+    if (monster.attackPhase == 1)
+        return L"공격 준비";
+    if (monster.attackPhase == 2)
+        return L"공격 후 회복";
+    using State = CaveMonster::State;
+    switch (monster.state)
+    {
+    case State::Alert:
+        return L"경계";
+    case State::Stalk:
+        return L"미행";
+    case State::Scent:
+        return L"냄새 추적";
+    case State::Chase:
+        return monster.spawn.monster == CrystalCaveLayout::Monster::Goblin ||
+                       monster.spawn.monster == CrystalCaveLayout::Monster::Gnome
+                   ? L"전투 접근"
+                   : L"돌진 접근";
+    case State::Hidden:
+        return L"은폐 매복";
+    case State::Ambush:
+        return L"기습 대기";
+    case State::Return:
+        return L"복귀";
+    default:
+        return monster.moving ? L"배회" : L"대기";
+    }
+}
+
+void PrototypeWorld::ObserveCaveDeath(CaveMonster &observer, size_t victim)
+{
+    if (observer.hp <= 0 || victim < observer.groupBegin || victim >= observer.groupEnd)
+        return;
+    const unsigned bit = 1u << static_cast<unsigned>(victim - observer.groupBegin);
+    if (observer.observedDeaths & bit)
+        return;
+    const auto &dead = m_caveMonsters[victim];
+    const float distance = std::hypot(dead.position.x - observer.position.x, dead.position.z - observer.position.z);
+    if (distance > 25.f || (distance > 6.f && !CaveInVision(observer, dead.position)) ||
+        !m_caveLayout.ClearSight({observer.position.x, observer.position.z}, {dead.position.x, dead.position.z}))
+        return;
+    observer.observedDeaths |= bit;
+    observer.judgmentDirty = true;
+    observer.lastDanger = m_caveAiTime;
+    observer.lastAllyDeath = m_caveAiTime;
+    // The victim's location is known; the unseen player's live location is not.
+    if (observer.memory <= 0)
+        observer.dangerPosition = dead.position;
+}
+
+void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
+{
+    if (!monster.judgmentDirty && m_caveAiTime < monster.nextJudgment)
+        return;
+    const auto &profile = MonsterJudgment::Profiles[static_cast<int>(monster.spawn.monster)];
+    const float distance = std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z);
+    const bool fleeing = monster.state == CaveMonster::State::Flee;
+    monster.judgmentInterval = distance > 45.f ? 1.f : monster.memory > 0 || fleeing ? .25f : .75f;
+    monster.judgmentInterval += (monster.spawn.id % 5) * .017f;
+
+    // A cached group contains at most four members; never search the whole population.
+    if (m_caveAiTime >= monster.nextGroupSample || monster.judgmentDirty)
+    {
+        monster.allies = 1;
+        for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
+        {
+            const auto &ally = m_caveMonsters[i];
+            if (&ally == &monster)
+                continue;
+            if (ally.hp <= 0)
+                ObserveCaveDeath(monster, i);
+            else if (std::hypot(ally.position.x - monster.position.x, ally.position.z - monster.position.z) <= 18.f &&
+                     m_caveLayout.ClearSight({monster.position.x, monster.position.z},
+                                             {ally.position.x, ally.position.z}))
+                ++monster.allies;
+        }
+        monster.nextGroupSample = m_caveAiTime + .6f + (monster.spawn.id % 7) * .03f;
+    }
+    int deaths = 0;
+    for (unsigned mask = monster.observedDeaths; mask; mask >>= 1)
+        deaths += mask & 1u;
+    const float safeSeconds = m_caveAiTime - monster.lastDanger;
+    const bool dangerKnown = monster.memory > 0 || safeSeconds < 8.f;
+    const float elapsed = (std::clamp)(m_caveAiTime - monster.lastJudgment, 0.f, 2.f);
+    MonsterJudgment::Evaluate(monster.judgment, profile, monster.hp, 60,
+                              static_cast<int>(monster.groupEnd - monster.groupBegin), deaths, monster.allies,
+                              dangerKnown, dangerKnown ? 0.f : elapsed);
+    monster.lastJudgment = m_caveAiTime;
+    monster.nextJudgment = m_caveAiTime + monster.judgmentInterval;
+    monster.judgmentDirty = false;
+    ++monster.judgmentCount;
+
+    if (!fleeing && dangerKnown && MonsterJudgment::EnterFlee(monster.judgment, profile))
+    {
+        monster.state = CaveMonster::State::Flee;
+        monster.fleeStarted = m_caveAiTime;
+        monster.nextEscape = 0;
+        monster.target = monster.position;
+        monster.attackPhase = 0;
+        monster.route.clear();
+        monster.routeTimer = 0;
+        monster.moving = false;
+        m_systemMessages.Push(std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+                                  L"이 공포에 질려 도주합니다.",
+                              SystemMessageKind::Status);
+    }
+    else if (fleeing &&
+             MonsterJudgment::ExitFlee(monster.judgment, profile, m_caveAiTime - monster.fleeStarted, safeSeconds,
+                                       std::hypot(monster.position.x - monster.dangerPosition.x,
+                                                  monster.position.z - monster.dangerPosition.z)))
+    {
+        monster.state = CaveMonster::State::Return;
+        monster.target = {monster.spawn.position.x, .04f, monster.spawn.position.z};
+        monster.memory = 0;
+        monster.route.clear();
+        monster.routeTimer = 0;
+    }
+}
+
+void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
+{
+    if (m_caveAiTime < monster.nextEscape)
+        return;
+    // Keep a selected detour until it finishes; replanning every second can strand a fleeing actor.
+    if (!monster.route.empty() && monster.waypoint < monster.route.size())
+        return;
+    monster.nextEscape = m_caveAiTime + .8f + (monster.spawn.id % 5) * .03f;
+    const CrystalCaveLayout::Point from{monster.position.x, monster.position.z};
+    const float away =
+        std::atan2(monster.position.x - monster.dangerPosition.x, monster.position.z - monster.dangerPosition.z);
+    // Sample a few escape directions. Each must gain distance and fit the body radius.
+    for (float length : {12.f, 6.f, 3.f})
+        for (float turn : {0.f, .55f, -.55f, 1.1f, -1.1f})
+        {
+            const CrystalCaveLayout::Point goal{from.x + std::sin(away + turn) * length,
+                                                from.z + std::cos(away + turn) * length};
+            if (!m_caveLayout.Walkable(goal.x, goal.z, 1.25f))
+                continue;
+            if (m_caveLayout.ClearWalk(from, goal))
+            {
+                monster.target = {goal.x, .04f, goal.z};
+                monster.route.clear();
+                return;
+            }
+            if (length == 12.f && routeBudget > 0)
+            {
+                --routeBudget;
+                auto route = m_caveLayout.FindRoute(from, goal);
+                if (route.empty())
+                    continue;
+                monster.target = {goal.x, .04f, goal.z};
+                monster.route = std::move(route);
+                monster.waypoint = 0;
+                monster.routeTimer = 2.f;
+                return;
+            }
+        }
+    monster.target = monster.position;
+    monster.route.clear();
+}
+
+void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
+{
+    using State = CaveMonster::State;
+    using Kind = CrystalCaveLayout::Monster;
+    const auto point = [](V p) -> CrystalCaveLayout::Point { return {p.x, p.z}; };
+    const float distance = std::hypot(m_player.x - monster.position.x, m_player.z - monster.position.z);
+    const float homeDistance =
+        std::hypot(monster.position.x - monster.spawn.position.x, monster.position.z - monster.spawn.position.z);
+    monster.memory = (std::max)(0.f, monster.memory - dt);
+    monster.decision -= dt;
+    monster.routeTimer -= dt;
+    const State previous = monster.state;
+    EvaluateCaveJudgment(monster);
+    if (monster.decision <= 0 && sightBudget > 0)
+    {
+        const float interval = distance < 6.f ? .10f : .25f + (monster.spawn.id % 5) * .025f;
+        monster.decision = interval;
+
+        // Ground-plane vision cones: inexpensive direction/range checks precede
+        // the single wall ray. A full camera frustum is unnecessary for ground actors.
+        const auto profile = VisionProfiles[static_cast<int>(monster.spawn.monster)];
+        const float facingDot = distance > .01f ? (-std::sin(monster.heading) * (m_player.x - monster.position.x) +
+                                                   std::cos(monster.heading) * (m_player.z - monster.position.z)) /
+                                                      distance
+                                                : 1.f;
+        const float centrality = (std::clamp)((facingDot - profile.outerCos) / (1.f - profile.outerCos), 0.f, 1.f);
+        const float darkness = m_caveLayout.Darkness(m_player.x, m_player.z);
+        const float range = (profile.peripheral + (profile.forward - profile.peripheral) * centrality) *
+                            (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
+        const bool proximity = distance < 2.5f;
+        const bool frontClose = facingDot > .65f && distance < 6.f && darkness < .95f;
+        const bool inView = CaveInVision(monster, m_player);
+        const bool audible = monster.spawn.monster == Kind::Goblin && distance < m_caveNoiseRadius;
+        const bool knownNearby = monster.memory > 0 && distance < profile.forward * 1.15f;
+        bool visible = false;
+        if (!m_observing && (inView || audible || knownNearby))
+        {
+            --sightBudget;
+            visible = m_caveLayout.ClearSight(point(monster.position), point(m_player));
+        }
+        if (visible && inView)
+        {
+            const float strength = .35f + centrality * 1.4f + (std::max)(0.f, 1.f - distance / (std::max)(1.f, range));
+            monster.awareness = (std::min)(1.f, monster.awareness + interval * strength);
+            if (proximity || frontClose)
+                monster.awareness = 1.f;
+        }
+        else
+            monster.awareness = (std::max)(0.f, monster.awareness - interval * 1.5f);
+        const bool noticed = visible && inView && monster.awareness >= (monster.memory > 0 ? .15f : .55f);
+        if (noticed || (audible && visible))
+        {
+            monster.lastDanger = m_caveAiTime;
+            monster.dangerPosition = m_player;
+        }
+        if (monster.state == State::Flee)
+        {
+            // Continue sensing danger without letting the species FSM replace fleeing.
+            if (noticed)
+                monster.memory = 3.f;
+        }
+        else if (monster.spawn.monster == Kind::Gnome)
+        {
+            if (noticed)
+            {
+                monster.memory = 6.f;
+                monster.target = m_player;
+                monster.state = monster.state == State::Chase || distance <= 3.f ? State::Chase : State::Hidden;
+            }
+            else if (monster.memory <= 0)
+            {
+                monster.state = homeDistance > .8f ? State::Return : State::Roam;
+                monster.target = {monster.spawn.position.x, .04f, monster.spawn.position.z};
+            }
+            if (monster.state == State::Hidden)
+            {
+                monster.moving = false;
+                monster.route.clear();
+            }
+        }
+        else if (monster.spawn.monster == Kind::Goblin)
+        {
+            const bool sight = noticed;
+            const bool heard = visible && distance < m_caveNoiseRadius;
+            const float playerFacingDot = distance > .01f ? (std::sin(m_facing) * (monster.position.x - m_player.x) +
+                                                             std::cos(m_facing) * (monster.position.z - m_player.z)) /
+                                                                distance
+                                                          : 1.f;
+            const bool watched =
+                visible && playerFacingDot > .4f && m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
+            if (sight || heard || (watched && monster.memory > 0))
+            {
+                monster.target = m_player;
+                monster.memory = 8.f;
+            }
+            monster.explorers = monster.memory > 0 ? 1 : 0; // The player is the only explorer actor in this cave.
+            if (monster.explorers > 0)
+                monster.state = (monster.state == State::Chase || monster.allies > monster.explorers ||
+                                 (visible && distance < 2.5f))
+                                    ? State::Chase
+                                    : (watched ? State::Alert : State::Stalk);
+        }
+        else if (monster.spawn.monster == Kind::Ghoul)
+        {
+            if (noticed)
+            {
+                monster.target = m_player;
+                monster.memory = 3.f;
+                monster.state = State::Chase;
+            }
+        }
+        else if (noticed)
+        {
+            monster.target = m_player;
+            monster.memory = 7.f;
+            monster.state = State::Chase;
+        }
+        else
+        {
+            if (monster.state == State::Chase)
+                monster.state = State::Scent;
+            // Acquire a nearby scent, then advance through newer reachable samples.
+            // Neither acquisition nor following uses the player's hidden live position.
+            const CaveScent *chosen = nullptr;
+            float best = 1.e30f;
+            for (const auto &scent : m_caveScents)
+            {
+                if (m_observing || scent.id < monster.scentId)
+                    continue;
+                const float d =
+                    std::hypot(scent.position.x - monster.position.x, scent.position.z - monster.position.z);
+                if (d > 16.f || (scent.id == monster.scentId && d < 2.f) ||
+                    !m_caveLayout.ClearWalk(point(monster.position), point(scent.position)))
+                    continue;
+                const float score = monster.state == State::Scent ? static_cast<float>(scent.id - monster.scentId) : d;
+                if (score < best)
+                {
+                    best = score;
+                    chosen = &scent;
+                }
+            }
+            if (chosen)
+            {
+                monster.target = chosen->position;
+                monster.scentId = chosen->id;
+                monster.memory = 7.f;
+                monster.state = State::Scent;
+            }
+        }
+        if (monster.state != State::Flee && monster.spawn.monster != Kind::Gnome &&
+            ((monster.memory <= 0 && monster.state != State::Roam) ||
+             (homeDistance > 45.f && !noticed && monster.memory < 1.f)))
+        {
+            monster.state = State::Return;
+            monster.target = {monster.spawn.position.x, .04f, monster.spawn.position.z};
+        }
+    }
+    if (monster.state != previous)
+    {
+        monster.route.clear();
+        monster.waypoint = 0;
+        monster.routeTimer = 0;
+        monster.moving = false;
+    }
+    if (monster.state == State::Alert)
+    {
+        monster.moving = false;
+        monster.heading = std::atan2(monster.position.x - m_player.x, m_player.z - monster.position.z);
+        return;
+    }
+    if (monster.state == State::Roam || monster.state == State::Hidden || monster.state == State::Ambush)
+        return;
+    if (monster.state == State::Flee)
+        SelectCaveEscape(monster, routeBudget);
+
+    const float targetDistance =
+        std::hypot(monster.target.x - monster.position.x, monster.target.z - monster.position.z);
+    const float stop = monster.state == State::Stalk
+                           ? 7.f
+                           : (monster.state == State::Return || monster.state == State::Flee ? .8f : 2.f);
+    monster.moving = false;
+    if (targetDistance <= stop)
+    {
+        if (monster.state == State::Return)
+        {
+            monster.state = State::Roam;
+            monster.timer = .8f;
+        }
+        return;
+    }
+    CrystalCaveLayout::Point next{};
+    const auto displaced = [](V a, V b) {
+        const float x = a.x - b.x, z = a.z - b.z;
+        return x * x + z * z > 1.f;
+    };
+    if (m_caveAiTime >= monster.nextDirectCheck || displaced(monster.position, monster.directFrom) ||
+        displaced(monster.target, monster.directTo))
+    {
+        monster.directClear = m_caveLayout.ClearWalk(point(monster.position), point(monster.target));
+        monster.directFrom = monster.position;
+        monster.directTo = monster.target;
+        monster.nextDirectCheck = m_caveAiTime + .25f + (monster.spawn.id % 5) * .01f;
+    }
+    if (monster.directClear)
+    {
+        next = point(monster.target);
+        monster.route.clear();
+    }
+    else
+    {
+        if ((monster.route.empty() || monster.routeTimer <= 0) && routeBudget > 0 && monster.routeTimer <= 0 &&
+            monster.state != State::Flee)
+        {
+            --routeBudget;
+            monster.route = m_caveLayout.FindRoute(point(monster.position), point(monster.target));
+            monster.waypoint = 0;
+            monster.routeTimer = 1.f + (monster.spawn.id % 5) * .13f;
+        }
+        while (monster.waypoint < monster.route.size() &&
+               std::hypot(monster.route[monster.waypoint].x - monster.position.x,
+                          monster.route[monster.waypoint].z - monster.position.z) < .25f)
+            ++monster.waypoint;
+        if (monster.waypoint >= monster.route.size())
+        {
+            if (monster.state == State::Flee)
+            {
+                monster.route.clear();
+                monster.nextEscape = 0;
+            }
+            return;
+        }
+        next = monster.route[monster.waypoint];
+    }
+    const float dx = next.x - monster.position.x, dz = next.z - monster.position.z;
+    const float length = std::hypot(dx, dz);
+    if (length < .001f)
+        return;
+    float speed = monster.state == State::Stalk ? .65f : 1.2f;
+    if (monster.state == State::Chase)
+        speed = monster.spawn.monster == Kind::BladeWolf ? 3.5f : 2.6f;
+    if (monster.state == State::Scent)
+        speed = targetDistance < 6.f ? 3.5f : 2.1f;
+    if (monster.state == State::Flee)
+        speed = monster.spawn.monster == Kind::BladeWolf ? 4.2f : 3.2f;
+    const float travel = (std::min)(length, speed * dt);
+    const CrystalCaveLayout::Point candidate{monster.position.x + dx / length * travel,
+                                             monster.position.z + dz / length * travel};
+    if (m_caveLayout.ClearWalk(point(monster.position), candidate))
+    {
+        monster.position.x = candidate.x;
+        monster.position.z = candidate.z;
+        monster.heading = std::atan2(-dx, dz);
+        monster.stride += travel * 5.f;
+        monster.moving = true;
+    }
+    else
+    {
+        monster.route.clear();
+        monster.routeTimer = .5f;
+        monster.nextDirectCheck = 0;
+    }
+}
+
+void PrototypeWorld::UpdateCaveCombat(float dt)
+{
+    m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
+    m_caveInvulnerability = (std::max)(0.f, m_caveInvulnerability - dt);
+    const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
+    if (m_caveAttackTime > 0)
+    {
+        m_caveAttackTime = (std::max)(0.f, m_caveAttackTime - dt);
+        if (!m_caveAttackHit && m_caveAttackTime <= .4f && m_cavePlayerHp > 0)
+        {
+            m_caveAttackHit = true;
+            for (auto &monster : m_caveMonsters)
+            {
+                const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
+                const float distance = std::hypot(dx, dz);
+                if (monster.hp <= 0 || distance > 3.f ||
+                    (dx * std::sin(m_caveAttackHeading) + dz * std::cos(m_caveAttackHeading)) < distance * .35f ||
+                    !visible(m_player, monster.position))
+                    continue;
+                const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
+                monster.hp -= receivedDamage;
+                MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
+                monster.judgmentDirty = true;
+                monster.lastDanger = m_caveAiTime;
+                monster.dangerPosition = m_player;
+                m_systemMessages.Push(
+                    std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+                    (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
+                if (monster.state != CaveMonster::State::Flee)
+                {
+                    monster.state = CaveMonster::State::Chase;
+                    monster.target = m_player;
+                }
+                monster.memory = 8.f;
+                if (monster.hp == 0)
+                {
+                    monster.attackPhase = 0;
+                    const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
+                    for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
+                        if (i != victim)
+                            ObserveCaveDeath(m_caveMonsters[i], victim);
+                }
+            }
+        }
+    }
+    for (auto &monster : m_caveMonsters)
+    {
+        if (monster.hp <= 0)
+            continue;
+        if (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing)
+        {
+            monster.attackPhase = 0;
+            monster.memory = monster.awareness = 0;
+            monster.state = CaveMonster::State::Roam;
+            continue;
+        }
+        if (!monster.active)
+            continue;
+        EvaluateCaveJudgment(monster);
+        if (monster.state == CaveMonster::State::Flee)
+        {
+            monster.attackPhase = 0;
+            continue;
+        }
+        const int type = static_cast<int>(monster.spawn.monster);
+        const float ranges[] = {2.7f, 2.9f, 2.8f, 3.2f};
+        const float windups[] = {.65f, .55f, .4f, .5f};
+        const float recoveries[] = {.95f, 1.1f, .7f, .9f};
+        const int damage[] = {10, 14, 18, 15};
+        const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
+        const float distance = std::hypot(dx, dz);
+        if (monster.attackPhase == 0)
+        {
+            if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
+                distance <= ranges[type] && visible(monster.position, m_player))
+            {
+                monster.state = CaveMonster::State::Chase;
+                monster.heading = std::atan2(-dx, dz);
+                monster.attackPhase = 1;
+                monster.attackTime = windups[type];
+                monster.moving = false;
+            }
+            continue;
+        }
+        monster.attackTime -= dt;
+        if (monster.attackTime > 0)
+            continue;
+        if (monster.attackPhase == 1)
+        {
+            // Locked facing and fresh wall/range checks allow the player to dodge the windup.
+            if (distance <= ranges[type] &&
+                -dx * std::sin(monster.heading) + dz * std::cos(monster.heading) >= distance * .4f &&
+                visible(monster.position, m_player) && m_caveInvulnerability <= 0)
+            {
+                m_cavePlayerHp = (std::max)(0, m_cavePlayerHp - damage[type]);
+                m_caveInvulnerability = .45f;
+                m_systemMessages.Push(L"피격: " + std::to_wstring(damage[type]) + L" 피해.", SystemMessageKind::Loss);
+                if (m_cavePlayerHp == 0)
+                    m_systemMessages.Push(L"사망했습니다. R로 도시로 복귀하세요.", SystemMessageKind::Status);
+            }
+            monster.attackPhase = 2;
+            monster.attackTime = recoveries[type];
+        }
+        else
+            monster.attackPhase = 0;
+    }
+}
+
+void PrototypeWorld::UpdateCaveMonsters(float dt)
+{
+    const float stepTime = (std::clamp)(dt, 0.f, .1f);
+    int routeBudget = 2;
+    int sightBudget = 24;
+    if (stepTime > 0)
+    {
+        m_caveAiTime += stepTime;
+        const float moved =
+            m_caveHasPlayerSample ? std::hypot(m_player.x - m_caveLastPlayer.x, m_player.z - m_caveLastPlayer.z) : 0;
+        if (moved > 12.f)
+        {
+            m_caveAttackTime = 0;
+            m_caveProtection = (std::max)(m_caveProtection, 2.f);
+            m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
+            for (auto &monster : m_caveMonsters)
+            {
+                monster.memory = 0;
+                monster.attackPhase = 0;
+                monster.route.clear();
+                monster.state = monster.spawn.monster == CrystalCaveLayout::Monster::Gnome ? CaveMonster::State::Roam
+                                                                                           : CaveMonster::State::Return;
+            }
+        }
+        m_caveNoiseRadius = !m_observing && moved > .001f && moved <= 12.f ? (moved / stepTime > 3.f ? 14.f : 7.f) : 0;
+        m_caveLastPlayer = m_player;
+        m_caveHasPlayerSample = true;
+        for (auto &scent : m_caveScents)
+            scent.age += stepTime;
+        m_caveScents.erase(std::remove_if(m_caveScents.begin(), m_caveScents.end(),
+                                          [](const CaveScent &scent) { return scent.age > 45.f; }),
+                           m_caveScents.end());
+        if (!m_observing && (m_caveScents.empty() || std::hypot(m_player.x - m_caveScents.back().position.x,
+                                                                m_player.z - m_caveScents.back().position.z) > 1.f))
+        {
+            m_caveScents.push_back({m_player, 0, ++m_caveScentId});
+            if (m_caveScents.size() > 256)
+                m_caveScents.erase(m_caveScents.begin());
+        }
+        else if (!m_observing && !m_caveScents.empty())
+            m_caveScents.back().age = 0; // A stationary player continues to leave scent here.
+    }
+    if (m_caveProtection > 0 || m_cavePlayerHp <= 0)
+    {
+        m_caveScents.clear();
+        m_caveNoiseRadius = 0;
+    }
+    if (stepTime > 0)
+        UpdateCaveCombat(stepTime);
+    for (size_t begin = 0; begin < m_caveMonsters.size();)
+    {
+        auto &leader = m_caveMonsters[begin];
+        size_t end = begin + 1;
+        while (end < m_caveMonsters.size() && m_caveMonsters[end].spawn.groupId == leader.spawn.groupId)
+            ++end;
+        bool active = false;
+        for (size_t i = begin; i < end; ++i)
+            if (std::hypot(m_caveMonsters[i].position.x - m_player.x, m_caveMonsters[i].position.z - m_player.z) < 90.f)
+                active = true;
+
+        for (size_t i = begin; i < end; ++i)
+        {
+            auto &monster = m_caveMonsters[i];
+            monster.active = active && monster.hp > 0;
+            if (monster.hp <= 0)
+            {
+                if (monster.actor)
+                    m_sceneGraph.SetEnabled(monster.actor, false);
+                continue;
+            }
+            if (active && stepTime > 0 && monster.attackPhase == 0 && m_caveProtection <= 0 && m_cavePlayerHp > 0)
+                ThinkCaveMonster(monster, stepTime, routeBudget, sightBudget);
+            // Groups share activation only; each individual owns its patrol decisions.
+            if (active && stepTime > 0 && monster.attackPhase == 0 && monster.state == CaveMonster::State::Roam)
+            {
+                monster.timer -= stepTime;
+                if (monster.timer <= 0)
+                {
+                    monster.moving = !monster.moving;
+                    const float variation = RockNoise(monster.position.x, monster.position.z, monster.spawn.id);
+                    monster.timer = monster.moving ? 1.5f + variation * 2.5f : .6f + variation * 1.8f;
+                    monster.heading += .65f + variation * 4.9f;
+                    if (std::hypot(monster.position.x - monster.spawn.position.x,
+                                   monster.position.z - monster.spawn.position.z) > 5.f)
+                        monster.heading = std::atan2(monster.position.x - monster.spawn.position.x,
+                                                     monster.spawn.position.z - monster.position.z);
+                }
+                if (monster.moving)
+                {
+                    const float distance =
+                        stepTime * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
+                    const float x = monster.position.x - std::sin(monster.heading) * distance;
+                    const float z = monster.position.z + std::cos(monster.heading) * distance;
+                    if (m_caveLayout.Walkable(x, z, 1.25f) &&
+                        std::hypot(x - monster.spawn.position.x, z - monster.spawn.position.z) < 7.f)
+                    {
+                        monster.position.x = x;
+                        monster.position.z = z;
+                        monster.stride += distance * 5;
+                    }
+                    else
+                    {
+                        monster.heading += 1.3f + (monster.spawn.id % 7) * .23f;
+                        monster.moving = false;
+                        monster.timer = .3f + (monster.spawn.id % 5) * .17f;
+                    }
+                }
+            }
+            if (active && !monster.actor)
+                monster.actor = m_sceneGraph.Create("Cave monster " + std::to_string(monster.spawn.id), m_actorRoot);
+            if (!monster.actor)
+                continue;
+            m_sceneGraph.SetEnabled(monster.actor, active);
+            if (!active)
+                continue;
+            ActorTransform transform;
+            transform.position = {monster.position.x, monster.position.y, monster.position.z};
+            transform.yaw = monster.heading;
+            m_sceneGraph.SetLocalTransform(monster.actor, transform);
+        }
+        begin = end;
+    }
+    m_sceneGraph.Update();
+}
+
+void PrototypeWorld::BuildCaveMonsters()
+{
+    const ActorId previousActor = m_currentActor;
+    const bool previousCapture = m_capturingPlayer;
+    m_capturingPlayer = true;
+    for (const auto &monster : m_caveMonsters)
+    {
+        if (!monster.active || !ActorActive(monster.actor))
+            continue;
+        if (monster.state == CaveMonster::State::Hidden)
+            continue;
+        m_currentActor = monster.actor;
+        const size_t begin = m_faces.size();
+        const int type = static_cast<int>(monster.spawn.monster);
+        const Color colors[] = {
+            {.32f, .58f, .22f, 1}, {.52f, .39f, .24f, 1}, {.53f, .59f, .57f, 1}, {.40f, .46f, .55f, 1}};
+        const Color skin = monster.attackPhase == 1 ? Color{.85f, .35f, .22f, 1} : colors[type];
+        const Color cloth{.25f, .20f, .16f, 1}, blade{.70f, .77f, .86f, 1};
+        const float swing = monster.moving ? std::sin(monster.stride) * .15f : 0;
+        if (type == 3)
+        {
+            Box({0, .55f, 0}, .65f, 1.25f, CharacterDimensions::BladeWolfBodyTop - .55f, skin);
+            Box({0, .85f, .65f}, .48f, .52f, .45f, skin);
+            Box({0, .88f, .98f}, .30f, .4f, .22f, skin);
+            for (int side : {-1, 1})
+            {
+                Box({side * .23f, .04f, .43f + side * swing}, .16f, .20f, .60f, skin);
+                Box({side * .23f, .04f, -.43f - side * swing}, .16f, .20f, .60f, skin);
+                Box({side * .19f, 1.22f, .59f}, .13f, .18f, .23f, skin);
+            }
+            // Blade-shaped dorsal ridge makes the quadruped recognizable at prototype scale.
+            Tri({0, 1.f, -.5f}, {0, CharacterDimensions::BladeWolfBladeTop, -.05f}, {0, 1.f, .5f}, blade);
+            Box({0, .67f, -.85f}, .12f, .60f, .14f, skin);
+        }
+        else
+        {
+            const float height = type == 0 ? CharacterDimensions::GoblinHeight
+                                : type == 1 ? CharacterDimensions::GnomeHeight
+                                            : CharacterDimensions::GhoulHeight;
+            const float width = type == 1 ? .75f : .52f;
+            Box({0, height * .35f, 0}, width, .38f, height * .37f, skin);
+            Box({0, height * .72f, .06f}, .43f, .42f, height * .28f, skin);
+            for (int side : {-1, 1})
+            {
+                Box({side * width * .28f, 0, side * swing}, .19f, .22f, height * .38f, cloth);
+                Box({side * (width * .5f + .12f), height * .32f, -side * swing}, .18f, .20f, height * .36f, skin);
+            }
+            if (type == 0)
+            {
+                Box({-.31f, height * .83f, 0}, .24f, .13f, .12f, skin);
+                Box({.31f, height * .83f, 0}, .24f, .13f, .12f, skin);
+                Box({.50f, .35f, .10f}, .10f, .12f, .58f, blade);
+            }
+            if (type == 1)
+                Cylinder({0, height, .06f}, .30f, .23f, cloth, 6, .05f);
+        }
+        const auto &transform = m_sceneGraph.Find(monster.actor)->WorldTransform();
+        const float light = m_caveLayout.Illumination(monster.position.x, monster.position.z);
+        const float brightness =
+            (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
+        for (size_t i = begin; i < m_faces.size(); ++i)
+        {
+            for (V &v : m_faces[i].vertices)
+            {
+                const auto point = transform.Apply({v.x, v.y, v.z});
+                v = {point.x, point.y, point.z};
+            }
+            auto &color = m_faces[i].color;
+            color.r *= brightness * .82f;
+            color.g *= brightness * .95f;
+            color.b *= brightness * 1.08f;
+        }
+    }
+    m_currentActor = previousActor;
+    m_capturingPlayer = previousCapture;
+}
+
+void PrototypeWorld::CycleCaveTestRegion()
+{
+    const int region = (m_caveTestRegion + 1) % 6;
+    const CrystalCaveLayout::Point targets[] = {{0, 0}, {0, -500}, {0, 500}, {-500, 0}, {500, 0}};
+    bool found = false;
+    V destination{};
+    float best = 1.e30f;
+    if (region == 5)
+    {
+        // Find an actual dark, walkable passage independently of monster spawn sites.
+        const int cells = m_caveLayout.Settings().cells;
+        for (int z = 1; z < cells - 1; ++z)
+            for (int x = 1; x < cells - 1; ++x)
+            {
+                const auto p = m_caveLayout.Vertex(x, z);
+                const float distance = std::hypot(p.x, p.z);
+                if (distance >= best || m_caveLayout.Darkness(p.x, p.z) < .99f ||
+                    m_caveLayout.Illumination(p.x, p.z) > .001f || !m_caveLayout.Walkable(p.x, p.z, 1.25f))
+                    continue;
+                bool clear = true;
+                for (const auto &monster : m_caveMonsters)
+                    if (std::hypot(p.x - monster.position.x, p.z - monster.position.z) < 3.f)
+                        clear = false;
+                if (clear)
+                {
+                    destination = {p.x, .04f, p.z};
+                    best = distance;
+                    found = true;
+                }
+            }
+    }
+    else
+        for (const auto &monster : m_caveMonsters)
+        {
+            if (monster.hp <= 0)
+                continue;
+            const auto p = monster.spawn.position;
+            const float radius = std::hypot(p.x, p.z);
+            const int quadrant = std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? 3 : 4) : (p.z < 0 ? 1 : 2);
+            if (region == 0 ? radius > 100 : (radius < 300 || quadrant != region))
+                continue;
+            int livingMembers = 0;
+            for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
+                if (m_caveMonsters[i].hp > 0)
+                    ++livingMembers;
+            const float score = std::hypot(p.x - targets[region].x, p.z - targets[region].z) +
+                                (1 - m_caveLayout.Illumination(p.x, p.z)) * 150.f +
+                                (region == 1 && livingMembers < 4 ? 500.f : 0.f);
+            if (score >= best)
+                continue;
+            for (int i = 0; i < 16; ++i)
+            {
+                const float angle = i * .39269908f;
+                const float x = monster.position.x + std::cos(angle) * 4;
+                const float z = monster.position.z + std::sin(angle) * 4;
+                bool clear = true;
+                for (int step = 0; step <= 8; ++step)
+                {
+                    const float t = step / 8.f;
+                    if (!m_caveLayout.Walkable(monster.position.x + (x - monster.position.x) * t,
+                                               monster.position.z + (z - monster.position.z) * t, .9f))
+                        clear = false;
+                }
+                for (const auto &other : m_caveMonsters)
+                    if (std::hypot(x - other.position.x, z - other.position.z) < 2)
+                        clear = false;
+                if (clear)
+                {
+                    found = true;
+                    destination = {x, .04f, z};
+                    best = score;
+                    break;
+                }
+            }
+        }
+    if (!found)
+    {
+        m_systemMessages.Push(L"[테스트 이동] 해당 권역에서 안전한 도착 지점을 찾지 못했습니다.");
+        return;
+    }
+    m_caveTestRegion = region;
+    m_caveProtection = 2.f;
+    m_caveAttackTime = 0;
+    m_inventoryOpen = false;
+    m_player = destination;
+    m_stride = 0;
+    m_moving = false;
+    CaveFocus(2);
+    UpdateCaveChunks();
+    UpdateCaveMonsters(0);
+    SyncPlayerActor();
+    m_systemMessages.Push(std::wstring(L"[테스트 이동] ") + RegionNames[region] + L" · G로 다음 권역 이동");
+}
+
 void PrototypeWorld::CaveFocus(int view)
 {
     if (view < 1 || view > 4)
@@ -403,6 +1413,7 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
+    m_caveMonsters.clear();
     const auto inventory = m_inventory;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
@@ -424,11 +1435,41 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     if (key == '\t')
     {
         m_caveMapOpen = !m_caveMapOpen;
+        if (m_caveMapOpen)
+            m_caveMapZoom = 1.f;
         m_inventoryOpen = false;
         return true;
     }
     if (m_caveMapOpen)
+    {
+        if (key == '+' || key == '=')
+            m_caveMapZoom = (std::min)(16.f, m_caveMapZoom * 1.25f);
+        if (key == '-' || key == '_')
+            m_caveMapZoom = (std::max)(1.f, m_caveMapZoom / 1.25f);
         return true;
+    }
+    if (key == ' ')
+    {
+        if (!m_inventoryOpen && !m_observing && m_cavePlayerHp > 0 && m_caveAttackTime <= 0)
+        {
+            m_caveAttackTime = .65f;
+            m_caveAttackHeading = m_facing;
+            m_caveAttackHit = false;
+        }
+        return true;
+    }
+    if (key == 'c')
+    {
+        m_showCaveVision = !m_showCaveVision;
+        m_systemMessages.Push(m_showCaveVision ? L"[디버그] 시야 표시 ON · 주변 최대 8마리 · 은폐 개체도 표시"
+                                               : L"[디버그] 시야 표시 OFF");
+        return true;
+    }
+    if (key == 'g')
+    {
+        CycleCaveTestRegion();
+        return true;
+    }
     if (key == 'r')
     {
         ReturnFromCrystalCave();
@@ -453,13 +1494,59 @@ void PrototypeWorld::DrawCaveHud()
     if (!m_showHud)
         return;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    for (const auto &monster : m_caveMonsters)
+    {
+        if (!monster.active || monster.state == CaveMonster::State::Hidden ||
+            std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > 24.f ||
+            m_caveLayout.Darkness(monster.position.x, monster.position.z) > .9f)
+            continue;
+        const Point p = Project({monster.position.x, 2.4f, monster.position.z});
+        if (p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 180)
+            m_renderer.Text(p.x, p.y,
+                            std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) + L" · " +
+                                std::to_wstring(monster.spawn.grade) + L"등급" + L" · " +
+                                CaveMonsterStateName(monster) + L" HP " + std::to_wstring(monster.hp) +
+                                (m_showCaveVision && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin
+                                     ? L" [무리 " + std::to_wstring(monster.allies) + L" : 탐험가 " +
+                                           std::to_wstring(monster.explorers) + L"]"
+                                     : L""),
+                            {.75f, .78f, .85f, 1}, 12, 320);
+        if (m_showCaveVision && p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 215)
+        {
+            const auto &profile = MonsterJudgment::Profiles[static_cast<int>(monster.spawn.monster)];
+            int deaths = 0;
+            for (unsigned mask = monster.observedDeaths; mask; mask >>= 1)
+                deaths += mask & 1u;
+            m_renderer.Text(p.x, p.y + 15,
+                            L"Fear " + std::to_wstring(static_cast<int>(monster.judgment.fear)) + L" / " +
+                                std::to_wstring(static_cast<int>(profile.fleeThreshold)) + L" · I " +
+                                std::to_wstring(static_cast<int>(profile.intelligence)) + L" · Threat " +
+                                std::to_wstring(static_cast<int>(monster.judgment.estimatedThreat)) + L" · 동료 사망 " +
+                                std::to_wstring(deaths) + L" / " +
+                                std::to_wstring(monster.groupEnd - monster.groupBegin - 1),
+                            {.95f, .75f, .5f, 1}, 11, 440);
+            m_renderer.Text(p.x, p.y + 29,
+                            L"판단 " + std::to_wstring(monster.judgmentCount) + L" · 주기 " +
+                                std::to_wstring(static_cast<int>(monster.judgmentInterval * 1000)) + L"ms" +
+                                L" · 마지막 " +
+                                std::to_wstring(static_cast<int>((m_caveAiTime - monster.lastJudgment) * 4) * 250) +
+                                L"ms 전" + L" · 주변 아군 " + std::to_wstring(monster.allies) + L" · 최근 손실 " +
+                                std::to_wstring(m_caveAiTime - monster.lastAllyDeath <= 12.f ? deaths : 0),
+                            {.8f, .75f, .6f, 1}, 10, 440);
+        }
+    }
     m_renderer.Rect(20, 20, w - 40, 68, {.025f, .04f, .07f, .94f});
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
-    m_renderer.Text(36, 60, L"거대 고정 통로망 · 수정빛과 암흑지대 · 몬스터 스폰 데이터 준비 / 전투·2층 미구현",
+    m_renderer.Text(36, 60,
+                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / 100 · Space 공격 " +
+                        std::to_wstring(m_cavePlayerDamage) + L" · G 권역 순환" +
+                        (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
+                         : m_caveProtection > 0 ? L" · 입장 보호 중"
+                                                : L""),
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · Tab 전체 지도 · 1 주변 · 2 보행 · 4 중앙 · R 복귀",
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · Tab 지도 · G 권역 · C 시야 표시 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 13, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))
@@ -498,31 +1585,80 @@ void PrototypeWorld::DrawCaveMap()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float side = (std::max)(1.f, (std::min)(w - 60.f, h - 130.f));
     const float left = (w - side) * .5f, top = 75.f;
-    const float cells = static_cast<float>(m_caveLayout.Settings().cells - 1), pixel = side / cells;
+    const float cells = static_cast<float>(m_caveLayout.Settings().cells - 1), pixel = side / cells * m_caveMapZoom;
     const float extent = -2.f * m_caveLayout.Origin();
+    const float focusLimit = extent * .5f * (1 - 1 / m_caveMapZoom);
+    const float focusX = (std::clamp)(m_player.x, -focusLimit, focusLimit);
+    const float focusZ = (std::clamp)(m_player.z, -focusLimit, focusLimit);
     const auto project = [&](float x, float z) -> Point {
-        return {left + (x - m_caveLayout.Origin()) / extent * side, top + (z - m_caveLayout.Origin()) / extent * side};
+        return {left + side * .5f + (x - focusX) / extent * side * m_caveMapZoom,
+                top + side * .5f + (z - focusZ) / extent * side * m_caveMapZoom};
+    };
+    const auto inside = [&](Point p) {
+        return p.x > left + 30 && p.x < left + side - 110 && p.y > top + 25 && p.y < top + side - 25;
     };
     m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
     m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
-    m_renderer.Text(25, 48, L"Tab 닫기 · 지도 확인 중 이동/시간 정지 · 위쪽이 북쪽", {.65f, .75f, .86f, 1}, 14, w - 50);
+    m_renderer.Text(25, 48, L"Tab 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 모든 몬스터 9등급",
+                    {.65f, .75f, .86f, 1}, 14, w - 50);
     m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
+    const Color regionColors[] = {{.72f, .60f, .77f, 1},
+                                  {.38f, .65f, .42f, 1},
+                                  {.65f, .52f, .39f, 1},
+                                  {.54f, .60f, .70f, 1},
+                                  {.35f, .64f, .79f, 1}};
+    const auto regionAt = [&](int x, int z) {
+        auto p = m_caveLayout.Vertex(x, z);
+        p.x += m_caveLayout.Settings().cellSize * .5f;
+        p.z += m_caveLayout.Settings().cellSize * .5f;
+        if (std::hypot(p.x, p.z) < 250.f)
+            return 0;
+        return std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? 2 : 4) : (p.z < 0 ? 1 : 3);
+    };
     for (const auto &span : m_caveMapSpans)
-        m_renderer.Rect(left + span.x * pixel, top + span.z * pixel, span.length * pixel, pixel, {.32f, .48f, .61f, 1});
+    {
+        const auto world = m_caveLayout.Vertex(span.x, span.z);
+        const Point origin = project(world.x, world.z);
+        if (origin.y + pixel <= top || origin.y >= top + side)
+            continue;
+        int start = span.x, region = regionAt(start, span.z);
+        for (int x = start + 1; x <= span.x + span.length; ++x)
+        {
+            const int next = x < span.x + span.length ? regionAt(x, span.z) : -1;
+            if (next == region)
+                continue;
+            const float x0 = (std::max)(left, origin.x + (start - span.x) * pixel);
+            const float x1 = (std::min)(left + side, origin.x + (x - span.x) * pixel);
+            const float y0 = (std::max)(top, origin.y), y1 = (std::min)(top + side, origin.y + pixel);
+            if (x1 > x0)
+                m_renderer.Rect(x0, y0, x1 - x0, y1 - y0, regionColors[region]);
+            start = x;
+            region = next;
+        }
+    }
+    const wchar_t *legend[] = {L"중앙: 네 종류", L"북: 고블린", L"서: 노움", L"남: 구울", L"동: 칼날 늑대"};
+    for (int i = 0; i < 5; ++i)
+        m_renderer.Text(25 + i * (w - 50) / 5, h - 22, legend[i], regionColors[i], 12, (w - 50) / 5);
     const wchar_t *names[] = {L"북 포탈", L"동 포탈", L"남 포탈", L"서 포탈"};
     for (int i = 0; i < 4; ++i)
     {
         const auto location = m_caveLayout.Portals()[i];
         const Point p = project(location.x, location.z);
+        if (!inside(p))
+            continue;
         m_renderer.Ellipse(p, 4, 4, {.25f, .7f, 1, 1});
         m_renderer.Text(p.x - 22, p.y - 22, names[i], {.55f, .81f, 1, 1}, 13, 70);
     }
     const Point center = project(0, 0), player = project(m_player.x, m_player.z);
-    m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});
-    m_renderer.Text(center.x + 7, center.y - 17, L"중앙 기념비", {.87f, .88f, .93f, 1}, 13, 100);
+    if (inside(center))
+    {
+        m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});
+        m_renderer.Text(center.x + 7, center.y - 17, L"중앙 기념비", {.87f, .88f, .93f, 1}, 13, 100);
+    }
     m_renderer.Ellipse(player, 5, 5, {1, .77f, .24f, 1});
     m_renderer.Text(player.x + 8, player.y + 4, L"현재 위치", {1, .82f, .4f, 1}, 13, 85);
     const float scaleWidth = 500.f / extent * side;
     m_renderer.Line({left, top + side + 15}, {left + scaleWidth, top + side + 15}, 2, {.7f, .8f, .9f, 1});
-    m_renderer.Text(left + scaleWidth + 8, top + side + 5, L"500m", {.7f, .8f, .9f, 1}, 13, 55);
+    m_renderer.Text(left + scaleWidth + 8, top + side + 5,
+                    std::to_wstring(static_cast<int>(500.f / m_caveMapZoom)) + L"m", {.7f, .8f, .9f, 1}, 13, 70);
 }

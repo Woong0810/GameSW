@@ -30,8 +30,8 @@ std::vector<NpcCollisionBody> PrototypeWorld::NpcBodies(bool includePlayer) cons
         if (player && player->Active())
             bodies.push_back({m_playerActor,
                               {m_player.x, m_player.y, m_player.z},
-                              (m_scaleStudy ? .40f : .65f) * player->WorldTransform().scale,
-                              (m_scaleStudy ? StudyPlayerHeight : 3.f) * player->WorldTransform().scale});
+                              CharacterDimensions::PlayerRadius * player->WorldTransform().scale,
+                              CharacterDimensions::PlayerHeight * player->WorldTransform().scale});
     }
 
     return bodies;

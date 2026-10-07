@@ -292,6 +292,9 @@ PrototypeRenderer::~PrototypeRenderer()
     for (auto &model : m_buildingMeshes)
         ReleaseBuildingModel(model);
     ReleasePostTargets();
+    if (m_playerTexture) glDeleteTextures(1, &m_playerTexture);
+    if (m_playerVbo) glDeleteBuffers(1, &m_playerVbo);
+    if (m_playerVao) glDeleteVertexArrays(1, &m_playerVao);
 
     if (m_composite)
         glDeleteProgram(m_composite);
@@ -660,12 +663,14 @@ void PrototypeRenderer::Text(float x, float y, const std::wstring &text, Color c
 
     if (found == m_textCache.end())
     {
-        // Bounded even if future conversations supply many unique lines.
-        if (m_textCache.size() >= 64)
+        if (m_textCache.size() >= 128)
         {
-            for (const auto &entry : m_textCache)
-                glDeleteTextures(1, &entry.second.texture);
-            m_textCache.clear();
+            // Evict only the least recently used line; preserve the visible UI.
+            const auto oldest =
+                std::min_element(m_textCache.begin(), m_textCache.end(),
+                                 [](const auto &a, const auto &b) { return a.second.lastUse < b.second.lastUse; });
+            glDeleteTextures(1, &oldest->second.texture);
+            m_textCache.erase(oldest);
         }
 
         const TextTexture texture = RasterizeText(text);
@@ -678,6 +683,7 @@ void PrototypeRenderer::Text(float x, float y, const std::wstring &text, Color c
         found = m_textCache.emplace(text, texture).first;
     }
 
+    found->second.lastUse = ++m_textUseCounter;
     const auto &texture = found->second;
 
     if (!texture.texture)

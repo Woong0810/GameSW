@@ -17,6 +17,7 @@ but WITHOUT ANY WARRANTY.
 #include <iomanip>
 #include <memory>
 #include <sstream>
+#include <fstream>
 #include <Windows.h>
 #include "Dependencies/glew.h"
 #include "Dependencies/wglew.h"
@@ -301,6 +302,9 @@ void Wheel(int, int direction, int, int)
 
 int main(int argc, char **argv)
 {
+    const bool citySmoke = argc > 1 && std::string(argv[1]) == "--player-city-smoke";
+    const bool playerSmoke = citySmoke || (argc > 1 && std::string(argv[1]) == "--player-model-smoke");
+    if (playerSmoke) argc = 1;
     glutInit(&argc, argv);
     glutInitContextVersion(3, 3);
     glutInitContextProfile(GLUT_CORE_PROFILE);
@@ -339,6 +343,41 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    if (playerSmoke)
+    {
+        if (!renderer->PreparePlayerModel()) return 2;
+        renderer->Post().enabled = false;
+        renderer->Begin(0, false, {});
+        renderer->SetDepthEnabled(true);
+        const BuildingCamera camera = {0, 1.65f, 0, .8660254f, .5f, .9393727f, .3428978f, 180};
+        renderer->DrawPlayerModel(camera, 0, 0, 0, CharacterDimensions::PlayerHeight, 0, {1,1,1,1});
+        renderer->SetDepthEnabled(false);
+        renderer->EndScene();
+        if (citySmoke)
+        {
+            world = std::make_unique<PrototypeWorld>(*renderer);
+            world->Focus(2);
+            world->Zoom(12);
+            world->Update(.016f, 0, 0, false);
+            world->Render();
+        }
+        glFinish();
+        std::vector<unsigned char> pixels(1280*800*3);
+        glReadBuffer(GL_BACK);
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+        glReadPixels(0, 0, 1280, 800, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+        const GLenum error = glGetError();
+        const char *captureName = citySmoke ? "player-city-smoke.ppm" : "player-model-smoke.ppm";
+        std::ofstream capture(captureName, std::ios::binary);
+        capture << "P6\n1280 800\n255\n";
+        for (int row = 799; row >= 0; --row)
+            capture.write(reinterpret_cast<const char *>(pixels.data()+row*1280*3), 1280*3);
+        std::cout << "[PLAYER TEST] GL error=" << error << " capture=" << captureName << '\n';
+        world.reset();
+        renderer.reset();
+        glutDestroyWindow(window);
+        return error == GL_NO_ERROR && capture ? 0 : 3;
+    }
     world = std::make_unique<PrototypeWorld>(*renderer);
     glutDisplayFunc(Display);
     glutReshapeFunc(Reshape);

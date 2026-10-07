@@ -221,8 +221,6 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_time += dt;
     if (m_crystalCave)
     {
-        UpdateCaveChunks();
-        SyncActors();
         if (!m_npcPaused)
             m_gameMinutes += dt * 2;
     }
@@ -232,7 +230,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
-    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen)
+    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen || (m_crystalCave && m_cavePlayerHp <= 0))
         horizontal = vertical = 0;
 
     if (m_districtWorld)
@@ -280,9 +278,28 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             MovePlayer(dx, dz);
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
             m_moving = distance > .001f;
-            m_stride += distance * 1.8f;
+            m_renderer.PreparePlayerModel();
+            const auto *playerActor = m_sceneGraph.Find(m_playerActor);
+            const float actorScale = playerActor ? playerActor->WorldTransform().scale : 1.f;
+            const float height = CharacterDimensions::PlayerHeight * actorScale;
+            const float cycleDistance = (std::max)(.001f, height * m_renderer.PlayerWalkDistance());
+            // The prototype's travel speed greatly exceeds this short clip's
+            // physical stride. Preserve movement controls, but cap cadence so
+            // normal travel and debug speed boosts cannot make limbs flutter.
+            // Above this limit, foot sliding is preferable to a 10+ Hz gait;
+            // a separate longer-stride Run clip is needed for physical matching.
+            const float maxCyclesPerSecond = fast ? 2.f : 1.4f;
+            const float cycles = (std::min)(distance / cycleDistance,
+                                            maxCyclesPerSecond * (std::max)(0.f, dt));
+            m_stride = std::fmod(m_stride + cycles * 6.28318530718f, 6.28318530718f);
         }
     }
+
+    const float poseBlend = 1.f - std::exp(-12.f * dt);
+    // Full stride while translating; an amplitude fade-in shortens the planted
+    // foot travel and makes the moving body slide over it.
+    m_playerWalkBlend = m_moving ? 1.f : m_playerWalkBlend * (1.f - poseBlend);
+    m_playerRunBlend += ((m_moving && fast ? 1.f : 0.f) - m_playerRunBlend) * poseBlend;
 
     if (!m_observing)
     {
@@ -294,6 +311,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     SyncPlayerActor();
     UpdateBuildingFade(dt);
+    if (m_crystalCave)
+    {
+        // Stream once after movement, before updating monster actors and rendering.
+        UpdateCaveChunks();
+        UpdateCaveMonsters(dt);
+    }
 
     if (m_districtWorld)
         UpdateNpcs(dt);
@@ -483,7 +506,7 @@ bool PrototypeWorld::CanStand(V p) const
 {
     const Actor *player = m_sceneGraph.Find(m_playerActor);
     const float playerScale = player ? player->WorldTransform().scale : 1.f;
-    const float radius = (m_scaleStudy ? .40f : .65f) * playerScale;
+    const float radius = CharacterDimensions::PlayerRadius * playerScale;
     const auto clear = [&](size_t begin, size_t end) {
         for (size_t i = begin; i < end; ++i)
         {
@@ -492,7 +515,7 @@ bool PrototypeWorld::CanStand(V p) const
             if (!obstacle.enabled)
                 continue;
 
-            if (p.y + (m_scaleStudy ? StudyPlayerHeight : 3.f) * playerScale <= obstacle.base.y ||
+            if (p.y + CharacterDimensions::PlayerHeight * playerScale <= obstacle.base.y ||
                 p.y + .35f * playerScale >= obstacle.base.y + obstacle.height)
                 continue;
 
@@ -513,7 +536,7 @@ bool PrototypeWorld::CanStand(V p) const
     {
         // Collision is independent of camera visibility. Only inspect parcels
         // near the requested player position, including boundaries shared by two.
-        if (!NpcPlayerClear(m_player, p, radius, (m_scaleStudy ? StudyPlayerHeight : 3.f) * playerScale))
+        if (!NpcPlayerClear(m_player, p, radius, CharacterDimensions::PlayerHeight * playerScale))
             return false;
 
         for (const auto &chunk : m_worldChunks)
@@ -562,9 +585,11 @@ void PrototypeWorld::BuildPlayer()
     m_capturingPlayer = true;
     const size_t firstFace = m_faces.size();
 
-    // Temporary barbarian assembled from geometry; replace with the user's sprite later.
-    const float swing = m_moving ? std::sin(m_stride) * .32f : 0;
-    const float bob = m_moving ? std::abs(std::sin(m_stride)) * .08f : 0;
+    // Shared textured body, with the old geometry retained as an asset-load fallback.
+    const float swing = m_crystalCave && m_caveAttackTime > 0 ? std::sin((.65f - m_caveAttackTime) * 9.66f) * .8f
+                        : m_moving                            ? std::sin(m_stride) * .32f
+                                                              : 0;
+    const float bob = !m_renderer.PreparePlayerModel() && m_moving ? std::abs(std::sin(m_stride)) * .08f : 0;
     const auto at = [&](float x, float y, float z) -> V {
         return {m_player.x + x * std::cos(m_facing) + z * std::sin(m_facing), m_player.y + y,
                 m_player.z - x * std::sin(m_facing) + z * std::cos(m_facing)};
@@ -572,27 +597,43 @@ void PrototypeWorld::BuildPlayer()
     const Color skin = {.79f, .56f, .37f, 1}, leather = {.27f, .15f, .11f, 1}, fur = {.58f, .53f, .44f, 1};
     Cylinder({m_player.x, m_player.y + .03f, m_player.z}, .85f, .035f, {.46f, .36f, .19f, 1}, 24);
 
-    for (int side : {-1, 1})
+    if (!m_renderer.PreparePlayerModel())
     {
-        Box(at(side * .3f, .08f, side * swing), .43f, .62f, .55f, leather, -m_facing);
-        Box(at(side * .3f, .58f, side * swing * .5f), .42f, .45f, .65f, skin, -m_facing);
-        Box(at(side * .76f, 1.33f + bob, -side * swing), .39f, .43f, 1.0f, skin, -m_facing);
+        for (int side : {-1, 1})
+        {
+            Box(at(side * .3f, .08f, side * swing), .43f, .62f, .55f, leather, -m_facing);
+            Box(at(side * .3f, .58f, side * swing * .5f), .42f, .45f, .65f, skin, -m_facing);
+            Box(at(side * .76f, 1.33f + bob, -side * swing), .39f, .43f, 1.0f, skin, -m_facing);
+        }
+
+        Box(at(0, 1.1f + bob, 0), 1.05f, .65f, .45f, leather, -m_facing);
+        Box(at(0, 1.5f + bob, 0), 1.3f, .72f, .95f, skin, -m_facing);
+        Box(at(0, 1.38f + bob, 0), 1.18f, .77f, .18f, fur, -m_facing);
+        Box(at(0, 2.46f + bob, 0), .62f, .63f, .65f, skin, -m_facing);
+        Box(at(0, 3.03f + bob, -.03f), .71f, .70f, .22f, leather, -m_facing);
+
+        for (int side : {-1, 1})
+            Box(at(side * .16f, 2.79f + bob, .33f), .10f, .04f, .09f, Window, -m_facing);
     }
-
-    Box(at(0, 1.1f + bob, 0), 1.05f, .65f, .45f, leather, -m_facing);
-    Box(at(0, 1.5f + bob, 0), 1.3f, .72f, .95f, skin, -m_facing);
-    Box(at(0, 1.38f + bob, 0), 1.18f, .77f, .18f, fur, -m_facing);
-    Box(at(0, 2.46f + bob, 0), .62f, .63f, .65f, skin, -m_facing);
-    Box(at(0, 3.03f + bob, -.03f), .71f, .70f, .22f, leather, -m_facing);
-
-    for (int side : {-1, 1})
-        Box(at(side * .16f, 2.79f + bob, .33f), .10f, .04f, .09f, Window, -m_facing);
+    const size_t equipmentBegin = m_faces.size();
     Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
     Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
 
-    if (m_scaleStudy)
+    for (size_t i = equipmentBegin; i < m_faces.size(); ++i)
+        for (V &point : m_faces[i].vertices)
+        {
+            const float dx = point.x-m_player.x, dz = point.z-m_player.z;
+            const auto local = m_renderer.PlayerEquipmentPoint(
+                (dx*std::cos(m_facing)-dz*std::sin(m_facing))/3.25f,
+                (point.y-m_player.y-bob)/3.25f,
+                (dx*std::sin(m_facing)+dz*std::cos(m_facing))/3.25f,
+                m_stride, m_playerWalkBlend, m_playerRunBlend);
+            point = at(local[0]*3.25f, local[1]*3.25f+bob, local[2]*3.25f);
+        }
+
+    // Legacy body and equipment were authored at 3.25 m in every scene.
     {
-        const float scale = StudyPlayerHeight / 3.25f;
+        const float scale = CharacterDimensions::PlayerHeight / 3.25f;
 
         for (size_t i = firstFace; i < m_faces.size(); ++i)
             for (V &p : m_faces[i].vertices)
@@ -607,6 +648,23 @@ void PrototypeWorld::BuildPlayer()
             for (V &p : m_faces[i].vertices)
                 p = {m_player.x + (p.x - m_player.x) * actorScale, m_player.y + (p.y - m_player.y) * actorScale,
                      m_player.z + (p.z - m_player.z) * actorScale};
+    if (m_crystalCave)
+    {
+        // Rebuilt each frame: sample the same light field as the cave without
+        // accumulating tint or changing the player's city appearance.
+        const float light = m_caveLayout.Illumination(m_player.x, m_player.z);
+        const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
+        const float brightness = (.055f * ambient + .85f * light) * 3.96f;
+
+        for (size_t i = firstFace; i < m_faces.size(); ++i)
+        {
+            Color &color = m_faces[i].color;
+            color.r *= brightness * .82f;
+            color.g *= brightness * .95f;
+            color.b *= brightness * 1.08f;
+        }
+    }
+
     m_capturingPlayer = false;
     m_currentActor = previousActor;
 }

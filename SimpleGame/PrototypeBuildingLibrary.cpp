@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeBuildingLibrary.h"
+#include "CharacterDimensions.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -350,6 +351,16 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose)
         Box({0, .80f + lift, .43f}, .67f, .48f, .46f, {.43f, .31f, .20f, 1});
         Box({0, 1.20f + lift, .43f}, .71f, .50f, .08f, leather);
     }
+
+    // Normalize all shared resident poses, including their carried props.
+    const float scale = CharacterDimensions::ResidentHeight / 1.81f;
+    for (auto &face : mesh.faces)
+        for (auto &vertex : face.vertices)
+        {
+            vertex.x *= scale;
+            vertex.y *= scale;
+            vertex.z *= scale;
+        }
 
     return std::move(mesh);
 }

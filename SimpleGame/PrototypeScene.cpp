@@ -68,8 +68,6 @@ void PrototypeWorld::Render()
         m_renderer.Flush(false);
         return;
     }
-    if (m_crystalCave)
-        UpdateCaveChunks();
     if (m_districtWorld)
         UpdateDistrictChunks();
     SyncActors();
@@ -136,6 +134,10 @@ void PrototypeWorld::Render()
     const float scale = Scale();
     const size_t cityFaces = m_faces.size();
 
+    if (m_crystalCave && m_showCaveVision)
+        BuildCaveVision();
+    if (m_crystalCave)
+        BuildCaveMonsters();
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();
     const auto submit = [&](const ProjectedFace &face) {
@@ -240,6 +242,24 @@ void PrototypeWorld::Render()
     m_renderer.DrawBuildingInstances(
         {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale});
 
+    if (!m_layoutStudy && ActorActive(m_playerActor))
+    {
+        const auto &transform = m_sceneGraph.Find(m_playerActor)->WorldTransform();
+        Color tint = {1, 1, 1, 1};
+        if (m_crystalCave)
+        {
+            const float light = m_caveLayout.Illumination(m_player.x, m_player.z);
+            const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
+            const float brightness = (.055f * ambient + .85f * light) * 3.96f;
+            tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, 1};
+        }
+        const float height = CharacterDimensions::PlayerHeight * transform.scale;
+        m_renderer.DrawPlayerModel(
+            {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
+            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, tint,
+            m_stride, m_playerWalkBlend, m_playerRunBlend);
+    }
+
     if (!m_transparentFaces.empty())
     {
         // Opaque terrain/player first. Keep depth testing, but don't let a transparent
@@ -253,7 +273,7 @@ void PrototypeWorld::Render()
         m_renderer.SetDepthWrite(true);
     }
 
-    m_faces.resize(cityFaces); // Keep the static city intact; rebuild only the animated player.
+    m_faces.resize(cityFaces); // Keep static geometry; animated actors are rebuilt each frame.
     m_renderer.SetDepthEnabled(false);
 
     // Sparse animated mist softens the island's edge without covering the central avenue.
@@ -269,7 +289,7 @@ void PrototypeWorld::Render()
 
     // A small locator remains visible through tall buildings without changing their rendering.
     const Point player =
-        Project({m_player.x, m_player.y + (m_scaleStudy ? StudyPlayerHeight + .3f : 3.6f), m_player.z});
+        Project({m_player.x, m_player.y + CharacterDimensions::PlayerHeight + .3f, m_player.z});
 
     if (!m_layoutStudy && m_showHud && player.x > 40 && player.x < w - 40 && player.y > 25 && player.y < h - 100)
     {

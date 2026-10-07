@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Dependencies/glew.h"
+#include "PlayerAnimation.h"
 #include <array>
+#include <cstdint>
 #include <initializer_list>
 #include <map>
 #include <string>
@@ -107,6 +109,13 @@ public:
     bool PrepareBuildingModel(size_t modelId, const BuildingMesh &mesh);
     bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
     void DrawBuildingInstances(const BuildingCamera &camera);
+    bool PreparePlayerModel();
+    float PlayerWalkDistance() const { return m_playerAnimation.Distance(); }
+    void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
+                         float height, float yaw, Color tint, float phase = 0,
+                         float walkBlend = 0, float runBlend = 0);
+    std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
+                                            float phase, float walkBlend, float runBlend) const;
 
     void ToggleBuildingInstancing()
     {
@@ -126,6 +135,15 @@ public:
     }
 
 private:
+    GLuint m_playerVao = 0, m_playerVbo = 0, m_playerTexture = 0;
+    GLsizei m_playerVertices = 0;
+    bool m_playerLoadAttempted = false;
+    bool m_playerSkinned = false;
+    struct PlayerBone { int32_t parent; float x, y, z; };
+    std::array<PlayerBone, 9> m_playerBones{};
+    PlayerAnimation m_playerAnimation;
+    std::array<std::array<float, 16>, 9> PlayerPose(float phase, float walkBlend, float runBlend) const;
+
     struct BuildingVertex
     {
         float x, y, z, r, g, b, a;
@@ -163,6 +181,7 @@ private:
     {
         GLuint texture = 0;
         int width = 0, height = 0;
+        uint64_t lastUse = 0;
     };
 
     TextTexture RasterizeText(const std::wstring &text);
@@ -197,4 +216,5 @@ private:
 
     std::vector<Vertex> m_vertices;
     std::map<std::wstring, TextTexture> m_textCache;
+    uint64_t m_textUseCounter = 0;
 };

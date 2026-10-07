@@ -167,8 +167,11 @@
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
+    <ClInclude Include="PlayerAnimation.h" />
+    <ClInclude Include="CharacterDimensions.h" />
     <ClInclude Include="PrototypeWorld.h" />
     <ClInclude Include="CrystalCaveLayout.h" />
+    <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
@@ -222,6 +225,7 @@
     <ClCompile Include="PrototypeLodgingStudy.cpp" />
     <ClCompile Include="PrototypeLogisticsBlock.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
+    <ClCompile Include="PrototypePlayerModel.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -248,8 +252,12 @@
       <PrototypeShaders Include="$(ProjectDir)Shaders\Prototype.vs;$(ProjectDir)Shaders\Prototype.fs;$(ProjectDir)Shaders\PostProcess.vs;$(ProjectDir)Shaders\PostFilter.fs;$(ProjectDir)Shaders\PostComposite.fs" />
       <PrototypeEnvironment Include="$(ProjectDir)Assets\Environment\environment.hdr" Condition="Exists('$(ProjectDir)Assets\Environment\environment.hdr')" />
       <PrototypeRuntime Include="$(ProjectDir)Dependencies\runtime\$(Platform)\freeglut.dll;$(ProjectDir)Dependencies\runtime\$(Platform)\glew32.dll" />
+      <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.mesh" />
+      <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.walk" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
+    <MakeDir Directories="$(OutDir)Assets\Characters" />
+    <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeShaders)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Environment" />

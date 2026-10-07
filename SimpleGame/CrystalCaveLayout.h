@@ -57,6 +57,8 @@ public:
         uint32_t id;
         Point position;
         Monster monster;
+        int grade = 9;
+        uint32_t groupId = 0;
         // Placement data, not a live combat actor or a monthly respawn timer.
     };
 
@@ -67,6 +69,10 @@ public:
     };
 
     void Generate(const Config &config);
+    std::vector<Spawn> MonsterPopulation() const;
+    bool ClearSight(Point from, Point to) const;
+    bool ClearWalk(Point from, Point to, float radius = 1.25f) const;
+    std::vector<Point> FindRoute(Point from, Point to) const;
 
     const Config &Settings() const
     {
