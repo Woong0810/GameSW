@@ -69,9 +69,10 @@ axe_mat = image_material('Axe', raw[64+count*36:], width, height)
 rotation = matrices([list((0,0,0)) + socket[6:]])[0,:3,:3]
 grip = np.array(socket[3:6])
 direction = rotation @ [1,0,0]
-assert abs(direction[0]) < 1e-6 and direction[2] > .8, 'Blade must face character forward'
+assert abs(direction[0]) < 1e-6 and direction[2] > .5, 'Blade must face character forward'
+assert np.allclose(rotation @ [0,1,0], [0, math.cos(math.radians(55)), math.sin(math.radians(55))], atol=1e-6), 'Expected 55 degree shaft tilt'
 assert abs(np.ptp(axe[:,1])-3.6) < 1e-5, 'Expected 360cm axe'
-assert np.linalg.norm(grip - [.277, .353, .025])*2.1 < .055, 'Grip should remain inside fist'
+assert np.linalg.norm(grip - [.277, .353, .025])*2.1 < .001, 'Grip should match fist center'
 assert raw[:4] == b'EQP1' and len(raw) == 64+count*36+width*height*4
 
 def posed(clip, phase):

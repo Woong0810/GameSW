@@ -1,7 +1,7 @@
 {
   "bone": "forearm.L",
-  "grip_position_unit_height": [0.285, 0.354, 0.045],
-  "rotation_xyzw": [0.1830127018922193, -0.6830127018922193, -0.1830127018922193, 0.6830127018922193],
+  "grip_position_unit_height": [0.277, 0.353, 0.025],
+  "rotation_xyzw": [0.32650557562197685, -0.62721137512625, -0.32650557562197685, 0.62721137512625],
   "equipment_scale": 2.25,
-  "comment": "Existing +X hand. Y -90 aligns blade forward; X +30 tilts shaft away from forearm. Scale around grip."
+  "comment": "Existing +X hand center. Y -90 aligns blade forward; X +55 tilts shaft away from forearm. Scale and rotate around palm grip."
 }
