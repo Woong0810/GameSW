@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바바리안 픽셀 스프라이트 v004</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #202127; color: #e9e6df; font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 1250px; margin: auto; }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  p { color: #b9b7b0; margin: 0 0 20px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; padding: 14px 18px; background: #30323a; border-radius: 8px; }
+  button, select { color: #eee; background: #414650; padding: 6px 14px; border: 1px solid #757984; border-radius: 4px; font: inherit; }
+  input { accent-color: #bf7655; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-top: 22px; }
+  article { min-width: 0; padding: 14px; background: #292b32; border: 1px solid #454752; border-radius: 8px; }
+  h2 { margin: 0; font-size: 19px; }
+  .stage { display: flex; justify-content: center; align-items: center; overflow: auto; min-height: 300px; }
+  canvas { image-rendering: pixelated; flex-shrink: 0; }
+  output { color: #b9b7b0; font-variant-numeric: tabular-nums; }
+  details { margin-top: 22px; }
+  .atlas { max-width: 100%; image-rendering: pixelated; background: #464b52; }
+  #status { margin-top: 12px; color: #e8bf8b; }
+</style>
+<main>
+  <h1>바바리안 · 픽셀 움직임 비교</h1>
+  <p>같은 방향의 대기·걷기·달리기 4프레임씩. 도끼는 별도 이미지로 손 위치에 결합합니다. 게임 연결 전 검토용입니다.</p>
+  <div class="controls">
+    <button id="pause">일시 정지</button>
+    <button id="step">다음 프레임</button>
+    <label><input id="weapon" type="checkbox" checked> 도끼 표시</label>
+    <label>배율 <select id="zoom"><option value="2">2배</option><option value="3" selected>3배</option><option value="4">4배</option><option value="6">6배</option></select></label>
+    <label>재생 속도 <input id="speed" type="range" min="0.25" max="1.5" step="0.25" value="1"> <span id="speed-value">1배</span></label>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div id="status">이미지를 읽는 중…</div>
+  <details><summary>몸 스프라이트 원본 시트</summary><img class="atlas" src="body_atlas.png" alt="첫 행 대기, 두 번째 행 걷기, 세 번째 행 달리기"></details>
+</main>
+<script src="atlas-data.js"></script>
+<script src="preview.js"></script>
+</html>
