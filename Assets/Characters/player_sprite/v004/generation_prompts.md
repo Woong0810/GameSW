@@ -1,5 +1,31 @@
 # Sprite v004 generation prompts
 
+## Raised weapon hand revision (2026-10-09)
+
+Use case: identity-preserve. Fix the game sprite atlas using Image 1 (current atlas) as the exact character identity and pixel art reference, Image 2 (approved character) as the required WEAPON-HAND POSE reference.
+Deliver ONE transparent RGBA BODY-ONLY animation atlas of exactly 4 columns x 3 rows, 12 sprites total, equal 362x362 cells if possible, canvas 1448x1086. Each sprite about 300px high with large coarse square pixels. No axe painted into the body atlas; the separate axe will be composited later. No labels, text, borders, backgrounds, shadows, or extra body parts.
+Preserve the current dark brown hair, tiny angular eyes, 2.5-head squat proportions, tan skin, burgundy shoulder guards/bracers, diagonal brown harness, red waistcloth, small bare lower legs and brown shoes. Same large pixel units in face and body. Same forward-facing near-frontal three-quarter view in every frame. Head, torso, hair and face must stay EXACTLY consistent; no alternate new faces or direction changes.
+Critical correction 1: In EVERY FRAME raise the SCREEN-LEFT weapon hand, with elbow bent about 90 degrees and CLOSED FIST beside the face at about cheek/chest upper height, as in approved Image 2. The fist is out to the left of the head, clear of the torso. Keep the grip steady, as if grasping the UPPER shaft of a vertical axe whose blade hangs near the ground. Upper arm down beside shoulder, forearm vertical upward. No hand at the waist, no hand thrust forward at waist level, no horizontal carrying pose. Free screen-right arm moves naturally.
+Critical correction 2: The old atlas wrongly keeps the same foot forward. Redraw both legs with CLEARLY ALTERNATING LEFT and RIGHT foot support. Character keeps the same orientation. It must be obvious that column 1 leads with SCREEN-LEFT FOOT and column 3 leads with SCREEN-RIGHT FOOT. Do not repeat the same leg silhouette or simply translate the whole body. BOTH legs change between keyframes.
+Row 1 IDLE: 4 subtle breathing poses, both feet planted apart, raised screen-left fist steady. Neutral head, small shoulder rise then return, no walking.
+Row 2 WALK, looping sequence:
+column 1: SCREEN-LEFT foot steps forward, projected clearly lower and left; SCREEN-RIGHT foot is behind, higher and right.
+column 2: passing pose; left foot supporting, right foot lifted just above ground and moving forward, legs near each other.
+column 3: SCREEN-RIGHT foot steps forward, projected clearly lower and right; SCREEN-LEFT foot is behind, higher and left. This must be the OPPOSITE leg silhouette of column 1.
+column 4: opposite passing pose; right foot supporting, left foot lifted just above ground and moving forward.
+Row 3 RUN, looping sequence with a small torso lean:
+column 1: SCREEN-LEFT knee/foot leads forward with larger lift; right leg bent behind.
+column 2: left foot landing and carrying weight; right knee advancing with brief body rise.
+column 3: SCREEN-RIGHT knee/foot leads forward with larger lift; left leg bent behind. OPPOSITE leg silhouette of column 1.
+column 4: right foot landing and carrying weight; left knee advancing with brief body rise.
+Keep legs short, do not stretch anatomy, red cloth may swing slightly. Keep a FIXED root and ground baseline per cell, small realistic bob only, no drifting to one side, no clipping. Similar stride extent and source scale in both lead-leg frames. Same pixel palette throughout, thick near-black outline, hard discrete pixel clusters, no smoothing/gradients. Genuine transparency outside silhouettes. Make alternating footfall and raised upright-axe grip the priorities.
+
+The generated half-cycle still repeats one leading leg. The preview experiments
+with reflecting only a hip/leg mask. This is NOT an approved walk cycle: it breaks
+depth/hip continuity and leaves the carrying hand fixed beside the face.
+No final runtime atlas was exported. This rejected experiment is retained for
+comparison; the replacement is developed separately in `../v005`.
+
 2026-10-09. Built-in image generation, transparent_background=true.
 Reference: approved_reference.png. Previous image assets are preserved.
 

@@ -5,14 +5,18 @@ window.PLAYER_SPRITE = {
   integratedInGame: false,
   body: {
     image: 'body_atlas.png',
-    width: 1448,
-    height: 1086,
+    width: 1447,
+    height: 1087,
     columns: 4,
     rows: 3,
     cell: [362, 362],
-    root: [181, 355],
+    root: [181, 333],
     alphaCutoff: 128,
-    previewCell: 64
+    previewCell: 64,
+    lowerMirrorAxis: 181,
+    // Symmetric hip/leg mask keeps the raised fist and free arm unchanged.
+    lowerMirrorPolygon: [[105, 240], [257, 240], [292, 285],
+                         [307, 362], [55, 362], [70, 285]]
   },
   axe: {
     image: 'axe.png',
@@ -20,29 +24,29 @@ window.PLAYER_SPRITE = {
     height: 1536,
     rect: [315, 192, 394, 1152],
     grip: [197, 328],
-    previewHeight: 50,
+    previewHeight: 40,
     alphaCutoff: 128
   },
   // Hand coordinates are initial visual alignment values in each 362px cell.
   // They are independent of the 3D player's socket and metre dimensions.
   clips: [
     { name: 'idle', label: '대기', fps: 3, frames: [
-      { cell: [0, 0], hand: [95, 256], angle: 65 },
-      { cell: [1, 0], hand: [95, 254], angle: 64 },
-      { cell: [2, 0], hand: [95, 259], angle: 65 },
-      { cell: [3, 0], hand: [95, 261], angle: 66 }
+      { rect: [0, 0, 362, 362], hand: [86, 165], angle: 0 },
+      { rect: [362, 0, 362, 362], hand: [86, 165], angle: 0 },
+      { rect: [724, 0, 362, 362], hand: [86, 165], angle: 0 },
+      { rect: [1086, 0, 361, 362], hand: [86, 165], angle: 0 }
     ] },
     { name: 'walk', label: '걷기', fps: 6, frames: [
-      { cell: [0, 1], hand: [97, 237], angle: 62 },
-      { cell: [1, 1], hand: [96, 248], angle: 68 },
-      { cell: [2, 1], hand: [96, 239], angle: 64 },
-      { cell: [3, 1], hand: [96, 245], angle: 68 }
+      { rect: [0, 362, 362, 362], hand: [82, 144], angle: 0, lead: 'left' },
+      { rect: [362, 362, 362, 362], hand: [82, 144], angle: 0, lead: 'left', passing: true },
+      { rect: [0, 362, 362, 362], hand: [82, 144], angle: 0, lead: 'right', mirrorLower: true },
+      { rect: [362, 362, 362, 362], hand: [82, 144], angle: 0, lead: 'right', passing: true, mirrorLower: true }
     ] },
     { name: 'run', label: '달리기', fps: 8, frames: [
-      { cell: [0, 2], hand: [98, 222], angle: 60 },
-      { cell: [1, 2], hand: [110, 208], angle: 72 },
-      { cell: [2, 2], hand: [98, 226], angle: 60 },
-      { cell: [3, 2], hand: [110, 216], angle: 72 }
+      { rect: [0, 700, 362, 362], root: [181, 340], hand: [70, 158], angle: 0, lead: 'left' },
+      { rect: [362, 700, 362, 362], root: [181, 340], hand: [84, 158], angle: 0, lead: 'left', passing: true },
+      { rect: [0, 700, 362, 362], root: [181, 340], hand: [70, 158], angle: 0, lead: 'right', mirrorLower: true },
+      { rect: [362, 700, 362, 362], root: [181, 340], hand: [84, 158], angle: 0, lead: 'right', passing: true, mirrorLower: true }
     ] }
   ]
 };

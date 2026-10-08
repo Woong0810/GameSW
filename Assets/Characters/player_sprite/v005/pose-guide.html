@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>8프레임 이동 포즈 가이드</title>
+<style>body{margin:0;background:#fff}svg{display:block;width:100%;height:auto}</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" id="poses"></svg>
+<script>
+// Joint coordinates are drawing guides, not final sprite geometry.
+// Each leg stays attached to its own hip throughout the cycle.
+const phases = [
+  {near:[[166,334],[212,388],[248,455],[278,464]],far:[[188,336],[136,387],[93,437],[119,455]],free:[118,330]},
+  {near:[[166,338],[200,402],[220,459],[254,472]],far:[[188,340],[130,402],[120,420],[128,444]],free:[136,339]},
+  {near:[[166,332],[166,401],[160,456],[198,470]],far:[[188,333],[227,383],[190,414],[218,432]],free:[181,335]},
+  {near:[[166,330],[135,397],[113,443],[129,470]],far:[[188,332],[225,385],[257,446],[289,461]],free:[217,325]},
+  {near:[[166,334],[118,393],[91,439],[121,459]],far:[[188,336],[229,391],[267,455],[297,469]],free:[225,314]},
+  {near:[[166,338],[110,406],[127,424],[139,449]],far:[[188,340],[223,401],[239,459],[274,472]],free:[210,330]},
+  {near:[[166,332],[204,382],[177,422],[206,438]],far:[[188,334],[182,402],[180,456],[214,470]],free:[179,339]},
+  {near:[[166,330],[208,383],[248,447],[278,461]],far:[[188,332],[148,397],[130,439],[148,470]],free:[133,335]}
+];
+const svg = document.getElementById('poses');
+svg.innerHTML = phases.map((p,i) => {
+  const path = points => points.map(([x,y],j)=>`${j?'L':'M'}${x},${y}`).join(' ');
+  const joints = (points,color) => points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${color}"/>`).join('');
+  return `<g transform="translate(${(i%4)*384},${Math.floor(i/4)*512})">
+    <rect x="0" y="0" width="384" height="512" fill="white" stroke="#ccc"/>
+    <text x="20" y="35" font-family="sans-serif" font-size="24">${i+1}</text>
+    <path d="M24 474H360" stroke="#aaa" stroke-dasharray="6 6"/>
+    <path d="${path(p.far)}" stroke="#3278bf" stroke-width="27" stroke-linecap="round" fill="none"/>
+    <path d="M130 241Q175 216 215 246L208 341L153 343Z" fill="#bbb" stroke="#555" stroke-width="5"/>
+    <ellipse cx="175" cy="152" rx="64" ry="72" fill="#ddd" stroke="#555" stroke-width="5"/>
+    <path d="M219 143L237 153L219 166" stroke="#555" stroke-width="5" fill="none"/>
+    <path d="M208 250L235 301L265 317" stroke="#666" stroke-width="25" fill="none" stroke-linecap="round"/>
+    <path d="M240 425L310 190" stroke="#79583e" stroke-width="12"/>
+    <path d="M305 193L349 200L359 244L328 261Z" fill="#8e849f" stroke="#555" stroke-width="5"/>
+    <path d="M137 247L126 289L${p.free.join(',')}" stroke="#666" stroke-width="25" fill="none" stroke-linecap="round"/>
+    <path d="${path(p.near)}" stroke="#e69036" stroke-width="30" stroke-linecap="round" fill="none"/>
+    ${joints(p.far,'#3278bf')}${joints(p.near,'#e69036')}
+    <text x="12" y="503" font-family="sans-serif" font-size="16">ORANGE = NEAR LEG / BLUE = FAR LEG</text>
+  </g>`;
+}).join('');
+</script>

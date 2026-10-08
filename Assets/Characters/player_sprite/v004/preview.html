@@ -23,8 +23,8 @@
   #status { margin-top: 12px; color: #e8bf8b; }
 </style>
 <main>
-  <h1>바바리안 · 픽셀 움직임 비교</h1>
-  <p>같은 방향의 대기·걷기·달리기 4프레임씩. 도끼는 별도 이미지로 손 위치에 결합합니다. 게임 연결 전 검토용입니다.</p>
+  <h1>바바리안 · 이전 미승인 시안</h1>
+  <p>하체 반전과 무기 팔 고정으로 이동 동작이 승인되지 않은 실험입니다. 새 단일 이동 시안은 v005에서 관리합니다. 게임에는 연결하지 않았습니다.</p>
   <div class="controls">
     <button id="pause">일시 정지</button>
     <button id="step">다음 프레임</button>
@@ -34,7 +34,8 @@
   </div>
   <div class="cards" id="cards"></div>
   <div id="status">이미지를 읽는 중…</div>
-  <details><summary>몸 스프라이트 원본 시트</summary><img class="atlas" src="body_atlas.png" alt="첫 행 대기, 두 번째 행 걷기, 세 번째 행 달리기"></details>
+  <details open><summary>좌우 발 보정 시트 (64×64 셀)</summary><canvas id="export-atlas" class="atlas" width="256" height="192" style="width:768px;max-width:100%;height:auto"></canvas></details>
+  <details><summary>생성 원본 시트</summary><img class="atlas" src="body_atlas.png" alt="프레임 합성에 사용하는 생성 원본"></details>
 </main>
 <script src="atlas-data.js"></script>
 <script src="preview.js"></script>

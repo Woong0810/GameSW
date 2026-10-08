@@ -66,24 +66,57 @@ function cutout(image, rect, width, height, cutoff) {
 }
 
 function buildFrames(body) {
-  const [width, height] = data.body.cell;
+  const scale = data.body.previewCell / data.body.cell[0];
   for (const card of cards) {
-    card.frames = card.clip.frames.map(frame => cutout(body,
-      [frame.cell[0] * width, frame.cell[1] * height, width, height],
-      data.body.previewCell, data.body.previewCell, data.body.alphaCutoff));
+    card.frames = card.clip.frames.map(frame => {
+      const source = cutout(body, frame.rect,
+        data.body.previewCell, data.body.previewCell, data.body.alphaCutoff);
+      if (!frame.mirrorLower) return source;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = data.body.previewCell;
+      const context = canvas.getContext('2d');
+      context.imageSmoothingEnabled = false;
+      context.drawImage(source, 0, 0);
+      const path = new Path2D();
+      data.body.lowerMirrorPolygon.forEach(([x, y], index) => {
+        if (index === 0) path.moveTo(x * scale, y * scale);
+        else path.lineTo(x * scale, y * scale);
+      });
+      path.closePath();
+      // Rejected masking experiment: does not establish a correct gait cycle.
+      // Retained only for comparison with the replacement v005 sprite poses.
+      context.globalCompositeOperation = 'destination-out';
+      context.fill(path);
+      context.globalCompositeOperation = 'source-over';
+      context.save();
+      context.clip(path);
+      context.translate(2 * data.body.lowerMirrorAxis * scale, 0);
+      context.scale(-1, 1);
+      context.drawImage(source, 0, 0);
+      context.restore();
+      return canvas;
+    });
   }
+  const atlas = document.getElementById('export-atlas');
+  const context = atlas.getContext('2d');
+  context.imageSmoothingEnabled = false;
+  cards.forEach((card, row) => card.frames.forEach((frame, column) => {
+    context.drawImage(frame, column * 64, row * 64);
+  }));
 }
 
 function render(axe) {
   const scale = data.body.previewCell / data.body.cell[0];
   const axeScale = data.axe.previewHeight / data.axe.rect[3];
   const root = [80, 82];
-  const origin = [root[0] - data.body.root[0] * scale,
-                  root[1] - data.body.root[1] * scale];
   for (const card of cards) {
     const index = card.manualIndex ?? Math.floor(state.time * card.clip.fps) % card.frames.length;
     card.index = index;
     const frame = card.clip.frames[index];
+    const frameRoot = frame.root ?? data.body.root;
+    const origin = [root[0] - frameRoot[0] * scale,
+                    root[1] - frameRoot[1] * scale];
     const context = card.context;
     context.imageSmoothingEnabled = false;
     context.fillStyle = '#3a4048';
@@ -102,7 +135,8 @@ function render(axe) {
     }
     // Hand/body overdraw covers the shaft where the closed fist grips it.
     context.drawImage(card.frames[index], Math.round(origin[0]), Math.round(origin[1]));
-    card.output.textContent = `프레임 ${index + 1}/4 · ${(card.clip.fps * state.speed).toFixed(1)} FPS`;
+    const lead = frame.lead ? ` · ${frame.lead === 'left' ? '왼발' : '오른발'} ${frame.passing ? '지지' : '전진'}` : '';
+    card.output.textContent = `프레임 ${index + 1}/4 · ${(card.clip.fps * state.speed).toFixed(1)} FPS${lead}`;
   }
 }
 

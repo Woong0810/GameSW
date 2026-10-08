@@ -16,8 +16,12 @@
 
 `Characters/player_sprite/v003`와 `Characters/player_triposr/references`는
 재사용할 스타일·얼굴 참고 이미지로 남겼다. `Equipment/axe/v001`은 독립 무기 원본이다.
-`Characters/player_sprite/v004`는 승인한 2~3등신 픽셀 스타일의 한 방향
-대기·걷기·달리기 12프레임과 독립 도끼, 재생 미리보기다. 게임 연결 전 비교용이다.
+`Characters/player_sprite/v004`는 이전 픽셀 시안이다. 반복되는 앞발, 하체 반전,
+얼굴 옆에 고정된 무기 팔 때문에 이동 애니메이션으로 승인되지 않았다.
+`Characters/player_sprite/v005`는 문신·털 장식·가죽 의상 기준으로 다시 만든
+한 방향 대기 4프레임/단일 이동 8프레임 시안과 포즈 가이드, 재생 미리보기다.
+걷기·달리기를 구분하지 않는다. 도끼는 자세 검토를 위해 몸과 함께 그렸다.
+게임 연결 및 장비 교체용 레이어 분리는 아직 하지 않았다.
 `Equipment/axe/v002`는 신규 참고 이미지 기반의 80cm 한손 도끼 시안이며,
 편집 원본·GLB·실제 모델 렌더와 프리셋을 보존한다. 장착 프리셋에서 2.25배 확대하고
 날을 정면으로 회전하여 `SimpleGame/Assets/Equipment/axe.mesh`로 게임에 연결했다.
