@@ -25,7 +25,6 @@ public:
     void InteractNpc();
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
-    void TogglePlayerVisual();
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);

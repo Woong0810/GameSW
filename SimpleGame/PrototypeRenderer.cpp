@@ -256,7 +256,6 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_lights = glGetUniformLocation(m_program, "u_Lights[0]");
     m_textured = glGetUniformLocation(m_program, "u_Textured");
     m_textMask = glGetUniformLocation(m_program, "u_TextMask");
-    m_sprite = glGetUniformLocation(m_program, "u_PlayerSprite");
     m_hdrScene = glGetUniformLocation(m_program, "u_HDRScene");
     m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
     m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
@@ -293,8 +292,6 @@ PrototypeRenderer::~PrototypeRenderer()
     for (auto &model : m_buildingMeshes)
         ReleaseBuildingModel(model);
     ReleasePostTargets();
-    if (m_playerSpriteTexture)
-        glDeleteTextures(1, &m_playerSpriteTexture);
     if (m_playerTexture) glDeleteTextures(1, &m_playerTexture);
     if (m_playerVbo) glDeleteBuffers(1, &m_playerVbo);
     if (m_playerVao) glDeleteVertexArrays(1, &m_playerVao);
@@ -401,7 +398,6 @@ void PrototypeRenderer::Flush(bool world, GLuint texture)
     glUseProgram(m_program);
     glUniform1i(m_instanced, 0);
     glUniform1i(m_world, world ? 1 : 0);
-    glUniform1i(m_sprite, 0);
     glUniform1i(m_textured, texture ? 1 : 0);
     glUniform1i(m_textMask, 0);
     glActiveTexture(GL_TEXTURE0);

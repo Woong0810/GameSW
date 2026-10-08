@@ -29,7 +29,6 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(rendere
     post.exposure = 1.1f;
     post.environmentStrength = .95f;
     SelectDistrictWorld(7);
-    m_renderer.PreparePlayerSprite();
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -284,26 +283,21 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             MovePlayer(dx, dz);
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
             m_moving = distance > .001f;
-            if (!m_renderer.PlayerSpriteEnabled())
-            {
-                m_renderer.PreparePlayerModel();
-                const auto *playerActor = m_sceneGraph.Find(m_playerActor);
-                const float actorScale = playerActor ? playerActor->WorldTransform().scale : 1.f;
-                const float height = CharacterDimensions::PlayerHeight * actorScale;
-                const float cycleDistance = (std::max)(.001f, height * m_renderer.PlayerLocomotionDistance(m_playerRunBlend));
-                // Preserve the existing 3D walk/run cadence for A/B comparison.
-                const float maxCyclesPerSecond = 1.4f + .8f * m_playerRunBlend;
-                const float cycles = (std::min)(distance / cycleDistance,
-                                               maxCyclesPerSecond * (std::max)(0.f, dt));
-                m_stride = std::fmod(m_stride + cycles * 6.28318530718f, 6.28318530718f);
-            }
+            m_renderer.PreparePlayerModel();
+            const auto *playerActor = m_sceneGraph.Find(m_playerActor);
+            const float actorScale = playerActor ? playerActor->WorldTransform().scale : 1.f;
+            const float height = CharacterDimensions::PlayerHeight * actorScale;
+            const float cycleDistance = (std::max)(.001f, height * m_renderer.PlayerLocomotionDistance(m_playerRunBlend));
+            // Preserve the preferred short-step walk and its previous cadence.
+            // Run retains its separate stride; debug speeds stay bounded.
+            const float maxCyclesPerSecond = 1.4f + .8f*m_playerRunBlend;
+            const float cycles = (std::min)(distance / cycleDistance,
+                                            maxCyclesPerSecond * (std::max)(0.f, dt));
+            m_stride = std::fmod(m_stride + cycles * 6.28318530718f, 6.28318530718f);
         }
     }
 
     m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
-    // Actual displacement controls the sprite: a wall-blocked player stays idle.
-    // Shift/debug speed retain movement behavior but use the same Move clip.
-    m_renderer.UpdatePlayerSprite(dt, m_moving);
 
     if (!m_observing)
     {
@@ -584,8 +578,6 @@ void PrototypeWorld::MovePlayer(float dx, float dz)
 void PrototypeWorld::BuildPlayer()
 {
     SyncPlayerActor();
-    if (m_renderer.PlayerSpriteEnabled())
-        return; // Sprite already includes the axe; skip all 3D body/equipment fallback geometry.
     const ActorId previousActor = m_currentActor;
     m_currentActor = m_playerActor;
     m_capturingPlayer = true;

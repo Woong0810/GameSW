@@ -254,17 +254,12 @@ void PrototypeWorld::Render()
             tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, 1};
         }
         const float height = CharacterDimensions::PlayerHeight * transform.scale;
-        const BuildingCamera camera =
-            {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale};
-        if (m_renderer.PlayerSpriteEnabled())
-            m_renderer.DrawPlayerSprite(camera, transform.position.x, transform.position.y,
-                                        transform.position.z, height, tint);
-        else
-            m_renderer.DrawPlayerModel(camera, transform.position.x, transform.position.y,
-                                       transform.position.z, height, transform.yaw, tint,
-                                       m_stride, m_playerWalkBlend, m_playerRunBlend);
+        m_renderer.DrawPlayerModel(
+            {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
+            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, tint,
+            m_stride, m_playerWalkBlend, m_playerRunBlend);
 
-        if (!m_renderer.PlayerSpriteEnabled() && ActorActive(m_playerEquipmentActor))
+        if (ActorActive(m_playerEquipmentActor))
         {
             const auto &equipment = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
             m_renderer.DrawPlayerEquipment(

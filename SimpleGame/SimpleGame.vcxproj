@@ -226,7 +226,6 @@
     <ClCompile Include="PrototypeLogisticsBlock.cpp" />
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypePlayerModel.cpp" />
-    <ClCompile Include="PrototypePlayerSprite.cpp" />
     <ClCompile Include="PrototypeEquipment.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
@@ -257,14 +256,11 @@
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.mesh" />
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.walk" />
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.run" />
-      <PrototypePlayerSprite Include="$(ProjectDir)Assets\Characters\Sprites\v006\idle_atlas.png;$(ProjectDir)Assets\Characters\Sprites\v006\move_atlas.png;$(ProjectDir)Assets\Characters\Sprites\v006\player.sprite" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />
     <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
-    <MakeDir Directories="$(OutDir)Assets\Characters\Sprites\v006" />
-    <Copy SourceFiles="@(PrototypePlayerSprite)" DestinationFolder="$(OutDir)Assets\Characters\Sprites\v006" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Equipment" />
     <Copy SourceFiles="@(PrototypeEquipment)" DestinationFolder="$(OutDir)Assets\Equipment" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeShaders)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />

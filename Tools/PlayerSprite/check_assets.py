@@ -1,4 +1,4 @@
-"""Read-only v006 asset/manifest/project checks; never builds or runs the game.
+"""Read-only archived v006 preview and 3D-only project checks; never builds or runs.
 
 Requires Pillow (available in the existing Hunyuan3D runtime). No image outputs.
 """
@@ -14,11 +14,11 @@ from PIL import Image
 
 def check():
     root = Path(__file__).resolve().parents[2]
-    runtime = root / 'SimpleGame/Assets/Characters/Sprites/v006'
     authoring = root / 'Assets/Characters/player_sprite/v006'
-    rows = (runtime / 'player.sprite').read_text(encoding='utf-8').splitlines()
+    rows = (authoring / 'preview.sprite').read_text(encoding='utf-8').splitlines()
     assert rows[0].split() == ['SPRITE1', '96', '48', '90', '80']
     preview = (authoring / 'atlas-data.js').read_text(encoding='utf-8')
+    assert 'integratedInGame: false' in preview
     preview_frames = [tuple(map(int, match)) for match in re.findall(
         r'rect: \[(\d+), (\d+), (\d+), (\d+)\], root: \[(\d+), (\d+)\]', preview)]
     assert len(preview_frames) == 12
@@ -29,8 +29,7 @@ def check():
         width, height, scale = int(w), int(h), float(scale)
         assert (source, int(actual_count), float(actual_fps)) == (name, count, fps)
         assert int(cutoff) == 128
-        assert (runtime / source).read_bytes() == (authoring / source).read_bytes()
-        with Image.open(runtime / source) as image:
+        with Image.open(authoring / source) as image:
             assert image.mode == 'RGBA' and image.size == (width, height)
             pixels = image.load()
             assert image.getchannel('A').getextrema()[0] == 0
@@ -40,7 +39,7 @@ def check():
                 assert (x, y, fw, fh, ax, ay) == preview_frames[frame_offset + frame]
                 assert 0 <= x < x + fw <= width and 0 <= y < y + fh <= height
                 assert 0 <= ax < fw and 0 <= ay < fh
-                # Same integer target rectangle and pixel-center nearest sampling as runtime.
+                # Same integer target rectangle and pixel-center nearest sampling as preview.
                 left, top = math.floor(48 - ax * scale + .5), math.floor(90 - ay * scale + .5)
                 dw, dh = math.floor(fw * scale + .5), math.floor(fh * scale + .5)
                 solid, cutout, clipped = [], [], []
@@ -71,19 +70,29 @@ def check():
 
     project = ET.parse(root / 'SimpleGame/SimpleGame.vcxproj').getroot()
     ns = {'p': 'http://schemas.microsoft.com/developer/msbuild/2003'}
-    assert len(project.findall(".//p:ClCompile[@Include='PrototypePlayerSprite.cpp']", ns)) == 1
+    assert not project.findall(".//p:ClCompile[@Include='PrototypePlayerSprite.cpp']", ns)
+    assert len(project.findall(".//p:ClCompile[@Include='PrototypePlayerModel.cpp']", ns)) == 1
+    assert len(project.findall(".//p:ClCompile[@Include='PrototypeEquipment.cpp']", ns)) == 1
     copies = project.find("p:Target[@Name='CopyPrototypeResources']", ns)
     assert copies is not None
-    sprite_files = copies.find('.//p:PrototypePlayerSprite', ns).attrib['Include'].split(';')
-    for include in sprite_files:
-        assert (root / 'SimpleGame' / include.replace('$(ProjectDir)', '').replace('\\', '/')).is_file()
-    assert copies.find("p:Copy[@SourceFiles='@(PrototypePlayerSprite)']", ns) is not None
+    assert copies.find('.//p:PrototypePlayerSprite', ns) is None
+    assert copies.find("p:Copy[@SourceFiles='@(PrototypePlayerSprite)']", ns) is None
+    for group in ('PrototypePlayer', 'PrototypeEquipment'):
+        for item in copies.findall(f'.//p:{group}', ns):
+            include = item.attrib['Include']
+            assert (root / 'SimpleGame' / include.replace('$(ProjectDir)', '').replace('\\', '/')).is_file()
+        assert copies.find(f"p:Copy[@SourceFiles='@({group})']", ns) is not None
     ET.parse(root / 'SimpleGame/SimpleGame.vcxproj.filters')
     shader = (root / 'SimpleGame/Shaders/Prototype.fs').read_text(encoding='utf-8')
-    assert 'uniform bool u_PlayerSprite;' in shader and 'if (sprite.a < 0.5) discard;' in shader
+    assert 'u_PlayerSprite' not in shader
+    for pattern in ('*.cpp', '*.h', '*.vcxproj', '*.filters'):
+        for source in (root / 'SimpleGame').glob(pattern):
+            text = source.read_text(encoding='utf-8-sig')
+            assert not any(token in text for token in (
+                'PlayerSprite', 'playerSprite', 'TogglePlayerVisual')), source
     print('PASS: 12 distinct sampled poses, unclipped silhouettes/feet, RGBA alpha, '
-          'preview metadata parity, identical PNG copies, project asset deployment, cutout shader.')
-    print('C++ build / WIC decode / OpenGL display remain user-run checks.')
+          'preview metadata parity, 3D-only project and asset deployment.')
+    print('C++ build / actual OpenGL display remain user-run checks.')
 
 
 if __name__ == '__main__':
