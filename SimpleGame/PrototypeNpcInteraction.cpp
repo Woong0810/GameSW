@@ -188,6 +188,19 @@ void PrototypeWorld::AdjustPlayerSpeed(int direction)
     m_playerSpeedMultiplier = (std::clamp)(m_playerSpeedMultiplier + direction * .5f, .5f, 8.f);
 }
 
+void PrototypeWorld::TogglePlayerVisual()
+{
+    if (!m_renderer.TogglePlayerSprite())
+    {
+        m_systemMessages.Push(L"[플레이어] 스프라이트 로드 실패. 실행 폴더의 PNG·player.sprite·셰이더를 확인하세요.");
+        return;
+    }
+
+    m_systemMessages.Push(m_renderer.PlayerSpriteEnabled()
+                              ? L"[플레이어] 픽셀 v006 · 한 방향 시안 · 대기/통합 이동 · 도끼 포함"
+                              : L"[플레이어] 기존 3D 모델 · 독립 도끼 · 걷기/달리기");
+}
+
 void PrototypeWorld::DrawInteractionHud()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
@@ -197,6 +210,14 @@ void PrototypeWorld::DrawInteractionHud()
           << L"배 · -/+ 조절 (달리기에도 적용)";
     m_renderer.Rect(20 * u, 134 * u, 440 * u, 28 * u, {.04f, .06f, .08f, .9f});
     m_renderer.Text(32 * u, 138 * u, speed.str(), {.9f, .85f, .7f, 1}, 13 * u, 416 * u);
+    if (m_showHud)
+    {
+        m_renderer.Rect(20 * u, 164 * u, 440 * u, 24 * u, {.04f, .06f, .08f, .9f});
+        m_renderer.Text(32 * u, 168 * u,
+                        m_renderer.PlayerSpriteEnabled() ? L"O 픽셀 / 3D 비교 · 현재 픽셀 v006 (한 방향)"
+                                                         : L"O 픽셀 / 3D 비교 · 현재 기존 3D",
+                        {.9f, .85f, .7f, 1}, 12 * u, 416 * u);
+    }
 
     if (m_dialogueNpc)
     {

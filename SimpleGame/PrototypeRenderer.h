@@ -110,6 +110,18 @@ public:
     bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
     void DrawBuildingInstances(const BuildingCamera &camera);
     bool PreparePlayerModel();
+
+    bool PreparePlayerSprite();
+
+    bool PlayerSpriteEnabled() const
+    {
+        return m_playerSpriteEnabled && m_playerSpriteTexture != 0;
+    }
+
+    bool TogglePlayerSprite();
+    void UpdatePlayerSprite(float dt, bool moving);
+    void DrawPlayerSprite(const BuildingCamera &camera, float x, float y, float z, float height, Color tint);
+
     bool PreparePlayerEquipment();
     float PlayerLocomotionDistance(float runBlend) const;
     void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
@@ -139,6 +151,22 @@ public:
     }
 
 private:
+    // v006 is a single-direction review sprite; keep the 3D assets for A/B testing.
+    struct PlayerSpriteClip
+    {
+        int firstFrame = 0, frameCount = 0;
+        float fps = 0;
+    };
+
+    GLuint m_playerSpriteTexture = 0;
+    GLint m_sprite = -1;
+    bool m_playerSpriteLoadAttempted = false, m_playerSpriteEnabled = true;
+    bool m_playerSpriteMoving = false;
+    float m_playerSpriteTime = 0;
+    int m_playerSpriteCell = 96, m_playerSpriteRootX = 48, m_playerSpriteRootY = 90;
+    int m_playerSpriteBodyPixels = 80, m_playerSpriteRows = 3;
+    std::array<PlayerSpriteClip, 2> m_playerSpriteClips{}; // Idle, unified Move.
+
     GLuint m_playerVao = 0, m_playerVbo = 0, m_playerTexture = 0;
     GLsizei m_playerVertices = 0;
     bool m_playerLoadAttempted = false;

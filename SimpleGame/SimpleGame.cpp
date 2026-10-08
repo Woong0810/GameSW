@@ -157,6 +157,9 @@ void KeyDown(unsigned char key, int, int)
     if (world->EconomyKey(lower) || world->TransportKey(lower) || world->LabyrinthKey(lower))
         return;
 
+    if (lower == 'o')
+        world->TogglePlayerVisual();
+
     if (lower == 'q')
         world->Rotate(-1);
 
@@ -394,6 +397,7 @@ int main(int argc, char **argv)
         << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
         << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
         << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
+        << "O player visual A/B: v006 pixel sprite (default, one direction, Idle/Move) / preserved 3D\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"

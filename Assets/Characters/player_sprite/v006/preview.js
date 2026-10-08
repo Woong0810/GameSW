@@ -114,7 +114,7 @@ Promise.all(data.clips.map(async (clip, index) => {
     context.drawImage(frame, (index % 4) * data.previewCell[0],
       Math.floor(index / 4) * data.previewCell[1]);
   });
-  status.textContent = '대기 4프레임 / 이동 8프레임 · 원본 포즈 재생 · 게임 연결 전 검토용';
+  status.textContent = '대기 4프레임 / 이동 8프레임 · 게임 연결 시트 · 한 방향 시안';
   function tick(timestamp) {
     if (state.previous !== null && !state.paused) {
       state.time += Math.min((timestamp - state.previous) / 1000, 0.1) * state.speed;

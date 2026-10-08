@@ -25,6 +25,8 @@
 `Characters/player_sprite/v006`은 새 참고 이미지 오른쪽의 작은 Front·Side·Back만
 외형 기준으로 다시 만든 한 방향 시안이다. 짧은 바지·드러난 무릎과 단순한 얼굴을
 반영하며 대기 4프레임/통합 이동 8프레임을 유지한다. 이전 버전과 게임 애셋은 보존한다.
+런타임 PNG와 manifest는 `SimpleGame/Assets/Characters/Sprites/v006`에 연결했다.
+게임 기본 외형은 v006이며 O로 보존된 3D 모델과 비교한다. 방향별/공격 시트는 아직 없다.
 `Equipment/axe/v002`는 신규 참고 이미지 기반의 80cm 한손 도끼 시안이며,
 편집 원본·GLB·실제 모델 렌더와 프리셋을 보존한다. 장착 프리셋에서 2.25배 확대하고
 날을 정면으로 회전하여 `SimpleGame/Assets/Equipment/axe.mesh`로 게임에 연결했다.

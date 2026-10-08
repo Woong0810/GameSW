@@ -2,7 +2,7 @@
 // Distinct source poses; no mirrored limbs or duplicated half-cycles.
 window.PLAYER_SPRITE = {
   version: 6,
-  integratedInGame: false,
+  integratedInGame: true,
   direction: 'front_right_three_quarter',
   referenceScope: 'small_front_side_back_only',
   weaponBakedForPoseReview: true,
