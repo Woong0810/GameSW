@@ -70,7 +70,7 @@ rotation = matrices([list((0,0,0)) + socket[6:]])[0,:3,:3]
 grip = np.array(socket[3:6])
 direction = rotation @ [1,0,0]
 assert abs(direction[0]) < 1e-6 and direction[2] > .8, 'Blade must face character forward'
-assert abs(np.ptp(axe[:,1])-1.8) < 1e-5, 'Expected 180cm axe'
+assert abs(np.ptp(axe[:,1])-3.6) < 1e-5, 'Expected 360cm axe'
 assert np.linalg.norm(grip - [.277, .353, .025])*2.1 < .055, 'Grip should remain inside fist'
 assert raw[:4] == b'EQP1' and len(raw) == 64+count*36+width*height*4
 
@@ -114,9 +114,9 @@ for location, energy in [((2,-4,5),450),((-3,-2,3),300),((1,3,4),350)]:
 bpy.ops.object.camera_add(location=(3,-5,2.7))
 camera = bpy.context.object
 camera.data.type = 'ORTHO'
-camera.data.ortho_scale = 2.7
+camera.data.ortho_scale = 4.8
 scene.camera = camera
-camera.rotation_euler = (Vector((.12,0,1.05))-camera.location).to_track_quat('-Z','Y').to_euler()
+camera.rotation_euler = (Vector((.12,0,1.6))-camera.location).to_track_quat('-Z','Y').to_euler()
 objects = []
 for clip, phase in [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]:
     for obj in objects:
@@ -134,4 +134,4 @@ for clip, phase in [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]:
     objects = [mesh_object('Player',body_view,body_mat), mesh_object('Axe',equipped,axe_mat)]
     scene.render.filepath = str(OUT / f'{clip.lower()}_{int(phase*100):02}.png')
     bpy.ops.render.render(write_still=True)
-print('EQUIPMENT_REVIEW_OK: 1.8m axe, forward blade, rigid attachment, four actual package poses')
+print('EQUIPMENT_REVIEW_OK: 3.6m axe, forward blade, rigid attachment, four actual package poses')
