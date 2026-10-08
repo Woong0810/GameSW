@@ -336,7 +336,11 @@ def main():
                 "grip_to_butt_m", "grip_length_m", "shaft_diameter_m"):
         if not 0 < config[key] < 3:
             raise ValueError("Invalid equipment dimension: " + key)
-    if config["overall_length_m"] <= config["blade_height_m"] + config["grip_length_m"] + .06:
+    # A bearded blade extends beside the shaft; only its mounting collar
+    # must clear the grip. Do not require the entire blade above the grip.
+    if (config["overall_length_m"] <= config["blade_height_m"] or
+            config["overall_length_m"] - config["blade_height_m"] / 2 - .046
+            <= .027 + config["grip_length_m"]):
         raise ValueError("Handle too short for this blade and grip")
     output = args.output.resolve()
     if ((output / "axe.blend").exists() or (output / "axe.glb").exists()) and not args.overwrite:

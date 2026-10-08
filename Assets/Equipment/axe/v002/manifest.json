@@ -2,7 +2,7 @@
   "preset": {
     "name": "Barbarian_OneHand_Axe",
     "seed": 41,
-    "overall_length_m": 1.6,
+    "overall_length_m": 0.8888888888888888,
     "blade_height_m": 0.7,
     "head_width_m": 0.6,
     "blade_thickness_m": 0.0182,
@@ -46,7 +46,7 @@
     "triangles": 1628,
     "vertices": 834,
     "nonmanifold_edges": 0,
-    "measured_overall_length_m": 1.600000038743019,
+    "measured_overall_length_m": 0.8888889104127884,
     "bounds_m": [
       [
         -0.13750000298023224,
@@ -56,7 +56,7 @@
       [
         0.4625000059604645,
         0.02800000086426735,
-        1.4600000381469727
+        0.7488889098167419
       ]
     ]
   },
