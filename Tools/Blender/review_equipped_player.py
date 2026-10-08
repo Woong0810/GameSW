@@ -70,7 +70,7 @@ rotation = matrices([list((0,0,0)) + socket[6:]])[0,:3,:3]
 grip = np.array(socket[3:6])
 direction = rotation @ [1,0,0]
 assert abs(direction[0]) < 1e-6 and direction[2] > .8, 'Blade must face character forward'
-assert abs(np.ptp(axe[:,1])-1.2) < 1e-5, 'Expected 120cm axe'
+assert abs(np.ptp(axe[:,1])-1.8) < 1e-5, 'Expected 180cm axe'
 assert np.linalg.norm(grip - [.277, .353, .025])*2.1 < .055, 'Grip should remain inside fist'
 assert raw[:4] == b'EQP1' and len(raw) == 64+count*36+width*height*4
 
@@ -134,4 +134,4 @@ for clip, phase in [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]:
     objects = [mesh_object('Player',body_view,body_mat), mesh_object('Axe',equipped,axe_mat)]
     scene.render.filepath = str(OUT / f'{clip.lower()}_{int(phase*100):02}.png')
     bpy.ops.render.render(write_still=True)
-print('EQUIPMENT_REVIEW_OK: 1.2m axe, forward blade, rigid attachment, four actual package poses')
+print('EQUIPMENT_REVIEW_OK: 1.8m axe, forward blade, rigid attachment, four actual package poses')

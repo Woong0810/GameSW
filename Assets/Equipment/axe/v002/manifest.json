@@ -64,7 +64,7 @@
   "material_count": 1,
   "skinned": false,
   "runtime_applied": true,
-  "runtime_scale": 1.5,
+  "runtime_scale": 2.25,
   "runtime_package": "SimpleGame/Assets/Equipment/axe.mesh",
   "origin": "grip center, inside lower leather wrap",
   "blender_axes": "handle +Z, blade +X, thickness Y",

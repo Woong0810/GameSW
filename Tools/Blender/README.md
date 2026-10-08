@@ -38,7 +38,7 @@ Blender 5.1.2에서 생성·렌더·GLB 구조 검증한 초기 로우폴리/픽
 `presets/axe_review.json`으로 전체 길이·날 크기·두께·파지부·색상을 조절하고,
 다음 시안은 `--output Assets/Equipment/axe/v003`처럼 새 경로에 보존한다.
 상세 규약과 검사 명령은 `Assets/Equipment/axe/v002/README.md` 참고.
-단독 미리보기는 80cm 원본의 실제 모델 렌더다. 현재 장착 프리셋은 1.5배 확대한다.
+단독 미리보기는 80cm 원본의 실제 모델 렌더다. 현재 장착 프리셋은 2.25배 확대한다.
 `export_equipment.py`가 GLB·장착 프리셋을 EQP1 패키지로 내보내고,
 `review_equipped_player.py`가 실제 게임 패키지로 대기·걷기·달리기 장착 상태를 렌더한다.
 장착 규약과 실행 방법은 `SimpleGame/Assets/Equipment/README.md` 참고.

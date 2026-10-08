@@ -2,8 +2,8 @@
 
 2026-10-08 제작. `concept_review.png`의 곡선형 단날 도끼를 참고하여
 Blender 스크립트로 직접 구성했다. Hunyuan3D 변환 결과가 아니다.
-기존 v001은 보존한다. 게임 장착용 패키지는 이 원본을 1.5배 확대하여
-`SimpleGame/Assets/Equipment/axe.mesh`로 내보낸다. 현재 장착 크기는 120cm/날 42cm다.
+기존 v001은 보존한다. 게임 장착용 패키지는 이 원본을 2.25배 확대하여
+`SimpleGame/Assets/Equipment/axe.mesh`로 내보낸다. 현재 장착 크기는 180cm/날 63cm다.
 날 방향은 장착 프리셋에서 캐릭터 정면으로 맞춘다.
 
 ## 크기와 구성
