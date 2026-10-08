@@ -10,9 +10,10 @@ from PIL import Image, ImageDraw, ImageFont
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--overwrite", action="store_true", help="Refresh a generated review sheet")
     args = parser.parse_args()
     target = args.directory / "review_sheet.png"
-    if target.exists():
+    if target.exists() and not args.overwrite:
         raise FileExistsError("Preserve review sheets; use a new asset revision")
     sheet = Image.new("RGB", (2048, 930), (40, 43, 48))
     draw = ImageDraw.Draw(sheet)
