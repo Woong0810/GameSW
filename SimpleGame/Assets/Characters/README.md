@@ -26,43 +26,54 @@ procedural player and logs a warning. UI alpha-mask rendering is separate from
 the new RGB-texture path. Player Actor transform, ground height, existing collision,
 equipment geometry, transparency ordering and cave darkness are retained.
 
-The PLY2 package now has nine bones and up to four normalized weights per vertex.
-GPU skinning now reads the offline-compiled `player.walk` animation clip,
-blended back to the rest pose when movement stops. Shift and speed changes
-change cadence through actual collision-resolved travel, not limb amplitude.
-One cycle covers clip distance × rendered character height. The existing axe follows the +X
-forearm pose. Attack-specific animations and final equipment sockets remain future work.
-The editable armature and Walk action are in
-`Assets/Characters/player_hunyuan/rig_v003/player.blend` (also exported as GLB).
+The PLY2 package now has eleven bones and up to four normalized weights per vertex.
+GPU skinning reads separate offline-compiled `player.walk` and `player.run` clips.
+Shift blends between them at a shared cycle phase; starting and stopping blend
+from/to the rest pose. Cadence follows actual collision-resolved travel.
+One cycle covers clip distance × rendered character height. The independent axe package follows
+the +X forearm through a data-defined grip and rotation. See ../Equipment/README.md.
+Attack-specific animations and finger grip poses remain future work.
+Both active actions come from `Assets/Characters/player_hunyuan/rig_v005/player.blend`.
+Walk preserves v003's deformation; Run now uses fixed-length hip/knee/ankle
+chains and separate foot bones. Deploy the new mesh, clips and shader together.
 `player_rig.py` shares the skeleton and weight rules between Blender and packaging.
 
-Re-export after editing the Blender Walk action (retain bone names/rest pose):
+Re-export after editing the Blender actions (retain bone names/rest pose):
 
 ```powershell
-& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --python Tools/Hunyuan3D/export_player_animation.py -- --source Assets/Characters/player_hunyuan/rig_v003/player.blend --output SimpleGame/Assets/Characters/player.walk
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --python-exit-code 1 --python Tools/Hunyuan3D/export_player_animation.py -- --source Assets/Characters/player_hunyuan/rig_v005/player.blend --clip Walk --output SimpleGame/Assets/Characters/player.walk
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --python-exit-code 1 --python Tools/Hunyuan3D/export_player_animation.py -- --source Assets/Characters/player_hunyuan/rig_v005/player.blend --clip Run --output SimpleGame/Assets/Characters/player.run
 & Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe Tools/Hunyuan3D/check_player_animation.py
 ```
 
-The build copies both mesh and walk files. PAN1 stores a skeleton compatibility
-table, cycle duration, unit-height travel distance, and 61 sampled rigid skin
+The build copies mesh, walk and run files. PAN1 stores a skeleton compatibility
+table, cycle duration, unit-height travel distance, and sampled rigid skin
 transforms (translation + quaternion). Runtime uses shortest-path normalized
 quaternion interpolation, not matrix interpolation or gait sine formulas.
-Missing/invalid animation logs a warning and keeps the textured bind pose.
+Missing/invalid Walk logs a warning and uses rest; missing Run falls back to Walk.
+Poses are cached for reuse by body rendering and all attached axe vertices.
 This is an offline Blender-to-engine pipeline, not a general-purpose GLB loader.
 
-The simple nine-bone gait keeps boots level with translated shin targets and a
-linear stance phase; it is not a full anatomical leg/foot IK rig. The external
-whole-body bob was removed. Straight, steady travel has numerically stationary
+Run uses fixed-length leg IK during authoring and separate foot bones to keep
+boots level. Walk preserves the previous short-step motion. The external
+whole-body bob was removed. Uncapped straight, steady travel has numerically stationary
 sole vertices during stance. Turning, stopping/rest-pose blending, uneven ground,
 and extreme debug speeds are not covered by a world-space foot-lock solver.
-Running currently uses a faster Walk, not a separate Run clip.
+Walk restores v003's 50% stance, .035-height foot lift and original arm swing. Run has 30% stance,
+.09-height lift, .20-radian forward lean and bent elbows. Full-cycle distances
+at 2.10 m height are .756 m and 1.512 m. At default 2.6/5.2 m/s travel, cadence
+is capped at 1.4 for Walk and 2.2 for Run. Authored durations are 1/.55 s;
+playback rate adjusts to travelled distance. Both clips start at left touchdown.
 
-Cadence is capped at 1.4 cycles/second walking and 2 cycles/second with Shift.
+Cadence is capped at 1.4 cycles/second walking and 2.2 cycles/second with Shift.
+The restored short walk therefore slides at normal travel speed, as before;
+this intentionally preserves the user's preferred motion rather than widening its stride.
 The original travel speed and debug speed controls are unchanged. At speeds
 above clip distance × rendered height × cadence cap, distance matching is
 deliberately relaxed: some sliding remains, but limbs no longer cycle at 10+ Hz.
 The stationary-sole validation above describes uncapped distance-matched playback,
-not high-speed gameplay. A longer-stride Run clip is a future improvement.
+not high-speed gameplay. Transitions can still have brief sliding because stride
+and pose change during the crossfade. This is not a world-space foot-lock solver.
 
 Current rig work was checked using Blender pose renders, weight normalization,
 bind-pose identity, cycle seam and finite-deformation checks. No C++ build or game

@@ -10,7 +10,9 @@ layout(location = 7) in float a_InstanceOpacity;
 layout(location = 8) in vec4 a_Joints;
 layout(location = 9) in vec4 a_Weights;
 uniform bool u_PlayerSkinned;
-uniform mat4 u_PlayerBones[9];
+uniform mat4 u_PlayerBones[11];
+uniform bool u_RigidEquipment;
+uniform mat4 u_EquipmentTransform;
 uniform vec2 u_View;
 uniform bool u_Instanced;
 uniform vec3 u_BuildingCamera;
@@ -36,6 +38,9 @@ void main()
                       + u_PlayerBones[int(a_Joints.w)] * a_Weights.w;
             position = (skin * vec4(position, 1.0)).xyz;
         }
+        if (u_RigidEquipment)
+            position = (u_EquipmentTransform * vec4(position, 1.0)).xyz;
+
         vec3 local = position * a_InstanceScale;
         float c = a_InstanceRotation.x, s = a_InstanceRotation.y;
         vec3 world = a_InstancePosition + vec3(local.x*c-local.z*s, local.y, local.x*s+local.z*c);

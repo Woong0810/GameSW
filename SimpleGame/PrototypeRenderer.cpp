@@ -296,6 +296,15 @@ PrototypeRenderer::~PrototypeRenderer()
     if (m_playerVbo) glDeleteBuffers(1, &m_playerVbo);
     if (m_playerVao) glDeleteVertexArrays(1, &m_playerVao);
 
+    if (m_equipmentTexture)
+        glDeleteTextures(1, &m_equipmentTexture);
+
+    if (m_equipmentVbo)
+        glDeleteBuffers(1, &m_equipmentVbo);
+
+    if (m_equipmentVao)
+        glDeleteVertexArrays(1, &m_equipmentVao);
+
     if (m_composite)
         glDeleteProgram(m_composite);
 

@@ -15,6 +15,10 @@ Blender 5.1.2에서 생성·렌더·GLB 구조 검증한 초기 로우폴리/픽
 - `presets/player_barbarian.json`: 체형, 키, 색상, 수염, 어깨 모피 설정. NPC 변형은 복사한 프리셋으로 시작한다.
 - `build_player.py`: 인간형 생성 및 캐릭터 원본/GLB/미리보기 출력.
 - `build_weapon.py`: 독립 도끼 생성. 다른 무기는 별도 빌더 함수와 설정으로 확장한다.
+- `build_review_axe.py`, `presets/axe_review.json`: 곡선형 단날 도끼 v002 생성.
+  미터 단위 치수, 파지 원점과 단일 재질을 유지한다. v001 생성기는 보존한다.
+- `check_review_axe.py`: 신규 독립 도끼 GLB 구조·치수·UV·텍스처 검사.
+- `compose_weapon_review.py`: 실제 Blender 렌더 4방향을 검토판으로 구성(Pillow 사용).
 - `validate_assets.py`: GLB 분리 여부, 메시·재질 수, 장착 지점, 텍스처 필터 검증.
 
 ## 실행 (프로젝트 루트의 PowerShell)
@@ -29,6 +33,15 @@ Blender 5.1.2에서 생성·렌더·GLB 구조 검증한 초기 로우폴리/픽
 
 인간형 변형: `--preset Tools/Blender/presets/custom.json --output Assets/Characters/custom/v001`.
 도끼 크기: `--scale 0.95`. 무기는 캐릭터 체형과 독립적인 미터 단위다.
+
+신규 도끼 v002는 `build_review_axe.py -- --render`로 만든다.
+`presets/axe_review.json`으로 전체 길이·날 크기·두께·파지부·색상을 조절하고,
+다음 시안은 `--output Assets/Equipment/axe/v003`처럼 새 경로에 보존한다.
+상세 규약과 검사 명령은 `Assets/Equipment/axe/v002/README.md` 참고.
+단독 미리보기는 80cm 원본의 실제 모델 렌더다. 현재 장착 프리셋은 1.5배 확대한다.
+`export_equipment.py`가 GLB·장착 프리셋을 EQP1 패키지로 내보내고,
+`review_equipped_player.py`가 실제 게임 패키지로 대기·걷기·달리기 장착 상태를 렌더한다.
+장착 규약과 실행 방법은 `SimpleGame/Assets/Equipment/README.md` 참고.
 
 ## 산출물과 장착 규약
 

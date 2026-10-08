@@ -1,4 +1,4 @@
-"""Create an editable armature, weights and walk cycle from the approved GLB."""
+"""Create an editable armature, weights and separate Walk/Run actions."""
 import sys
 from pathlib import Path
 import argparse
@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from player_rig import BONES, weights, planted_walk, WALK_DISTANCE
+from player_rig import BONES, weights, locomotion_pose, LOCOMOTION
 
 p=argparse.ArgumentParser()
 p.add_argument('--source',type=Path,required=True)
@@ -44,23 +44,33 @@ for j,(name,_,_) in enumerate(BONES):
             if bone==j and weight>1e-7: group.add([i],float(weight),'REPLACE')
 modifier=obj.modifiers.new('Skin','ARMATURE'); modifier.object=rig
 obj.parent=rig
-scene=bpy.context.scene; scene.render.fps=60; scene.frame_start=1; scene.frame_end=61
-rig['walk_distance'] = WALK_DISTANCE
-for frame in range(1,62):
-    scene.frame_set(frame)
-    for j,(name,_,_) in enumerate(BONES):
-        bone=rig.pose.bones[name]; bone.rotation_mode='QUATERNION'
-        bone.matrix=C@Matrix(planted_walk((frame-1)/60*math.tau)[j].tolist())@C.inverted()@bone.bone.matrix_local
-        bpy.context.view_layer.update()
-        bone.keyframe_insert('location',frame=frame)
-        bone.keyframe_insert('rotation_quaternion',frame=frame)
-        bone.keyframe_insert('scale',frame=frame)
-rig.animation_data.action.name='Walk'
-rig.animation_data.action.use_fake_user=True
+scene=bpy.context.scene; scene.render.fps=60; scene.frame_start=1
+rig.animation_data_create()
+actions = {}
+for clip, settings in LOCOMOTION.items():
+    action = bpy.data.actions.new(clip)
+    action.use_fake_user = True
+    action['cycle_distance'] = settings['distance']
+    action['stance_fraction'] = settings['stance']
+    rig.animation_data.action = action
+    frames = round(settings['duration']*60)
+    for frame in range(1, frames+2):
+        scene.frame_set(frame)
+        matrices = locomotion_pose((frame-1)/frames*math.tau, clip)
+        for j,(name,_,_) in enumerate(BONES):
+            bone=rig.pose.bones[name]; bone.rotation_mode='QUATERNION'
+            bone.matrix=C@Matrix(matrices[j].tolist())@C.inverted()@bone.bone.matrix_local
+            bpy.context.view_layer.update()
+            bone.keyframe_insert('location',frame=frame)
+            bone.keyframe_insert('rotation_quaternion',frame=frame)
+            bone.keyframe_insert('scale',frame=frame)
+    actions[clip] = action
+rig.animation_data.action = actions['Walk']
+scene.frame_end = round(LOCOMOTION['Walk']['duration']*60)+1
 scene.frame_set(1)
 obj.select_set(True); rig.select_set(True)
 bpy.ops.export_scene.gltf(filepath=str(out/'player.glb'),export_format='GLB',use_selection=True,
-                         export_animations=True,export_skins=True)
+                         export_animations=True,export_skins=True,export_animation_mode='ACTIONS')
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'player.blend'))
 # Actual deformed-mesh review frames, same camera and light for the cycle.
 bpy.ops.object.camera_add(location=(1.6,-3,1.4))
@@ -76,9 +86,14 @@ scene.render.engine='CYCLES'; scene.cycles.samples=16
 scene.render.threads_mode='FIXED'; scene.render.threads=4
 scene.render.resolution_x=scene.render.resolution_y=640; scene.render.resolution_percentage=100
 scene.render.film_transparent=True; scene.view_settings.view_transform='Standard'
-for frame in [1,16,31,46]:
-    scene.frame_set(frame); scene.render.filepath=str(out/f'walk_{frame:02}.png')
-    bpy.ops.render.render(write_still=True)
+for clip, action in actions.items():
+    rig.animation_data.action = action
+    end = round(LOCOMOTION[clip]['duration']*60)
+    for quarter in range(4):
+        frame = 1+end*quarter/4
+        scene.frame_set(math.floor(frame), subframe=frame%1)
+        scene.render.filepath=str(out/f'{clip.lower()}_{quarter}.png')
+        bpy.ops.render.render(write_still=True)
 (out/'rig.json').write_text(json.dumps({'bones':BONES,'vertices':len(v),'max_influences':4,
-    'animation':'Walk, 60 fps, frames 1-61; export stored poses with export_player_animation.py',
-    'walk_distance': WALK_DISTANCE},indent=2))
+    'animations': LOCOMOTION,
+    'exporter':'export_player_animation.py --clip Walk or --clip Run'},indent=2))

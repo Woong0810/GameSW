@@ -1,4 +1,4 @@
-"""Blender offline compiler: editable .blend Walk action -> runtime PAN1 clip.
+"""Blender offline compiler: selected .blend action -> runtime PAN1 clip.
 
 Runtime consumes sampled rigid skin transforms, not a hardcoded gait formula.
 Bone names/rest pivots must match the PLY2 skeleton. Scale/shear is rejected.
@@ -16,16 +16,19 @@ from player_rig import BONES
 p = argparse.ArgumentParser()
 p.add_argument('--source', type=Path, required=True)
 p.add_argument('--output', type=Path, required=True)
+p.add_argument('--clip', choices=['Walk', 'Run'], default='Walk')
 a = p.parse_args(sys.argv[sys.argv.index('--')+1:])
 bpy.ops.wm.open_mainfile(filepath=str(a.source.resolve()))
 rig = bpy.data.objects['PlayerRig']
-if not rig.animation_data or rig.animation_data.action.name != 'Walk':
-    raise ValueError('Expected active Walk action')
+action = bpy.data.actions.get(a.clip)
+if not rig.animation_data or action is None:
+    raise ValueError(f'Missing {a.clip} action')
+rig.animation_data.action = action
 scene = bpy.context.scene
-start, end = scene.frame_start, scene.frame_end
+start, end = action.frame_range
 duration = (end-start)*scene.render.fps_base/scene.render.fps
 count = math.ceil(duration*60)+1
-distance = float(rig['walk_distance'])
+distance = float(action.get('cycle_distance', rig.get('walk_distance', 0)))
 assert 0 < distance < 10 and 0 < duration < 60
 C = Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
 samples = []
@@ -49,4 +52,4 @@ with a.output.open('wb') as f:
         f.write(struct.pack('<i3f', parent, *pivot))
     for sample in samples:
         f.write(struct.pack('<7f', *sample))
-print(f'Exported Walk: {count} samples, {duration}s, stride={distance}, {a.output}')
+print(f'Exported {a.clip}: {count} samples, {duration}s, stride={distance}, {a.output}')

@@ -127,6 +127,7 @@ private:
     SceneGraph m_sceneGraph;
     std::unordered_set<ActorId> m_groupActors;
     ActorId m_actorRoot = 0, m_actorParent = 0, m_currentActor = 0, m_playerActor = 0, m_groundActor = 0;
+    ActorId m_playerEquipmentActor = 0;
     bool m_capturingPlayer = false;
 
     struct ActorScope

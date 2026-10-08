@@ -61,7 +61,7 @@ bool PrototypeRenderer::PreparePlayerModel()
             for (int j = 0; j < 4; ++j)
             {
                 const float joint = vertices[i*stride+9+j], weight = vertices[i*stride+13+j];
-                if (joint < 0 || joint >= 9 || joint != std::floor(joint) || weight < 0 || weight > 1) return false;
+                if (joint < 0 || joint >= PlayerAnimation::BoneCount || joint != std::floor(joint) || weight < 0 || weight > 1) return false;
                 total += weight;
             }
             if (std::abs(total-1.f) > .001f) return false;
@@ -72,6 +72,9 @@ bool PrototypeRenderer::PreparePlayerModel()
         std::ifstream animation(path.parent_path() / L"player.walk", std::ios::binary);
         if (!m_playerAnimation.Load(animation, m_playerBones))
             std::cerr << "[PLAYER] Missing/invalid player.walk; using bind pose.\n";
+        std::ifstream run(path.parent_path() / L"player.run", std::ios::binary);
+        if (!m_playerRunAnimation.Load(run, m_playerBones))
+            std::cerr << "[PLAYER] Missing/invalid player.run; reusing Walk.\n";
     }
 
     glGenVertexArrays(1, &m_playerVao);
@@ -106,12 +109,24 @@ bool PrototypeRenderer::PreparePlayerModel()
     return true;
 }
 
-std::array<std::array<float, 16>, 9> PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend) const
+float PrototypeRenderer::PlayerLocomotionDistance(float runBlend) const
 {
-    // Running currently reuses Walk at a distance-matched rate. Do not enlarge
-    // the stride independently of playback speed (that causes foot sliding).
-    (void)runBlend;
-    return m_playerAnimation.Sample(phase, walkBlend);
+    const float blend = (std::clamp)(runBlend, 0.f, 1.f);
+    const float walk = m_playerAnimation.Distance();
+    return m_playerRunAnimation.Ready() ? walk*(1-blend)+m_playerRunAnimation.Distance()*blend : walk;
+}
+
+PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend) const
+{
+    const std::array<float, 3> inputs{phase, walkBlend, runBlend};
+    if (m_playerPoseCached && inputs == m_playerPoseInputs) return m_playerPoseCache;
+    const auto walk = m_playerAnimation.Sample(phase);
+    const auto run = m_playerRunAnimation.Ready() ? m_playerRunAnimation.Sample(phase) : walk;
+    const auto moving = PlayerAnimation::Blend(walk, run, runBlend);
+    m_playerPoseCache = PlayerAnimation::Matrices(PlayerAnimation::Blend(PlayerAnimation::Rest(), moving, walkBlend));
+    m_playerPoseInputs = inputs;
+    m_playerPoseCached = true;
+    return m_playerPoseCache;
 }
 
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,
@@ -139,7 +154,7 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     if (m_playerSkinned)
     {
         const auto matrices = PlayerPose(phase, walkBlend, runBlend);
-        glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), 9, GL_FALSE, matrices[0].data());
+        glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");
     glUniform1i(colored, 1);

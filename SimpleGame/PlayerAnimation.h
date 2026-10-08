@@ -14,7 +14,10 @@ class PlayerAnimation
 {
 public:
     using Matrix = std::array<float, 16>;
-    using Pose = std::array<Matrix, 9>;
+    static constexpr size_t BoneCount = 11;
+    using Pose = std::array<Matrix, BoneCount>;
+    using Key = std::array<float, 7>; // Translation xyz, quaternion xyzw.
+    using Frame = std::array<Key, BoneCount>;
 
     template<class Bones>
     bool Load(std::istream &file, const Bones &bones)
@@ -57,59 +60,74 @@ public:
             }
         if (file.peek() != std::char_traits<char>::eof()) return false;
         m_distance = distance;
+        m_duration = duration;
         m_samples.swap(samples);
         return true;
     }
 
     float Distance() const { return m_distance; }
+    float Duration() const { return m_duration; }
+    bool Ready() const { return !m_samples.empty(); }
 
-    Pose Sample(float phase, float blend) const
+    static Frame Rest()
     {
-        Pose result{};
-        for (auto &m : result) m = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
-        if (m_samples.empty() || !std::isfinite(phase) || !std::isfinite(blend)) return result;
-        blend = (std::clamp)(blend, 0.f, 1.f);
+        Frame result{};
+        for (auto &key : result) key[6] = 1;
+        return result;
+    }
+
+    static Key Interpolate(const Key &a, const Key &b, float t)
+    {
+        Key result{};
+        for (int j = 0; j < 3; ++j) result[j] = a[j]*(1-t)+b[j]*t;
+        float dot = 0, norm = 0;
+        for (int j = 3; j < 7; ++j) dot += a[j]*b[j];
+        for (int j = 3; j < 7; ++j)
+        {
+            result[j] = a[j]*(1-t)+b[j]*t*(dot < 0 ? -1.f : 1.f);
+            norm += result[j]*result[j];
+        }
+        norm = std::sqrt(norm);
+        for (int j = 3; j < 7; ++j) result[j] /= norm;
+        return result;
+    }
+
+    static Frame Blend(const Frame &a, const Frame &b, float weight)
+    {
+        const float t = std::isfinite(weight) ? (std::clamp)(weight, 0.f, 1.f) : 0.f;
+        Frame result{};
+        for (size_t i = 0; i < result.size(); ++i) result[i] = Interpolate(a[i], b[i], t);
+        return result;
+    }
+
+    Frame Sample(float phase) const
+    {
+        if (m_samples.empty() || !std::isfinite(phase)) return Rest();
         float cycle = phase / 6.28318530718f;
         cycle -= std::floor(cycle);
         const float frame = cycle * static_cast<float>(m_samples.size()-1);
         const size_t a = (std::min)(static_cast<size_t>(frame), m_samples.size()-2);
         const float t = frame-static_cast<float>(a);
+        return Blend(m_samples[a], m_samples[a+1], t);
+    }
+
+    static Pose Matrices(const Frame &frame)
+    {
+        Pose result{};
         for (size_t i = 0; i < result.size(); ++i)
         {
-            const auto &ka = m_samples[a][i], &kb = m_samples[a+1][i];
-            float dot = 0;
-            for (int j = 3; j < 7; ++j) dot += ka[j]*kb[j];
-            std::array<float, 4> q{};
-            float norm = 0;
-            for (int j = 0; j < 4; ++j)
-            {
-                q[j] = ka[j+3]*(1-t) + kb[j+3]*t*(dot < 0 ? -1.f : 1.f);
-                norm += q[j]*q[j];
-            }
-            norm = std::sqrt(norm);
-            for (float &value : q) value /= norm;
-            const float sign = q[3] < 0 ? -1.f : 1.f;
-            norm = 0;
-            for (int j = 0; j < 4; ++j)
-            {
-                q[j] = q[j]*sign*blend + (j == 3 ? 1-blend : 0);
-                norm += q[j]*q[j];
-            }
-            norm = std::sqrt(norm);
-            for (float &value : q) value /= norm;
-            const float x=q[0], y=q[1], z=q[2], w=q[3];
+            const auto &key = frame[i];
+            const float x=key[3], y=key[4], z=key[5], w=key[6];
             result[i] = {1-2*(y*y+z*z), 2*(x*y+z*w), 2*(x*z-y*w), 0,
                          2*(x*y-z*w), 1-2*(x*x+z*z), 2*(y*z+x*w), 0,
                          2*(x*z+y*w), 2*(y*z-x*w), 1-2*(x*x+y*y), 0,
-                         (ka[0]*(1-t)+kb[0]*t)*blend,
-                         (ka[1]*(1-t)+kb[1]*t)*blend,
-                         (ka[2]*(1-t)+kb[2]*t)*blend, 1};
+                         key[0], key[1], key[2], 1};
         }
         return result;
     }
 
 private:
-    using Frame = std::array<std::array<float, 7>, 9>;
     std::vector<Frame> m_samples;
     float m_distance = .36f;
+    float m_duration = 1.f;
 };

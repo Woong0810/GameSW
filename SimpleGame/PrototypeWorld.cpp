@@ -243,6 +243,11 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom : walkSpeed * m_playerSpeedMultiplier * dt;
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
+    const float poseBlend = 1.f - std::exp(-12.f * dt);
+    // Preserve cycle phase while crossing between Walk and Run. Blend stride
+    // metadata at the same weight as the rendered poses.
+    m_playerRunBlend += (((fast && length > .01f && !m_observing) ? 1.f : 0.f)
+                        - m_playerRunBlend) * poseBlend;
 
     if (length > .01f && (m_observing || ActorActive(m_playerActor)))
     {
@@ -282,24 +287,17 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             const auto *playerActor = m_sceneGraph.Find(m_playerActor);
             const float actorScale = playerActor ? playerActor->WorldTransform().scale : 1.f;
             const float height = CharacterDimensions::PlayerHeight * actorScale;
-            const float cycleDistance = (std::max)(.001f, height * m_renderer.PlayerWalkDistance());
-            // The prototype's travel speed greatly exceeds this short clip's
-            // physical stride. Preserve movement controls, but cap cadence so
-            // normal travel and debug speed boosts cannot make limbs flutter.
-            // Above this limit, foot sliding is preferable to a 10+ Hz gait;
-            // a separate longer-stride Run clip is needed for physical matching.
-            const float maxCyclesPerSecond = fast ? 2.f : 1.4f;
+            const float cycleDistance = (std::max)(.001f, height * m_renderer.PlayerLocomotionDistance(m_playerRunBlend));
+            // Preserve the preferred short-step walk and its previous cadence.
+            // Run retains its separate stride; debug speeds stay bounded.
+            const float maxCyclesPerSecond = 1.4f + .8f*m_playerRunBlend;
             const float cycles = (std::min)(distance / cycleDistance,
                                             maxCyclesPerSecond * (std::max)(0.f, dt));
             m_stride = std::fmod(m_stride + cycles * 6.28318530718f, 6.28318530718f);
         }
     }
 
-    const float poseBlend = 1.f - std::exp(-12.f * dt);
-    // Full stride while translating; an amplitude fade-in shortens the planted
-    // foot travel and makes the moving body slide over it.
-    m_playerWalkBlend = m_moving ? 1.f : m_playerWalkBlend * (1.f - poseBlend);
-    m_playerRunBlend += ((m_moving && fast ? 1.f : 0.f) - m_playerRunBlend) * poseBlend;
+    m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
 
     if (!m_observing)
     {
@@ -616,8 +614,12 @@ void PrototypeWorld::BuildPlayer()
             Box(at(side * .16f, 2.79f + bob, .33f), .10f, .04f, .09f, Window, -m_facing);
     }
     const size_t equipmentBegin = m_faces.size();
-    Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
-    Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
+
+    if (ActorActive(m_playerEquipmentActor) && !m_renderer.PreparePlayerEquipment())
+    {
+        Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
+        Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
+    }
 
     for (size_t i = equipmentBegin; i < m_faces.size(); ++i)
         for (V &point : m_faces[i].vertices)

@@ -1,0 +1,35 @@
+# 플레이어 장착 도끼
+
+`axe.mesh`는 `Assets/Equipment/axe/v002/axe.glb`에서 내보낸 독립 강체 장비다.
+원본은 80cm 시안이며 사용자 피드백에 따라 장착용 프리셋에서 1.5배 확대했다.
+현재 게임용 크기는 전체 길이 120cm, 날 높이 42cm, 머리 폭 36cm다.
+1,628삼각형, 128×128 색상 텍스처, 정적 GPU 버퍼, 장착 도끼 draw call 1회.
+
+`Tools/Blender/presets/player_axe_socket.json`이 파지점·회전·장비 배율을 관리한다.
+캐릭터 기준 +X 손(리그 이름 `forearm.L`, 인덱스 6)에 장착하고,
+원본 도끼의 +X 날 방향을 Y축 -90도 회전하여 캐릭터 정면 +Z로 맞추고,
+X축 +30도 기울여 긴 자루가 팔뚝을 관통하지 않도록 앞으로 뺀다.
+단위 키 좌표의 손 위치만 플레이어 키 2.10m를 곱한다. 무기 자체 크기에
+플레이어 키를 다시 곱하지 않으며, SceneGraph Actor 배율은 몸과 무기에 함께 적용한다.
+
+`Equipped axe` Actor는 Player의 자식으로 활성화·위치·회전·배율을 상속한다.
+손의 세부 변환은 현재 Walk/Run 블렌드의 팔 본 행렬을 GPU에 전달한다.
+도시/미궁의 기존 깊이 판정과 플레이어 밝기 tint를 사용한다.
+파일 오류 시 경고 후 기존 단순 도끼를 사용하며, 정상 로드 시 기존 도끼는 그리지 않는다.
+공격 전용 애니메이션과 손가락 파지 포즈는 아직 추가하지 않았다.
+
+```powershell
+& 'Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe' Tools/Blender/export_equipment.py --source Assets/Equipment/axe/v002/axe.glb --socket Tools/Blender/presets/player_axe_socket.json --output SimpleGame/Assets/Equipment/axe.mesh
+& 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --threads 4 --python-exit-code 1 --python Tools/Blender/review_equipped_player.py
+```
+
+EQP1 헤더는 64바이트: magic, 정점 수, 이미지 폭·높이, 본 인덱스,
+부모 본 인덱스, rest pivot xyz, 단위 키 파지점 xyz, 회전 quaternion xyzw.
+뒤에는 삼각형 정점당 float 9개(xyz/rgba/uv), RGBA8 이미지가 들어간다.
+게임은 파일 크기·본 호환성·유한 수치·정규화된 회전을 확인한 뒤 한 번 로드한다.
+빌드 시 프로젝트가 실행 파일 옆 `Assets/Equipment`로 복사한다.
+
+`equipped_review`의 PNG는 실제 배포 패키지와 클립을 사용한 Blender 렌더다.
+게임 스크린샷이 아니며 PBR 금속 반응은 현재 게임 셰이더에서 사용하지 않는다.
+이번 검증은 패키지·애니메이션 데이터와 Blender 장착 렌더에 한정한다.
+게임 빌드와 실행은 사용자가 수행한다.

@@ -110,10 +110,14 @@ public:
     bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
     void DrawBuildingInstances(const BuildingCamera &camera);
     bool PreparePlayerModel();
-    float PlayerWalkDistance() const { return m_playerAnimation.Distance(); }
+    bool PreparePlayerEquipment();
+    float PlayerLocomotionDistance(float runBlend) const;
     void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                          float height, float yaw, Color tint, float phase = 0,
                          float walkBlend = 0, float runBlend = 0);
+    void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
+                             float actorScale, float yaw, Color tint, float phase,
+                             float walkBlend, float runBlend);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend) const;
 
@@ -140,9 +144,21 @@ private:
     bool m_playerLoadAttempted = false;
     bool m_playerSkinned = false;
     struct PlayerBone { int32_t parent; float x, y, z; };
-    std::array<PlayerBone, 9> m_playerBones{};
+    std::array<PlayerBone, PlayerAnimation::BoneCount> m_playerBones{};
     PlayerAnimation m_playerAnimation;
-    std::array<std::array<float, 16>, 9> PlayerPose(float phase, float walkBlend, float runBlend) const;
+    PlayerAnimation m_playerRunAnimation;
+    mutable bool m_playerPoseCached = false;
+    mutable std::array<float, 3> m_playerPoseInputs{};
+    mutable PlayerAnimation::Pose m_playerPoseCache{};
+    PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend) const;
+
+    GLuint m_equipmentVao = 0, m_equipmentVbo = 0, m_equipmentTexture = 0;
+    GLsizei m_equipmentVertices = 0;
+    bool m_equipmentLoadAttempted = false;
+
+    uint32_t m_equipmentBone = 0;
+    std::array<float, 3> m_equipmentGrip{};
+    PlayerAnimation::Matrix m_equipmentRotation{};
 
     struct BuildingVertex
     {

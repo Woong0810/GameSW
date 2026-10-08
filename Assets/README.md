@@ -10,11 +10,15 @@
 - `Characters/player_hunyuan/multiview_v001`: 정렬된 입력 이미지와 최초 원형 메시.
 - `Characters/player_hunyuan/multiview_v003`: 17,998삼각형으로 단순화한 메시와 설정 기록.
 - `Characters/player_hunyuan/uv_rebuild_v012`: 최종 색상·UV·텍스처, 편집용 bake_source.blend, GLB, UV 검사 자료와 대표 미리보기.
-- `Characters/player_hunyuan/rig_v003`: 편집용 리그·Walk 애니메이션, GLB와 실제 포즈 렌더.
-- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh와 player.walk.
+- `Characters/player_hunyuan/rig_v005`: 현재 11개 뼈 리그와 걷기·달리기 원본. 기존 걷기 모양을 유지하고 달리기 다리 길이와 상체 기울기를 수정했다.
+- `Characters/player_hunyuan/rig_v003`, `rig_v004`: 이전 걷기 원본과 비교용 달리기 버전.
+- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh, player.walk, player.run.
 
 `Characters/player_sprite/v003`와 `Characters/player_triposr/references`는
 재사용할 스타일·얼굴 참고 이미지로 남겼다. `Equipment/axe/v001`은 독립 무기 원본이다.
+`Equipment/axe/v002`는 신규 참고 이미지 기반의 80cm 한손 도끼 시안이며,
+편집 원본·GLB·실제 모델 렌더와 프리셋을 보존한다. 장착 프리셋에서 1.5배 확대하고
+날을 정면으로 회전하여 `SimpleGame/Assets/Equipment/axe.mesh`로 게임에 연결했다.
 
 사용하지 않는 초기 Blender/TripoSR 모델, Hunyuan 텍스처·UV 실험 버전,
 이전 리그, 중복 미리보기, Blender 자동 백업과 Python 캐시는 제거했다.

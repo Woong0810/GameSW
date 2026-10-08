@@ -3,7 +3,7 @@
 2026-10-08 cleanup: unused texture/UV trials and old rigs were removed. Retained
 inputs/final assets are listed in `Assets/README.md`. Scripts are preserved; old
 version examples below are historical recipes, not a list of retained outputs.
-The current game pipeline uses uv_rebuild_v012 and rig_v003; export commands and
+The current game pipeline uses uv_rebuild_v012 and rig_v005 (11 bones, preserved Walk and fixed-length Run legs); export commands and
 runtime validation are in `SimpleGame/Assets/Characters/README.md`.
 
 Official source: https://github.com/Tencent-Hunyuan/Hunyuan3D-2

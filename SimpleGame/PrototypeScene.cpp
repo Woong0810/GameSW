@@ -258,6 +258,15 @@ void PrototypeWorld::Render()
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
             transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, tint,
             m_stride, m_playerWalkBlend, m_playerRunBlend);
+
+        if (ActorActive(m_playerEquipmentActor))
+        {
+            const auto &equipment = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
+            m_renderer.DrawPlayerEquipment(
+                {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
+                equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
+                equipment.yaw, tint, m_stride, m_playerWalkBlend, m_playerRunBlend);
+        }
     }
 
     if (!m_transparentFaces.empty())
