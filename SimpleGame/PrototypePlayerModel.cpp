@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeRenderer.h"
+#include "PlayerAttack.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
@@ -75,6 +76,14 @@ bool PrototypeRenderer::PreparePlayerModel()
         std::ifstream run(path.parent_path() / L"player.run", std::ios::binary);
         if (!m_playerRunAnimation.Load(run, m_playerBones))
             std::cerr << "[PLAYER] Missing/invalid player.run; reusing Walk.\n";
+
+        std::ifstream attack(path.parent_path() / L"player.attack", std::ios::binary);
+        if (!m_playerAttackAnimation.Load(attack, m_playerBones) ||
+            std::abs(m_playerAttackAnimation.Duration() - PlayerAttack::Duration) > .00001f)
+        {
+            m_playerAttackAnimation = PlayerAnimation{};
+            std::cerr << "[PLAYER] Missing/invalid player.attack; attacks disabled.\n";
+        }
     }
 
     glGenVertexArrays(1, &m_playerVao);
@@ -116,31 +125,41 @@ float PrototypeRenderer::PlayerLocomotionDistance(float runBlend) const
     return m_playerRunAnimation.Ready() ? walk*(1-blend)+m_playerRunAnimation.Distance()*blend : walk;
 }
 
-PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend) const
+PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed) const
 {
-    const std::array<float, 3> inputs{phase, walkBlend, runBlend};
+    const std::array<float, 4> inputs{phase, walkBlend, runBlend, attackElapsed};
     if (m_playerPoseCached && inputs == m_playerPoseInputs) return m_playerPoseCache;
-    const auto walk = m_playerAnimation.Sample(phase);
-    const auto run = m_playerRunAnimation.Ready() ? m_playerRunAnimation.Sample(phase) : walk;
-    const auto moving = PlayerAnimation::Blend(walk, run, runBlend);
-    m_playerPoseCache = PlayerAnimation::Matrices(PlayerAnimation::Blend(PlayerAnimation::Rest(), moving, walkBlend));
+
+    PlayerAnimation::Frame frame;
+    if (attackElapsed >= 0 && m_playerAttackAnimation.Ready())
+        frame = m_playerAttackAnimation.SampleOnce(attackElapsed);
+    else
+    {
+        const auto walk = m_playerAnimation.Sample(phase);
+        const auto run = m_playerRunAnimation.Ready() ? m_playerRunAnimation.Sample(phase) : walk;
+        const auto moving = PlayerAnimation::Blend(walk, run, runBlend);
+        frame = PlayerAnimation::Blend(PlayerAnimation::Rest(), moving, walkBlend);
+    }
+
+    m_playerPoseCache = PlayerAnimation::Matrices(frame);
     m_playerPoseInputs = inputs;
     m_playerPoseCached = true;
     return m_playerPoseCache;
 }
 
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,
-                                                            float phase, float walkBlend, float runBlend) const
+                                                            float phase, float walkBlend, float runBlend, float attackElapsed) const
 {
     if (!m_playerSkinned || !m_playerVertices) return {x, y, z};
-    const auto matrices = PlayerPose(phase, walkBlend, runBlend);
+    const auto matrices = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
     const auto &m = matrices[6]; // Existing axe is on the +X forearm.
     return {m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13],
             m[2]*x+m[6]*y+m[10]*z+m[14]};
 }
 
 void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
-                                        float height, float yaw, Color tint, float phase, float walkBlend, float runBlend)
+                                        float height, float yaw, Color tint, float phase, float walkBlend, float runBlend,
+                                        float attackElapsed)
 {
     if (!PreparePlayerModel()) return;
     Flush(true);
@@ -153,7 +172,7 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     glUniform1i(skinned, m_playerSkinned ? 1 : 0);
     if (m_playerSkinned)
     {
-        const auto matrices = PlayerPose(phase, walkBlend, runBlend);
+        const auto matrices = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");

@@ -125,12 +125,12 @@ bool PrototypeRenderer::PreparePlayerEquipment()
 
 void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                                              float actorScale, float yaw, Color tint, float phase,
-                                             float walkBlend, float runBlend)
+                                             float walkBlend, float runBlend, float attackElapsed)
 {
     if (!PreparePlayerEquipment())
         return;
 
-    const auto pose = PlayerPose(phase, walkBlend, runBlend);
+    const auto pose = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
     const auto &bone = pose[m_equipmentBone];
     PlayerAnimation::Matrix transform{};
 

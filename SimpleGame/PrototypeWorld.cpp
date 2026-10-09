@@ -212,6 +212,26 @@ void PrototypeWorld::Fountain(V p, float r)
     Cylinder({p.x, p.y + 8.97f, p.z}, 1.2f, 2.1f, Gold, 6, 0);
 }
 
+void PrototypeWorld::StartPlayerAttack()
+{
+    if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
+        m_transportMenu >= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor) ||
+        (m_crystalCave && m_cavePlayerHp <= 0))
+        return;
+
+    if (!m_renderer.PlayerAttackReady())
+    {
+        m_systemMessages.Push(L"[공격] player.attack 로드 실패. 빌드 후 실행 폴더의 애니메이션을 확인하세요.");
+        return;
+    }
+
+    m_playerAttackTime = PlayerAttack::Duration;
+    m_playerAttackHeading = m_facing;
+    m_playerAttackImpact = false;
+    m_moving = false;
+    m_playerWalkBlend = m_playerRunBlend = 0;
+}
+
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
     if (m_crystalCave && m_caveMapOpen)
@@ -219,6 +239,16 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     SyncActors();
     SyncPlayerActor();
     m_time += dt;
+
+    if (m_observing || (m_crystalCave && m_cavePlayerHp <= 0))
+        m_playerAttackTime = 0;
+
+    // Advance once in both city and cave. Crossings survive an entire skipped
+    // strike interval, so one impact cannot disappear or fire twice.
+    const float previousAttackTime = m_playerAttackTime;
+    m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - (std::max)(0.f, dt));
+    m_playerAttackImpact = PlayerAttack::CrossedImpact(previousAttackTime, m_playerAttackTime);
+
     if (m_crystalCave)
     {
         if (!m_npcPaused)
@@ -230,7 +260,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
-    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen || (m_crystalCave && m_cavePlayerHp <= 0))
+    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen || previousAttackTime > 0 ||
+        (m_crystalCave && m_cavePlayerHp <= 0))
         horizontal = vertical = 0;
 
     if (m_districtWorld)
@@ -297,7 +328,10 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         }
     }
 
-    m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
+    if (m_playerAttackTime > 0)
+        m_playerWalkBlend = m_playerRunBlend = 0;
+    else
+        m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
 
     if (!m_observing)
     {
@@ -584,9 +618,7 @@ void PrototypeWorld::BuildPlayer()
     const size_t firstFace = m_faces.size();
 
     // Shared textured body, with the old geometry retained as an asset-load fallback.
-    const float swing = m_crystalCave && m_caveAttackTime > 0 ? std::sin((.65f - m_caveAttackTime) * 9.66f) * .8f
-                        : m_moving                            ? std::sin(m_stride) * .32f
-                                                              : 0;
+    const float swing = m_moving ? std::sin(m_stride) * .32f : 0;
     const float bob = !m_renderer.PreparePlayerModel() && m_moving ? std::abs(std::sin(m_stride)) * .08f : 0;
     const auto at = [&](float x, float y, float z) -> V {
         return {m_player.x + x * std::cos(m_facing) + z * std::sin(m_facing), m_player.y + y,
@@ -629,7 +661,7 @@ void PrototypeWorld::BuildPlayer()
                 (dx*std::cos(m_facing)-dz*std::sin(m_facing))/3.25f,
                 (point.y-m_player.y-bob)/3.25f,
                 (dx*std::sin(m_facing)+dz*std::cos(m_facing))/3.25f,
-                m_stride, m_playerWalkBlend, m_playerRunBlend);
+                m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime));
             point = at(local[0]*3.25f, local[1]*3.25f+bob, local[2]*3.25f);
         }
 

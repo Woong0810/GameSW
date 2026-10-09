@@ -1,0 +1,13 @@
+{
+  "clip": "Attack",
+  "duration": 0.9,
+  "impact_time": 0.38,
+  "keys": [
+    {"time": 0.0, "torso_yaw": 0.0, "weapon_arm_x": 0.0, "weapon_elbow_x": 0.0, "free_arm_x": 0.0},
+    {"time": 0.1, "torso_yaw": -0.12, "weapon_arm_x": -0.55, "weapon_elbow_x": -0.1, "free_arm_x": -0.15},
+    {"time": 0.28, "torso_yaw": -0.32, "weapon_arm_x": -1.9, "weapon_elbow_x": -0.25, "free_arm_x": -0.3},
+    {"time": 0.38, "torso_yaw": 0.0, "weapon_arm_x": -0.55, "weapon_elbow_x": 0.9, "free_arm_x": -0.15},
+    {"time": 0.48, "torso_yaw": 0.28, "weapon_arm_x": -0.6, "weapon_elbow_x": 1.2, "free_arm_x": 0.15},
+    {"time": 0.9, "torso_yaw": 0.0, "weapon_arm_x": 0.0, "weapon_elbow_x": 0.0, "free_arm_x": 0.0}
+  ]
+}

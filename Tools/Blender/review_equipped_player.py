@@ -1,5 +1,6 @@
 """Render actual runtime mesh/clip/socket packages in Blender; never runs the game."""
 import math
+import argparse
 import struct
 import sys
 from pathlib import Path
@@ -9,7 +10,11 @@ import numpy as np
 from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'Assets/Equipment/axe/v002/equipped_review'
+parser = argparse.ArgumentParser()
+parser.add_argument('--attack', action='store_true', help='Review the baked one-shot instead of locomotion')
+parser.add_argument('--output', type=Path)
+args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+OUT = (args.output or ROOT / 'Assets/Equipment/axe/v002/equipped_review').resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -119,7 +124,10 @@ camera.data.ortho_scale = 4.8
 scene.camera = camera
 camera.rotation_euler = (Vector((.12,0,1.6))-camera.location).to_track_quat('-Z','Y').to_euler()
 objects = []
-for clip, phase in [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]:
+poses = [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]
+if args.attack:
+    poses = [('Attack', time/.9) for time in (0, .28, .38, .48, .9)]
+for clip, phase in poses:
     for obj in objects:
         bpy.data.objects.remove(obj, do_unlink=True)
     pose = posed(clip,phase)
@@ -135,4 +143,4 @@ for clip, phase in [('Idle',0),('Walk',.25),('Run',.25),('Run',.75)]:
     objects = [mesh_object('Player',body_view,body_mat), mesh_object('Axe',equipped,axe_mat)]
     scene.render.filepath = str(OUT / f'{clip.lower()}_{int(phase*100):02}.png')
     bpy.ops.render.render(write_still=True)
-print('EQUIPMENT_REVIEW_OK: 2.0m axe, forward blade, rigid attachment, four actual package poses')
+print(f'EQUIPMENT_REVIEW_OK: 2.0m axe, forward blade, rigid attachment, {len(poses)} actual package poses')

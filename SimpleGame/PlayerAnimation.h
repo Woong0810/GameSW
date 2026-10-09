@@ -9,7 +9,7 @@
 #include <algorithm>
 
 // Offline-baked rigid skin transforms. Editing the Blender action needs only
-// re-exporting player.walk, not changing runtime gait equations.
+// re-exporting the selected clip, not changing runtime motion equations.
 class PlayerAnimation
 {
 public:
@@ -109,6 +109,16 @@ public:
         const size_t a = (std::min)(static_cast<size_t>(frame), m_samples.size()-2);
         const float t = frame-static_cast<float>(a);
         return Blend(m_samples[a], m_samples[a+1], t);
+    }
+
+    // Clamp rather than wrap: an attack must finish at its final recovery pose.
+    Frame SampleOnce(float elapsed) const
+    {
+        if (m_samples.empty() || !std::isfinite(elapsed)) return Rest();
+        const float frame = (std::clamp)(elapsed / m_duration, 0.f, 1.f)
+                            * static_cast<float>(m_samples.size()-1);
+        const size_t a = (std::min)(static_cast<size_t>(frame), m_samples.size()-2);
+        return Blend(m_samples[a], m_samples[a+1], frame-static_cast<float>(a));
     }
 
     static Pose Matrices(const Frame &frame)

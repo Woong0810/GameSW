@@ -18,7 +18,8 @@ X축 +55도 기울여 긴 자루를 팔뚝에서 앞으로 뺀다. 파지점은 
 손의 세부 변환은 현재 Walk/Run 블렌드의 팔 본 행렬을 GPU에 전달한다.
 도시/미궁의 기존 깊이 판정과 플레이어 밝기 tint를 사용한다.
 파일 오류 시 경고 후 기존 단순 도끼를 사용하며, 정상 로드 시 기존 도끼는 그리지 않는다.
-공격 전용 애니메이션과 손가락 파지 포즈는 아직 추가하지 않았다.
+공격 전용 `player.attack`을 연결했다. 몸과 도끼는 동일한 forearm.L 포즈를 공유한다.
+Space로 제자리 기본 공격을 재생한다. 손가락 파지 포즈는 아직 추가하지 않았다.
 
 ```powershell
 & 'Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe' Tools/Blender/export_equipment.py --source Assets/Equipment/axe/v002/axe.glb --socket Tools/Blender/presets/player_axe_socket.json --output SimpleGame/Assets/Equipment/axe.mesh

@@ -111,15 +111,20 @@ public:
     void DrawBuildingInstances(const BuildingCamera &camera);
     bool PreparePlayerModel();
     bool PreparePlayerEquipment();
+    bool PlayerAttackReady()
+    {
+        return PreparePlayerModel() && m_playerSkinned && m_playerAttackAnimation.Ready();
+    }
+
     float PlayerLocomotionDistance(float runBlend) const;
     void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                          float height, float yaw, Color tint, float phase = 0,
-                         float walkBlend = 0, float runBlend = 0);
+                         float walkBlend = 0, float runBlend = 0, float attackElapsed = -1);
     void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                              float actorScale, float yaw, Color tint, float phase,
-                             float walkBlend, float runBlend);
+                             float walkBlend, float runBlend, float attackElapsed = -1);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
-                                            float phase, float walkBlend, float runBlend) const;
+                                            float phase, float walkBlend, float runBlend, float attackElapsed = -1) const;
 
     void ToggleBuildingInstancing()
     {
@@ -147,10 +152,11 @@ private:
     std::array<PlayerBone, PlayerAnimation::BoneCount> m_playerBones{};
     PlayerAnimation m_playerAnimation;
     PlayerAnimation m_playerRunAnimation;
+    PlayerAnimation m_playerAttackAnimation;
     mutable bool m_playerPoseCached = false;
-    mutable std::array<float, 3> m_playerPoseInputs{};
+    mutable std::array<float, 4> m_playerPoseInputs{};
     mutable PlayerAnimation::Pose m_playerPoseCache{};
-    PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend) const;
+    PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed) const;
 
     GLuint m_equipmentVao = 0, m_equipmentVbo = 0, m_equipmentTexture = 0;
     GLsizei m_equipmentVertices = 0;

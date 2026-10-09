@@ -168,6 +168,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PlayerAnimation.h" />
+    <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="CharacterDimensions.h" />
     <ClInclude Include="PrototypeWorld.h" />
     <ClInclude Include="CrystalCaveLayout.h" />
@@ -256,6 +257,7 @@
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.mesh" />
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.walk" />
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.run" />
+      <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.attack" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />

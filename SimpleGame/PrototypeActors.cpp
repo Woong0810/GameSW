@@ -30,6 +30,8 @@ PrototypeWorld::ActorScope::~ActorScope()
 
 void PrototypeWorld::ResetActors()
 {
+    m_playerAttackTime = 0;
+    m_playerAttackImpact = false;
     m_crystalCave = false;
     m_caveMapOpen = false;
     m_caveChunks.clear();

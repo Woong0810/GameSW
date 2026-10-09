@@ -12,7 +12,8 @@
 - `Characters/player_hunyuan/uv_rebuild_v012`: 최종 색상·UV·텍스처, 편집용 bake_source.blend, GLB, UV 검사 자료와 대표 미리보기.
 - `Characters/player_hunyuan/rig_v005`: 현재 11개 뼈 리그와 걷기·달리기 원본. 기존 걷기 모양을 유지하고 달리기 다리 길이와 상체 기울기를 수정했다.
 - `Characters/player_hunyuan/rig_v003`, `rig_v004`: 이전 걷기 원본과 비교용 달리기 버전.
-- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh, player.walk, player.run.
+- `Characters/player_hunyuan/attack_v001`: 기존 리그의 공격 액션 라이브러리와 실제 장착 렌더. 메시·텍스처는 복제하지 않는다.
+- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh, player.walk, player.run, player.attack.
 
 `Characters/player_sprite/v003`와 `Characters/player_triposr/references`는
 재사용할 스타일·얼굴 참고 이미지로 남겼다. `Equipment/axe/v001`은 독립 무기 원본이다.

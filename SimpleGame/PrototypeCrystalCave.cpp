@@ -116,7 +116,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_cavePlayerHp = 100;
     m_caveAiTime = 0;
     m_caveProtection = 5.f;
-    m_caveInvulnerability = m_caveAttackTime = 0;
+    m_caveInvulnerability = m_playerAttackTime = 0;
+    m_playerAttackImpact = false;
     for (const auto &spawn : population)
         if (m_caveLayout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
         {
@@ -988,43 +989,39 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
     m_caveInvulnerability = (std::max)(0.f, m_caveInvulnerability - dt);
     const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
-    if (m_caveAttackTime > 0)
+    if (m_playerAttackImpact && m_cavePlayerHp > 0)
     {
-        m_caveAttackTime = (std::max)(0.f, m_caveAttackTime - dt);
-        if (!m_caveAttackHit && m_caveAttackTime <= .4f && m_cavePlayerHp > 0)
+        m_playerAttackImpact = false;
+        for (auto &monster : m_caveMonsters)
         {
-            m_caveAttackHit = true;
-            for (auto &monster : m_caveMonsters)
+            const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
+            const float distance = std::hypot(dx, dz);
+            if (monster.hp <= 0 || distance > 3.f ||
+                (dx * std::sin(m_playerAttackHeading) + dz * std::cos(m_playerAttackHeading)) < distance * .35f ||
+                !visible(m_player, monster.position))
+                continue;
+            const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
+            monster.hp -= receivedDamage;
+            MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
+            monster.judgmentDirty = true;
+            monster.lastDanger = m_caveAiTime;
+            monster.dangerPosition = m_player;
+            m_systemMessages.Push(
+                std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+                (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
+            if (monster.state != CaveMonster::State::Flee)
             {
-                const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
-                const float distance = std::hypot(dx, dz);
-                if (monster.hp <= 0 || distance > 3.f ||
-                    (dx * std::sin(m_caveAttackHeading) + dz * std::cos(m_caveAttackHeading)) < distance * .35f ||
-                    !visible(m_player, monster.position))
-                    continue;
-                const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
-                monster.hp -= receivedDamage;
-                MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
-                monster.judgmentDirty = true;
-                monster.lastDanger = m_caveAiTime;
-                monster.dangerPosition = m_player;
-                m_systemMessages.Push(
-                    std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
-                    (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
-                if (monster.state != CaveMonster::State::Flee)
-                {
-                    monster.state = CaveMonster::State::Chase;
-                    monster.target = m_player;
-                }
-                monster.memory = 8.f;
-                if (monster.hp == 0)
-                {
-                    monster.attackPhase = 0;
-                    const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
-                    for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
-                        if (i != victim)
-                            ObserveCaveDeath(m_caveMonsters[i], victim);
-                }
+                monster.state = CaveMonster::State::Chase;
+                monster.target = m_player;
+            }
+            monster.memory = 8.f;
+            if (monster.hp == 0)
+            {
+                monster.attackPhase = 0;
+                const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
+                for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
+                    if (i != victim)
+                        ObserveCaveDeath(m_caveMonsters[i], victim);
             }
         }
     }
@@ -1081,7 +1078,11 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 m_caveInvulnerability = .45f;
                 m_systemMessages.Push(L"피격: " + std::to_wstring(damage[type]) + L" 피해.", SystemMessageKind::Loss);
                 if (m_cavePlayerHp == 0)
+                {
+                    m_playerAttackTime = 0;
+                    m_playerAttackImpact = false;
                     m_systemMessages.Push(L"사망했습니다. R로 도시로 복귀하세요.", SystemMessageKind::Status);
+                }
             }
             monster.attackPhase = 2;
             monster.attackTime = recoveries[type];
@@ -1103,7 +1104,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             m_caveHasPlayerSample ? std::hypot(m_player.x - m_caveLastPlayer.x, m_player.z - m_caveLastPlayer.z) : 0;
         if (moved > 12.f)
         {
-            m_caveAttackTime = 0;
+            m_playerAttackTime = 0;
+            m_playerAttackImpact = false;
             m_caveProtection = (std::max)(m_caveProtection, 2.f);
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             for (auto &monster : m_caveMonsters)
@@ -1375,7 +1377,8 @@ void PrototypeWorld::CycleCaveTestRegion()
     }
     m_caveTestRegion = region;
     m_caveProtection = 2.f;
-    m_caveAttackTime = 0;
+    m_playerAttackTime = 0;
+    m_playerAttackImpact = false;
     m_inventoryOpen = false;
     m_player = destination;
     m_stride = 0;
@@ -1450,12 +1453,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     }
     if (key == ' ')
     {
-        if (!m_inventoryOpen && !m_observing && m_cavePlayerHp > 0 && m_caveAttackTime <= 0)
-        {
-            m_caveAttackTime = .65f;
-            m_caveAttackHeading = m_facing;
-            m_caveAttackHit = false;
-        }
+        StartPlayerAttack();
         return true;
     }
     if (key == 'c')
