@@ -23,8 +23,9 @@ def main():
     header = (source/'MonsterAttack.h').read_text()
     profiles = rows(header, 'Profiles[] =')
     ready, strike = rows(header, 'ready[] ='), rows(header, 'strike[] =')
-    assert np.allclose(profiles, [[2.7, .65, .95, 10], [2.9, .55, 1.1, 14],
-                                  [2.8, .4, .7, 18], [3.2, .5, .9, 15]])
+    assert np.allclose(profiles, [[1.35, .65, .95, 10], [1.45, .55, 1.1, 14],
+                                  [1.4, .4, .7, 18], [1.6, .5, .9, 15]])
+    assert np.allclose(profiles[:, 0], np.array([2.7, 2.9, 2.8, 3.2])*.5)
     assert ready.shape == strike.shape == (4, 8)
     cosine = float(re.search(r'ForwardCos = ([.\d]+)f', header)[1])
     half_angle = math.acos(cosine)
@@ -43,6 +44,17 @@ def main():
         return strike[kind]*(1-smooth((recovery-remaining)/(recovery*.55)))
 
     for kind, (radius, windup, recovery, damage) in enumerate(profiles):
+        # A stationary target at the old stop distance must now be approached
+        # until inside attack range. Mirrors the Chase movement branch only.
+        stop = max(.1, radius-.2)
+        assert 0 < stop < radius < 2
+        for fps in (30, 60, 144):
+            distance = 2.
+            for _ in range(fps*2):
+                if distance <= stop:
+                    break
+                distance -= min(distance, 2.6/fps)
+            assert 0 < distance <= stop and distance < radius
         assert np.allclose(pose(kind, 1, windup), 0)
         assert np.allclose(pose(kind, 1, 0), pose(kind, 2, recovery))
         assert np.allclose(pose(kind, 2, 0), 0)
@@ -101,6 +113,8 @@ def main():
     assert 'monster.hp > 0 ? monster.attackPhase : 0' in cave
     assert 'rotatePart(armBegin' in cave and 'rotatePart(headBegin' in cave
     assert 'monster.moving && monster.attackPhase == 0' in cave
+    assert 'profile.range - .2f' in header
+    assert 'MonsterAttack::ApproachStop(MonsterAttack::Profiles[' in cave
     assert 'int m_cavePlayerDamage = 20;' in declarations
     ranges = scene.split('void PrototypeWorld::DrawCaveMonsterAttackRanges()')[1].split(
         'void PrototypeWorld::DrawCaveHitEffects()')[0]

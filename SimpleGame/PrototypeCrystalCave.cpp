@@ -898,9 +898,14 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
 
     const float targetDistance =
         std::hypot(monster.target.x - monster.position.x, monster.target.z - monster.position.z);
-    const float stop = monster.state == State::Stalk
-                           ? 7.f
-                           : (monster.state == State::Return || monster.state == State::Flee ? .8f : 2.f);
+    float stop = 2.f;
+    if (monster.state == State::Stalk)
+        stop = 7.f;
+    else if (monster.state == State::Chase)
+        stop = MonsterAttack::ApproachStop(MonsterAttack::Profiles[static_cast<int>(monster.spawn.monster)]);
+    else if (monster.state == State::Return || monster.state == State::Flee)
+        stop = .8f;
+
     monster.moving = false;
     if (targetDistance <= stop)
     {

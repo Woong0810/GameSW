@@ -90,7 +90,7 @@ def main():
     value = lambda name: float(re.search(rf'{name} = ([.\d]+)f', header)[1])
     start, end, lifetime, tolerance = [value(n) for n in ('StrikeBegin','StrikeEnd','TrailLifetime','EdgeRadius')]
     reach_scale, close_range = value('ReachScale'), value('CloseRange')
-    assert reach_scale == 1.2 and close_range == 1.5
+    assert reach_scale == 1.2 and close_range == 2
     settings = json.loads(Path(__file__).with_name('player_attack.json').read_text())
     assert settings['strike_begin'] == start and settings['strike_end'] == end
     steps = int(re.search(r'SweepSteps = (\d+)', header)[1])
@@ -121,14 +121,14 @@ def main():
     assert np.allclose(path[:,:,(0,2)], raw_path[:,:,(0,2)]*1.2)
     assert np.isfinite(path).all() and abs(end-start-.2) < 1e-8
 
-    # Close-front assist is a fixed 1.5m forward semicircle, independent of
+    # Close-front assist is a fixed 2m forward semicircle, independent of
     # ribbon contact. Both branches still share the strike/wall/hit-ID gates.
     def close_front(dx, dz, heading):
         return dx*dx+dz*dz <= close_range**2 and dx*np.sin(heading)+dz*np.cos(heading) >= 0
-    assert close_front(0,1.5,0) and not close_front(0,1.501,0)
+    assert close_front(0,2,0) and not close_front(0,2.001,0)
     assert not close_front(0,-.2,0)
     for heading in (0.,.4,1.57,3.14,-2.4):
-        for angle, distance, expected in ((0,1.499,True),(0,1.501,False),
+        for angle, distance, expected in ((0,1.999,True),(0,2.001,False),
                                           (np.pi/2-.001,1,True),(np.pi/2+.001,1,False),
                                           (np.pi,.3,False)):
             assert close_front(distance*np.sin(heading+angle),distance*np.cos(heading+angle),heading) == expected
