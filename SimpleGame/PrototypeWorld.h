@@ -401,6 +401,21 @@ private:
     void StartCaveDeathDust(CaveMonster &monster);
     void CaptureCaveDeathDust(const CaveMonster &monster, size_t begin, size_t end);
     void DrawCaveDeathDust();
+    struct CaveLoot
+    {
+        V position{};
+        MagicStoneItem item{};
+        float delay = 0;
+        bool dropped = false, collected = false;
+    };
+
+    // One reserved slot per monster; never overwrite uncollected rewards.
+    std::vector<CaveLoot> m_caveLoot;
+    void DropCaveMagicStone(const CaveMonster &monster);
+    void UpdateCaveLoot(float dt);
+    size_t NearestCaveLoot() const;
+    void CollectCaveLoot();
+    void BuildCaveLoot();
     void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);

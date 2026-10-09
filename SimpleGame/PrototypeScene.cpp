@@ -452,7 +452,10 @@ void PrototypeWorld::Render()
     if (m_crystalCave && m_showCaveVision)
         BuildCaveVision();
     if (m_crystalCave)
+    {
         BuildCaveMonsters();
+        BuildCaveLoot();
+    }
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();
     const auto submit = [&](const ProjectedFace &face) {

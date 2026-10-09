@@ -4,10 +4,13 @@
 #include <cmath>
 #include <random>
 #include <cstdio>
+#include <utility>
 
 namespace
 {
 constexpr int ChunkCells = 16;
+constexpr float LootPickupRadius = 2.f;
+constexpr float LootRevealDelay = .3f;
 
 struct CaveVisionProfile
 {
@@ -55,6 +58,8 @@ void PrototypeWorld::PortalVisual(V p)
 
 void PrototypeWorld::ClearCaveGeometry()
 {
+    // Geometry cache recycling is not a new expedition: retain ground rewards.
+    auto loot = std::move(m_caveLoot);
     const auto inventory = m_inventory;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
@@ -74,6 +79,7 @@ void PrototypeWorld::ClearCaveGeometry()
     m_worldChunks.clear();
     m_loadedChunkOrder.clear();
     ResetActors();
+    m_caveLoot = std::move(loot);
     for (auto &monster : m_caveMonsters)
     {
         monster.actor = 0;
@@ -178,6 +184,7 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"몬스터와 45m 이상 떨어진 진입 지점이 없어 입장을 취소했습니다.");
         return;
     }
+    m_caveLoot.assign(m_caveMonsters.size(), CaveLoot{});
     ClearCaveGeometry();
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
@@ -192,7 +199,7 @@ void PrototypeWorld::EnterCrystalCave()
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"Space 기본 공격 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    m_systemMessages.Push(L"Space 공격 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -1220,6 +1227,112 @@ void PrototypeWorld::ClearCaveHitFeedback()
     }
 }
 
+void PrototypeWorld::DropCaveMagicStone(const CaveMonster &monster)
+{
+    const size_t slot = static_cast<size_t>(&monster - m_caveMonsters.data());
+    if (slot >= m_caveLoot.size() || monster.hp != 0 || m_caveLoot[slot].dropped)
+        return;
+
+    // Only grade 9 has a configured first-floor reward. No invented upper-grade rates.
+    if (monster.spawn.grade != 9)
+        return;
+
+    auto &loot = m_caveLoot[slot];
+    loot.position = monster.position; // Collision-checked death location, not a random throw into walls.
+    loot.delay = LootRevealDelay;
+    loot.dropped = true;
+    // Prototype appraisal fixture around 20 stone, NOT a canonical fixed grade-wide rate.
+    const uint32_t seed = m_caveLayout.Settings().seed ^ monster.spawn.id;
+    loot.item = {monster.spawn.grade, 18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)};
+}
+
+void PrototypeWorld::UpdateCaveLoot(float dt)
+{
+    for (auto &loot : m_caveLoot)
+        if (loot.dropped && !loot.collected)
+            loot.delay = (std::max)(0.f, loot.delay - (std::max)(0.f, dt));
+}
+
+size_t PrototypeWorld::NearestCaveLoot() const
+{
+    size_t nearest = m_caveLoot.size();
+    if (!m_crystalCave || m_observing || m_caveMapOpen || m_inventoryOpen ||
+        m_cavePlayerHp <= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor))
+        return nearest;
+
+    float best = LootPickupRadius * LootPickupRadius;
+    for (size_t i = 0; i < m_caveLoot.size(); ++i)
+    {
+        const auto &loot = m_caveLoot[i];
+        if (!loot.dropped || loot.collected || loot.delay > 0)
+            continue;
+
+        const float dx = loot.position.x - m_player.x, dz = loot.position.z - m_player.z;
+        const float distance = dx * dx + dz * dz;
+        if (distance > best || std::abs(loot.position.y - m_player.y) > 1.f)
+            continue;
+
+        if (!m_caveLayout.ClearSight({m_player.x, m_player.z}, {loot.position.x, loot.position.z}))
+            continue; // Never collect through a wall, even if the planar distance is short.
+
+        best = distance;
+        nearest = i;
+    }
+    return nearest;
+}
+
+void PrototypeWorld::CollectCaveLoot()
+{
+    const size_t index = NearestCaveLoot(); // Revalidate on the key press, not from a HUD cache.
+    if (index >= m_caveLoot.size())
+        return;
+
+    auto &loot = m_caveLoot[index];
+    if (!m_inventory.AddMagicStone(loot.item))
+        return; // Failed deposits leave the ground item intact.
+
+    loot.collected = true;
+    m_systemMessages.Push(L"[획득] " + std::to_wstring(loot.item.grade) + L"등급 마석 1개를 주웠습니다.",
+                          SystemMessageKind::Gain);
+}
+
+void PrototypeWorld::BuildCaveLoot()
+{
+    // A shared eight-triangle shape; no drop Actors, physics or per-drop mesh allocations.
+    const V vertices[] = {{0, .38f, 0}, {0, 0, 0}, {.18f, .16f, 0},
+                          {0, .16f, .18f}, {-.18f, .16f, 0}, {0, .16f, -.18f}};
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const ActorId previousActor = m_currentActor;
+    m_currentActor = m_playerActor; // Transient world-space faces, not geometry captured in chunk Actors.
+
+    for (const auto &loot : m_caveLoot)
+    {
+        if (!loot.dropped || loot.collected || loot.delay > 0)
+            continue;
+        const Point p = Project(loot.position);
+        const float margin = Scale() * .5f;
+        if (p.x < -margin || p.x > w + margin || p.y < -margin || p.y > h + margin)
+            continue;
+
+        const float brightness = (std::clamp)(.3f + m_caveLayout.Illumination(loot.position.x, loot.position.z),
+                                              .3f, 1.f);
+        const auto at = [&](int index) -> V {
+            const auto &v = vertices[index];
+            return {loot.position.x + v.x, loot.position.y + .015f + v.y, loot.position.z + v.z};
+        };
+        for (int side = 0; side < 4; ++side)
+        {
+            const int a = side + 2, b = (side + 1) % 4 + 2;
+            const float facet = brightness * (.8f + side * .05f);
+            const Color top{.55f * facet, .71f * facet, .54f * facet, 1};
+            const Color bottom{top.r * .65f, top.g * .65f, top.b * .65f, 1};
+            Tri(at(0), at(a), at(b), top, false);
+            Tri(at(1), at(b), at(a), bottom, false);
+        }
+    }
+    m_currentActor = previousActor;
+}
+
 void PrototypeWorld::UpdateCaveCombat(float dt)
 {
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
@@ -1253,6 +1366,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             {
                 monster.attackPhase = 0;
                 StartCaveDeathDust(monster);
+                DropCaveMagicStone(monster);
                 const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
                 for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
                     if (i != victim)
@@ -1706,6 +1820,8 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
+    const size_t abandoned = static_cast<size_t>(std::count_if(m_caveLoot.begin(), m_caveLoot.end(),
+        [](const CaveLoot &loot) { return loot.dropped && !loot.collected; }));
     m_caveMonsters.clear();
     const auto inventory = m_inventory;
     const auto policy = m_exchangePolicy;
@@ -1718,6 +1834,9 @@ void PrototypeWorld::ReturnFromCrystalCave()
     m_systemMessages = messages;
     m_gameMinutes = minutes;
     m_npcPaused = paused;
+    if (abandoned)
+        m_systemMessages.Push(L"[테스트 복귀] 줍지 않은 마석 " + std::to_wstring(abandoned) +
+                              L"개는 가져오지 않았습니다. 재입장 시 바닥 드롭은 초기화됩니다.");
     m_systemMessages.Push(L"[테스트 이동] 7구역 차원광장으로 복귀했습니다. 정식 귀환 규칙은 추후 구현합니다.");
 }
 
@@ -1761,6 +1880,11 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     if (key == 'r')
     {
         ReturnFromCrystalCave();
+        return true;
+    }
+    if (key == 'z')
+    {
+        CollectCaveLoot();
         return true;
     }
     if (key == 'f')
@@ -1832,9 +1956,13 @@ void PrototypeWorld::DrawCaveHud()
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
                                                 : L""),
                     {.7f, .77f, .81f, 1}, 13, w - 72);
+    const size_t nearbyLoot = NearestCaveLoot();
+    if (nearbyLoot < m_caveLoot.size())
+        m_renderer.Text(36, 98, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+                        L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 안내/공격범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · Z 마석 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 안내/공격범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

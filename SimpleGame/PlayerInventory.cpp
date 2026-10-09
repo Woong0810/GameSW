@@ -33,6 +33,15 @@ size_t PlayerInventory::Count(int grade) const
                       [grade](const MagicStoneItem &item) { return !grade || item.grade == grade; }));
 }
 
+bool PlayerInventory::AddMagicStone(MagicStoneItem item)
+{
+    if (item.grade < 1 || item.grade > 9 || item.assessedValue <= 0)
+        return false;
+
+    m_magicStones.push_back(item);
+    return true;
+}
+
 bool PlayerInventory::Spend(StoneAmount amount)
 {
     if (amount < 0 || amount > m_stones)

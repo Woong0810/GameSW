@@ -32,6 +32,7 @@ void PrototypeWorld::ResetActors()
 {
     CancelPlayerAttack();
     ClearCaveHitFeedback();
+    m_caveLoot.clear();
     m_crystalCave = false;
     m_caveMapOpen = false;
     m_caveChunks.clear();

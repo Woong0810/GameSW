@@ -43,6 +43,7 @@ public:
     StoneAmount Stones() const;
     const std::vector<MagicStoneItem> &MagicStones() const;
     size_t Count(int grade = 0) const;
+    bool AddMagicStone(MagicStoneItem item);
     bool Spend(StoneAmount amount);
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);

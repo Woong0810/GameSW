@@ -445,6 +445,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateCaveChunks();
         UpdateCaveHitFeedback(dt);
         UpdateCaveMonsters(dt);
+        UpdateCaveLoot(dt);
     }
 
     if (m_districtWorld)
