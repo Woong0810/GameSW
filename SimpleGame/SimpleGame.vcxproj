@@ -170,6 +170,7 @@
     <ClInclude Include="PlayerAnimation.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />
+    <ClInclude Include="MonsterAttack.h" />
     <ClInclude Include="CharacterDimensions.h" />
     <ClInclude Include="PrototypeWorld.h" />
     <ClInclude Include="CrystalCaveLayout.h" />

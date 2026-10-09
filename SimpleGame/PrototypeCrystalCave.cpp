@@ -1062,7 +1062,11 @@ void PrototypeWorld::ClearCaveHitFeedback()
     m_caveHitEffects = {};
     m_caveHitCursor = 0;
     for (auto &monster : m_caveMonsters)
+    {
         monster.hitTime = 0;
+        monster.nextAttackRangeRefresh = 0;
+        monster.displayedAttackPhase = -1;
+    }
 }
 
 void PrototypeWorld::UpdateCaveCombat(float dt)
@@ -1124,21 +1128,18 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             continue;
         }
         const int type = static_cast<int>(monster.spawn.monster);
-        const float ranges[] = {2.7f, 2.9f, 2.8f, 3.2f};
-        const float windups[] = {.65f, .55f, .4f, .5f};
-        const float recoveries[] = {.95f, 1.1f, .7f, .9f};
-        const int damage[] = {10, 14, 18, 15};
+        const auto &attack = MonsterAttack::Profiles[type];
         const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
         const float distance = std::hypot(dx, dz);
         if (monster.attackPhase == 0)
         {
             if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
-                distance <= ranges[type] && visible(monster.position, m_player))
+                distance <= attack.range && visible(monster.position, m_player))
             {
                 monster.state = CaveMonster::State::Chase;
                 monster.heading = std::atan2(-dx, dz);
                 monster.attackPhase = 1;
-                monster.attackTime = windups[type];
+                monster.attackTime = attack.windup;
                 monster.moving = false;
             }
             continue;
@@ -1149,13 +1150,12 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         if (monster.attackPhase == 1)
         {
             // Locked facing and fresh wall/range checks allow the player to dodge the windup.
-            if (distance <= ranges[type] &&
-                -dx * std::sin(monster.heading) + dz * std::cos(monster.heading) >= distance * .4f &&
+            if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
                 visible(monster.position, m_player) && m_caveInvulnerability <= 0)
             {
-                m_cavePlayerHp = (std::max)(0, m_cavePlayerHp - damage[type]);
+                m_cavePlayerHp = (std::max)(0, m_cavePlayerHp - attack.damage);
                 m_caveInvulnerability = .45f;
-                m_systemMessages.Push(L"피격: " + std::to_wstring(damage[type]) + L" 피해.", SystemMessageKind::Loss);
+                m_systemMessages.Push(L"피격: " + std::to_wstring(attack.damage) + L" 피해.", SystemMessageKind::Loss);
                 if (m_cavePlayerHp == 0)
                 {
                     CancelPlayerAttack();
@@ -1163,7 +1163,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 }
             }
             monster.attackPhase = 2;
-            monster.attackTime = recoveries[type];
+            monster.attackTime = attack.recovery;
         }
         else
             monster.attackPhase = 0;
@@ -1318,17 +1318,34 @@ void PrototypeWorld::BuildCaveMonsters()
             {.32f, .58f, .22f, 1}, {.52f, .39f, .24f, 1}, {.53f, .59f, .57f, 1}, {.40f, .46f, .55f, 1}};
         const Color skin = monster.attackPhase == 1 ? Color{.85f, .35f, .22f, 1} : colors[type];
         const Color cloth{.25f, .20f, .16f, 1}, blade{.70f, .77f, .86f, 1};
-        const float swing = monster.moving ? std::sin(monster.stride) * .15f : 0;
+        const auto pose = MonsterAttack::Sample(type, monster.hp > 0 ? monster.attackPhase : 0, monster.attackTime);
+        const float swing = monster.moving && monster.attackPhase == 0 ? std::sin(monster.stride) * .15f : 0;
+        const auto rotatePart = [&](size_t firstFace, V pivot, float pitch, float roll) {
+            const float cp = std::cos(pitch), sp = std::sin(pitch), cr = std::cos(roll), sr = std::sin(roll);
+            for (size_t i = firstFace; i < m_faces.size(); ++i)
+                for (auto &v : m_faces[i].vertices)
+                {
+                    const float x = v.x - pivot.x, y = v.y - pivot.y, z = v.z - pivot.z;
+                    const float py = y * cp - z * sp, pz = y * sp + z * cp;
+                    v = {pivot.x + x * cr - py * sr, pivot.y + x * sr + py * cr, pivot.z + pz};
+                }
+        };
+
         if (type == 3)
         {
             Box({0, .55f, 0}, .65f, 1.25f, CharacterDimensions::BladeWolfBodyTop - .55f, skin);
+            const size_t headBegin = m_faces.size();
             Box({0, .85f, .65f}, .48f, .52f, .45f, skin);
             Box({0, .88f, .98f}, .30f, .4f, .22f, skin);
+            Box({0, .83f - pose.jaw * .13f, .99f}, .28f, .36f, .06f, skin);
+            for (int side : {-1, 1})
+                Box({side * .19f, 1.22f, .59f}, .13f, .18f, .23f, skin);
+            rotatePart(headBegin, {0, .90f, .5f}, pose.rightPitch, 0);
+
             for (int side : {-1, 1})
             {
                 Box({side * .23f, .04f, .43f + side * swing}, .16f, .20f, .60f, skin);
                 Box({side * .23f, .04f, -.43f - side * swing}, .16f, .20f, .60f, skin);
-                Box({side * .19f, 1.22f, .59f}, .13f, .18f, .23f, skin);
             }
             // Blade-shaped dorsal ridge makes the quadruped recognizable at prototype scale.
             Tri({0, 1.f, -.5f}, {0, CharacterDimensions::BladeWolfBladeTop, -.05f}, {0, 1.f, .5f}, blade);
@@ -1345,13 +1362,18 @@ void PrototypeWorld::BuildCaveMonsters()
             for (int side : {-1, 1})
             {
                 Box({side * width * .28f, 0, side * swing}, .19f, .22f, height * .38f, cloth);
+                const size_t armBegin = m_faces.size();
                 Box({side * (width * .5f + .12f), height * .32f, -side * swing}, .18f, .20f, height * .36f, skin);
+                if (type == 0 && side == 1)
+                    Box({.50f, .35f, .10f}, .10f, .12f, .58f, blade);
+                rotatePart(armBegin, {side * (width * .5f + .12f), height * .68f, 0},
+                           side < 0 ? pose.leftPitch : pose.rightPitch,
+                           side < 0 ? pose.leftRoll : pose.rightRoll);
             }
             if (type == 0)
             {
                 Box({-.31f, height * .83f, 0}, .24f, .13f, .12f, skin);
                 Box({.31f, height * .83f, 0}, .24f, .13f, .12f, skin);
-                Box({.50f, .35f, .10f}, .10f, .12f, .58f, blade);
             }
             if (type == 1)
                 Cylinder({0, height, .06f}, .30f, .23f, cloth, 6, .05f);
@@ -1362,10 +1384,17 @@ void PrototypeWorld::BuildCaveMonsters()
             (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
         const float recoil = HitFeedback::Recoil(monster.hitTime);
         const float flash = HitFeedback::Flash(monster.hitTime) * .75f;
+        const float ct = std::cos(pose.twist), st = std::sin(pose.twist);
         for (size_t i = begin; i < m_faces.size(); ++i)
         {
             for (V &v : m_faces[i].vertices)
             {
+                // Local attack pose only: never translate the simulation/capsule.
+                const float x = v.x, z = v.z;
+                const float weight = (std::clamp)(v.y / .65f, 0.f, 1.f);
+                v.x += (x * ct - z * st - x) * weight;
+                v.z += (x * st + z * ct - z) * weight + (std::max)(0.f, v.y) * pose.lean;
+                v.y *= 1.f - pose.crouch;
                 const auto point = transform.Apply({v.x, v.y, v.z});
                 v = {point.x, point.y, point.z};
                 // Upper-body shear/squash gives the temporary boxes a readable
@@ -1639,8 +1668,8 @@ void PrototypeWorld::DrawCaveHud()
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · I 소지품 · Tab 지도 · G 권역 · C 시야 표시 · 1 주변 · 2 보행 · R 복귀",
-        {.85f, .89f, .91f, 1}, 13, w - 60);
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 안내/공격범위 · 1 주변 · 2 보행 · R 복귀",
+        {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))
         {

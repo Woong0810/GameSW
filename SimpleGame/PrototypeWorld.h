@@ -1,6 +1,7 @@
 #pragma once
 #include "PlayerAttack.h"
 #include "HitFeedback.h"
+#include "MonsterAttack.h"
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
 #include "PrototypeBuildingLibrary.h"
@@ -344,6 +345,11 @@ private:
         float nextVisionRefresh = 0;
         V visionOrigin{};
         std::array<V, 48> visionEdges{};
+
+        float nextAttackRangeRefresh = 0;
+        int displayedAttackPhase = -1;
+        V attackRangeOrigin{};
+        std::array<V, MonsterAttack::RangeSegments + 1> attackRangeEdges{};
     };
 
     int m_cavePlayerHp = 100;
@@ -373,6 +379,7 @@ private:
     void UpdateCaveHitFeedback(float dt);
     void ClearCaveHitFeedback();
     void DrawCaveHitEffects();
+    void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);

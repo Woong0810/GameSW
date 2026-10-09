@@ -139,6 +139,124 @@ void PrototypeWorld::DrawPlayerAttackTrail()
     m_renderer.SetDepthWrite(true);
 }
 
+void PrototypeWorld::DrawCaveMonsterAttackRanges()
+{
+    if (!m_crystalCave || !m_showHud)
+        return;
+
+    // Fixed nearest-eight list; no frame allocations or full-population LOS checks.
+    std::array<CaveMonster *, MonsterAttack::RangeCapacity> nearby{};
+    size_t count = 0;
+    const auto distanceSquared = [&](const CaveMonster *monster) {
+        const float dx = monster->position.x - m_player.x, dz = monster->position.z - m_player.z;
+        return dx * dx + dz * dz;
+    };
+    for (auto &monster : m_caveMonsters)
+    {
+        if (monster.hp <= 0 || !monster.active || monster.state == CaveMonster::State::Hidden ||
+            distanceSquared(&monster) > 24.f * 24.f)
+            continue;
+        const Point centre = Project(monster.position);
+        const float margin = Scale() * MonsterAttack::Profiles[static_cast<int>(monster.spawn.monster)].range;
+        if (centre.x < -margin || centre.x > m_renderer.Width() + margin ||
+            centre.y < -margin || centre.y > m_renderer.Height() + margin)
+            continue;
+        size_t slot = 0;
+        while (slot < count && distanceSquared(nearby[slot]) <= distanceSquared(&monster))
+            ++slot;
+        if (slot >= nearby.size())
+            continue;
+        if (count < nearby.size())
+            ++count;
+        for (size_t i = count - 1; i > slot; --i)
+            nearby[i] = nearby[i - 1];
+        nearby[slot] = &monster;
+    }
+    if (!count)
+        return;
+
+    const float scale = Scale(), halfWidth = m_renderer.Width() * .5f, halfHeight = m_renderer.Height() * .5f;
+    const auto triangle = [&](V a, V b, V c, Color color) {
+        const V A = View(a), B = View(b), C = View(c);
+        m_renderer.DepthTriangle({halfWidth + A.x * scale, halfHeight + A.y * scale},
+                                 {halfWidth + B.x * scale, halfHeight + B.y * scale},
+                                 {halfWidth + C.x * scale, halfHeight + C.y * scale},
+                                 -A.z / 1200.f, -B.z / 1200.f, -C.z / 1200.f, color);
+    };
+    const auto line = [&](V a, V b, Color color) {
+        const V A = View(a), B = View(b);
+        const Point p{halfWidth + A.x * scale, halfHeight + A.y * scale};
+        const Point q{halfWidth + B.x * scale, halfHeight + B.y * scale};
+        const float dx = q.x - p.x, dy = q.y - p.y, length = std::hypot(dx, dy);
+        if (length < .0001f)
+            return;
+        const float nx = -dy / length * .75f, ny = dx / length * .75f;
+        const float da = -A.z / 1200.f, db = -B.z / 1200.f;
+        m_renderer.DepthTriangle({p.x + nx, p.y + ny}, {q.x + nx, q.y + ny},
+                                 {q.x - nx, q.y - ny}, da, db, db, color);
+        m_renderer.DepthTriangle({p.x + nx, p.y + ny}, {q.x - nx, q.y - ny},
+                                 {p.x - nx, p.y - ny}, da, db, da, color);
+    };
+
+    const float halfAngle = std::acos(MonsterAttack::ForwardCos);
+    m_renderer.SetDepthWrite(false);
+    for (size_t n = 0; n < count; ++n)
+    {
+        auto &monster = *nearby[n];
+        const auto &attack = MonsterAttack::Profiles[static_cast<int>(monster.spawn.monster)];
+        if (m_caveAiTime >= monster.nextAttackRangeRefresh || monster.displayedAttackPhase != monster.attackPhase)
+        {
+            monster.nextAttackRangeRefresh = m_caveAiTime + MonsterAttack::RangeRefresh;
+            monster.displayedAttackPhase = monster.attackPhase;
+            monster.attackRangeOrigin = {monster.position.x, monster.position.y + .065f, monster.position.z};
+            for (size_t i = 0; i <= MonsterAttack::RangeSegments; ++i)
+            {
+                const float angle = monster.heading - halfAngle +
+                                    i * (2.f * halfAngle / MonsterAttack::RangeSegments);
+                const float dx = -std::sin(angle), dz = std::cos(angle);
+                const auto clear = [&](float radius) {
+                    return m_caveLayout.ClearSight({monster.position.x, monster.position.z},
+                                                  {monster.position.x + dx * radius, monster.position.z + dz * radius});
+                };
+                float radius = attack.range;
+                if (!clear(radius))
+                {
+                    float low = 0, high = radius;
+                    for (int step = 0; step < 8; ++step)
+                    {
+                        const float mid = (low + high) * .5f;
+                        if (clear(mid))
+                            low = mid;
+                        else
+                            high = mid;
+                    }
+                    radius = low;
+                }
+                monster.attackRangeEdges[i] = {monster.position.x + dx * radius, monster.attackRangeOrigin.y,
+                                              monster.position.z + dz * radius};
+            }
+        }
+
+        const bool windup = monster.attackPhase == 1;
+        const bool impact = monster.attackPhase == 2 && attack.recovery - monster.attackTime < MonsterAttack::StrikeFlash;
+        const Color border = impact ? Color{1, .14f, .08f, .95f}
+                             : windup ? Color{1, .65f, .12f, .85f}
+                             : monster.attackPhase == 2 ? Color{.6f, .65f, .7f, .4f}
+                                                        : Color{1, .65f, .12f, .3f};
+        Color fill = border;
+        fill.a = impact ? .24f : .12f;
+        for (size_t i = 0; i < MonsterAttack::RangeSegments; ++i)
+        {
+            if (windup || impact)
+                triangle(monster.attackRangeOrigin, monster.attackRangeEdges[i], monster.attackRangeEdges[i + 1], fill);
+            line(monster.attackRangeEdges[i], monster.attackRangeEdges[i + 1], border);
+        }
+        line(monster.attackRangeOrigin, monster.attackRangeEdges.front(), border);
+        line(monster.attackRangeOrigin, monster.attackRangeEdges.back(), border);
+    }
+    m_renderer.SetDepthWrite(true);
+}
+
 void PrototypeWorld::DrawCaveHitEffects()
 {
     if (!m_crystalCave)
@@ -427,6 +545,7 @@ void PrototypeWorld::Render()
         m_renderer.SetDepthWrite(true);
     }
 
+    DrawCaveMonsterAttackRanges();
     DrawPlayerAttackTrail();
     DrawCaveHitEffects();
 
