@@ -88,14 +88,6 @@ def main():
     assert gap < .0015, gap
     assert floor > -.0001, floor
     assert axe_floor > -.02, ('axe intersects floor', axe_floor)
-    # An impact is emitted once even if a tick skips the whole strike/recovery.
-    for ticks in ([1/60]*100, [.1]*20, [.37, .04, .8], [1.5]):
-        remaining, hits = duration, 0
-        for dt in ticks:
-            after = max(0., remaining-dt)
-            hits += remaining > duration-impact and after <= duration-impact
-            remaining = after
-        assert hits == 1, ticks
     project = ET.parse(root/'SimpleGame/SimpleGame.vcxproj')
     ns = {'p':'http://schemas.microsoft.com/developer/msbuild/2003'}
     target = project.find("p:Target[@Name='CopyPrototypeResources']", ns)
@@ -106,16 +98,14 @@ def main():
     world = (root/'SimpleGame/PrototypeWorld.cpp').read_text(encoding='utf-8')
     cave = (root/'SimpleGame/PrototypeCrystalCave.cpp').read_text(encoding='utf-8')
     scene = (root/'SimpleGame/PrototypeScene.cpp').read_text(encoding='utf-8')
-    assert world.count('PlayerAttack::CrossedImpact(') == 1
-    assert 'previousAttackTime > 0' in world and 'm_playerAttackHeading = m_facing;' in world
-    assert 'StartPlayerAttack();' in cave and 'if (m_playerAttackImpact && m_cavePlayerHp > 0)' in cave
+    assert world.count('UpdatePlayerAttackSweep(previousAttackTime);') == 1
+    assert 'previousAttackTime > 0' in world and 'm_playerAttackEquipmentTransform =' in world
+    assert 'StartPlayerAttack();' in cave and 'CavePlayerAttackHits(monster)' in cave
     assert 'm_caveAttackTime' not in cave and 'm_caveAttackHit' not in cave
     for function in ('DrawPlayerModel', 'DrawPlayerEquipment'):
         assert re.search(function + r'\(.*?PlayerAttack::Elapsed\(m_playerAttackTime\)', scene, re.S)
-    assert 'PlayerAttack::InRange(dx, dz, m_playerAttackHeading)' in cave
-    assert 'std::acos(PlayerAttack::ForwardCosine)' in scene and 'PlayerAttack::Range' in scene
-    assert 'DrawPlayerAttackRange();' in scene and 'm_playerAttackRangeCached = true;' in scene
-    assert 'm_caveLayout.ClearSight(' in scene
+    assert 'DrawPlayerAttackTrail();' in scene and 'PlayerAttack::Strip(' in scene
+    assert 'm_caveLayout.ClearSight(' in world
 
     # The blade travels sideways AND down between windup and follow-through.
     endpoints = []
@@ -125,21 +115,11 @@ def main():
     diagonal = endpoints[1]-endpoints[0]
     assert abs(diagonal[0]) > .5 and diagonal[1] < -.5, diagonal
 
-    radius = float(re.search(r'Range = ([.\d]+)f', header)[1])
-    cosine = float(re.search(r'ForwardCosine = ([.\d]+)f', header)[1])
-    half = np.arccos(cosine)
-    for heading in (0, .4, 1.57, 3.14, -2.4):
-        for relative, distance, expected in ((0, 2, True), (0, 3.01, False),
-                                              (half-.001, 2, True), (half+.001, 2, False),
-                                              (np.pi, 1, False)):
-            dx, dz = distance*np.sin(heading+relative), distance*np.cos(heading+relative)
-            inside = np.hypot(dx,dz) <= radius and dx*np.sin(heading)+dz*np.cos(heading) >= distance*cosine
-            assert inside == expected
     print(json.dumps(dict(samples=count, duration=duration, impact=impact,
                           max_joint_gap_metres=gap*2.1, lowest_body=floor,
                           lowest_axe=axe_floor, blade_travel_metres=float(np.ptp(blade_path,axis=0).max()),
-                          diagonal_blade_delta=diagonal.tolist(), shared_hit_sector=True,
-                          one_shot_endpoint=True, impact_once=True, deployment=True), indent=2))
+                          diagonal_blade_delta=diagonal.tolist(), shared_blade_path=True,
+                          one_shot_endpoint=True, deployment=True), indent=2))
 
 
 if __name__ == '__main__':

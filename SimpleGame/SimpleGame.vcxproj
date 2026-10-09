@@ -259,6 +259,7 @@
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.run" />
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.attack" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
+      <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />

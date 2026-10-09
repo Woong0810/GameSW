@@ -1,33 +1,147 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cmath>
 
-// Timing shared by input, one-shot pose sampling and the impact event.
-// Matches Tools/Hunyuan3D/player_attack.json and the baked Attack action.
+// Timing matches the baked Attack action. ImpactTime is its visual key, not
+// a damage event: only the cutting edge swept during StrikeBegin..StrikeEnd hits.
 namespace PlayerAttack
 {
 constexpr float Duration = .9f;
 constexpr float ImpactTime = .38f;
-constexpr float Range = 3.f;
-constexpr float ForwardCosine = .35f;
-constexpr float ImpactFlashDuration = .12f; // Display only; never repeats damage.
+constexpr float StrikeBegin = .28f;
+constexpr float StrikeEnd = .48f;
+constexpr float TrailLifetime = .14f;
+constexpr float EdgeRadius = .08f; // Small collision tolerance in metres.
+constexpr size_t EdgePoints = 7;
+constexpr size_t SweepSteps = 48; // 240 Hz over the 0.2 s strike, independent of FPS.
 
-// Shared horizontal sector: gameplay and its debug drawing must not drift.
-inline bool InRange(float dx, float dz, float heading)
+struct Vec
 {
-    const float distance = std::hypot(dx, dz);
-    return distance <= Range && dx * std::sin(heading) + dz * std::cos(heading) >= distance * ForwardCosine;
-}
+    float x = 0, y = 0, z = 0;
+};
 
-inline bool CrossedImpact(float beforeRemaining, float afterRemaining)
+using Blade = std::array<Vec, EdgePoints>;
+using Path = std::array<Blade, SweepSteps + 1>;
+
+inline Vec operator+(Vec a, Vec b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+inline Vec operator-(Vec a, Vec b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+inline Vec operator*(Vec a, float t) { return {a.x * t, a.y * t, a.z * t}; }
+inline float Dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline Vec Cross(Vec a, Vec b)
 {
-    const float impactRemaining = Duration - ImpactTime;
-    return beforeRemaining > impactRemaining && afterRemaining <= impactRemaining;
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
 inline float Elapsed(float remaining)
 {
     return remaining > 0 ? (std::clamp)(Duration - remaining, 0.f, Duration) : -1.f;
+}
+
+inline float SliceTime(size_t index)
+{
+    return StrikeBegin + (StrikeEnd - StrikeBegin) * static_cast<float>(index) / SweepSteps;
+}
+
+inline Blade Interpolate(const Blade &a, const Blade &b, float t)
+{
+    Blade out{};
+    for (size_t i = 0; i < EdgePoints; ++i)
+        out[i] = a[i] + (b[i] - a[i]) * t;
+    return out;
+}
+
+// Both damage and the ribbon clip the SAME cached strip to their time interval.
+inline bool Strip(const Path &path, size_t i, float from, float to, Blade &a, Blade &b)
+{
+    const float start = SliceTime(i), end = SliceTime(i + 1);
+    from = (std::max)(start, from);
+    to = (std::min)(end, to);
+    if (to <= from)
+        return false;
+    a = Interpolate(path[i], path[i + 1], (from - start) / (end - start));
+    b = Interpolate(path[i], path[i + 1], (to - start) / (end - start));
+    return true;
+}
+
+inline float PointSegmentDistance(Vec p, Vec a, Vec b)
+{
+    const Vec edge = b - a;
+    const float length = Dot(edge, edge);
+    const float t = length > 1e-10f ? (std::clamp)(Dot(p - a, edge) / length, 0.f, 1.f) : 0.f;
+    const Vec delta = p - (a + edge * t);
+    return Dot(delta, delta);
+}
+
+inline float SegmentDistance(Vec p, Vec q, Vec a, Vec b)
+{
+    const Vec u = q - p, v = b - a, w = p - a;
+    const float uu = Dot(u, u), vv = Dot(v, v), uv = Dot(u, v);
+    const float uw = Dot(u, w), vw = Dot(v, w);
+    if (uu < 1e-10f)
+        return PointSegmentDistance(p, a, b);
+    if (vv < 1e-10f)
+        return PointSegmentDistance(a, p, q);
+
+    const float denominator = uu * vv - uv * uv;
+    float s = denominator > 1e-10f ? (std::clamp)((uv * vw - uw * vv) / denominator, 0.f, 1.f) : 0.f;
+    float t = (uv * s + vw) / vv;
+    if (t < 0)
+    {
+        t = 0;
+        s = (std::clamp)(-uw / uu, 0.f, 1.f);
+    }
+    else if (t > 1)
+    {
+        t = 1;
+        s = (std::clamp)((uv - uw) / uu, 0.f, 1.f);
+    }
+    const Vec delta = (p + u * s) - (a + v * t);
+    return Dot(delta, delta);
+}
+
+inline bool InTriangle(Vec p, Vec a, Vec b, Vec c, Vec normal)
+{
+    const float epsilon = -1e-6f * Dot(normal, normal);
+    return Dot(Cross(b - a, p - a), normal) >= epsilon &&
+           Dot(Cross(c - b, p - b), normal) >= epsilon &&
+           Dot(Cross(a - c, p - c), normal) >= epsilon;
+}
+
+inline float PointTriangleDistance(Vec p, Vec a, Vec b, Vec c)
+{
+    const Vec normal = Cross(b - a, c - a);
+    const float n2 = Dot(normal, normal), plane = Dot(p - a, normal);
+    if (n2 > 1e-10f && InTriangle(p - normal * (plane / n2), a, b, c, normal))
+        return plane * plane / n2;
+    return (std::min)({PointSegmentDistance(p, a, b), PointSegmentDistance(p, b, c),
+                       PointSegmentDistance(p, c, a)});
+}
+
+inline float SegmentTriangleDistance(Vec p, Vec q, Vec a, Vec b, Vec c)
+{
+    const Vec normal = Cross(b - a, c - a);
+    const float denominator = Dot(q - p, normal);
+    if (std::abs(denominator) > 1e-10f)
+    {
+        const float t = Dot(a - p, normal) / denominator;
+        if (t >= 0 && t <= 1 && InTriangle(p + (q - p) * t, a, b, c, normal))
+            return 0;
+    }
+    return (std::min)({PointTriangleDistance(p, a, b, c), PointTriangleDistance(q, a, b, c),
+                       SegmentDistance(p, q, a, b), SegmentDistance(p, q, b, c),
+                       SegmentDistance(p, q, c, a)});
+}
+
+inline bool HitsCapsule(const Blade &a, const Blade &b, Vec low, Vec high, float radius)
+{
+    const float limit = radius * radius;
+    for (size_t j = 0; j + 1 < EdgePoints; ++j)
+        if (SegmentTriangleDistance(low, high, a[j], b[j], b[j + 1]) <= limit ||
+            SegmentTriangleDistance(low, high, a[j], b[j + 1], a[j + 1]) <= limit)
+            return true;
+    return false;
 }
 }

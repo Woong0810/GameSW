@@ -319,6 +319,7 @@ private:
         size_t waypoint = 0;
         uint64_t scentId = 0;
         int hp = 60;
+        uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
 
@@ -345,12 +346,17 @@ private:
     int m_cavePlayerHp = 100;
     int m_cavePlayerDamage = 100; // One-hit kills make group-loss behavior easy to inspect.
     float m_caveProtection = 0, m_caveInvulnerability = 0;
-    float m_playerAttackTime = 0, m_playerAttackHeading = 0;
-    bool m_playerAttackImpact = false;
-    bool m_playerAttackRangeCached = false;
-    V m_playerAttackRangeOrigin{};
-    std::array<V, 49> m_playerAttackRangeEdges{};
-    void DrawPlayerAttackRange();
+    float m_playerAttackTime = 0;
+    uint64_t m_playerAttackId = 0;
+    bool m_playerAttackPathReady = false;
+    float m_playerAttackFrom = -1, m_playerAttackTo = -1;
+    ActorTransform m_playerAttackEquipmentTransform{};
+    PlayerAttack::Path m_playerAttackPath{};
+    PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
+    void CancelPlayerAttack();
+    void UpdatePlayerAttackSweep(float previousRemaining);
+    bool CavePlayerAttackHits(const CaveMonster &monster) const;
+    void DrawPlayerAttackTrail();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);

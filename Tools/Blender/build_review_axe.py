@@ -18,6 +18,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from asset_common import aim, join_parts, make_collection, move_to_collection
+from axe_profile import profile as axe_profile
 
 TILES = ("steel", "edge", "wood", "leather", "collar", "dark_steel")
 
@@ -170,14 +171,10 @@ def inward_profile(points, distance):
     return result
 
 
-def blade(builder, config, head_z):
+def blade(builder, config):
     # Natural convex cutting arc and a concave bearded underside, not a box.
-    profile = [(.024, .590), (.065, .598), (.107, .619), (.150, .660),
-               (.168, .620), (.181, .565), (.185, .510), (.178, .455),
-               (.161, .410), (.144, .380), (.120, .421), (.095, .451),
-               (.072, .487), (.045, .505), (.020, .506)]
     sx, sz = config["head_width_m"] / .24, config["blade_height_m"] / .28
-    profile = [(x * sx, head_z + (z - .52) * sz) for x, z in profile]
+    profile = axe_profile(config)
     inset = inward_profile(profile, .010 * min(sx, sz))
     n, thickness = len(profile), config["blade_thickness_m"]
     vertices = []
@@ -237,7 +234,7 @@ def build_axe(collection, material, config):
                 bottom + (shaft_top - bottom) * t) for t in (0, .03, .15, .33, .58, .8, .94, 1)]
     radii = [(radius * r, radius * r * .91) for r in (.94, 1, 1.03, 1.04, 1, .98, .99, .94)]
     builder.tube("Wood_Shaft", centers, radii, "wood")
-    blade(builder, config, head_z)
+    blade(builder, config)
     sx = config["head_width_m"] / .24
     builder.box("Head_Eye", (0, 0, head_z + .029), (.062 * sx, .056, .09), "steel", .005)
     builder.box("Blunt_Poll", (-.043 * sx, 0, head_z + .029), (.024 * sx, .047, .053), "steel", .004)

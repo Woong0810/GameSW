@@ -22,7 +22,7 @@ X축 +55도 기울여 긴 자루를 팔뚝에서 앞으로 뺀다. 파지점은 
 Space로 제자리 기본 공격을 재생한다. 손가락 파지 포즈는 아직 추가하지 않았다.
 
 ```powershell
-& 'Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe' Tools/Blender/export_equipment.py --source Assets/Equipment/axe/v002/axe.glb --socket Tools/Blender/presets/player_axe_socket.json --output SimpleGame/Assets/Equipment/axe.mesh
+& 'Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe' Tools/Blender/export_equipment.py --source Assets/Equipment/axe/v002/axe.glb --socket Tools/Blender/presets/player_axe_socket.json --blade-preset Tools/Blender/presets/axe_review.json --output SimpleGame/Assets/Equipment/axe.mesh
 & 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' --background --threads 4 --python-exit-code 1 --python Tools/Blender/review_equipped_player.py
 ```
 
@@ -31,6 +31,12 @@ EQP1 헤더는 64바이트: magic, 정점 수, 이미지 폭·높이, 본 인덱
 뒤에는 삼각형 정점당 float 9개(xyz/rgba/uv), RGBA8 이미지가 들어간다.
 게임은 파일 크기·본 호환성·유한 수치·정규화된 회전을 확인한 뒤 한 번 로드한다.
 빌드 시 프로젝트가 실행 파일 옆 `Assets/Equipment`로 복사한다.
+
+`axe.blade`는 도끼 날 곡선의 7개 기준점이다(ABL1 텍스트, 미터 좌표).
+`axe_profile.py`의 곡선을 모델 제작과 내보내기가 함께 사용하고 실제 메시와 일치하는지 검사한다.
+렌더링과 궤적 계산은 같은 `EquipmentTransform`을 사용한다. 기준점 파일이 없거나
+메시와 맞지 않으면 모션만으로 잘못된 타격을 만들지 않도록 공격을 비활성화한다.
+파일은 `axe.mesh`와 함께 빌드 시 복사한다. 기존 메시·텍스처·소켓·크기는 변경하지 않았다.
 
 `equipped_review`의 PNG는 실제 배포 패키지와 클립을 사용한 Blender 렌더다.
 게임 스크린샷이 아니며 PBR 금속 반응은 현재 게임 셰이더에서 사용하지 않는다.

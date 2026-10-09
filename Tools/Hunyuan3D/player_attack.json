@@ -2,6 +2,8 @@
   "clip": "Attack",
   "duration": 0.9,
   "impact_time": 0.38,
+  "strike_begin": 0.28,
+  "strike_end": 0.48,
   "keys": [
     {"time": 0.0, "torso_yaw": 0.0, "weapon_arm_x": 0.0, "weapon_arm_z": 0.0, "weapon_elbow_x": 0.0, "free_arm_x": 0.0},
     {"time": 0.1, "torso_yaw": -0.12, "weapon_arm_x": -0.55, "weapon_arm_z": -0.18, "weapon_elbow_x": -0.1, "free_arm_x": -0.15},

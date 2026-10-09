@@ -95,6 +95,33 @@ bool PrototypeRenderer::PreparePlayerEquipment()
 
     m_equipmentRotation = PlayerAnimation::Matrices(rotation)[0];
 
+    std::ifstream markers(path.parent_path() / L"axe.blade");
+    std::string markerMagic;
+    size_t markerCount = 0;
+    markers >> markerMagic >> markerCount;
+    m_equipmentBladeReady = markerMagic == "ABL1" && markerCount == PlayerAttack::EdgePoints;
+    for (auto &point : m_equipmentBlade)
+    {
+        markers >> point.x >> point.y >> point.z;
+        m_equipmentBladeReady = m_equipmentBladeReady && markers &&
+            std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z) &&
+            std::abs(point.x) < 10 && std::abs(point.y) < 10 && std::abs(point.z) < 10;
+        float closest = 1e10f;
+        for (size_t i = 0; i < vertices.size(); i += 9)
+        {
+            const float dx = point.x - vertices[i], dy = point.y - vertices[i + 1], dz = point.z - vertices[i + 2];
+            closest = (std::min)(closest, dx * dx + dy * dy + dz * dz);
+        }
+        m_equipmentBladeReady = m_equipmentBladeReady && closest < .02f * .02f;
+    }
+    for (size_t i = 1; i < m_equipmentBlade.size(); ++i)
+    {
+        const auto edge = m_equipmentBlade[i] - m_equipmentBlade[i - 1];
+        m_equipmentBladeReady = m_equipmentBladeReady && PlayerAttack::Dot(edge, edge) > .0001f;
+    }
+    if (!m_equipmentBladeReady)
+        std::cerr << "[EQUIPMENT] Missing/invalid axe.blade; swept attacks disabled.\n";
+
     glGenVertexArrays(1, &m_equipmentVao);
     glGenBuffers(1, &m_equipmentVbo);
     glBindVertexArray(m_equipmentVao);
@@ -123,14 +150,8 @@ bool PrototypeRenderer::PreparePlayerEquipment()
     return true;
 }
 
-void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
-                                             float actorScale, float yaw, Color tint, float phase,
-                                             float walkBlend, float runBlend, float attackElapsed)
+PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimation::Pose &pose) const
 {
-    if (!PreparePlayerEquipment())
-        return;
-
-    const auto pose = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
     const auto &bone = pose[m_equipmentBone];
     PlayerAnimation::Matrix transform{};
 
@@ -152,6 +173,35 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     }
 
     transform[15] = 1;
+    return transform;
+}
+
+PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float y, float z,
+                                                   float scale, float yaw) const
+{
+    const auto transform = EquipmentTransform(PlayerPose(0, 0, 0, elapsed));
+    PlayerAttack::Blade blade{};
+    const float c = std::cos(yaw), s = std::sin(yaw);
+    for (size_t i = 0; i < blade.size(); ++i)
+    {
+        const auto &p = m_equipmentBlade[i];
+        const float lx = (transform[0] * p.x + transform[4] * p.y + transform[8] * p.z + transform[12]) * scale;
+        const float ly = (transform[1] * p.x + transform[5] * p.y + transform[9] * p.z + transform[13]) * scale;
+        const float lz = (transform[2] * p.x + transform[6] * p.y + transform[10] * p.z + transform[14]) * scale;
+        // Same actor transform as Prototype.vs, including the equipment child.
+        blade[i] = {x + lx * c - lz * s, y + ly, z + lx * s + lz * c};
+    }
+    return blade;
+}
+
+void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
+                                             float actorScale, float yaw, Color tint, float phase,
+                                             float walkBlend, float runBlend, float attackElapsed)
+{
+    if (!PreparePlayerEquipment())
+        return;
+
+    const auto transform = EquipmentTransform(PlayerPose(phase, walkBlend, runBlend, attackElapsed));
     Flush(true);
     glUseProgram(m_program);
     glUniform1i(m_world, 1);

@@ -58,91 +58,71 @@ void PrototypeWorld::DrawBackdrop()
     }
 }
 
-void PrototypeWorld::DrawPlayerAttackRange()
+void PrototypeWorld::DrawPlayerAttackTrail()
 {
-    if (m_playerAttackTime <= 0 || m_observing || !ActorActive(m_playerActor))
+    if (m_playerAttackTime <= 0 || !m_playerAttackPathReady || m_observing || !ActorActive(m_playerActor))
         return;
 
-    const V origin{m_player.x, m_player.y + .055f, m_player.z};
-    constexpr size_t segments = 48;
-
-    if (!m_playerAttackRangeCached || origin.x != m_playerAttackRangeOrigin.x ||
-        origin.y != m_playerAttackRangeOrigin.y || origin.z != m_playerAttackRangeOrigin.z)
-    {
-        const float halfAngle = std::acos(PlayerAttack::ForwardCosine);
-
-        for (size_t i = 0; i <= segments; ++i)
-        {
-            const float angle = m_playerAttackHeading - halfAngle +
-                                2.f * halfAngle * static_cast<float>(i) / static_cast<float>(segments);
-            const float dx = std::sin(angle), dz = std::cos(angle);
-            float distance = PlayerAttack::Range;
-
-            // Same wall predicate as damage. Cache once per stationary attack;
-            // only projected triangles/colors are rebuilt in subsequent frames.
-            if (m_crystalCave && !m_caveLayout.ClearSight(
-                    {origin.x, origin.z}, {origin.x + dx * distance, origin.z + dz * distance}))
-            {
-                float low = 0, high = distance;
-
-                for (int step = 0; step < 10; ++step)
-                {
-                    const float middle = (low + high) * .5f;
-                    if (m_caveLayout.ClearSight({origin.x, origin.z},
-                                               {origin.x + dx * middle, origin.z + dz * middle}))
-                        low = middle;
-                    else
-                        high = middle;
-                }
-
-                distance = low;
-            }
-
-            m_playerAttackRangeEdges[i] = {origin.x + dx * distance, origin.y, origin.z + dz * distance};
-        }
-
-        m_playerAttackRangeOrigin = origin;
-        m_playerAttackRangeCached = true;
-    }
-
     const float elapsed = PlayerAttack::Elapsed(m_playerAttackTime);
-    const bool impact = elapsed >= PlayerAttack::ImpactTime &&
-                        elapsed < PlayerAttack::ImpactTime + PlayerAttack::ImpactFlashDuration;
-    const Color fill = impact ? Color{1.f, .18f, .08f, .32f}
-                             : (elapsed < PlayerAttack::ImpactTime ? Color{1.f, .65f, .12f, .18f}
-                                                                   : Color{.35f, .65f, .9f, .10f});
-    const Color border{fill.r, fill.g, fill.b, impact ? .95f : .65f};
+    const float from = (std::max)(PlayerAttack::StrikeBegin, elapsed - PlayerAttack::TrailLifetime);
+    const float to = (std::min)(PlayerAttack::StrikeEnd, elapsed);
+    if (to <= from)
+        return;
+
     const float scale = Scale(), halfWidth = m_renderer.Width() * .5f, halfHeight = m_renderer.Height() * .5f;
-    const auto triangle = [&](V a, V b, V c, Color color) {
-        const V A = View(a), B = View(b), C = View(c);
+    const auto view = [&](PlayerAttack::Vec p) { return View({p.x, p.y, p.z}); };
+    const auto triangle = [&](PlayerAttack::Vec a, PlayerAttack::Vec b, PlayerAttack::Vec c, Color color) {
+        const V A = view(a), B = view(b), C = view(c);
         m_renderer.DepthTriangle({halfWidth + A.x * scale, halfHeight + A.y * scale},
                                  {halfWidth + B.x * scale, halfHeight + B.y * scale},
                                  {halfWidth + C.x * scale, halfHeight + C.y * scale},
                                  -A.z / 1200.f, -B.z / 1200.f, -C.z / 1200.f, color);
     };
-    const auto line = [&](V a, V b) {
-        const float dx = b.x - a.x, dz = b.z - a.z;
-        const float length = std::hypot(dx, dz);
+    const auto line = [&](PlayerAttack::Vec a, PlayerAttack::Vec b, Color color) {
+        const V A = view(a), B = view(b);
+        const Point p{halfWidth + A.x * scale, halfHeight + A.y * scale};
+        const Point q{halfWidth + B.x * scale, halfHeight + B.y * scale};
+        const float dx = q.x - p.x, dy = q.y - p.y, length = std::hypot(dx, dy);
         if (length < .0001f)
             return;
-        const float x = -dz / length * .015f, z = dx / length * .015f;
-        const V A{a.x + x, a.y, a.z + z}, B{b.x + x, b.y, b.z + z};
-        const V C{b.x - x, b.y, b.z - z}, D{a.x - x, a.y, a.z - z};
-        triangle(A, B, C, border);
-        triangle(A, C, D, border);
+        const float x = -dy / length * .8f, y = dx / length * .8f;
+        const float da = -A.z / 1200.f, db = -B.z / 1200.f;
+        m_renderer.DepthTriangle({p.x + x, p.y + y}, {q.x + x, q.y + y}, {q.x - x, q.y - y}, da, db, db, color);
+        m_renderer.DepthTriangle({p.x + x, p.y + y}, {q.x - x, q.y - y}, {p.x - x, p.y - y}, da, db, da, color);
     };
 
-    // World floor overlay, not a UI fan: opaque actors/walls still occlude it.
+    // Real 3D cutting-edge ribbon: no floor fan, no damage from old afterimages.
+    // One transparent batch, depth tested against the opaque world and actors.
     m_renderer.SetDepthWrite(false);
-
-    for (size_t i = 0; i < segments; ++i)
+    for (size_t i = 0; i < PlayerAttack::SweepSteps; ++i)
     {
-        triangle(origin, m_playerAttackRangeEdges[i], m_playerAttackRangeEdges[i + 1], fill);
-        line(m_playerAttackRangeEdges[i], m_playerAttackRangeEdges[i + 1]);
-    }
+        PlayerAttack::Blade a{}, b{};
+        if (!PlayerAttack::Strip(m_playerAttackPath, i, from, to, a, b))
+            continue;
+        const float stripEnd = (std::min)(PlayerAttack::SliceTime(i + 1), to);
+        const float fade = (std::clamp)(1.f - (elapsed - stripEnd) / PlayerAttack::TrailLifetime, 0.f, 1.f);
+        const Color fill{.78f, .88f, 1.f, .42f * fade * fade};
+        for (size_t j = 0; j + 1 < PlayerAttack::EdgePoints; ++j)
+        {
+            triangle(a[j], b[j], b[j + 1], fill);
+            triangle(a[j], b[j + 1], a[j + 1], fill);
+        }
 
-    line(origin, m_playerAttackRangeEdges.front());
-    line(origin, m_playerAttackRangeEdges.back());
+        // Red outlines show only THIS update's damaging strips. Older blue
+        // ribbon is visual history. HUD hidden => clean VFX without debug edges.
+        PlayerAttack::Blade hitA{}, hitB{};
+        if (m_showHud && PlayerAttack::Strip(m_playerAttackPath, i, m_playerAttackFrom, m_playerAttackTo, hitA, hitB))
+        {
+            const Color border{1.f, .23f, .08f, .85f};
+            line(hitA.front(), hitB.front(), border);
+            line(hitA.back(), hitB.back(), border);
+            for (size_t j = 0; j + 1 < PlayerAttack::EdgePoints; ++j)
+            {
+                line(hitA[j], hitA[j + 1], border);
+                line(hitB[j], hitB[j + 1], border);
+            }
+        }
+    }
     m_renderer.SetDepthWrite(true);
 }
 
@@ -371,7 +351,7 @@ void PrototypeWorld::Render()
         m_renderer.SetDepthWrite(true);
     }
 
-    DrawPlayerAttackRange();
+    DrawPlayerAttackTrail();
 
     m_faces.resize(cityFaces); // Keep static geometry; animated actors are rebuilt each frame.
     m_renderer.SetDepthEnabled(false);
@@ -402,8 +382,8 @@ void PrototypeWorld::Render()
     if (m_showHud && m_playerAttackTime > 0 && !m_observing)
     {
         const float elapsed = PlayerAttack::Elapsed(m_playerAttackTime);
-        const wchar_t *phase = elapsed < PlayerAttack::ImpactTime ? L"공격 준비"
-                              : elapsed < PlayerAttack::ImpactTime + PlayerAttack::ImpactFlashDuration ? L"HIT 판정"
+        const wchar_t *phase = elapsed < PlayerAttack::StrikeBegin ? L"공격 준비"
+                              : elapsed < PlayerAttack::StrikeEnd ? L"궤적 HIT"
                                                                          : L"공격 회복";
         m_renderer.Text(player.x - 35, player.y - 44, phase, {1.f, .8f, .4f, 1.f}, 12, 90);
     }

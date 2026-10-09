@@ -116,8 +116,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_cavePlayerHp = 100;
     m_caveAiTime = 0;
     m_caveProtection = 5.f;
-    m_caveInvulnerability = m_playerAttackTime = 0;
-    m_playerAttackImpact = false;
+    m_caveInvulnerability = 0;
+    CancelPlayerAttack();
     for (const auto &spawn : population)
         if (m_caveLayout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
         {
@@ -984,20 +984,51 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     }
 }
 
+bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster) const
+{
+    if (!m_playerAttackPathReady || m_playerAttackTo <= m_playerAttackFrom || monster.hp <= 0 ||
+        monster.lastPlayerAttack == m_playerAttackId)
+        return false;
+
+    const int type = static_cast<int>(monster.spawn.monster);
+    const float radii[] = {.32f, .34f, .40f, .62f};
+    const float heights[] = {CharacterDimensions::GoblinHeight, CharacterDimensions::GnomeHeight + .05f,
+                            CharacterDimensions::GhoulHeight, CharacterDimensions::BladeWolfBodyTop};
+    const float radius = radii[type];
+    const auto &p = monster.position;
+    const float tolerance = PlayerAttack::EdgeRadius * m_playerAttackEquipmentTransform.scale;
+    const float reach = radius + tolerance;
+    const float cap = (std::min)(radius, heights[type] * .5f);
+    const PlayerAttack::Vec low{p.x, p.y + cap, p.z}, high{p.x, p.y + heights[type] - cap, p.z};
+    if (p.x + reach < m_playerAttackMinimum.x || p.x - reach > m_playerAttackMaximum.x ||
+        p.z + reach < m_playerAttackMinimum.z || p.z - reach > m_playerAttackMaximum.z ||
+        high.y + reach < m_playerAttackMinimum.y || low.y - reach > m_playerAttackMaximum.y)
+        return false; // Cheap AABB rejection before geometry and wall tests.
+    if (!m_caveLayout.ClearSight({m_player.x, m_player.z}, {p.x, p.z}))
+        return false;
+
+    for (size_t i = 0; i < PlayerAttack::SweepSteps; ++i)
+    {
+        PlayerAttack::Blade a{}, b{};
+        if (PlayerAttack::Strip(m_playerAttackPath, i, m_playerAttackFrom, m_playerAttackTo, a, b) &&
+            PlayerAttack::HitsCapsule(a, b, low, high, reach))
+            return true;
+    }
+    return false;
+}
+
 void PrototypeWorld::UpdateCaveCombat(float dt)
 {
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
     m_caveInvulnerability = (std::max)(0.f, m_caveInvulnerability - dt);
     const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
-    if (m_playerAttackImpact && m_cavePlayerHp > 0)
+    if (m_playerAttackTo > m_playerAttackFrom && m_cavePlayerHp > 0)
     {
-        m_playerAttackImpact = false;
         for (auto &monster : m_caveMonsters)
         {
-            const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
-            if (monster.hp <= 0 || !PlayerAttack::InRange(dx, dz, m_playerAttackHeading) ||
-                !visible(m_player, monster.position))
+            if (!CavePlayerAttackHits(monster))
                 continue;
+            monster.lastPlayerAttack = m_playerAttackId;
             const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
             monster.hp -= receivedDamage;
             MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
@@ -1077,8 +1108,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 m_systemMessages.Push(L"피격: " + std::to_wstring(damage[type]) + L" 피해.", SystemMessageKind::Loss);
                 if (m_cavePlayerHp == 0)
                 {
-                    m_playerAttackTime = 0;
-                    m_playerAttackImpact = false;
+                    CancelPlayerAttack();
                     m_systemMessages.Push(L"사망했습니다. R로 도시로 복귀하세요.", SystemMessageKind::Status);
                 }
             }
@@ -1102,8 +1132,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             m_caveHasPlayerSample ? std::hypot(m_player.x - m_caveLastPlayer.x, m_player.z - m_caveLastPlayer.z) : 0;
         if (moved > 12.f)
         {
-            m_playerAttackTime = 0;
-            m_playerAttackImpact = false;
+            CancelPlayerAttack();
             m_caveProtection = (std::max)(m_caveProtection, 2.f);
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             for (auto &monster : m_caveMonsters)
@@ -1375,8 +1404,7 @@ void PrototypeWorld::CycleCaveTestRegion()
     }
     m_caveTestRegion = region;
     m_caveProtection = 2.f;
-    m_playerAttackTime = 0;
-    m_playerAttackImpact = false;
+    CancelPlayerAttack();
     m_inventoryOpen = false;
     m_player = destination;
     m_stride = 0;

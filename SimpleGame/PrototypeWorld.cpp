@@ -216,21 +216,108 @@ void PrototypeWorld::StartPlayerAttack()
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
         m_transportMenu >= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor) ||
-        (m_crystalCave && m_cavePlayerHp <= 0))
+        !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
     if (!m_renderer.PlayerAttackReady())
     {
-        m_systemMessages.Push(L"[공격] player.attack 로드 실패. 빌드 후 실행 폴더의 애니메이션을 확인하세요.");
+        m_systemMessages.Push(L"[공격] 애니메이션/도끼 궤적 데이터 로드 실패. player.attack, axe.mesh, axe.blade를 확인하세요.");
         return;
     }
 
     m_playerAttackTime = PlayerAttack::Duration;
-    m_playerAttackHeading = m_facing;
-    m_playerAttackImpact = false;
-    m_playerAttackRangeCached = false;
+    if (++m_playerAttackId == 0)
+        ++m_playerAttackId;
+    m_playerAttackFrom = m_playerAttackTo = -1;
+    SyncPlayerActor();
+    m_playerAttackEquipmentTransform = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
+    const auto &equipment = m_playerAttackEquipmentTransform;
+
+    // Stationary, facing-locked swing: sample once per attack, not per render.
+    for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
+    {
+        auto &blade = m_playerAttackPath[i];
+        blade = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), equipment.position.x,
+                                      equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw);
+        if (!m_crystalCave)
+            continue;
+        for (auto &point : blade)
+        {
+            const float dx = point.x - m_player.x, dz = point.z - m_player.z;
+            if (m_caveLayout.ClearSight({m_player.x, m_player.z}, {point.x, point.z}))
+                continue;
+            float low = 0, high = 1;
+            for (int step = 0; step < 10; ++step)
+            {
+                const float middle = (low + high) * .5f;
+                if (m_caveLayout.ClearSight({m_player.x, m_player.z},
+                                           {m_player.x + dx * middle, m_player.z + dz * middle}))
+                    low = middle;
+                else
+                    high = middle;
+            }
+            point.x = m_player.x + dx * low;
+            point.z = m_player.z + dz * low;
+        }
+    }
+    m_playerAttackPathReady = true;
     m_moving = false;
     m_playerWalkBlend = m_playerRunBlend = 0;
+}
+
+void PrototypeWorld::CancelPlayerAttack()
+{
+    m_playerAttackTime = 0;
+    m_playerAttackFrom = m_playerAttackTo = -1;
+    m_playerAttackPathReady = false;
+}
+
+void PrototypeWorld::UpdatePlayerAttackSweep(float previousRemaining)
+{
+    m_playerAttackFrom = m_playerAttackTo = -1;
+    if (previousRemaining <= 0 || !m_playerAttackPathReady)
+        return;
+    if (!ActorActive(m_playerEquipmentActor))
+    {
+        CancelPlayerAttack();
+        return;
+    }
+    const auto &now = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
+    const auto &start = m_playerAttackEquipmentTransform;
+    if (now.position.x != start.position.x || now.position.y != start.position.y ||
+        now.position.z != start.position.z || now.yaw != start.yaw || now.scale != start.scale)
+    {
+        CancelPlayerAttack(); // External actor edits/teleports cannot reuse stale world-space paths.
+        return;
+    }
+
+    m_playerAttackFrom = (std::max)(PlayerAttack::StrikeBegin, PlayerAttack::Duration - previousRemaining);
+    m_playerAttackTo = (std::min)(PlayerAttack::StrikeEnd, PlayerAttack::Duration - m_playerAttackTime);
+    if (m_playerAttackTo <= m_playerAttackFrom)
+        return;
+
+    m_playerAttackMinimum = {1e10f, 1e10f, 1e10f};
+    m_playerAttackMaximum = {-1e10f, -1e10f, -1e10f};
+    const auto extend = [&](const PlayerAttack::Blade &blade) {
+        for (const auto &p : blade)
+        {
+            m_playerAttackMinimum.x = (std::min)(m_playerAttackMinimum.x, p.x);
+            m_playerAttackMinimum.y = (std::min)(m_playerAttackMinimum.y, p.y);
+            m_playerAttackMinimum.z = (std::min)(m_playerAttackMinimum.z, p.z);
+            m_playerAttackMaximum.x = (std::max)(m_playerAttackMaximum.x, p.x);
+            m_playerAttackMaximum.y = (std::max)(m_playerAttackMaximum.y, p.y);
+            m_playerAttackMaximum.z = (std::max)(m_playerAttackMaximum.z, p.z);
+        }
+    };
+    for (size_t i = 0; i < PlayerAttack::SweepSteps; ++i)
+    {
+        PlayerAttack::Blade a{}, b{};
+        if (PlayerAttack::Strip(m_playerAttackPath, i, m_playerAttackFrom, m_playerAttackTo, a, b))
+        {
+            extend(a);
+            extend(b);
+        }
+    }
 }
 
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
@@ -242,13 +329,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_time += dt;
 
     if (m_observing || (m_crystalCave && m_cavePlayerHp <= 0))
-        m_playerAttackTime = 0;
+        CancelPlayerAttack();
 
-    // Advance once in both city and cave. Crossings survive an entire skipped
-    // strike interval, so one impact cannot disappear or fire twice.
+    // Advance once in both city and cave. Sweep every crossed strike sample,
+    // even when a long frame skips the entire strike interval.
     const float previousAttackTime = m_playerAttackTime;
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - (std::max)(0.f, dt));
-    m_playerAttackImpact = PlayerAttack::CrossedImpact(previousAttackTime, m_playerAttackTime);
 
     if (m_crystalCave)
     {
@@ -343,6 +429,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     SyncPlayerActor();
+    UpdatePlayerAttackSweep(previousAttackTime);
     UpdateBuildingFade(dt);
     if (m_crystalCave)
     {

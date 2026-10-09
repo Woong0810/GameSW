@@ -2,6 +2,7 @@
 
 #include "Dependencies/glew.h"
 #include "PlayerAnimation.h"
+#include "PlayerAttack.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -113,7 +114,7 @@ public:
     bool PreparePlayerEquipment();
     bool PlayerAttackReady()
     {
-        return PreparePlayerModel() && m_playerSkinned && m_playerAttackAnimation.Ready();
+        return PreparePlayerEquipment() && m_playerSkinned && m_playerAttackAnimation.Ready() && m_equipmentBladeReady;
     }
 
     float PlayerLocomotionDistance(float runBlend) const;
@@ -125,6 +126,7 @@ public:
                              float walkBlend, float runBlend, float attackElapsed = -1);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1) const;
+    PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw) const;
 
     void ToggleBuildingInstancing()
     {
@@ -165,6 +167,9 @@ private:
     uint32_t m_equipmentBone = 0;
     std::array<float, 3> m_equipmentGrip{};
     PlayerAnimation::Matrix m_equipmentRotation{};
+    PlayerAttack::Blade m_equipmentBlade{};
+    bool m_equipmentBladeReady = false;
+    PlayerAnimation::Matrix EquipmentTransform(const PlayerAnimation::Pose &pose) const;
 
     struct BuildingVertex
     {
