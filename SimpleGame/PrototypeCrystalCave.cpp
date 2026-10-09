@@ -123,7 +123,6 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveHasPlayerSample = false;
     m_caveTestRegion = -1;
     m_cavePlayerHp = m_playerStats.MaxHp();
-    m_cavePlayerDamage = m_playerStats.PhysicalAttack();
     m_caveAiTime = 0;
     m_caveProtection = 5.f;
     m_caveInvulnerability = 0;
@@ -133,6 +132,8 @@ void PrototypeWorld::EnterCrystalCave()
         {
             CaveMonster monster;
             monster.spawn = spawn;
+            monster.stats = MonsterStatus::For(spawn.monster);
+            monster.hp = monster.stats.MaxHp();
             monster.position = {spawn.position.x, .04f, spawn.position.z};
             monster.heading = spawn.id * 2.399963f;
             monster.timer = .7f + (spawn.id % 11) * .23f;
@@ -655,7 +656,7 @@ void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
     const float safeSeconds = m_caveAiTime - monster.lastDanger;
     const bool dangerKnown = monster.memory > 0 || safeSeconds < 8.f;
     const float elapsed = (std::clamp)(m_caveAiTime - monster.lastJudgment, 0.f, 2.f);
-    MonsterJudgment::Evaluate(monster.judgment, profile, monster.hp, 60,
+    MonsterJudgment::Evaluate(monster.judgment, profile, monster.hp, monster.stats.MaxHp(),
                               static_cast<int>(monster.groupEnd - monster.groupBegin), deaths, monster.allies,
                               dangerKnown, dangerKnown ? 0.f : elapsed);
     monster.lastJudgment = m_caveAiTime;
@@ -1340,6 +1341,8 @@ void PrototypeWorld::BuildCaveLoot()
 
 void PrototypeWorld::UpdateCaveCombat(float dt)
 {
+    const auto playerStats = m_playerStats.Combat();
+    m_cavePlayerHp = (std::min)(m_cavePlayerHp, playerStats.MaxHp());
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
     m_caveInvulnerability = (std::max)(0.f, m_caveInvulnerability - dt);
     const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
@@ -1351,10 +1354,10 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if (!CavePlayerAttackHits(monster, contact))
                 continue;
             monster.lastPlayerAttack = m_playerAttackId;
-            const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
+            const int receivedDamage = (std::min)(monster.hp, CombatStats::PhysicalDamage(playerStats, monster.stats));
             monster.hp -= receivedDamage;
             StartCaveHitFeedback(monster, contact);
-            MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
+            MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
             monster.judgmentDirty = true;
             monster.lastDanger = m_caveAiTime;
             monster.dangerPosition = m_player;
@@ -1427,9 +1430,10 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
                 visible(monster.position, m_player) && m_caveInvulnerability <= 0)
             {
-                m_cavePlayerHp = (std::max)(0, m_cavePlayerHp - attack.damage);
+                const int receivedDamage = (std::min)(m_cavePlayerHp, CombatStats::PhysicalDamage(monster.stats, playerStats));
+                m_cavePlayerHp -= receivedDamage;
                 m_caveInvulnerability = .45f;
-                m_systemMessages.Push(L"피격: " + std::to_wstring(attack.damage) + L" 피해.", SystemMessageKind::Loss);
+                m_systemMessages.Push(L"피격: " + std::to_wstring(receivedDamage) + L" 피해.", SystemMessageKind::Loss);
                 if (m_cavePlayerHp == 0)
                 {
                     CancelPlayerAttack();
@@ -1924,7 +1928,8 @@ void PrototypeWorld::DrawCaveHud()
             m_renderer.Text(p.x, p.y,
                             std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) + L" · " +
                                 std::to_wstring(monster.spawn.grade) + L"등급" + L" · " +
-                                CaveMonsterStateName(monster) + L" HP " + std::to_wstring(monster.hp) +
+                                CaveMonsterStateName(monster) + L" HP " + std::to_wstring(monster.hp) + L"/" +
+                                std::to_wstring(monster.stats.MaxHp()) +
                                 (m_showCaveVision && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin
                                      ? L" [무리 " + std::to_wstring(monster.allies) + L" : 탐험가 " +
                                            std::to_wstring(monster.explorers) + L"]"
@@ -1958,7 +1963,7 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
     m_renderer.Text(36, 60,
                     L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · Space 공격 " +
-                        std::to_wstring(m_cavePlayerDamage) + L" · G 권역 순환" +
+                        std::to_wstring(m_playerStats.PhysicalAttack()) + L" · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
                                                 : L""),

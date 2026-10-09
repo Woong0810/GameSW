@@ -11,11 +11,10 @@ namespace MonsterAttack
 struct Profile
 {
     float range, windup, recovery;
-    int damage;
 };
 
-inline constexpr Profile Profiles[] = {{1.35f, .65f, .95f, 10}, {1.45f, .55f, 1.1f, 14},
-                                       {1.4f, .4f, .7f, 18}, {1.6f, .5f, .9f, 15}};
+inline constexpr Profile Profiles[] = {{1.35f, .65f, .95f}, {1.45f, .55f, 1.1f},
+                                       {1.4f, .4f, .7f}, {1.6f, .5f, .9f}};
 constexpr float ForwardCos = .4f;
 constexpr float StrikeFlash = .12f; // Display only; damage occurs once at the windup boundary.
 constexpr size_t RangeSegments = 24;

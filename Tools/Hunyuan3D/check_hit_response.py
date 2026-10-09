@@ -146,7 +146,7 @@ def main():
         'void PrototypeWorld::UpdateCaveCombat(')[0]
     assert 'monster.hitStopTime = monster.feedbackDt = monster.knockbackTime = 0;' in reset
     assert 'm_playerAttackHitStop = 0;' in reset
-    assert 'int m_cavePlayerDamage = 20;' in declarations
+    assert 'CombatStats::PhysicalDamage(playerStats, monster.stats)' in cave
     assert 'if (m_crystalCave && m_caveMapOpen)\n        return;' in world
     print('PASS: local pause/partial-frame math; frame-independent four-species knockback.')
     print('PASS: synthetic wall/corner/footprint checks incl. 1.5s ticks; one pause and one hit per target/swing.')

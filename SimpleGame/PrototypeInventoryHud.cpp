@@ -47,45 +47,35 @@ void PrototypeWorld::DrawInventoryStatus()
         text(r.x + padding, r.y + 6, label, selected ? gold : white, 15, r.w - padding * 2);
     };
 
-    // Batches remain screen-space; no extra character mesh or texture is loaded for this UI.
+    // UI is drawn after world post-processing so cave lighting does not tint the portrait.
     m_renderer.Rect(0, 0, static_cast<float>(m_renderer.Width()), static_cast<float>(m_renderer.Height()),
                     {.015f, .02f, .025f, .55f});
     frame({0, 0, Layout::Width, 42}, panel);
-    text(18, 10, L"비요른 얀델 · 장비 / 인벤토리 / 상태", gold, 21, 1050);
+    text(18, 10, L"바바리안 · 장비 / 인벤토리 / 상태", gold, 21, 1050);
     button(Layout::Close(), L"I", false);
     frame({0, 48, 340, 502}, panel);
     frame({354, 48, 274, 502}, panel);
     frame({640, 48, 560, 502}, panel);
 
     text(18, 64, L"바바리안 · 레벨 1", white, 20, 304);
-    text(18, 94, L"키 " + StatNumber(CharacterDimensions::PlayerHeight * 100) + L"cm · 정수 0 / 1", muted, 14, 304);
-    text(18, 120, L"아이템 레벨 1 / 전투 지수 " + std::to_wstring(m_playerStats.BattleIndex()) + L" [임시]", gold, 14,
-         304);
+    text(18, 94, StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
+                     StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1", muted, 14, 304);
+    text(18, 120,
+         L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +
+             StatNumber(m_playerStats.BattleIndex()),
+         gold, 14, 304);
 
-    // Deliberately a neutral silhouette, as in the user's reference, not a fake model preview.
-    const Color silhouette{.025f, .03f, .035f, 1};
-    m_renderer.Ellipse(point(170, 210), 23 * u, 29 * u, silhouette);
-    m_renderer.Polygon({point(148, 194), point(151, 180), point(161, 185), point(173, 175), point(178, 184),
-                        point(188, 180), point(194, 196)},
-                       silhouette);
-    m_renderer.Polygon({point(158, 233), point(182, 233), point(196, 244), point(214, 249), point(230, 276),
-                        point(234, 337), point(217, 341), point(202, 288), point(198, 321), point(190, 342),
-                        point(198, 373), point(199, 434), point(178, 434), point(169, 365), point(161, 397),
-                        point(159, 434), point(138, 434), point(138, 369), point(149, 342), point(141, 320),
-                        point(140, 287), point(123, 340), point(106, 337), point(112, 276), point(126, 249),
-                        point(146, 244)},
-                       silhouette);
-    rect({133, 430, 30, 12}, silhouette);
-    rect({177, 430, 29, 12}, silhouette);
+    if (!m_renderer.UiImage(L"Assets/UI/barbarian_portrait.png", layout.X(78), layout.Y(150), 184 * u, 302 * u))
+        text(87, 295, L"일러스트 파일 없음", muted, 13, 166);
 
     constexpr const wchar_t *slots[] = {L"투구",   L"갑옷",   L"장갑",   L"주무기", L"신발",   L"보조",
                                         L"목걸이", L"반지 1", L"반지 2", L"장신구", L"장신구", L"장신구"};
-    for (int slot = 0; slot < 12; ++slot)
+    for (int slot = 0; slot < EquipmentSlotCount; ++slot)
     {
         const float sx = slot < 6 ? 18.f : 270.f, sy = 155.f + (slot % 6) * 48;
         frame({sx, sy, 52, 44}, dark);
         text(sx + 4, sy + 28, slots[slot], muted, 10, 44);
-        if (slot == 3)
+        if (slot == MainHandSlot && m_playerStats.Equipped(slot))
         {
             m_renderer.Line(point(sx + 18, sy + 7), point(sx + 35, sy + 26), 3 * u, border);
             m_renderer.Polygon(
@@ -93,9 +83,10 @@ void PrototypeWorld::DrawInventoryStatus()
                 {.67f, .69f, .72f, 1});
         }
     }
-    text(18, 463, L"주무기: 현재 도끼 / 슬롯은 표시 전용", muted, 13, 304);
+    const auto *weapon = m_playerStats.Equipped(MainHandSlot);
+    text(18, 463, std::wstring(L"주무기: ") + (weapon ? weapon->name : L"없음"), muted, 13, 304);
     text(18, 489, L"의복은 모델 고정 · 장비 교체는 미구현", muted, 13, 304);
-    text(18, 521, L"지수·초기 스탯·미확인 공식은 임시 설계", gold, 12, 304);
+    text(18, 521, L"세부 초기값·미확인 계수는 임시 설계", gold, 12, 304);
 
     text(374, 59, L"상태", gold, 18, 220);
     for (int group = 0; group < 3; ++group)
@@ -109,7 +100,8 @@ void PrototypeWorld::DrawInventoryStatus()
     }
     const int hp = m_crystalCave ? m_cavePlayerHp : m_playerStats.MaxHp();
     text(374, 211, L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()), green, 15, 234);
-    text(374, 238, L"영혼력 " + StatNumber(m_playerStats.Value(Stat::Soul)) + L" / 소비 미구현", muted, 13, 234);
+    text(374, 235, L"기력 최대 " + std::to_wstring(m_playerStats.MaxStamina()) + L" · 소모 미구현", muted, 12, 234);
+    text(374, 253, L"영혼력 " + StatNumber(m_playerStats.Value(Stat::Soul)) + L" · 소비 미구현", muted, 12, 234);
     text(374, 269, L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개", white, 16, 234);
     text(374, 292, L"소유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤", gold, 15, 234);
 
@@ -178,8 +170,9 @@ void PrototypeWorld::DrawInventoryStatus()
                        : visible % 2                         ? Color{.14f, .15f, .17f, 1}
                                                              : panel);
             text(cell.x + 10, cell.y + 4, definition.name, white, 14, 180);
-            text(cell.x + 204, cell.y + 4, StatNumber(m_playerStats.Value(definition.id)), gold, 14, 90);
-            text(cell.x + 306, cell.y + 4, L"계수 " + StatNumber(definition.weight),
+            text(cell.x + 204, cell.y + 4, StatNumber(m_playerStats.Value(definition.id)) + definition.unit, gold, 14, 90);
+            text(cell.x + 306, cell.y + 4,
+                 definition.weight == 0 ? L"상태 정보 · 점수 제외" : L"계수 " + StatNumber(definition.weight),
                  definition.referencedWeight ? green : muted, 12, 170);
         }
         button(Layout::ScrollUp(), L"↑", false);

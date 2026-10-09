@@ -87,13 +87,7 @@ def main():
     scene = (source/'PrototypeScene.cpp').read_text()
     declarations = (source/'PrototypeWorld.h').read_text()
     attack = (source/'PlayerAttack.h').read_text()
-    assert 'int m_cavePlayerDamage = 20;' in declarations
-    hp = 60
-    hp_sequence = [hp]
-    for _ in range(3):
-        hp -= min(hp, 20)
-        hp_sequence.append(hp)
-    assert hp_sequence == [60, 40, 20, 0]
+    assert 'CombatStats::PhysicalDamage(playerStats, monster.stats)' in cave
     assert world.index('UpdateCaveHitFeedback(dt);') < world.index('UpdateCaveMonsters(dt);')
     assert 'ClearCaveHitFeedback();' in (source/'PrototypeActors.cpp').read_text()
     assert cave.count('ClearCaveHitFeedback();') >= 2
@@ -118,7 +112,7 @@ def main():
     for name in ('SimpleGame.vcxproj', 'SimpleGame.vcxproj.filters'):
         xml = ET.parse(source/name)
         assert any(e.attrib.get('Include') == 'HitFeedback.h' for e in xml.iter())
-    print('PASS: reference reaction/expiry/contact/pool math; damage 20 -> HP 60/40/20/0.')
+    print('PASS: reference reaction/expiry/contact/pool math; shared stat-driven damage wiring.')
     print('PASS: static death/AI/once-per-swing/reset/depth/project wiring.')
     print('Not a C++ build or rendered game test; user runtime verification remains required.')
 

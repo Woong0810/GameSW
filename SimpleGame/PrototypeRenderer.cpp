@@ -256,6 +256,7 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_lights = glGetUniformLocation(m_program, "u_Lights[0]");
     m_textured = glGetUniformLocation(m_program, "u_Textured");
     m_textMask = glGetUniformLocation(m_program, "u_TextMask");
+    m_uiImage = glGetUniformLocation(m_program, "u_UiImage");
     m_hdrScene = glGetUniformLocation(m_program, "u_HDRScene");
     m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
     m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
@@ -315,6 +316,9 @@ PrototypeRenderer::~PrototypeRenderer()
         glDeleteVertexArrays(1, &m_fullscreenVao);
 
     for (const auto &entry : m_textCache)
+        glDeleteTextures(1, &entry.second.texture);
+
+    for (const auto &entry : m_uiImages)
         glDeleteTextures(1, &entry.second.texture);
 
     if (m_vbo)
@@ -390,7 +394,7 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glUniform3fv(m_lightColors, 3, colors.data());
 }
 
-void PrototypeRenderer::Flush(bool world, GLuint texture)
+void PrototypeRenderer::Flush(bool world, GLuint texture, bool rgbaImage)
 {
     if (m_vertices.empty())
         return;
@@ -400,12 +404,14 @@ void PrototypeRenderer::Flush(bool world, GLuint texture)
     glUniform1i(m_world, world ? 1 : 0);
     glUniform1i(m_textured, texture ? 1 : 0);
     glUniform1i(m_textMask, 0);
+    glUniform1i(m_uiImage, rgbaImage ? 1 : 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(m_vao);
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(Vertex), m_vertices.data(), GL_STREAM_DRAW);
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(m_vertices.size()));
+    glUniform1i(m_uiImage, 0);
     ++m_drawCalls;
     glBindVertexArray(0);
     m_triangleCount += m_vertices.size() / 3;

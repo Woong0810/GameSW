@@ -85,6 +85,8 @@
     <ClCompile Include="PrototypeInventoryHud.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerInventory.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerStats.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="CombatStats.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="MonsterStats.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="InventoryUiLayout.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="SystemMessageLog.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeNpcs.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -175,6 +177,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="PrototypeUiImage.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <None Include="Renderer.cpp">
       <Filter>소스 파일</Filter>
     </None>
@@ -194,6 +199,9 @@
       <Filter>소스 파일\Shaders</Filter>
     </None>
     <None Include="Assets\Environment\README.txt">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Assets\UI\barbarian_portrait.png">
       <Filter>리소스 파일</Filter>
     </None>
     <None Include="Shaders\SolidRect.fs">

@@ -72,7 +72,7 @@ public:
     }
 
     void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights);
-    void Flush(bool world, GLuint texture = 0);
+    void Flush(bool world, GLuint texture = 0, bool rgbaImage = false);
     void SetDepthEnabled(bool enabled);
     void SetDepthWrite(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
@@ -96,6 +96,9 @@ public:
 
     // Unicode UI text, rasterized with a Windows Korean font and cached as an alpha texture.
     void Text(float x, float y, const std::wstring &text, Color color, float pixelHeight = 20.f, float maxWidth = 0.f);
+
+    // Cached PNG, fitted inside the target without stretching. Path is relative to the executable.
+    bool UiImage(const std::wstring &path, float x, float y, float width, float height);
 
     size_t TriangleCount() const
     {
@@ -211,6 +214,14 @@ private:
         uint64_t lastUse = 0;
     };
 
+    struct ImageTexture
+    {
+        GLuint texture = 0;
+        int width = 0, height = 0;
+    };
+
+    ImageTexture LoadUiImage(const std::wstring &path);
+
     TextTexture RasterizeText(const std::wstring &text);
     void Triangle(Point a, Point b, Point c, Color ca, Color cb, Color cc);
     GLuint LoadShader(const char *name, GLenum type);
@@ -223,6 +234,7 @@ private:
     GLuint m_program = 0, m_vao = 0, m_vbo = 0;
     GLint m_view = -1, m_world = -1, m_time = -1, m_atmosphere = -1, m_lights = -1;
     GLint m_textured = -1, m_textMask = -1;
+    GLint m_uiImage = -1;
     GLint m_hdrScene = -1, m_environmentColor = -1;
     GLint m_lightColors = -1;
 
@@ -244,4 +256,6 @@ private:
     std::vector<Vertex> m_vertices;
     std::map<std::wstring, TextTexture> m_textCache;
     uint64_t m_textUseCounter = 0;
+
+    std::map<std::wstring, ImageTexture> m_uiImages;
 };

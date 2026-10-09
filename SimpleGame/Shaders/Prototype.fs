@@ -10,6 +10,7 @@ uniform float u_Time;
 uniform bool u_World;
 uniform bool u_Atmosphere;
 uniform bool u_Textured;
+uniform bool u_UiImage;
 uniform bool u_ColorTexture;
 uniform vec4 u_ModelTint;
 uniform sampler2D u_TextMask;
@@ -23,6 +24,11 @@ vec3 toLinear(vec3 c)
 
 void main()
 {
+    if (u_UiImage)
+    {
+        FragColor = texture(u_TextMask, v_TexCoord) * v_Color;
+        return;
+    }
     vec3 color = v_Color.rgb;
     if (u_ColorTexture) color *= texture(u_TextMask, v_TexCoord).rgb * u_ModelTint.rgb;
     if (u_World && u_HDRScene) color = toLinear(max(color, vec3(0.0)));

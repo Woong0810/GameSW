@@ -23,8 +23,8 @@ def main():
     header = (source/'MonsterAttack.h').read_text()
     profiles = rows(header, 'Profiles[] =')
     ready, strike = rows(header, 'ready[] ='), rows(header, 'strike[] =')
-    assert np.allclose(profiles, [[1.35, .65, .95, 10], [1.45, .55, 1.1, 14],
-                                  [1.4, .4, .7, 18], [1.6, .5, .9, 15]])
+    assert np.allclose(profiles, [[1.35, .65, .95], [1.45, .55, 1.1],
+                                  [1.4, .4, .7], [1.6, .5, .9]])
     assert np.allclose(profiles[:, 0], np.array([2.7, 2.9, 2.8, 3.2])*.5)
     assert ready.shape == strike.shape == (4, 8)
     cosine = float(re.search(r'ForwardCos = ([.\d]+)f', header)[1])
@@ -33,7 +33,7 @@ def main():
     smooth = lambda t: (lambda q: q*q*(3-2*q))(np.clip(t, 0, 1))
 
     def pose(kind, phase, remaining):
-        _, windup, recovery, _ = profiles[kind]
+        _, windup, recovery = profiles[kind]
         if phase == 0:
             return np.zeros(8)
         if phase == 1:
@@ -43,7 +43,7 @@ def main():
             return ready[kind]+(strike[kind]-ready[kind])*smooth((t-.82)/.18)
         return strike[kind]*(1-smooth((recovery-remaining)/(recovery*.55)))
 
-    for kind, (radius, windup, recovery, damage) in enumerate(profiles):
+    for kind, (radius, windup, recovery) in enumerate(profiles):
         # A stationary target at the old stop distance must now be approached
         # until inside attack range. Mirrors the Chase movement branch only.
         stop = max(.1, radius-.2)
@@ -109,13 +109,13 @@ def main():
     assert 'MonsterAttack::InRange(dx, dz, monster.heading, attack)' in combat
     assert 'visible(monster.position, m_player) && m_caveInvulnerability <= 0' in combat
     assert 'monster.attackTime = attack.windup;' in combat and 'monster.attackTime = attack.recovery;' in combat
-    assert combat.count('m_cavePlayerHp - attack.damage') == 1
+    assert combat.count('CombatStats::PhysicalDamage(monster.stats, playerStats)') == 1
     assert 'monster.hp > 0 ? monster.attackPhase : 0' in cave
     assert 'rotatePart(armBegin' in cave and 'rotatePart(headBegin' in cave
     assert 'monster.moving && monster.attackPhase == 0' in cave
     assert 'profile.range - .2f' in header
     assert 'MonsterAttack::ApproachStop(MonsterAttack::Profiles[' in cave
-    assert 'int m_cavePlayerDamage = 20;' in declarations
+    assert 'm_cavePlayerDamage' not in declarations
     ranges = scene.split('void PrototypeWorld::DrawCaveMonsterAttackRanges()')[1].split(
         'void PrototypeWorld::DrawCaveHitEffects()')[0]
     for token in ('!m_showHud', 'monster.hp <= 0', 'State::Hidden', 'MonsterAttack::Profiles',

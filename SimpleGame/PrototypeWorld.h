@@ -2,6 +2,7 @@
 #include "PlayerAttack.h"
 #include "HitFeedback.h"
 #include "MonsterAttack.h"
+#include "MonsterStats.h"
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
 #include "PrototypeBuildingLibrary.h"
@@ -325,7 +326,8 @@ private:
         std::vector<CrystalCaveLayout::Point> route;
         size_t waypoint = 0;
         uint64_t scentId = 0;
-        int hp = 60;
+        CombatStats::Values stats{};
+        int hp = 0;
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
@@ -362,7 +364,6 @@ private:
     };
 
     int m_cavePlayerHp = 100;
-    int m_cavePlayerDamage = 20;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_playerAttackTime = 0;
     float m_playerAttackHitStop = 0;

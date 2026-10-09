@@ -177,6 +177,8 @@
     <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="PlayerStats.h" />
+    <ClInclude Include="CombatStats.h" />
+    <ClInclude Include="MonsterStats.h" />
     <ClInclude Include="InventoryUiLayout.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
@@ -203,6 +205,7 @@
     <ClCompile Include="SystemMessageLog.cpp" />
     <ClCompile Include="PrototypeEconomy.cpp" />
     <ClCompile Include="PrototypeInventoryHud.cpp" />
+    <ClCompile Include="PrototypeUiImage.cpp" />
     <ClCompile Include="PrototypeNpcs.cpp" />
     <ClCompile Include="PrototypeActors.cpp" />
     <ClCompile Include="PrototypeBuildingLibrary.cpp" />
@@ -250,6 +253,7 @@
     <None Include="Shaders\PostFilter.fs" />
     <None Include="Shaders\PostComposite.fs" />
     <None Include="Assets\Environment\README.txt" />
+    <None Include="Assets\UI\barbarian_portrait.png" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
@@ -265,8 +269,11 @@
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.attack" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
+      <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
+    <MakeDir Directories="$(OutDir)Assets\UI" />
+    <Copy SourceFiles="@(PrototypeUi)" DestinationFolder="$(OutDir)Assets\UI" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />
     <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Equipment" />
