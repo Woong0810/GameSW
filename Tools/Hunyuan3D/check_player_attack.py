@@ -100,7 +100,7 @@ def main():
     scene = (root/'SimpleGame/PrototypeScene.cpp').read_text(encoding='utf-8')
     assert world.count('UpdatePlayerAttackSweep(previousAttackTime);') == 1
     assert 'previousAttackTime > 0' in world and 'm_playerAttackEquipmentTransform =' in world
-    assert 'StartPlayerAttack();' in cave and 'CavePlayerAttackHits(monster)' in cave
+    assert 'StartPlayerAttack();' in cave and 'CavePlayerAttackHits(monster, contact)' in cave
     assert 'm_caveAttackTime' not in cave and 'm_caveAttackHit' not in cave
     for function in ('DrawPlayerModel', 'DrawPlayerEquipment'):
         assert re.search(function + r'\(.*?PlayerAttack::Elapsed\(m_playerAttackTime\)', scene, re.S)

@@ -516,7 +516,7 @@ void PrototypeWorld::BuildCaveVision()
     };
     std::vector<CaveMonster *> nearby;
     for (auto &monster : m_caveMonsters)
-        if (monster.active && distanceSquared(&monster) < 35.f * 35.f)
+        if (monster.hp > 0 && monster.active && distanceSquared(&monster) < 35.f * 35.f)
             nearby.push_back(&monster);
     std::partial_sort(
         nearby.begin(), nearby.begin() + (std::min)(size_t(8), nearby.size()), nearby.end(),
@@ -984,21 +984,29 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     }
 }
 
-bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster) const
+bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact) const
 {
     if (!m_playerAttackPathReady || m_playerAttackTo <= m_playerAttackFrom || monster.hp <= 0 ||
         monster.lastPlayerAttack == m_playerAttackId)
         return false;
 
     const auto &p = monster.position;
-    const bool closeFront = PlayerAttack::InCloseRange(p.x - m_player.x, p.z - m_player.z, m_facing);
-    if (closeFront)
-        return m_caveLayout.ClearSight({m_player.x, m_player.z}, {p.x, p.z});
-
     const int type = static_cast<int>(monster.spawn.monster);
     const float radii[] = {.32f, .34f, .40f, .62f};
     const float heights[] = {CharacterDimensions::GoblinHeight, CharacterDimensions::GnomeHeight + .05f,
                             CharacterDimensions::GhoulHeight, CharacterDimensions::BladeWolfBodyTop};
+    const bool closeFront = PlayerAttack::InCloseRange(p.x - m_player.x, p.z - m_player.z, m_facing);
+    if (closeFront)
+    {
+        if (!m_caveLayout.ClearSight({m_player.x, m_player.z}, {p.x, p.z}))
+            return false;
+        const float dx = p.x - m_player.x, dz = p.z - m_player.z, distance = std::hypot(dx, dz);
+        const float nx = distance > .001f ? dx / distance : std::sin(m_facing);
+        const float nz = distance > .001f ? dz / distance : std::cos(m_facing);
+        contact = {p.x - nx * radii[type], p.y + heights[type] * .6f, p.z - nz * radii[type]};
+        return true; // Close-front assist has no blade contact: use the body's facing surface.
+    }
+
     const float radius = radii[type];
     const float tolerance = PlayerAttack::EdgeRadius * m_playerAttackEquipmentTransform.scale;
     const float reach = radius + tolerance;
@@ -1014,11 +1022,47 @@ bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster) const
     for (size_t i = 0; i < PlayerAttack::SweepSteps; ++i)
     {
         PlayerAttack::Blade a{}, b{};
+        PlayerAttack::Vec point{};
         if (PlayerAttack::Strip(m_playerAttackPath, i, m_playerAttackFrom, m_playerAttackTo, a, b) &&
-            PlayerAttack::HitsCapsule(a, b, low, high, reach))
+            PlayerAttack::HitsCapsule(a, b, low, high, reach, &point))
+        {
+            contact = {point.x, point.y, point.z};
             return true;
+        }
     }
     return false;
+}
+
+void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact)
+{
+    const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
+    const float distance = std::hypot(dx, dz);
+    monster.hitTime = HitFeedback::RecoilDuration;
+    monster.hitDirection = {distance > .001f ? dx / distance : std::sin(m_facing), 0,
+                            distance > .001f ? dz / distance : std::cos(m_facing)};
+    auto &effect = m_caveHitEffects[m_caveHitCursor];
+    m_caveHitCursor = (m_caveHitCursor + 1) % m_caveHitEffects.size();
+    effect = {contact, monster.hitDirection, HitFeedback::EffectDuration,
+              monster.spawn.id ^ static_cast<uint32_t>(m_playerAttackId)};
+}
+
+void PrototypeWorld::UpdateCaveHitFeedback(float dt)
+{
+    // Age BEFORE accepting new hits so even a long frame shows a fresh response.
+    // Full dt, not the AI's capped step; the map pauses this together with combat.
+    for (auto &monster : m_caveMonsters)
+        if (monster.hitTime > 0)
+            monster.hitTime = HitFeedback::Advance(monster.hitTime, dt);
+    for (auto &effect : m_caveHitEffects)
+        effect.remaining = HitFeedback::Advance(effect.remaining, dt);
+}
+
+void PrototypeWorld::ClearCaveHitFeedback()
+{
+    m_caveHitEffects = {};
+    m_caveHitCursor = 0;
+    for (auto &monster : m_caveMonsters)
+        monster.hitTime = 0;
 }
 
 void PrototypeWorld::UpdateCaveCombat(float dt)
@@ -1030,11 +1074,13 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     {
         for (auto &monster : m_caveMonsters)
         {
-            if (!CavePlayerAttackHits(monster))
+            V contact{};
+            if (!CavePlayerAttackHits(monster, contact))
                 continue;
             monster.lastPlayerAttack = m_playerAttackId;
             const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);
             monster.hp -= receivedDamage;
+            StartCaveHitFeedback(monster, contact);
             MonsterJudgment::Damage(monster.judgment, receivedDamage, 60);
             monster.judgmentDirty = true;
             monster.lastDanger = m_caveAiTime;
@@ -1137,6 +1183,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         if (moved > 12.f)
         {
             CancelPlayerAttack();
+            ClearCaveHitFeedback();
             m_caveProtection = (std::max)(m_caveProtection, 2.f);
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             for (auto &monster : m_caveMonsters)
@@ -1187,17 +1234,19 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         for (size_t i = begin; i < end; ++i)
         {
             auto &monster = m_caveMonsters[i];
-            monster.active = active && monster.hp > 0;
-            if (monster.hp <= 0)
+            monster.active = active && (monster.hp > 0 || monster.hitTime > 0);
+            if (monster.hp <= 0 && monster.hitTime <= 0)
             {
                 if (monster.actor)
                     m_sceneGraph.SetEnabled(monster.actor, false);
                 continue;
             }
-            if (active && stepTime > 0 && monster.attackPhase == 0 && m_caveProtection <= 0 && m_cavePlayerHp > 0)
+            if (monster.hp > 0 && active && stepTime > 0 && monster.attackPhase == 0 && m_caveProtection <= 0 &&
+                m_cavePlayerHp > 0)
                 ThinkCaveMonster(monster, stepTime, routeBudget, sightBudget);
             // Groups share activation only; each individual owns its patrol decisions.
-            if (active && stepTime > 0 && monster.attackPhase == 0 && monster.state == CaveMonster::State::Roam)
+            if (monster.hp > 0 && active && stepTime > 0 && monster.attackPhase == 0 &&
+                monster.state == CaveMonster::State::Roam)
             {
                 monster.timer -= stepTime;
                 if (monster.timer <= 0)
@@ -1258,7 +1307,9 @@ void PrototypeWorld::BuildCaveMonsters()
     {
         if (!monster.active || !ActorActive(monster.actor))
             continue;
-        if (monster.state == CaveMonster::State::Hidden)
+        if (monster.hp <= 0 && monster.hitTime <= 0)
+            continue;
+        if (monster.state == CaveMonster::State::Hidden && monster.hitTime <= 0)
             continue;
         m_currentActor = monster.actor;
         const size_t begin = m_faces.size();
@@ -1309,17 +1360,30 @@ void PrototypeWorld::BuildCaveMonsters()
         const float light = m_caveLayout.Illumination(monster.position.x, monster.position.z);
         const float brightness =
             (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
+        const float recoil = HitFeedback::Recoil(monster.hitTime);
+        const float flash = HitFeedback::Flash(monster.hitTime) * .75f;
         for (size_t i = begin; i < m_faces.size(); ++i)
         {
             for (V &v : m_faces[i].vertices)
             {
                 const auto point = transform.Apply({v.x, v.y, v.z});
                 v = {point.x, point.y, point.z};
+                // Upper-body shear/squash gives the temporary boxes a readable
+                // recoil. Ground vertices and logical position/collision stay fixed.
+                const float aboveGround = (std::max)(0.f, v.y - monster.position.y);
+                v.x += monster.hitDirection.x * aboveGround * .18f * recoil;
+                v.z += monster.hitDirection.z * aboveGround * .18f * recoil;
+                v.y -= aboveGround * .05f * recoil;
             }
             auto &color = m_faces[i].color;
             color.r *= brightness * .82f;
             color.g *= brightness * .95f;
             color.b *= brightness * 1.08f;
+            color.r = color.r * (1 - flash) + flash;
+            color.g = color.g * (1 - flash) + flash * .88f;
+            color.b = color.b * (1 - flash) + flash * .62f;
+            if (monster.hp <= 0)
+                color.a *= HitFeedback::DeathOpacity(monster.hitTime);
         }
     }
     m_currentActor = previousActor;
@@ -1409,6 +1473,7 @@ void PrototypeWorld::CycleCaveTestRegion()
     m_caveTestRegion = region;
     m_caveProtection = 2.f;
     CancelPlayerAttack();
+    ClearCaveHitFeedback();
     m_inventoryOpen = false;
     m_player = destination;
     m_stride = 0;
@@ -1524,7 +1589,7 @@ void PrototypeWorld::DrawCaveHud()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     for (const auto &monster : m_caveMonsters)
     {
-        if (!monster.active || monster.state == CaveMonster::State::Hidden ||
+        if (monster.hp <= 0 || !monster.active || monster.state == CaveMonster::State::Hidden ||
             std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > 24.f ||
             m_caveLayout.Darkness(monster.position.x, monster.position.z) > .9f)
             continue;

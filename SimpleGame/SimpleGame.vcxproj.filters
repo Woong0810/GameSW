@@ -35,6 +35,7 @@
     </ClInclude>
     <ClInclude Include="PlayerAnimation.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerAttack.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="HitFeedback.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CharacterDimensions.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PrototypeWorld.h">
       <Filter>헤더 파일</Filter>

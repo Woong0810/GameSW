@@ -139,6 +139,69 @@ void PrototypeWorld::DrawPlayerAttackTrail()
     m_renderer.SetDepthWrite(true);
 }
 
+void PrototypeWorld::DrawCaveHitEffects()
+{
+    if (!m_crystalCave)
+        return;
+    bool drawing = false;
+    const float scale = Scale(), halfWidth = m_renderer.Width() * .5f, halfHeight = m_renderer.Height() * .5f;
+    for (const auto &effect : m_caveHitEffects)
+    {
+        if (effect.remaining <= 0)
+            continue;
+        const V centre = View(effect.position);
+        const float x = halfWidth + centre.x * scale, y = halfHeight + centre.y * scale;
+        if (x < -40 || x > m_renderer.Width() + 40 || y < -40 || y > m_renderer.Height() + 40)
+            continue;
+        if (!drawing)
+        {
+            m_renderer.SetDepthWrite(false);
+            drawing = true;
+        }
+        const float age = HitFeedback::EffectDuration - effect.remaining;
+        const float fade = effect.remaining / HitFeedback::EffectDuration;
+        if (age < HitFeedback::FlashDuration)
+        {
+            const float flash = 1 - age / HitFeedback::FlashDuration;
+            const float r = scale * (.12f + .22f * flash), depth = -centre.z / 1200.f;
+            const Color color{1.f, .92f, .64f, .9f * flash};
+            m_renderer.DepthTriangle({x, y - r}, {x + r, y}, {x, y + r}, depth, depth, depth, color);
+            m_renderer.DepthTriangle({x, y - r}, {x, y + r}, {x - r, y}, depth, depth, depth, color);
+        }
+        for (size_t i = 0; i < HitFeedback::SparkCount; ++i)
+        {
+            const float random =
+                (Hash(static_cast<int>(effect.seed ^ (static_cast<uint32_t>(i) * 7919u))) & 65535u) / 65535.f;
+            const float angle = i * 6.2831853f / HitFeedback::SparkCount + random * .5f;
+            const float speed = 1.2f + random * 1.4f;
+            const V velocity{effect.direction.x * .6f + std::cos(angle) * speed,
+                             .9f + random * 1.4f,
+                             effect.direction.z * .6f + std::sin(angle) * speed};
+            const auto particleView = [&](float time) {
+                return View({effect.position.x + velocity.x * time,
+                             effect.position.y + velocity.y * time - 3.f * time * time,
+                             effect.position.z + velocity.z * time});
+            };
+            const V a = particleView((std::max)(0.f, age - .025f)), b = particleView(age);
+            const Point p{halfWidth + a.x * scale, halfHeight + a.y * scale};
+            const Point q{halfWidth + b.x * scale, halfHeight + b.y * scale};
+            const float dx = q.x - p.x, dy = q.y - p.y, length = std::hypot(dx, dy);
+            const float width = (std::max)(.65f, scale * .025f) * fade;
+            const float nx = length > .001f ? -dy / length * width : width;
+            const float ny = length > .001f ? dx / length * width : 0;
+            const Point end = length > .001f ? q : Point{q.x, q.y - width * 2};
+            const Color color{1.f, .65f + random * .25f, .24f + random * .28f, .8f * fade * fade};
+            const float da = -a.z / 1200.f, db = -b.z / 1200.f;
+            m_renderer.DepthTriangle({p.x + nx, p.y + ny}, {end.x + nx, end.y + ny},
+                                     {end.x - nx, end.y - ny}, da, db, db, color);
+            m_renderer.DepthTriangle({p.x + nx, p.y + ny}, {end.x - nx, end.y - ny},
+                                     {p.x - nx, p.y - ny}, da, db, da, color);
+        }
+    }
+    if (drawing)
+        m_renderer.SetDepthWrite(true); // Submit all visible effects as one batch.
+}
+
 void PrototypeWorld::Render()
 {
     if (m_crystalCave && m_caveMapOpen)
@@ -365,6 +428,7 @@ void PrototypeWorld::Render()
     }
 
     DrawPlayerAttackTrail();
+    DrawCaveHitEffects();
 
     m_faces.resize(cityFaces); // Keep static geometry; animated actors are rebuilt each frame.
     m_renderer.SetDepthEnabled(false);

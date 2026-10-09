@@ -143,6 +143,34 @@ inline float PointTriangleDistance(Vec p, Vec a, Vec b, Vec c)
                        PointSegmentDistance(p, c, a)});
 }
 
+inline Vec ClosestTrianglePoint(Vec p, Vec a, Vec b, Vec c)
+{
+    const Vec normal = Cross(b - a, c - a);
+    const float n2 = Dot(normal, normal);
+    if (n2 > 1e-10f)
+    {
+        const Vec projected = p - normal * (Dot(p - a, normal) / n2);
+        if (InTriangle(projected, a, b, c, normal))
+            return projected;
+    }
+    Vec closest = a;
+    float distance = 1e30f;
+    const std::array<Vec, 3> corners{a, b, c};
+    for (size_t i = 0; i < corners.size(); ++i)
+    {
+        const Vec start = corners[i], edge = corners[(i + 1) % corners.size()] - start;
+        const float length = Dot(edge, edge);
+        const float t = length > 1e-10f ? (std::clamp)(Dot(p - start, edge) / length, 0.f, 1.f) : 0.f;
+        const Vec candidate = start + edge * t, delta = candidate - p;
+        if (Dot(delta, delta) < distance)
+        {
+            closest = candidate;
+            distance = Dot(delta, delta);
+        }
+    }
+    return closest;
+}
+
 inline float SegmentTriangleDistance(Vec p, Vec q, Vec a, Vec b, Vec c)
 {
     const Vec normal = Cross(b - a, c - a);
@@ -158,13 +186,24 @@ inline float SegmentTriangleDistance(Vec p, Vec q, Vec a, Vec b, Vec c)
                        SegmentDistance(p, q, c, a)});
 }
 
-inline bool HitsCapsule(const Blade &a, const Blade &b, Vec low, Vec high, float radius)
+inline bool HitsCapsule(const Blade &a, const Blade &b, Vec low, Vec high, float radius, Vec *contact = nullptr)
 {
     const float limit = radius * radius;
     for (size_t j = 0; j + 1 < EdgePoints; ++j)
-        if (SegmentTriangleDistance(low, high, a[j], b[j], b[j + 1]) <= limit ||
-            SegmentTriangleDistance(low, high, a[j], b[j + 1], a[j + 1]) <= limit)
+    {
+        if (SegmentTriangleDistance(low, high, a[j], b[j], b[j + 1]) <= limit)
+        {
+            if (contact)
+                *contact = ClosestTrianglePoint((low + high) * .5f, a[j], b[j], b[j + 1]);
             return true;
+        }
+        if (SegmentTriangleDistance(low, high, a[j], b[j + 1], a[j + 1]) <= limit)
+        {
+            if (contact)
+                *contact = ClosestTrianglePoint((low + high) * .5f, a[j], b[j + 1], a[j + 1]);
+            return true;
+        }
+    }
     return false;
 }
 }

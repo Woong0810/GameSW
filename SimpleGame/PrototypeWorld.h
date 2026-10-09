@@ -1,5 +1,6 @@
 #pragma once
 #include "PlayerAttack.h"
+#include "HitFeedback.h"
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
 #include "PrototypeBuildingLibrary.h"
@@ -322,6 +323,8 @@ private:
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
+        float hitTime = 0;
+        V hitDirection{}; // Visual lean direction only; never offsets the collision body.
 
         MonsterJudgment::State judgment{};
         size_t groupBegin = 0, groupEnd = 0;
@@ -344,7 +347,7 @@ private:
     };
 
     int m_cavePlayerHp = 100;
-    int m_cavePlayerDamage = 100; // One-hit kills make group-loss behavior easy to inspect.
+    int m_cavePlayerDamage = 20;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_playerAttackTime = 0;
     uint64_t m_playerAttackId = 0;
@@ -356,8 +359,20 @@ private:
     PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
     void CancelPlayerAttack();
     void UpdatePlayerAttackSweep(float previousRemaining);
-    bool CavePlayerAttackHits(const CaveMonster &monster) const;
+    bool CavePlayerAttackHits(const CaveMonster &monster, V &contact) const;
     void DrawPlayerAttackTrail();
+    struct CaveHitEffect
+    {
+        V position{}, direction{};
+        float remaining = 0;
+        uint32_t seed = 0;
+    };
+    std::array<CaveHitEffect, HitFeedback::EffectCapacity> m_caveHitEffects{};
+    size_t m_caveHitCursor = 0;
+    void StartCaveHitFeedback(CaveMonster &monster, V contact);
+    void UpdateCaveHitFeedback(float dt);
+    void ClearCaveHitFeedback();
+    void DrawCaveHitEffects();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);

@@ -438,6 +438,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     {
         // Stream once after movement, before updating monster actors and rendering.
         UpdateCaveChunks();
+        UpdateCaveHitFeedback(dt);
         UpdateCaveMonsters(dt);
     }
 
