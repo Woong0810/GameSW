@@ -320,6 +320,59 @@ void PrototypeWorld::DrawCaveHitEffects()
         m_renderer.SetDepthWrite(true); // Submit all visible effects as one batch.
 }
 
+void PrototypeWorld::DrawCaveDeathDust()
+{
+    if (!m_crystalCave)
+        return;
+    bool drawing = false;
+    const float scale = Scale(), halfWidth = m_renderer.Width() * .5f, halfHeight = m_renderer.Height() * .5f;
+    for (const auto &effect : m_caveDeathDust)
+    {
+        if (effect.remaining <= 0 || !effect.captured)
+            continue;
+        const V centre = View(effect.position);
+        const float x = halfWidth + centre.x * scale, y = halfHeight + centre.y * scale;
+        const float margin = scale * 4.f + 8.f; // Body height, drift and grain size included.
+        if (x < -margin || x > m_renderer.Width() + margin || y < -margin || y > m_renderer.Height() + margin)
+            continue;
+        const float elapsed = HitFeedback::DeathDustDuration - effect.remaining;
+        for (size_t i = 0; i < effect.origins.size(); ++i)
+        {
+            const auto random = [&](uint32_t salt) {
+                return (Hash(static_cast<int>(effect.seed ^ (static_cast<uint32_t>(i) * 7919u) ^ salt)) & 65535u) / 65535.f;
+            };
+            const float birth = HitFeedback::DeathDustDelay + random(61u) * HitFeedback::DeathDustEmission;
+            const float age = elapsed - birth;
+            if (age < 0)
+                continue;
+            const float fade = (std::clamp)(1.f - age / (HitFeedback::DeathDustDuration - birth), 0.f, 1.f);
+            const float angle = random(71u) * 6.2831853f, speed = .25f + random(83u) * .35f;
+            const float drift = (1.f - std::exp(-2.5f * age)) / 2.5f;
+            const auto &origin = effect.origins[i];
+            const V p = View({origin.x + (std::cos(angle) * speed + effect.direction.x * .22f) * drift,
+                              origin.y + (.35f + random(97u) * .45f) * age - .22f * age * age,
+                              origin.z + (std::sin(angle) * speed + effect.direction.z * .22f) * drift});
+            const float px = halfWidth + p.x * scale, py = halfHeight + p.y * scale;
+            const float r = (std::max)(.45f, scale * (.012f + random(101u) * .016f)) * (.55f + fade * .45f);
+            const float alpha = .88f * fade * fade * (std::clamp)(age / .025f, 0.f, 1.f);
+            if (alpha <= .001f || px < -r || px > m_renderer.Width() + r ||
+                py < -r || py > m_renderer.Height() + r)
+                continue;
+            if (!drawing)
+            {
+                m_renderer.SetDepthWrite(false);
+                drawing = true;
+            }
+            const float depth = -p.z / 1200.f;
+            const Color white{1.f, 1.f, 1.f, alpha};
+            m_renderer.DepthTriangle({px - r, py - r}, {px + r, py - r}, {px + r, py + r}, depth, depth, depth, white);
+            m_renderer.DepthTriangle({px - r, py - r}, {px + r, py + r}, {px - r, py + r}, depth, depth, depth, white);
+        }
+    }
+    if (drawing)
+        m_renderer.SetDepthWrite(true); // All visible grains in one depth-tested transparent batch.
+}
+
 void PrototypeWorld::Render()
 {
     if (m_crystalCave && m_caveMapOpen)
@@ -548,6 +601,7 @@ void PrototypeWorld::Render()
     DrawCaveMonsterAttackRanges();
     DrawPlayerAttackTrail();
     DrawCaveHitEffects();
+    DrawCaveDeathDust();
 
     m_faces.resize(cityFaces); // Keep static geometry; animated actors are rebuilt each frame.
     m_renderer.SetDepthEnabled(false);

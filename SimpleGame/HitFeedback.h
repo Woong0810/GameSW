@@ -18,6 +18,12 @@ inline constexpr float KnockbackDistance[] = {.45f, .30f, .25f, .40f};
 constexpr size_t EffectCapacity = 32;
 constexpr size_t SparkCount = 6;
 
+constexpr float DeathDustDuration = .85f;
+constexpr float DeathDustDelay = .035f;
+constexpr float DeathDustEmission = .12f;
+constexpr size_t DeathDustCapacity = 32;
+constexpr size_t DeathDustParticles = 48;
+
 inline float Advance(float remaining, float dt)
 {
     return (std::max)(0.f, remaining - (std::max)(0.f, dt));

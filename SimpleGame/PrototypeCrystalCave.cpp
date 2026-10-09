@@ -1066,6 +1066,73 @@ void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact)
               monster.spawn.id ^ static_cast<uint32_t>(m_playerAttackId)};
 }
 
+void PrototypeWorld::StartCaveDeathDust(CaveMonster &monster)
+{
+    monster.deathDustSlot = m_caveDeathDustCursor;
+    if (++m_caveDeathDustToken == 0)
+        ++m_caveDeathDustToken;
+    monster.deathDustToken = m_caveDeathDustToken;
+    auto &effect = m_caveDeathDust[m_caveDeathDustCursor];
+    m_caveDeathDustCursor = (m_caveDeathDustCursor + 1) % m_caveDeathDust.size();
+    effect = {};
+    effect.position = monster.position;
+    effect.direction = monster.hitDirection;
+    effect.remaining = HitFeedback::DeathDustDuration;
+    effect.seed = monster.spawn.id ^ static_cast<uint32_t>(m_playerAttackId);
+    effect.token = monster.deathDustToken;
+}
+
+void PrototypeWorld::CaptureCaveDeathDust(const CaveMonster &monster, size_t begin, size_t end)
+{
+    if (monster.hp > 0 || !monster.deathDustToken)
+        return;
+    auto &effect = m_caveDeathDust[monster.deathDustSlot];
+    if (effect.token != monster.deathDustToken || effect.remaining <= 0 || effect.captured)
+        return; // A wrapped pool slot must never capture a different corpse's mesh.
+
+    const auto area = [&](size_t i) {
+        const auto &v = m_faces[i].vertices;
+        const V a{v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z};
+        const V b{v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z};
+        const V cross{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+        return std::sqrt(cross.x * cross.x + cross.y * cross.y + cross.z * cross.z) * .5f;
+    };
+    const auto random = [&](size_t particle, uint32_t salt) {
+        return (Hash(static_cast<int>(effect.seed ^ (static_cast<uint32_t>(particle) * 7919u) ^ salt)) & 65535u) /
+               65535.f;
+    };
+    float total = 0;
+    for (size_t i = begin; i < end; ++i)
+        total += area(i);
+    effect.origins.fill(effect.position);
+    size_t particle = 0;
+    float cumulative = 0;
+    // Stratified, area-weighted points on the ACTUAL temporary box surface.
+    // Two linear face passes; no per-particle Actor, mesh copy or heap allocation.
+    for (size_t i = begin; i < end && particle < effect.origins.size(); ++i)
+    {
+        const float size = area(i);
+        if (size <= 1e-9f)
+            continue;
+        cumulative += size;
+        while (particle < effect.origins.size())
+        {
+            const float target = (static_cast<float>(particle) + random(particle, 17u)) * total /
+                                 static_cast<float>(effect.origins.size());
+            if (target > cumulative)
+                break;
+            const float u = std::sqrt(random(particle, 31u)), v = random(particle, 47u);
+            const float a = 1.f - u, b = u * (1.f - v), c = u * v;
+            const auto &vertices = m_faces[i].vertices;
+            effect.origins[particle] = {vertices[0].x * a + vertices[1].x * b + vertices[2].x * c,
+                                       vertices[0].y * a + vertices[1].y * b + vertices[2].y * c,
+                                       vertices[0].z * a + vertices[1].z * b + vertices[2].z * c};
+            ++particle;
+        }
+    }
+    effect.captured = true;
+}
+
 void PrototypeWorld::UpdateCaveKnockback(CaveMonster &monster, float dt)
 {
     if (monster.knockbackTime <= 0 || dt <= 0)
@@ -1129,12 +1196,17 @@ void PrototypeWorld::UpdateCaveHitFeedback(float dt)
     }
     for (auto &effect : m_caveHitEffects)
         effect.remaining = HitFeedback::Advance(effect.remaining, dt);
+    for (auto &effect : m_caveDeathDust)
+        effect.remaining = HitFeedback::Advance(effect.remaining, dt);
 }
 
 void PrototypeWorld::ClearCaveHitFeedback()
 {
     m_caveHitEffects = {};
     m_caveHitCursor = 0;
+    m_caveDeathDust = {};
+    m_caveDeathDustCursor = 0;
+    m_caveDeathDustToken = 0;
     m_playerAttackHitStop = 0;
     m_playerAttackHitStopApplied = false;
     for (auto &monster : m_caveMonsters)
@@ -1142,6 +1214,7 @@ void PrototypeWorld::ClearCaveHitFeedback()
         monster.hitTime = 0;
         monster.hitStopTime = monster.feedbackDt = monster.knockbackTime = 0;
         monster.knockbackThisFrame = false;
+        monster.deathDustToken = 0;
         monster.nextAttackRangeRefresh = 0;
         monster.displayedAttackPhase = -1;
     }
@@ -1179,6 +1252,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if (monster.hp == 0)
             {
                 monster.attackPhase = 0;
+                StartCaveDeathDust(monster);
                 const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
                 for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
                     if (i != victim)
@@ -1496,8 +1570,16 @@ void PrototypeWorld::BuildCaveMonsters()
             color.g = color.g * (1 - flash) + flash * .88f;
             color.b = color.b * (1 - flash) + flash * .62f;
             if (monster.hp <= 0)
+            {
+                const float whitening = .45f + .55f * (std::clamp)(
+                    (HitFeedback::RecoilDuration - monster.hitTime) / .08f, 0.f, 1.f);
+                color.r = color.r * (1.f - whitening) + whitening;
+                color.g = color.g * (1.f - whitening) + whitening;
+                color.b = color.b * (1.f - whitening) + whitening;
                 color.a *= HitFeedback::DeathOpacity(monster.hitTime);
+            }
         }
+        CaptureCaveDeathDust(monster, begin, m_faces.size());
     }
     m_currentActor = previousActor;
     m_capturingPlayer = previousCapture;

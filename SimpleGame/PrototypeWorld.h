@@ -328,6 +328,8 @@ private:
         V hitDirection{}; // Visual recoil and collision-checked knockback, away from the player.
         float hitStopTime = 0, feedbackDt = 0, knockbackTime = 0;
         bool knockbackThisFrame = false;
+        size_t deathDustSlot = 0;
+        uint64_t deathDustToken = 0;
 
         MonsterJudgment::State judgment{};
         size_t groupBegin = 0, groupEnd = 0;
@@ -384,6 +386,21 @@ private:
     void UpdateCaveKnockback(CaveMonster &monster, float dt);
     void ClearCaveHitFeedback();
     void DrawCaveHitEffects();
+    struct CaveDeathDust
+    {
+        V position{}, direction{};
+        std::array<V, HitFeedback::DeathDustParticles> origins{};
+        float remaining = 0;
+        uint32_t seed = 0;
+        uint64_t token = 0;
+        bool captured = false;
+    };
+    std::array<CaveDeathDust, HitFeedback::DeathDustCapacity> m_caveDeathDust{};
+    size_t m_caveDeathDustCursor = 0;
+    uint64_t m_caveDeathDustToken = 0;
+    void StartCaveDeathDust(CaveMonster &monster);
+    void CaptureCaveDeathDust(const CaveMonster &monster, size_t begin, size_t end);
+    void DrawCaveDeathDust();
     void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);
