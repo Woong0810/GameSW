@@ -11,6 +11,7 @@ namespace
 constexpr int ChunkCells = 16;
 constexpr float LootPickupRadius = 2.f;
 constexpr float LootRevealDelay = .3f;
+constexpr float LootVisualScale = 2.f;
 
 struct CaveVisionProfile
 {
@@ -1310,7 +1311,7 @@ void PrototypeWorld::BuildCaveLoot()
         if (!loot.dropped || loot.collected || loot.delay > 0)
             continue;
         const Point p = Project(loot.position);
-        const float margin = Scale() * .5f;
+        const float margin = Scale() * .5f * LootVisualScale;
         if (p.x < -margin || p.x > w + margin || p.y < -margin || p.y > h + margin)
             continue;
 
@@ -1318,13 +1319,14 @@ void PrototypeWorld::BuildCaveLoot()
                                               .3f, 1.f);
         const auto at = [&](int index) -> V {
             const auto &v = vertices[index];
-            return {loot.position.x + v.x, loot.position.y + .015f + v.y, loot.position.z + v.z};
+            return {loot.position.x + v.x * LootVisualScale,
+                    loot.position.y + .015f + v.y * LootVisualScale, loot.position.z + v.z * LootVisualScale};
         };
         for (int side = 0; side < 4; ++side)
         {
             const int a = side + 2, b = (side + 1) % 4 + 2;
             const float facet = brightness * (.8f + side * .05f);
-            const Color top{.55f * facet, .71f * facet, .54f * facet, 1};
+            const Color top = Tint(MagicStoneColor, facet);
             const Color bottom{top.r * .65f, top.g * .65f, top.b * .65f, 1};
             Tri(at(0), at(a), at(b), top, false);
             Tri(at(1), at(b), at(a), bottom, false);

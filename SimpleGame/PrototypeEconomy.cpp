@@ -134,9 +134,9 @@ void PrototypeWorld::DrawEconomyHud()
         m_renderer.Rect(x + 16 * u, sy, 538 * u, 96 * u,
                         selected ? Color{.18f, .22f, .22f, 1} : Color{.095f, .12f, .14f, 1});
         const float ix = x + 52 * u, iy = sy + 44 * u;
-        const Color stone = row ? Color{.38f, .65f, .78f, 1} : Color{.55f, .71f, .54f, 1};
+        const Color stone = count ? MagicStoneColor : Tint(MagicStoneColor, .4f);
         m_renderer.Polygon({{ix, iy - 24 * u}, {ix + 17 * u, iy}, {ix, iy + 24 * u}, {ix - 17 * u, iy}},
-                           count ? stone : muted);
+                           stone);
         text(x + 88 * u, sy + 12 * u, std::to_wstring(grade) + L"등급 마석  × " + std::to_wstring(count), white, 20);
 
         StoneAmount minimum = 0, maximum = 0;

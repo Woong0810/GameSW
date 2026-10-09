@@ -50,10 +50,18 @@ def main():
     scene = (root / 'SimpleGame/PrototypeScene.cpp').read_text(encoding='utf-8')
     inventory = (root / 'SimpleGame/PlayerInventory.cpp').read_text(encoding='utf-8')
     economy = (root / 'SimpleGame/PrototypeEconomy.cpp').read_text(encoding='utf-8')
+    exchange = (root / 'SimpleGame/PrototypeExchangeBlock.cpp').read_text(encoding='utf-8')
     keys = (root / 'SimpleGame/SimpleGame.cpp').read_text(encoding='utf-8')
     radius = float(re.search(r'LootPickupRadius = ([.\d]+)f', cave)[1])
     delay = float(re.search(r'LootRevealDelay = ([.\d]+)f', cave)[1])
     assert radius == 2 and delay == .3
+    visual_scale = float(re.search(r'LootVisualScale = ([.\d]+)f', cave)[1])
+    assert visual_scale == 2 and abs(.38 * visual_scale - .76) < 1e-6
+    rgb = re.search(r'MagicStoneColor\{([.\d]+)f, ([.\d]+)f, ([.\d]+)f, 1\}', header)
+    red, green, blue = map(float, rgb.groups())
+    assert red > 5 * green and red > 5 * blue
+    assert 'count ? MagicStoneColor : Tint(MagicStoneColor, .4f)' in economy
+    assert 'MagicStoneColor, false)' in exchange
 
     # Reserved slots and per-monster idempotency: no oldest-item replacement.
     loot = [Loot() for _ in range(12)]
@@ -137,6 +145,10 @@ def main():
     render = function(cave, 'BuildCaveLoot', 'UpdateCaveCombat')
     assert 'side < 4' in render and render.count('Tri(') == 2
     assert 'ActorScope' not in render and 'loot.collected || loot.delay > 0' in render
+    assert 'Tint(MagicStoneColor, facet)' in render
+    for axis in ('x', 'y', 'z'):
+        assert f'v.{axis} * LootVisualScale' in render
+    assert 'Scale() * .5f * LootVisualScale' in render
     assert 'm_faces.resize(cityFaces)' in scene
     print('PASS: synthetic loot lifecycle, pickup guards, inventory/exchange conservation, '
           'reserved slots, streaming/reset and static Z/render wiring. No game build/run.')

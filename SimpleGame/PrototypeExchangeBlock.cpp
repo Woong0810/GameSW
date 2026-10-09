@@ -56,7 +56,7 @@ void PrototypeWorld::BuildExchangeBlock()
     // Flat magic-stone / coin pictogram; no new currency denomination or exchange rate.
     panel(122, 4.55f, -82.40f, 4.8f, 1.6f, wood);
     Quad({120.5f, 5.9f, -82.35f}, {121, 5.35f, -82.35f}, {120.5f, 4.8f, -82.35f}, {120, 5.35f, -82.35f},
-         {.42f, .60f, .53f, 1}, false);
+         MagicStoneColor, false);
 
     for (int i = 0; i < 10; ++i)
     {

@@ -212,6 +212,8 @@ private:
         float sortDepth;
     };
 
+    // Regular monster magic stones share red regardless of grade; special stones are separate items.
+    static constexpr Color MagicStoneColor{.85f, .12f, .10f, 1};
     static std::uint32_t Hash(int value);
     static Color Tint(Color color, float amount);
     void Tri(V a, V b, V c, Color color, bool shade = true);
