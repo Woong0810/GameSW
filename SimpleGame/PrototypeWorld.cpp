@@ -232,6 +232,24 @@ void PrototypeWorld::StartPlayerAttack()
     SyncPlayerActor();
     m_playerAttackEquipmentTransform = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
     const auto &equipment = m_playerAttackEquipmentTransform;
+    const PlayerAttack::Vec origin{m_player.x, m_player.y, m_player.z};
+    const auto clipWall = [&](PlayerAttack::Vec point) {
+        if (!m_crystalCave || m_caveLayout.ClearSight({origin.x, origin.z}, {point.x, point.z}))
+            return point;
+        const float dx = point.x - origin.x, dz = point.z - origin.z;
+        float low = 0, high = 1;
+        for (int step = 0; step < 10; ++step)
+        {
+            const float middle = (low + high) * .5f;
+            if (m_caveLayout.ClearSight({origin.x, origin.z}, {origin.x + dx * middle, origin.z + dz * middle}))
+                low = middle;
+            else
+                high = middle;
+        }
+        point.x = origin.x + dx * low;
+        point.z = origin.z + dz * low;
+        return point;
+    };
 
     // Stationary, facing-locked swing: sample once per attack, not per render.
     for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
@@ -239,27 +257,12 @@ void PrototypeWorld::StartPlayerAttack()
         auto &blade = m_playerAttackPath[i];
         blade = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), equipment.position.x,
                                       equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw);
-        if (!m_crystalCave)
-            continue;
         for (auto &point : blade)
-        {
-            const float dx = point.x - m_player.x, dz = point.z - m_player.z;
-            if (m_caveLayout.ClearSight({m_player.x, m_player.z}, {point.x, point.z}))
-                continue;
-            float low = 0, high = 1;
-            for (int step = 0; step < 10; ++step)
-            {
-                const float middle = (low + high) * .5f;
-                if (m_caveLayout.ClearSight({m_player.x, m_player.z},
-                                           {m_player.x + dx * middle, m_player.z + dz * middle}))
-                    low = middle;
-                else
-                    high = middle;
-            }
-            point.x = m_player.x + dx * low;
-            point.z = m_player.z + dz * low;
-        }
+            point = clipWall(PlayerAttack::ExpandReach(point, origin));
     }
+    for (size_t i = 0; i < m_playerAttackCloseEdges.size(); ++i)
+        m_playerAttackCloseEdges[i] = clipWall(PlayerAttack::CloseEdge(
+            {origin.x, origin.y + .055f, origin.z}, m_facing, i));
     m_playerAttackPathReady = true;
     m_moving = false;
     m_playerWalkBlend = m_playerRunBlend = 0;

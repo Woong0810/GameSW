@@ -6,7 +6,7 @@
 #include <cmath>
 
 // Timing matches the baked Attack action. ImpactTime is its visual key, not
-// a damage event: only the cutting edge swept during StrikeBegin..StrikeEnd hits.
+// a damage event: sweep and close-front hits are active only during the strike.
 namespace PlayerAttack
 {
 constexpr float Duration = .9f;
@@ -15,6 +15,9 @@ constexpr float StrikeBegin = .28f;
 constexpr float StrikeEnd = .48f;
 constexpr float TrailLifetime = .14f;
 constexpr float EdgeRadius = .08f; // Small collision tolerance in metres.
+constexpr float ReachScale = 1.20f; // Expand the ribbon and sweep horizontally, not the weapon mesh.
+constexpr float CloseRange = 1.5f; // Fixed world metres, measured to the monster's ground centre.
+constexpr size_t CloseSteps = 24;
 constexpr size_t EdgePoints = 7;
 constexpr size_t SweepSteps = 48; // 240 Hz over the 0.2 s strike, independent of FPS.
 
@@ -33,6 +36,26 @@ inline float Dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 inline Vec Cross(Vec a, Vec b)
 {
     return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+
+inline Vec ExpandReach(Vec point, Vec origin)
+{
+    point.x = origin.x + (point.x - origin.x) * ReachScale;
+    point.z = origin.z + (point.z - origin.z) * ReachScale;
+    return point; // Preserve the slash's height and timing.
+}
+
+inline bool InCloseRange(float dx, float dz, float heading)
+{
+    return dx * dx + dz * dz <= CloseRange * CloseRange &&
+           dx * std::sin(heading) + dz * std::cos(heading) >= 0;
+}
+
+inline Vec CloseEdge(Vec origin, float heading, size_t index)
+{
+    constexpr float pi = 3.14159265359f;
+    const float angle = heading - pi * .5f + pi * static_cast<float>(index) / CloseSteps;
+    return {origin.x + std::sin(angle) * CloseRange, origin.y, origin.z + std::cos(angle) * CloseRange};
 }
 
 inline float Elapsed(float remaining)

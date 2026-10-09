@@ -91,9 +91,22 @@ void PrototypeWorld::DrawPlayerAttackTrail()
         m_renderer.DepthTriangle({p.x + x, p.y + y}, {q.x - x, q.y - y}, {p.x - x, p.y - y}, da, db, da, color);
     };
 
-    // Real 3D cutting-edge ribbon: no floor fan, no damage from old afterimages.
+    // Expanded 3D cutting-edge ribbon. Only the small close-front assist has
+    // a floor debug shape; old afterimages never cause damage.
     // One transparent batch, depth tested against the opaque world and actors.
     m_renderer.SetDepthWrite(false);
+    if (m_showHud && m_playerAttackTo > m_playerAttackFrom)
+    {
+        const PlayerAttack::Vec origin{m_player.x, m_player.y + .055f, m_player.z};
+        const Color fill{1.f, .23f, .08f, .12f}, border{1.f, .23f, .08f, .7f};
+        for (size_t i = 0; i < PlayerAttack::CloseSteps; ++i)
+        {
+            triangle(origin, m_playerAttackCloseEdges[i], m_playerAttackCloseEdges[i + 1], fill);
+            line(m_playerAttackCloseEdges[i], m_playerAttackCloseEdges[i + 1], border);
+        }
+        line(origin, m_playerAttackCloseEdges.front(), border);
+        line(origin, m_playerAttackCloseEdges.back(), border);
+    }
     for (size_t i = 0; i < PlayerAttack::SweepSteps; ++i)
     {
         PlayerAttack::Blade a{}, b{};

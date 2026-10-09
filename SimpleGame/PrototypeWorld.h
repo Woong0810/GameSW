@@ -352,6 +352,7 @@ private:
     float m_playerAttackFrom = -1, m_playerAttackTo = -1;
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
+    std::array<PlayerAttack::Vec, PlayerAttack::CloseSteps + 1> m_playerAttackCloseEdges{};
     PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
     void CancelPlayerAttack();
     void UpdatePlayerAttackSweep(float previousRemaining);

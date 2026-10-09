@@ -89,6 +89,8 @@ def main():
     header = (root/'SimpleGame/PlayerAttack.h').read_text()
     value = lambda name: float(re.search(rf'{name} = ([.\d]+)f', header)[1])
     start, end, lifetime, tolerance = [value(n) for n in ('StrikeBegin','StrikeEnd','TrailLifetime','EdgeRadius')]
+    reach_scale, close_range = value('ReachScale'), value('CloseRange')
+    assert reach_scale == 1.2 and close_range == 1.5
     settings = json.loads(Path(__file__).with_name('player_attack.json').read_text())
     assert settings['strike_begin'] == start and settings['strike_end'] == end
     steps = int(re.search(r'SweepSteps = (\d+)', header)[1])
@@ -113,7 +115,23 @@ def main():
         position = (pose[hand]@np.append(grip,1))[:3]*2.1
         path.append(edge@transform.T+position)
     path = np.asarray(path)
+    raw_path = path.copy()
+    path[:, :, (0,2)] *= reach_scale
+    assert np.allclose(path[:,:,1], raw_path[:,:,1])
+    assert np.allclose(path[:,:,(0,2)], raw_path[:,:,(0,2)]*1.2)
     assert np.isfinite(path).all() and abs(end-start-.2) < 1e-8
+
+    # Close-front assist is a fixed 1.5m forward semicircle, independent of
+    # ribbon contact. Both branches still share the strike/wall/hit-ID gates.
+    def close_front(dx, dz, heading):
+        return dx*dx+dz*dz <= close_range**2 and dx*np.sin(heading)+dz*np.cos(heading) >= 0
+    assert close_front(0,1.5,0) and not close_front(0,1.501,0)
+    assert not close_front(0,-.2,0)
+    for heading in (0.,.4,1.57,3.14,-2.4):
+        for angle, distance, expected in ((0,1.499,True),(0,1.501,False),
+                                          (np.pi/2-.001,1,True),(np.pi/2+.001,1,False),
+                                          (np.pi,.3,False)):
+            assert close_front(distance*np.sin(heading+angle),distance*np.cos(heading+angle),heading) == expected
 
     # Analytic triangle distances, including crossing, coplanar, parallel,
     # collapsed strips, vertex/edge contacts, and a capsule axis through a face.
@@ -150,6 +168,21 @@ def main():
     assert not hits(path,times,0,start,low,high,.32+tolerance)
     assert not hits(path,times,end,duration,low,high,.32+tolerance)
     assert not hits(path,times,start,end,low+20,high+20,.32+tolerance)
+    # Find a real close-front ground-centre outside the swept capsule surface:
+    # it must be eligible through the assist despite not touching the ribbon.
+    assist_only = None
+    for x,z in ((-.9,.5),(-1.,.3),(-.7,.8),(0.,.3),(.3,.3)):
+        near_low,near_high = np.array([x,.32,z]),np.array([x,.98,z])
+        if close_front(x,z,0) and not hits(path,times,start,end,near_low,near_high,.32+tolerance):
+            assist_only = (x,z)
+            break
+    assert assist_only is not None
+    # Assist cannot bypass timing, wall rejection, or an already-used hit ID.
+    assist_contact = lambda active, clear, last_id: active and clear and last_id != 1 and close_front(*assist_only,0)
+    assert assist_contact(True,True,0)
+    assert not assist_contact(False,True,0)
+    assert not assist_contact(True,False,0)
+    assert not assist_contact(True,True,1)
     # Shared strip geometry also supplies a conservative per-update broad phase.
     for a, b in strips(path,times,start,end):
         bounds = np.concatenate((a,b))
@@ -203,6 +236,10 @@ def main():
     assert 'axe.blade' in project
     assert world.count('UpdatePlayerAttackSweep(previousAttackTime);') == 1
     assert 'm_playerAttackPath' in world and 'm_renderer.PlayerBlade(' in world
+    assert 'clipWall(PlayerAttack::ExpandReach(point, origin))' in world
+    assert 'PlayerAttack::InCloseRange(' in cave and 'PlayerAttack::CloseEdge(' in world
+    assert cave.index('if (closeFront)') < cave.index('return false; // Cheap AABB')
+    assert 'm_playerAttackCloseEdges' in scene
     assert 'm_caveLayout.ClearSight(' in world and 'm_caveLayout.ClearSight(' in cave
     assert 'monster.lastPlayerAttack = m_playerAttackId;' in cave
     assert 'PlayerAttack::HitsCapsule(' in cave and 'PlayerAttack::Strip(' in cave
@@ -216,6 +253,8 @@ def main():
     assert 'CancelPlayerAttack();' in world and cave.count('CancelPlayerAttack();') >= 4
     print(json.dumps(dict(marker_points=7,marker_mesh_error_metres=float(marker_error),
                           sweep_steps=steps,strike=[start,end],trail_lifetime=lifetime,
+                          horizontal_reach_scale=reach_scale,close_front_metres=close_range,
+                          assist_only_test_position=assist_only,
                           skipped_frame_hit_once=True,rotation_scale_checks=True,
                           reference_capsule_geometry=True,static_wiring_checks=True),indent=2))
     print(f'Independent segment/triangle checks: 80; worst squared-distance error: {worst:.3g}')

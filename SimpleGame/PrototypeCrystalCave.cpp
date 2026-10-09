@@ -990,12 +990,16 @@ bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster) const
         monster.lastPlayerAttack == m_playerAttackId)
         return false;
 
+    const auto &p = monster.position;
+    const bool closeFront = PlayerAttack::InCloseRange(p.x - m_player.x, p.z - m_player.z, m_facing);
+    if (closeFront)
+        return m_caveLayout.ClearSight({m_player.x, m_player.z}, {p.x, p.z});
+
     const int type = static_cast<int>(monster.spawn.monster);
     const float radii[] = {.32f, .34f, .40f, .62f};
     const float heights[] = {CharacterDimensions::GoblinHeight, CharacterDimensions::GnomeHeight + .05f,
                             CharacterDimensions::GhoulHeight, CharacterDimensions::BladeWolfBodyTop};
     const float radius = radii[type];
-    const auto &p = monster.position;
     const float tolerance = PlayerAttack::EdgeRadius * m_playerAttackEquipmentTransform.scale;
     const float reach = radius + tolerance;
     const float cap = (std::min)(radius, heights[type] * .5f);
