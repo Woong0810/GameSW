@@ -4,18 +4,37 @@
 #include <cmath>
 #include <cstddef>
 
-// Visual-only prototype response. Does not change HP, AI, collision or time scale.
+// Bounded local hit response. Damage/Fear rules and global world time are unchanged.
 namespace HitFeedback
 {
 constexpr float RecoilDuration = .24f;
 constexpr float FlashDuration = .07f;
 constexpr float EffectDuration = .28f;
+constexpr float HitStopDuration = .045f;
+constexpr float KnockbackDuration = .16f;
+constexpr float KnockbackStep = .05f;
+constexpr float MonsterWalkRadius = 1.25f; // Same clearance as existing cave monster movement.
+inline constexpr float KnockbackDistance[] = {.45f, .30f, .25f, .40f};
 constexpr size_t EffectCapacity = 32;
 constexpr size_t SparkCount = 6;
 
 inline float Advance(float remaining, float dt)
 {
     return (std::max)(0.f, remaining - (std::max)(0.f, dt));
+}
+
+inline float ConsumePause(float &remaining, float dt)
+{
+    dt = (std::max)(0.f, dt);
+    const float paused = (std::clamp)(remaining, 0.f, dt);
+    remaining = Advance(remaining, dt);
+    return dt - paused; // Preserve the active part when a frame crosses the pause end.
+}
+
+inline float KnockbackProgress(float remaining)
+{
+    const float t = (std::clamp)(1.f - remaining / KnockbackDuration, 0.f, 1.f);
+    return t * (2.f - t); // Integrated ease-out distance; independent of frame rate.
 }
 
 inline float Recoil(float remaining)

@@ -226,6 +226,8 @@ void PrototypeWorld::StartPlayerAttack()
     }
 
     m_playerAttackTime = PlayerAttack::Duration;
+    m_playerAttackHitStop = 0;
+    m_playerAttackHitStopApplied = false;
     if (++m_playerAttackId == 0)
         ++m_playerAttackId;
     m_playerAttackFrom = m_playerAttackTo = -1;
@@ -271,6 +273,8 @@ void PrototypeWorld::StartPlayerAttack()
 void PrototypeWorld::CancelPlayerAttack()
 {
     m_playerAttackTime = 0;
+    m_playerAttackHitStop = 0;
+    m_playerAttackHitStopApplied = false;
     m_playerAttackFrom = m_playerAttackTo = -1;
     m_playerAttackPathReady = false;
 }
@@ -337,7 +341,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     // Advance once in both city and cave. Sweep every crossed strike sample,
     // even when a long frame skips the entire strike interval.
     const float previousAttackTime = m_playerAttackTime;
-    m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - (std::max)(0.f, dt));
+    const float playerAttackDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
+    m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
     if (m_crystalCave)
     {

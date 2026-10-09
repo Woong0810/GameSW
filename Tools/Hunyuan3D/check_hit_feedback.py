@@ -49,7 +49,8 @@ def main():
     assert abs(flash(recoil_time-flash_time)) < 1e-8 and flash(0) == 0
     assert advance(recoil_time, -1) == recoil_time and advance(effect_time, 1.5) == 0
     assert 'remaining / .10f' in header
-    # Visual lean keeps ground vertices fixed, never moving the logical body.
+    # Visual lean anchors ground vertices relative to the body. Physical
+    # knockback is a separate collision-checked position update.
     ground = np.array([2., 0., 3.])
     for remaining in np.linspace(0, recoil_time, 31):
         above = max(0, ground[1])
@@ -104,7 +105,7 @@ def main():
     assert 'monster.lastPlayerAttack = m_playerAttackId;' in combat
     assert 'if (monster.hp <= 0)\n            continue;' in combat
     assert 'ObserveCaveDeath(m_caveMonsters[i], victim);' in combat
-    assert 'monster.hp > 0 && active && stepTime > 0' in cave
+    assert 'monster.hp > 0 && active && monsterStep > 0' in cave
     assert 'monster.hp > 0 && monster.active && distanceSquared' in cave
     assert 'color.a *= HitFeedback::DeathOpacity(monster.hitTime);' in cave
     assert 'aboveGround * .18f * recoil' in cave and 'aboveGround * .05f * recoil' in cave

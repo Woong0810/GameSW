@@ -325,7 +325,9 @@ private:
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
         float hitTime = 0;
-        V hitDirection{}; // Visual lean direction only; never offsets the collision body.
+        V hitDirection{}; // Visual recoil and collision-checked knockback, away from the player.
+        float hitStopTime = 0, feedbackDt = 0, knockbackTime = 0;
+        bool knockbackThisFrame = false;
 
         MonsterJudgment::State judgment{};
         size_t groupBegin = 0, groupEnd = 0;
@@ -356,6 +358,8 @@ private:
     int m_cavePlayerDamage = 20;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_playerAttackTime = 0;
+    float m_playerAttackHitStop = 0;
+    bool m_playerAttackHitStopApplied = false; // At most one local pause per swing, even on multiple targets.
     uint64_t m_playerAttackId = 0;
     bool m_playerAttackPathReady = false;
     float m_playerAttackFrom = -1, m_playerAttackTo = -1;
@@ -377,6 +381,7 @@ private:
     size_t m_caveHitCursor = 0;
     void StartCaveHitFeedback(CaveMonster &monster, V contact);
     void UpdateCaveHitFeedback(float dt);
+    void UpdateCaveKnockback(CaveMonster &monster, float dt);
     void ClearCaveHitFeedback();
     void DrawCaveHitEffects();
     void DrawCaveMonsterAttackRanges();

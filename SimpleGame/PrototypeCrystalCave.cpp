@@ -1045,19 +1045,88 @@ void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact)
     monster.hitTime = HitFeedback::RecoilDuration;
     monster.hitDirection = {distance > .001f ? dx / distance : std::sin(m_facing), 0,
                             distance > .001f ? dz / distance : std::cos(m_facing)};
+    monster.hitStopTime = HitFeedback::HitStopDuration;
+    monster.feedbackDt = 0; // A newly hit monster cannot advance/retaliate in this same update.
+    monster.knockbackTime = HitFeedback::KnockbackDuration;
+    monster.knockbackThisFrame = true;
+    monster.moving = false;
+    monster.route.clear();
+    monster.waypoint = 0;
+    monster.routeTimer = monster.nextDirectCheck = 0;
+
+    if (!m_playerAttackHitStopApplied && m_playerAttackTime > 0)
+    {
+        m_playerAttackHitStop = HitFeedback::HitStopDuration;
+        m_playerAttackHitStopApplied = true;
+    }
+
     auto &effect = m_caveHitEffects[m_caveHitCursor];
     m_caveHitCursor = (m_caveHitCursor + 1) % m_caveHitEffects.size();
     effect = {contact, monster.hitDirection, HitFeedback::EffectDuration,
               monster.spawn.id ^ static_cast<uint32_t>(m_playerAttackId)};
 }
 
+void PrototypeWorld::UpdateCaveKnockback(CaveMonster &monster, float dt)
+{
+    if (monster.knockbackTime <= 0 || dt <= 0)
+        return;
+
+    const float previous = monster.knockbackTime;
+    monster.knockbackTime = HitFeedback::Advance(previous, dt);
+    const float distance = HitFeedback::KnockbackDistance[static_cast<int>(monster.spawn.monster)] *
+                           (HitFeedback::KnockbackProgress(monster.knockbackTime) -
+                            HitFeedback::KnockbackProgress(previous));
+    const int steps = (std::max)(1, static_cast<int>(std::ceil(distance / HitFeedback::KnockbackStep)));
+    const float travel = distance / steps;
+    const auto from = [&]() -> CrystalCaveLayout::Point { return {monster.position.x, monster.position.z}; };
+    const auto destination = [&](float amount) -> CrystalCaveLayout::Point {
+        return {monster.position.x + monster.hitDirection.x * amount,
+                monster.position.z + monster.hitDirection.z * amount};
+    };
+
+    // Never jump straight to the final destination or slide/bounce around a wall.
+    // Each <=5cm substep uses the existing body-clearance traversal test.
+    for (int i = 0; i < steps; ++i)
+    {
+        float allowed = travel;
+        const bool blocked = !m_caveLayout.ClearWalk(from(), destination(travel), HitFeedback::MonsterWalkRadius);
+        if (blocked)
+        {
+            float low = 0, high = travel;
+            for (int search = 0; search < 8; ++search)
+            {
+                const float mid = (low + high) * .5f;
+                if (m_caveLayout.ClearWalk(from(), destination(mid), HitFeedback::MonsterWalkRadius))
+                    low = mid;
+                else
+                    high = mid;
+            }
+            allowed = low;
+        }
+        const auto next = destination(allowed);
+        monster.position.x = next.x;
+        monster.position.z = next.z;
+        if (blocked)
+        {
+            monster.knockbackTime = 0; // Discard blocked distance; no stored impulse at the wall.
+            break;
+        }
+    }
+    monster.nextAttackRangeRefresh = monster.nextVisionRefresh = monster.nextDirectCheck = 0;
+}
+
 void PrototypeWorld::UpdateCaveHitFeedback(float dt)
 {
     // Age BEFORE accepting new hits so even a long frame shows a fresh response.
-    // Full dt, not the AI's capped step; the map pauses this together with combat.
+    // Full dt minus local hitstop, not the AI's capped step. The map pauses combat.
     for (auto &monster : m_caveMonsters)
+    {
+        monster.feedbackDt = HitFeedback::ConsumePause(monster.hitStopTime, dt);
+        monster.knockbackThisFrame = monster.knockbackTime > 0;
         if (monster.hitTime > 0)
-            monster.hitTime = HitFeedback::Advance(monster.hitTime, dt);
+            monster.hitTime = HitFeedback::Advance(monster.hitTime, monster.feedbackDt);
+        UpdateCaveKnockback(monster, monster.feedbackDt);
+    }
     for (auto &effect : m_caveHitEffects)
         effect.remaining = HitFeedback::Advance(effect.remaining, dt);
 }
@@ -1066,9 +1135,13 @@ void PrototypeWorld::ClearCaveHitFeedback()
 {
     m_caveHitEffects = {};
     m_caveHitCursor = 0;
+    m_playerAttackHitStop = 0;
+    m_playerAttackHitStopApplied = false;
     for (auto &monster : m_caveMonsters)
     {
         monster.hitTime = 0;
+        monster.hitStopTime = monster.feedbackDt = monster.knockbackTime = 0;
+        monster.knockbackThisFrame = false;
         monster.nextAttackRangeRefresh = 0;
         monster.displayedAttackPhase = -1;
     }
@@ -1132,6 +1205,9 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.attackPhase = 0;
             continue;
         }
+        const float actionDt = (std::min)(dt, monster.feedbackDt);
+        if (actionDt <= 0)
+            continue; // Local hitstop only; other monsters/global protection clocks keep running.
         const int type = static_cast<int>(monster.spawn.monster);
         const auto &attack = MonsterAttack::Profiles[type];
         const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
@@ -1149,7 +1225,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             }
             continue;
         }
-        monster.attackTime -= dt;
+        monster.attackTime -= actionDt;
         if (monster.attackTime > 0)
             continue;
         if (monster.attackPhase == 1)
@@ -1246,14 +1322,16 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                     m_sceneGraph.SetEnabled(monster.actor, false);
                 continue;
             }
-            if (monster.hp > 0 && active && stepTime > 0 && monster.attackPhase == 0 && m_caveProtection <= 0 &&
-                m_cavePlayerHp > 0)
-                ThinkCaveMonster(monster, stepTime, routeBudget, sightBudget);
+            const float monsterStep = (std::min)(stepTime, monster.feedbackDt);
+            const bool reacting = monster.knockbackThisFrame || monster.knockbackTime > 0;
+            if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
+                m_caveProtection <= 0 && m_cavePlayerHp > 0)
+                ThinkCaveMonster(monster, monsterStep, routeBudget, sightBudget);
             // Groups share activation only; each individual owns its patrol decisions.
-            if (monster.hp > 0 && active && stepTime > 0 && monster.attackPhase == 0 &&
+            if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
                 monster.state == CaveMonster::State::Roam)
             {
-                monster.timer -= stepTime;
+                monster.timer -= monsterStep;
                 if (monster.timer <= 0)
                 {
                     monster.moving = !monster.moving;
@@ -1268,7 +1346,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 if (monster.moving)
                 {
                     const float distance =
-                        stepTime * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
+                        monsterStep * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
                     const float x = monster.position.x - std::sin(monster.heading) * distance;
                     const float z = monster.position.z + std::cos(monster.heading) * distance;
                     if (m_caveLayout.Walkable(x, z, 1.25f) &&
@@ -1403,7 +1481,8 @@ void PrototypeWorld::BuildCaveMonsters()
                 const auto point = transform.Apply({v.x, v.y, v.z});
                 v = {point.x, point.y, point.z};
                 // Upper-body shear/squash gives the temporary boxes a readable
-                // recoil. Ground vertices and logical position/collision stay fixed.
+                // recoil relative to the collision-checked knockback position.
+                // Recoil alone never shifts ground vertices or the collider.
                 const float aboveGround = (std::max)(0.f, v.y - monster.position.y);
                 v.x += monster.hitDirection.x * aboveGround * .18f * recoil;
                 v.z += monster.hitDirection.z * aboveGround * .18f * recoil;
