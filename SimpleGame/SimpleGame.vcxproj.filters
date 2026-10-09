@@ -82,7 +82,10 @@
     <ClCompile Include="PlayerInventory.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SystemMessageLog.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeEconomy.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeInventoryHud.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerInventory.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="PlayerStats.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="InventoryUiLayout.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="SystemMessageLog.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeNpcs.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeActors.cpp"><Filter>소스 파일</Filter></ClCompile>

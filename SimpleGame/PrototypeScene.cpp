@@ -620,6 +620,15 @@ void PrototypeWorld::Render()
 
     m_renderer.EndScene();
 
+    // Do not rasterize obscured world labels behind a modal inventory (bounded text-cache budget).
+    if (m_inventoryOpen)
+    {
+        DrawEconomyHud();
+        DrawSystemMessages();
+        m_renderer.Flush(false);
+        return;
+    }
+
     // A small locator remains visible through tall buildings without changing their rendering.
     const Point player =
         Project({m_player.x, m_player.y + CharacterDimensions::PlayerHeight + .3f, m_player.z});

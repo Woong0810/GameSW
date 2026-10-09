@@ -35,7 +35,7 @@ struct ExchangeQuote
     StoneAmount gross = 0, fee = 0, net = 0;
 };
 
-// Owns both the wallet and individual stones; drawing/input live in PrototypeEconomy.cpp.
+// Owns wallet/individual stones. Input is in PrototypeEconomy.cpp; UI in PrototypeInventoryHud.cpp.
 class PlayerInventory
 {
 public:

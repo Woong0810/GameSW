@@ -50,6 +50,7 @@ def main():
     scene = (root / 'SimpleGame/PrototypeScene.cpp').read_text(encoding='utf-8')
     inventory = (root / 'SimpleGame/PlayerInventory.cpp').read_text(encoding='utf-8')
     economy = (root / 'SimpleGame/PrototypeEconomy.cpp').read_text(encoding='utf-8')
+    inventory_hud = (root / 'SimpleGame/PrototypeInventoryHud.cpp').read_text(encoding='utf-8')
     exchange = (root / 'SimpleGame/PrototypeExchangeBlock.cpp').read_text(encoding='utf-8')
     keys = (root / 'SimpleGame/SimpleGame.cpp').read_text(encoding='utf-8')
     radius = float(re.search(r'LootPickupRadius = ([.\d]+)f', cave)[1])
@@ -60,7 +61,7 @@ def main():
     rgb = re.search(r'MagicStoneColor\{([.\d]+)f, ([.\d]+)f, ([.\d]+)f, 1\}', header)
     red, green, blue = map(float, rgb.groups())
     assert red > 5 * green and red > 5 * blue
-    assert 'count ? MagicStoneColor : Tint(MagicStoneColor, .4f)' in economy
+    assert 'count ? MagicStoneColor : Tint(MagicStoneColor, .4f)' in inventory_hud
     assert 'MagicStoneColor, false)' in exchange
 
     # Reserved slots and per-monster idempotency: no oldest-item replacement.

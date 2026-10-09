@@ -176,6 +176,8 @@
     <ClInclude Include="CrystalCaveLayout.h" />
     <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
+    <ClInclude Include="PlayerStats.h" />
+    <ClInclude Include="InventoryUiLayout.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
@@ -200,6 +202,7 @@
     <ClCompile Include="PlayerInventory.cpp" />
     <ClCompile Include="SystemMessageLog.cpp" />
     <ClCompile Include="PrototypeEconomy.cpp" />
+    <ClCompile Include="PrototypeInventoryHud.cpp" />
     <ClCompile Include="PrototypeNpcs.cpp" />
     <ClCompile Include="PrototypeActors.cpp" />
     <ClCompile Include="PrototypeBuildingLibrary.cpp" />

@@ -298,8 +298,14 @@ void SpecialKey(int key, int, int)
 
 void Wheel(int, int direction, int, int)
 {
-    if (world)
+    if (world && !world->EconomyScroll(direction))
         world->Zoom(direction);
+}
+
+void Mouse(int button, int state, int x, int y)
+{
+    if (world && button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
+        world->EconomyClick(x, y);
 }
 }
 
@@ -388,6 +394,7 @@ int main(int argc, char **argv)
     glutKeyboardUpFunc(KeyUp);
     glutSpecialFunc(SpecialKey);
     glutMouseWheelFunc(Wheel);
+    glutMouseFunc(Mouse);
     glutCloseFunc(Release);
     glutIgnoreKeyRepeat(1);
     lastTick = std::chrono::steady_clock::now();
@@ -401,6 +408,7 @@ int main(int argc, char **argv)
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"
+        << "Inventory: click +/- or 1-3 to expand status; wheel scrolls details; click rows/stones for information.\n"
         << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
         << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
         << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
@@ -415,7 +423,8 @@ int main(int argc, char **argv)
         << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
         << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
         << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
-        << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys/wheel remain active.\n"
+        << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys remain active.\n"
+        << "Inventory consumes the wheel (no camera zoom); cave monsters/time are NOT paused.\n"
         << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
     glutMainLoop();
 

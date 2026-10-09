@@ -80,6 +80,7 @@ void PrototypeWorld::TravelDistrict()
 {
     // Scene switches retain the expedition wallet and clock; K still explicitly resets a scene.
     const auto inventory = m_inventory;
+    const auto stats = m_playerStats;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
     const double minutes = m_gameMinutes;
@@ -87,6 +88,7 @@ void PrototypeWorld::TravelDistrict()
     const float speed = m_playerSpeedMultiplier;
     SelectDistrictWorld(m_activeDistrict == 7 ? 5 : 7);
     m_inventory = inventory;
+    m_playerStats = stats;
     m_exchangePolicy = policy;
     m_systemMessages = messages;
     m_gameMinutes = minutes;

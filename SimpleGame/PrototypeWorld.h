@@ -9,6 +9,7 @@
 #include "NpcSimulation.h"
 #include "NpcCollision.h"
 #include "PlayerInventory.h"
+#include "PlayerStats.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
 #include "MonsterJudgment.h"
@@ -32,6 +33,8 @@ public:
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);
+    bool EconomyClick(int x, int y);
+    bool EconomyScroll(int direction);
     bool InteractExchange();
     void PreviewStatusMessage();
 
@@ -523,10 +526,13 @@ private:
     void DrawTransportHud();
 
     PlayerInventory m_inventory;
+    PlayerStatus::Stats m_playerStats;
     ExchangePolicy m_exchangePolicy;
     SystemMessageLog m_systemMessages;
     bool m_inventoryOpen = false, m_exchangeOpen = false;
     int m_exchangeGrade = 0;
+    int m_statusGroup = 0, m_statusScroll = 0, m_selectedStat = 0;
+    int m_selectedStoneGrade = 9;
     ActorId m_exchangeActor = 0;
     V m_exchangeApproach{};
     std::wstring m_exchangeResult;
@@ -535,6 +541,8 @@ private:
     void UpdateEconomy(float dt);
     void ConfirmExchange();
     void DrawEconomyHud();
+    void DrawInventoryStatus();
+    void SelectStatusGroup(int group);
     void DrawSystemMessages();
 
     struct NpcBlock

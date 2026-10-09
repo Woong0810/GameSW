@@ -41,6 +41,9 @@ void PrototypeWorld::ResetActors()
     m_transportMenu = m_transportDestination = -1;
     m_transportMessage.clear();
     m_inventory.ResetPrototype();
+    m_playerStats.ResetPrototype();
+    m_statusGroup = m_statusScroll = m_selectedStat = 0;
+    m_selectedStoneGrade = 9;
     m_exchangePolicy = {};
     m_inventoryOpen = m_exchangeOpen = false;
     m_exchangeGrade = 0;

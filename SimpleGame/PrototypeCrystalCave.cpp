@@ -62,6 +62,7 @@ void PrototypeWorld::ClearCaveGeometry()
     // Geometry cache recycling is not a new expedition: retain ground rewards.
     auto loot = std::move(m_caveLoot);
     const auto inventory = m_inventory;
+    const auto stats = m_playerStats;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
     const double minutes = m_gameMinutes;
@@ -90,6 +91,7 @@ void PrototypeWorld::ClearCaveGeometry()
     m_caveBuiltChunks = 0;
     m_houses = 0;
     m_inventory = inventory;
+    m_playerStats = stats;
     m_exchangePolicy = policy;
     m_systemMessages = messages;
     m_gameMinutes = minutes;
@@ -120,7 +122,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveScents.clear();
     m_caveHasPlayerSample = false;
     m_caveTestRegion = -1;
-    m_cavePlayerHp = 100;
+    m_cavePlayerHp = m_playerStats.MaxHp();
+    m_cavePlayerDamage = m_playerStats.PhysicalAttack();
     m_caveAiTime = 0;
     m_caveProtection = 5.f;
     m_caveInvulnerability = 0;
@@ -1826,12 +1829,14 @@ void PrototypeWorld::ReturnFromCrystalCave()
         [](const CaveLoot &loot) { return loot.dropped && !loot.collected; }));
     m_caveMonsters.clear();
     const auto inventory = m_inventory;
+    const auto stats = m_playerStats;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
     const double minutes = m_gameMinutes;
     const bool paused = m_npcPaused;
     SelectDistrictWorld(7);
     m_inventory = inventory;
+    m_playerStats = stats;
     m_exchangePolicy = policy;
     m_systemMessages = messages;
     m_gameMinutes = minutes;
@@ -1952,7 +1957,7 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Rect(20, 20, w - 40, 68, {.025f, .04f, .07f, .94f});
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
     m_renderer.Text(36, 60,
-                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / 100 · Space 공격 " +
+                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · Space 공격 " +
                         std::to_wstring(m_cavePlayerDamage) + L" · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"

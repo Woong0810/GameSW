@@ -1,0 +1,167 @@
+"""Read-only Python reference and C++ source/layout wiring checks.
+
+Does not compile C++, launch the game, or validate actual OpenGL/font rendering.
+"""
+from collections import Counter
+from pathlib import Path
+import math
+import re
+import xml.etree.ElementTree as ET
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding='utf-8')
+
+
+def function(source, name, following):
+    return source.split(f'PrototypeWorld::{name}(', 1)[1].split(f'PrototypeWorld::{following}(', 1)[0]
+
+
+def main():
+    stats = read('SimpleGame/PlayerStats.h')
+    pattern = (r'\{Stat::(\w+),\s*Group::(\w+),\s*L"([^"]+)",\s*([.\d]+)f,\s*([.\d]+)f,'
+               r'\s*L"([^"]+)",\s*(true|false),\s*(true|false)\}')
+    entries = re.findall(pattern, stats)
+    assert len(entries) == 32
+    assert len({row[0] for row in entries}) == 32
+    assert Counter(row[1] for row in entries) == {'Body': 10, 'Mind': 8, 'Ability': 14}
+    definitions = {key: (group, name, float(weight), float(initial), group_ref, weight_ref)
+                   for key, group, name, weight, initial, _, group_ref, weight_ref in entries}
+    assert {key for key, row in definitions.items() if row[4] == 'true'} == {
+        'Strength', 'Obsession', 'Dexterity'}
+    assert {key for key, row in definitions.items() if row[5] == 'true'} == {
+        'Dexterity', 'MagicResistance'}
+
+    # Deliberately separate additive sources, muscle correction, aggregates and derived outputs.
+    base = {key: row[3] for key, row in definitions.items()}
+
+    def values(*sources):
+        raw = {key: max(0, sum(source.get(key, 0) for source in sources)) for key in base}
+        result = raw.copy()
+        result['Strength'] *= 1 + raw['MuscleMass'] * .01
+        return result
+
+    def totals(result):
+        return {group: sum(result[key] * row[2] for key, row in definitions.items() if row[0] == group)
+                for group in ('Body', 'Mind', 'Ability')}
+
+    result = values(base)
+    assert totals(result) == {'Body': 54.5, 'Mind': 34, 'Ability': 47.5}
+    attack = lambda v: math.floor(10 + v['Strength'] * .5 + .5)
+    hp = lambda v: max(1, math.floor(v['Endurance'] * 10 + .5))
+    carry = lambda v: 20 + v['Strength'] * 2.5
+    assert attack(result) == 20 and hp(result) == 100 and carry(result) == 70
+    sums = totals(result)
+    assert math.floor(sums['Body'] * .5 + sums['Mind'] * .3 + sums['Ability'] * .2 + 2 + .5) == 49
+    assert totals(values(base, {'Dexterity': 1}))['Ability'] == sums['Ability'] + .5
+    assert totals(values(base, {'MagicResistance': 1}))['Ability'] == sums['Ability'] + 3
+    modified = values(base, {'Strength': 2}, {'Strength': 4}, {'MuscleMass': 10}, {'Strength': -1})
+    assert math.isclose(modified['Strength'], 27.5)
+    assert modified['Agility'] == base['Agility']  # Strength does not increase unrelated substats.
+    assert values(base, {'Strength': -100})['Strength'] == 0
+    assert hp(values(base, {'Endurance': -100})) == 1
+    for expression in ('Raw(Stat::MuscleMass) * .01f', 'Value(Stat::Strength) * .5f',
+                       'Value(Stat::Endurance) * 10.f', 'Value(Stat::Strength) * 2.5f',
+                       'Value(definition.id) * definition.weight', 'std::isfinite(value)'):
+        assert expression in stats, expression
+
+    # Documentation table must match all 32 actual seeds/weights, not a hand-waved list.
+    doc = read('PLAYER_STATS_AND_INVENTORY.md')
+    doc_rows = re.findall(r'^\| ([^|]+) \| ([\d.]+) \| ([\d.]+) \|', doc, re.M)
+    documented = {name.strip(): (float(initial), float(weight)) for name, initial, weight in doc_rows}
+    assert len(documented) == 32
+    for _, name, weight, initial, *_ in definitions.values():
+        assert documented[name] == (initial, weight), name
+    for note in ('공식 회차 본문을 확보하지 못', '자체 설계', '미구현', '정지하지 않는다', '실제 3D 모델 미리보기'):
+        assert note in doc, note
+
+    layout = read('SimpleGame/InventoryUiLayout.h')
+
+    def rect(method, **parameters):
+        block = layout.split(f'static Rect {method}(', 1)[1].split('}', 1)[0]
+        expressions = block.split('return {', 1)[1].split(',')
+        values_ = []
+        for expression in expressions:
+            expression = re.sub(r'(?<=[\d.])f\b', '', expression.strip())
+            expression = expression.replace('slot / 5', 'slot // 5')  # C++ integer division.
+            for key, value in parameters.items():
+                expression = re.sub(rf'\b{key}\b', str(value), expression)
+            assert re.fullmatch(r'[\d.()+*/%\s-]+', expression), expression
+            values_.append(eval(expression, {'__builtins__': {}}, {}))
+        return tuple(values_)
+
+    def contains(r, px, py):
+        x, y, w, h = r
+        return x <= px < x + w and y <= py < y + h
+
+    controls = [rect('Close'), rect('ScrollUp'), rect('ScrollDown'), rect('ExchangeConfirm')]
+    controls += [rect('GroupButton', group=i) for i in range(3)]
+    controls += [rect('Item', slot=i) for i in range(20)]
+    controls += [rect('DetailRow', row=i) for i in range(10)]
+    controls += [rect('ExchangeGrade', button=i) for i in range(3)]
+    for width, height in ((640, 400), (1280, 800), (1920, 1080), (1280, 1024), (2560, 1080), (900, 1600)):
+        scale = max(.01, min(width / 1280, height / 800))
+        left, top = (width - 1200 * scale) * .5, (height - 800 * scale) * .5 + 100 * scale
+        assert 0 <= left and left + 1200 * scale <= width
+        assert top + 550 * scale <= height - 126 * scale
+        # Footer raster height is conservatively budgeted at 16 local pixels.
+        assert top + (556 + 16) * scale <= height - 126 * scale
+        for r in controls:
+            x, y, w, h = r
+            assert 0 <= x and x + w <= 1200 and 0 <= y and y + h <= 550
+            assert not contains(r, x + w, y) and not contains(r, x, y + h)
+            screen_x, screen_y = int(left + (x + w * .5) * scale), int(top + (y + h * .5) * scale)
+            assert contains(r, (screen_x - left) / scale, (screen_y - top) / scale)
+    assert len({rect('Item', slot=i)[:2] for i in range(20)}) == 20
+    for count in (0, 8, 10, 14):
+        scroll = 0
+        for _ in range(100):
+            scroll = min(max(0, count - 10), max(0, scroll + 1))
+        assert scroll == max(0, count - 10)
+        for _ in range(100):
+            scroll = min(max(0, count - 10), max(0, scroll - 1))
+        assert scroll == 0
+
+    economy = read('SimpleGame/PrototypeEconomy.cpp')
+    hud = read('SimpleGame/PrototypeInventoryHud.cpp')
+    keys = read('SimpleGame/SimpleGame.cpp')
+    scene = read('SimpleGame/PrototypeScene.cpp')
+    cave = read('SimpleGame/PrototypeCrystalCave.cpp')
+    actors = read('SimpleGame/PrototypeActors.cpp')
+    district = read('SimpleGame/PrototypeRavigion.cpp')
+    assert "if (m_inventoryOpen)\n            m_caveMapOpen = false;" in economy
+    assert 'm_statusGroup == group ? -1 : group' in economy
+    assert 'SelectStatusGroup(key - \'1\')' in economy
+    assert 'glutMouseFunc(Mouse)' in keys and 'GLUT_LEFT_BUTTON' in keys and 'GLUT_DOWN' in keys
+    assert 'world && !world->EconomyScroll(direction)' in keys
+    for method in ('Close', 'GroupButton', 'Item', 'DetailRow', 'ScrollUp', 'ScrollDown',
+                   'ExchangeGrade', 'ExchangeConfirm'):
+        assert f'Layout::{method}(' in hud and f'Layout::{method}(' in economy, method
+    assert 'if (!m_exchangeOpen)' in hud  # No misleading active stat buttons during exchange.
+    assert 'm_inventory.Quote(m_exchangeGrade, m_exchangePolicy)' in hud
+    assert 'm_inventory.Exchange(m_exchangeGrade, m_exchangePolicy)' in economy
+    assert 'm_cavePlayerDamage = m_playerStats.PhysicalAttack()' in cave
+    assert 'm_cavePlayerHp = m_playerStats.MaxHp()' in cave
+    assert 'm_playerStats.ResetPrototype()' in actors
+    for block in (function(cave, 'ClearCaveGeometry', 'EnterCrystalCave'),
+                  function(cave, 'ReturnFromCrystalCave', 'LabyrinthKey'),
+                  function(district, 'TravelDistrict', 'InteractDistrict')):
+        assert 'const auto stats = m_playerStats' in block and 'm_playerStats = stats' in block
+    modal = scene.split('// Do not rasterize obscured world labels', 1)[1].split('const Point player', 1)[0]
+    assert 'DrawEconomyHud()' in modal and 'DrawSystemMessages()' in modal and 'return;' in modal
+
+    for filename in ('SimpleGame.vcxproj', 'SimpleGame.vcxproj.filters'):
+        project = ET.fromstring(read('SimpleGame/' + filename))
+        includes = [node.attrib['Include'] for node in project.findall('.//*[@Include]')]
+        for filename_ in ('PlayerStats.h', 'InventoryUiLayout.h', 'PrototypeInventoryHud.cpp'):
+            assert includes.count(filename_) == 1
+    print('PASS: 32 stat definitions/docs, additive sources, aggregates, damage 20 / HP 100, '
+          'layout/click boundaries at 6 resolutions, scroll bounds, modal routing, exchange, '
+          'scene persistence and project XML. No C++ build/game run.')
+
+
+if __name__ == '__main__':
+    main()

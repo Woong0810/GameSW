@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "InventoryUiLayout.h"
 #include <algorithm>
 #include <cmath>
 
@@ -34,6 +35,8 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     if (key == 'i')
     {
         m_inventoryOpen = !m_inventoryOpen;
+        if (m_inventoryOpen)
+            m_caveMapOpen = false;
         m_exchangeOpen = false;
         m_exchangeResult.clear();
         CloseNpcDialogue();
@@ -51,8 +54,106 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     }
     else if (m_exchangeOpen && key == 'f')
         ConfirmExchange();
+    else if (!m_exchangeOpen && key >= '1' && key <= '3')
+        SelectStatusGroup(key - '1');
 
     return true; // Modal UI owns number keys and scene shortcuts until closed.
+}
+
+void PrototypeWorld::SelectStatusGroup(int group)
+{
+    m_statusGroup = m_statusGroup == group ? -1 : group;
+    m_statusScroll = 0;
+    m_selectedStat = -1;
+
+    for (size_t i = 0; i < PlayerStatus::Definitions.size(); ++i)
+        if (static_cast<int>(PlayerStatus::Definitions[i].group) == m_statusGroup)
+        {
+            m_selectedStat = static_cast<int>(i);
+            break;
+        }
+}
+
+bool PrototypeWorld::EconomyScroll(int direction)
+{
+    if (!m_inventoryOpen)
+        return false;
+
+    if (!m_exchangeOpen && m_statusGroup >= 0)
+    {
+        int count = 0;
+        for (const auto &definition : PlayerStatus::Definitions)
+            if (static_cast<int>(definition.group) == m_statusGroup)
+                ++count;
+
+        m_statusScroll =
+            (std::clamp)(m_statusScroll - direction, 0, (std::max)(0, count - InventoryUi::Layout::VisibleRows));
+    }
+
+    return true; // Never zoom the world through an open inventory.
+}
+
+bool PrototypeWorld::EconomyClick(int x, int y)
+{
+    if (!m_inventoryOpen)
+        return false;
+
+    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height());
+    const float px = layout.LocalX(x), py = layout.LocalY(y);
+    const auto hit = [&](InventoryUi::Rect rect) { return rect.Contains(px, py); };
+
+    if (hit(InventoryUi::Layout::Close()))
+    {
+        EconomyKey('i');
+        return true;
+    }
+
+    if (m_exchangeOpen)
+    {
+        for (int i = 0; i < 3; ++i)
+            if (hit(InventoryUi::Layout::ExchangeGrade(i)))
+            {
+                m_exchangeGrade = i == 0 ? 9 : i == 1 ? 8 : 0;
+                m_exchangeResult.clear();
+            }
+
+        if (hit(InventoryUi::Layout::ExchangeConfirm()))
+            ConfirmExchange();
+    }
+    else
+    {
+        for (int i = 0; i < 3; ++i)
+            if (hit(InventoryUi::Layout::GroupButton(i)))
+                SelectStatusGroup(i);
+
+        if (hit(InventoryUi::Layout::ScrollUp()))
+            EconomyScroll(1);
+        if (hit(InventoryUi::Layout::ScrollDown()))
+            EconomyScroll(-1);
+
+        int row = 0;
+        for (size_t i = 0; i < PlayerStatus::Definitions.size(); ++i)
+        {
+            if (static_cast<int>(PlayerStatus::Definitions[i].group) != m_statusGroup)
+                continue;
+
+            const int visible = row++ - m_statusScroll;
+            if (visible >= 0 && visible < InventoryUi::Layout::VisibleRows &&
+                hit(InventoryUi::Layout::DetailRow(visible)))
+                m_selectedStat = static_cast<int>(i);
+        }
+    }
+
+    int slot = 0;
+    for (int grade = 9; grade >= 1; --grade)
+        if (m_inventory.Count(grade))
+        {
+            if (hit(InventoryUi::Layout::Item(slot)))
+                m_selectedStoneGrade = grade;
+            ++slot;
+        }
+
+    return true;
 }
 
 bool PrototypeWorld::InteractExchange()
@@ -107,8 +208,7 @@ void PrototypeWorld::DrawEconomyHud()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
-    const Color ink = {.035f, .045f, .055f, .98f}, white = {.94f, .93f, .86f, 1};
-    const Color gold = {.95f, .78f, .43f, 1}, muted = {.65f, .73f, .73f, 1};
+    const Color gold = {.95f, .78f, .43f, 1};
 
     if (!m_inventoryOpen)
     {
@@ -117,73 +217,7 @@ void PrototypeWorld::DrawEconomyHud()
         return;
     }
 
-    const float x = (w - (m_exchangeOpen ? 1200 : 570) * u) * .5f, y = 180 * u;
-    const auto text = [&](float px, float py, const std::wstring &value, Color color, float size = 17) {
-        m_renderer.Text(px, py, value, color, size * u, 530 * u);
-    };
-    m_renderer.Rect(x, y, 570 * u, 430 * u, ink);
-    text(x + 20 * u, y + 16 * u, L"인벤토리                         I 닫기", white, 21);
-    text(x + 20 * u, y + 52 * u, L"소유 스톤  " + std::to_wstring(m_inventory.Stones()), gold, 20);
-
-    for (int row = 0; row < 2; ++row)
-    {
-        const int grade = row == 0 ? 9 : 8;
-        const size_t count = m_inventory.Count(grade);
-        const float sy = y + (96 + row * 110) * u;
-        const bool selected = m_exchangeOpen && (!m_exchangeGrade || m_exchangeGrade == grade);
-        m_renderer.Rect(x + 16 * u, sy, 538 * u, 96 * u,
-                        selected ? Color{.18f, .22f, .22f, 1} : Color{.095f, .12f, .14f, 1});
-        const float ix = x + 52 * u, iy = sy + 44 * u;
-        const Color stone = count ? MagicStoneColor : Tint(MagicStoneColor, .4f);
-        m_renderer.Polygon({{ix, iy - 24 * u}, {ix + 17 * u, iy}, {ix, iy + 24 * u}, {ix - 17 * u, iy}},
-                           stone);
-        text(x + 88 * u, sy + 12 * u, std::to_wstring(grade) + L"등급 마석  × " + std::to_wstring(count), white, 20);
-
-        StoneAmount minimum = 0, maximum = 0;
-        for (const auto &item : m_inventory.MagicStones())
-        {
-            if (item.grade != grade)
-                continue;
-
-            minimum = minimum ? (std::min)(minimum, item.assessedValue) : item.assessedValue;
-            maximum = (std::max)(maximum, item.assessedValue);
-        }
-
-        text(x + 88 * u, sy + 48 * u,
-             count ? L"개별 감정가 " + std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) + L"스톤"
-                   : L"보유한 마석이 없습니다.",
-             muted, 15);
-    }
-
-    text(x + 20 * u, y + 332 * u, L"마석 합계  " + std::to_wstring(m_inventory.Count()) + L"개", white);
-    text(x + 20 * u, y + 365 * u, L"등급이 같아도 개별 마석의 감정 가치는 다를 수 있습니다.", muted, 14);
-    text(x + 20 * u, y + 392 * u, L"환전소 직원에게 F로 말을 걸어 마석을 환전하세요.", muted, 14);
-
-    if (!m_exchangeOpen)
-        return;
-
-    const float ex = x + 590 * u;
-    m_renderer.Rect(ex, y, 610 * u, 430 * u, ink);
-    text(ex + 20 * u, y + 16 * u, L"환전소 · 마석 가치 측정", gold, 21);
-    text(ex + 20 * u, y + 55 * u, L"1: 9등급   2: 8등급   3: 전체 마석 선택", white, 16);
-    const auto quote = m_inventory.Quote(m_exchangeGrade, m_exchangePolicy);
-    const std::wstring selection = m_exchangeGrade ? std::to_wstring(m_exchangeGrade) + L"등급" : L"전체";
-    text(ex + 20 * u, y + 95 * u, L"선택  " + selection + L" / " + std::to_wstring(quote.count) + L"개", white);
-    text(ex + 20 * u, y + 133 * u, L"감정 총액  " + std::to_wstring(quote.gross) + L"스톤", white);
-    text(ex + 20 * u, y + 171 * u,
-         m_exchangePolicy.noviceExemption                  ? L"수수료  0스톤 · 초년 탐험가 면제"
-         : quote.status == ExchangeStatus::UnconfiguredFee ? L"수수료  미설정"
-                                                           : L"수수료  " + std::to_wstring(quote.fee) + L"스톤",
-         muted, 16);
-    text(ex + 20 * u, y + 209 * u, L"최종 지급액  " + std::to_wstring(quote.net) + L"스톤", gold, 22);
-
-    const bool ready = quote.status == ExchangeStatus::Ready;
-    m_renderer.Rect(ex + 20 * u, y + 266 * u, 260 * u, 42 * u,
-                    ready ? Color{.24f, .35f, .29f, 1} : Color{.15f, .16f, .17f, 1});
-    text(ex + 34 * u, y + 275 * u, ready ? L"F 환전하기" : L"환전할 수 없습니다", ready ? white : muted);
-    text(ex + 310 * u, y + 275 * u, L"I 닫기", muted);
-    text(ex + 20 * u, y + 331 * u, m_exchangeResult, gold, 14);
-    text(ex + 20 * u, y + 387 * u, L"확정하면 선택한 마석이 차감되고 스톤이 지급됩니다.", muted, 14);
+    DrawInventoryStatus();
 }
 
 void PrototypeWorld::DrawSystemMessages()
