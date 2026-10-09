@@ -58,6 +58,94 @@ void PrototypeWorld::DrawBackdrop()
     }
 }
 
+void PrototypeWorld::DrawPlayerAttackRange()
+{
+    if (m_playerAttackTime <= 0 || m_observing || !ActorActive(m_playerActor))
+        return;
+
+    const V origin{m_player.x, m_player.y + .055f, m_player.z};
+    constexpr size_t segments = 48;
+
+    if (!m_playerAttackRangeCached || origin.x != m_playerAttackRangeOrigin.x ||
+        origin.y != m_playerAttackRangeOrigin.y || origin.z != m_playerAttackRangeOrigin.z)
+    {
+        const float halfAngle = std::acos(PlayerAttack::ForwardCosine);
+
+        for (size_t i = 0; i <= segments; ++i)
+        {
+            const float angle = m_playerAttackHeading - halfAngle +
+                                2.f * halfAngle * static_cast<float>(i) / static_cast<float>(segments);
+            const float dx = std::sin(angle), dz = std::cos(angle);
+            float distance = PlayerAttack::Range;
+
+            // Same wall predicate as damage. Cache once per stationary attack;
+            // only projected triangles/colors are rebuilt in subsequent frames.
+            if (m_crystalCave && !m_caveLayout.ClearSight(
+                    {origin.x, origin.z}, {origin.x + dx * distance, origin.z + dz * distance}))
+            {
+                float low = 0, high = distance;
+
+                for (int step = 0; step < 10; ++step)
+                {
+                    const float middle = (low + high) * .5f;
+                    if (m_caveLayout.ClearSight({origin.x, origin.z},
+                                               {origin.x + dx * middle, origin.z + dz * middle}))
+                        low = middle;
+                    else
+                        high = middle;
+                }
+
+                distance = low;
+            }
+
+            m_playerAttackRangeEdges[i] = {origin.x + dx * distance, origin.y, origin.z + dz * distance};
+        }
+
+        m_playerAttackRangeOrigin = origin;
+        m_playerAttackRangeCached = true;
+    }
+
+    const float elapsed = PlayerAttack::Elapsed(m_playerAttackTime);
+    const bool impact = elapsed >= PlayerAttack::ImpactTime &&
+                        elapsed < PlayerAttack::ImpactTime + PlayerAttack::ImpactFlashDuration;
+    const Color fill = impact ? Color{1.f, .18f, .08f, .32f}
+                             : (elapsed < PlayerAttack::ImpactTime ? Color{1.f, .65f, .12f, .18f}
+                                                                   : Color{.35f, .65f, .9f, .10f});
+    const Color border{fill.r, fill.g, fill.b, impact ? .95f : .65f};
+    const float scale = Scale(), halfWidth = m_renderer.Width() * .5f, halfHeight = m_renderer.Height() * .5f;
+    const auto triangle = [&](V a, V b, V c, Color color) {
+        const V A = View(a), B = View(b), C = View(c);
+        m_renderer.DepthTriangle({halfWidth + A.x * scale, halfHeight + A.y * scale},
+                                 {halfWidth + B.x * scale, halfHeight + B.y * scale},
+                                 {halfWidth + C.x * scale, halfHeight + C.y * scale},
+                                 -A.z / 1200.f, -B.z / 1200.f, -C.z / 1200.f, color);
+    };
+    const auto line = [&](V a, V b) {
+        const float dx = b.x - a.x, dz = b.z - a.z;
+        const float length = std::hypot(dx, dz);
+        if (length < .0001f)
+            return;
+        const float x = -dz / length * .015f, z = dx / length * .015f;
+        const V A{a.x + x, a.y, a.z + z}, B{b.x + x, b.y, b.z + z};
+        const V C{b.x - x, b.y, b.z - z}, D{a.x - x, a.y, a.z - z};
+        triangle(A, B, C, border);
+        triangle(A, C, D, border);
+    };
+
+    // World floor overlay, not a UI fan: opaque actors/walls still occlude it.
+    m_renderer.SetDepthWrite(false);
+
+    for (size_t i = 0; i < segments; ++i)
+    {
+        triangle(origin, m_playerAttackRangeEdges[i], m_playerAttackRangeEdges[i + 1], fill);
+        line(m_playerAttackRangeEdges[i], m_playerAttackRangeEdges[i + 1]);
+    }
+
+    line(origin, m_playerAttackRangeEdges.front());
+    line(origin, m_playerAttackRangeEdges.back());
+    m_renderer.SetDepthWrite(true);
+}
+
 void PrototypeWorld::Render()
 {
     if (m_crystalCave && m_caveMapOpen)
@@ -283,6 +371,8 @@ void PrototypeWorld::Render()
         m_renderer.SetDepthWrite(true);
     }
 
+    DrawPlayerAttackRange();
+
     m_faces.resize(cityFaces); // Keep static geometry; animated actors are rebuilt each frame.
     m_renderer.SetDepthEnabled(false);
 
@@ -307,6 +397,15 @@ void PrototypeWorld::Render()
         m_renderer.Text(player.x - 29, player.y - 21, L"바바리안", {.94f, .81f, .50f, 1}, 12, 62);
         m_renderer.Polygon({{player.x - 4, player.y - 1}, {player.x + 4, player.y - 1}, {player.x, player.y + 4}},
                            {.94f, .81f, .50f, 1});
+    }
+
+    if (m_showHud && m_playerAttackTime > 0 && !m_observing)
+    {
+        const float elapsed = PlayerAttack::Elapsed(m_playerAttackTime);
+        const wchar_t *phase = elapsed < PlayerAttack::ImpactTime ? L"공격 준비"
+                              : elapsed < PlayerAttack::ImpactTime + PlayerAttack::ImpactFlashDuration ? L"HIT 판정"
+                                                                         : L"공격 회복";
+        m_renderer.Text(player.x - 35, player.y - 44, phase, {1.f, .8f, .4f, 1.f}, 12, 90);
     }
 
     if (m_scaleStudy && m_labels && !m_districtWorld && !m_crystalCave)

@@ -347,6 +347,10 @@ private:
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_playerAttackTime = 0, m_playerAttackHeading = 0;
     bool m_playerAttackImpact = false;
+    bool m_playerAttackRangeCached = false;
+    V m_playerAttackRangeOrigin{};
+    std::array<V, 49> m_playerAttackRangeEdges{};
+    void DrawPlayerAttackRange();
     void UpdateCaveCombat(float dt);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);

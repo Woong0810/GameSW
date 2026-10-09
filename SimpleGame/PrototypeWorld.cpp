@@ -228,6 +228,7 @@ void PrototypeWorld::StartPlayerAttack()
     m_playerAttackTime = PlayerAttack::Duration;
     m_playerAttackHeading = m_facing;
     m_playerAttackImpact = false;
+    m_playerAttackRangeCached = false;
     m_moving = false;
     m_playerWalkBlend = m_playerRunBlend = 0;
 }

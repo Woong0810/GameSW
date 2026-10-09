@@ -110,10 +110,35 @@ def main():
     assert 'previousAttackTime > 0' in world and 'm_playerAttackHeading = m_facing;' in world
     assert 'StartPlayerAttack();' in cave and 'if (m_playerAttackImpact && m_cavePlayerHp > 0)' in cave
     assert 'm_caveAttackTime' not in cave and 'm_caveAttackHit' not in cave
-    assert scene.count('PlayerAttack::Elapsed(m_playerAttackTime)') == 2
+    for function in ('DrawPlayerModel', 'DrawPlayerEquipment'):
+        assert re.search(function + r'\(.*?PlayerAttack::Elapsed\(m_playerAttackTime\)', scene, re.S)
+    assert 'PlayerAttack::InRange(dx, dz, m_playerAttackHeading)' in cave
+    assert 'std::acos(PlayerAttack::ForwardCosine)' in scene and 'PlayerAttack::Range' in scene
+    assert 'DrawPlayerAttackRange();' in scene and 'm_playerAttackRangeCached = true;' in scene
+    assert 'm_caveLayout.ClearSight(' in scene
+
+    # The blade travels sideways AND down between windup and follow-through.
+    endpoints = []
+    for time in (.28, .48):
+        pose = sample(keys, time, duration)
+        endpoints.append(pose[hand,:3,:3]@rotation@blade+(pose[hand]@np.append(grip,1))[:3]*2.1)
+    diagonal = endpoints[1]-endpoints[0]
+    assert abs(diagonal[0]) > .5 and diagonal[1] < -.5, diagonal
+
+    radius = float(re.search(r'Range = ([.\d]+)f', header)[1])
+    cosine = float(re.search(r'ForwardCosine = ([.\d]+)f', header)[1])
+    half = np.arccos(cosine)
+    for heading in (0, .4, 1.57, 3.14, -2.4):
+        for relative, distance, expected in ((0, 2, True), (0, 3.01, False),
+                                              (half-.001, 2, True), (half+.001, 2, False),
+                                              (np.pi, 1, False)):
+            dx, dz = distance*np.sin(heading+relative), distance*np.cos(heading+relative)
+            inside = np.hypot(dx,dz) <= radius and dx*np.sin(heading)+dz*np.cos(heading) >= distance*cosine
+            assert inside == expected
     print(json.dumps(dict(samples=count, duration=duration, impact=impact,
                           max_joint_gap_metres=gap*2.1, lowest_body=floor,
                           lowest_axe=axe_floor, blade_travel_metres=float(np.ptp(blade_path,axis=0).max()),
+                          diagonal_blade_delta=diagonal.tolist(), shared_hit_sector=True,
                           one_shot_endpoint=True, impact_once=True, deployment=True), indent=2))
 
 

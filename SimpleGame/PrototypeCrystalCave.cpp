@@ -995,9 +995,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         for (auto &monster : m_caveMonsters)
         {
             const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
-            const float distance = std::hypot(dx, dz);
-            if (monster.hp <= 0 || distance > 3.f ||
-                (dx * std::sin(m_playerAttackHeading) + dz * std::cos(m_playerAttackHeading)) < distance * .35f ||
+            if (monster.hp <= 0 || !PlayerAttack::InRange(dx, dz, m_playerAttackHeading) ||
                 !visible(m_player, monster.position))
                 continue;
             const int receivedDamage = (std::min)(monster.hp, m_cavePlayerDamage);

@@ -33,7 +33,10 @@ def pose_at(time, settings):
     values = {name: a[name]*(1-t)+b[name]*t for name in a if name != 'time'}
     root = pivot_rotation('Y', values['torso_yaw'], BONES[0][2])
     matrices = [root.copy() for _ in BONES]
-    matrices[5] = root @ pivot_rotation('X', values['weapon_arm_x'], BONES[5][2])
+    # Tilt the swing plane across the torso, not just the entire character yaw.
+    # Both rotations pivot at the shoulder, so the elbow stays attached.
+    diagonal = pivot_rotation('Z', values.get('weapon_arm_z', 0), BONES[5][2])
+    matrices[5] = root @ diagonal @ pivot_rotation('X', values['weapon_arm_x'], BONES[5][2])
     matrices[6] = matrices[5] @ pivot_rotation('X', values['weapon_elbow_x'], BONES[6][2])
     matrices[7] = root @ pivot_rotation('X', values['free_arm_x'], BONES[7][2])
     matrices[8] = matrices[7].copy()
