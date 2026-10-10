@@ -250,7 +250,8 @@ def main():
         assert 'CrossedImpact' not in source and 'PlayerAttack::InRange' not in source
         assert 'm_playerAttackImpact' not in source
     assert 'DrawPlayerAttackRange' not in scene
-    assert 'CancelPlayerAttack();' in world and cave.count('CancelPlayerAttack();') >= 4
+    player_hit = (root/'SimpleGame/PrototypePlayerHit.cpp').read_text(encoding='utf-8')
+    assert 'CancelPlayerAttack();' in world and cave.count('CancelPlayerAttack();') + player_hit.count('CancelPlayerAttack();') >= 4
     print(json.dumps(dict(marker_points=7,marker_mesh_error_metres=float(marker_error),
                           sweep_steps=steps,strike=[start,end],trail_lifetime=lifetime,
                           horizontal_reach_scale=reach_scale,close_front_metres=close_range,

@@ -572,10 +572,21 @@ void PrototypeWorld::Render()
             tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, 1};
         }
         const float height = CharacterDimensions::PlayerHeight * transform.scale;
+        const float hitRecoil = PlayerHitReaction::Recoil(m_playerHitTime);
+        const float hitSide = m_playerHitDirection.x * std::cos(transform.yaw) +
+                              m_playerHitDirection.z * std::sin(transform.yaw);
+        const float hitForward = -m_playerHitDirection.x * std::sin(transform.yaw) +
+                                 m_playerHitDirection.z * std::cos(transform.yaw);
+        const float flash = PlayerHitReaction::Flash(m_playerHitTime);
+        Color bodyTint = {tint.r * (1.f + flash * .3f), tint.g * (1.f - flash * .65f),
+                          tint.b * (1.f - flash * .7f), tint.a};
+        if (m_crystalCave && m_cavePlayerHp <= 0)
+            bodyTint = {bodyTint.r * .65f, bodyTint.g * .65f, bodyTint.b * .65f, bodyTint.a};
         m_renderer.DrawPlayerModel(
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
-            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, tint,
-            m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime));
+            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, bodyTint,
+            m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime),
+            hitRecoil, hitSide, hitForward);
 
         if (ActorActive(m_playerEquipmentActor))
         {
@@ -584,7 +595,7 @@ void PrototypeWorld::Render()
                 {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
                 equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
                 equipment.yaw, tint, m_stride, m_playerWalkBlend, m_playerRunBlend,
-                PlayerAttack::Elapsed(m_playerAttackTime));
+                PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward);
         }
     }
 
@@ -673,6 +684,7 @@ void PrototypeWorld::Render()
     DrawTransportHud();
     DrawEconomyHud();
     DrawSystemMessages();
+    DrawPlayerHitHud();
     m_renderer.Flush(false);
 }
 

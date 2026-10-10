@@ -2,6 +2,7 @@
 #include "PrototypeRenderer.h"
 #include "PlayerAttack.h"
 #include "BoxPlayerModel.h"
+#include "PlayerHitReaction.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
@@ -144,7 +145,7 @@ std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, f
 
 void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                                         float height, float yaw, Color tint, float phase, float walkBlend, float runBlend,
-                                        float attackElapsed)
+                                        float attackElapsed, float hitRecoil, float hitSide, float hitForward)
 {
     if (!PreparePlayerModel()) return;
     Flush(true);
@@ -157,7 +158,8 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     glUniform1i(skinned, m_playerSkinned ? 1 : 0);
     if (m_playerSkinned)
     {
-        const auto matrices = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
+        const auto matrices = PlayerHitReaction::Pose(PlayerPose(phase, walkBlend, runBlend, attackElapsed),
+                                                     hitRecoil, hitSide, hitForward, attackElapsed >= 0);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");

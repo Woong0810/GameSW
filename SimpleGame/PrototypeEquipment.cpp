@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
+#include "PlayerHitReaction.h"
 #include <Windows.h>
 #include <cmath>
 #include <cstring>
@@ -196,12 +197,14 @@ PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float
 
 void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                                              float actorScale, float yaw, Color tint, float phase,
-                                             float walkBlend, float runBlend, float attackElapsed)
+                                             float walkBlend, float runBlend, float attackElapsed,
+                                             float hitRecoil, float hitSide, float hitForward)
 {
     if (!PreparePlayerEquipment())
         return;
 
-    const auto transform = EquipmentTransform(PlayerPose(phase, walkBlend, runBlend, attackElapsed));
+    const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
+        PlayerPose(phase, walkBlend, runBlend, attackElapsed), hitRecoil, hitSide, hitForward, attackElapsed >= 0));
     Flush(true);
     glUseProgram(m_program);
     glUniform1i(m_world, 1);

@@ -68,6 +68,11 @@ void PrototypeWorld::ClearCaveGeometry()
     const double minutes = m_gameMinutes;
     const bool paused = m_npcPaused;
     const bool inventoryOpen = m_inventoryOpen;
+    const V hitDirection = m_playerHitDirection, damagePosition = m_playerDamagePosition;
+    const float hitTime = m_playerHitTime, knockbackTime = m_playerKnockbackTime;
+    const float numberTime = m_playerDamageNumberTime, invulnerability = m_caveInvulnerability;
+    const int lastDamage = m_playerLastDamage;
+    const bool knockedBack = m_playerKnockbackThisFrame;
     m_districtWorld = m_districtPlan = m_layoutStudy = m_marketStudy = m_streetStudy = m_lodgingStudy = false;
     m_faces.clear();
     m_obstacles.clear();
@@ -97,6 +102,15 @@ void PrototypeWorld::ClearCaveGeometry()
     m_gameMinutes = minutes;
     m_npcPaused = paused;
     m_inventoryOpen = inventoryOpen;
+    // Recycling streamed geometry must not erase a live player's hit response or immunity.
+    m_playerHitDirection = hitDirection;
+    m_playerDamagePosition = damagePosition;
+    m_playerHitTime = hitTime;
+    m_playerKnockbackTime = knockbackTime;
+    m_playerDamageNumberTime = numberTime;
+    m_caveInvulnerability = invulnerability;
+    m_playerLastDamage = lastDamage;
+    m_playerKnockbackThisFrame = knockedBack;
     for (int z = 0; z < m_caveLayout.Settings().cells - 1; z += ChunkCells)
         for (int x = 0; x < m_caveLayout.Settings().cells - 1; x += ChunkCells)
             m_caveChunks.push_back({0, x, z});
@@ -1214,6 +1228,7 @@ void PrototypeWorld::UpdateCaveHitFeedback(float dt)
 
 void PrototypeWorld::ClearCaveHitFeedback()
 {
+    ClearPlayerHitResponse();
     m_caveHitEffects = {};
     m_caveHitCursor = 0;
     m_caveDeathDust = {};
@@ -1344,7 +1359,6 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     const auto playerStats = m_playerStats.Combat();
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, playerStats.MaxHp());
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
-    m_caveInvulnerability = (std::max)(0.f, m_caveInvulnerability - dt);
     const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
     if (m_playerAttackTo > m_playerAttackFrom && m_cavePlayerHp > 0)
     {
@@ -1432,13 +1446,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             {
                 const int receivedDamage = (std::min)(m_cavePlayerHp, CombatStats::PhysicalDamage(monster.stats, playerStats));
                 m_cavePlayerHp -= receivedDamage;
-                m_caveInvulnerability = .45f;
+                StartPlayerHitResponse(monster, receivedDamage);
                 m_systemMessages.Push(L"피격: " + std::to_wstring(receivedDamage) + L" 피해.", SystemMessageKind::Loss);
-                if (m_cavePlayerHp == 0)
-                {
-                    CancelPlayerAttack();
-                    m_systemMessages.Push(L"사망했습니다. R로 도시로 복귀하세요.", SystemMessageKind::Status);
-                }
             }
             monster.attackPhase = 2;
             monster.attackTime = attack.recovery;
@@ -1885,7 +1894,8 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     }
     if (key == 'g')
     {
-        CycleCaveTestRegion();
+        if (m_cavePlayerHp > 0)
+            CycleCaveTestRegion();
         return true;
     }
     if (key == 'r')
@@ -1970,7 +1980,7 @@ void PrototypeWorld::DrawCaveHud()
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
-        m_renderer.Text(36, 98, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+        m_renderer.Text(36, 117, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,

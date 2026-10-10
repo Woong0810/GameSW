@@ -1,6 +1,7 @@
 #pragma once
 #include "PlayerAttack.h"
 #include "HitFeedback.h"
+#include "PlayerHitReaction.h"
 #include "MonsterAttack.h"
 #include "MonsterStats.h"
 #include "PrototypeRenderer.h"
@@ -371,11 +372,21 @@ private:
     uint64_t m_playerAttackId = 0;
     bool m_playerAttackPathReady = false;
     float m_playerAttackFrom = -1, m_playerAttackTo = -1;
+    V m_playerHitDirection{}, m_playerDamagePosition{};
+    float m_playerHitTime = 0, m_playerKnockbackTime = 0, m_playerDamageNumberTime = 0;
+    int m_playerLastDamage = 0;
+    bool m_playerKnockbackThisFrame = false;
+    void StartPlayerHitResponse(const CaveMonster &monster, int damage);
+    void UpdatePlayerHitResponse(float dt);
+    void ClearPlayerHitResponse();
+    void DrawPlayerHitHud();
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
     std::array<PlayerAttack::Vec, PlayerAttack::CloseSteps + 1> m_playerAttackCloseEdges{};
     PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
     void CancelPlayerAttack();
+    void BuildPlayerAttackPath();
+    bool PlayerAttackTransformCurrent() const;
     void UpdatePlayerAttackSweep(float previousRemaining);
     bool CavePlayerAttackHits(const CaveMonster &monster, V &contact) const;
     void DrawPlayerAttackTrail();

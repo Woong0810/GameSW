@@ -16,7 +16,7 @@ struct Part
     int bone;
 };
 
-inline constexpr std::array<Part, 38> Parts{{
+inline constexpr std::array<Part, 48> Parts{{
     {-.190f, .360f, -.100f, .190f, .680f, .120f, .79f, .56f, .37f, 0}, // Torso
     {-.165f, .285f, -.095f, .165f, .390f, .110f, .23f, .19f, .16f, 0}, // Shorts waist
     {-.060f, .675f, -.060f, .060f, .765f, .065f, .79f, .56f, .37f, 0}, // Neck
@@ -58,8 +58,20 @@ inline constexpr std::array<Part, 38> Parts{{
     {-.326f, .357f, -.046f, -.219f, .379f, .081f, .64f, .59f, .49f, 8},
     {.220f, .412f, -.045f, .325f, .429f, .080f, .48f, .12f, .10f, 6}, // Red bands
     {-.325f, .412f, -.045f, -.220f, .429f, .080f, .48f, .12f, .10f, 8},
-    {.170f, .601f, .076f, .301f, .618f, .081f, .36f, .33f, .28f, 5}, // Simple shoulder tattoo
-    {.177f, .537f, .076f, .194f, .608f, .081f, .36f, .33f, .28f, 5},
+    // Bold ink on four exposed faces: visible from front, overhead, side and back.
+    // Thin raised colour blocks avoid coplanar flicker and share the upper arm bone.
+    {.168f, .610f, .076f, .302f, .637f, .080f, .20f, .17f, .14f, 5}, // Front tribal bands
+    {.170f, .544f, .076f, .302f, .568f, .080f, .20f, .17f, .14f, 5},
+    {.169f, .556f, .076f, .196f, .625f, .080f, .20f, .17f, .14f, 5},
+    {.247f, .574f, .076f, .274f, .636f, .080f, .20f, .17f, .14f, 5},
+    {.306f, .610f, -.054f, .310f, .637f, .065f, .20f, .17f, .14f, 5}, // Outer arm
+    {.306f, .544f, -.054f, .310f, .568f, .065f, .20f, .17f, .14f, 5},
+    {.306f, .555f, -.006f, .310f, .625f, .021f, .20f, .17f, .14f, 5},
+    {.167f, .646f, -.054f, .299f, .650f, -.027f, .20f, .17f, .14f, 5}, // Shoulder top
+    {.167f, .646f, .039f, .299f, .650f, .066f, .20f, .17f, .14f, 5},
+    {.168f, .610f, -.070f, .302f, .637f, -.066f, .20f, .17f, .14f, 5}, // Back
+    {.168f, .544f, -.070f, .302f, .568f, -.066f, .20f, .17f, .14f, 5},
+    {.247f, .555f, -.070f, .274f, .625f, -.066f, .20f, .17f, .14f, 5},
 
     {.237f, .320f, -.020f, .317f, .386f, .070f, .79f, .56f, .37f, 6}, // Axe grip (.277,.353,.025)
     {-.317f, .320f, -.020f, -.237f, .386f, .070f, .79f, .56f, .37f, 8}

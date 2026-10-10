@@ -231,6 +231,13 @@ void PrototypeWorld::StartPlayerAttack()
     if (++m_playerAttackId == 0)
         ++m_playerAttackId;
     m_playerAttackFrom = m_playerAttackTo = -1;
+    BuildPlayerAttackPath();
+    m_moving = false;
+    m_playerWalkBlend = m_playerRunBlend = 0;
+}
+
+void PrototypeWorld::BuildPlayerAttackPath()
+{
     SyncPlayerActor();
     m_playerAttackEquipmentTransform = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
     const auto &equipment = m_playerAttackEquipmentTransform;
@@ -253,7 +260,8 @@ void PrototypeWorld::StartPlayerAttack()
         return point;
     };
 
-    // Stationary, facing-locked swing: sample once per attack, not per render.
+    // Facing-locked swing; rebuild only on attack start or collision-resolved
+    // hit displacement. Re-clipping from the new origin never shifts a wall cut.
     for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
     {
         auto &blade = m_playerAttackPath[i];
@@ -266,8 +274,6 @@ void PrototypeWorld::StartPlayerAttack()
         m_playerAttackCloseEdges[i] = clipWall(PlayerAttack::CloseEdge(
             {origin.x, origin.y + .055f, origin.z}, m_facing, i));
     m_playerAttackPathReady = true;
-    m_moving = false;
-    m_playerWalkBlend = m_playerRunBlend = 0;
 }
 
 void PrototypeWorld::CancelPlayerAttack()
@@ -284,15 +290,7 @@ void PrototypeWorld::UpdatePlayerAttackSweep(float previousRemaining)
     m_playerAttackFrom = m_playerAttackTo = -1;
     if (previousRemaining <= 0 || !m_playerAttackPathReady)
         return;
-    if (!ActorActive(m_playerEquipmentActor))
-    {
-        CancelPlayerAttack();
-        return;
-    }
-    const auto &now = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
-    const auto &start = m_playerAttackEquipmentTransform;
-    if (now.position.x != start.position.x || now.position.y != start.position.y ||
-        now.position.z != start.position.z || now.yaw != start.yaw || now.scale != start.scale)
+    if (!PlayerAttackTransformCurrent())
     {
         CancelPlayerAttack(); // External actor edits/teleports cannot reuse stale world-space paths.
         return;
@@ -327,12 +325,23 @@ void PrototypeWorld::UpdatePlayerAttackSweep(float previousRemaining)
     }
 }
 
+bool PrototypeWorld::PlayerAttackTransformCurrent() const
+{
+    if (!ActorActive(m_playerEquipmentActor))
+        return false;
+    const auto &now = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
+    const auto &start = m_playerAttackEquipmentTransform;
+    return now.position.x == start.position.x && now.position.y == start.position.y &&
+           now.position.z == start.position.z && now.yaw == start.yaw && now.scale == start.scale;
+}
+
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
     if (m_crystalCave && m_caveMapOpen)
         return;
     SyncActors();
     SyncPlayerActor();
+    UpdatePlayerHitResponse(dt);
     m_time += dt;
 
     if (m_observing || (m_crystalCave && m_cavePlayerHp <= 0))
@@ -356,7 +365,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateNpcInteraction();
 
     if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen || previousAttackTime > 0 ||
-        (m_crystalCave && m_cavePlayerHp <= 0))
+        (m_crystalCave && m_cavePlayerHp <= 0) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
 
     if (m_districtWorld)
