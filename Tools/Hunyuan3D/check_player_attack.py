@@ -42,21 +42,19 @@ def main():
     assert duration == settings['duration'] and impact == settings['impact_time']
     raw = (root/'SimpleGame/Assets/Characters/player.attack').read_bytes()
     magic, b, count, d, unused_distance = struct.unpack_from('<4sIIff', raw)
-    mesh = (root/'SimpleGame/Assets/Characters/player.mesh').read_bytes()
-    _, n, _, _, bones = struct.unpack_from('<4sIIII', mesh)
-    assert magic == b'PAN1' and b == bones == len(BONES)
+    walk = (root/'SimpleGame/Assets/Characters/player.walk').read_bytes()
+    assert magic == b'PAN1' and b == len(BONES)
     assert abs(d-duration) < 1e-6 and unused_distance == 1.
     assert len(raw) == 20+16*b+count*b*28
-    assert raw[20:20+16*b] == mesh[20:20+16*b]
+    assert raw[20:20+16*b] == walk[20:20+16*b]
     keys = np.frombuffer(raw, '<f4', offset=20+16*b).reshape(count, b, 7)
     assert np.isfinite(keys).all()
     assert np.allclose(np.linalg.norm(keys[:, :, 3:], axis=2), 1, atol=1e-5)
     assert np.allclose(matrices(keys[0]), np.tile(np.eye(4), (b,1,1)), atol=1e-5)
     assert np.allclose(matrices(keys[-1]), matrices(keys[0]), atol=1e-5)
     assert np.allclose(sample(keys, duration*2, duration), matrices(keys[-1]))
-    vertices = np.frombuffer(mesh, '<f4', offset=20+16*b, count=n*17).reshape(n,17)
-    ids, weights = vertices[:,9:13].astype(int), vertices[:,13:17]
-    points = np.column_stack((vertices[:,:3], np.ones(n)))
+    from check_box_player import box_corners
+    _, points, ids = box_corners(root)
     equipment = (root/'SimpleGame/Assets/Equipment/axe.mesh').read_bytes()
     _, ne, _, _, hand, _, *socket = struct.unpack_from('<4sIIIIi10f', equipment)
     axe = np.frombuffer(equipment, '<f4', offset=64, count=ne*9).reshape(ne,9)
@@ -75,8 +73,7 @@ def main():
                 continue
             p = np.append(pivot, 1)
             gap = max(gap, float(np.linalg.norm((pose[parent]@p-pose[j]@p)[:3])))
-        body = sum(np.einsum('nij,nj->ni', pose[ids[:,i]], points)*weights[:,i,None]
-                   for i in range(4))[:,:3]
+        body = np.einsum('nij,nj->ni', pose[ids], points)[:, :3]
         floor = min(floor, float(body[:,1].min())*2.1)
         transform = pose[hand,:3,:3]@rotation
         hand_position = (pose[hand]@np.append(grip,1))[:3]*2.1

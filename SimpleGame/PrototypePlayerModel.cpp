@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeRenderer.h"
 #include "PlayerAttack.h"
+#include "BoxPlayerModel.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
@@ -16,75 +17,58 @@ bool PrototypeRenderer::PreparePlayerModel()
     wchar_t module[32768] = {};
     const DWORD length = GetModuleFileNameW(nullptr, module, 32768);
     if (!length || length >= 32768) return false;
-    const auto path = std::filesystem::path(module).parent_path() / L"Assets/Characters/player.mesh";
-    std::ifstream file(path, std::ios::binary);
+    const auto path = std::filesystem::path(module).parent_path() / L"Assets/Characters";
+    // Read only the clip's rig table, then generate a compact box body. The
+    // detailed player.mesh and its texture are no longer loaded for gameplay.
+    std::ifstream animation(path / L"player.walk", std::ios::binary);
     char magic[4] = {};
-    uint32_t count = 0, width = 0, height = 0;
-    file.read(magic, 4);
-    file.read(reinterpret_cast<char *>(&count), 4);
-    file.read(reinterpret_cast<char *>(&width), 4);
-    file.read(reinterpret_cast<char *>(&height), 4);
-    m_playerSkinned = std::memcmp(magic, "PLY2", 4) == 0;
-    if (!file || (!m_playerSkinned && std::memcmp(magic, "PLY1", 4)) || !count || count % 3 || count > 600000 ||
-        !width || !height || width > 4096 || height > 4096)
+    uint32_t bones = 0, samples = 0;
+    float duration = 0, distance = 0;
+    animation.read(magic, 4);
+    animation.read(reinterpret_cast<char *>(&bones), 4);
+    animation.read(reinterpret_cast<char *>(&samples), 4);
+    animation.read(reinterpret_cast<char *>(&duration), 4);
+    animation.read(reinterpret_cast<char *>(&distance), 4);
+    if (!animation || std::memcmp(magic, "PAN1", 4) || bones != m_playerBones.size())
     {
-        std::cerr << "[PLAYER] Missing/invalid player.mesh; using legacy character.\n";
+        std::cerr << "[PLAYER] Missing/invalid player.walk rig; using legacy box character.\n";
         return false;
     }
 
-    if (m_playerSkinned)
+    for (size_t i = 0; i < bones; ++i)
     {
-        uint32_t bones = 0;
-        file.read(reinterpret_cast<char *>(&bones), 4);
-        if (!file || bones != m_playerBones.size()) return false;
-        for (size_t i = 0; i < bones; ++i)
-        {
-            auto &bone = m_playerBones[i];
-            file.read(reinterpret_cast<char *>(&bone.parent), 4);
-            file.read(reinterpret_cast<char *>(&bone.x), 4);
-            file.read(reinterpret_cast<char *>(&bone.y), 4);
-            file.read(reinterpret_cast<char *>(&bone.z), 4);
-            if (!file || bone.parent < -1 || bone.parent >= static_cast<int>(i) ||
-                !std::isfinite(bone.x) || !std::isfinite(bone.y) || !std::isfinite(bone.z)) return false;
-        }
+        auto &bone = m_playerBones[i];
+        animation.read(reinterpret_cast<char *>(&bone.parent), 4);
+        animation.read(reinterpret_cast<char *>(&bone.x), 4);
+        animation.read(reinterpret_cast<char *>(&bone.y), 4);
+        animation.read(reinterpret_cast<char *>(&bone.z), 4);
+        if (!animation || bone.parent < -1 || bone.parent >= static_cast<int>(i) ||
+            !std::isfinite(bone.x) || !std::isfinite(bone.y) || !std::isfinite(bone.z)) return false;
     }
-    const size_t stride = m_playerSkinned ? 17 : 9;
-    std::vector<float> vertices(static_cast<size_t>(count) * stride);
-    std::vector<unsigned char> pixels(static_cast<size_t>(width) * height * 4);
-    file.read(reinterpret_cast<char *>(vertices.data()), vertices.size() * sizeof(float));
-    file.read(reinterpret_cast<char *>(pixels.data()), pixels.size());
-    if (!file) return false;
-    for (float value : vertices) if (!std::isfinite(value)) return false;
-    if (m_playerSkinned)
-        for (size_t i = 0; i < count; ++i)
-        {
-            float total = 0;
-            for (int j = 0; j < 4; ++j)
-            {
-                const float joint = vertices[i*stride+9+j], weight = vertices[i*stride+13+j];
-                if (joint < 0 || joint >= PlayerAnimation::BoneCount || joint != std::floor(joint) || weight < 0 || weight > 1) return false;
-                total += weight;
-            }
-            if (std::abs(total-1.f) > .001f) return false;
-        }
 
-    if (m_playerSkinned)
+    animation.clear();
+    animation.seekg(0);
+    if (!m_playerAnimation.Load(animation, m_playerBones))
     {
-        std::ifstream animation(path.parent_path() / L"player.walk", std::ios::binary);
-        if (!m_playerAnimation.Load(animation, m_playerBones))
-            std::cerr << "[PLAYER] Missing/invalid player.walk; using bind pose.\n";
-        std::ifstream run(path.parent_path() / L"player.run", std::ios::binary);
-        if (!m_playerRunAnimation.Load(run, m_playerBones))
-            std::cerr << "[PLAYER] Missing/invalid player.run; reusing Walk.\n";
-
-        std::ifstream attack(path.parent_path() / L"player.attack", std::ios::binary);
-        if (!m_playerAttackAnimation.Load(attack, m_playerBones) ||
-            std::abs(m_playerAttackAnimation.Duration() - PlayerAttack::Duration) > .00001f)
-        {
-            m_playerAttackAnimation = PlayerAnimation{};
-            std::cerr << "[PLAYER] Missing/invalid player.attack; attacks disabled.\n";
-        }
+        std::cerr << "[PLAYER] Missing/invalid player.walk; using legacy box character.\n";
+        return false;
     }
+
+    m_playerSkinned = true;
+    std::ifstream run(path / L"player.run", std::ios::binary);
+    if (!m_playerRunAnimation.Load(run, m_playerBones))
+        std::cerr << "[PLAYER] Missing/invalid player.run; reusing Walk.\n";
+
+    std::ifstream attack(path / L"player.attack", std::ios::binary);
+    if (!m_playerAttackAnimation.Load(attack, m_playerBones) ||
+        std::abs(m_playerAttackAnimation.Duration() - PlayerAttack::Duration) > .00001f)
+    {
+        m_playerAttackAnimation = PlayerAnimation{};
+        std::cerr << "[PLAYER] Missing/invalid player.attack; attacks disabled.\n";
+    }
+
+    const size_t stride = 17;
+    const auto vertices = BoxPlayerModel::Vertices();
 
     glGenVertexArrays(1, &m_playerVao);
     glGenBuffers(1, &m_playerVbo);
@@ -106,15 +90,16 @@ bool PrototypeRenderer::PreparePlayerModel()
     glGenTextures(1, &m_playerTexture);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, m_playerTexture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // White texel keeps the existing tint/shader contract; cuboid colours are vertex data.
+    constexpr std::array<unsigned char, 4> white{255, 255, 255, 255};
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glGenerateMipmap(GL_TEXTURE_2D);
-    m_playerVertices = static_cast<GLsizei>(count);
-    std::cout << "[PLAYER] Loaded uv_rebuild_v012: " << count/3 << " triangles, one draw call, skinning="
-              << (m_playerSkinned ? "ON" : "OFF") << '\n';
+    m_playerVertices = static_cast<GLsizei>(vertices.size() / stride);
+    std::cout << "[PLAYER] Generated box body: " << m_playerVertices/3
+              << " triangles, one draw call, existing Walk/Run/Attack rig.\n";
     return true;
 }
 

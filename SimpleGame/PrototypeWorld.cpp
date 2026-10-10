@@ -715,7 +715,7 @@ void PrototypeWorld::BuildPlayer()
     m_capturingPlayer = true;
     const size_t firstFace = m_faces.size();
 
-    // Shared textured body, with the old geometry retained as an asset-load fallback.
+    // Shared skinned box body, with the old boxes retained as a clip-load fallback.
     const float swing = m_moving ? std::sin(m_stride) * .32f : 0;
     const float bob = !m_renderer.PreparePlayerModel() && m_moving ? std::abs(std::sin(m_stride)) * .08f : 0;
     const auto at = [&](float x, float y, float z) -> V {

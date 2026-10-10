@@ -168,6 +168,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PlayerAnimation.h" />
+    <ClInclude Include="BoxPlayerModel.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />
     <ClInclude Include="MonsterAttack.h" />

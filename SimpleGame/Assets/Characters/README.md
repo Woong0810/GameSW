@@ -1,5 +1,33 @@
 # Runtime player
 
+## Current gameplay body: boxes
+
+The player now uses `SimpleGame/BoxPlayerModel.h`: twenty rigid cuboids,
+240 triangles, one static GPU buffer and one body draw call. Rest-pose feet
+start at zero and the hair reaches unit height, scaled to **2.10 metres**.
+Face shading uses the same light direction as the city's procedural boxes.
+A single white texel replaces the detailed body texture at runtime.
+
+`PrototypePlayerModel.cpp` reads the eleven-bone table from `player.walk`
+and retains the existing Walk, Run and Attack clips. Each box follows one
+bone, including separate feet and hands. The +X hand encloses the existing
+axe grip `(0.277, 0.353, 0.025)` and shares bone 6 with the equipment.
+Weapon dimensions, diagonal swing, blade trail and hit geometry remain on
+the same equipment transform. Actor scale, cave lighting, movement cadence,
+collision (height 2.10 m / radius .42 m), damage and UI remain unchanged.
+
+The previous detailed mesh/source and reusable authoring scripts are retained
+for future use; gameplay does not open `player.mesh` or upload its texture.
+Missing/corrupt Walk data uses the legacy procedural boxes. A missing Attack
+or axe package still disables attacks with the existing warning.
+
+Read-only checks: `Tools/Hunyuan3D/check_box_player.py`,
+`check_player_attack.py` and `check_axe_sweep.py`. The box check replays the
+packaged clips to inspect floor clearance and the shared hand attachment;
+it is not a C++ build or game rendering test. The user builds and plays.
+
+## Previous detailed body / retained authoring pipeline
+
 Character dimensions use 1 world unit = 1 metre, centralized in
 `CharacterDimensions.h`. Player rendered asset height is 2.10 m in all scenes;
 resident shared meshes are 1.80 m including hair. Goblin 1.30 m, gnome 1.05 m
