@@ -16,15 +16,17 @@ struct Part
     int bone;
 };
 
-inline constexpr std::array<Part, 40> Parts{{
+inline constexpr std::array<Part, 38> Parts{{
     {-.190f, .360f, -.100f, .190f, .680f, .120f, .79f, .56f, .37f, 0}, // Torso
-    {-.165f, .285f, -.095f, .165f, .390f, .110f, .27f, .15f, .11f, 0}, // Waist
+    {-.165f, .285f, -.095f, .165f, .390f, .110f, .23f, .19f, .16f, 0}, // Shorts waist
     {-.060f, .675f, -.060f, .060f, .765f, .065f, .79f, .56f, .37f, 0}, // Neck
     {-.125f, .745f, -.100f, .125f, .965f, .130f, .79f, .56f, .37f, 0}, // Head
     {-.140f, .920f, -.115f, .140f, .980f, .125f, .27f, .15f, .11f, 0}, // Hair base
     {-.080f, .855f, .130f, -.035f, .885f, .135f, .08f, .07f, .06f, 0}, // Eyes
     {.035f, .855f, .130f, .080f, .885f, .135f, .08f, .07f, .06f, 0},
-    {-.055f, .250f, .111f, .055f, .385f, .125f, .48f, .12f, .10f, 0}, // Red cloth
+    // Separate trouser legs follow the thighs; knees remain exposed.
+    {.037f, .215f, -.078f, .188f, .360f, .083f, .23f, .19f, .16f, 1}, // Shorts +X
+    {-.188f, .215f, -.078f, -.037f, .360f, .083f, .23f, .19f, .16f, 3}, // Shorts -X
     {.045f, .165f, -.070f, .180f, .355f, .075f, .79f, .56f, .37f, 1}, // +X thigh
     {.065f, .065f, -.060f, .175f, .185f, .080f, .79f, .56f, .37f, 2}, // Shin
     {.060f, .000f, -.055f, .180f, .075f, .135f, .27f, .15f, .11f, 9}, // Foot
@@ -47,12 +49,9 @@ inline constexpr std::array<Part, 40> Parts{{
     {.125f, .800f, -.005f, .149f, .880f, .075f, .75f, .51f, .33f, 0}, // Ears
     {-.149f, .800f, -.005f, -.125f, .880f, .075f, .75f, .51f, .33f, 0},
 
-    // A broad belt and stepped leather sash read at the normal game camera.
+    // A broad belt and metal buckle finish the shorts.
     {-.172f, .350f, -.101f, .172f, .390f, .117f, .35f, .21f, .14f, 0}, // Belt
     {-.034f, .352f, .126f, .034f, .390f, .144f, .61f, .62f, .60f, 0}, // Buckle
-    {.085f, .565f, .121f, .185f, .675f, .136f, .30f, .17f, .11f, 0}, // Sash
-    {-.005f, .480f, .121f, .095f, .585f, .136f, .30f, .17f, .11f, 0},
-    {-.095f, .395f, .121f, .005f, .500f, .136f, .30f, .17f, .11f, 0},
 
     // Details use the same arm bone as the base block, without stretching.
     {.219f, .357f, -.046f, .326f, .379f, .081f, .64f, .59f, .49f, 6}, // Fur cuffs
