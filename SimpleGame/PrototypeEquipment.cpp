@@ -219,7 +219,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
                                              float walkBlend, float runBlend, float attackElapsed,
                                              float hitRecoil, float hitSide, float hitForward,
                                              PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse,
-                                             PlayerStatus::EquipmentKind attackKind)
+                                             PlayerStatus::EquipmentKind attackKind, float movementAngle)
 {
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
@@ -229,7 +229,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
         return;
 
     const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
-        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind)),
+        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind), movementAngle),
                                shieldEquipped, shieldResponse, attackElapsed, attackKind),
         hitRecoil, hitSide, hitForward, attackElapsed >= 0), kind);
     Flush(true);

@@ -32,6 +32,8 @@ public:
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
     void StartPlayerAttack(bool shieldAttack = false);
+    void Pointer(int x, int y);
+    void PointerOutside();
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);
@@ -388,6 +390,8 @@ private:
     void DrawPlayerHitHud();
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
+    PlayerAttack::Path m_playerLocalAttackPath{};
+    PlayerStatus::EquipmentKind m_localAttackKind = PlayerStatus::EquipmentKind::None;
     std::array<PlayerAttack::Vec, PlayerAttack::CloseSteps + 1> m_playerAttackCloseEdges{};
     PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
     void CancelPlayerAttack();
@@ -627,6 +631,7 @@ private:
     bool Ground(float x, float z, float &height) const;
     bool CanStand(V position) const;
     void MovePlayer(float dx, float dz);
+    void UpdatePlayerAim();
     void BuildPlayer();
     float Scale() const;
     V View(V point) const;
@@ -649,6 +654,9 @@ private:
     float m_facing = 3.14159265f, m_stride = 0, m_walkZoom = 6.f;
     bool m_observing = false, m_moving = false;
     float m_playerWalkBlend = 0, m_playerRunBlend = 0;
+    float m_playerMoveX = 0, m_playerMoveZ = 1, m_playerMoveAngle = 0;
+    int m_pointerX = 0, m_pointerY = 0;
+    bool m_pointerValid = false;
 
     float m_time = 0, m_zoom = 1, m_yaw = .12f, m_pitch = .65f;
     float m_cameraX = 0, m_cameraZ = 5, m_cameraHeight = 12;

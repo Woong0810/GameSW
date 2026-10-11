@@ -168,6 +168,8 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="PrototypeRenderer.h" />
     <ClInclude Include="PlayerAnimation.h" />
+    <ClInclude Include="PlayerControl.h" />
+    <ClInclude Include="PlayerLocomotion.h" />
     <ClInclude Include="BoxPlayerModel.h" />
     <ClInclude Include="PlayerHitReaction.h" />
     <ClInclude Include="PlayerShieldPose.h" />

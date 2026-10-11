@@ -106,6 +106,12 @@ at 2.10 m height are .756 m and 1.512 m. At default 2.6/5.2 m/s travel, cadence
 is capped at 1.4 for Walk and 2.2 for Run. Authored durations are 1/.55 s;
 playback rate adjusts to travelled distance. Both clips start at left touchdown.
 
+Mouse-facing directional locomotion is adapted at runtime by `PlayerLocomotion.h`.
+The original forward Walk/Run clips remain unchanged. Side/back running reduces
+forward upper-body lean and rotates whole leg chains toward actual travel without
+scaling limbs. Body and equipment share the directional pose cache; mouse aim is
+independent of WASD. Details and manual checks: `PLAYER_MOUSE_MOVEMENT.md` at the repository root.
+
 Cadence is capped at 1.4 cycles/second walking and 2.2 cycles/second with Shift.
 The restored short walk therefore slides at normal travel speed, as before;
 this intentionally preserves the user's preferred motion rather than widening its stride.

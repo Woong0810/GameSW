@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "PlayerControl.h"
 #include <algorithm>
 #include <cmath>
 
@@ -212,6 +213,45 @@ void PrototypeWorld::Fountain(V p, float r)
     Cylinder({p.x, p.y + 8.97f, p.z}, 1.2f, 2.1f, Gold, 6, 0);
 }
 
+void PrototypeWorld::Pointer(int x, int y)
+{
+    m_pointerX = x;
+    m_pointerY = y;
+    m_pointerValid = x >= 0 && y >= 0 && x < m_renderer.Width() && y < m_renderer.Height();
+}
+
+void PrototypeWorld::PointerOutside()
+{
+    m_pointerValid = false;
+}
+
+void PrototypeWorld::UpdatePlayerAim()
+{
+    if (!m_pointerValid || m_observing || m_inventoryOpen || m_exchangeOpen || m_caveMapOpen ||
+        m_dialogueNpc || m_transportMenu >= 0 || !ActorActive(m_playerActor) ||
+        (m_crystalCave && m_cavePlayerHp <= 0) ||
+        m_pointerX >= m_renderer.Width() || m_pointerY >= m_renderer.Height())
+        return;
+
+    RefreshViewBasis();
+    const auto feet = Project(m_player);
+    PlayerControl::Direction direction{};
+    if (!PlayerControl::GroundDirection(m_pointerX - feet.x, m_pointerY - feet.y,
+                                        Scale(), m_yaw, m_pitch, direction))
+        return;
+    const float heading = std::atan2(direction.x, direction.z);
+    if (heading == m_facing)
+        return;
+
+    // Only intentional aiming may rebase a live swing; external actor edits
+    // still fail the existing stale-transform check instead of hitting remotely.
+    const bool rebase = m_playerAttackTime > 0 && m_playerAttackPathReady && PlayerAttackTransformCurrent();
+    m_facing = heading;
+    SyncPlayerActor();
+    if (rebase)
+        BuildPlayerAttackPath();
+}
+
 void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
@@ -231,6 +271,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
         return;
     }
 
+    UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
     m_playerAttackTime = PlayerAttack::Duration;
     m_playerAttackHitStop = 0;
@@ -267,16 +308,27 @@ void PrototypeWorld::BuildPlayerAttackPath()
         return point;
     };
 
-    // Facing-locked swing; rebuild only on attack start or collision-resolved
-    // hit displacement. Re-clipping from the new origin never shifts a wall cut.
+    // Bake the local pose path only when equipment changes. Mouse-driven turns
+    // reuse it; only world placement and short wall queries need refreshing.
+    if (m_localAttackKind != m_playerAttackKind)
+    {
+        for (size_t i = 0; i < m_playerLocalAttackPath.size(); ++i)
+            m_playerLocalAttackPath[i] = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), 0, 0, 0, 1, 0,
+                                                              m_playerAttackKind);
+        m_localAttackKind = m_playerAttackKind;
+    }
+    const float c = std::cos(equipment.yaw), s = std::sin(equipment.yaw);
     for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
     {
         auto &blade = m_playerAttackPath[i];
-        blade = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), equipment.position.x,
-                                      equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw,
-                                      m_playerAttackKind);
-        for (auto &point : blade)
-            point = clipWall(PlayerAttack::ExpandReach(point, origin));
+        for (size_t j = 0; j < blade.size(); ++j)
+        {
+            const auto &p = m_playerLocalAttackPath[i][j];
+            const PlayerAttack::Vec point{equipment.position.x + (p.x * c - p.z * s) * equipment.scale,
+                                         equipment.position.y + p.y * equipment.scale,
+                                         equipment.position.z + (p.x * s + p.z * c) * equipment.scale};
+            blade[j] = clipWall(PlayerAttack::ExpandReach(point, origin));
+        }
     }
     for (size_t i = 0; i < m_playerAttackCloseEdges.size(); ++i)
         m_playerAttackCloseEdges[i] = clipWall(PlayerAttack::CloseEdge(
@@ -422,11 +474,15 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         }
         else
         {
-            m_facing = std::atan2(dx, dz);
             const V before = m_player;
             MovePlayer(dx, dz);
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
             m_moving = distance > .001f;
+            if (m_moving)
+            {
+                m_playerMoveX = (m_player.x - before.x) / distance;
+                m_playerMoveZ = (m_player.z - before.z) / distance;
+            }
             m_renderer.PreparePlayerModel();
             const auto *playerActor = m_sceneGraph.Find(m_playerActor);
             const float actorScale = playerActor ? playerActor->WorldTransform().scale : 1.f;
@@ -455,6 +511,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     SyncPlayerActor();
+    UpdatePlayerAim(); // Reproject after movement/camera follow, even with a stationary cursor.
+    m_playerMoveAngle = PlayerControl::LocalMovementAngle(m_playerMoveX, m_playerMoveZ, m_facing);
     UpdatePlayerAttackSweep(previousAttackTime);
     UpdateBuildingFade(dt);
     if (m_crystalCave)
@@ -778,7 +836,7 @@ void PrototypeWorld::BuildPlayer()
                 (dx*std::cos(m_facing)-dz*std::sin(m_facing))/3.25f,
                 (point.y-m_player.y-bob)/3.25f,
                 (dx*std::sin(m_facing)+dz*std::cos(m_facing))/3.25f,
-                m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime));
+                m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime), m_playerMoveAngle);
             point = at(local[0]*3.25f, local[1]*3.25f+bob, local[2]*3.25f);
         }
 

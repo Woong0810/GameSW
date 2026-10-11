@@ -127,7 +127,14 @@ void Tick(float dt)
     const bool running = focused && (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
 
     if (focused)
+    {
+        // Also seed aiming before the first motion event and when the camera
+        // moves under a stationary cursor. Coordinates match freeglut's client pixels.
+        POINT cursor{};
+        if (GetCursorPos(&cursor) && ScreenToClient(GetActiveWindow(), &cursor))
+            world->Pointer(cursor.x, cursor.y);
         world->Update(dt, horizontal, vertical, running);
+    }
 }
 
 void Reshape(int width, int height)
@@ -304,12 +311,26 @@ void Mouse(int button, int state, int x, int y)
     if (!world || state != GLUT_DOWN)
         return;
 
+    world->Pointer(x, y); // Click coordinates are authoritative even without a motion event.
+
     // Consume the whole inventory click, including its close button. Never
     // attack through UI that was just closed by the same mouse event.
     if (button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y))
         world->StartPlayerAttack();
     if (button == GLUT_RIGHT_BUTTON)
         world->StartPlayerAttack(true);
+}
+
+void Motion(int x, int y)
+{
+    if (world)
+        world->Pointer(x, y);
+}
+
+void Entry(int state)
+{
+    if (world && state == GLUT_LEFT)
+        world->PointerOutside();
 }
 }
 
@@ -399,6 +420,9 @@ int main(int argc, char **argv)
     glutSpecialFunc(SpecialKey);
     glutMouseWheelFunc(Wheel);
     glutMouseFunc(Mouse);
+    glutMotionFunc(Motion);
+    glutPassiveMotionFunc(Motion);
+    glutEntryFunc(Entry);
     glutCloseFunc(Release);
     glutIgnoreKeyRepeat(1);
     lastTick = std::chrono::steady_clock::now();
@@ -408,6 +432,7 @@ int main(int argc, char **argv)
         << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
         << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
         << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
+        << "Mouse aims body, shield and attacks; WASD movement is independent (strafe/backpedal).\n"
         << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand); SPACE unbound.\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"

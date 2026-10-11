@@ -587,7 +587,7 @@ void PrototypeWorld::Render()
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
             transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, bodyTint,
             m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime),
-            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, m_playerAttackKind);
+            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
 
         if (ActorActive(m_playerEquipmentActor))
         {
@@ -600,7 +600,7 @@ void PrototypeWorld::Render()
                 equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
                 equipment.yaw, weaponTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
                 PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
-                m_playerStats.WeaponKind(), shieldEquipped, m_shieldResponseTime, m_playerAttackKind);
+                m_playerStats.WeaponKind(), shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
 
             if (shieldEquipped)
             {
@@ -616,7 +616,7 @@ void PrototypeWorld::Render()
                     equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
                     equipment.yaw, shieldTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
                     PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
-                    PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime, m_playerAttackKind);
+                    PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
             }
         }
     }

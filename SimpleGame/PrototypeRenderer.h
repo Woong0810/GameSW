@@ -130,16 +130,19 @@ public:
                          float walkBlend = 0, float runBlend = 0, float attackElapsed = -1,
                          float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
                          bool shieldEquipped = false, float shieldResponse = 0,
-                         PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe);
+                         PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe,
+                         float movementAngle = 0);
     void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                              float actorScale, float yaw, Color tint, float phase,
                              float walkBlend, float runBlend, float attackElapsed = -1,
                              float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
                              PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
                              bool shieldEquipped = false, float shieldResponse = 0,
-                             PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe);
+                             PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe,
+                             float movementAngle = 0);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
-                                            float phase, float walkBlend, float runBlend, float attackElapsed = -1) const;
+                                            float phase, float walkBlend, float runBlend, float attackElapsed = -1,
+                                            float movementAngle = 0) const;
     PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw,
                                    PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
 
@@ -171,9 +174,10 @@ private:
     PlayerAnimation m_playerRunAnimation;
     PlayerAnimation m_playerAttackAnimation;
     mutable bool m_playerPoseCached = false;
-    mutable std::array<float, 4> m_playerPoseInputs{};
+    mutable std::array<float, 5> m_playerPoseInputs{};
     mutable PlayerAnimation::Pose m_playerPoseCache{};
-    PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed) const;
+    PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed,
+                                    float movementAngle = 0) const;
 
     GLuint m_equipmentVao = 0, m_equipmentVbo = 0, m_equipmentTexture = 0;
     GLsizei m_equipmentVertices = 0;

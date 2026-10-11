@@ -1985,7 +1985,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

@@ -4,6 +4,7 @@
 #include "BoxPlayerModel.h"
 #include "PlayerHitReaction.h"
 #include "PlayerShieldPose.h"
+#include "PlayerLocomotion.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
@@ -112,13 +113,15 @@ float PrototypeRenderer::PlayerLocomotionDistance(float runBlend) const
     return m_playerRunAnimation.Ready() ? walk*(1-blend)+m_playerRunAnimation.Distance()*blend : walk;
 }
 
-PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed) const
+PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed,
+                                                    float movementAngle) const
 {
-    const std::array<float, 4> inputs{phase, walkBlend, runBlend, attackElapsed};
+    const std::array<float, 5> inputs{phase, walkBlend, runBlend, attackElapsed, movementAngle};
     if (m_playerPoseCached && inputs == m_playerPoseInputs) return m_playerPoseCache;
 
-    PlayerAnimation::Frame frame;
-    if (attackElapsed >= 0 && m_playerAttackAnimation.Ready())
+    PlayerAnimation::Frame frame, upper;
+    const bool attacking = attackElapsed >= 0 && m_playerAttackAnimation.Ready();
+    if (attacking)
         frame = m_playerAttackAnimation.SampleOnce(attackElapsed);
     else
     {
@@ -126,20 +129,26 @@ PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend
         const auto run = m_playerRunAnimation.Ready() ? m_playerRunAnimation.Sample(phase) : walk;
         const auto moving = PlayerAnimation::Blend(walk, run, runBlend);
         frame = PlayerAnimation::Blend(PlayerAnimation::Rest(), moving, walkBlend);
+        const float forwardRun = runBlend * (std::max)(0.f, std::cos(movementAngle));
+        upper = PlayerAnimation::Blend(PlayerAnimation::Rest(), PlayerAnimation::Blend(walk, run, forwardRun), walkBlend);
     }
 
     m_playerPoseCache = PlayerAnimation::Matrices(frame);
+    if (!attacking)
+        m_playerPoseCache = PlayerLocomotion::Directional(m_playerPoseCache, PlayerAnimation::Matrices(upper),
+            movementAngle * (std::clamp)(walkBlend, 0.f, 1.f), m_playerBones);
     m_playerPoseInputs = inputs;
     m_playerPoseCached = true;
     return m_playerPoseCache;
 }
 
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,
-                                                            float phase, float walkBlend, float runBlend, float attackElapsed) const
+                                                            float phase, float walkBlend, float runBlend, float attackElapsed,
+                                                            float movementAngle) const
 {
     x = -x; // Legacy fallback axe geometry also belongs in the right (-X) hand.
     if (!m_playerSkinned || !m_playerVertices) return {x, y, z};
-    const auto matrices = PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed),
+    const auto matrices = PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed, movementAngle),
                                                  false, 0, attackElapsed, PlayerStatus::EquipmentKind::Axe);
     const auto &m = matrices[PlayerShieldPose::MainHandBone];
     return {m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13],
@@ -149,7 +158,8 @@ std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, f
 void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                                         float height, float yaw, Color tint, float phase, float walkBlend, float runBlend,
                                         float attackElapsed, float hitRecoil, float hitSide, float hitForward,
-                                        bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind)
+                                        bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind,
+                                        float movementAngle)
 {
     if (!PreparePlayerModel()) return;
     Flush(true);
@@ -163,7 +173,7 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     if (m_playerSkinned)
     {
         const auto matrices = PlayerHitReaction::Pose(PlayerShieldPose::Apply(
-                                                     PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind)),
+                                                     PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind), movementAngle),
                                                      shieldEquipped, shieldResponse, attackElapsed, attackKind),
                                                      hitRecoil, hitSide, hitForward, attackElapsed >= 0);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());

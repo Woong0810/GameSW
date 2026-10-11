@@ -208,7 +208,7 @@ def main():
     assert 'shieldStrike ? PlayerStatus::OffHandSlot : PlayerStatus::MainHandSlot' in attacks
     assert 'm_playerStats.Wear(attackSlot,' in attacks
     scene = read('PrototypeScene.cpp')
-    assert scene.count('m_shieldResponseTime, m_playerAttackKind)') == 3
+    assert scene.count('m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle)') == 3
     shields = re.findall(r'\{L"([^"]+) 방패", ([.\d]+)f, ([.\d]+)f, EquipmentKind::Shield', stats)
     assert shields == [('철', '24.', '0.'), ('강철', '32.', '0.')]
     powers = [power for _, _, power in shields]
