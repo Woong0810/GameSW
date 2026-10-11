@@ -175,8 +175,8 @@ inline constexpr EquipmentDefinition StartingAxe{L"바바리안 초기 도끼", 
 inline constexpr EquipmentDefinition TestMace{L"테스트 메이스", 24.f, 10.f, EquipmentKind::Mace};
 inline constexpr EquipmentDefinition TestHammer{L"테스트 망치", 24.f, 10.f, EquipmentKind::Hammer};
 inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
-    {L"철 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
-    {L"강철 방패", 32.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
+    {L"철 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
+    {L"강철 방패", 32.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
 }};
 
 class Stats
@@ -254,9 +254,9 @@ public:
         auto result = Combat();
         if (kind == EquipmentKind::Shield)
         {
-            const auto *shield = ShieldEquipped() ? Equipped(OffHandSlot) : nullptr;
-            // A depleted shield loses defense, not its physical striking body.
-            result.weaponPower = shield ? shield->attack : 0.f;
+            // Shield strikes use body stats only, never main-hand or shield power.
+            // A depleted shield loses defense, not its ability to strike.
+            result.weaponPower = 0.f;
         }
         return result;
     }

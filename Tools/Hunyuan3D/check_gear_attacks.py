@@ -199,8 +199,9 @@ def main():
     close = economy.split('if (hit(InventoryUi::Layout::Close()))')[1].split('if (m_exchangeOpen)')[0]
     assert 'EconomyKey(\'i\');' in close and 'return true;' in close  # Closing click stays consumed.
     stats = read('PlayerStats.h')
-    assert 'result.weaponPower = shield ? shield->attack : 0.f' in stats
-    assert 'ShieldEquipped() ? Equipped(OffHandSlot)' in stats
+    shield_combat = stats.split('if (kind == EquipmentKind::Shield)')[1].split('return result;')[0]
+    assert 'result.weaponPower = 0.f;' in shield_combat
+    assert '->attack' not in shield_combat
     assert 'Durability(' not in stats.split('CombatStats::Values AttackCombat')[1].split('int PhysicalAttack')[0]
     attacks = read('PrototypeCrystalCave.cpp').split('void PrototypeWorld::UpdateCaveCombat')[1]
     assert 'm_playerStats.AttackCombat(m_playerAttackKind)' in attacks
@@ -209,7 +210,7 @@ def main():
     scene = read('PrototypeScene.cpp')
     assert scene.count('m_shieldResponseTime, m_playerAttackKind)') == 3
     shields = re.findall(r'\{L"([^"]+) 방패", ([.\d]+)f, ([.\d]+)f, EquipmentKind::Shield', stats)
-    assert shields == [('철', '24.', '5.'), ('강철', '32.', '5.')]
+    assert shields == [('철', '24.', '0.'), ('강철', '32.', '0.')]
     powers = [power for _, _, power in shields]
     assert 'Material::Wood' not in stats
     assert 'enum class Material { Iron, Steel };' in read('ShieldDefense.h')
@@ -230,13 +231,13 @@ def main():
     combat = read('CombatStats.h')
     weights = [float(re.search(rf'{name.lower()} \* ([.\d]+)f', combat)[1]) for name in initial]
     body_power = sum(value * weight for value, weight in zip(initial.values(), weights))
-    assert body_power == 30 and body_power + float(powers[0]) == 35
+    assert body_power == 30 and all(body_power + float(power) == 30 for power in powers)
     # Offhand and main-hand are distinct durability instances in mixed loadouts.
     stock = [100., 100., 100., 120., 180.]
     for main_index in (1, 2):
         for shield_index in (3, 4):
             shield_attack = stock.copy()
-            shield_attack[shield_index] -= .25 + 34 * .02  # Goblin resistance 1.
+            shield_attack[shield_index] -= .25 + 29 * .02  # Goblin resistance 1.
             assert shield_attack[main_index] == stock[main_index]
             main_attack = stock.copy()
             main_attack[main_index] -= .25 + 39 * .02
@@ -245,7 +246,7 @@ def main():
     print('joint gap (m):', joint_gap, '/ gear lowest y (m):', lowest)
     print('shield rim downward delta (m):', delta.tolist())
     print('mace/hammer striking-face diagonal deltas (m):', tool_deltas)
-    print('Shield strike: stat-derived attack 35, offhand wear only, retained at durability 0;')
+    print('Shield strike: stats-only attack 30, no equipment power, offhand wear only, retained at durability 0;')
     print('Left-click right main hand / right-click left offhand; shared mirrored main-hand strike and input gates.')
     print('Iron level 24 / steel 32; solo battle index 67/69, combined item level 48/56 and battle index 73/75.')
     print('Reference/static checks only; no C++ build, game run or visual appearance verification.')
