@@ -127,6 +127,7 @@ def main():
     controls += [rect('Item', slot=i) for i in range(20)]
     controls += [rect('DetailRow', row=i) for i in range(10)]
     controls += [rect('ExchangeGrade', button=i) for i in range(3)]
+    controls += [rect('EquipmentButton', button=i) for i in range(2)]
     for width, height in ((640, 400), (1280, 800), (1920, 1080), (1280, 1024), (2560, 1080), (900, 1600)):
         scale = max(.01, min(width / 1280, height / 800))
         left, top = (width - 1200 * scale) * .5, (height - 800 * scale) * .5 + 100 * scale
@@ -175,7 +176,7 @@ def main():
     assert 'glutMouseFunc(Mouse)' in keys and 'GLUT_LEFT_BUTTON' in keys and 'GLUT_DOWN' in keys
     assert 'world && !world->EconomyScroll(direction)' in keys
     for method in ('Close', 'GroupButton', 'Item', 'DetailRow', 'ScrollUp', 'ScrollDown',
-                   'ExchangeGrade', 'ExchangeConfirm'):
+                   'ExchangeGrade', 'ExchangeConfirm', 'EquipmentButton'):
         assert f'Layout::{method}(' in hud and f'Layout::{method}(' in economy, method
     assert 'if (!m_exchangeOpen)' in hud  # No misleading active stat buttons during exchange.
     assert 'm_inventory.Quote(m_exchangeGrade, m_exchangePolicy)' in hud

@@ -306,6 +306,12 @@ PrototypeRenderer::~PrototypeRenderer()
     if (m_equipmentVao)
         glDeleteVertexArrays(1, &m_equipmentVao);
 
+    for (auto &mesh : m_testEquipment)
+    {
+        if (mesh.vbo) glDeleteBuffers(1, &mesh.vbo);
+        if (mesh.vao) glDeleteVertexArrays(1, &mesh.vao);
+    }
+
     if (m_composite)
         glDeleteProgram(m_composite);
 

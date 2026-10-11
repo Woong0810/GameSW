@@ -81,7 +81,7 @@ void PrototypeWorld::ResetActors()
     }
 
     m_playerActor = m_sceneGraph.Create("Player", m_actorRoot);
-    m_playerEquipmentActor = m_sceneGraph.Create("Equipped axe", m_playerActor);
+    m_playerEquipmentActor = m_sceneGraph.Create("Player equipment", m_playerActor);
     m_groundActor = m_actorParent;
     m_playerPublished = false;
     m_capturedFaces = m_capturedObstacles = m_capturedInstances = m_capturedFades = m_capturedLights =

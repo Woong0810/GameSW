@@ -376,6 +376,11 @@ private:
     float m_playerHitTime = 0, m_playerKnockbackTime = 0, m_playerDamageNumberTime = 0;
     int m_playerLastDamage = 0;
     bool m_playerKnockbackThisFrame = false;
+    float m_playerKnockbackScale = 1.f, m_shieldResponseTime = 0;
+    void ReceiveMonsterAttack(const CaveMonster &monster);
+    void CycleTestEquipment(bool material);
+    void DrawShieldDefenseRange();
+    void DrawShieldHud();
     void StartPlayerHitResponse(const CaveMonster &monster, int damage);
     void UpdatePlayerHitResponse(float dt);
     void ClearPlayerHitResponse();

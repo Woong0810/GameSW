@@ -73,6 +73,7 @@ void PrototypeWorld::ClearCaveGeometry()
     const float numberTime = m_playerDamageNumberTime, invulnerability = m_caveInvulnerability;
     const int lastDamage = m_playerLastDamage;
     const bool knockedBack = m_playerKnockbackThisFrame;
+    const float knockbackScale = m_playerKnockbackScale, shieldResponse = m_shieldResponseTime;
     m_districtWorld = m_districtPlan = m_layoutStudy = m_marketStudy = m_streetStudy = m_lodgingStudy = false;
     m_faces.clear();
     m_obstacles.clear();
@@ -111,6 +112,8 @@ void PrototypeWorld::ClearCaveGeometry()
     m_caveInvulnerability = invulnerability;
     m_playerLastDamage = lastDamage;
     m_playerKnockbackThisFrame = knockedBack;
+    m_playerKnockbackScale = knockbackScale;
+    m_shieldResponseTime = shieldResponse;
     for (int z = 0; z < m_caveLayout.Settings().cells - 1; z += ChunkCells)
         for (int x = 0; x < m_caveLayout.Settings().cells - 1; x += ChunkCells)
             m_caveChunks.push_back({0, x, z});
@@ -1370,6 +1373,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.lastPlayerAttack = m_playerAttackId;
             const int receivedDamage = (std::min)(monster.hp, CombatStats::PhysicalDamage(playerStats, monster.stats));
             monster.hp -= receivedDamage;
+            if (m_playerStats.Wear(PlayerStatus::MainHandSlot, .25f + receivedDamage * .02f))
+                m_systemMessages.Push(L"[내구도] 무기 내구도 0 · 무기 공격력 보너스를 잃었습니다.", SystemMessageKind::Status);
             StartCaveHitFeedback(monster, contact);
             MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
             monster.judgmentDirty = true;
@@ -1444,10 +1449,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
                 visible(monster.position, m_player) && m_caveInvulnerability <= 0)
             {
-                const int receivedDamage = (std::min)(m_cavePlayerHp, CombatStats::PhysicalDamage(monster.stats, playerStats));
-                m_cavePlayerHp -= receivedDamage;
-                StartPlayerHitResponse(monster, receivedDamage);
-                m_systemMessages.Push(L"피격: " + std::to_wstring(receivedDamage) + L" 피해.", SystemMessageKind::Loss);
+                ReceiveMonsterAttack(monster);
             }
             monster.attackPhase = 2;
             monster.attackTime = attack.recovery;

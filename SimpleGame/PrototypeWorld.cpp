@@ -219,7 +219,12 @@ void PrototypeWorld::StartPlayerAttack()
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
-    if (!m_renderer.PlayerAttackReady())
+    if (m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::None)
+    {
+        m_systemMessages.Push(L"[공격] 방패 단독은 현재 자동 방어만 지원합니다.");
+        return;
+    }
+    if (!m_renderer.PlayerAttackReady(m_playerStats.WeaponKind()))
     {
         m_systemMessages.Push(L"[공격] 애니메이션/도끼 궤적 데이터 로드 실패. player.attack, axe.mesh, axe.blade를 확인하세요.");
         return;
@@ -266,7 +271,8 @@ void PrototypeWorld::BuildPlayerAttackPath()
     {
         auto &blade = m_playerAttackPath[i];
         blade = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), equipment.position.x,
-                                      equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw);
+                                      equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw,
+                                      m_playerStats.WeaponKind());
         for (auto &point : blade)
             point = clipWall(PlayerAttack::ExpandReach(point, origin));
     }
@@ -754,7 +760,8 @@ void PrototypeWorld::BuildPlayer()
     }
     const size_t equipmentBegin = m_faces.size();
 
-    if (ActorActive(m_playerEquipmentActor) && !m_renderer.PreparePlayerEquipment())
+    if (ActorActive(m_playerEquipmentActor) && m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::Axe &&
+        !m_renderer.PreparePlayerEquipment())
     {
         Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
         Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);

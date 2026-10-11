@@ -78,15 +78,34 @@ void PrototypeWorld::DrawInventoryStatus()
         if (slot == MainHandSlot && m_playerStats.Equipped(slot))
         {
             m_renderer.Line(point(sx + 18, sy + 7), point(sx + 35, sy + 26), 3 * u, border);
-            m_renderer.Polygon(
-                {point(sx + 12, sy + 3), point(sx + 29, sy + 5), point(sx + 31, sy + 17), point(sx + 18, sy + 13)},
-                {.67f, .69f, .72f, 1});
+            const auto kind = m_playerStats.WeaponKind();
+            if (kind == EquipmentKind::Axe)
+                m_renderer.Polygon(
+                    {point(sx + 12, sy + 3), point(sx + 29, sy + 5), point(sx + 31, sy + 17), point(sx + 18, sy + 13)},
+                    {.67f, .69f, .72f, 1});
+            else if (kind == EquipmentKind::Mace)
+                m_renderer.Ellipse(point(sx + 18, sy + 8), 8 * u, 8 * u, {.67f,.69f,.72f,1});
+            else
+                rect({sx + 7, sy + 3, 23, 12}, {.67f,.69f,.72f,1});
         }
+        if (slot == OffHandSlot && m_playerStats.ShieldEquipped())
+            m_renderer.Polygon({point(sx + 14, sy + 4), point(sx + 38, sy + 4),
+                                point(sx + 34, sy + 23), point(sx + 26, sy + 27), point(sx + 18, sy + 23)},
+                               m_playerStats.Durability(slot) > 0 ? Color{.58f,.64f,.68f,1} : Color{.3f,.3f,.3f,1});
     }
     const auto *weapon = m_playerStats.Equipped(MainHandSlot);
     text(18, 463, std::wstring(L"주무기: ") + (weapon ? weapon->name : L"없음"), muted, 13, 304);
-    text(18, 489, L"의복은 모델 고정 · 장비 교체는 미구현", muted, 13, 304);
-    text(18, 521, L"세부 초기값·미확인 계수는 임시 설계", gold, 12, 304);
+    const auto *shield = m_playerStats.Equipped(OffHandSlot);
+    text(18, 482, std::wstring(L"보조: ") + (shield ? shield->name : L"없음"), muted, 13, 304);
+    text(18, 501, L"무기 " + StatNumber(m_playerStats.Durability(MainHandSlot)) + L"/" +
+                     StatNumber(weapon ? weapon->maxDurability : 0.f) + L" · 방패 " +
+                     StatNumber(m_playerStats.Durability(OffHandSlot)) + L"/" +
+                     StatNumber(shield ? shield->maxDurability : 0.f), gold, 12, 304);
+    if (!m_exchangeOpen)
+    {
+        button(Layout::EquipmentButton(0), L"테스트: 조합 변경", false);
+        button(Layout::EquipmentButton(1), L"테스트: 방패 소재", false);
+    }
 
     text(374, 59, L"상태", gold, 18, 220);
     for (int group = 0; group < 3; ++group)

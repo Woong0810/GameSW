@@ -57,7 +57,9 @@ def main():
     assert 'MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp())' in cave
     assert 'profile, monster.hp, monster.stats.MaxHp()' in cave
     assert 'CombatStats::PhysicalDamage(playerStats, monster.stats)' in cave
-    assert 'CombatStats::PhysicalDamage(monster.stats, playerStats)' in cave
+    defense = (ROOT / 'SimpleGame/PrototypeShield.cpp').read_text(encoding='utf-8')
+    assert 'ReceiveMonsterAttack(monster);' in cave
+    assert 'CombatStats::PhysicalDamage(monster.stats, playerStats)' in defense
     assert 'm_cavePlayerDamage' not in cave and 'attack.damage' not in cave
     print('PASS: shared stat/weapon/resistance balance; goblin 1, gnome 2, ghoul 3, wolf 2 hits; '
           'monster attacks 10/14/18/15, player defense, death clamping, Fear max HP and runtime wiring.')

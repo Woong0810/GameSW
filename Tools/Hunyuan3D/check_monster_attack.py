@@ -109,7 +109,9 @@ def main():
     assert 'MonsterAttack::InRange(dx, dz, monster.heading, attack)' in combat
     assert 'visible(monster.position, m_player) && m_caveInvulnerability <= 0' in combat
     assert 'monster.attackTime = attack.windup;' in combat and 'monster.attackTime = attack.recovery;' in combat
-    assert combat.count('CombatStats::PhysicalDamage(monster.stats, playerStats)') == 1
+    shield = (source / 'PrototypeShield.cpp').read_text(encoding='utf-8')
+    assert combat.count('ReceiveMonsterAttack(monster);') == 1
+    assert shield.count('CombatStats::PhysicalDamage(monster.stats, playerStats)') == 1
     assert 'monster.hp > 0 ? monster.attackPhase : 0' in cave
     assert 'rotatePart(armBegin' in cave and 'rotatePart(headBegin' in cave
     assert 'monster.moving && monster.attackPhase == 0' in cave

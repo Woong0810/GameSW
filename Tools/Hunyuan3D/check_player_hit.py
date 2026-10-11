@@ -117,7 +117,8 @@ def main():
     assert 'm_playerAttackId' not in path and 'm_playerAttackTime =' not in path
     assert world.index('UpdatePlayerHitResponse(dt);') < world.index('UpdatePlayerAttackSweep(previousAttackTime);')
     assert 'm_playerKnockbackThisFrame)' in world
-    assert 'StartPlayerHitResponse(monster, receivedDamage);' in cave
+    shield = (source / 'PrototypeShield.cpp').read_text(encoding='utf-8')
+    assert 'ReceiveMonsterAttack(monster);' in cave and 'StartPlayerHitResponse(monster, damage);' in shield
     assert 'ClearPlayerHitResponse();' in cave
     assert 'm_caveInvulnerability = invulnerability;' in cave
     assert 'PlayerHitReaction::Invulnerability' in hit and 'm_caveInvulnerability - dt' not in cave

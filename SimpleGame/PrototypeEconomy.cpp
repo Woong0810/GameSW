@@ -122,6 +122,10 @@ bool PrototypeWorld::EconomyClick(int x, int y)
     }
     else
     {
+        for (int i = 0; i < 2; ++i)
+            if (hit(InventoryUi::Layout::EquipmentButton(i)))
+                CycleTestEquipment(i == 1);
+
         for (int i = 0; i < 3; ++i)
             if (hit(InventoryUi::Layout::GroupButton(i)))
                 SelectStatusGroup(i);

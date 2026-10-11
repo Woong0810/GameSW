@@ -170,6 +170,9 @@
     <ClInclude Include="PlayerAnimation.h" />
     <ClInclude Include="BoxPlayerModel.h" />
     <ClInclude Include="PlayerHitReaction.h" />
+    <ClInclude Include="PlayerShieldPose.h" />
+    <ClInclude Include="ShieldDefense.h" />
+    <ClInclude Include="PrototypeGearModel.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />
     <ClInclude Include="MonsterAttack.h" />
@@ -238,6 +241,7 @@
     <ClCompile Include="PrototypeScene.cpp" />
     <ClCompile Include="PrototypePlayerModel.cpp" />
     <ClCompile Include="PrototypePlayerHit.cpp" />
+    <ClCompile Include="PrototypeShield.cpp" />
     <ClCompile Include="PrototypeEquipment.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />

@@ -77,11 +77,12 @@ inline constexpr std::array<Part, 48> Parts{{
     {-.317f, .320f, -.020f, -.237f, .386f, .070f, .79f, .56f, .37f, 8}
 }};
 
-inline std::vector<float> Vertices()
+template<class PartsContainer>
+inline std::vector<float> Vertices(const PartsContainer &parts)
 {
     // xyz / rgba / uv / four joint indices / four weights: existing PLY2 layout.
     std::vector<float> vertices;
-    vertices.reserve(Parts.size() * 36 * 17);
+    vertices.reserve(parts.size() * 36 * 17);
     constexpr std::array<std::array<int, 4>, 6> faces{{
         {2, 6, 7, 3}, {0, 1, 5, 4}, {4, 5, 7, 6},
         {1, 3, 7, 5}, {0, 4, 6, 2}, {0, 2, 3, 1}
@@ -92,7 +93,7 @@ inline std::vector<float> Vertices()
     }};
     constexpr std::array<int, 6> triangles{0, 1, 2, 0, 2, 3};
 
-    for (const auto &part : Parts)
+    for (const auto &part : parts)
         for (size_t face = 0; face < faces.size(); ++face)
         {
             const auto &n = normals[face];
@@ -112,5 +113,10 @@ inline std::vector<float> Vertices()
         }
 
     return vertices;
+}
+
+inline std::vector<float> Vertices()
+{
+    return Vertices(Parts);
 }
 }

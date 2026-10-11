@@ -3,6 +3,7 @@
 #include "Dependencies/glew.h"
 #include "PlayerAnimation.h"
 #include "PlayerAttack.h"
+#include "PlayerStats.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -115,23 +116,29 @@ public:
     void DrawBuildingInstances(const BuildingCamera &camera);
     bool PreparePlayerModel();
     bool PreparePlayerEquipment();
-    bool PlayerAttackReady()
+    bool PlayerAttackReady(PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe)
     {
-        return PreparePlayerEquipment() && m_playerSkinned && m_playerAttackAnimation.Ready() && m_equipmentBladeReady;
+        return (kind == PlayerStatus::EquipmentKind::Axe ? PreparePlayerEquipment() && m_equipmentBladeReady
+                : PreparePlayerModel() && (kind == PlayerStatus::EquipmentKind::Mace || kind == PlayerStatus::EquipmentKind::Hammer)) &&
+               m_playerSkinned && m_playerAttackAnimation.Ready();
     }
 
     float PlayerLocomotionDistance(float runBlend) const;
     void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                          float height, float yaw, Color tint, float phase = 0,
                          float walkBlend = 0, float runBlend = 0, float attackElapsed = -1,
-                         float hitRecoil = 0, float hitSide = 0, float hitForward = 0);
+                         float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
+                         bool shieldEquipped = false, float shieldResponse = 0);
     void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                              float actorScale, float yaw, Color tint, float phase,
                              float walkBlend, float runBlend, float attackElapsed = -1,
-                             float hitRecoil = 0, float hitSide = 0, float hitForward = 0);
+                             float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
+                             PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
+                             bool shieldEquipped = false, float shieldResponse = 0);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1) const;
-    PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw) const;
+    PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw,
+                                   PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
 
     void ToggleBuildingInstancing()
     {
@@ -174,7 +181,12 @@ private:
     PlayerAnimation::Matrix m_equipmentRotation{};
     PlayerAttack::Blade m_equipmentBlade{};
     bool m_equipmentBladeReady = false;
-    PlayerAnimation::Matrix EquipmentTransform(const PlayerAnimation::Pose &pose) const;
+    PlayerAnimation::Matrix EquipmentTransform(const PlayerAnimation::Pose &pose,
+        PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
+
+    struct TestEquipmentMesh { GLuint vao = 0, vbo = 0; GLsizei count = 0; };
+    std::array<TestEquipmentMesh, 3> m_testEquipment{};
+    bool PrepareTestEquipment(size_t model);
 
     struct BuildingVertex
     {

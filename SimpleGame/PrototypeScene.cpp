@@ -582,20 +582,43 @@ void PrototypeWorld::Render()
                           tint.b * (1.f - flash * .7f), tint.a};
         if (m_crystalCave && m_cavePlayerHp <= 0)
             bodyTint = {bodyTint.r * .65f, bodyTint.g * .65f, bodyTint.b * .65f, bodyTint.a};
+        const bool shieldEquipped = ActorActive(m_playerEquipmentActor) && m_playerStats.ShieldEquipped();
         m_renderer.DrawPlayerModel(
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
             transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, bodyTint,
             m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime),
-            hitRecoil, hitSide, hitForward);
+            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime);
 
         if (ActorActive(m_playerEquipmentActor))
         {
             const auto &equipment = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
+            Color weaponTint = tint;
+            if (m_playerStats.Durability(PlayerStatus::MainHandSlot) <= 0)
+                weaponTint = {tint.r * .55f, tint.g * .55f, tint.b * .55f, tint.a};
             m_renderer.DrawPlayerEquipment(
                 {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
                 equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
-                equipment.yaw, tint, m_stride, m_playerWalkBlend, m_playerRunBlend,
-                PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward);
+                equipment.yaw, weaponTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
+                PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
+                m_playerStats.WeaponKind(), shieldEquipped, m_shieldResponseTime);
+
+            if (shieldEquipped)
+            {
+                const auto material = m_playerStats.Equipped(PlayerStatus::OffHandSlot)->material;
+                const float boost = 1.f + .25f * std::sin(3.14159265359f *
+                    m_shieldResponseTime / ShieldDefense::ResponseDuration);
+                Color shieldTint = material == ShieldDefense::Material::Wood ? Color{1.f, .7f, .43f, 1}
+                                 : material == ShieldDefense::Material::Iron ? Color{.75f, .82f, .9f, 1} : Color{.9f, .95f, 1.f, 1};
+                const float usable = m_playerStats.Durability(PlayerStatus::OffHandSlot) > 0 ? boost : .4f;
+                shieldTint = {shieldTint.r * tint.r * usable, shieldTint.g * tint.g * usable,
+                              shieldTint.b * tint.b * usable, tint.a};
+                m_renderer.DrawPlayerEquipment(
+                    {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
+                    equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
+                    equipment.yaw, shieldTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
+                    PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
+                    PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime);
+            }
         }
     }
 
@@ -613,6 +636,7 @@ void PrototypeWorld::Render()
     }
 
     DrawCaveMonsterAttackRanges();
+    DrawShieldDefenseRange();
     DrawPlayerAttackTrail();
     DrawCaveHitEffects();
     DrawCaveDeathDust();
@@ -685,6 +709,7 @@ void PrototypeWorld::Render()
     DrawEconomyHud();
     DrawSystemMessages();
     DrawPlayerHitHud();
+    DrawShieldHud();
     m_renderer.Flush(false);
 }
 

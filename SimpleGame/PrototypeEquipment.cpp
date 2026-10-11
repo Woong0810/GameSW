@@ -2,6 +2,8 @@
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
 #include "PlayerHitReaction.h"
+#include "PlayerShieldPose.h"
+#include "PrototypeGearModel.h"
 #include <Windows.h>
 #include <cmath>
 #include <cstring>
@@ -151,9 +153,15 @@ bool PrototypeRenderer::PreparePlayerEquipment()
     return true;
 }
 
-PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimation::Pose &pose) const
+PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimation::Pose &pose,
+                                                              PlayerStatus::EquipmentKind kind) const
 {
-    const auto &bone = pose[m_equipmentBone];
+    const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
+    const bool shield = kind == PlayerStatus::EquipmentKind::Shield;
+    const auto &bone = pose[axe ? m_equipmentBone : shield ? 8 : 6];
+    const std::array<float, 3> grip = axe ? m_equipmentGrip :
+        std::array<float, 3>{shield ? -.277f : .277f, .353f, .025f};
+    const auto rotation = axe ? m_equipmentRotation : PlayerAnimation::Matrices(PlayerAnimation::Rest())[0];
     PlayerAnimation::Matrix transform{};
 
     // Keep the asset's metre dimensions. Character height affects the hand
@@ -161,14 +169,14 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
     for (size_t column = 0; column < 3; ++column)
         for (size_t row = 0; row < 3; ++row)
             for (size_t k = 0; k < 3; ++k)
-                transform[column * 4 + row] += bone[k * 4 + row] * m_equipmentRotation[column * 4 + k];
+                transform[column * 4 + row] += bone[k * 4 + row] * rotation[column * 4 + k];
 
     for (size_t row = 0; row < 3; ++row)
     {
         float position = bone[12 + row];
 
         for (size_t k = 0; k < 3; ++k)
-            position += bone[k * 4 + row] * m_equipmentGrip[k];
+            position += bone[k * 4 + row] * grip[k];
 
         transform[12 + row] = position * CharacterDimensions::PlayerHeight;
     }
@@ -178,14 +186,17 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
 }
 
 PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float y, float z,
-                                                   float scale, float yaw) const
+                                                   float scale, float yaw, PlayerStatus::EquipmentKind kind) const
 {
-    const auto transform = EquipmentTransform(PlayerPose(0, 0, 0, elapsed));
+    const auto transform = kind == PlayerStatus::EquipmentKind::Axe ?
+        EquipmentTransform(PlayerPose(0, 0, 0, elapsed)) : EquipmentTransform(PlayerPose(0, 0, 0, elapsed), kind);
     PlayerAttack::Blade blade{};
     const float c = std::cos(yaw), s = std::sin(yaw);
     for (size_t i = 0; i < blade.size(); ++i)
     {
-        const auto &p = m_equipmentBlade[i];
+        const float width = kind == PlayerStatus::EquipmentKind::Hammer ? .27f : .19f;
+        const PlayerAttack::Vec p = kind == PlayerStatus::EquipmentKind::Axe ? m_equipmentBlade[i] :
+            PlayerAttack::Vec{-width + 2 * width * i / (blade.size() - 1), .65f, 0};
         const float lx = (transform[0] * p.x + transform[4] * p.y + transform[8] * p.z + transform[12]) * scale;
         const float ly = (transform[1] * p.x + transform[5] * p.y + transform[9] * p.z + transform[13]) * scale;
         const float lz = (transform[2] * p.x + transform[6] * p.y + transform[10] * p.z + transform[14]) * scale;
@@ -198,13 +209,19 @@ PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float
 void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                                              float actorScale, float yaw, Color tint, float phase,
                                              float walkBlend, float runBlend, float attackElapsed,
-                                             float hitRecoil, float hitSide, float hitForward)
+                                             float hitRecoil, float hitSide, float hitForward,
+                                             PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse)
 {
-    if (!PreparePlayerEquipment())
+    if (kind == PlayerStatus::EquipmentKind::None)
+        return;
+    const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
+    const size_t model = kind == PlayerStatus::EquipmentKind::Mace ? 0 : kind == PlayerStatus::EquipmentKind::Hammer ? 1 : 2;
+    if (axe ? !PreparePlayerEquipment() : !PrepareTestEquipment(model))
         return;
 
     const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
-        PlayerPose(phase, walkBlend, runBlend, attackElapsed), hitRecoil, hitSide, hitForward, attackElapsed >= 0));
+        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed), shieldEquipped, shieldResponse),
+        hitRecoil, hitSide, hitForward, attackElapsed >= 0), kind);
     Flush(true);
     glUseProgram(m_program);
     glUniform1i(m_world, 1);
@@ -222,17 +239,41 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     glUniform4f(m_buildingBasis, camera.yawCos, camera.yawSin, camera.pitchCos, camera.pitchSin);
     glUniform1f(m_buildingScale, camera.scale);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_equipmentTexture);
-    glBindVertexArray(m_equipmentVao);
+    glBindTexture(GL_TEXTURE_2D, axe ? m_equipmentTexture : m_playerTexture);
+    glBindVertexArray(axe ? m_equipmentVao : m_testEquipment[model].vao);
     glVertexAttrib3f(4, x, y, z);
     glVertexAttrib3f(5, actorScale, actorScale, actorScale);
     glVertexAttrib2f(6, std::cos(yaw), std::sin(yaw));
     glVertexAttrib1f(7, 1.f);
-    glDrawArrays(GL_TRIANGLES, 0, m_equipmentVertices);
+    const GLsizei count = axe ? m_equipmentVertices : m_testEquipment[model].count;
+    glDrawArrays(GL_TRIANGLES, 0, count);
     ++m_drawCalls;
-    m_triangleCount += m_equipmentVertices / 3;
+    m_triangleCount += count / 3;
     glBindVertexArray(0);
     glUniform1i(rigid, 0);
     glUniform1i(colored, 0);
     glUniform1i(m_instanced, 0);
+}
+
+bool PrototypeRenderer::PrepareTestEquipment(size_t model)
+{
+    if (!PreparePlayerModel() || model >= m_testEquipment.size())
+        return false;
+    auto &mesh = m_testEquipment[model];
+    if (mesh.count)
+        return true;
+    const auto vertices = PrototypeGearModel::Vertices(model);
+    glGenVertexArrays(1, &mesh.vao);
+    glGenBuffers(1, &mesh.vbo);
+    glBindVertexArray(mesh.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+    for (GLuint i = 0; i < 3; ++i)
+        glEnableVertexAttribArray(i);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), nullptr);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 9 * sizeof(float), reinterpret_cast<void *>(3 * sizeof(float)));
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 9 * sizeof(float), reinterpret_cast<void *>(7 * sizeof(float)));
+    glBindVertexArray(0);
+    mesh.count = static_cast<GLsizei>(vertices.size() / 9);
+    return true;
 }

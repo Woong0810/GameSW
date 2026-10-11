@@ -11,6 +11,7 @@ void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int dama
                             length > .001f ? dz / length : std::cos(monster.heading)};
     m_playerHitTime = PlayerHitReaction::RecoilDuration;
     m_playerKnockbackTime = PlayerHitReaction::KnockbackDuration;
+    m_playerKnockbackScale = 1.f;
     m_playerDamageNumberTime = PlayerHitReaction::NumberDuration;
     m_playerLastDamage = damage;
     const auto *actor = m_sceneGraph.Find(m_playerActor);
@@ -37,6 +38,7 @@ void PrototypeWorld::UpdatePlayerHitResponse(float dt)
     // Age before accepting this frame's hits; a long frame still displays a new hit.
     m_playerHitTime = HitFeedback::Advance(m_playerHitTime, dt);
     m_playerDamageNumberTime = HitFeedback::Advance(m_playerDamageNumberTime, dt);
+    m_shieldResponseTime = HitFeedback::Advance(m_shieldResponseTime, dt);
     m_caveInvulnerability = HitFeedback::Advance(m_caveInvulnerability, dt);
     if (m_observing || !ActorActive(m_playerActor))
     {
@@ -52,7 +54,7 @@ void PrototypeWorld::UpdatePlayerHitResponse(float dt)
     m_playerKnockbackTime = HitFeedback::Advance(before, dt);
     const auto *actor = m_sceneGraph.Find(m_playerActor);
     const float scale = actor ? actor->WorldTransform().scale : 1.f;
-    const float distance = PlayerHitReaction::KnockbackDistance * scale *
+    const float distance = PlayerHitReaction::KnockbackDistance * scale * m_playerKnockbackScale *
         (PlayerHitReaction::KnockbackProgress(m_playerKnockbackTime) - PlayerHitReaction::KnockbackProgress(before));
     const V origin = m_player;
     const int steps = (std::max)(1, static_cast<int>(std::ceil(distance / PlayerHitReaction::KnockbackStep)));
@@ -82,6 +84,8 @@ void PrototypeWorld::ClearPlayerHitResponse()
     m_playerLastDamage = 0;
     m_playerKnockbackThisFrame = false;
     m_caveInvulnerability = 0;
+    m_playerKnockbackScale = 1.f;
+    m_shieldResponseTime = 0;
 }
 
 void PrototypeWorld::DrawPlayerHitHud()

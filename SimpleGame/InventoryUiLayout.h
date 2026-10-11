@@ -86,5 +86,10 @@ struct Layout
     {
         return {648, 324, 250, 44};
     }
+
+    static Rect EquipmentButton(int button)
+    {
+        return {18.f + button * 152, 519, 144, 26};
+    }
 };
 }
