@@ -733,6 +733,6 @@ void PrototypeWorld::DrawDistrictWorldHud()
     m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
     m_renderer.Text(
         36 * u, h - 151 * u,
-        L"WASD 이동 · Shift 달리기 · Space 공격 · F 상호작용 · I 인벤토리 · G 시설 이동 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
+        L"WASD 이동 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · I 인벤토리 · G 시설 이동 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
         white, 12 * u, w - 72 * u);
 }

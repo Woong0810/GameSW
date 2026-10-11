@@ -167,17 +167,16 @@ struct EquipmentDefinition
     float itemLevel;
     float attack;
     EquipmentKind kind = EquipmentKind::Axe;
-    ShieldDefense::Material material = ShieldDefense::Material::Wood;
+    ShieldDefense::Material material = ShieldDefense::Material::Iron;
     float maxDurability = 100.f;
 };
 
 inline constexpr EquipmentDefinition StartingAxe{L"바바리안 초기 도끼", BarbarianStartingItemLevel, 10.f};
 inline constexpr EquipmentDefinition TestMace{L"테스트 메이스", 24.f, 10.f, EquipmentKind::Mace};
 inline constexpr EquipmentDefinition TestHammer{L"테스트 망치", 24.f, 10.f, EquipmentKind::Hammer};
-inline constexpr std::array<EquipmentDefinition, 3> TestShields{{
-    {L"목재 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Wood, 80.f},
+inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
     {L"철 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
-    {L"강철 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
+    {L"강철 방패", 32.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
 }};
 
 class Stats
@@ -197,7 +196,7 @@ public:
         m_equipment = {};
         m_equipment[MainHandSlot] = StartingAxe;
         m_durability = {StartingAxe.maxDurability, TestMace.maxDurability, TestHammer.maxDurability,
-                        TestShields[0].maxDurability, TestShields[1].maxDurability, TestShields[2].maxDurability};
+                        TestShields[0].maxDurability, TestShields[1].maxDurability};
     }
 
     float Contribution(Stat stat, Source source) const
@@ -366,7 +365,7 @@ private:
 
     // Prototype owns one axe/mace/hammer and one shield of each material.
     // Wear belongs to these instances, not to the equipped slot: swapping never repairs.
-    std::array<float, 6> m_durability{};
+    std::array<float, 3 + TestShields.size()> m_durability{};
     std::array<std::array<float, static_cast<size_t>(Stat::Count)>, static_cast<size_t>(Source::Count)> m_values{};
 
     std::array<std::optional<EquipmentDefinition>, EquipmentSlotCount> m_equipment{};

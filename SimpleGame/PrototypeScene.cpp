@@ -607,8 +607,7 @@ void PrototypeWorld::Render()
                 const auto material = m_playerStats.Equipped(PlayerStatus::OffHandSlot)->material;
                 const float boost = 1.f + .25f * std::sin(3.14159265359f *
                     m_shieldResponseTime / ShieldDefense::ResponseDuration);
-                Color shieldTint = material == ShieldDefense::Material::Wood ? Color{1.f, .7f, .43f, 1}
-                                 : material == ShieldDefense::Material::Iron ? Color{.75f, .82f, .9f, 1} : Color{.9f, .95f, 1.f, 1};
+                Color shieldTint = material == ShieldDefense::Material::Iron ? Color{.75f, .82f, .9f, 1} : Color{.9f, .95f, 1.f, 1};
                 const float usable = m_playerStats.Durability(PlayerStatus::OffHandSlot) > 0 ? boost : .4f;
                 shieldTint = {shieldTint.r * tint.r * usable, shieldTint.g * tint.g * usable,
                               shieldTint.b * tint.b * usable, tint.a};

@@ -7,10 +7,13 @@
 1,628삼각형, 128×128 색상 텍스처, 정적 GPU 버퍼, 장착 도끼 draw call 1회.
 
 `Tools/Blender/presets/player_axe_socket.json`이 파지점·회전·장비 배율을 관리한다.
-캐릭터 기준 +X 손(리그 이름 `forearm.L`, 인덱스 6)에 장착하고,
+원본 소켓 데이터는 +X 손(리그 이름 `forearm.L`, 인덱스 6) 제작 기준이며,
 원본 도끼의 +X 날 방향을 Y축 -90도 회전하여 캐릭터 정면 +Z로 맞추고,
 X축 +55도 기울여 긴 자루를 팔뚝에서 앞으로 뺀다. 파지점은 손 중심
 `(0.277, 0.353, 0.025)`로 맞춘다(단위 키 좌표). 기존 소켓보다 약 4.5cm 안쪽으로 보정했다.
+실제 게임에서는 오른손 `forearm.R`(인덱스 8)에 장착한다. 원본 헤더의 본·피벗 호환성을 검사한 뒤
+파지점 X를 반전한 `(-0.277, 0.353, 0.025)`를 사용한다. 메이스·망치도 같은 오른손을 사용하며,
+방패는 왼손 `forearm.L`(인덱스 6)에 연결한다. 원본 제작 프리셋과 애셋 바이너리는 보존한다.
 단위 키 좌표의 손 위치만 플레이어 키 2.10m를 곱한다. 무기 자체 크기에
 플레이어 키를 다시 곱하지 않으며, SceneGraph Actor 배율은 몸과 무기에 함께 적용한다.
 
@@ -18,8 +21,10 @@ X축 +55도 기울여 긴 자루를 팔뚝에서 앞으로 뺀다. 파지점은 
 손의 세부 변환은 현재 Walk/Run 블렌드의 팔 본 행렬을 GPU에 전달한다.
 도시/미궁의 기존 깊이 판정과 플레이어 밝기 tint를 사용한다.
 파일 오류 시 경고 후 기존 단순 도끼를 사용하며, 정상 로드 시 기존 도끼는 그리지 않는다.
-공격 전용 `player.attack`을 연결했다. 몸과 도끼는 동일한 forearm.L 포즈를 공유한다.
-Space로 제자리 기본 공격을 재생한다. 손가락 파지 포즈는 아직 추가하지 않았다.
+공격 전용 `player.attack`을 연결했다. 원본 왼손 공격 클립을 게임에서 오른손으로 대칭 리타겟해
+몸과 도끼·잔상·충돌이 동일한 `forearm.R` 포즈를 공유한다. 몸 메시·문신은 반전하지 않는다.
+좌클릭으로 주무기 제자리 공격, 우클릭으로 왼손 보조무기 공격을 재생한다. Space 공격은 제거했다.
+손가락 파지 포즈는 아직 추가하지 않았다.
 
 ```powershell
 & 'Tools/Hunyuan3D/.runtime/venv/Scripts/python.exe' Tools/Blender/export_equipment.py --source Assets/Equipment/axe/v002/axe.glb --socket Tools/Blender/presets/player_axe_socket.json --blade-preset Tools/Blender/presets/axe_review.json --output SimpleGame/Assets/Equipment/axe.mesh

@@ -7,6 +7,32 @@
 
 namespace PlayerShieldPose
 {
+// Character faces +Z: anatomical right is -X (forearm.R), left is +X.
+inline constexpr size_t MainHandBone = 8;
+inline constexpr size_t OffHandBone = 6;
+
+inline PlayerAnimation::Matrix MirrorX(PlayerAnimation::Matrix matrix)
+{
+    // S * matrix * S, S=diag(-1,1,1,1): preserve proper rotations and reflect
+    // translations. Mirror ANIMATION, never the body mesh or its tattoos.
+    for (size_t column = 0; column < 4; ++column)
+        for (size_t row = 0; row < 4; ++row)
+            if ((column == 0) != (row == 0))
+                matrix[column * 4 + row] = -matrix[column * 4 + row];
+    return matrix;
+}
+
+inline PlayerAnimation::Pose RightHandedAttack(const PlayerAnimation::Pose &pose)
+{
+    // Legacy PAN1 attack was authored on forearm.L. Retarget to the right arm
+    // along with torso/other limbs so the shoulder and elbow remain connected.
+    constexpr std::array<size_t, 11> opposite{0, 3, 4, 1, 2, 7, 8, 5, 6, 10, 9};
+    PlayerAnimation::Pose result{};
+    for (size_t i = 0; i < result.size(); ++i)
+        result[i] = MirrorX(pose[opposite[i]]);
+    return result;
+}
+
 struct Key
 {
     float time, shoulder, elbow;
@@ -38,6 +64,9 @@ inline float BaseAttackElapsed(float elapsed, PlayerStatus::EquipmentKind attack
 inline PlayerAnimation::Pose Apply(PlayerAnimation::Pose pose, bool equipped, float remaining,
                                   float elapsed = -1, PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe)
 {
+    if (elapsed >= 0 && attackKind != PlayerStatus::EquipmentKind::Shield && attackKind != PlayerStatus::EquipmentKind::None)
+        pose = RightHandedAttack(pose);
+
     if (!equipped)
         return pose;
 
@@ -61,8 +90,8 @@ inline PlayerAnimation::Pose Apply(PlayerAnimation::Pose pose, bool equipped, fl
     else
         elbow += .10f * response; // Blocking recoil only; do not alter a live strike's hit path.
 
-    pose[7] = PlayerHitReaction::Multiply(pose[0], RotateX(shoulder, -.19f, .625f, 0));
-    pose[8] = PlayerHitReaction::Multiply(pose[7], RotateX(elbow, -.265f, .475f, .015f));
+    pose[5] = PlayerHitReaction::Multiply(pose[0], RotateX(shoulder, .19f, .625f, 0));
+    pose[OffHandBone] = PlayerHitReaction::Multiply(pose[5], RotateX(elbow, .265f, .475f, .015f));
     return pose;
 }
 }

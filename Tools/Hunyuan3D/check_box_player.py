@@ -43,6 +43,9 @@ def main():
     grip = np.array(socket[3:6])
     palm = parts[-2]
     assert palm[9] == hand and np.all(grip >= palm[:3]) and np.all(grip <= palm[3:6])
+    right_grip = grip * [-1, 1, 1]
+    right_palm = parts[-1]
+    assert right_palm[9] == 8 and np.all(right_grip >= right_palm[:3]) and np.all(right_grip <= right_palm[3:6])
 
     skeleton = None
     minimum_floor = {}

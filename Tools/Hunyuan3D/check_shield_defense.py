@@ -15,7 +15,7 @@ def read(name):
 def main():
     rules = read('ShieldDefense.h')
     rows = re.findall(r'\{L"([^"]+)",\s*(\d+),\s*(\d+),\s*([.\d]+)f,\s*([.\d]+)f,\s*([.\d]+)f,\s*([.\d]+)f\}', rules)
-    assert len(rows) == 3
+    assert len(rows) == 2 and [row[0] for row in rows] == ['철', '강철']
     profiles = [(name, int(low), int(medium), float(reduction), float(high), float(maximum), float(wear))
                 for name, low, medium, reduction, high, maximum, wear in rows]
     forward = float(re.search(r'ForwardCos = ([.\d]+)f', rules)[1])
@@ -64,14 +64,14 @@ def main():
         assert remaining == 0 and events == 1
 
     # Baseline monster attacks 10/14/18/15; personal resistance follows the shield.
-    expected = [[0, 5, 6, 5], [0, 0, 0, 0], [0, 0, 0, 0]]
+    expected = [[0, 0, 0, 0], [0, 0, 0, 0]]
     for p, wanted in zip(profiles, expected):
         actual = []
         for raw in (10, 14, 18, 15):
             damage = resolve(raw, p)[0]
             actual.append(0 if damage == 0 else max(1, damage - 1))
         assert actual == wanted, actual
-    assert resolve(50, profiles[0])[0] == 50  # Wood cannot reduce the high tier.
+    assert resolve(50, profiles[0])[0] == 48  # Iron high tier reduces only 5%.
 
     stats = read('PlayerStats.h')
     assert 'OffHandSlot = 5' in stats
@@ -86,7 +86,7 @@ def main():
         legal = main in ('none', 'mace', 'hammer')
         for durability in (0, .1, 80):
             assert legal == (main != 'axe')
-    stock = [100, 100, 100, 80, 120, 180]
+    stock = [100, 100, 100, 120, 180]
     stock[0] -= 3
     stock[3] -= 4
     snapshot = stock.copy()
@@ -114,7 +114,7 @@ def main():
     assert 'DrawShieldDefenseRange();' in scene and 'DrawShieldHud();' in scene
     assert 'std::acos(ShieldDefense::ForwardCos)' in defense
     assert 'PlayerShieldPose::Apply(' in read('PrototypePlayerModel.cpp') and 'PlayerShieldPose::Apply(' in read('PrototypeEquipment.cpp')
-    assert 'pose[8] = PlayerHitReaction::Multiply(pose[7]' in read('PlayerShieldPose.h')
+    assert 'pose[OffHandBone] = PlayerHitReaction::Multiply(pose[5]' in read('PlayerShieldPose.h')
     assert 'if (mesh.count)' in read('PrototypeEquipment.cpp') and 'GL_STATIC_DRAW' in read('PrototypeEquipment.cpp')
     assert 'glDeleteBuffers(1, &mesh.vbo)' in read('PrototypeRenderer.cpp')
     for name in ('SimpleGame.vcxproj', 'SimpleGame.vcxproj.filters'):
@@ -129,7 +129,7 @@ def main():
     print('PASS: 120-degree front-only guard, all material/tier boundaries 0..500, full blocks still wear,')
     print('depletion disables defense without removing item, swap ownership, weapon bonus/wear,')
     print('shield-before-resistance/HP clamp, immunity/LOS gates, shared pose, GPU cache and project wiring.')
-    print('Prototype front-hit HP damage (goblin/gnome/ghoul/wolf): wood 0/5/6/5, iron 0/0/0/0, steel 0/0/0/0.')
+    print('Prototype front-hit HP damage (goblin/gnome/ghoul/wolf): iron 0/0/0/0, steel 0/0/0/0; wood removed.')
     print('Reference/static checks only; no C++ build, game run, or rendered appearance verification.')
 
 

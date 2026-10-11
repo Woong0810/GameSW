@@ -137,9 +137,11 @@ PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,
                                                             float phase, float walkBlend, float runBlend, float attackElapsed) const
 {
+    x = -x; // Legacy fallback axe geometry also belongs in the right (-X) hand.
     if (!m_playerSkinned || !m_playerVertices) return {x, y, z};
-    const auto matrices = PlayerPose(phase, walkBlend, runBlend, attackElapsed);
-    const auto &m = matrices[6]; // Existing axe is on the +X forearm.
+    const auto matrices = PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed),
+                                                 false, 0, attackElapsed, PlayerStatus::EquipmentKind::Axe);
+    const auto &m = matrices[PlayerShieldPose::MainHandBone];
     return {m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13],
             m[2]*x+m[6]*y+m[10]*z+m[14]};
 }

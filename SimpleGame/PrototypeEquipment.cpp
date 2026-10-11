@@ -46,7 +46,8 @@ bool PrototypeRenderer::PreparePlayerEquipment()
     file.read(reinterpret_cast<char *>(socket.data()), sizeof(socket));
 
     if (!file || std::memcmp(magic, "EQP1", 4) || !count || count % 3 || count > 120000 ||
-        !width || !height || width > 2048 || height > 2048 || bone >= m_playerBones.size())
+        !width || !height || width > 2048 || height > 2048 || bone >= m_playerBones.size() ||
+        bone != PlayerShieldPose::OffHandBone) // Legacy EQP1 authored on +X forearm.L.
         return invalid();
 
     for (float value : socket)
@@ -89,8 +90,8 @@ bool PrototypeRenderer::PreparePlayerEquipment()
         if (!std::isfinite(value))
             return invalid();
 
-    m_equipmentBone = bone;
-    m_equipmentGrip = {socket[3], socket[4], socket[5]};
+    m_equipmentBone = PlayerShieldPose::MainHandBone;
+    m_equipmentGrip = {-socket[3], socket[4], socket[5]};
     auto rotation = PlayerAnimation::Rest();
 
     for (size_t i = 0; i < 4; ++i)
@@ -158,9 +159,9 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
 {
     const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
     const bool shield = kind == PlayerStatus::EquipmentKind::Shield;
-    const auto &bone = pose[axe ? m_equipmentBone : shield ? 8 : 6];
+    const auto &bone = pose[axe ? m_equipmentBone : shield ? PlayerShieldPose::OffHandBone : PlayerShieldPose::MainHandBone];
     const std::array<float, 3> grip = axe ? m_equipmentGrip :
-        std::array<float, 3>{shield ? -.277f : .277f, .353f, .025f};
+        std::array<float, 3>{shield ? .277f : -.277f, .353f, .025f};
     const auto rotation = axe ? m_equipmentRotation : shield ? PlayerAnimation::Matrices(PlayerAnimation::Rest())[0]
                                                             : PrototypeGearModel::ToolRotation();
     PlayerAnimation::Matrix transform{};

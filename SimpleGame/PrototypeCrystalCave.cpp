@@ -221,7 +221,7 @@ void PrototypeWorld::EnterCrystalCave()
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"Space 공격 · 우클릭 방패 찍기 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    m_systemMessages.Push(L"좌클릭 주무기 · 우클릭 보조무기 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -1885,11 +1885,6 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
             m_caveMapZoom = (std::max)(1.f, m_caveMapZoom / 1.25f);
         return true;
     }
-    if (key == ' ')
-    {
-        StartPlayerAttack();
-        return true;
-    }
     if (key == 'c')
     {
         m_showCaveVision = !m_showCaveVision;
@@ -1990,7 +1985,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · 우클릭 방패 찍기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

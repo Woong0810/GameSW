@@ -19,10 +19,14 @@ the torso reaction. See `PLAYER_HIT_REACTION.md` at repository root.
 
 `PrototypePlayerModel.cpp` reads the eleven-bone table from `player.walk`
 and retains the existing Walk, Run and Attack clips. Each box follows one
-bone, including separate feet and hands. The +X hand encloses the existing
-axe grip `(0.277, 0.353, 0.025)` and shares bone 6 with the equipment.
-Weapon dimensions, diagonal swing, blade trail and hit geometry remain on
-the same equipment transform. Actor scale, cave lighting, movement cadence,
+bone, including separate feet and hands. The right (-X) hand encloses the
+runtime main-hand grip `(-0.277, 0.353, 0.025)` on bone 8 (`forearm.R`).
+The left (+X) hand carries the shield on bone 6 (`forearm.L`). Original EQP1
+and PAN1 files retain their left-hand authoring metadata; runtime retargets
+the socket and attack poses without reflecting the body mesh/tattoos.
+Weapon dimensions, diagonal swing, blade trail and hit geometry share the
+same right-hand equipment transform. Left click attacks with the main hand;
+right click attacks with the offhand. Space no longer attacks. Actor scale, cave lighting, movement cadence,
 collision (height 2.10 m / radius .42 m), damage and UI remain unchanged.
 
 The previous detailed mesh/source and reusable authoring scripts are retained

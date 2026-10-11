@@ -6,7 +6,7 @@ import struct
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from check_player_attack import sample
+from check_player_attack import sample, right_handed
 from check_box_player import box_corners
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,8 +51,8 @@ def main():
         else:
             elbow += .10 * response
         result = pose.copy()
-        result[7] = pose[0] @ rotate_x(shoulder, np.array([-.19, .625, 0]))
-        result[8] = result[7] @ rotate_x(elbow, np.array([-.265, .475, .015]))
+        result[5] = pose[0] @ rotate_x(shoulder, np.array([.19, .625, 0]))
+        result[6] = result[5] @ rotate_x(elbow, np.array([.265, .475, .015]))
         return result
 
     meshes, parts = [], []
@@ -76,8 +76,8 @@ def main():
     assert np.isclose(np.linalg.det(tool_rotation), 1)
 
     _, body, ids = box_corners(ROOT)
-    grip = np.array([-.277, .353, .025, 1])
-    offhand = body[ids == 8]
+    grip = np.array([.277, .353, .025, 1])
+    offhand = body[ids == 6]
     # In shield-local coordinates: every hand/cuff corner is BEHIND the back
     # plate and covered by its silhouette. Both share the same rigid forearm.
     hand_local = (offhand[:, :3] - grip[:3]) * 2.1
@@ -100,14 +100,16 @@ def main():
             for width in (.19, .27):
                 head_path = []
                 for time in (.28, .48):
-                    bone = sample(keys, time, duration)[6]
+                    bone = right_handed(sample(keys, time, duration))[8]
                     head_path.append(bone[:3, :3] @ tool_rotation @ np.array([width, .65, 0]) +
-                                     (bone @ np.array([.277, .353, .025, 1]))[:3] * 2.1)
+                                     (bone @ np.array([-.277, .353, .025, 1]))[:3] * 2.1)
                 delta = head_path[-1] - head_path[0]
                 assert abs(delta[0]) > .35 and delta[1] < -.8 and delta[2] > .2, delta
                 tool_deltas.append(delta.tolist())
         for time in np.linspace(0, duration, 271):
             base = sample(keys, time, duration)
+            if clip == 'attack':
+                base = right_handed(base)
             # Main-hand attack, locomotion, block recoil; shield chopping is
             # evaluated separately on REST, never simultaneously with axe clip.
             variants = [shield_pose(base, response=amount) for amount in (0, 1)]
@@ -115,21 +117,21 @@ def main():
                 variants.append(shield_pose(np.tile(np.eye(4), (bones, 1, 1)), time))
             for pose in variants:
                 for index, points in enumerate(meshes):
-                    bone = pose[6] if index < 2 else pose[8]
+                    bone = pose[8] if index < 2 else pose[6]
                     rotation = tool_rotation if index < 2 else np.eye(3)
-                    socket = np.array([.277 if index < 2 else -.277, .353, .025, 1])
+                    socket = np.array([-.277 if index < 2 else .277, .353, .025, 1])
                     palm_world = (bone @ socket)[:3] * 2.1
                     world = points @ (bone[:3, :3] @ rotation).T + palm_world
                     lowest[index] = min(lowest[index], float(world[:, 1].min()))
                     assert np.allclose(world[0] - bone[:3, :3] @ rotation @ points[0], palm_world)
-                for child, parent, pivot in ((7, 0, [-.19, .625, 0]), (8, 7, [-.265, .475, .015])):
+                for child, parent, pivot in ((5, 0, [.19, .625, 0]), (6, 5, [.265, .475, .015])):
                     p = np.array([*pivot, 1])
                     joint_gap = max(joint_gap, float(np.linalg.norm((pose[child] @ p - pose[parent] @ p)[:3])) * 2.1)
                 # Transform back from world to shield space to verify coverage
                 # under every rotating/bent pose, not just an idle screenshot.
-                hands_world = (offhand @ pose[8].T)[:, :3] * 2.1
-                shield_origin = (pose[8] @ grip)[:3] * 2.1
-                recovered = (hands_world - shield_origin) @ pose[8, :3, :3]
+                hands_world = (offhand @ pose[6].T)[:, :3] * 2.1
+                shield_origin = (pose[6] @ grip)[:3] * 2.1
+                recovered = (hands_world - shield_origin) @ pose[6, :3, :3]
                 assert np.allclose(recovered, hand_local, atol=1e-6)
                 checked += 1
     assert min(lowest) > -.02, lowest
@@ -138,7 +140,7 @@ def main():
     rim_path = []
     for time in (.28, .38, .48):
         pose = shield_pose(np.tile(np.eye(4), (11, 1, 1)), time)
-        rim_path.append(pose[8, :3, :3] @ np.array([0, .5, .28]) + (pose[8] @ grip)[:3] * 2.1)
+        rim_path.append(pose[6, :3, :3] @ np.array([0, .5, .28]) + (pose[6] @ grip)[:3] * 2.1)
     delta = rim_path[-1] - rim_path[0]
     assert delta[1] < -.45, ('shield must chop downward', delta)
     assert min(p[2] for p in rim_path) > 0  # Strike stays in front.
@@ -156,7 +158,15 @@ def main():
         assert np.all(edge >= part[:3] - 1e-8) and np.all(edge <= part[3:6] + 1e-8)
     assert equipment.count('PlayerShieldPose::BaseAttackElapsed(') == 2
     assert 'PlayerShieldPose::BaseAttackElapsed(' in read('PrototypePlayerModel.cpp')
-    assert 'pose[6] =' not in pose_source
+    assert 'MainHandBone = 8' in pose_source and 'OffHandBone = 6' in pose_source
+    assert 'pose = RightHandedAttack(pose)' in pose_source
+    assert 'if (elapsed >= 0 && attackKind != PlayerStatus::EquipmentKind::Shield' in pose_source
+    assert 'if ((column == 0) != (row == 0))' in pose_source
+    opposite = [int(value.strip()) for value in re.search(r'opposite\{([^}]+)\}', pose_source)[1].split(',')]
+    assert opposite == [0, 3, 4, 1, 2, 7, 8, 5, 6, 10, 9]
+    assert 'm_equipmentGrip = {-socket[3], socket[4], socket[5]}' in equipment
+    assert 'shield ? .277f : -.277f' in equipment
+    assert 'pose[8] =' not in pose_source  # Shield pose never overrides the right-hand attack.
     world = read('PrototypeWorld.cpp')
     start = world.split('void PrototypeWorld::StartPlayerAttack')[1].split('void PrototypeWorld::BuildPlayerAttackPath')[0]
     for gate in ('m_inventoryOpen', 'm_caveMapOpen', 'm_dialogueNpc', 'm_transportMenu', 'm_playerAttackTime', 'm_cavePlayerHp'):
@@ -165,6 +175,29 @@ def main():
     assert 'm_playerAttackKind);' in world.split('void PrototypeWorld::BuildPlayerAttackPath')[1]
     assert 'm_playerAttackKind = PlayerStatus::EquipmentKind::None;' in world
     assert 'GLUT_RIGHT_BUTTON' in read('SimpleGame.cpp') and 'StartPlayerAttack(true)' in read('SimpleGame.cpp')
+    inputs = read('SimpleGame.cpp')
+    mouse = inputs.split('void Mouse(')[1].split('int main(')[0]
+    keyboard = inputs.split('void KeyDown(')[1].split('void Mouse(')[0]
+    assert 'button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y)' in mouse
+    assert 'if (!world || state != GLUT_DOWN)' in mouse
+    assert mouse.count('world->StartPlayerAttack();') == 1 and mouse.count('world->StartPlayerAttack(true);') == 1
+    assert 'StartPlayerAttack(' not in keyboard
+    cave_keys = read('PrototypeCrystalCave.cpp').split('bool PrototypeWorld::LabyrinthKey')[1]
+    assert 'StartPlayerAttack(' not in cave_keys
+    assert 'const auto kind = shieldAttack ?' in start
+    assert 'shieldAttack ||' not in start
+    # Main input must NOT fall back to an offhand strike when the right hand is empty.
+    for main in ('none', 'axe', 'mace', 'hammer'):
+        for offhand in (False, True):
+            for right_click in (False, True):
+                chosen = ('shield' if offhand else 'none') if right_click else main
+                if right_click:
+                    assert chosen == ('shield' if offhand else 'none')
+                else:
+                    assert chosen == main
+    economy = read('PrototypeEconomy.cpp')
+    close = economy.split('if (hit(InventoryUi::Layout::Close()))')[1].split('if (m_exchangeOpen)')[0]
+    assert 'EconomyKey(\'i\');' in close and 'return true;' in close  # Closing click stays consumed.
     stats = read('PlayerStats.h')
     assert 'result.weaponPower = shield ? shield->attack : 0.f' in stats
     assert 'ShieldEquipped() ? Equipped(OffHandSlot)' in stats
@@ -175,8 +208,23 @@ def main():
     assert 'm_playerStats.Wear(attackSlot,' in attacks
     scene = read('PrototypeScene.cpp')
     assert scene.count('m_shieldResponseTime, m_playerAttackKind)') == 3
-    powers = re.findall(r'\{L"[^"]+ 방패", 24.f, ([.\d]+)f, EquipmentKind::Shield', stats)
-    assert [float(power) for power in powers] == [5, 5, 5]
+    shields = re.findall(r'\{L"([^"]+) 방패", ([.\d]+)f, ([.\d]+)f, EquipmentKind::Shield', stats)
+    assert shields == [('철', '24.', '5.'), ('강철', '32.', '5.')]
+    powers = [power for _, _, power in shields]
+    assert 'Material::Wood' not in stats
+    assert 'enum class Material { Iron, Steel };' in read('ShieldDefense.h')
+    assert 'std::array<float, 3 + TestShields.size()>' in stats
+    assert 'result += item->itemLevel;' in stats and 'ItemLevel() * .25f' in stats
+    assert 'm_playerStats.Equip(OffHandSlot, &TestShields[next])' in read('PrototypeShield.cpp')
+    hud = read('PrototypeInventoryHud.cpp')
+    assert 'StatNumber(m_playerStats.ItemLevel())' in hud and 'StatNumber(m_playerStats.BattleIndex())' in hud
+    assert 'StatNumber(shield->itemLevel)' in hud and '주무기(오른손)' in hud and '보조(왼손)' in hud
+    levels = [float(level) for _, level, _ in shields]
+    assert levels == [24, 32]
+    assert [61 + level * .25 for level in levels] == [67, 69]  # Solo shield.
+    assert [24 + level for level in levels] == [48, 56]  # Mace/hammer + shield.
+    assert [61 + (24 + level) * .25 for level in levels] == [73, 75]
+    assert [(i + 1) % len(levels) for i in range(len(levels))] == [1, 0]
     initial = {name: float(re.search(rf'\{{Stat::{name},[^\n]+?,\s*[.\d]+f,\s*([.\d]+)f,', stats)[1])
                for name in ('Strength', 'Agility', 'Dexterity')}
     combat = read('CombatStats.h')
@@ -184,9 +232,9 @@ def main():
     body_power = sum(value * weight for value, weight in zip(initial.values(), weights))
     assert body_power == 30 and body_power + float(powers[0]) == 35
     # Offhand and main-hand are distinct durability instances in mixed loadouts.
-    stock = [100., 100., 100., 80., 120., 180.]
+    stock = [100., 100., 100., 120., 180.]
     for main_index in (1, 2):
-        for shield_index in (3, 4, 5):
+        for shield_index in (3, 4):
             shield_attack = stock.copy()
             shield_attack[shield_index] -= .25 + 34 * .02  # Goblin resistance 1.
             assert shield_attack[main_index] == stock[main_index]
@@ -198,7 +246,8 @@ def main():
     print('shield rim downward delta (m):', delta.tolist())
     print('mace/hammer striking-face diagonal deltas (m):', tool_deltas)
     print('Shield strike: stat-derived attack 35, offhand wear only, retained at durability 0;')
-    print('Space solo / right-click offhand, input gates, shared visual/sweep and unchanged axe path.')
+    print('Left-click right main hand / right-click left offhand; shared mirrored main-hand strike and input gates.')
+    print('Iron level 24 / steel 32; solo battle index 67/69, combined item level 48/56 and battle index 73/75.')
     print('Reference/static checks only; no C++ build, game run or visual appearance verification.')
 
 

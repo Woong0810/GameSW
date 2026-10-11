@@ -219,7 +219,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
-    const auto kind = shieldAttack || m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::None ?
+    const auto kind = shieldAttack ?
         (m_playerStats.ShieldEquipped() ? PlayerStatus::EquipmentKind::Shield : PlayerStatus::EquipmentKind::None) :
         m_playerStats.WeaponKind();
     if (kind == PlayerStatus::EquipmentKind::None)

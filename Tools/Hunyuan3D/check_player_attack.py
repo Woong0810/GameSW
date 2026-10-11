@@ -33,6 +33,13 @@ def sample(keys, elapsed, duration):
     return matrices(out)
 
 
+def right_handed(pose):
+    """Runtime retarget of legacy left-hand PAN1; asset metadata stays intact."""
+    reflection = np.diag([-1., 1, 1, 1])
+    opposite = [0, 3, 4, 1, 2, 7, 8, 5, 6, 10, 9]
+    return reflection @ pose[opposite] @ reflection
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     settings = json.loads(Path(__file__).with_name('player_attack.json').read_text())
@@ -64,6 +71,7 @@ def main():
     floor = 1.
     axe_floor = 10.
     blade_path = []
+    right_floor = 10.
     blade = axe[axe[:,1] > axe[:,1].max()-.35, :3].mean(axis=0)
     for time in np.linspace(0, duration, 271):
         pose = sample(keys, time, duration)
@@ -80,11 +88,21 @@ def main():
         equipped = axe[:,:3]@transform.T+hand_position
         axe_floor = min(axe_floor, float(equipped[:,1].min()))
         blade_path.append(transform@blade+hand_position)
+        runtime = right_handed(pose)
+        right_grip = grip.copy()
+        right_grip[0] *= -1
+        right_position = (runtime[8] @ np.append(right_grip, 1))[:3] * 2.1
+        right_marker = runtime[8, :3, :3] @ rotation @ np.array([.5, 1, 0]) + right_position
+        original_marker = transform @ np.array([.5, 1, 0]) + hand_position
+        assert np.allclose(right_marker, original_marker * [-1, 1, 1], atol=1e-6)
+        runtime_body = np.einsum('nij,nj->ni', runtime[ids], points)[:, :3] * 2.1
+        right_floor = min(right_floor, float(runtime_body[:, 1].min()))
         # The weapon origin and skinned palm use exactly the same bone matrix.
         assert np.allclose(equipped[0]-transform@axe[0,:3], hand_position, atol=1e-6)
     assert gap < .0015, gap
     assert floor > -.0001, floor
     assert axe_floor > -.02, ('axe intersects floor', axe_floor)
+    assert right_floor > -.0001, right_floor
     project = ET.parse(root/'SimpleGame/SimpleGame.vcxproj')
     ns = {'p':'http://schemas.microsoft.com/developer/msbuild/2003'}
     target = project.find("p:Target[@Name='CopyPrototypeResources']", ns)
@@ -97,7 +115,11 @@ def main():
     scene = (root/'SimpleGame/PrototypeScene.cpp').read_text(encoding='utf-8')
     assert world.count('UpdatePlayerAttackSweep(previousAttackTime);') == 1
     assert 'previousAttackTime > 0' in world and 'm_playerAttackEquipmentTransform =' in world
-    assert 'StartPlayerAttack();' in cave and 'CavePlayerAttackHits(monster, contact)' in cave
+    assert 'CavePlayerAttackHits(monster, contact)' in cave
+    inputs = (root/'SimpleGame/SimpleGame.cpp').read_text(encoding='utf-8')
+    assert 'world->StartPlayerAttack();' in inputs and '!world->EconomyClick(x, y)' in inputs
+    shield_pose = (root/'SimpleGame/PlayerShieldPose.h').read_text(encoding='utf-8')
+    assert 'pose = RightHandedAttack(pose);' in shield_pose
     assert 'm_caveAttackTime' not in cave and 'm_caveAttackHit' not in cave
     for function in ('DrawPlayerModel', 'DrawPlayerEquipment'):
         assert re.search(function + r'\(.*?PlayerAttack::Elapsed\(m_playerAttackTime\)', scene, re.S)
@@ -115,7 +137,9 @@ def main():
     print(json.dumps(dict(samples=count, duration=duration, impact=impact,
                           max_joint_gap_metres=gap*2.1, lowest_body=floor,
                           lowest_axe=axe_floor, blade_travel_metres=float(np.ptp(blade_path,axis=0).max()),
+                          runtime_right_hand=True, right_handed_body_floor=right_floor,
                           diagonal_blade_delta=diagonal.tolist(), shared_blade_path=True,
+                          runtime_right_diagonal_delta=(diagonal * [-1, 1, 1]).tolist(),
                           one_shot_endpoint=True, deployment=True), indent=2))
 
 

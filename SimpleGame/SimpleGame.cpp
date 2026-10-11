@@ -157,9 +157,6 @@ void KeyDown(unsigned char key, int, int)
     if (world->EconomyKey(lower) || world->TransportKey(lower) || world->LabyrinthKey(lower))
         return;
 
-    if (lower == ' ')
-        world->StartPlayerAttack();
-
     if (lower == 'q')
         world->Rotate(-1);
 
@@ -304,9 +301,14 @@ void Wheel(int, int direction, int, int)
 
 void Mouse(int button, int state, int x, int y)
 {
-    if (world && button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
-        world->EconomyClick(x, y);
-    if (world && button == GLUT_RIGHT_BUTTON && state == GLUT_DOWN)
+    if (!world || state != GLUT_DOWN)
+        return;
+
+    // Consume the whole inventory click, including its close button. Never
+    // attack through UI that was just closed by the same mouse event.
+    if (button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y))
+        world->StartPlayerAttack();
+    if (button == GLUT_RIGHT_BUTTON)
         world->StartPlayerAttack(true);
 }
 }
@@ -406,7 +408,7 @@ int main(int argc, char **argv)
         << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
         << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
         << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
-        << "SPACE axe attack: stationary one-shot in city/cave; damage only cave monsters.\n"
+        << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand); SPACE unbound.\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"

@@ -12,7 +12,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from scipy.optimize import minimize
 
-from check_player_attack import sample
+from check_player_attack import sample, right_handed
 
 
 def point_segment(p, a, b):
@@ -108,9 +108,11 @@ def main():
     assert marker_error < .01, marker_error
     rotation = Rotation.from_quat(socket[6:]).as_matrix()
     grip = np.array(socket[3:6])
+    grip[0] *= -1
+    hand = 8  # Runtime forearm.R, legacy asset remains authored on forearm.L.
     path = []
     for t in times:
-        pose = sample(keys,t,duration)
+        pose = right_handed(sample(keys,t,duration))
         transform = pose[hand,:3,:3]@rotation
         position = (pose[hand]@np.append(grip,1))[:3]*2.1
         path.append(edge@transform.T+position)

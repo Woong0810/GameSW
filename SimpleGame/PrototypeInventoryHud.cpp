@@ -94,9 +94,10 @@ void PrototypeWorld::DrawInventoryStatus()
                                m_playerStats.Durability(slot) > 0 ? Color{.58f,.64f,.68f,1} : Color{.3f,.3f,.3f,1});
     }
     const auto *weapon = m_playerStats.Equipped(MainHandSlot);
-    text(18, 463, std::wstring(L"주무기: ") + (weapon ? weapon->name : L"없음"), muted, 13, 304);
+    text(18, 463, std::wstring(L"주무기(오른손): ") + (weapon ? weapon->name : L"없음"), muted, 13, 304);
     const auto *shield = m_playerStats.Equipped(OffHandSlot);
-    text(18, 482, std::wstring(L"보조: ") + (shield ? shield->name : L"없음"), muted, 13, 304);
+    text(18, 482, std::wstring(L"보조(왼손): ") + (shield ? shield->name : L"없음") +
+                    (shield ? L" · Lv " + StatNumber(shield->itemLevel) : L""), muted, 13, 304);
     text(18, 501, L"무기 " + StatNumber(m_playerStats.Durability(MainHandSlot)) + L"/" +
                      StatNumber(weapon ? weapon->maxDurability : 0.f) + L" · 방패 " +
                      StatNumber(m_playerStats.Durability(OffHandSlot)) + L"/" +
