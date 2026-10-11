@@ -221,7 +221,7 @@ void PrototypeWorld::EnterCrystalCave()
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"Space 공격 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    m_systemMessages.Push(L"Space 공격 · 우클릭 방패 찍기 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -1359,7 +1359,7 @@ void PrototypeWorld::BuildCaveLoot()
 
 void PrototypeWorld::UpdateCaveCombat(float dt)
 {
-    const auto playerStats = m_playerStats.Combat();
+    const auto playerStats = m_playerStats.AttackCombat(m_playerAttackKind);
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, playerStats.MaxHp());
     m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
     const auto visible = [&](V a, V b) { return m_caveLayout.ClearSight({a.x, a.z}, {b.x, b.z}); };
@@ -1373,8 +1373,11 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.lastPlayerAttack = m_playerAttackId;
             const int receivedDamage = (std::min)(monster.hp, CombatStats::PhysicalDamage(playerStats, monster.stats));
             monster.hp -= receivedDamage;
-            if (m_playerStats.Wear(PlayerStatus::MainHandSlot, .25f + receivedDamage * .02f))
-                m_systemMessages.Push(L"[내구도] 무기 내구도 0 · 무기 공격력 보너스를 잃었습니다.", SystemMessageKind::Status);
+            const bool shieldStrike = m_playerAttackKind == PlayerStatus::EquipmentKind::Shield;
+            const int attackSlot = shieldStrike ? PlayerStatus::OffHandSlot : PlayerStatus::MainHandSlot;
+            if (m_playerStats.Wear(attackSlot, .25f + receivedDamage * .02f))
+                m_systemMessages.Push(shieldStrike ? L"[내구도] 방패 내구도 0 · 방어 기능을 잃었습니다." :
+                                      L"[내구도] 무기 내구도 0 · 무기 공격력 보너스를 잃었습니다.", SystemMessageKind::Status);
             StartCaveHitFeedback(monster, contact);
             MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
             monster.judgmentDirty = true;
@@ -1974,8 +1977,9 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Rect(20, 20, w - 40, 68, {.025f, .04f, .07f, .94f});
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
     m_renderer.Text(36, 60,
-                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · Space 공격 " +
-                        std::to_wstring(m_playerStats.PhysicalAttack()) + L" · G 권역 순환" +
+                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · 공격력 " +
+                        std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime > 0 ? m_playerAttackKind :
+                                                                  PlayerStatus::EquipmentKind::None)) + L" · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
                                                 : L""),
@@ -1986,7 +1990,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · Z 마석 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 안내/공격범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · Shift 달리기 · -/+ 속도 · Space 공격 · 우클릭 방패 찍기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

@@ -175,9 +175,9 @@ inline constexpr EquipmentDefinition StartingAxe{L"바바리안 초기 도끼", 
 inline constexpr EquipmentDefinition TestMace{L"테스트 메이스", 24.f, 10.f, EquipmentKind::Mace};
 inline constexpr EquipmentDefinition TestHammer{L"테스트 망치", 24.f, 10.f, EquipmentKind::Hammer};
 inline constexpr std::array<EquipmentDefinition, 3> TestShields{{
-    {L"목재 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Wood, 80.f},
-    {L"철 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
-    {L"강철 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
+    {L"목재 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Wood, 80.f},
+    {L"철 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
+    {L"강철 방패", 24.f, 5.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
 }};
 
 class Stats
@@ -250,9 +250,23 @@ public:
                 weapon && Durability(MainHandSlot) > 0 ? weapon->attack : 0.f};
     }
 
-    int PhysicalAttack() const
+    CombatStats::Values AttackCombat(EquipmentKind kind) const
     {
-        return Combat().AttackPower();
+        auto result = Combat();
+        if (kind == EquipmentKind::Shield)
+        {
+            const auto *shield = ShieldEquipped() ? Equipped(OffHandSlot) : nullptr;
+            // A depleted shield loses defense, not its physical striking body.
+            result.weaponPower = shield ? shield->attack : 0.f;
+        }
+        return result;
+    }
+
+    int PhysicalAttack(EquipmentKind kind = EquipmentKind::None) const
+    {
+        if (kind == EquipmentKind::None)
+            kind = WeaponKind() == EquipmentKind::None && ShieldEquipped() ? EquipmentKind::Shield : WeaponKind();
+        return AttackCombat(kind).AttackPower();
     }
 
     int MaxHp() const

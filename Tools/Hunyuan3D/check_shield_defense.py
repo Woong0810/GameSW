@@ -2,7 +2,6 @@
 from pathlib import Path
 import math
 import re
-import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,7 +64,7 @@ def main():
         assert remaining == 0 and events == 1
 
     # Baseline monster attacks 10/14/18/15; personal resistance follows the shield.
-    expected = [[0, 5, 6, 5], [0, 0, 5, 4], [0, 0, 0, 0]]
+    expected = [[0, 5, 6, 5], [0, 0, 0, 0], [0, 0, 0, 0]]
     for p, wanted in zip(profiles, expected):
         actual = []
         for raw in (10, 14, 18, 15):
@@ -102,7 +101,8 @@ def main():
     attack = cave.split('void PrototypeWorld::UpdateCaveCombat')[1].split('void PrototypeWorld::UpdateCaveMonsters')[0]
     assert attack.count('ReceiveMonsterAttack(monster);') == 1
     assert 'visible(monster.position, m_player) && m_caveInvulnerability <= 0' in attack
-    assert 'm_playerStats.Wear(PlayerStatus::MainHandSlot' in attack
+    assert 'shieldStrike ? PlayerStatus::OffHandSlot : PlayerStatus::MainHandSlot' in attack
+    assert 'm_playerStats.Wear(attackSlot,' in attack
     assert defense.index('ShieldDefense::Resolve(') < defense.index('result.damage -') < defense.index('m_cavePlayerHp -= damage')
     assert 'm_playerStats.Durability(OffHandSlot) > 0' in defense and 'ShieldDefense::InFront(' in defense
     assert 'm_playerStats.Wear(OffHandSlot, result.wear)' in defense
@@ -114,7 +114,7 @@ def main():
     assert 'DrawShieldDefenseRange();' in scene and 'DrawShieldHud();' in scene
     assert 'std::acos(ShieldDefense::ForwardCos)' in defense
     assert 'PlayerShieldPose::Apply(' in read('PrototypePlayerModel.cpp') and 'PlayerShieldPose::Apply(' in read('PrototypeEquipment.cpp')
-    assert 'pose[7] = pose[8]' in read('PlayerShieldPose.h')
+    assert 'pose[8] = PlayerHitReaction::Multiply(pose[7]' in read('PlayerShieldPose.h')
     assert 'if (mesh.count)' in read('PrototypeEquipment.cpp') and 'GL_STATIC_DRAW' in read('PrototypeEquipment.cpp')
     assert 'glDeleteBuffers(1, &mesh.vbo)' in read('PrototypeRenderer.cpp')
     for name in ('SimpleGame.vcxproj', 'SimpleGame.vcxproj.filters'):
@@ -122,43 +122,14 @@ def main():
         for item in ('ShieldDefense.h', 'PlayerShieldPose.h', 'PrototypeGearModel.h', 'PrototypeShield.cpp'):
             assert includes.count(item) == 1
 
-    # Actual authored PAN1 poses, procedural mesh corners and attachment reference.
-    import numpy as np
-    from check_player_attack import sample
-    raw = (SOURCE / 'Assets/Characters/player.attack').read_bytes()
-    _, bones, count, duration, _ = struct.unpack_from('<4sIIff', raw)
-    keys = np.frombuffer(raw, '<f4', offset=20 + bones * 16).reshape(count, bones, 7)
-    mesh_source = read('PrototypeGearModel.h')
-    meshes = []
-    for segment in mesh_source.split('parts = {')[1:]:
-        rows = re.findall(r'\{([^{}]+)\}', segment.split('};')[0])
-        parts = [[float(value.strip().removesuffix('f')) for value in row.split(',')] for row in rows]
-        assert all(len(part) == 10 for part in parts)
-        corners = np.array([[part[3] if corner & 1 else part[0],
-                             part[4] if corner & 2 else part[1],
-                             part[5] if corner & 4 else part[2]] for part in parts for corner in range(8)])
-        meshes.append(corners)
-    assert [len(mesh) // 8 * 12 for mesh in meshes] == [48, 48, 84]
-    lowest = [10., 10., 10.]
-    shift = np.eye(4)
-    shift[:3, 3] = [.07, .16, .18]
-    for time in np.linspace(0, duration, 271):
-        pose = sample(keys, time, duration)
-        for i, points in enumerate(meshes):
-            bone = pose[6] if i < 2 else pose[0] @ shift
-            grip = np.array([.277 if i < 2 else -.277, .353, .025, 1])
-            palm = (bone @ grip)[:3] * 2.1
-            world = points @ bone[:3, :3].T + palm
-            assert np.allclose(world[0] - bone[:3, :3] @ points[0], palm)
-            lowest[i] = min(lowest[i], float(world[:, 1].min()))
-    assert min(lowest) > -.02, lowest
-    # Only the free arm gets the passive pose: attack-hand trajectory remains exact.
-    assert 'pose[7] = pose[8]' in read('PlayerShieldPose.h') and 'pose[6] =' not in read('PlayerShieldPose.h')
-    print('Actual clip / mesh reference: tool triangles 48/48/84, lowest y (m):', lowest)
+    # Shared attachment/chop check uses the actual sockets, authored PAN1 clips
+    # and rotational shield pose (the old translated-arm reference is obsolete).
+    from check_gear_attacks import main as check_gear
+    check_gear()
     print('PASS: 120-degree front-only guard, all material/tier boundaries 0..500, full blocks still wear,')
     print('depletion disables defense without removing item, swap ownership, weapon bonus/wear,')
     print('shield-before-resistance/HP clamp, immunity/LOS gates, shared pose, GPU cache and project wiring.')
-    print('Prototype front-hit HP damage (goblin/gnome/ghoul/wolf): wood 0/5/6/5, iron 0/0/5/4, steel 0/0/0/0.')
+    print('Prototype front-hit HP damage (goblin/gnome/ghoul/wolf): wood 0/5/6/5, iron 0/0/0/0, steel 0/0/0/0.')
     print('Reference/static checks only; no C++ build, game run, or rendered appearance verification.')
 
 

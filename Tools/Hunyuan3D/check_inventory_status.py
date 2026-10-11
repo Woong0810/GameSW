@@ -87,7 +87,7 @@ def main():
     assert 'm_equipment[MainHandSlot] = StartingAxe' in stats
     assert 'result += item->itemLevel' in stats
     assert 'float BattleIndex() const' in stats and 'ItemLevel() * .25f' in stats
-    for expression in ('Raw(Stat::MuscleMass) * .01f', 'return Combat().AttackPower();',
+    for expression in ('Raw(Stat::MuscleMass) * .01f', 'return AttackCombat(kind).AttackPower();',
                        'return Combat().MaxStamina();', 'Value(Stat::Strength) * 2.5f',
                        'Value(definition.id) * definition.weight', 'std::isfinite(value)'):
         assert expression in stats, expression
@@ -181,7 +181,7 @@ def main():
     assert 'if (!m_exchangeOpen)' in hud  # No misleading active stat buttons during exchange.
     assert 'm_inventory.Quote(m_exchangeGrade, m_exchangePolicy)' in hud
     assert 'm_inventory.Exchange(m_exchangeGrade, m_exchangePolicy)' in economy
-    assert 'const auto playerStats = m_playerStats.Combat();' in cave
+    assert 'const auto playerStats = m_playerStats.AttackCombat(m_playerAttackKind);' in cave
     assert 'm_cavePlayerHp = m_playerStats.MaxHp()' in cave
     assert 'm_playerStats.ResetPrototype()' in actors
     for block in (function(cave, 'ClearCaveGeometry', 'EnterCrystalCave'),

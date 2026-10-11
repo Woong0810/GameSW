@@ -19,7 +19,7 @@ struct Profile
 
 inline constexpr std::array<Profile, 3> Profiles{{
     {L"목재", 10, 18, .60f, .00f, 80.f, 1.25f},
-    {L"철",   14, 26, .65f, .05f, 120.f, 1.f},
+    {L"철",   18, 26, .65f, .05f, 120.f, 1.f},
     {L"강철", 18, 36, .70f, .10f, 180.f, .75f}
 }};
 inline constexpr float ForwardCos = .5f; // +/-60 degrees; sides and rear are not guarded.

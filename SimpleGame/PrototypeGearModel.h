@@ -1,9 +1,19 @@
 #pragma once
 
 #include "BoxPlayerModel.h"
+#include "PlayerAnimation.h"
 
 namespace PrototypeGearModel
 {
+// Same +Y shaft / +X striking-head axes as axe.mesh. +Y points forward and
+// 35 degrees above the ground in the palm, rather than straight up the arm.
+inline PlayerAnimation::Matrix ToolRotation()
+{
+    const float c = std::cos(35.f * 3.14159265359f / 180.f);
+    const float s = std::sin(35.f * 3.14159265359f / 180.f);
+    return {0, -c, s, 0, 0, s, c, 0, -1, 0, 0, 0, 0, 0, 0, 1};
+}
+
 // Metre-scale rigid test meshes. The grip is (0,0,0); no per-frame geometry generation.
 inline std::vector<float> Vertices(size_t model)
 {
@@ -23,15 +33,15 @@ inline std::vector<float> Vertices(size_t model)
             {-.27f,.51f,-.13f,-.21f,.79f,.13f,.68f,.70f,.73f,0},
             {.21f,.51f,-.13f,.27f,.79f,.13f,.68f,.70f,.73f,0}
         };
-    else // Shield, 84 triangles, 80cm wide / 100cm high / 12cm deep.
+    else // Shield, 84 triangles, 80cm wide / 100cm high. Palm is behind the plate.
         parts = {
-            {-.40f,-.50f,-.04f,.40f,.50f,.06f,.53f,.52f,.47f,0},
-            {-.40f,.45f,.061f,.40f,.50f,.08f,.72f,.70f,.63f,0},
-            {-.40f,-.50f,.061f,.40f,-.45f,.08f,.72f,.70f,.63f,0},
-            {-.40f,-.45f,.061f,-.35f,.45f,.08f,.72f,.70f,.63f,0},
-            {.35f,-.45f,.061f,.40f,.45f,.08f,.72f,.70f,.63f,0},
-            {-.11f,-.11f,.061f,.11f,.11f,.10f,.78f,.77f,.72f,0},
-            {-.025f,-.14f,-.10f,.025f,.14f,-.04f,.25f,.16f,.10f,0}
+            {-.40f,-.50f,.16f,.40f,.50f,.26f,.53f,.52f,.47f,0},
+            {-.40f,.45f,.261f,.40f,.50f,.28f,.72f,.70f,.63f,0},
+            {-.40f,-.50f,.261f,.40f,-.45f,.28f,.72f,.70f,.63f,0},
+            {-.40f,-.45f,.261f,-.35f,.45f,.28f,.72f,.70f,.63f,0},
+            {.35f,-.45f,.261f,.40f,.45f,.28f,.72f,.70f,.63f,0},
+            {-.11f,-.11f,.261f,.11f,.11f,.30f,.78f,.77f,.72f,0},
+            {-.025f,-.14f,-.015f,.025f,.14f,.16f,.25f,.16f,.10f,0}
         };
     const auto bodyVertices = BoxPlayerModel::Vertices(parts);
     std::vector<float> result;

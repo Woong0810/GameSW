@@ -31,7 +31,7 @@ public:
     void InteractNpc();
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
-    void StartPlayerAttack();
+    void StartPlayerAttack(bool shieldAttack = false);
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);
@@ -367,6 +367,7 @@ private:
     int m_cavePlayerHp = 100;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_playerAttackTime = 0;
+    PlayerStatus::EquipmentKind m_playerAttackKind = PlayerStatus::EquipmentKind::None;
     float m_playerAttackHitStop = 0;
     bool m_playerAttackHitStopApplied = false; // At most one local pause per swing, even on multiple targets.
     uint64_t m_playerAttackId = 0;

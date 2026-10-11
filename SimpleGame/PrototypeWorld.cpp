@@ -212,24 +212,26 @@ void PrototypeWorld::Fountain(V p, float r)
     Cylinder({p.x, p.y + 8.97f, p.z}, 1.2f, 2.1f, Gold, 6, 0);
 }
 
-void PrototypeWorld::StartPlayerAttack()
+void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
         m_transportMenu >= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor) ||
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
-    if (m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::None)
-    {
-        m_systemMessages.Push(L"[공격] 방패 단독은 현재 자동 방어만 지원합니다.");
+    const auto kind = shieldAttack || m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::None ?
+        (m_playerStats.ShieldEquipped() ? PlayerStatus::EquipmentKind::Shield : PlayerStatus::EquipmentKind::None) :
+        m_playerStats.WeaponKind();
+    if (kind == PlayerStatus::EquipmentKind::None)
         return;
-    }
-    if (!m_renderer.PlayerAttackReady(m_playerStats.WeaponKind()))
+
+    if (!m_renderer.PlayerAttackReady(kind))
     {
         m_systemMessages.Push(L"[공격] 애니메이션/도끼 궤적 데이터 로드 실패. player.attack, axe.mesh, axe.blade를 확인하세요.");
         return;
     }
 
+    m_playerAttackKind = kind;
     m_playerAttackTime = PlayerAttack::Duration;
     m_playerAttackHitStop = 0;
     m_playerAttackHitStopApplied = false;
@@ -272,7 +274,7 @@ void PrototypeWorld::BuildPlayerAttackPath()
         auto &blade = m_playerAttackPath[i];
         blade = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), equipment.position.x,
                                       equipment.position.y, equipment.position.z, equipment.scale, equipment.yaw,
-                                      m_playerStats.WeaponKind());
+                                      m_playerAttackKind);
         for (auto &point : blade)
             point = clipWall(PlayerAttack::ExpandReach(point, origin));
     }
@@ -285,6 +287,7 @@ void PrototypeWorld::BuildPlayerAttackPath()
 void PrototypeWorld::CancelPlayerAttack()
 {
     m_playerAttackTime = 0;
+    m_playerAttackKind = PlayerStatus::EquipmentKind::None;
     m_playerAttackHitStop = 0;
     m_playerAttackHitStopApplied = false;
     m_playerAttackFrom = m_playerAttackTo = -1;

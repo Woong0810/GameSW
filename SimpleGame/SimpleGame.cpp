@@ -306,6 +306,8 @@ void Mouse(int button, int state, int x, int y)
 {
     if (world && button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
         world->EconomyClick(x, y);
+    if (world && button == GLUT_RIGHT_BUTTON && state == GLUT_DOWN)
+        world->StartPlayerAttack(true);
 }
 }
 

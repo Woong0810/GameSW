@@ -119,7 +119,8 @@ public:
     bool PlayerAttackReady(PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe)
     {
         return (kind == PlayerStatus::EquipmentKind::Axe ? PreparePlayerEquipment() && m_equipmentBladeReady
-                : PreparePlayerModel() && (kind == PlayerStatus::EquipmentKind::Mace || kind == PlayerStatus::EquipmentKind::Hammer)) &&
+                : PreparePlayerModel() && (kind == PlayerStatus::EquipmentKind::Mace || kind == PlayerStatus::EquipmentKind::Hammer ||
+                                          kind == PlayerStatus::EquipmentKind::Shield)) &&
                m_playerSkinned && m_playerAttackAnimation.Ready();
     }
 
@@ -128,13 +129,15 @@ public:
                          float height, float yaw, Color tint, float phase = 0,
                          float walkBlend = 0, float runBlend = 0, float attackElapsed = -1,
                          float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
-                         bool shieldEquipped = false, float shieldResponse = 0);
+                         bool shieldEquipped = false, float shieldResponse = 0,
+                         PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe);
     void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                              float actorScale, float yaw, Color tint, float phase,
                              float walkBlend, float runBlend, float attackElapsed = -1,
                              float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
                              PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
-                             bool shieldEquipped = false, float shieldResponse = 0);
+                             bool shieldEquipped = false, float shieldResponse = 0,
+                             PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1) const;
     PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw,

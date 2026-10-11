@@ -161,7 +161,8 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
     const auto &bone = pose[axe ? m_equipmentBone : shield ? 8 : 6];
     const std::array<float, 3> grip = axe ? m_equipmentGrip :
         std::array<float, 3>{shield ? -.277f : .277f, .353f, .025f};
-    const auto rotation = axe ? m_equipmentRotation : PlayerAnimation::Matrices(PlayerAnimation::Rest())[0];
+    const auto rotation = axe ? m_equipmentRotation : shield ? PlayerAnimation::Matrices(PlayerAnimation::Rest())[0]
+                                                            : PrototypeGearModel::ToolRotation();
     PlayerAnimation::Matrix transform{};
 
     // Keep the asset's metre dimensions. Character height affects the hand
@@ -188,15 +189,21 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
 PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float y, float z,
                                                    float scale, float yaw, PlayerStatus::EquipmentKind kind) const
 {
-    const auto transform = kind == PlayerStatus::EquipmentKind::Axe ?
-        EquipmentTransform(PlayerPose(0, 0, 0, elapsed)) : EquipmentTransform(PlayerPose(0, 0, 0, elapsed), kind);
+    const bool shield = kind == PlayerStatus::EquipmentKind::Shield;
+    const auto pose = PlayerShieldPose::Apply(PlayerPose(0, 0, 0, PlayerShieldPose::BaseAttackElapsed(elapsed, kind)),
+                                             shield, 0, elapsed, kind);
+    const auto transform = EquipmentTransform(pose, kind);
     PlayerAttack::Blade blade{};
     const float c = std::cos(yaw), s = std::sin(yaw);
     for (size_t i = 0; i < blade.size(); ++i)
     {
-        const float width = kind == PlayerStatus::EquipmentKind::Hammer ? .27f : .19f;
+        const float t = static_cast<float>(i) / (blade.size() - 1);
+        const float width = shield ? .40f : kind == PlayerStatus::EquipmentKind::Hammer ? .27f : .19f;
+        const float edgeY = kind == PlayerStatus::EquipmentKind::Hammer ? .51f + .28f * t : .55f + .20f * t;
+        // Axe and blunt tools strike on local +X. Shield uses its upper/front
+        // rim, not a strip through the centre of the plate or weapon head.
         const PlayerAttack::Vec p = kind == PlayerStatus::EquipmentKind::Axe ? m_equipmentBlade[i] :
-            PlayerAttack::Vec{-width + 2 * width * i / (blade.size() - 1), .65f, 0};
+            shield ? PlayerAttack::Vec{-width + 2 * width * t, .50f, .28f} : PlayerAttack::Vec{width, edgeY, 0};
         const float lx = (transform[0] * p.x + transform[4] * p.y + transform[8] * p.z + transform[12]) * scale;
         const float ly = (transform[1] * p.x + transform[5] * p.y + transform[9] * p.z + transform[13]) * scale;
         const float lz = (transform[2] * p.x + transform[6] * p.y + transform[10] * p.z + transform[14]) * scale;
@@ -210,7 +217,8 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
                                              float actorScale, float yaw, Color tint, float phase,
                                              float walkBlend, float runBlend, float attackElapsed,
                                              float hitRecoil, float hitSide, float hitForward,
-                                             PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse)
+                                             PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse,
+                                             PlayerStatus::EquipmentKind attackKind)
 {
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
@@ -220,7 +228,8 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
         return;
 
     const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
-        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed), shieldEquipped, shieldResponse),
+        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind)),
+                               shieldEquipped, shieldResponse, attackElapsed, attackKind),
         hitRecoil, hitSide, hitForward, attackElapsed >= 0), kind);
     Flush(true);
     glUseProgram(m_program);

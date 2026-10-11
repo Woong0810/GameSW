@@ -147,7 +147,7 @@ std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, f
 void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                                         float height, float yaw, Color tint, float phase, float walkBlend, float runBlend,
                                         float attackElapsed, float hitRecoil, float hitSide, float hitForward,
-                                        bool shieldEquipped, float shieldResponse)
+                                        bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind)
 {
     if (!PreparePlayerModel()) return;
     Flush(true);
@@ -161,7 +161,8 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     if (m_playerSkinned)
     {
         const auto matrices = PlayerHitReaction::Pose(PlayerShieldPose::Apply(
-                                                     PlayerPose(phase, walkBlend, runBlend, attackElapsed), shieldEquipped, shieldResponse),
+                                                     PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind)),
+                                                     shieldEquipped, shieldResponse, attackElapsed, attackKind),
                                                      hitRecoil, hitSide, hitForward, attackElapsed >= 0);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }
