@@ -390,7 +390,9 @@ private:
     void DrawPlayerHitHud();
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
+    PlayerAttack::Path m_playerPreviousAttackPath{};
     PlayerAttack::Path m_playerLocalAttackPath{};
+    std::array<float, 4> m_localAttackMovement{};
     PlayerStatus::EquipmentKind m_localAttackKind = PlayerStatus::EquipmentKind::None;
     std::array<PlayerAttack::Vec, PlayerAttack::CloseSteps + 1> m_playerAttackCloseEdges{};
     PlayerAttack::Vec m_playerAttackMinimum{}, m_playerAttackMaximum{};
@@ -631,7 +633,7 @@ private:
     bool Ground(float x, float z, float &height) const;
     bool CanStand(V position) const;
     void MovePlayer(float dx, float dz);
-    void UpdatePlayerAim();
+    void UpdatePlayerAim(bool rebaseAttack = true);
     void BuildPlayer();
     float Scale() const;
     V View(V point) const;

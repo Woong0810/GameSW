@@ -142,14 +142,38 @@ PlayerAnimation::Pose PrototypeRenderer::PlayerPose(float phase, float walkBlend
     return m_playerPoseCache;
 }
 
+PlayerAnimation::Pose PrototypeRenderer::PlayerCombatPose(float phase, float walkBlend, float runBlend,
+    float attackElapsed, bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind,
+    float movementAngle) const
+{
+    const std::array<float, 8> inputs{phase, walkBlend, runBlend, attackElapsed,
+        shieldEquipped ? 1.f : 0.f, shieldResponse, static_cast<float>(attackKind), movementAngle};
+    if (m_playerCombatPoseCached && inputs == m_playerCombatPoseInputs)
+        return m_playerCombatPoseCache;
+
+    const bool attacking = attackElapsed >= 0;
+    // The strike owns the upper body; locomotion owns the legs. Shield strikes
+    // start from an upright rest upper body, never a running lean or arm swing.
+    auto pose = PlayerShieldPose::Apply(PlayerPose(attacking ? 0.f : phase, attacking ? 0.f : walkBlend,
+        attacking ? 0.f : runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind),
+        attacking ? 0.f : movementAngle), shieldEquipped, shieldResponse, attackElapsed, attackKind);
+    if (attacking)
+        pose = PlayerLocomotion::AttackLayer(pose, PlayerPose(phase, walkBlend, runBlend, -1.f, movementAngle),
+                                            m_playerBones);
+    m_playerCombatPoseCache = pose;
+    m_playerCombatPoseInputs = inputs;
+    m_playerCombatPoseCached = true;
+    return pose;
+}
+
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,
                                                             float phase, float walkBlend, float runBlend, float attackElapsed,
                                                             float movementAngle) const
 {
     x = -x; // Legacy fallback axe geometry also belongs in the right (-X) hand.
     if (!m_playerSkinned || !m_playerVertices) return {x, y, z};
-    const auto matrices = PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, attackElapsed, movementAngle),
-                                                 false, 0, attackElapsed, PlayerStatus::EquipmentKind::Axe);
+    const auto matrices = PlayerCombatPose(phase, walkBlend, runBlend, attackElapsed,
+                                           false, 0, PlayerStatus::EquipmentKind::Axe, movementAngle);
     const auto &m = matrices[PlayerShieldPose::MainHandBone];
     return {m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13],
             m[2]*x+m[6]*y+m[10]*z+m[14]};
@@ -172,9 +196,9 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     glUniform1i(skinned, m_playerSkinned ? 1 : 0);
     if (m_playerSkinned)
     {
-        const auto matrices = PlayerHitReaction::Pose(PlayerShieldPose::Apply(
-                                                     PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind), movementAngle),
-                                                     shieldEquipped, shieldResponse, attackElapsed, attackKind),
+        const auto matrices = PlayerHitReaction::Pose(PlayerCombatPose(
+                                                     phase, walkBlend, runBlend, attackElapsed,
+                                                     shieldEquipped, shieldResponse, attackKind, movementAngle),
                                                      hitRecoil, hitSide, hitForward, attackElapsed >= 0);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }

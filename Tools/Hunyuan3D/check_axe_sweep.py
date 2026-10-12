@@ -247,7 +247,8 @@ def main():
     assert 'PlayerAttack::HitsCapsule(' in cave and 'PlayerAttack::Strip(' in cave
     assert 'PlayerAttack::Strip(' in scene and 'm_playerAttackPath' in scene
     assert 'elapsed - PlayerAttack::TrailLifetime' in scene
-    assert 'PlayerShieldPose::Apply(PlayerPose(' in equipment
+    assert 'const auto pose = PlayerCombatPose(phase, walkBlend, runBlend, elapsed,' in equipment
+    assert 'PlayerShieldPose::Apply(PlayerPose(' in (root/'SimpleGame/PrototypePlayerModel.cpp').read_text(encoding='utf-8')
     assert 'const auto transform = EquipmentTransform(pose, kind);' in equipment
     for source in (world,cave,scene):
         assert 'CrossedImpact' not in source and 'PlayerAttack::InRange' not in source

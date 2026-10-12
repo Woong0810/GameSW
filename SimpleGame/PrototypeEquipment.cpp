@@ -188,11 +188,11 @@ PlayerAnimation::Matrix PrototypeRenderer::EquipmentTransform(const PlayerAnimat
 }
 
 PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float y, float z,
-                                                   float scale, float yaw, PlayerStatus::EquipmentKind kind) const
+                                                   float scale, float yaw, PlayerStatus::EquipmentKind kind,
+                                                   float phase, float walkBlend, float runBlend, float movementAngle) const
 {
     const bool shield = kind == PlayerStatus::EquipmentKind::Shield;
-    const auto pose = PlayerShieldPose::Apply(PlayerPose(0, 0, 0, PlayerShieldPose::BaseAttackElapsed(elapsed, kind)),
-                                             shield, 0, elapsed, kind);
+    const auto pose = PlayerCombatPose(phase, walkBlend, runBlend, elapsed, shield, 0, kind, movementAngle);
     const auto transform = EquipmentTransform(pose, kind);
     PlayerAttack::Blade blade{};
     const float c = std::cos(yaw), s = std::sin(yaw);
@@ -229,8 +229,8 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
         return;
 
     const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
-        PlayerShieldPose::Apply(PlayerPose(phase, walkBlend, runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind), movementAngle),
-                               shieldEquipped, shieldResponse, attackElapsed, attackKind),
+        PlayerCombatPose(phase, walkBlend, runBlend, attackElapsed,
+                         shieldEquipped, shieldResponse, attackKind, movementAngle),
         hitRecoil, hitSide, hitForward, attackElapsed >= 0), kind);
     Flush(true);
     glUseProgram(m_program);

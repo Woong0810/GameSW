@@ -225,7 +225,7 @@ void PrototypeWorld::PointerOutside()
     m_pointerValid = false;
 }
 
-void PrototypeWorld::UpdatePlayerAim()
+void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
 {
     if (!m_pointerValid || m_observing || m_inventoryOpen || m_exchangeOpen || m_caveMapOpen ||
         m_dialogueNpc || m_transportMenu >= 0 || !ActorActive(m_playerActor) ||
@@ -245,7 +245,7 @@ void PrototypeWorld::UpdatePlayerAim()
 
     // Only intentional aiming may rebase a live swing; external actor edits
     // still fail the existing stale-transform check instead of hitting remotely.
-    const bool rebase = m_playerAttackTime > 0 && m_playerAttackPathReady && PlayerAttackTransformCurrent();
+    const bool rebase = rebaseAttack && m_playerAttackTime > 0 && m_playerAttackPathReady && PlayerAttackTransformCurrent();
     m_facing = heading;
     SyncPlayerActor();
     if (rebase)
@@ -279,14 +279,17 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
     if (++m_playerAttackId == 0)
         ++m_playerAttackId;
     m_playerAttackFrom = m_playerAttackTo = -1;
+    m_playerAttackPathReady = false; // A new swing must not inherit the previous ribbon's history.
     BuildPlayerAttackPath();
-    m_moving = false;
-    m_playerWalkBlend = m_playerRunBlend = 0;
 }
 
 void PrototypeWorld::BuildPlayerAttackPath()
 {
     SyncPlayerActor();
+    const std::array<float, 4> movement{m_stride, m_playerWalkBlend, m_playerRunBlend, m_playerMoveAngle};
+    const bool localChanged = m_localAttackKind != m_playerAttackKind || movement != m_localAttackMovement;
+    if (m_playerAttackPathReady && !localChanged && PlayerAttackTransformCurrent())
+        return;
     m_playerAttackEquipmentTransform = m_sceneGraph.Find(m_playerEquipmentActor)->WorldTransform();
     const auto &equipment = m_playerAttackEquipmentTransform;
     const PlayerAttack::Vec origin{m_player.x, m_player.y, m_player.z};
@@ -308,14 +311,15 @@ void PrototypeWorld::BuildPlayerAttackPath()
         return point;
     };
 
-    // Bake the local pose path only when equipment changes. Mouse-driven turns
-    // reuse it; only world placement and short wall queries need refreshing.
-    if (m_localAttackKind != m_playerAttackKind)
+    // Reuse stationary local samples. Moving legs change the shared grounding
+    // offset, so rebake only when their phase/blend/direction or equipment changes.
+    if (localChanged)
     {
         for (size_t i = 0; i < m_playerLocalAttackPath.size(); ++i)
             m_playerLocalAttackPath[i] = m_renderer.PlayerBlade(PlayerAttack::SliceTime(i), 0, 0, 0, 1, 0,
-                                                              m_playerAttackKind);
+                m_playerAttackKind, m_stride, m_playerWalkBlend, m_playerRunBlend, m_playerMoveAngle);
         m_localAttackKind = m_playerAttackKind;
+        m_localAttackMovement = movement;
     }
     const float c = std::cos(equipment.yaw), s = std::sin(equipment.yaw);
     for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
@@ -355,6 +359,18 @@ void PrototypeWorld::UpdatePlayerAttackSweep(float previousRemaining)
     {
         CancelPlayerAttack(); // External actor edits/teleports cannot reuse stale world-space paths.
         return;
+    }
+
+    // Leave already drawn samples in world space. Across this update, blend
+    // each crossed sample from the prior placement to the newly resolved one.
+    // A slow frame must not place its whole strike at the frame's final position.
+    const float before = PlayerAttack::Duration - previousRemaining;
+    const float after = PlayerAttack::Duration - m_playerAttackTime;
+    for (size_t i = 0; i < m_playerAttackPath.size(); ++i)
+    {
+        const float time = PlayerAttack::SliceTime(i);
+        const float weight = after > before ? (std::clamp)((time - before) / (after - before), 0.f, 1.f) : 0.f;
+        m_playerAttackPath[i] = PlayerAttack::Interpolate(m_playerPreviousAttackPath[i], m_playerAttackPath[i], weight);
     }
 
     m_playerAttackFrom = (std::max)(PlayerAttack::StrikeBegin, PlayerAttack::Duration - previousRemaining);
@@ -411,6 +427,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     // Advance once in both city and cave. Sweep every crossed strike sample,
     // even when a long frame skips the entire strike interval.
     const float previousAttackTime = m_playerAttackTime;
+    // Check BEFORE normal movement: only our collision-resolved movement/aim
+    // may relocate a swing. External actor edits still invalidate stale paths.
+    if (previousAttackTime > 0 && m_playerAttackPathReady && !PlayerAttackTransformCurrent())
+        CancelPlayerAttack();
+    if (m_playerAttackPathReady)
+        m_playerPreviousAttackPath = m_playerAttackPath;
     const float playerAttackDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
@@ -425,7 +447,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
-    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen || previousAttackTime > 0 ||
+    if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen ||
         (m_crystalCave && m_cavePlayerHp <= 0) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
 
@@ -436,10 +458,14 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12 * (fast ? 1.8f : 1.f);
-    const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom : walkSpeed * m_playerSpeedMultiplier * dt;
+    // Hit-stop freezes movement and the lower clip as well as the strike clock.
+    const float movementDt = previousAttackTime > 0 ? playerAttackDt : dt;
+    const float attackSpeed = PlayerAttack::MovementScale((previousAttackTime + m_playerAttackTime) * .5f);
+    const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom :
+        walkSpeed * m_playerSpeedMultiplier * movementDt * attackSpeed;
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
-    const float poseBlend = 1.f - std::exp(-12.f * dt);
+    const float poseBlend = 1.f - std::exp(-12.f * movementDt);
     // Preserve cycle phase while crossing between Walk and Run. Blend stride
     // metadata at the same weight as the rendered poses.
     m_playerRunBlend += (((fast && length > .01f && !m_observing) ? 1.f : 0.f)
@@ -492,15 +518,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             // Run retains its separate stride; debug speeds stay bounded.
             const float maxCyclesPerSecond = 1.4f + .8f*m_playerRunBlend;
             const float cycles = (std::min)(distance / cycleDistance,
-                                            maxCyclesPerSecond * (std::max)(0.f, dt));
+                                            maxCyclesPerSecond * (std::max)(0.f, movementDt));
             m_stride = std::fmod(m_stride + cycles * 6.28318530718f, 6.28318530718f);
         }
     }
 
-    if (m_playerAttackTime > 0)
-        m_playerWalkBlend = m_playerRunBlend = 0;
-    else
-        m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
+    m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
 
     if (!m_observing)
     {
@@ -511,8 +534,10 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     SyncPlayerActor();
-    UpdatePlayerAim(); // Reproject after movement/camera follow, even with a stationary cursor.
+    UpdatePlayerAim(false); // Batch movement, aim and lower-pose changes into one path refresh below.
     m_playerMoveAngle = PlayerControl::LocalMovementAngle(m_playerMoveX, m_playerMoveZ, m_facing);
+    if (previousAttackTime > 0 && m_playerAttackPathReady)
+        BuildPlayerAttackPath(); // Also retain the last crossed strike on a long frame ending the attack.
     UpdatePlayerAttackSweep(previousAttackTime);
     UpdateBuildingFade(dt);
     if (m_crystalCave)

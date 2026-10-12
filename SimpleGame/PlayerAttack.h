@@ -21,6 +21,18 @@ constexpr size_t CloseSteps = 24;
 constexpr size_t EdgePoints = 7;
 constexpr size_t SweepSteps = 48; // 240 Hz over the 0.2 s strike, independent of FPS.
 
+inline float MovementScale(float remaining)
+{
+    if (remaining <= 0)
+        return 1.f;
+    const float elapsed = (std::clamp)(Duration - remaining, 0.f, Duration);
+    if (elapsed <= StrikeEnd)
+        return .45f;
+    // Recover the normal WASD/Shift speed smoothly during the first .2 s of recovery.
+    const float t = (std::clamp)((elapsed - StrikeEnd) / .20f, 0.f, 1.f);
+    return .45f + .55f * t * t * (3.f - 2.f * t);
+}
+
 struct Vec
 {
     float x = 0, y = 0, z = 0;

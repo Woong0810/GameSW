@@ -180,14 +180,14 @@ for angle in np.arange(8)*math.pi/4:
 world, app = read('PrototypeWorld.cpp'), read('SimpleGame.cpp')
 update = world.split('void PrototypeWorld::Update(float')[1].split('void PrototypeWorld::Zoom')[0]
 assert 'm_facing = std::atan2(dx, dz)' not in update
-assert update.index('UpdatePlayerAim();') < update.index('UpdatePlayerAttackSweep(previousAttackTime);')
+assert update.index('UpdatePlayerAim(false);') < update.index('UpdatePlayerAttackSweep(previousAttackTime);')
 assert 'm_player.x - before.x' in update and 'PlayerControl::LocalMovementAngle' in update
 assert all(f'glut{callback}Func({handler});' in app for callback, handler in
            [('Motion', 'Motion'), ('PassiveMotion', 'Motion'), ('Entry', 'Entry')])
 mouse = app.split('void Mouse(')[1].split('void Motion(')[0]
 assert mouse.index('world->Pointer(x, y)') < mouse.index('world->StartPlayerAttack()')
 assert 'GetCursorPos(&cursor) && ScreenToClient(GetActiveWindow(), &cursor)' in app
-aim = world.split('void PrototypeWorld::UpdatePlayerAim()')[1].split('void PrototypeWorld::StartPlayerAttack')[0]
+aim = world.split('void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)')[1].split('void PrototypeWorld::StartPlayerAttack')[0]
 assert all(gate in aim for gate in ('m_observing', 'm_inventoryOpen', 'm_exchangeOpen', 'm_caveMapOpen',
                                    'm_dialogueNpc', 'm_transportMenu', 'm_cavePlayerHp <= 0', 'm_pointerValid'))
 assert 'm_playerAttackTime > 0 && m_playerAttackPathReady && PlayerAttackTransformCurrent()' in aim
@@ -203,7 +203,8 @@ assert 'const std::array<float, 5> inputs' in model and 'movementAngle}' in mode
 assert 'forwardRun = runBlend * (std::max)(0.f, std::cos(movementAngle))' in model
 assert 'movementAngle * (std::clamp)(walkBlend, 0.f, 1.f), m_playerBones)' in model
 assert read('PrototypeScene.cpp').count('m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle)') == 3
-assert 'BaseAttackElapsed(attackElapsed, attackKind), movementAngle)' in read('PrototypeEquipment.cpp')
+assert 'PlayerCombatPose(phase, walkBlend, runBlend, attackElapsed,' in read('PrototypeEquipment.cpp')
+assert 'PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind)' in model
 for filename in ('SimpleGame.vcxproj', 'SimpleGame.vcxproj.filters'):
     ET.fromstring(read(filename))
     assert all(header in read(filename) for header in ('PlayerControl.h', 'PlayerLocomotion.h'))

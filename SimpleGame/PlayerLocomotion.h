@@ -85,4 +85,32 @@ inline Pose Directional(Pose pose, const Pose &upper, float angle, const Bones &
         bone[13] += correction;
     return pose;
 }
+
+template<class Bones>
+inline Pose AttackLayer(Pose attack, const Pose &locomotion, const Bones &bones)
+{
+    // Retarget the attack's hands FIRST. Never mirror the moving legs with the
+    // legacy left-handed attack. Only the root and arms keep the attack pose.
+    const float floor = LowestFoot(locomotion);
+    for (size_t thigh : {1u, 3u})
+    {
+        const size_t foot = thigh == 1 ? 9 : 10;
+        const auto &hip = bones[thigh];
+        const auto current = Point(locomotion[thigh], hip.x, hip.y, hip.z);
+        const auto wanted = Point(attack[0], hip.x, hip.y, hip.z);
+        for (size_t bone : {thigh, thigh + 1, foot})
+        {
+            attack[bone] = locomotion[bone];
+            for (size_t axis = 0; axis < 3; ++axis)
+                attack[bone][12 + axis] += wanted[axis] - current[axis];
+        }
+    }
+
+    // One shared vertical offset preserves the lower clip's ground contact and
+    // airborne height. Weapons and hit samples use this SAME layered pose.
+    const float correction = floor - LowestFoot(attack);
+    for (auto &bone : attack)
+        bone[13] += correction;
+    return attack;
+}
 }

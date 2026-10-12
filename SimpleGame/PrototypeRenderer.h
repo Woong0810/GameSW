@@ -144,7 +144,8 @@ public:
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1,
                                             float movementAngle = 0) const;
     PlayerAttack::Blade PlayerBlade(float elapsed, float x, float y, float z, float scale, float yaw,
-                                   PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
+                                   PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
+                                   float phase = 0, float walkBlend = 0, float runBlend = 0, float movementAngle = 0) const;
 
     void ToggleBuildingInstancing()
     {
@@ -178,6 +179,12 @@ private:
     mutable PlayerAnimation::Pose m_playerPoseCache{};
     PlayerAnimation::Pose PlayerPose(float phase, float walkBlend, float runBlend, float attackElapsed,
                                     float movementAngle = 0) const;
+
+    mutable bool m_playerCombatPoseCached = false;
+    mutable std::array<float, 8> m_playerCombatPoseInputs{};
+    mutable PlayerAnimation::Pose m_playerCombatPoseCache{};
+    PlayerAnimation::Pose PlayerCombatPose(float phase, float walkBlend, float runBlend, float attackElapsed,
+        bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind, float movementAngle = 0) const;
 
     GLuint m_equipmentVao = 0, m_equipmentVbo = 0, m_equipmentTexture = 0;
     GLsizei m_equipmentVertices = 0;

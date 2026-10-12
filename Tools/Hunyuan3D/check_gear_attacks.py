@@ -156,7 +156,7 @@ def main():
         edge = np.array([[width, low + (high - low) * t, 0] for t in np.linspace(0, 1, 7)])
         assert np.allclose(edge[:, 0], part[3])
         assert np.all(edge >= part[:3] - 1e-8) and np.all(edge <= part[3:6] + 1e-8)
-    assert equipment.count('PlayerShieldPose::BaseAttackElapsed(') == 2
+    assert equipment.count('PlayerCombatPose(') == 2
     assert 'PlayerShieldPose::BaseAttackElapsed(' in read('PrototypePlayerModel.cpp')
     assert 'MainHandBone = 8' in pose_source and 'OffHandBone = 6' in pose_source
     assert 'pose = RightHandedAttack(pose)' in pose_source
@@ -172,7 +172,7 @@ def main():
     for gate in ('m_inventoryOpen', 'm_caveMapOpen', 'm_dialogueNpc', 'm_transportMenu', 'm_playerAttackTime', 'm_cavePlayerHp'):
         assert gate in start
     assert 'm_playerAttackKind = kind;' in start and 'm_renderer.PlayerAttackReady(kind)' in start
-    assert 'm_playerAttackKind);' in world.split('void PrototypeWorld::BuildPlayerAttackPath')[1]
+    assert 'm_playerAttackKind, m_stride, m_playerWalkBlend, m_playerRunBlend, m_playerMoveAngle);' in world.split('void PrototypeWorld::BuildPlayerAttackPath')[1]
     assert 'm_playerAttackKind = PlayerStatus::EquipmentKind::None;' in world
     assert 'GLUT_RIGHT_BUTTON' in read('SimpleGame.cpp') and 'StartPlayerAttack(true)' in read('SimpleGame.cpp')
     inputs = read('SimpleGame.cpp')

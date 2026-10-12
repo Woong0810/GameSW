@@ -112,6 +112,15 @@ forward upper-body lean and rotates whole leg chains toward actual travel withou
 scaling limbs. Body and equipment share the directional pose cache; mouse aim is
 independent of WASD. Details and manual checks: `PLAYER_MOUSE_MOVEMENT.md` at the repository root.
 
+Attacks now layer the retargeted upper-body strike over directional Walk/Run legs
+at runtime (`PlayerCombatPose` / `PlayerLocomotion::AttackLayer`). Whole leg chains
+are translated to the animated pelvis, never scaled; one shared grounding offset
+also moves the rendered equipment and hit markers. Idle attacks use resting legs.
+The PAN1 files are unchanged. WASD/Shift remain available at 45% speed through the
+strike, recovering to normal speed over .2 seconds. Hit-stop pauses voluntary
+movement and the lower clip as well as the strike clock. These changes have only
+reference/static checks, not a C++ build or in-game visual confirmation.
+
 Cadence is capped at 1.4 cycles/second walking and 2.2 cycles/second with Shift.
 The restored short walk therefore slides at normal travel speed, as before;
 this intentionally preserves the user's preferred motion rather than widening its stride.

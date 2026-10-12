@@ -113,7 +113,7 @@ def main():
     assert 'm_playerKnockbackScale = knockbackScale' in cave
     assert 'DrawShieldDefenseRange();' in scene and 'DrawShieldHud();' in scene
     assert 'std::acos(ShieldDefense::ForwardCos)' in defense
-    assert 'PlayerShieldPose::Apply(' in read('PrototypePlayerModel.cpp') and 'PlayerShieldPose::Apply(' in read('PrototypeEquipment.cpp')
+    assert 'PlayerShieldPose::Apply(' in read('PrototypePlayerModel.cpp') and 'PlayerCombatPose(' in read('PrototypeEquipment.cpp')
     assert 'pose[OffHandBone] = PlayerHitReaction::Multiply(pose[5]' in read('PlayerShieldPose.h')
     assert 'if (mesh.count)' in read('PrototypeEquipment.cpp') and 'GL_STATIC_DRAW' in read('PrototypeEquipment.cpp')
     assert 'glDeleteBuffers(1, &mesh.vbo)' in read('PrototypeRenderer.cpp')
