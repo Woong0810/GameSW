@@ -17,7 +17,7 @@ class StreetMeshBuilder
 public:
     BuildingMesh Build(int side, int variant);
     BuildingMesh BuildProp(InteriorProp kind);
-    BuildingMesh BuildNpc(int role, int pose, int ancestry);
+    BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
 
 private:
     BuildingMesh mesh;
@@ -281,9 +281,9 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
     if (key.npc != -1)
     {
         if (key.npc < 0 || key.npc > 2 || key.prop != InteriorProp::None || key.pose < 0 || key.pose > 3 ||
-            key.ancestry < 0 || key.ancestry >= 9)
+            key.ancestry < 0 || key.ancestry >= 8 || key.outfit < 0 || key.outfit >= 4)
             throw std::invalid_argument("Unknown NPC model key");
-        return 10 + key.ancestry * 12 + key.npc * 4 + key.pose;
+        return 10 + (((key.ancestry * 2 + (key.female ? 1 : 0)) * 4 + key.outfit) * 3 + key.npc) * 4 + key.pose;
     }
 
     if (key.prop != InteriorProp::None)
@@ -305,7 +305,8 @@ const BuildingMesh &PrototypeBuildingLibrary::Get(BuildingModelKey key)
     auto &model = m_models[ModelIndex(key)];
 
     if (model.faces.empty())
-        model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry)
+        model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry,
+                                                                               key.female, key.outfit)
                 : key.prop == InteriorProp::None ? StreetMeshBuilder{}.Build(key.side, key.variant)
                                                  : StreetMeshBuilder{}.BuildProp(key.prop);
     return model;
@@ -321,56 +322,160 @@ size_t PrototypeBuildingLibrary::CachedModelCount() const
     return count;
 }
 
-BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry)
+BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool female, int outfit)
 {
-    const Color cloth = role == 0   ? Color{.37f, .43f, .32f, 1}
-                        : role == 1 ? Color{.49f, .28f, .23f, 1}
-                                    : Color{.34f, .36f, .43f, 1};
-    const Color skin = {.67f, .49f, .35f, 1}, leather = {.23f, .18f, .13f, 1};
+    const bool cat = ancestry == 4, bear = ancestry == 5, wolf = ancestry == 6, rabbit = ancestry == 7;
+    const Color leather = {.24f, .17f, .14f, 1}, trousers = {.20f, .21f, .24f, 1};
+    const Color shirt = {.87f, .83f, .73f, 1}, metal = {.59f, .59f, .55f, 1};
+    const Color colors[] = {{.48f, .16f, .17f, 1}, {.29f, .39f, .29f, 1},
+                            {.53f, .39f, .25f, 1}, {.26f, .33f, .46f, 1}};
+    const Color cloth = colors[outfit];
+    const Color skin = rabbit ? Color{.91f, .78f, .67f, 1} : Color{.78f, .58f, .43f, 1};
+    const Color hair = cat ? Color{.62f, .17f, .18f, 1}
+                       : bear ? Color{.19f, .15f, .16f, 1}
+                       : wolf ? Color{.32f, .42f, .59f, 1}
+                       : rabbit ? Color{.88f, .86f, .82f, 1} : Color{.25f, .16f, .12f, 1};
+    const Color paleFur = {.87f, .85f, .80f, 1};
+    const float shoulder = female ? .48f : .56f, waist = female ? .36f : .47f;
+    const float armX = shoulder * .5f + .09f;
+    const bool shortBottom = female && outfit != 1;
 
+    // Feet stay on the ground in every pose. Arms and legs alternate on opposite phases.
     for (float side : {-1.f, 1.f})
     {
         const float step = (pose == 1 ? .15f : pose == 2 ? -.15f : 0) * side;
         const float reach = pose == 3 ? .18f : -step * .5f;
-        const float lift = pose == 3 && (role != 1 || side > 0) ? .23f : 0;
-        Box({side * .15f, 0, .06f + step}, .23f, .38f, .17f, leather);
-        Box({side * .15f, .17f, step * .5f}, .19f, .23f, .57f, leather);
-        Box({side * .34f, .87f + lift, .02f + reach}, .17f, .25f, .48f, cloth);
-        Box({side * .34f, .76f + lift, .10f + reach}, .16f, .18f, .18f, skin);
+        const float lift = pose == 3 && (role != 1 || side > 0) ? .20f : 0;
+        Box({side * .15f, 0, .06f + step}, .23f, .38f, .16f, leather);
+        Box({side * .15f, .16f, step * .5f}, .19f, .23f, .58f, shortBottom ? skin : trousers);
+        Box({side * .15f, .16f, step * .5f}, .21f, .25f, shortBottom ? .30f : .16f, leather);
+        if (shortBottom)
+            Box({side * .15f, .61f, step * .5f}, .22f, .25f, .15f, trousers);
+
+        // Broad white sleeves on the vest, short sleeves on the apron and tunic.
+        const Color sleeve = outfit == 0 || outfit == 2 ? shirt : cloth;
+        Box({side * armX, 1.07f + lift, .02f + reach}, .20f, .26f, .27f, sleeve);
+        Box({side * armX, .85f + lift, .03f + reach}, outfit == 0 ? .23f : .17f,
+            .24f, .22f, outfit == 0 || outfit == 3 ? sleeve : skin);
+        Box({side * armX, .77f + lift, .10f + reach}, .17f, .19f, .16f, skin);
+        if (outfit == 0)
+            Box({side * armX, .92f + lift, .03f + reach}, .25f, .27f, .16f, shirt);
     }
 
-    Box({0, .72f, 0}, .53f, .37f, .65f, ancestry == 1 ? skin : cloth);
-    Box({0, 1.4f, 0}, .33f, .33f, .34f, skin);
-    Box({0, 1.69f, 0}, .39f, .39f, .12f, leather);
-    Box({0, 1.54f, .173f}, .20f, .025f, .035f, leather);
+    Box({0, .73f, 0}, female ? .46f : .50f, .35f, .15f, trousers);
+    Box({0, .88f, 0}, waist, .32f, .20f, outfit == 0 ? cloth : outfit == 2 ? shirt : cloth);
+    Box({0, 1.08f, 0}, shoulder, .37f, .29f, outfit == 2 ? shirt : cloth);
+    Box({0, 1.37f, 0}, .18f, .23f, .08f, skin);
 
-    if (role == 1)
-        Box({.32f, .85f, .05f}, .18f, .30f, .30f, leather);
-
-    if (ancestry == 1)
+    if (outfit == 0)
     {
-        for (float y : {1.0f, 1.12f, 1.24f})
-            Box({-.345f, y, .155f}, .17f, .025f, .04f, leather);
+        Box({0, 1.24f, .194f}, .15f, .025f, .13f, shirt);
+        for (float side : {-1.f, 1.f})
+            Box({side * .15f, 1.30f, .196f}, .11f, .035f, .08f, shirt, side * .35f);
+        for (float y : {1.06f, 1.14f, 1.22f})
+            Box({0, y, .194f}, .035f, .025f, .03f, leather);
     }
-
-    if (ancestry == 2)
-        Box({0, 1.30f, .20f}, .30f, .16f, .35f, leather); // Beard.
-
-    if (ancestry >= 3)
+    else if (outfit == 1)
+        Box({0, .60f, 0}, .55f, .39f, .30f, cloth); // Loose everyday tunic.
+    else if (outfit == 2)
+    {
+        Box({0, .56f, .20f}, .44f, .04f, .48f, cloth); // Work apron.
+        Box({0, 1.04f, .20f}, .31f, .04f, .22f, cloth);
+        for (float side : {-1.f, 1.f})
+            Box({side * .15f, 1.26f, .20f}, .05f, .04f, .10f, cloth);
+        Box({0, .72f, .23f}, .25f, .025f, .12f, Tint(cloth, .78f));
+    }
+    else
+    {
         for (float side : {-1.f, 1.f})
         {
-            const bool rabbit = ancestry == 8;
-            const Color fur = ancestry == 5 || rabbit ? Color{.85f, .83f, .78f, 1}
-                              : ancestry == 7 ? Color{.30f, .38f, .48f, 1} : leather;
-            if (ancestry == 3)
-                Box({side * .23f, 1.55f, 0}, .16f, .11f, .09f, skin);
-            else
-                Box({side * .13f, 1.75f, 0}, .12f, .14f, rabbit ? .32f : .14f, fur);
+            Box({side * .16f, .66f, 0}, .21f, .39f, .30f, cloth);
+            Box({side * .12f, 1.27f, .20f}, .08f, .05f, .10f, shirt);
         }
+        Box({0, 1.0f, .20f}, .09f, .035f, .25f, shirt);
+    }
+    Box({0, .89f, 0}, waist + .04f, .38f, .07f, leather);
+    Box({0, .90f, .20f}, .10f, .035f, .07f, metal);
+    if (role == 1 || role == 2)
+        Box({armX - .04f, .82f, -.06f}, .16f, .22f, .22f, leather);
 
-    // Normalize all shared resident poses, including their carried props.
-    const float scale = NpcHeight(ancestry) / (ancestry == 8 ? 2.07f : ancestry >= 4 ? 1.89f : 1.81f);
-    const float breadth = ancestry == 2 ? 1.35f : ancestry == 6 ? 1.20f : ancestry == 3 ? .88f : 1.f;
+    Box({0, 1.44f, 0}, .34f, .33f, .30f, skin);
+    Box({0, 1.70f, -.015f}, .42f, .39f, .12f, hair);
+    Box({0, 1.65f, .15f}, .37f, .08f, .09f, hair);
+    for (float side : {-1.f, 1.f})
+    {
+        Box({side * .18f, 1.54f, -.06f}, .07f, .30f, .20f, hair);
+        Box({side * .095f, 1.58f, .175f}, .055f, .025f, .035f, leather);
+        Box({side * .13f, 1.78f, -.015f}, .13f, .24f, .06f, hair, side * .25f);
+    }
+    if (female)
+    {
+        const float length = cat ? .26f : .48f;
+        Box({0, 1.70f - length, -.19f}, .39f, .12f, length, hair);
+        if (rabbit)
+            for (int k = 0; k < 3; ++k)
+                Box({.17f, 1.46f - k * .16f, -.22f}, .16f, .15f, .18f, hair);
+        for (float side : {-1.f, 1.f})
+            Box({side * .20f, 1.40f, -.03f}, .09f, .26f, .20f, hair);
+    }
+    if (!female && (bear || ancestry == 2))
+        Box({0, 1.39f, .18f}, .29f, .10f, .17f, hair);
+
+    for (float side : {-1.f, 1.f})
+    {
+        if (ancestry == 3)
+            Box({side * .23f, 1.57f, 0}, .15f, .10f, .09f, skin);
+        else if (bear)
+        {
+            Box({side * .19f, 1.77f, 0}, .18f, .16f, .13f, hair);
+            Box({side * .19f, 1.90f, 0}, .12f, .13f, .05f, hair);
+            Box({side * .19f, 1.80f, .086f}, .09f, .025f, .09f, skin);
+        }
+        else if (cat || wolf || rabbit)
+        {
+            const float tall = rabbit ? .42f : wolf ? .27f : .23f;
+            for (int k = 0; k < 3; ++k)
+            {
+                const float width = (rabbit ? .13f : .18f) * (1.f - k * .27f);
+                Box({side * (.15f + k * .015f), 1.78f + k * tall / 3, 0},
+                    width, .15f - k * .025f, tall / 3, hair);
+                Box({side * (.15f + k * .015f), 1.79f + k * tall / 3, .08f - k * .0125f},
+                    width * .5f, .02f, tall / 3 - .015f, rabbit || cat ? skin : paleFur);
+            }
+        }
+    }
+
+    // Species silhouettes: slim curled cat tail, broad wolf tail, small rabbit/bear tail.
+    if (cat || wolf)
+    {
+        for (int k = 0; k < 5; ++k)
+        {
+            const float width = wolf ? (k < 3 ? .26f : .20f) : .09f;
+            Box({-.10f - k * .09f, .73f - k * .035f, -.23f - k * .075f},
+                width, wolf ? .23f : .13f, wolf ? .22f : .10f,
+                wolf && k >= 3 ? paleFur : hair);
+        }
+        if (cat)
+            Box({-.47f, .65f, -.53f}, .10f, .13f, .20f, hair);
+    }
+    else if (rabbit || bear)
+        Box({0, .77f, -.24f}, rabbit ? .24f : .17f, .18f, rabbit ? .23f : .15f,
+            rabbit ? paleFur : hair);
+
+    if (wolf || rabbit)
+        for (float side : {-1.f, 1.f})
+            Box({side * shoulder * .40f, 1.29f, -.015f}, .19f, .42f, .09f, paleFur);
+    if (ancestry == 1)
+        for (float y : {1.12f, 1.20f, 1.28f})
+            Box({-armX, y, .165f}, .15f, .025f, .035f, leather);
+
+    // Height includes ears/hair. Use measured bounds, keeping all feet at y=0.
+    float top = 0;
+    for (const auto &face : mesh.faces)
+        for (const auto &vertex : face.vertices)
+            top = (std::max)(top, vertex.y);
+    const float scale = NpcHeight(ancestry) / top;
+    const float breadth = ancestry == 2 ? 1.38f : bear ? 1.25f : ancestry == 1 ? 1.18f : ancestry == 3 ? .91f : 1.f;
     for (auto &face : mesh.faces)
         for (auto &vertex : face.vertices)
         {

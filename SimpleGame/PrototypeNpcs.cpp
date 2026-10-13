@@ -304,14 +304,16 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     size_t created = 0, fallbacks = 0;
     std::vector<size_t> reserved;
 
-    for (size_t i = 0; i < 8; ++i)
+    for (size_t i = 0; i < 16; ++i)
     {
         // Keep the square open, but allow visiting explorers.
-        if (m_activeDistrict == 7 && chunk.lot == 11 && i >= 4)
+        if (m_activeDistrict == 7 && chunk.lot == 11 && i >= 8)
             continue;
         NpcState npc;
         npc.block = index;
-        npc.appearance = static_cast<int>((chunk.lot * 8 + i) % 9);
+        npc.appearance = static_cast<int>((chunk.lot * 3 + i) % 8);
+        npc.female = (chunk.lot + i / 8) % 2 != 0;
+        npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
         npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
         if (npc.race == NpcRace::Beastman)
             npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
@@ -409,7 +411,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             continue;
         for (int pose = 0; pose < 4; ++pose)
         {
-            const BuildingModelKey key = {1, 0, InteriorProp::None, static_cast<int>(npc.role), pose, npc.appearance};
+            const BuildingModelKey key = {1, 0, InteriorProp::None, static_cast<int>(npc.role), pose,
+                                          npc.appearance, npc.female, npc.outfit};
             m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(key), m_buildingLibrary.Get(key));
         }
     }
@@ -448,7 +451,8 @@ void PrototypeWorld::DrawNpcs()
 
         ++m_visibleNpcs;
         const BuildingPlacement placement = {
-            {1, 0, InteriorProp::None, static_cast<int>(npc.role), npc.actor == m_dialogueNpc ? 0 : Pose(npc), npc.appearance},
+            {1, 0, InteriorProp::None, static_cast<int>(npc.role), npc.actor == m_dialogueNpc ? 0 : Pose(npc),
+             npc.appearance, npc.female, npc.outfit},
             center,
             transform.yaw,
             {transform.scale, transform.scale, transform.scale}};
