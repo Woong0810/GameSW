@@ -15,8 +15,8 @@ const wchar_t *Role(NpcRole role)
     {
     case NpcRole::Merchant:
         return L"상인";
-    case NpcRole::Porter:
-        return L"운반 인부";
+    case NpcRole::Explorer:
+        return L"탐험가";
     default:
         return L"주민";
     }
@@ -39,8 +39,8 @@ const wchar_t *Greeting(const NpcState &npc)
         {
         case NpcRole::Merchant:
             return L"어서 오세요. 오늘도 가게를 정리하고 있습니다.";
-        case NpcRole::Porter:
-            return L"짐을 옮기는 중입니다. 통로는 비워 주시면 고맙겠습니다.";
+        case NpcRole::Explorer:
+            return L"다음 원정을 위해 장비와 보급품을 점검하고 있습니다.";
         default:
             return L"이 근처를 정리하고 있습니다. 필요한 일이 있나요?";
         }
@@ -55,7 +55,7 @@ const wchar_t *Information(NpcRole role, int district)
     {
     case NpcRole::Merchant:
         return L"마석을 스톤으로 바꾸려면 길드가 아니라 환전소를 찾아가세요.";
-    case NpcRole::Porter:
+    case NpcRole::Explorer:
         return L"다른 지역으로 가려면 공용 승강장을 찾아보세요. 마차가 대기하고 있습니다.";
     default:
         return district == 7 ? L"이곳은 7구역 라비기온입니다. 차원광장 주변에는 원정을 준비하는 탐험가들이 모이지요."

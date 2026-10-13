@@ -7,6 +7,7 @@
 // each team is one culling/fade group, independent of the building GPU catalog.
 void PrototypeWorld::StationAttendant(V p, float angle, bool seated)
 {
+    // Human-only service/guard geometry, excluded from random ancestry assignment.
     ActorScope actor(*this, "Attendant", false);
     const float c = std::cos(angle), s = std::sin(angle);
     const auto at = [&](float x, float y, float z) -> V { return {p.x + x * c - z * s, p.y + y, p.z + x * s + z * c}; };

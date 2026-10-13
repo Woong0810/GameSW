@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeBuildingLibrary.h"
 #include "CharacterDimensions.h"
+#include "NpcSimulation.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -16,7 +17,7 @@ class StreetMeshBuilder
 public:
     BuildingMesh Build(int side, int variant);
     BuildingMesh BuildProp(InteriorProp kind);
-    BuildingMesh BuildNpc(int role, int pose);
+    BuildingMesh BuildNpc(int role, int pose, int ancestry);
 
 private:
     BuildingMesh mesh;
@@ -279,9 +280,10 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
     if (key.npc != -1)
     {
-        if (key.npc < 0 || key.npc > 2 || key.prop != InteriorProp::None || key.pose < 0 || key.pose > 3)
+        if (key.npc < 0 || key.npc > 2 || key.prop != InteriorProp::None || key.pose < 0 || key.pose > 3 ||
+            key.ancestry < 0 || key.ancestry >= 9)
             throw std::invalid_argument("Unknown NPC model key");
-        return 10 + key.npc * 4 + key.pose;
+        return 10 + key.ancestry * 12 + key.npc * 4 + key.pose;
     }
 
     if (key.prop != InteriorProp::None)
@@ -303,7 +305,7 @@ const BuildingMesh &PrototypeBuildingLibrary::Get(BuildingModelKey key)
     auto &model = m_models[ModelIndex(key)];
 
     if (model.faces.empty())
-        model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose)
+        model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry)
                 : key.prop == InteriorProp::None ? StreetMeshBuilder{}.Build(key.side, key.variant)
                                                  : StreetMeshBuilder{}.BuildProp(key.prop);
     return model;
@@ -319,7 +321,7 @@ size_t PrototypeBuildingLibrary::CachedModelCount() const
     return count;
 }
 
-BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose)
+BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry)
 {
     const Color cloth = role == 0   ? Color{.37f, .43f, .32f, 1}
                         : role == 1 ? Color{.49f, .28f, .23f, 1}
@@ -337,7 +339,7 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose)
         Box({side * .34f, .76f + lift, .10f + reach}, .16f, .18f, .18f, skin);
     }
 
-    Box({0, .72f, 0}, .53f, .37f, .65f, cloth);
+    Box({0, .72f, 0}, .53f, .37f, .65f, ancestry == 1 ? skin : cloth);
     Box({0, 1.4f, 0}, .33f, .33f, .34f, skin);
     Box({0, 1.69f, 0}, .39f, .39f, .12f, leather);
     Box({0, 1.54f, .173f}, .20f, .025f, .035f, leather);
@@ -345,19 +347,34 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose)
     if (role == 1)
         Box({.32f, .85f, .05f}, .18f, .30f, .30f, leather);
 
-    if (role == 2)
+    if (ancestry == 1)
     {
-        const float lift = pose == 3 ? .20f : 0;
-        Box({0, .80f + lift, .43f}, .67f, .48f, .46f, {.43f, .31f, .20f, 1});
-        Box({0, 1.20f + lift, .43f}, .71f, .50f, .08f, leather);
+        for (float y : {1.0f, 1.12f, 1.24f})
+            Box({-.345f, y, .155f}, .17f, .025f, .04f, leather);
     }
 
+    if (ancestry == 2)
+        Box({0, 1.30f, .20f}, .30f, .16f, .35f, leather); // Beard.
+
+    if (ancestry >= 3)
+        for (float side : {-1.f, 1.f})
+        {
+            const bool rabbit = ancestry == 8;
+            const Color fur = ancestry == 5 || rabbit ? Color{.85f, .83f, .78f, 1}
+                              : ancestry == 7 ? Color{.30f, .38f, .48f, 1} : leather;
+            if (ancestry == 3)
+                Box({side * .23f, 1.55f, 0}, .16f, .11f, .09f, skin);
+            else
+                Box({side * .13f, 1.75f, 0}, .12f, .14f, rabbit ? .32f : .14f, fur);
+        }
+
     // Normalize all shared resident poses, including their carried props.
-    const float scale = CharacterDimensions::ResidentHeight / 1.81f;
+    const float scale = NpcHeight(ancestry) / (ancestry == 8 ? 2.07f : ancestry >= 4 ? 1.89f : 1.81f);
+    const float breadth = ancestry == 2 ? 1.35f : ancestry == 6 ? 1.20f : ancestry == 3 ? .88f : 1.f;
     for (auto &face : mesh.faces)
         for (auto &vertex : face.vertices)
         {
-            vertex.x *= scale;
+            vertex.x *= scale * breadth;
             vertex.y *= scale;
             vertex.z *= scale;
         }

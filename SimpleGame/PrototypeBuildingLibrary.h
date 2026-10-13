@@ -71,6 +71,7 @@ struct BuildingModelKey
     int side = 1, variant = 0;
     InteriorProp prop = InteriorProp::None;
     int npc = -1, pose = 0;
+    int ancestry = 0; // Human by default, including fixed facility attendants.
 };
 
 struct BuildingMesh

@@ -22,7 +22,7 @@ struct Color
 };
 struct BuildingMesh;
 inline constexpr size_t SharedBuildingModelCount = 6;
-inline constexpr size_t SharedModelCount = 22; // Six buildings, four props, 3 NPC roles x 4 shared poses.
+inline constexpr size_t SharedModelCount = 10 + 9 * 3 * 4; // Buildings/props + ancestry/role/pose cache.
 struct BuildingPlacement;
 
 struct BuildingCamera

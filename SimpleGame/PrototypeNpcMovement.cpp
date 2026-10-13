@@ -20,7 +20,7 @@ std::vector<NpcCollisionBody> PrototypeWorld::NpcBodies(bool includePlayer) cons
         const Actor *parent = m_sceneGraph.Find(actor->Parent());
         const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
         bodies.push_back({npc.actor, transform.Apply(npc.position), NpcCollision::Radius * transform.scale,
-                          NpcCollision::Height * transform.scale});
+                          NpcHeight(npc.appearance) * transform.scale});
     }
 
     if (includePlayer)
@@ -76,7 +76,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
         const auto clear = [&](ActorVector from, ActorVector to) {
             return !NpcCollision::Blocker(npc.actor, transform.Apply(from), transform.Apply(to),
                                           NpcCollision::Radius * transform.scale,
-                                          NpcCollision::Height * transform.scale, bodies);
+                                          NpcHeight(npc.appearance) * transform.scale, bodies);
         };
 
         if (m_npcPaused)
@@ -127,7 +127,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
                 NpcSimulation::Advance(npc, graph, dt);
                 const ActorId blocker = NpcCollision::Blocker(
                     npc.actor, transform.Apply(before), transform.Apply(npc.position),
-                    NpcCollision::Radius * transform.scale, NpcCollision::Height * transform.scale, bodies);
+                    NpcCollision::Radius * transform.scale, NpcHeight(npc.appearance) * transform.scale, bodies);
 
                 if (!blocker)
                 {

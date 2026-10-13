@@ -14,7 +14,7 @@ float Distance(ActorVector a, ActorVector b)
 
 const wchar_t *RoleName(NpcRole role)
 {
-    return role == NpcRole::Resident ? L"주민" : role == NpcRole::Merchant ? L"상인" : L"짐꾼";
+    return role == NpcRole::Resident ? L"주민" : role == NpcRole::Merchant ? L"상인" : L"탐험가";
 }
 
 const wchar_t *ActivityName(NpcActivity activity)
@@ -22,7 +22,7 @@ const wchar_t *ActivityName(NpcActivity activity)
     switch (activity)
     {
     case NpcActivity::Home:
-        return L"집 앞 대기";
+        return L"생활 거점 대기";
 
     case NpcActivity::Work:
         return L"일터 활동";
@@ -47,7 +47,7 @@ const wchar_t *ActionName(const NpcState &npc)
         return L"통행 대기";
 
     if (npc.activity == NpcActivity::Work)
-        return npc.role == NpcRole::Resident ? L"물품 정리" : npc.role == NpcRole::Merchant ? L"손님 맞이" : L"짐 점검";
+        return npc.role == NpcRole::Resident ? L"물품 정리" : npc.role == NpcRole::Merchant ? L"손님 맞이" : L"원정 준비";
 
     return ActivityName(npc.activity);
 }
@@ -306,17 +306,20 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     for (size_t i = 0; i < 8; ++i)
     {
-        // A gathering square has residents and shop staff, not freight work.
-        // Keep the existing roles/schedules, with four people instead of eight.
-        if (m_activeDistrict == 7 && chunk.lot == 11 && (i >= 6 || i % 3 == 2))
+        // Keep the square open, but allow visiting explorers.
+        if (m_activeDistrict == 7 && chunk.lot == 11 && i >= 4)
             continue;
         NpcState npc;
         npc.block = index;
-        npc.role = static_cast<NpcRole>(i % 3);
+        npc.appearance = static_cast<int>((chunk.lot * 8 + i) % 9);
+        npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
+        if (npc.race == NpcRace::Beastman)
+            npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
+        npc.role = AllowedNpcRole(npc.race, static_cast<NpcRole>(i % 3));
         npc.speed = 1.25f + static_cast<float>(i % 4) * .1f;
-        const int shift = static_cast<int>(i % 4) * 5;
+        const int shift = static_cast<int>((chunk.lot * 7 + i * 11) % 36);
         npc.schedule = npc.role == NpcRole::Merchant ? NpcSchedule{8 * 60 + shift, 18 * 60 + shift, 21 * 60 + shift}
-                       : npc.role == NpcRole::Porter ? NpcSchedule{6 * 60 + shift, 17 * 60 + shift, 20 * 60 + shift}
+                       : npc.role == NpcRole::Explorer ? NpcSchedule{6 * 60 + shift, 17 * 60 + shift, 20 * 60 + shift}
                                                      : NpcSchedule{7 * 60 + shift, 16 * 60 + shift, 22 * 60 + shift};
         const auto choose = [&](const std::vector<size_t> &pool, size_t seed) {
             if (pool.empty())
@@ -327,29 +330,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
             return pool[seed % pool.size()];
         };
-        npc.places = {choose(homes, i * 17 + chunk.lot),
-                      choose(npc.role == NpcRole::Porter ? warehouses : shops, i * 31 + 5), choose(rest, i * 43 + 11)};
+        npc.places = {choose(npc.role == NpcRole::Explorer && !rest.empty() ? rest : homes, i * 17 + chunk.lot),
+                      choose(shops, i * 31 + 5), choose(rest, i * 43 + 11)};
 
-        for (size_t place = 1; place < 3; ++place)
-            if (Distance(graph[npc.places[place]].position, graph[npc.places[place - 1]].position) < 8)
-            {
-                ++fallbacks;
-                size_t far = npc.places[place];
-                float best = 0;
-
-                for (size_t node : component)
-                {
-                    const float d = Distance(graph[node].position, graph[npc.places[place - 1]].position);
-
-                    if (d > best)
-                    {
-                        best = d;
-                        far = node;
-                    }
-                }
-
-                npc.places[place] = far;
-            }
+        // Nearby destinations are valid; do not replace them with an unrelated far-away point.
 
         // Spread outdoor waiting positions so several households do not share one point.
         bool space = true;
@@ -407,7 +391,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         const auto p = parent.Apply(npc.position);
 
         if (NpcCollision::Blocker(npc.actor, p, p, NpcCollision::Radius * parent.scale,
-                                  NpcCollision::Height * parent.scale, bodies))
+                                  NpcHeight(npc.appearance) * parent.scale, bodies))
         {
             m_sceneGraph.Remove(npc.actor);
             reserved.resize(reservedBegin);
@@ -419,12 +403,16 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         ++created;
     }
 
-    for (int role = 0; role < 3; ++role)
+    for (const auto &npc : m_npcs)
+    {
+        if (npc.block != index)
+            continue;
         for (int pose = 0; pose < 4; ++pose)
         {
-            const BuildingModelKey key = {1, 0, InteriorProp::None, role, pose};
+            const BuildingModelKey key = {1, 0, InteriorProp::None, static_cast<int>(npc.role), pose, npc.appearance};
             m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(key), m_buildingLibrary.Get(key));
         }
+    }
 
     m_sceneGraph.Update();
     std::cout << "[NPC] block=" << chunk.lot + 1 << " population=" << created << " nav nodes=" << graph.size()
@@ -460,7 +448,7 @@ void PrototypeWorld::DrawNpcs()
 
         ++m_visibleNpcs;
         const BuildingPlacement placement = {
-            {1, 0, InteriorProp::None, static_cast<int>(npc.role), npc.actor == m_dialogueNpc ? 0 : Pose(npc)},
+            {1, 0, InteriorProp::None, static_cast<int>(npc.role), npc.actor == m_dialogueNpc ? 0 : Pose(npc), npc.appearance},
             center,
             transform.yaw,
             {transform.scale, transform.scale, transform.scale}};
@@ -512,14 +500,14 @@ void PrototypeWorld::DrawNpcHud()
             if (!actor || !actor->Active() || !m_worldChunks[npc.block].active)
                 continue;
 
-            const auto world = actor->WorldTransform().Apply({0, 2, 0});
+            const auto world = actor->WorldTransform().Apply({0, NpcHeight(npc.appearance) + .2f, 0});
             const auto p = Project({world.x, world.y, world.z});
 
             if (p.x < 80 * u || p.x > w - 80 * u || p.y < 155 * u || p.y > h - 130 * u)
                 continue;
 
-            m_renderer.Text(p.x - 55 * u, p.y, std::wstring(RoleName(npc.role)) + L" · " + ActionName(npc),
-                            {.93f, .85f, .65f, 1}, 12 * u, 180 * u);
+            m_renderer.Text(p.x - 55 * u, p.y, std::wstring(NpcAncestryName(npc.appearance)) + L" " + RoleName(npc.role) + L" · " + ActionName(npc),
+                            {.93f, .85f, .65f, 1}, 12 * u, 270 * u);
 
             if (++count == 6)
                 break;

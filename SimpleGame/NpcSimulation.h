@@ -9,8 +9,34 @@ enum class NpcRole
 {
     Resident,
     Merchant,
-    Porter
+    Explorer,
+    Guard,
+    FacilityStaff
 };
+
+// Appearance is independent of occupation. Heights are prototype art values.
+enum class NpcRace { Human, Barbarian, Dwarf, Elf, Beastman };
+enum class BeastTribe { RedCat, WhiteWolf, BlackBear, BlueWolf, WhiteRabbit };
+
+inline NpcRole AllowedNpcRole(NpcRace race, NpcRole role)
+{
+    if (race != NpcRace::Human && (role == NpcRole::Guard || role == NpcRole::FacilityStaff))
+        return NpcRole::Explorer;
+    return race == NpcRace::Barbarian ? NpcRole::Explorer : role;
+}
+
+inline float NpcHeight(int appearance)
+{
+    constexpr float heights[] = {1.80f, 2.10f, 1.40f, 1.80f, 1.75f, 1.85f, 2.00f, 1.85f, 1.75f};
+    return heights[appearance >= 0 && appearance < 9 ? appearance : 0];
+}
+
+inline const wchar_t *NpcAncestryName(int appearance)
+{
+    constexpr const wchar_t *names[] = {L"인간", L"바바리안", L"드워프", L"요정", L"적묘족", L"백랑족",
+                                       L"흑곰족", L"청랑족", L"백토족"};
+    return names[appearance >= 0 && appearance < 9 ? appearance : 0];
+}
 
 enum class NpcActivity
 {
@@ -40,6 +66,9 @@ struct NpcState
     size_t block = 0, node = 0, routeCursor = 0;
 
     NpcRole role = NpcRole::Resident;
+    NpcRace race = NpcRace::Human;
+    BeastTribe tribe = BeastTribe::RedCat; // Used only for Beastman.
+    int appearance = 0;
     NpcSchedule schedule;
     std::array<size_t, 3> places{}; // Home, work, rest: outdoor approach points.
     std::vector<size_t> route;
