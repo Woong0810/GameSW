@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeBuildingLibrary.h"
 #include "CharacterDimensions.h"
+#include "BoxPlayerModel.h"
 #include "NpcSimulation.h"
 #include <algorithm>
 #include <cmath>
@@ -18,6 +19,7 @@ public:
     BuildingMesh Build(int side, int variant);
     BuildingMesh BuildProp(InteriorProp kind);
     BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
+    BuildingMesh BuildBarbarianNpc(int pose, bool female);
 
 private:
     BuildingMesh mesh;
@@ -283,7 +285,9 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
         if (key.npc < 0 || key.npc > 2 || key.prop != InteriorProp::None || key.pose < 0 || key.pose > 3 ||
             key.ancestry < 0 || key.ancestry >= 8 || key.outfit < 0 || key.outfit >= 4)
             throw std::invalid_argument("Unknown NPC model key");
-        return 10 + (((key.ancestry * 2 + (key.female ? 1 : 0)) * 4 + key.outfit) * 3 + key.npc) * 4 + key.pose;
+        // Barbarians have their own costume, independent of the civilian outfit selector.
+        const int outfit = key.ancestry == 1 ? 0 : key.outfit;
+        return 10 + (((key.ancestry * 2 + (key.female ? 1 : 0)) * 4 + outfit) * 3 + key.npc) * 4 + key.pose;
     }
 
     if (key.prop != InteriorProp::None)
@@ -322,8 +326,135 @@ size_t PrototypeBuildingLibrary::CachedModelCount() const
     return count;
 }
 
+BuildingMesh StreetMeshBuilder::BuildBarbarianNpc(int pose, bool female)
+{
+    // Unit-height geometry, +Z front, using the player's size and colour convention.
+    const float phase = pose == 1 ? .045f : pose == 2 ? -.045f : 0;
+    const auto leg = [&](float side) -> V { return {0, 0, side * phase}; };
+    const auto arm = [&](float side) -> V {
+        return {0, pose == 3 ? .07f : 0, pose == 3 ? .07f : -side * phase * .5f};
+    };
+    const auto part = [&](V p, float width, float depth, float height, Color color, V offset = V{}) {
+        Box({p.x + offset.x, p.y + offset.y, p.z + offset.z}, width, depth, height, color);
+    };
+
+    if (!female)
+    {
+        // Share the actual player's torso, shorts, hair and raised ink blocks.
+        // Every detail on a limb receives exactly the same rigid pose offset.
+        for (const auto &p : BoxPlayerModel::Parts)
+        {
+            V offset{};
+            if (p.bone == 1 || p.bone == 2 || p.bone == 9)
+                offset = leg(1);
+            else if (p.bone == 3 || p.bone == 4 || p.bone == 10)
+                offset = leg(-1);
+            else if (p.bone == 5 || p.bone == 6)
+                offset = arm(1);
+            else if (p.bone == 7 || p.bone == 8)
+                offset = arm(-1);
+
+            part({(p.minX + p.maxX) * .5f, p.minY, (p.minZ + p.maxZ) * .5f},
+                 p.maxX - p.minX, p.maxZ - p.minZ, p.maxY - p.minY, {p.r, p.g, p.b, 1}, offset);
+        }
+    }
+    else
+    {
+        const Color skin = {.79f, .56f, .37f, 1}, leather = {.25f, .17f, .14f, 1};
+        const Color dark = {.18f, .14f, .13f, 1}, fur = {.83f, .77f, .66f, 1};
+        const Color hair = {.83f, .63f, .33f, 1}, hairLight = {.95f, .77f, .45f, 1};
+        const Color red = {.46f, .14f, .12f, 1}, metal = {.58f, .57f, .52f, 1};
+        const Color ink = {.23f, .23f, .23f, 1};
+
+        part({0, .35f, 0}, .29f, .19f, .20f, skin); // Exposed abdomen.
+        part({0, .55f, 0}, .35f, .22f, .14f, skin); // Muscular upper torso.
+        part({0, .68f, 0}, .105f, .11f, .08f, skin);
+        part({0, .31f, 0}, .34f, .20f, .08f, leather);
+        part({0, .54f, .015f}, .33f, .24f, .10f, dark); // Leather top.
+        part({0, .36f, 0}, .35f, .22f, .035f, leather);
+        part({0, .36f, .122f}, .065f, .025f, .035f, metal);
+        part({0, .23f, .121f}, .09f, .035f, .13f, red);
+        part({0, .25f, -.12f}, .11f, .035f, .11f, red);
+
+        for (float side : {-1.f, 1.f})
+        {
+            const V legs = leg(side), arms = arm(side);
+            part({side * .108f, .17f, 0}, .12f, .14f, .19f, skin, legs);
+            part({side * .108f, .065f, .005f}, .10f, .125f, .12f, skin, legs);
+            part({side * .108f, 0, .035f}, .13f, .19f, .08f, dark, legs);
+            part({side * .108f, .065f, .005f}, .12f, .15f, .08f, leather, legs);
+            part({side * .108f, .13f, .005f}, .14f, .16f, .025f, fur, legs);
+            part({side * .15f, .32f, 0}, .065f, .23f, .035f, fur);
+            part({side * .11f, .29f, .09f}, .07f, .045f, .05f, leather, legs);
+
+            part({side * .205f, .47f, 0}, .13f, .14f, .18f, skin, arms);
+            part({side * .245f, .355f, .012f}, .10f, .13f, .14f, leather, arms);
+            part({side * .245f, .32f, .025f}, .085f, .09f, .065f, skin, arms);
+            part({side * .245f, .36f, .012f}, .12f, .15f, .022f, fur, arms);
+            part({side * .245f, .43f, .012f}, .11f, .14f, .017f, red, arms);
+
+            // Collar lies behind the exposed shoulder; it does not cover the ink.
+            part({side * .13f, .66f, -.085f}, .12f, .12f, .035f, fur);
+            part({side * .145f, .62f, .095f}, .035f, .025f, .065f, leather);
+        }
+
+        part({0, .745f, 0}, .235f, .20f, .21f, skin);
+        part({0, .92f, -.01f}, .27f, .23f, .065f, hair);
+        part({-.04f, .975f, -.015f}, .15f, .18f, .025f, hairLight);
+        part({-.05f, .89f, .10f}, .18f, .04f, .065f, hair);
+        part({.085f, .86f, .10f}, .065f, .05f, .10f, hairLight);
+        for (float side : {-1.f, 1.f})
+        {
+            part({side * .12f, .79f, -.055f}, .055f, .18f, .16f, hair);
+            part({side * .056f, .845f, .105f}, .035f, .012f, .028f, dark);
+            part({side * .056f, .878f, .107f}, .055f, .012f, .015f, leather);
+        }
+        part({0, .79f, .105f}, .04f, .012f, .008f, leather);
+
+        // Thick alternating braid segments, tied near the lower back.
+        for (int k = 0; k < 6; ++k)
+            part({-.13f + (k % 2) * .035f, .86f - k * .055f, -.15f},
+                 .10f - k * .007f, .09f, .07f, k % 2 ? hairLight : hair);
+        part({-.11f, .565f, -.15f}, .07f, .10f, .025f, leather);
+
+        // Raised square spiral: visible ink on shoulder/front/back/outer arm/top.
+        const V arms = arm(1), legs = leg(1);
+        for (float z : {-.073f, .073f})
+        {
+            part({.205f, .615f, z}, .115f, .006f, .018f, ink, arms);
+            part({.205f, .535f, z}, .115f, .006f, .018f, ink, arms);
+            part({.155f, .54f, z}, .018f, .006f, .085f, ink, arms);
+            part({.255f, .565f, z}, .018f, .006f, .06f, ink, arms);
+            part({.215f, .565f, z}, .065f, .006f, .018f, ink, arms);
+        }
+        for (float y : {.53f, .61f})
+            part({.273f, y, 0}, .006f, .12f, .018f, ink, arms);
+        part({.273f, .54f, .03f}, .006f, .018f, .075f, ink, arms);
+        for (float z : {-.045f, .045f})
+            part({.205f, .652f, z}, .11f, .018f, .005f, ink, arms);
+        part({.108f, .195f, .073f}, .10f, .006f, .018f, ink, legs);
+        part({.108f, .26f, .073f}, .10f, .006f, .018f, ink, legs);
+        part({.064f, .20f, .073f}, .018f, .006f, .073f, ink, legs);
+        part({.152f, .23f, .073f}, .018f, .006f, .043f, ink, legs);
+        part({.168f, .20f, 0}, .006f, .12f, .018f, ink, legs);
+        part({.168f, .26f, 0}, .006f, .12f, .018f, ink, legs);
+    }
+
+    for (auto &face : mesh.faces)
+        for (auto &vertex : face.vertices)
+        {
+            vertex.x *= CharacterDimensions::PlayerHeight;
+            vertex.y *= CharacterDimensions::PlayerHeight;
+            vertex.z *= CharacterDimensions::PlayerHeight;
+        }
+    return std::move(mesh);
+}
+
 BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool female, int outfit)
 {
+    if (ancestry == 1)
+        return BuildBarbarianNpc(pose, female);
+
     const bool cat = ancestry == 4, bear = ancestry == 5, wolf = ancestry == 6, rabbit = ancestry == 7;
     const Color leather = {.24f, .17f, .14f, 1}, trousers = {.20f, .21f, .24f, 1};
     const Color shirt = {.87f, .83f, .73f, 1}, metal = {.59f, .59f, .55f, 1};
@@ -465,17 +596,13 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool 
     if (wolf || rabbit)
         for (float side : {-1.f, 1.f})
             Box({side * shoulder * .40f, 1.29f, -.015f}, .19f, .42f, .09f, paleFur);
-    if (ancestry == 1)
-        for (float y : {1.12f, 1.20f, 1.28f})
-            Box({-armX, y, .165f}, .15f, .025f, .035f, leather);
-
     // Height includes ears/hair. Use measured bounds, keeping all feet at y=0.
     float top = 0;
     for (const auto &face : mesh.faces)
         for (const auto &vertex : face.vertices)
             top = (std::max)(top, vertex.y);
     const float scale = NpcHeight(ancestry) / top;
-    const float breadth = ancestry == 2 ? 1.38f : bear ? 1.25f : ancestry == 1 ? 1.18f : ancestry == 3 ? .91f : 1.f;
+    const float breadth = ancestry == 2 ? 1.38f : bear ? 1.25f : ancestry == 3 ? .91f : 1.f;
     for (auto &face : mesh.faces)
         for (auto &vertex : face.vertices)
         {

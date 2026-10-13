@@ -315,6 +315,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         npc.female = (chunk.lot + i / 8) % 2 != 0;
         npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
         npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
+        if (npc.race == NpcRace::Barbarian)
+            npc.outfit = 0; // Dedicated tribal costume; never assign civilian clothing.
         if (npc.race == NpcRace::Beastman)
             npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
         npc.role = AllowedNpcRole(npc.race, static_cast<NpcRole>(i % 3));
