@@ -20,6 +20,7 @@ public:
     BuildingMesh BuildProp(InteriorProp kind);
     BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
     BuildingMesh BuildBarbarianNpc(int pose, bool female);
+    BuildingMesh BuildDwarfNpc(int role, int pose, bool female, int outfit);
 
 private:
     BuildingMesh mesh;
@@ -450,10 +451,144 @@ BuildingMesh StreetMeshBuilder::BuildBarbarianNpc(int pose, bool female)
     return std::move(mesh);
 }
 
+BuildingMesh StreetMeshBuilder::BuildDwarfNpc(int role, int pose, bool female, int outfit)
+{
+    // Approved civilian reference: green jacket/beard, ochre jacket/apron/braid.
+    // Short legs and a deep, broad torso are built in, rather than shrinking a human.
+    // Hair reaches y=1 in every pose; both sexes retain the agreed 1.40 m total height.
+    const Color skin = {.82f, .61f, .46f, 1}, cheek = {.74f, .44f, .33f, 1};
+    const Color hair = {.65f, .24f, .10f, 1}, hairLight = {.80f, .34f, .13f, 1};
+    const Color dark = {.19f, .13f, .11f, 1}, leather = {.30f, .20f, .14f, 1};
+    const Color boot = {.24f, .17f, .13f, 1}, shirt = {.88f, .83f, .72f, 1};
+    const Color bronze = {.66f, .49f, .25f, 1};
+    const Color jacket = Tint(female ? Color{.64f, .41f, .17f, 1} : Color{.27f, .34f, .22f, 1},
+                              1.f - (outfit % 4) * .035f);
+    const float shoulder = female ? .44f : .50f, waist = female ? .37f : .44f;
+    const float armX = shoulder * .5f + .075f;
+    const float phase = pose == 1 ? .055f : pose == 2 ? -.055f : 0;
+    const auto part = [&](V p, float width, float depth, float height, Color color, V offset = V{}) {
+        Box({p.x + offset.x, p.y + offset.y, p.z + offset.z}, width, depth, height, color);
+    };
+
+    part({0, .32f, 0}, waist + .02f, .28f, .14f, leather);
+    part({0, .45f, 0}, waist, .29f, .14f, jacket);
+    part({0, .59f, 0}, shoulder, .33f, .15f, jacket);
+    part({0, .49f, .175f}, .20f, .025f, .23f, shirt);
+    part({0, .73f, 0}, .13f, .16f, .065f, skin);
+    part({0, .435f, 0}, waist + .045f, .34f, .055f, dark);
+    part({.025f, .44f, .18f}, .10f, .035f, .055f, bronze);
+    part({.025f, .452f, .202f}, .065f, .012f, .03f, leather);
+    for (float side : {-1.f, 1.f})
+    {
+        const V leg = {0, 0, side * phase};
+        const V arm = {0, pose == 3 && (role != 1 || side > 0) ? .07f : 0,
+                       pose == 3 ? .055f : -side * phase * .5f};
+        part({side * .13f, .09f, 0}, .19f, .22f, .25f, leather, leg);
+        part({side * .13f, 0, .045f}, .23f, .33f, .10f, boot, leg);
+        part({side * .13f, 0, .045f}, .24f, .34f, .025f, dark, leg);
+        part({side * .13f, .095f, 0}, .21f, .245f, .09f, boot, leg);
+        part({side * .13f, .18f, 0}, .23f, .26f, .045f, leather, leg);
+        part({side * .13f, .14f, .13f}, .10f, .025f, .025f, dark, leg);
+        part({side * .13f, .14f, .148f}, .035f, .012f, .025f, bronze, leg);
+
+        part({side * armX, .59f, 0}, .17f, .26f, .135f, jacket, arm);
+        part({side * armX, .515f, .01f}, .18f, .25f, .10f, shirt, arm);
+        part({side * armX, .515f, .01f}, .20f, .27f, .03f, shirt, arm); // Rolled cuffs.
+        part({side * armX, .43f, .02f}, .155f, .21f, .085f, skin, arm);
+        part({side * armX, .385f, .04f}, .17f, .22f, .045f, dark, arm);
+        part({side * armX, .40f, .156f}, .035f, .012f, .02f, bronze, arm);
+        part({side * armX, .335f, .055f}, .17f, .20f, .055f, skin, arm);
+
+        // Broad lapels, hem piping and a few large geometric embroidery marks.
+        part({side * .145f, .58f, .18f}, .07f, .035f, .15f, jacket);
+        part({side * .145f, .58f, .203f}, .015f, .012f, .15f, bronze);
+        part({side * .15f, .69f, .18f}, .10f, .05f, .045f, jacket);
+        part({side * .17f, .50f, .173f}, .08f, .015f, .012f, bronze);
+        part({side * .20f, .51f, .173f}, .012f, .015f, .045f, bronze);
+        part({side * armX, .61f, .139f}, .12f, .012f, .012f, bronze, arm);
+        part({side * armX, .62f, .139f}, .014f, .012f, .04f, bronze, arm);
+    }
+
+    if (female)
+    {
+        part({0, .24f, .182f}, .36f, .035f, .195f, leather); // Belt-hung work apron.
+        part({0, .245f, .206f}, .33f, .012f, .012f, bronze);
+        part({.055f, .29f, .21f}, .18f, .025f, .095f, boot);
+        part({.055f, .37f, .227f}, .18f, .012f, .015f, bronze);
+        part({-.135f, .29f, .213f}, .04f, .025f, .12f, dark);
+    }
+    else
+    {
+        for (float side : {-1.f, 1.f})
+        {
+            part({side * .17f, .33f, -.03f}, .095f, .30f, .10f, jacket);
+            part({side * .20f, .33f, .127f}, .015f, .012f, .10f, bronze);
+        }
+    }
+    // Civilian belt pouch; no armour plates or permanently carried war hammer.
+    part({-.22f, .355f, .09f}, .12f, .15f, .10f, boot);
+    part({-.22f, .425f, .17f}, .12f, .025f, .03f, leather);
+    part({-.22f, .405f, .187f}, .025f, .012f, .035f, bronze);
+
+    part({0, .78f, 0}, female ? .25f : .29f, .24f, .18f, skin);
+    part({0, .93f, -.015f}, .31f, .28f, .045f, hair);
+    part({-.04f, .975f, -.035f}, .20f, .22f, .025f, hairLight);
+    part({0, .82f, -.11f}, .29f, .08f, .13f, hair);
+    part({0, .815f, .133f}, .065f, .045f, .045f, skin); // Broad nose.
+    for (float side : {-1.f, 1.f})
+    {
+        part({side * .15f, .83f, 0}, .055f, .11f, .07f, skin);
+        part({side * .135f, .865f, -.015f}, .055f, .23f, .08f, hair);
+        part({side * .067f, .865f, .125f}, .04f, .012f, .023f, dark);
+        part({side * .067f, .90f, .126f}, .07f, .015f, .018f, hair);
+        part({side * .10f, .827f, .125f}, .045f, .012f, .018f, cheek);
+    }
+    if (!female)
+    {
+        part({0, .735f, .115f}, .28f, .12f, .10f, hair);
+        part({0, .79f, .16f}, .24f, .06f, .04f, hairLight); // Full moustache.
+        for (int braid = -1; braid <= 1; ++braid)
+        {
+            const float base = braid == 0 ? .55f : .61f;
+            for (int k = 0; k < 3; ++k)
+                part({braid * .085f + (k % 2 ? .008f : -.008f), base + k * .045f, .17f},
+                     braid == 0 ? .09f : .065f, .075f, .05f, k % 2 ? hair : hairLight);
+            part({braid * .085f, base + .025f, .17f}, braid == 0 ? .10f : .075f, .085f, .025f, bronze);
+        }
+        part({0, .86f, -.18f}, .17f, .13f, .08f, hair);
+        part({0, .87f, -.18f}, .12f, .14f, .025f, bronze);
+    }
+    else
+    {
+        part({0, .79f, .126f}, .05f, .012f, .008f, cheek);
+        part({.075f, .88f, .10f}, .10f, .06f, .08f, hairLight);
+        part({0, .91f, -.18f}, .15f, .14f, .09f, hair); // High tied ponytail, max y=1.
+        part({0, .925f, -.18f}, .16f, .15f, .025f, bronze);
+        part({0, .74f, -.23f}, .20f, .14f, .18f, hair);
+        part({.025f, .65f, -.24f}, .15f, .12f, .10f, hairLight);
+        for (int k = 0; k < 6; ++k)
+            part({-.13f + (k % 2 ? .013f : -.013f), .86f - k * .048f, .17f},
+                 .07f, .07f, .055f, k % 2 ? hairLight : hair);
+        for (float y : {.68f, .80f})
+            part({-.13f, y, .17f}, .08f, .08f, .024f, bronze);
+    }
+
+    for (auto &face : mesh.faces)
+        for (auto &vertex : face.vertices)
+        {
+            vertex.x *= NpcHeight(2);
+            vertex.y *= NpcHeight(2);
+            vertex.z *= NpcHeight(2);
+        }
+    return std::move(mesh);
+}
+
 BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool female, int outfit)
 {
     if (ancestry == 1)
         return BuildBarbarianNpc(pose, female);
+    if (ancestry == 2)
+        return BuildDwarfNpc(role, pose, female, outfit);
 
     const bool cat = ancestry == 4, bear = ancestry == 5, wolf = ancestry == 6, rabbit = ancestry == 7;
     const Color leather = {.24f, .17f, .14f, 1}, trousers = {.20f, .21f, .24f, 1};
@@ -549,7 +684,7 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool 
         for (float side : {-1.f, 1.f})
             Box({side * .20f, 1.40f, -.03f}, .09f, .26f, .20f, hair);
     }
-    if (!female && (bear || ancestry == 2))
+    if (!female && bear)
         Box({0, 1.39f, .18f}, .29f, .10f, .17f, hair);
 
     for (float side : {-1.f, 1.f})
@@ -602,7 +737,7 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool 
         for (const auto &vertex : face.vertices)
             top = (std::max)(top, vertex.y);
     const float scale = NpcHeight(ancestry) / top;
-    const float breadth = ancestry == 2 ? 1.38f : bear ? 1.25f : ancestry == 3 ? .91f : 1.f;
+    const float breadth = bear ? 1.25f : ancestry == 3 ? .91f : 1.f;
     for (auto &face : mesh.faces)
         for (auto &vertex : face.vertices)
         {

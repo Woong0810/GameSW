@@ -43,12 +43,20 @@ it is not a C++ build or game rendering test. The user builds and plays.
 
 Character dimensions use 1 world unit = 1 metre, centralized in
 `CharacterDimensions.h`. Player rendered asset height is 2.10 m in all scenes;
-resident shared meshes are 1.80 m including hair. Goblin 1.30 m, gnome 1.05 m
+human resident shared meshes are 1.80 m including hair. NPC ancestry heights use
+`NpcHeight` in `NpcSimulation.h`: human/elf 1.80 m, barbarian 2.10 m, dwarf 1.40 m,
+red cat/white rabbit 1.75 m, black bear 2.00 m, blue wolf 1.85 m. Both sexes use
+the same total height, including hair/ears. These existing heights were confirmed
+as game settings by the user on 2026-10-14. Dwarves now use dedicated civilian
+box meshes in `BuildDwarfNpc`: green jacket and braided red beard for men,
+ochre jacket, leather apron and braided red hair for women. All four poses share
+the same 1.40 m top and grounded boot soles.
+Goblin 1.30 m, gnome 1.05 m
 (plus .23 m hat), ghoul 1.95 m, blade wolf back 1.05 m / blade tip 1.65 m.
-Monster dimensions retain the existing species silhouettes; these are prototype
-art values, not newly asserted lore. Building meshes/transforms are unchanged.
+Monster dimensions retain the existing species silhouettes; the approved game
+art values are not asserted as original-story lore. Building meshes/transforms are unchanged.
 Player equipment/fallback mesh, collision height/radius and walk-distance scale
-use the same player size. NPC collision height follows the resident mesh; its
+use the same player size. NPC collision height follows its ancestry mesh; its
 larger horizontal radius remains a pedestrian spacing margin, not body width.
 
 `player.mesh` is exported from `Assets/Characters/player_hunyuan/uv_rebuild_v012/character.glb`.

@@ -14,7 +14,8 @@ enum class NpcRole
     FacilityStaff
 };
 
-// Appearance is independent of occupation. Heights are prototype art values.
+// Appearance is independent of occupation. Heights are user-approved game art values,
+// including hair/ears, rather than claims about canonical species averages.
 enum class NpcRace { Human, Barbarian, Dwarf, Elf, Beastman };
 enum class BeastTribe { RedCat, BlackBear, BlueWolf, WhiteRabbit };
 

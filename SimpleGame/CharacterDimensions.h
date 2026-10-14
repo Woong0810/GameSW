@@ -1,7 +1,7 @@
 #pragma once
 
-// Character-space convention: one world unit is one metre. These are prototype
-// art dimensions, not claims about canonical species heights. Buildings unchanged.
+// Character-space convention: one world unit is one metre. Current heights are
+// approved game art dimensions, not claims about canonical species heights.
 namespace CharacterDimensions
 {
 inline constexpr float PlayerHeight = 2.10f;
