@@ -21,6 +21,7 @@ public:
     BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
     BuildingMesh BuildBarbarianNpc(int pose, bool female);
     BuildingMesh BuildDwarfNpc(int role, int pose, bool female, int outfit);
+    BuildingMesh BuildElfNpc(int role, int pose, bool female, int outfit);
 
 private:
     BuildingMesh mesh;
@@ -583,12 +584,185 @@ BuildingMesh StreetMeshBuilder::BuildDwarfNpc(int role, int pose, bool female, i
     return std::move(mesh);
 }
 
+BuildingMesh StreetMeshBuilder::BuildElfNpc(int role, int pose, bool female, int outfit)
+{
+    // User reference: silver hair, pointed ears, green/ivory cloth and brown leather.
+    // Fixed unit height, +Z front. Hair tops at y=1; every boot sole starts at y=0.
+    const Color skin = {.87f, .72f, .58f, 1}, earInner = {.73f, .49f, .36f, 1};
+    const Color hair = {.77f, .75f, .69f, 1}, hairLight = {.91f, .89f, .82f, 1};
+    const Color ivory = {.86f, .83f, .72f, 1}, leather = {.30f, .22f, .16f, 1};
+    const Color dark = {.17f, .16f, .14f, 1}, bronze = {.57f, .49f, .31f, 1};
+    const Color green = Tint({.29f, .34f, .20f, 1}, 1.f - (outfit % 4) * .035f);
+    const Color eyes = female ? Color{.61f, .42f, .19f, 1} : Color{.37f, .44f, .22f, 1};
+    const float shoulder = female ? .24f : .28f, waist = female ? .18f : .22f;
+    const float armX = shoulder * .5f + .045f;
+    const float phase = pose == 1 ? .05f : pose == 2 ? -.05f : 0;
+    const auto part = [&](V p, float width, float depth, float height, Color color, V offset = V{}) {
+        Box({p.x + offset.x, p.y + offset.y, p.z + offset.z}, width, depth, height, color);
+    };
+    const auto band = [&](float x1, float y1, float x2, float y2, float width, float z, Color color) {
+        const float length = std::hypot(x2 - x1, y2 - y1);
+        const float dx = -(y2 - y1) * width / (2 * length), dy = (x2 - x1) * width / (2 * length);
+        Quad({x1 + dx, y1 + dy, z}, {x1 - dx, y1 - dy, z},
+             {x2 - dx, y2 - dy, z}, {x2 + dx, y2 + dy, z}, color, false);
+    };
+
+    part({0, .44f, 0}, waist + .04f, .17f, .105f, dark);
+    part({0, .54f, 0}, waist, .16f, .08f, green);
+    part({0, .62f, 0}, shoulder, .18f, .145f, ivory);
+    part({0, .76f, 0}, .085f, .09f, .065f, skin);
+    for (float side : {-1.f, 1.f})
+    {
+        const V leg = {0, 0, side * phase};
+        const V arm = {0, pose == 3 && (role != 1 || side > 0) ? .065f : 0,
+                       pose == 3 ? .055f : -side * phase * .5f};
+        part({side * .073f, .25f, 0}, .095f, .12f, .21f, female ? skin : dark, leg);
+        part({side * .073f, .07f, 0}, .085f, .11f, .19f, dark, leg);
+        part({side * .073f, 0, .03f}, .12f, .20f, .075f, leather, leg);
+        part({side * .073f, 0, .03f}, .125f, .205f, .02f, dark, leg);
+        part({side * .073f, .065f, 0}, .105f, .13f, female ? .09f : .14f, leather, leg);
+        part({side * .073f, female ? .14f : .20f, 0}, .115f, .14f, .025f, leather, leg);
+        part({side * .073f, .10f, .073f}, .09f, .012f, .018f, dark, leg);
+        part({side * .073f, .10f, .084f}, .025f, .012f, .018f, bronze, leg);
+
+        part({side * armX, .64f, 0}, .095f, .145f, .105f, green, arm);
+        part({side * armX, .56f, 0}, .08f, .12f, .09f, female ? skin : ivory, arm);
+        part({side * armX, .49f, .018f}, .085f, .13f, .08f, leather, arm);
+        part({side * armX, .49f, .018f}, .095f, .14f, .02f, dark, arm);
+        part({side * armX, .545f, .018f}, .095f, .14f, .018f, dark, arm);
+        part({side * armX, .45f, .035f}, .085f, .10f, .045f, skin, arm);
+        part({side * shoulder * .38f, .72f, 0}, .095f, .20f, .035f, green);
+    }
+
+    if (female)
+    {
+        part({0, .36f, .035f}, .25f, .20f, .18f, ivory); // Short layered tunic over shorts.
+        for (float side : {-1.f, 1.f})
+        {
+            part({side * .11f, .37f, .04f}, .035f, .22f, .17f, green);
+            part({side * .09f, .60f, .099f}, .045f, .025f, .13f, green);
+            part({side * .17f, .22f, -.035f}, .065f, .06f, .29f, green);
+            part({side * .17f, .24f, 0}, .04f, .025f, .25f, ivory);
+        }
+        band(-.10f, .64f, .10f, .56f, .022f, .12f, leather);
+        band(.10f, .64f, -.10f, .56f, .022f, .122f, leather);
+        part({0, .72f, .105f}, .035f, .025f, .025f, bronze);
+    }
+    else
+    {
+        for (float side : {-1.f, 1.f})
+        {
+            part({side * .075f, .36f, .10f}, .10f, .025f, .18f, ivory);
+            part({side * .14f, .34f, -.015f}, .045f, .21f, .20f, leather);
+        }
+        part({0, .35f, .12f}, .045f, .025f, .20f, green);
+        band(-.12f, .735f, .11f, .555f, .035f, .11f, leather);
+        part({.03f, .60f, .118f}, .04f, .018f, .035f, bronze);
+        part({0, .735f, -.005f}, .34f, .25f, .065f, green); // Broad wrapped scarf.
+        part({0, .73f, .13f}, .28f, .025f, .025f, Tint(green, .82f));
+    }
+    part({0, .535f, 0}, waist + .055f, .23f, .035f, leather);
+    part({0, .54f, .128f}, .06f, .025f, .03f, bronze);
+    part({0, .547f, .144f}, .035f, .01f, .016f, dark);
+    part({-.14f, .46f, .015f}, .075f, .11f, .09f, leather);
+    part({-.14f, .52f, .075f}, .08f, .025f, .025f, dark);
+
+    // Closed, tapered cape: visible from either side, clear of the walking legs.
+    const float capeBottom = female ? .32f : .34f, capeHalf = female ? .18f : .21f;
+    const V a = {-.13f, .75f, -.095f}, b = {.13f, .75f, -.095f};
+    const V c = {capeHalf, capeBottom, -.17f}, d = {-capeHalf, capeBottom + .025f, -.17f};
+    const V A = {a.x, a.y, a.z - .025f}, B = {b.x, b.y, b.z - .025f};
+    const V C = {c.x, c.y, c.z - .025f}, D = {d.x, d.y, d.z - .025f};
+    Quad(a, d, c, b, green);
+    Quad(A, B, C, D, green);
+    Quad(a, b, B, A, green);
+    Quad(d, D, C, c, green);
+    Quad(a, A, D, d, green);
+    Quad(b, c, C, B, green);
+
+    part({0, .815f, 0}, .205f, .18f, .155f, skin);
+    part({0, .945f, -.012f}, .235f, .21f, .04f, hair);
+    part({-.025f, .985f, -.025f}, .13f, .16f, .015f, hairLight);
+    part({-.045f, .91f, .092f}, .085f, .04f, .055f, hairLight);
+    part({.045f, .94f, .092f}, .085f, .04f, .03f, hair);
+    part({0, .82f, -.09f}, .22f, .065f, .13f, hair);
+    for (float side : {-1.f, 1.f})
+    {
+        part({side * .105f, .85f, .015f}, .045f, .17f, .10f, hair);
+        part({side * .048f, .875f, .095f}, .045f, .012f, .037f, dark);
+        part({side * .048f, .879f, .104f}, .026f, .012f, .026f, eyes);
+        part({side * .048f, .921f, .095f}, .05f, .012f, .01f, hair);
+        // A triangular prism, rather than the old rectangular ear blocks.
+        const V e0 = {side * .105f, .87f, .025f}, e1 = {side * .105f, .925f, .025f};
+        const V tip = {side * .235f, .95f, .025f};
+        const V E0 = {e0.x, e0.y, -.025f}, E1 = {e1.x, e1.y, -.025f};
+        const V Tip = {tip.x, tip.y, -.025f};
+        if (side > 0)
+        {
+            Tri(e0, tip, e1, skin);
+            Tri(E0, E1, Tip, skin);
+            Tri({.12f, .887f, .026f}, {.21f, .94f, .026f}, {.12f, .916f, .026f}, earInner, false);
+        }
+        else
+        {
+            Tri(e0, e1, tip, skin);
+            Tri(E0, Tip, E1, skin);
+            Tri({-.12f, .887f, .026f}, {-.12f, .916f, .026f}, {-.21f, .94f, .026f}, earInner, false);
+        }
+        // Mirror the side winding to keep the prism outward-facing.
+        if (side > 0)
+        {
+            Quad(e0, e1, E1, E0, skin);
+            Quad(e1, tip, Tip, E1, skin);
+            Quad(tip, e0, E0, Tip, skin);
+        }
+        else
+        {
+            Quad(e0, E0, E1, e1, skin);
+            Quad(e1, E1, Tip, tip, skin);
+            Quad(tip, Tip, E0, e0, skin);
+        }
+    }
+    part({0, .84f, .095f}, .03f, .01f, .006f, earInner);
+    if (female)
+    {
+        for (float side : {-1.f, 1.f})
+        {
+            part({side * .115f, .68f, -.025f}, .055f, .145f, .22f, hair);
+            part({side * .13f, .61f, -.085f}, .05f, .10f, .12f, hairLight);
+        }
+        part({0, .63f, -.16f}, .20f, .075f, .28f, hair);
+        part({.025f, .56f, -.18f}, .14f, .06f, .15f, hairLight);
+        // Small green leaves on the tied-back side of the hair, below the height cap.
+        Tri({.09f, .935f, -.11f}, {.14f, .99f, -.11f}, {.15f, .94f, -.11f}, green, false);
+        Tri({.09f, .935f, -.112f}, {.15f, .94f, -.112f}, {.14f, .99f, -.112f}, green, false);
+        part({.115f, .93f, -.11f}, .04f, .055f, .02f, bronze);
+    }
+    else
+    {
+        part({0, .88f, -.14f}, .10f, .08f, .06f, hair);
+        part({0, .87f, -.145f}, .075f, .09f, .02f, leather);
+        part({.015f, .80f, -.17f}, .08f, .07f, .09f, hairLight);
+    }
+
+    for (auto &face : mesh.faces)
+        for (auto &vertex : face.vertices)
+        {
+            vertex.x *= NpcHeight(3);
+            vertex.y *= NpcHeight(3);
+            vertex.z *= NpcHeight(3);
+        }
+    return std::move(mesh);
+}
+
 BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool female, int outfit)
 {
     if (ancestry == 1)
         return BuildBarbarianNpc(pose, female);
     if (ancestry == 2)
         return BuildDwarfNpc(role, pose, female, outfit);
+    if (ancestry == 3)
+        return BuildElfNpc(role, pose, female, outfit);
 
     const bool cat = ancestry == 4, bear = ancestry == 5, wolf = ancestry == 6, rabbit = ancestry == 7;
     const Color leather = {.24f, .17f, .14f, 1}, trousers = {.20f, .21f, .24f, 1};
@@ -689,9 +863,7 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool 
 
     for (float side : {-1.f, 1.f})
     {
-        if (ancestry == 3)
-            Box({side * .23f, 1.57f, 0}, .15f, .10f, .09f, skin);
-        else if (bear)
+        if (bear)
         {
             Box({side * .19f, 1.77f, 0}, .18f, .16f, .13f, hair);
             Box({side * .19f, 1.90f, 0}, .12f, .13f, .05f, hair);
@@ -737,7 +909,7 @@ BuildingMesh StreetMeshBuilder::BuildNpc(int role, int pose, int ancestry, bool 
         for (const auto &vertex : face.vertices)
             top = (std::max)(top, vertex.y);
     const float scale = NpcHeight(ancestry) / top;
-    const float breadth = bear ? 1.25f : ancestry == 3 ? .91f : 1.f;
+    const float breadth = bear ? 1.25f : 1.f;
     for (auto &face : mesh.faces)
         for (auto &vertex : face.vertices)
         {

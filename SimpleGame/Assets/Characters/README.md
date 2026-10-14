@@ -51,6 +51,12 @@ as game settings by the user on 2026-10-14. Dwarves now use dedicated civilian
 box meshes in `BuildDwarfNpc`: green jacket and braided red beard for men,
 ochre jacket, leather apron and braided red hair for women. All four poses share
 the same 1.40 m top and grounded boot soles.
+Elves use `BuildElfNpc` with silver hair, closed pointed-ear prisms, a closed
+green cape, ivory clothing and brown leather bracers/boots. Men have a short
+tied ponytail, broad scarf and trousers; women have long hair, a green leaf
+ornament, short tunic and long side panels. Hair tops at unit y=1, preserving
+the approved 1.80 m height in idle, both walking poses and work. Limb details
+follow their limb offsets. Reference bows/quivers are deferred as separate gear.
 Goblin 1.30 m, gnome 1.05 m
 (plus .23 m hat), ghoul 1.95 m, blade wolf back 1.05 m / blade tip 1.65 m.
 Monster dimensions retain the existing species silhouettes; the approved game
