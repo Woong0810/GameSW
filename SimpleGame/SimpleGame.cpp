@@ -197,6 +197,9 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'u')
         world->Focus(14);
 
+    if (lower == 'o')
+        world->Focus(15);
+
     if (lower == 'g')
         world->NextDistrictFacility();
 

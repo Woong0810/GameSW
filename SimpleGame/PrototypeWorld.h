@@ -244,6 +244,7 @@ private:
     void BuildBranchBlock();
     void BuildStationBlock();
     void BuildLogisticsBlock();
+    void BuildTempleBlock();
     void BuildLodgingBlock();
     void GuildBranchSign(V base, float angle = 0);
     bool m_lodgingStudy = false;

@@ -24,10 +24,11 @@ void PrototypeWorld::FillInteriorProps(size_t index)
     const float c = std::cos(angle), s = std::sin(angle);
     DistrictCore core;
     const bool hasCore = DistrictCoreLayout(chunk.lot, core);
-    const bool residential =
+    const bool temple = m_activeDistrict == 5 && chunk.lot == 15;
+    const bool residential = temple ||
         chunk.lot == 6 || chunk.lot == 9 || chunk.lot == 12 || chunk.lot == 16 || chunk.lot == 17 || chunk.lot == 20;
     const bool workshop = chunk.lot == 13 || chunk.lot == 19;
-    const bool warehouse = chunk.lot == 15 || chunk.lot == 18;
+    const bool warehouse = !temple && (chunk.lot == 15 || chunk.lot == 18);
 
     // Snapshot authored buildings: adding prop instances must not invalidate this list.
     std::vector<BuildingPlacement> buildings;
@@ -49,7 +50,8 @@ void PrototypeWorld::FillInteriorProps(size_t index)
         const auto &building = buildings[i];
 
         if (building.use == BuildingUse::GuildBranch || building.use == BuildingUse::Administration ||
-            building.use == BuildingUse::GuildWing || building.use == BuildingUse::Exchange)
+            building.use == BuildingUse::GuildWing || building.use == BuildingUse::Exchange ||
+            building.use == BuildingUse::Temple)
             continue;
 
         const unsigned seed = static_cast<unsigned>(chunk.lot * 131 + i * 47);

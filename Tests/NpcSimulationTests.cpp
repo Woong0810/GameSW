@@ -21,6 +21,9 @@ int main()
     assert(NpcOccupationAllowed(NpcRace::Beastman, NpcOccupation::Cook));
     assert(NpcOccupationAllowed(NpcRace::Elf, NpcOccupation::Innkeeper));
     assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::Count));
+    assert(NpcOccupationDetails(NpcOccupation::TempleAttendant).workplace == NpcWorkplace::Temple);
+    assert(NpcOccupationAllowed(NpcRace::Human, NpcOccupation::TempleAttendant));
+    assert(!NpcOccupationAllowed(NpcRace::Elf, NpcOccupation::TempleAttendant));
     for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
     {
         const auto occupation = static_cast<NpcOccupation>(job);

@@ -17,6 +17,7 @@ class StreetMeshBuilder
 {
 public:
     BuildingMesh Build(int side, int variant);
+    BuildingMesh BuildTemple(int side);
     BuildingMesh BuildProp(InteriorProp kind);
     BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
     BuildingMesh BuildBarbarianNpc(int pose, bool female);
@@ -280,6 +281,65 @@ BuildingMesh StreetMeshBuilder::BuildProp(InteriorProp kind)
     return std::move(mesh);
 }
 
+BuildingMesh StreetMeshBuilder::BuildTemple(int side)
+{
+    // Same front-depth convention as street buildings: front is X = -side * 4.
+    // Placement stretches only X by 3, yielding a 24 m deep, 24 m wide hall.
+    const Color stone = {.66f, .65f, .58f, 1}, trim = {.77f, .74f, .63f, 1};
+    const Color roof = {.26f, .36f, .35f, 1}, dark = {.16f, .22f, .24f, 1};
+    const Color bronze = {.62f, .49f, .27f, 1}, door = {.27f, .22f, .18f, 1};
+    const auto at = [&](float u, float y, float v) -> V { return {side * v, y, u}; };
+    const auto part = [&](float u, float y, float v, float w, float d, float h, Color color) {
+        Box(at(u, y, v), d, w, h, color);
+    };
+    part(0, 0, 0, 24, 8, 12, stone);
+    part(0, 0, 0, 24.4f, 8.15f, .35f, trim);
+    part(0, 11.5f, 0, 24.6f, 8.25f, .55f, trim);
+    Block({0, 0, 0}, 8.2f, 24.6f, 18);
+
+    // Closed gable roof; no image textures or external model dependency.
+    const V a = at(-13, 12, -4.4f), b = at(13, 12, -4.4f), c = at(0, 17, -4.4f);
+    const V A = at(-13, 12, 4.4f), B = at(13, 12, 4.4f), C = at(0, 17, 4.4f);
+    Tri(a, b, c, stone);
+    Tri(B, A, C, stone);
+    Quad(a, c, C, A, roof);
+    Quad(c, b, B, C, roof);
+    Quad(A, B, b, a, roof);
+
+    // Deep portal and four columns read differently from a three-storey shop facade.
+    part(0, .2f, -4.07f, 4.8f, .10f, 6, dark);
+    part(0, .25f, -4.14f, 3.6f, .08f, 5.5f, door);
+    part(0, .25f, -4.20f, .10f, .05f, 5.5f, bronze);
+    for (float u : {-7.f, -4.3f, 4.3f, 7.f})
+    {
+        part(u, 0, -4.6f, 1.2f, .48f, .5f, trim);
+        part(u, .5f, -4.6f, .70f, .28f, 7, stone);
+        part(u, 7.5f, -4.6f, 1.2f, .48f, .6f, trim);
+    }
+    part(0, 8.1f, -4.6f, 16, .65f, .65f, trim);
+    // Solid porch footprint: the closed prototype hall is not an enterable interior.
+    Block(at(0, 0, -4.55f), .95f, 16, 9);
+
+    for (float u : {-10.f, 10.f})
+    {
+        part(u, 0, -2.8f, 3.4f, 1.15f, 19, stone);
+        part(u, 18.4f, -2.8f, 3.8f, 1.3f, .6f, trim);
+        const V p = at(u - 2, 19, -3.5f), q = at(u + 2, 19, -3.5f);
+        const V r = at(u + 2, 19, -2.1f), s = at(u - 2, 19, -2.1f), top = at(u, 24, -2.8f);
+        Tri(p, top, q, roof);
+        Tri(q, top, r, roof);
+        Tri(r, top, s, roof);
+        Tri(s, top, p, roof);
+        Quad(s, r, q, p, roof);
+        part(u, 13.5f, -3.40f, 1.2f, .035f, 3, dark);
+        part(u, 4, 4.08f, 1.4f, .08f, 4.5f, dark);
+    }
+    // Neutral ornament, not a confirmed emblem of a particular church.
+    for (float u : {-1.2f, 0.f, 1.2f})
+        part(u, 10, -4.26f, .65f, .07f, .65f, bronze);
+    return std::move(mesh);
+}
+
 size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
     if (key.npc != -1)
@@ -301,8 +361,10 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
         return SharedBuildingModelCount + prop - 1;
     }
 
-    if ((key.side != -1 && key.side != 1) || key.variant < 0 || key.variant > 2)
+    if ((key.side != -1 && key.side != 1) || key.variant < 0 || key.variant > 3)
         throw std::invalid_argument("Unknown building model key");
+    if (key.variant == 3)
+        return SharedTempleModelBegin + (key.side == 1 ? 1 : 0);
     return (key.side == 1 ? 3 : 0) + key.variant;
 }
 
@@ -313,7 +375,8 @@ const BuildingMesh &PrototypeBuildingLibrary::Get(BuildingModelKey key)
     if (model.faces.empty())
         model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry,
                                                                                key.female, key.outfit)
-                : key.prop == InteriorProp::None ? StreetMeshBuilder{}.Build(key.side, key.variant)
+                : key.prop == InteriorProp::None ? (key.variant == 3 ? StreetMeshBuilder{}.BuildTemple(key.side)
+                                                                   : StreetMeshBuilder{}.Build(key.side, key.variant))
                                                  : StreetMeshBuilder{}.BuildProp(key.prop);
     return model;
 }

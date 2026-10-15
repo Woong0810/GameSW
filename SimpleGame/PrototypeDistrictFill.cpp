@@ -57,6 +57,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
 
     if (id == 15 || id == 18)
         kind = Kind::Warehouse;
+    if (m_activeDistrict == 5 && id == 15)
+        kind = Kind::Residential; // Temple grounds replace loading yards, including warehouse infill.
     if (m_activeDistrict == 7 && (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
         kind = Kind::Residential;
     const float stepX = kind == Kind::Warehouse     ? 26.f

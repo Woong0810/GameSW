@@ -388,6 +388,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
             BuildMarketBlock();
         break;
 
+    case 15:
+        BuildTempleBlock();
+        break;
+
     case 16:
         BuildLodgingBlock();
         break;
@@ -640,6 +644,9 @@ void PrototypeWorld::DistrictWorldFocus(int view)
         if (view == 14)
             lot = 18;
 
+        if (view == 15 && m_activeDistrict == 5)
+            lot = 15;
+
         if (lot < 21)
         {
             m_cameraX = m_planLots[lot].center.x;
@@ -733,6 +740,6 @@ void PrototypeWorld::DrawDistrictWorldHud()
     m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
     m_renderer.Text(
         36 * u, h - 151 * u,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · I 인벤토리 · G 시설 이동 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · I 인벤토리 · G 시설 이동 · O 5구역 신전 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
         white, 12 * u, w - 72 * u);
 }

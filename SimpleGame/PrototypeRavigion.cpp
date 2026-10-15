@@ -95,7 +95,7 @@ void PrototypeWorld::TravelDistrict()
     m_npcPaused = paused;
     m_playerSpeedMultiplier = speed;
     m_player = {m_districtGate.x, .04f, m_districtGate.z};
-    m_reviewCore = 9; // The next G stop is the receiving district's square.
+    m_reviewCore = m_activeDistrict == 5 ? 10 : 9; // Next G is the square, after the district-specific last stop.
     m_stride = 0;
     m_moving = false;
     DistrictWorldFocus(2);

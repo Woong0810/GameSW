@@ -38,7 +38,8 @@ enum class BuildingBlock
     Station,
     Lodging,
     Logistics,
-    DistrictInfill
+    DistrictInfill,
+    Temple
 };
 enum class BuildingUse
 {
@@ -52,7 +53,8 @@ enum class BuildingUse
     Exchange,
     GuildBranch,
     Warehouse,
-    Wholesale
+    Wholesale,
+    Temple
 };
 
 // Local geometry is immutable after creation. Side stays in the key to preserve
@@ -68,7 +70,7 @@ enum class InteriorProp
 
 struct BuildingModelKey
 {
-    int side = 1, variant = 0;
+    int side = 1, variant = 0; // Street variants 0..2; dedicated temple 3.
     InteriorProp prop = InteriorProp::None;
     int npc = -1, pose = 0;
     int ancestry = 0; // Human by default, including fixed facility attendants.

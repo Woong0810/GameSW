@@ -135,7 +135,7 @@ void PrototypeWorld::BuildDistrictPlan()
     const wchar_t *names[21] = {L"01 대로 상업", L"02 전문 점포",   L"03 길드 본점",   L"04 환전소",    L"05 혼합 상업",
                                 L"06 행정·생활", L"07 중산층 주거", L"08 골목 상업",   L"09 기존 지부", L"10 여관·주점",
                                 L"11 전문 상점", L"12 시장",        L"13 점포·주거",   L"14 공방 상가", L"15 외곽 혼합",
-                                L"16 창고·하역", L"17 숙박·주거",   L"18 공용 승강장", L"19 도매·물류", L"20 여관·공방",
+                                L"16 신전",       L"17 숙박·주거",   L"18 공용 승강장", L"19 도매·물류", L"20 여관·공방",
                                 L"21 공방·주거"};
     const auto isAnchor = [](int i) { return i == 2 || i == 3 || i == 5 || i == 8 || i == 11 || i == 17 || i == 19; };
     const wchar_t *ravigionNames[21] = {
@@ -193,6 +193,8 @@ void PrototypeWorld::BuildDistrictPlan()
 
             if (id == 17)
                 color = {.48f, .39f, .56f, 1};
+            if (!ravigion && id == 15)
+                color = {.62f, .59f, .43f, 1};
             Quad(inset[0], inset[1], inset[2], inset[3], m_districtWorld ? Color{.30f, .32f, .31f, 1} : color, false);
 
             for (size_t i = 0; i < 4; ++i)
@@ -363,7 +365,7 @@ void PrototypeWorld::DrawDistrictPlanHud()
     m_renderer.Rect(20 * u, 18 * u, w - 40 * u, 82 * u, ink);
     m_renderer.Text(36 * u, 27 * u, L"5구역 컴멜비 · 주요 도로와 블록 분산 배치안", white, 22 * u, w - 72 * u);
     m_renderer.Text(36 * u, 56 * u,
-                    L"12 시장 · 20 여관/공방 · 06 행정/생활 · 03 본점 · 04 환전소 · 09 지부 · 18 승강장", white, 13 * u,
+                    L"12 시장 · 20 여관/공방 · 06 행정/생활 · 03 본점 · 04 환전소 · 09 지부 · 18 승강장 · 16 신전", white, 13 * u,
                     w - 72 * u);
     m_renderer.Text(36 * u, 79 * u, L"마름모: 일반 지부 20곳(03 본점 제외) / 01~21 블록 / 청록: 구역 연결점 5곳", muted,
                     12 * u, w - 72 * u);

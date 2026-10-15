@@ -315,6 +315,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         case BuildingUse::Administration:
             append(poolFor(NpcWorkplace::Administration), nearest);
             break;
+        case BuildingUse::Temple:
+            append(poolFor(NpcWorkplace::Temple), nearest);
+            break;
         case BuildingUse::GuildWing:
         case BuildingUse::GuildBranch:
             append(poolFor(NpcWorkplace::Guild), nearest);
@@ -341,6 +344,13 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         npc.appearance = static_cast<int>((chunk.lot * 3 + i) % 8);
         npc.female = (chunk.lot + i / 8) % 2 != 0;
         npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
+        const bool templeStaff = i < 2 && !poolFor(NpcWorkplace::Temple).empty();
+        if (templeStaff)
+        {
+            npc.appearance = 0; // Human public-service staff, independent of future priest restrictions.
+            npc.female = i == 1;
+            npc.outfit = 1;
+        }
         npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
         if (npc.race == NpcRace::Barbarian)
             npc.outfit = 0; // Dedicated tribal costume; never assign civilian clothing.
@@ -365,6 +375,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                 candidates.push_back(occupation);
         }
         npc.occupation = candidates[seed % candidates.size()]; // SupplyPoint always admits Explorer.
+        if (templeStaff)
+            npc.occupation = NpcOccupation::TempleAttendant;
         const auto &profession = NpcOccupationDetails(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
         if (npc.occupation == NpcOccupation::Explorer)

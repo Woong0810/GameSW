@@ -33,6 +33,8 @@ constexpr NpcOccupationInfo Occupations[] = {
      L"길드에 접수된 사건의 기록을 살핍니다. 탐사 중 무슨 일을 겪었는지 정확히 기억해 두세요.", true},
     {L"법관", NpcRole::Worker, NpcWorkplace::Administration, {540, 1020, 1260}, L"법률 자료 검토",
      L"사건을 판단할 때는 소문보다 기록과 근거를 살펴야 합니다.", true},
+    {L"신전 관리인", NpcRole::Worker, NpcWorkplace::Temple, {420, 1080, 1260}, L"방문객 안내",
+     L"신전을 찾으셨군요. 앞마당에서는 통로를 비워 주세요. 잠깐 쉬어 가실 벤치도 있습니다.", true},
 };
 static_assert(sizeof(Occupations) / sizeof(Occupations[0]) == static_cast<size_t>(NpcOccupation::Count),
               "Every occupation needs a profile");
