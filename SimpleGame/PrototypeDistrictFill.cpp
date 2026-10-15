@@ -32,6 +32,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     }
 
     const size_t id = chunk.lot;
+    const bool temple = m_activeDistrict == 5 && id == 15;
     DistrictCore core;
     const bool hasCore = DistrictCoreLayout(id, core);
     const float keepX = hasCore ? core.half.x + 4 : 0, keepZ = hasCore ? core.half.z + 4 : 0;
@@ -57,7 +58,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
 
     if (id == 15 || id == 18)
         kind = Kind::Warehouse;
-    if (m_activeDistrict == 5 && id == 15)
+    if (temple)
         kind = Kind::Residential; // Temple grounds replace loading yards, including warehouse infill.
     if (m_activeDistrict == 7 && (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
         kind = Kind::Residential;
@@ -421,7 +422,18 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
             }
     }
 
-    std::stable_sort(buildings.begin(), buildings.end(), [](const Candidate &a, const Candidate &b) {
+    std::stable_sort(buildings.begin(), buildings.end(), [&](const Candidate &a, const Candidate &b) {
+        if (temple && needsBranch)
+        {
+            // Local axes may be reversed relative to the camera-facing authored core.
+            // Prefer a back street for the one relocated branch; never refill the side lawns.
+            const float front = std::cos(angle + .4f) >= 0 ? 1.f : -1.f;
+            const bool backA = a.local.z * front < -keepZ, backB = b.local.z * front < -keepZ;
+            if (backA != backB)
+                return backA;
+            if (!backA)
+                return std::hypot(a.local.x, a.local.z) > std::hypot(b.local.x, b.local.z);
+        }
         return std::hypot(a.local.x, a.local.z) < std::hypot(b.local.x, b.local.z);
     });
 
@@ -458,7 +470,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         if (branch)
         {
             GuildBranchSign(position, p.angle);
-            AddLandmark({{position.x, 4, position.z}, L"탐험가 길드 · 일반 지부"});
+            AddLandmark({{position.x, 4, position.z},
+                         temple ? L"탐험가 길드 · 신전 블록 외곽 지부" : L"탐험가 길드 · 일반 지부"});
         }
     }
 }

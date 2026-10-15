@@ -58,7 +58,7 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                     const float x = dx * std::cos(angle) + dz * std::sin(angle);
                     const float z = -dx * std::sin(angle) + dz * std::cos(angle);
                     const bool temple = m_activeDistrict == 5;
-                    if (std::abs(x) < (temple ? 32.f : 36.f) && std::abs(z) < (temple ? 36.f : 44.f))
+                    if (std::abs(x) < (temple ? 42.f : 36.f) && std::abs(z) < (temple ? 36.f : 44.f))
                         continue;
                 }
                 const float distance = std::hypot(p.x - center.x, p.z - center.z);

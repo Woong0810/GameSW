@@ -287,6 +287,8 @@ private:
     std::vector<size_t> m_loadedChunkOrder;
     size_t m_mainRoadCount = 0;
     bool m_districtWorld = false;
+    // Temporary review switch: false restores district-7 startup and normal square resets.
+    static constexpr bool TempleReviewStart = true;
     int m_activeDistrict = 5;
     V m_districtGate{}, m_portalApproach{};
     void BuildRavigionPlaza();

@@ -37,6 +37,7 @@ int main()
         const auto &mesh = library.Get(key);
         assert(!mesh.faces.empty() && !mesh.obstacles.empty());
         bool portalCollision = false;
+        float peak = 0;
         for (const auto &obstacle : mesh.obstacles)
             portalCollision = portalCollision || side * obstacle.base.x < -4;
         assert(portalCollision);
@@ -45,8 +46,11 @@ int main()
             {
                 assert(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z));
                 assert(std::abs(p.x * 3) < 16 && std::abs(p.z) <= 13);
-                assert(p.y >= 0 && p.y <= 24);
+                assert(p.y >= 0 && p.y <= 19); // Raised nave, no old 24 m spires.
+                if (p.y > peak)
+                    peak = p.y;
             }
+        assert(peak == 19);
         assert(&mesh == &library.Get(key)); // Stable shared cache, not per-placement geometry.
     }
     assert(library.CachedModelCount() == 2);

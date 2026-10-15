@@ -126,11 +126,11 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
     case 15: // District 5 temple replaces the former warehouse/loading parcel.
         if (m_activeDistrict != 5)
             return false;
-        core.half = {30, 0, 34};
+        core.half = {40, 0, 34}; // Reserve a wider empty margin on both sides of the temple.
         core.review = {0, 0, 21};
-        core.exits = {V{-30, 0, 21}, V{30, 0, 21}};
+        core.exits = {V{-40, 0, 21}, V{40, 0, 21}};
         core.exitWidth = 8;
-        core.hasBranch = true;
+        core.hasBranch = false; // One branch is placed in this parcel's outer streets, not the forecourt.
         break;
 
     case 16:

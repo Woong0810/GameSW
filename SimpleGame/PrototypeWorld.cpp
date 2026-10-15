@@ -25,11 +25,11 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(rendere
     post.edgeStart = .85f;
     post.edgeEnd = 1.45f;
 
-    // Start at district 7's square; G tours facilities and the district connection.
+    // Temporarily start in front of the revised temple for direct user review.
     post.enabled = false;
     post.exposure = 1.1f;
     post.environmentStrength = .95f;
-    SelectDistrictWorld(7);
+    SelectDistrictWorld(TempleReviewStart ? 5 : 7);
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)

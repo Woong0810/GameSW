@@ -284,59 +284,140 @@ BuildingMesh StreetMeshBuilder::BuildProp(InteriorProp kind)
 BuildingMesh StreetMeshBuilder::BuildTemple(int side)
 {
     // Same front-depth convention as street buildings: front is X = -side * 4.
-    // Placement stretches only X by 3, yielding a 24 m deep, 24 m wide hall.
-    const Color stone = {.66f, .65f, .58f, 1}, trim = {.77f, .74f, .63f, 1};
-    const Color roof = {.26f, .36f, .35f, 1}, dark = {.16f, .22f, .24f, 1};
-    const Color bronze = {.62f, .49f, .27f, 1}, door = {.27f, .22f, .18f, 1};
+    // A white Romanesque basilica is an adaptation, not a claim of a canon elevation.
+    // Photo + attribution and novel-description limits are in TEMPLE_REFERENCE.md.
+    const Color stone = {.87f, .86f, .81f, 1}, trim = {.96f, .94f, .87f, 1};
+    const Color inlay = {.38f, .44f, .40f, 1}, roof = {.51f, .53f, .50f, 1};
+    const Color bronze = {.66f, .55f, .32f, 1}, glass = {.28f, .34f, .34f, 1}, door = {.34f, .29f, .23f, 1};
     const auto at = [&](float u, float y, float v) -> V { return {side * v, y, u}; };
     const auto part = [&](float u, float y, float v, float w, float d, float h, Color color) {
         Box(at(u, y, v), d, w, h, color);
     };
-    part(0, 0, 0, 24, 8, 12, stone);
-    part(0, 0, 0, 24.4f, 8.15f, .35f, trim);
-    part(0, 11.5f, 0, 24.6f, 8.25f, .55f, trim);
-    Block({0, 0, 0}, 8.2f, 24.6f, 18);
+    const auto tri = [&](V a, V b, V c, Color color, bool shade = true) {
+        if (side < 0)
+            std::swap(b, c);
+        Tri(a, b, c, color, shade);
+    };
+    const auto quad = [&](V a, V b, V c, V d, Color color, bool shade = true) {
+        if (side < 0)
+            Quad(a, d, c, b, color, shade);
+        else
+            Quad(a, b, c, d, color, shade);
+    };
+    const auto strip = [&](float u0, float y0, float u1, float y1, float width, Color color) {
+        const float length = std::hypot(u1 - u0, y1 - y0);
+        const float du = -(y1 - y0) * width / (2 * length), dy = (u1 - u0) * width / (2 * length);
+        quad(at(u0 + du, y0 + dy, -4.47f), at(u1 + du, y1 + dy, -4.47f),
+             at(u1 - du, y1 - dy, -4.47f), at(u0 - du, y0 - dy, -4.47f), color, false);
+    };
+    const auto arch = [&](float u, float y, float radius, float width, float v, Color color) {
+        constexpr int Segments = 12;
+        for (int i = 0; i < Segments; ++i)
+        {
+            const float a = i * 3.14159265f / Segments, b = (i + 1) * 3.14159265f / Segments;
+            quad(at(u + radius * std::cos(a), y + radius * std::sin(a), v),
+                 at(u + (radius + width) * std::cos(a), y + (radius + width) * std::sin(a), v),
+                 at(u + (radius + width) * std::cos(b), y + (radius + width) * std::sin(b), v),
+                 at(u + radius * std::cos(b), y + radius * std::sin(b), v), color, false);
+        }
+    };
+    const auto ring = [&](float u, float y, float radius, float width, Color color) {
+        for (int i = 0; i < 16; ++i)
+        {
+            const float a = i * 6.2831853f / 16, b = (i + 1) * 6.2831853f / 16;
+            quad(at(u + radius * std::cos(a), y + radius * std::sin(a), -4.29f),
+                 at(u + (radius + width) * std::cos(a), y + (radius + width) * std::sin(a), -4.29f),
+                 at(u + (radius + width) * std::cos(b), y + (radius + width) * std::sin(b), -4.29f),
+                 at(u + radius * std::cos(b), y + radius * std::sin(b), -4.29f), color, false);
+        }
+    };
 
-    // Closed gable roof; no image textures or external model dependency.
-    const V a = at(-13, 12, -4.4f), b = at(13, 12, -4.4f), c = at(0, 17, -4.4f);
-    const V A = at(-13, 12, 4.4f), B = at(13, 12, 4.4f), C = at(0, 17, 4.4f);
-    Tri(a, b, c, stone);
-    Tri(B, A, C, stone);
-    Quad(a, c, C, A, roof);
-    Quad(c, b, B, C, roof);
-    Quad(A, B, b, a, roof);
+    // One integrated building: low aisles, raised central nave, no detached flank houses or spires.
+    part(0, 0, 0, 24, 8, 7.8f, stone);
+    part(0, 7.8f, 0, 12, 8, 7.2f, stone);
+    part(0, 0, 0, 24.6f, 8.2f, .35f, trim);
+    Block({0, 0, 0}, 8.2f, 24.6f, 19);
 
-    // Deep portal and four columns read differently from a three-storey shop facade.
-    part(0, .2f, -4.07f, 4.8f, .10f, 6, dark);
-    part(0, .25f, -4.14f, 3.6f, .08f, 5.5f, door);
-    part(0, .25f, -4.20f, .10f, .05f, 5.5f, bronze);
-    for (float u : {-7.f, -4.3f, 4.3f, 7.f})
+    const V a = at(-6.6f, 15, -4.4f), b = at(6.6f, 15, -4.4f), c = at(0, 19, -4.4f);
+    const V A = at(-6.6f, 15, 4.4f), B = at(6.6f, 15, 4.4f), C = at(0, 19, 4.4f);
+    tri(a, b, c, stone);
+    tri(B, A, C, stone);
+    quad(a, c, C, A, roof);
+    quad(c, b, B, C, roof);
+    quad(A, B, b, a, roof);
+    for (float flank : {-1.f, 1.f})
     {
-        part(u, 0, -4.6f, 1.2f, .48f, .5f, trim);
-        part(u, .5f, -4.6f, .70f, .28f, 7, stone);
-        part(u, 7.5f, -4.6f, 1.2f, .48f, .6f, trim);
+        const V p = at(flank * 6, 7.8f, -4.35f), q = at(flank * 13, 7.8f, -4.35f);
+        const V r = at(flank * 6, 10.6f, -4.35f);
+        const V P = at(flank * 6, 7.8f, 4.35f), Q = at(flank * 13, 7.8f, 4.35f);
+        const V R = at(flank * 6, 10.6f, 4.35f);
+        if (flank > 0)
+        {
+            tri(p, q, r, stone);
+            tri(Q, P, R, stone);
+            quad(q, Q, R, r, roof);
+            quad(p, P, Q, q, stone);
+            quad(P, p, r, R, stone);
+        }
+        else
+        {
+            tri(q, p, r, stone);
+            tri(P, Q, R, stone);
+            quad(Q, q, r, R, roof);
+            quad(q, Q, P, p, stone);
+            quad(p, P, R, r, stone);
+        }
+        strip(flank * 6.2f, 10.5f, flank * 12.8f, 7.9f, .16f, inlay);
     }
-    part(0, 8.1f, -4.6f, 16, .65f, .65f, trim);
-    // Solid porch footprint: the closed prototype hall is not an enterable interior.
-    Block(at(0, 0, -4.55f), .95f, 16, 9);
 
-    for (float u : {-10.f, 10.f})
+    // Five blind arches and six pilasters: marble inlay, not ground-floor windows.
+    for (float u : {-11.5f, -6.9f, -2.3f, 2.3f, 6.9f, 11.5f})
     {
-        part(u, 0, -2.8f, 3.4f, 1.15f, 19, stone);
-        part(u, 18.4f, -2.8f, 3.8f, 1.3f, .6f, trim);
-        const V p = at(u - 2, 19, -3.5f), q = at(u + 2, 19, -3.5f);
-        const V r = at(u + 2, 19, -2.1f), s = at(u - 2, 19, -2.1f), top = at(u, 24, -2.8f);
-        Tri(p, top, q, roof);
-        Tri(q, top, r, roof);
-        Tri(r, top, s, roof);
-        Tri(s, top, p, roof);
-        Quad(s, r, q, p, roof);
-        part(u, 13.5f, -3.40f, 1.2f, .035f, 3, dark);
-        part(u, 4, 4.08f, 1.4f, .08f, 4.5f, dark);
+        part(u, .35f, -4.14f, .5f, .16f, 3.95f, trim);
+        part(u, 4.1f, -4.16f, .8f, .19f, .3f, trim);
+        part(u, .15f, -4.16f, .8f, .19f, .25f, trim);
     }
-    // Neutral ornament, not a confirmed emblem of a particular church.
-    for (float u : {-1.2f, 0.f, 1.2f})
-        part(u, 10, -4.26f, .65f, .07f, .65f, bronze);
+    for (float u : {-9.2f, -4.6f, 0.f, 4.6f, 9.2f})
+    {
+        arch(u, 4.3f, 2, .16f, -4.26f, inlay);
+        if (u != 0)
+        {
+            for (float offset : {-1.4f, 1.4f})
+                part(u + offset, .6f, -4.08f, .10f, .04f, 3, inlay);
+            part(u, 3.6f, -4.08f, 2.9f, .04f, .10f, inlay);
+        }
+    }
+    for (float y : {7.1f, 7.55f})
+        part(0, y, -4.14f, 24.6f, .16f, .16f, inlay);
+    part(0, 7.8f, -4.17f, 24.8f, .24f, .28f, trim);
+
+    part(0, .25f, -4.16f, 2.8f, .12f, 3.6f, door);
+    part(0, .25f, -4.23f, .09f, .04f, 3.6f, bronze);
+    arch(0, 3.85f, 1.4f, .28f, -4.28f, trim);
+    part(0, 0, -4.38f, 4.8f, .65f, .18f, trim);
+    Block(at(0, 0, -4.38f), .65f, 4.8f, .4f);
+
+    // Upper-level windows only. Side panes identify occupied rooms, not another detached house.
+    part(0, 8.8f, -4.12f, 2, .06f, 2.6f, glass);
+    part(0, 8.8f, -4.19f, .12f, .03f, 2.6f, bronze);
+    arch(0, 11.4f, 1, .16f, -4.22f, inlay);
+    for (float u : {-4.1f, 4.1f})
+        ring(u, 12, .68f, .13f, inlay);
+    for (float u : {-5.7f, -1.7f, 1.7f, 5.7f})
+        part(u, 8.2f, -4.13f, .18f, .08f, 6.5f, inlay);
+    for (float flank : {-1.f, 1.f})
+        for (float v : {-2.4f, 0.f, 2.4f})
+        {
+            part(flank * 6.04f, 10.4f, v, .08f, .72f, 2.2f, inlay);
+            part(flank * 6.09f, 10.55f, v, .04f, .57f, 1.9f, glass);
+        }
+    part(0, 14.7f, -4.16f, 12.8f, .2f, .25f, trim);
+    strip(-6.2f, 15.2f, 0, 18.8f, .18f, inlay);
+    strip(0, 18.8f, 6.2f, 15.2f, .18f, inlay);
+    for (float u : {-4.5f, -3.f, -1.5f, 0.f, 1.5f, 3.f, 4.5f})
+        arch(u, 15.4f, .45f, .09f, -4.45f, inlay);
+    // Abstract gilded medallion; no Christian artwork or invented church emblem copied from the photo.
+    ring(0, 13.3f, .42f, .10f, bronze);
     return std::move(mesh);
 }
 

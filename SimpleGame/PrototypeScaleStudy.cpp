@@ -68,8 +68,9 @@ void PrototypeWorld::ResetStudy()
 {
     if (m_districtWorld)
     {
-        m_reviewCore = 0;
-        VisitDistrictCore(11);
+        const bool templeReview = TempleReviewStart && m_activeDistrict == 5;
+        m_reviewCore = templeReview ? 9 : 0;
+        VisitDistrictCore(templeReview ? 15 : 11);
         return;
     }
 
