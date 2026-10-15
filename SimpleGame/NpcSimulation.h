@@ -7,7 +7,7 @@
 
 enum class NpcRole
 {
-    Resident,
+    Worker, // Shared work pose/mesh group; not an occupation or social status.
     Merchant,
     Explorer,
     Guard,
@@ -55,6 +55,44 @@ struct NpcSchedule
     int Destination(double minutes) const;
 };
 
+enum class NpcSocialClass { Commoner, Noble };
+enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout };
+enum class NpcTraining { Ordinary, Arcane };
+enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Count };
+enum class NpcOccupation
+{
+    Explorer,
+    Merchant,
+    Blacksmith,
+    Alchemist,
+    Appraiser,
+    Innkeeper,
+    Cook,
+    TavernWorker,
+    Administrator,
+    GuildClerk,
+    Investigator,
+    Judge,
+    Count
+};
+
+// These schedules/assignments are game design values, not original-story timetables.
+struct NpcOccupationInfo
+{
+    const wchar_t *name;
+    NpcRole role;
+    NpcWorkplace workplace;
+    NpcSchedule schedule;
+    const wchar_t *workAction;
+    const wchar_t *information;
+    bool humanOnly = false; // Public offices; privately run shops/workshops are separate.
+};
+
+const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation);
+bool NpcOccupationAllowed(NpcRace race, NpcOccupation occupation);
+const wchar_t *NpcSocialClassName(NpcSocialClass socialClass);
+const wchar_t *NpcCombatRoleName(NpcCombatRole role);
+
 struct NpcNavNode
 {
     ActorVector position;
@@ -66,7 +104,12 @@ struct NpcState
     ActorId actor = 0;
     size_t block = 0, node = 0, routeCursor = 0;
 
-    NpcRole role = NpcRole::Resident;
+    NpcRole role = NpcRole::Explorer;
+    NpcOccupation occupation = NpcOccupation::Explorer;
+    NpcSocialClass socialClass = NpcSocialClass::Commoner;
+    bool citizen = true; // Citizenship is independent of both occupation and nobility.
+    NpcCombatRole combatRole = NpcCombatRole::None;
+    NpcTraining training = NpcTraining::Ordinary;
     NpcRace race = NpcRace::Human;
     BeastTribe tribe = BeastTribe::RedCat; // Used only for Beastman.
     int appearance = 0;

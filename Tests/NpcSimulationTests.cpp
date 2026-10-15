@@ -16,6 +16,32 @@ int main()
     assert(AllowedNpcRole(NpcRace::Elf, NpcRole::Merchant) == NpcRole::Merchant);
     assert(NpcHeight(1) == 2.10f && NpcHeight(2) < NpcHeight(0));
 
+    // Private trades admit non-human citizens; public offices remain human-only.
+    assert(NpcOccupationAllowed(NpcRace::Dwarf, NpcOccupation::Blacksmith));
+    assert(NpcOccupationAllowed(NpcRace::Beastman, NpcOccupation::Cook));
+    assert(NpcOccupationAllowed(NpcRace::Elf, NpcOccupation::Innkeeper));
+    assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::Count));
+    for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
+    {
+        const auto occupation = static_cast<NpcOccupation>(job);
+        const auto &info = NpcOccupationDetails(occupation);
+        assert(NpcOccupationAllowed(NpcRace::Human, occupation));
+        assert(NpcOccupationAllowed(NpcRace::Barbarian, occupation) == (occupation == NpcOccupation::Explorer));
+        assert(!info.humanOnly || !NpcOccupationAllowed(NpcRace::Beastman, occupation));
+        assert(static_cast<int>(info.role) >= 0 && static_cast<int>(info.role) <= 2); // Existing mesh catalog.
+        assert(static_cast<size_t>(info.workplace) < static_cast<size_t>(NpcWorkplace::Count));
+        NpcSchedule shifted = info.schedule;
+        shifted.leaveHome += 35;
+        shifted.leaveWork += 35;
+        shifted.returnHome += 35;
+        assert(0 <= shifted.leaveHome && shifted.leaveHome < shifted.leaveWork);
+        assert(shifted.leaveWork < shifted.returnHome && shifted.returnHome < 1440);
+        assert(shifted.Destination(shifted.leaveHome - 1) == 0);
+        assert(shifted.Destination(shifted.leaveHome) == 1);
+        assert(shifted.Destination(shifted.leaveWork) == 2);
+        assert(shifted.Destination(shifted.returnHome) == 0);
+    }
+
     const std::vector<NpcCollisionBody> bodies = {{2, {0, 0, 0}, .78f, 1.9f}};
 
     // Swept collision must catch a large step whose endpoints are both clear.

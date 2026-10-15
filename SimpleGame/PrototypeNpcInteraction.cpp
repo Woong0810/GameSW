@@ -9,20 +9,19 @@ namespace
 {
 constexpr float TalkDistance = 3.5f;
 
-const wchar_t *Role(NpcRole role)
+std::wstring Profile(const NpcState &npc)
 {
-    switch (role)
-    {
-    case NpcRole::Merchant:
-        return L"상인";
-    case NpcRole::Explorer:
-        return L"탐험가";
-    default:
-        return L"주민";
-    }
+    std::wstring text = std::wstring(NpcAncestryName(npc.appearance)) + L" · " +
+                        (npc.citizen ? L"시민" : L"비시민") + L" / " + NpcSocialClassName(npc.socialClass) +
+                        L" · " + NpcOccupationDetails(npc.occupation).name;
+    if (npc.combatRole != NpcCombatRole::None)
+        text += std::wstring(L" · ") + NpcCombatRoleName(npc.combatRole);
+    if (npc.training == NpcTraining::Arcane)
+        text += L" · 마법 수련";
+    return text;
 }
 
-const wchar_t *Greeting(const NpcState &npc)
+std::wstring Greeting(const NpcState &npc)
 {
     if (npc.waiting)
         return L"앞이 조금 막혔군요. 길이 열리면 다시 가려고 합니다.";
@@ -34,33 +33,24 @@ const wchar_t *Greeting(const NpcState &npc)
         return L"잠깐 쉬는 중입니다. 당신도 숨을 돌리고 가세요.";
 
     if (npc.activity == NpcActivity::Work)
-    {
-        switch (npc.role)
-        {
-        case NpcRole::Merchant:
-            return L"어서 오세요. 오늘도 가게를 정리하고 있습니다.";
-        case NpcRole::Explorer:
-            return L"다음 원정을 위해 장비와 보급품을 점검하고 있습니다.";
-        default:
-            return L"이 근처를 정리하고 있습니다. 필요한 일이 있나요?";
-        }
-    }
+        return std::wstring(L"지금은 ") + NpcOccupationDetails(npc.occupation).workAction + L" 중입니다. 무슨 일이신가요?";
 
     return L"안녕하세요. 이 동네에는 처음 오셨나요?";
 }
 
-const wchar_t *Information(NpcRole role, int district)
+std::wstring Information(const NpcState &npc)
 {
-    switch (role)
-    {
-    case NpcRole::Merchant:
-        return L"마석을 스톤으로 바꾸려면 길드가 아니라 환전소를 찾아가세요.";
-    case NpcRole::Explorer:
-        return L"다른 지역으로 가려면 공용 승강장을 찾아보세요. 마차가 대기하고 있습니다.";
-    default:
-        return district == 7 ? L"이곳은 7구역 라비기온입니다. 차원광장 주변에는 원정을 준비하는 탐험가들이 모이지요."
-                             : L"이곳은 5구역 컴멜비입니다. 큰길 뒤편에도 상점과 여관이 많지요.";
-    }
+    std::wostringstream text;
+    const auto time = [&](int minutes) {
+        text << std::setfill(L'0') << std::setw(2) << minutes / 60 << L":" << std::setw(2) << minutes % 60;
+    };
+    text << NpcOccupationDetails(npc.occupation).information << L"\n출근 ";
+    time(npc.schedule.leaveHome);
+    text << L" · 휴식 출발 ";
+    time(npc.schedule.leaveWork);
+    text << L" · 귀가 출발 ";
+    time(npc.schedule.returnHome);
+    return text.str();
 }
 }
 
@@ -164,13 +154,13 @@ void PrototypeWorld::InteractNpc()
     {
         m_dialogueNpc = target;
         m_dialoguePage = 0;
-        m_dialogueRole = Role(found->role);
+        m_dialogueRole = Profile(*found);
         m_dialogueText = Greeting(*found);
         found->moving = false;
         m_moving = false;
     }
     else if (++m_dialoguePage == 1)
-        m_dialogueText = Information(found->role, m_activeDistrict);
+        m_dialogueText = Information(*found);
     else
         CloseNpcDialogue();
 }
@@ -200,11 +190,11 @@ void PrototypeWorld::DrawInteractionHud()
 
     if (m_dialogueNpc)
     {
-        const float y = h - 280 * u;
-        m_renderer.Rect(24 * u, y, w - 48 * u, 112 * u, {.035f, .045f, .06f, .97f});
+        const float y = h - 310 * u;
+        m_renderer.Rect(24 * u, y, w - 48 * u, 142 * u, {.035f, .045f, .06f, .97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
-        m_renderer.Text(40 * u, y + 80 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
+        m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
                         14 * u, w - 80 * u);
     }
     else if (CanEnterDimensionPortal())

@@ -12,11 +12,6 @@ float Distance(ActorVector a, ActorVector b)
     return std::hypot(a.x - b.x, a.z - b.z);
 }
 
-const wchar_t *RoleName(NpcRole role)
-{
-    return role == NpcRole::Resident ? L"주민" : role == NpcRole::Merchant ? L"상인" : L"탐험가";
-}
-
 const wchar_t *ActivityName(NpcActivity activity)
 {
     switch (activity)
@@ -47,7 +42,7 @@ const wchar_t *ActionName(const NpcState &npc)
         return L"통행 대기";
 
     if (npc.activity == NpcActivity::Work)
-        return npc.role == NpcRole::Resident ? L"물품 정리" : npc.role == NpcRole::Merchant ? L"손님 맞이" : L"원정 준비";
+        return NpcOccupationDetails(npc.occupation).workAction;
 
     return ActivityName(npc.activity);
 }
@@ -260,7 +255,16 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         return;
     }
 
-    std::vector<size_t> homes, shops, warehouses, rest;
+    std::vector<size_t> homes;
+    std::array<std::vector<size_t>, static_cast<size_t>(NpcWorkplace::Count)> workplaces;
+    const auto poolFor = [&](NpcWorkplace workplace) -> std::vector<size_t> & {
+        return workplaces[static_cast<size_t>(workplace)];
+    };
+    auto &rest = poolFor(NpcWorkplace::Inn);
+    const auto append = [](std::vector<size_t> &pool, size_t node) {
+        if (std::find(pool.begin(), pool.end(), node) == pool.end())
+            pool.push_back(node);
+    };
 
     for (size_t i = chunk.instanceBegin; i < chunk.instanceEnd; ++i)
     {
@@ -291,15 +295,38 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (!found)
             continue;
 
-        auto *pool = p.use == BuildingUse::Residence                                        ? &homes
-                     : p.use == BuildingUse::Inn                                            ? &rest
-                     : (p.use == BuildingUse::Warehouse || p.use == BuildingUse::Wholesale) ? &warehouses
-                     : (p.use == BuildingUse::Shop || p.use == BuildingUse::Workshop)       ? &shops
-                                                                                            : nullptr;
-
-        if (pool && std::find(pool->begin(), pool->end(), nearest) == pool->end())
-            pool->push_back(nearest);
+        switch (p.use)
+        {
+        case BuildingUse::Residence:
+            append(homes, nearest);
+            break;
+        case BuildingUse::Inn:
+            append(rest, nearest);
+            break;
+        case BuildingUse::Shop:
+        case BuildingUse::Wholesale:
+            append(poolFor(NpcWorkplace::Shop), nearest);
+            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            break;
+        case BuildingUse::Workshop:
+            append(poolFor(NpcWorkplace::Workshop), nearest);
+            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            break;
+        case BuildingUse::Administration:
+            append(poolFor(NpcWorkplace::Administration), nearest);
+            break;
+        case BuildingUse::GuildWing:
+        case BuildingUse::GuildBranch:
+            append(poolFor(NpcWorkplace::Guild), nearest);
+            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            break;
+        default:
+            break; // Fixed exchange/transport staff retain their existing services.
+        }
     }
+    // Explorers may prepare at a public meeting point in blocks without supply shops.
+    if (poolFor(NpcWorkplace::SupplyPoint).empty())
+        poolFor(NpcWorkplace::SupplyPoint) = component;
 
     size_t created = 0, fallbacks = 0;
     std::vector<size_t> reserved;
@@ -319,23 +346,50 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.outfit = 0; // Dedicated tribal costume; never assign civilian clothing.
         if (npc.race == NpcRace::Beastman)
             npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
-        npc.role = AllowedNpcRole(npc.race, static_cast<NpcRole>(i % 3));
+        const size_t seed = chunk.lot * 97 + i * 29 + (i / 8) * 13;
+        std::vector<NpcOccupation> candidates;
+        for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
+        {
+            const auto occupation = static_cast<NpcOccupation>(job);
+            const auto &info = NpcOccupationDetails(occupation);
+            if (!NpcOccupationAllowed(npc.race, occupation) || poolFor(info.workplace).empty())
+                continue;
+            // Preferences, not exclusive racial jobs. Sex never restricts an occupation.
+            int weight = occupation == NpcOccupation::Explorer ? 2 : 1;
+            if (npc.race == NpcRace::Dwarf && occupation == NpcOccupation::Blacksmith)
+                weight = 4;
+            else if (npc.race == NpcRace::Beastman && npc.tribe == BeastTribe::BlackBear &&
+                     (occupation == NpcOccupation::Cook || occupation == NpcOccupation::TavernWorker))
+                weight = 2;
+            for (int copy = 0; copy < weight; ++copy)
+                candidates.push_back(occupation);
+        }
+        npc.occupation = candidates[seed % candidates.size()]; // SupplyPoint always admits Explorer.
+        const auto &profession = NpcOccupationDetails(npc.occupation);
+        npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
+        if (npc.occupation == NpcOccupation::Explorer)
+            npc.combatRole = static_cast<NpcCombatRole>(1 + seed % (npc.race == NpcRace::Barbarian ? 2 : 4));
+        if (npc.occupation == NpcOccupation::Alchemist ||
+            (npc.occupation == NpcOccupation::Appraiser && seed % 2 == 0))
+            npc.training = NpcTraining::Arcane;
         npc.speed = 1.25f + static_cast<float>(i % 4) * .1f;
         const int shift = static_cast<int>((chunk.lot * 7 + i * 11) % 36);
-        npc.schedule = npc.role == NpcRole::Merchant ? NpcSchedule{8 * 60 + shift, 18 * 60 + shift, 21 * 60 + shift}
-                       : npc.role == NpcRole::Explorer ? NpcSchedule{6 * 60 + shift, 17 * 60 + shift, 20 * 60 + shift}
-                                                     : NpcSchedule{7 * 60 + shift, 16 * 60 + shift, 22 * 60 + shift};
-        const auto choose = [&](const std::vector<size_t> &pool, size_t seed) {
+        npc.schedule = profession.schedule;
+        npc.schedule.leaveHome += shift;
+        npc.schedule.leaveWork += shift;
+        npc.schedule.returnHome += shift;
+        const auto choose = [&](const std::vector<size_t> &pool, size_t destinationSeed) {
             if (pool.empty())
             {
                 ++fallbacks;
-                return component[seed % component.size()];
+                return component[destinationSeed % component.size()];
             }
 
-            return pool[seed % pool.size()];
+            return pool[destinationSeed % pool.size()];
         };
-        npc.places = {choose(npc.role == NpcRole::Explorer && !rest.empty() ? rest : homes, i * 17 + chunk.lot),
-                      choose(shops, i * 31 + 5), choose(rest, i * 43 + 11)};
+        npc.places = {choose(npc.occupation == NpcOccupation::Explorer && !rest.empty() ? rest : homes,
+                             i * 17 + chunk.lot),
+                      choose(poolFor(profession.workplace), i * 31 + 5), choose(rest, i * 43 + 11)};
 
         // Nearby destinations are valid; do not replace them with an unrelated far-away point.
 
@@ -359,7 +413,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                         break;
                     }
 
-                const float distance = Distance(graph[node].position, graph[npc.places[place]].position);
+                float distance = Distance(graph[node].position, graph[npc.places[place]].position);
+                if (place == 1 && npc.occupation != NpcOccupation::Explorer)
+                    for (size_t approach : poolFor(profession.workplace))
+                        distance = (std::min)(distance, Distance(graph[node].position, graph[approach].position));
 
                 if (free && distance < best)
                 {
@@ -368,7 +425,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                 }
             }
 
-            if (selected == graph.size())
+            if (selected == graph.size() || (place == 1 && best > 8))
             {
                 space = false;
                 break;
@@ -383,7 +440,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (!space)
         {
             reserved.resize(reservedBegin);
-            break;
+            continue; // Another job/home may still fit; do not relocate this worker far from the facility.
         }
 
         npc.actor = m_sceneGraph.Create(
@@ -512,7 +569,8 @@ void PrototypeWorld::DrawNpcHud()
             if (p.x < 80 * u || p.x > w - 80 * u || p.y < 155 * u || p.y > h - 130 * u)
                 continue;
 
-            m_renderer.Text(p.x - 55 * u, p.y, std::wstring(NpcAncestryName(npc.appearance)) + L" " + RoleName(npc.role) + L" · " + ActionName(npc),
+            m_renderer.Text(p.x - 55 * u, p.y, std::wstring(NpcAncestryName(npc.appearance)) + L" " +
+                                                 NpcOccupationDetails(npc.occupation).name + L" · " + ActionName(npc),
                             {.93f, .85f, .65f, 1}, 12 * u, 270 * u);
 
             if (++count == 6)
