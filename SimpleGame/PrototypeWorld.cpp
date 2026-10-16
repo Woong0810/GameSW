@@ -25,7 +25,7 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(rendere
     post.edgeStart = .85f;
     post.edgeEnd = 1.45f;
 
-    // Temporarily start in front of the revised temple for direct user review.
+    // Normal startup is district 7's square; the optional temple review switch is off.
     post.enabled = false;
     post.exposure = 1.1f;
     post.environmentStrength = .95f;

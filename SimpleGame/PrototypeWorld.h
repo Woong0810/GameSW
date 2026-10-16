@@ -288,7 +288,7 @@ private:
     size_t m_mainRoadCount = 0;
     bool m_districtWorld = false;
     // Temporary review switch: false restores district-7 startup and normal square resets.
-    static constexpr bool TempleReviewStart = true;
+    static constexpr bool TempleReviewStart = false;
     int m_activeDistrict = 5;
     V m_districtGate{}, m_portalApproach{};
     void BuildRavigionPlaza();
