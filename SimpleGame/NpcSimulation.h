@@ -58,7 +58,7 @@ struct NpcSchedule
 enum class NpcSocialClass { Commoner, Noble };
 enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout };
 enum class NpcTraining { Ordinary, Arcane };
-enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, Count };
+enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, MageTower, Count };
 enum class NpcOccupation
 {
     Explorer,
@@ -74,6 +74,7 @@ enum class NpcOccupation
     Investigator,
     Judge,
     TempleAttendant,
+    MageTowerClerk,
     Count
 };
 

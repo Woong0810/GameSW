@@ -41,8 +41,9 @@ void PrototypeWorld::OrientDistrictFrontages(size_t instanceBegin, size_t labelB
     {
         auto &instance = m_buildingInstances[i];
         auto &p = instance.placement;
-        // The temple's hand-authored forecourt, portal and side paths are one layout.
-        if (p.use == BuildingUse::Temple || p.use == BuildingUse::Residence || p.use == BuildingUse::Unassigned ||
+        // Dedicated facilities keep their hand-authored portal and forecourt paths together.
+        if (p.use == BuildingUse::Temple || p.use == BuildingUse::MageTower ||
+            p.use == BuildingUse::Residence || p.use == BuildingUse::Unassigned ||
             p.model.prop != InteriorProp::None ||
             p.model.npc >= 0 || -p.model.side * std::sin(p.angle + blockAngle + .4f) >= 0)
             continue;
@@ -123,9 +124,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         core.exitsAlongZ = true;
         break;
 
-    case 15: // District 5 temple replaces the former warehouse/loading parcel.
-        if (m_activeDistrict != 5)
-            return false;
+    case 15: // Temple replaces district 5 loading / district 7 communal storage.
         core.half = {40, 0, 34}; // Reserve a wider empty margin on both sides of the temple.
         core.review = {0, 0, 21};
         core.exits = {V{-40, 0, 21}, V{40, 0, 21}};
@@ -148,6 +147,15 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         break;
 
     case 18:
+        if (m_activeDistrict == 7)
+        {
+            core.half = {38, 0, 42};
+            core.review = {0, 0, 24};
+            core.exits = {V{-38, 0, 24}, V{38, 0, 24}};
+            core.exitWidth = 10;
+            core.hasBranch = false;
+            break;
+        }
         core.origin = {252, 0, 0};
         core.half = {38, 0, 42};
         core.hasBranch = true;
@@ -206,7 +214,7 @@ void PrototypeWorld::NextDistrictFacility()
         return;
 
     constexpr size_t order[] = {11, 19, 5, 2, 3, 8, 17, 16, 18, 15};
-    const size_t count = m_activeDistrict == 5 ? 10 : 9;
+    constexpr size_t count = sizeof(order) / sizeof(order[0]);
     m_reviewCore = (m_reviewCore + 1) % (count + 1);
     if (m_reviewCore == count)
     {
@@ -219,5 +227,7 @@ void PrototypeWorld::NextDistrictFacility()
     }
     VisitDistrictCore(order[m_reviewCore]);
     if (order[m_reviewCore] == 15)
-        m_systemMessages.Push(L"5구역 · 16 신전 앞마당");
+        m_systemMessages.Push(std::to_wstring(m_activeDistrict) + L"구역 · 16 신전 앞마당");
+    else if (m_activeDistrict == 7 && order[m_reviewCore] == 18)
+        m_systemMessages.Push(L"7구역 · 19 마탑 앞 광장");
 }

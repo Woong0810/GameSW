@@ -176,6 +176,9 @@
     <ClCompile Include="PrototypeTempleBlock.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PrototypeMageTowerBlock.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="PrototypePlayerModel.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

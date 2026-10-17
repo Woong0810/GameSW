@@ -5,6 +5,14 @@
 #include <cstddef>
 #include <vector>
 
+// Game-scale dimensions, not a canon measurement. The novel describes a black,
+// windowless tower taller than the city wall and a laboratory on floor 31.
+namespace MageTowerDimensions
+{
+inline constexpr float BodyHeight = 108;
+inline constexpr float Height = 128;
+}
+
 struct BuildingVector
 {
     float x, y, z;
@@ -39,7 +47,8 @@ enum class BuildingBlock
     Lodging,
     Logistics,
     DistrictInfill,
-    Temple
+    Temple,
+    MageTower
 };
 enum class BuildingUse
 {
@@ -54,7 +63,8 @@ enum class BuildingUse
     GuildBranch,
     Warehouse,
     Wholesale,
-    Temple
+    Temple,
+    MageTower
 };
 
 // Local geometry is immutable after creation. Side stays in the key to preserve
@@ -70,7 +80,7 @@ enum class InteriorProp
 
 struct BuildingModelKey
 {
-    int side = 1, variant = 0; // Street variants 0..2; dedicated temple 3.
+    int side = 1, variant = 0; // Street 0..2; temple 3; mage tower 4.
     InteriorProp prop = InteriorProp::None;
     int npc = -1, pose = 0;
     int ancestry = 0; // Human by default, including fixed facility attendants.

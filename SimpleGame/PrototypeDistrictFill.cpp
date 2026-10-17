@@ -32,7 +32,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     }
 
     const size_t id = chunk.lot;
-    const bool temple = m_activeDistrict == 5 && id == 15;
+    const bool temple = id == 15;
+    const bool mageTower = m_activeDistrict == 7 && id == 18;
     DistrictCore core;
     const bool hasCore = DistrictCoreLayout(id, core);
     const float keepX = hasCore ? core.half.x + 4 : 0, keepZ = hasCore ? core.half.z + 4 : 0;
@@ -58,8 +59,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
 
     if (id == 15 || id == 18)
         kind = Kind::Warehouse;
-    if (temple)
-        kind = Kind::Residential; // Temple grounds replace loading yards, including warehouse infill.
+    if (temple || mageTower)
+        kind = Kind::Residential; // Dedicated facilities replace the old loading yards and warehouse infill.
     if (m_activeDistrict == 7 && (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
         kind = Kind::Residential;
     const float stepX = kind == Kind::Warehouse     ? 26.f
@@ -423,7 +424,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     }
 
     std::stable_sort(buildings.begin(), buildings.end(), [&](const Candidate &a, const Candidate &b) {
-        if (temple && needsBranch)
+        if ((temple || mageTower) && needsBranch)
         {
             // Local axes may be reversed relative to the camera-facing authored core.
             // Prefer a back street for the one relocated branch; never refill the side lawns.
@@ -471,7 +472,9 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         {
             GuildBranchSign(position, p.angle);
             AddLandmark({{position.x, 4, position.z},
-                         temple ? L"탐험가 길드 · 신전 블록 외곽 지부" : L"탐험가 길드 · 일반 지부"});
+                         temple ? L"탐험가 길드 · 신전 블록 외곽 지부"
+                         : mageTower ? L"탐험가 길드 · 마탑 블록 외곽 지부"
+                                     : L"탐험가 길드 · 일반 지부"});
         }
     }
 }

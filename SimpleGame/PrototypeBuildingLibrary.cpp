@@ -18,6 +18,7 @@ class StreetMeshBuilder
 public:
     BuildingMesh Build(int side, int variant);
     BuildingMesh BuildTemple(int side);
+    BuildingMesh BuildMageTower(int side);
     BuildingMesh BuildProp(InteriorProp kind);
     BuildingMesh BuildNpc(int role, int pose, int ancestry, bool female, int outfit);
     BuildingMesh BuildBarbarianNpc(int pose, bool female);
@@ -421,6 +422,69 @@ BuildingMesh StreetMeshBuilder::BuildTemple(int side)
     return std::move(mesh);
 }
 
+BuildingMesh StreetMeshBuilder::BuildMageTower(int side)
+{
+    // Faceted plan and cornices are an adaptation; the black colour, no windows
+    // and tall spire follow the researched description. See MAGE_TOWER_REFERENCE.md.
+    const Color stone = {.17f, .19f, .21f, 1}, trim = {.28f, .30f, .31f, 1};
+    const Color roof = {.13f, .15f, .17f, 1}, door = {.23f, .22f, .21f, 1};
+    const Color metal = {.47f, .43f, .33f, 1};
+    constexpr float BodyHeight = MageTowerDimensions::BodyHeight;
+    // X is normalized for placement.scale.x=3: front stays X=-side*4.
+    const std::array<V, 8> rim = {{{-4, 0, -7.5f}, {-4, 0, 7.5f}, {-2.5f, 0, 12}, {2.5f, 0, 12},
+                                  {4, 0, 7.5f}, {4, 0, -7.5f}, {2.5f, 0, -12}, {-2.5f, 0, -12}}};
+    const auto point = [&](V p, float y, float scale) -> V { return {side * p.x * scale, y, p.z * scale}; };
+    const auto quad = [&](V a, V b, V c, V d, Color color, bool shade = true) {
+        if (side < 0)
+            Quad(a, d, c, b, color, shade);
+        else
+            Quad(a, b, c, d, color, shade);
+    };
+    const auto segment = [&](float bottom, float top, float low, float high, Color color) {
+        for (size_t i = 0; i < rim.size(); ++i)
+        {
+            const V p = rim[i], q = rim[(i + 1) % rim.size()];
+            if (high == 0)
+            {
+                if (side > 0)
+                    Tri(point(p, bottom, low), point(q, bottom, low), {0, top, 0}, color);
+                else
+                    Tri(point(q, bottom, low), point(p, bottom, low), {0, top, 0}, color);
+                continue;
+            }
+            quad(point(p, bottom, low), point(q, bottom, low), point(q, top, high), point(p, top, high), color);
+            if (side > 0)
+                Tri({0, top, 0}, point(p, top, high), point(q, top, high), color);
+            else
+                Tri({0, top, 0}, point(q, top, high), point(p, top, high), color);
+        }
+    };
+    segment(0, .5f, 1.07f, 1.07f, trim);
+    segment(.5f, 7, 1, 1, stone);
+    segment(7, BodyHeight, 1, .88f, stone);
+    for (int i = 1; i <= 8; ++i)
+    {
+        const float y = i * 13.4f;
+        const float radius = 1 - (y - 7) / (BodyHeight - 7) * .12f;
+        segment(y, y + .4f, radius + .025f, radius + .025f, trim);
+    }
+    segment(BodyHeight, BodyHeight + .6f, .94f, .94f, trim);
+    segment(BodyHeight + .6f, MageTowerDimensions::Height, .94f, 0, roof);
+    // Broad but shallow facets articulate the unbroken wall without painted windows.
+    for (float u : {-6.9f, 6.9f})
+        Box({-side * 3.80f, 7, u}, .12f, .35f, 92, trim);
+    Box({0, 0, 0}, 8.6f, 25.8f, .18f, trim);
+    Block({0, 0, 0}, 8.6f, 25.8f, MageTowerDimensions::Height);
+    Box({-side * 4.06f, .18f, 0}, .08f, 3.4f, 5.2f, door);
+    Box({-side * 4.12f, .18f, 0}, .05f, .12f, 5.2f, metal);
+    for (float u : {-2.f, 2.f})
+        Box({-side * 4.14f, .18f, u}, .16f, .32f, 5.7f, trim);
+    Box({-side * 4.14f, 5.88f, 0}, .16f, 4.4f, .35f, trim);
+    Box({-side * 4.4f, 0, 0}, .8f, 5, .18f, trim);
+    Block({-side * 4.4f, 0, 0}, .8f, 5, .4f);
+    return std::move(mesh);
+}
+
 size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
 {
     if (key.npc != -1)
@@ -442,10 +506,12 @@ size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)
         return SharedBuildingModelCount + prop - 1;
     }
 
-    if ((key.side != -1 && key.side != 1) || key.variant < 0 || key.variant > 3)
+    if ((key.side != -1 && key.side != 1) || key.variant < 0 || key.variant > 4)
         throw std::invalid_argument("Unknown building model key");
     if (key.variant == 3)
         return SharedTempleModelBegin + (key.side == 1 ? 1 : 0);
+    if (key.variant == 4)
+        return SharedMageTowerModelBegin + (key.side == 1 ? 1 : 0);
     return (key.side == 1 ? 3 : 0) + key.variant;
 }
 
@@ -454,11 +520,18 @@ const BuildingMesh &PrototypeBuildingLibrary::Get(BuildingModelKey key)
     auto &model = m_models[ModelIndex(key)];
 
     if (model.faces.empty())
-        model = key.npc >= 0                     ? StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry,
-                                                                               key.female, key.outfit)
-                : key.prop == InteriorProp::None ? (key.variant == 3 ? StreetMeshBuilder{}.BuildTemple(key.side)
-                                                                   : StreetMeshBuilder{}.Build(key.side, key.variant))
-                                                 : StreetMeshBuilder{}.BuildProp(key.prop);
+    {
+        if (key.npc >= 0)
+            model = StreetMeshBuilder{}.BuildNpc(key.npc, key.pose, key.ancestry, key.female, key.outfit);
+        else if (key.prop != InteriorProp::None)
+            model = StreetMeshBuilder{}.BuildProp(key.prop);
+        else if (key.variant == 4)
+            model = StreetMeshBuilder{}.BuildMageTower(key.side);
+        else if (key.variant == 3)
+            model = StreetMeshBuilder{}.BuildTemple(key.side);
+        else
+            model = StreetMeshBuilder{}.Build(key.side, key.variant);
+    }
     return model;
 }
 

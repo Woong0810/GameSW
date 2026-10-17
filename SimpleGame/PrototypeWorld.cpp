@@ -616,8 +616,8 @@ void PrototypeWorld::TogglePitch()
 
 void PrototypeWorld::Focus(int view)
 {
-    if (view == 15 && (!m_districtWorld || m_activeDistrict != 5))
-        return; // O observes the district-5 temple only; other scenes keep their camera.
+    if (view == 15 && !m_districtWorld)
+        return; // O observes the current district's temple; other scenes keep their camera.
     if (m_crystalCave)
     {
         CaveFocus(view);

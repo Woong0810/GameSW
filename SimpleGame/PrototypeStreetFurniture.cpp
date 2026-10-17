@@ -49,16 +49,17 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                 // Outside edge of the sidewalk or local alley, leaving its center open.
                 const float offset = road.width * .5f - .4f;
                 const V p = {middle.x + nx * side * offset, road.surfaceY + .002f, middle.z + nz * side * offset};
-                // The square and temple have hand-authored furniture layouts.
+                // The square, temple and mage tower have hand-authored furniture layouts.
                 // Automatic street dressing is restricted to their outside.
-                if ((m_activeDistrict == 7 && lot == 11) || (m_activeDistrict == 5 && lot == 15))
+                if ((m_activeDistrict == 7 && (lot == 11 || lot == 18)) || lot == 15)
                 {
                     const float angle = DistrictLayoutAngle(boundary);
                     const float dx = p.x - center.x, dz = p.z - center.z;
                     const float x = dx * std::cos(angle) + dz * std::sin(angle);
                     const float z = -dx * std::sin(angle) + dz * std::cos(angle);
-                    const bool temple = m_activeDistrict == 5;
-                    if (std::abs(x) < (temple ? 42.f : 36.f) && std::abs(z) < (temple ? 36.f : 44.f))
+                    const bool temple = lot == 15, mageTower = m_activeDistrict == 7 && lot == 18;
+                    if (std::abs(x) < (temple ? 42.f : mageTower ? 40.f : 36.f) &&
+                        std::abs(z) < (temple ? 36.f : 44.f))
                         continue;
                 }
                 const float distance = std::hypot(p.x - center.x, p.z - center.z);

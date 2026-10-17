@@ -54,4 +54,28 @@ int main()
         assert(&mesh == &library.Get(key)); // Stable shared cache, not per-placement geometry.
     }
     assert(library.CachedModelCount() == 2);
+    for (int side : {-1, 1})
+    {
+        const BuildingModelKey key = {side, 4};
+        const size_t index = PrototypeBuildingLibrary::ModelIndex(key);
+        assert(index >= SharedMageTowerModelBegin && index < SharedModelCount);
+        assert(indices.insert(index).second);
+        const auto &mesh = library.Get(key);
+        float peak = 0;
+        bool portalCollision = false;
+        for (const auto &face : mesh.faces)
+            for (const auto &p : face.vertices)
+            {
+                assert(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z));
+                assert(std::abs(p.x * 3) <= 15 && std::abs(p.z) <= 13);
+                assert(p.y >= 0 && p.y <= MageTowerDimensions::Height);
+                if (p.y > peak)
+                    peak = p.y;
+            }
+        for (const auto &obstacle : mesh.obstacles)
+            portalCollision = portalCollision || side * obstacle.base.x < -4;
+        assert(portalCollision && peak == MageTowerDimensions::Height && peak > 30);
+        assert(&mesh == &library.Get(key));
+    }
+    assert(library.CachedModelCount() == 4);
 }

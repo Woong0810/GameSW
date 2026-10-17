@@ -94,7 +94,7 @@ void PrototypeWorld::SelectDistrictWorld(int district)
         }
 
         chunk.minimum.y = 0;
-        chunk.maximum.y = 25;
+        chunk.maximum.y = m_activeDistrict == 7 && i == 18 ? MageTowerDimensions::Height : 25;
         m_worldChunks.push_back(chunk);
     }
 
@@ -401,7 +401,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         break;
 
     case 18:
-        BuildLogisticsBlock();
+        if (m_activeDistrict == 7)
+            BuildMageTowerBlock();
+        else
+            BuildLogisticsBlock();
         break;
 
     case 19:
@@ -536,9 +539,10 @@ void PrototypeWorld::UpdateDistrictChunks()
         return;
 
     const float scale = (std::max)(.001f, Scale());
+    const float heightProjection = std::abs(std::cos(m_pitch)) / (std::max)(.15f, std::sin(m_pitch));
     const float radius =
         std::hypot(m_renderer.Width() / scale, m_renderer.Height() / scale) / (2 * (std::max)(.5f, std::sin(m_pitch))) +
-        40;
+        40 + std::abs(m_cameraHeight) * heightProjection;
     const auto distance = [](const DistrictChunk &chunk, float x, float z) {
         const float dx = (std::max)({chunk.minimum.x - x, 0.f, x - chunk.maximum.x});
         const float dz = (std::max)({chunk.minimum.z - z, 0.f, z - chunk.maximum.z});
@@ -551,8 +555,11 @@ void PrototypeWorld::UpdateDistrictChunks()
     {
         auto &chunk = m_worldChunks[i];
         const bool wasActive = chunk.active;
+        // A tall landmark may project into view while its ground footprint is off-screen.
+        const float heightReach = (std::max)(0.f, chunk.maximum.y - 25) * heightProjection;
         chunk.active = chunk.detailed &&
-                       (distance(chunk, m_cameraX, m_cameraZ) < radius || distance(chunk, m_player.x, m_player.z) < 35);
+                       (distance(chunk, m_cameraX, m_cameraZ) < radius + heightReach ||
+                        distance(chunk, m_player.x, m_player.z) < 35);
 
         if (wasActive && !chunk.active && chunk.loaded)
             for (size_t f = chunk.fadeBegin; f < chunk.fadeEnd; ++f)
@@ -644,7 +651,7 @@ void PrototypeWorld::DistrictWorldFocus(int view)
         if (view == 14)
             lot = 18;
 
-        if (view == 15 && m_activeDistrict == 5)
+        if (view == 15)
             lot = 15;
 
         if (lot < 21)
@@ -652,6 +659,12 @@ void PrototypeWorld::DistrictWorldFocus(int view)
             m_cameraX = m_planLots[lot].center.x;
             m_cameraZ = m_planLots[lot].center.z;
             m_zoom = 2.4f;
+            if (m_activeDistrict == 7 && lot == 18)
+            {
+                m_cameraHeight = MageTowerDimensions::Height * .45f;
+                m_pitch = .8f;
+                m_zoom = 1.6f; // U fits the spire and its plaza, not only the ground floor.
+            }
         }
     }
 
@@ -740,6 +753,6 @@ void PrototypeWorld::DrawDistrictWorldHud()
     m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
     m_renderer.Text(
         36 * u, h - 151 * u,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · I 인벤토리 · G 시설 이동 · O 5구역 신전 · F9 GPU 비교 · F10 성능 · F12 상태 알림 예시",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · I 인벤토리 · G 시설 이동 · O 신전 · U 마탑/물류 · F9 GPU · F10 성능 · F12 상태 알림 예시",
         white, 12 * u, w - 72 * u);
 }

@@ -4,7 +4,7 @@
 
 void PrototypeWorld::BuildTempleBlock()
 {
-    ActorScope actor(*this, "District 5 temple", true);
+    ActorScope actor(*this, "District temple", true);
     m_buildingBlock = BuildingBlock::Temple;
     constexpr float Pi = 3.14159265f;
     const Color paving = {.51f, .52f, .48f, 1}, stone = {.66f, .65f, .58f, 1};
@@ -26,7 +26,7 @@ void PrototypeWorld::BuildTempleBlock()
 
     // White basilica facade, lower aisles and raised central nave; see TEMPLE_REFERENCE.md.
     StreetBuilding({0, 0, -8}, 1, 3, -Pi / 2, {3, 1, 1}, BuildingUse::Temple);
-    AddLandmark({{0, 5, 5}, L"5구역 신전 · 안내"});
+    AddLandmark({{0, 5, 5}, m_activeDistrict == 7 ? L"7구역 신전 · 안내" : L"5구역 신전 · 안내"});
 
     const auto bench = [&](V p) {
         ActorScope prop(*this, "Temple garden bench");

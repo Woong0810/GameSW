@@ -23,7 +23,8 @@ struct Color
 struct BuildingMesh;
 inline constexpr size_t SharedBuildingModelCount = 6;
 inline constexpr size_t SharedTempleModelBegin = 10 + 8 * 2 * 4 * 3 * 4;
-inline constexpr size_t SharedModelCount = SharedTempleModelBegin + 2; // Preserve existing NPC/prop indices.
+inline constexpr size_t SharedMageTowerModelBegin = SharedTempleModelBegin + 2;
+inline constexpr size_t SharedModelCount = SharedMageTowerModelBegin + 2; // Preserve existing cached indices.
 struct BuildingPlacement;
 
 struct BuildingCamera
