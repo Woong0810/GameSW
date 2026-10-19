@@ -10,33 +10,35 @@ namespace
 {
 constexpr NpcOccupationInfo Occupations[] = {
     {L"탐험가", NpcRole::Explorer, NpcWorkplace::SupplyPoint, {360, 1020, 1200}, L"원정 준비",
-     L"도시에서는 장비와 보급품을 점검하며 다음 미궁 탐사를 준비합니다."},
+     L"도시에서는 장비와 보급품을 점검하며 다음 미궁 탐사를 준비합니다.", NpcRaceAccess::All},
     {L"상인", NpcRole::Merchant, NpcWorkplace::Shop, {480, 1080, 1260}, L"상품 정리",
-     L"탐사 전에 필요한 보급품을 미리 챙기세요. 미궁 안에서는 작은 준비도 큰 차이가 납니다."},
+     L"탐사 전에 필요한 보급품을 미리 챙기세요. 미궁 안에서는 작은 준비도 큰 차이가 납니다.", NpcRaceAccess::HumanOnly},
     {L"대장장이", NpcRole::Worker, NpcWorkplace::Workshop, {420, 1020, 1260}, L"장비 손질",
-     L"무기와 방어구는 돌아올 때마다 상태를 살펴야 합니다. 작은 손상도 그냥 넘기지 마세요."},
+     L"무기와 방어구는 돌아올 때마다 상태를 살펴야 합니다. 작은 손상도 그냥 넘기지 마세요.", NpcRaceAccess::DwarfOnly},
     {L"연금술사", NpcRole::Worker, NpcWorkplace::Workshop, {480, 1080, 1260}, L"재료 점검",
-     L"마석은 탐험가의 수입이면서 연금술에 쓰이는 중요한 재료이기도 합니다."},
+     L"마석은 탐험가의 수입이면서 연금술에 쓰이는 중요한 재료이기도 합니다.", NpcRaceAccess::HumanOnly},
     {L"감정사", NpcRole::Worker, NpcWorkplace::Shop, {540, 1080, 1260}, L"물품 감정 준비",
-     L"겉모습만 보고 물건의 가치를 판단하면 곤란합니다. 특히 미궁에서 가져온 물건은요."},
+     L"겉모습만 보고 물건의 가치를 판단하면 곤란합니다. 특히 미궁에서 가져온 물건은요.", NpcRaceAccess::HumanOnly},
     {L"여관 운영자", NpcRole::Merchant, NpcWorkplace::Inn, {480, 1200, 1380}, L"숙박 준비",
-     L"미궁에서 돌아왔다면 먼저 푹 쉬세요. 피로한 채로 다음 원정을 준비하면 몸이 버티지 못합니다."},
+     L"미궁에서 돌아왔다면 먼저 푹 쉬세요. 피로한 채로 다음 원정을 준비하면 몸이 버티지 못합니다.", NpcRaceAccess::HumanOrBeastman},
     {L"요리사", NpcRole::Worker, NpcWorkplace::Inn, {360, 1140, 1320}, L"식사 준비",
-     L"사람이 몰리기 전에 식사 준비를 해 두어야 합니다. 탐험가 손님들은 특히 많이 드시거든요."},
+     L"사람이 몰리기 전에 식사 준비를 해 두어야 합니다. 탐험가 손님들은 특히 많이 드시거든요.", NpcRaceAccess::HumanOrBeastman},
     {L"식당 종업원", NpcRole::Worker, NpcWorkplace::Inn, {600, 1260, 1380}, L"손님 맞을 준비",
-     L"손님이 떠난 자리부터 정리해야겠네요. 바쁜 시간에는 잠깐 쉴 틈도 없습니다."},
+     L"손님이 떠난 자리부터 정리해야겠네요. 바쁜 시간에는 잠깐 쉴 틈도 없습니다.", NpcRaceAccess::HumanOrBeastman},
     {L"행정 사무관", NpcRole::Worker, NpcWorkplace::Administration, {480, 1020, 1260}, L"서류 정리",
-     L"행정청에서 서류를 다루고 있습니다. 업무마다 필요한 기록이 달라 정리가 중요하지요.", true},
+     L"행정청에서 서류를 다루고 있습니다. 업무마다 필요한 기록이 달라 정리가 중요하지요.", NpcRaceAccess::HumanOnly},
     {L"길드 사무원", NpcRole::Worker, NpcWorkplace::Guild, {480, 1080, 1260}, L"탐사 기록 정리",
-     L"길드에서 탐험가 관련 서류를 다룹니다. 마석 환전은 환전소를 이용해 주세요.", true},
+     L"길드에서 탐험가 관련 서류를 다룹니다. 마석 환전은 환전소를 이용해 주세요.", NpcRaceAccess::HumanOnly},
     {L"길드 조사관", NpcRole::Worker, NpcWorkplace::Guild, {540, 1080, 1260}, L"사건 기록 검토",
-     L"길드에 접수된 사건의 기록을 살핍니다. 탐사 중 무슨 일을 겪었는지 정확히 기억해 두세요.", true},
+     L"길드에 접수된 사건의 기록을 살핍니다. 탐사 중 무슨 일을 겪었는지 정확히 기억해 두세요.", NpcRaceAccess::HumanOnly},
     {L"법관", NpcRole::Worker, NpcWorkplace::Administration, {540, 1020, 1260}, L"법률 자료 검토",
-     L"사건을 판단할 때는 소문보다 기록과 근거를 살펴야 합니다.", true},
-    {L"신전 관리인", NpcRole::Worker, NpcWorkplace::Temple, {420, 1080, 1260}, L"방문객 안내",
-     L"신전을 찾으셨군요. 앞마당에서는 통로를 비워 주세요. 잠깐 쉬어 가실 벤치도 있습니다.", true},
-    {L"마탑 사무원", NpcRole::Worker, NpcWorkplace::MageTower, {480, 1080, 1260}, L"연구 기록 정리",
-     L"마탑에는 여러 학파의 연구실이 있습니다. 방문하신 용건을 먼저 정리해 주세요.", true},
+     L"사건을 판단할 때는 소문보다 기록과 근거를 살펴야 합니다.", NpcRaceAccess::HumanOnly},
+    {L"신관", NpcRole::Worker, NpcWorkplace::Temple, {420, 1080, 1260}, L"기도와 예배 준비",
+     L"신전에서 기도와 예배를 준비하고 있습니다. 치료와 정수 제거 서비스는 아직 이용할 수 없습니다.", NpcRaceAccess::HumanOnly},
+    {L"마법사", NpcRole::Worker, NpcWorkplace::MageTower, {480, 1080, 1260}, L"마법 연구 준비",
+     L"마탑에서 술식과 연구 자료를 살피고 있습니다. 주문 교육과 판매는 아직 준비되지 않았습니다.", NpcRaceAccess::HumanOnly},
+    {L"성기사", NpcRole::Worker, NpcWorkplace::Temple, {420, 1140, 1320}, L"신전 경계와 훈련 준비",
+     L"신전의 안전을 살피고 훈련을 준비합니다. 통로를 비워 주시면 감사하겠습니다.", NpcRaceAccess::HumanOnly},
 };
 static_assert(sizeof(Occupations) / sizeof(Occupations[0]) == static_cast<size_t>(NpcOccupation::Count),
               "Every occupation needs a profile");
@@ -50,11 +52,21 @@ const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation)
 
 bool NpcOccupationAllowed(NpcRace race, NpcOccupation occupation)
 {
-    if (static_cast<size_t>(occupation) >= static_cast<size_t>(NpcOccupation::Count))
+    if (static_cast<size_t>(occupation) >= static_cast<size_t>(NpcOccupation::Count) ||
+        static_cast<unsigned>(race) > static_cast<unsigned>(NpcRace::Beastman))
         return false;
-    const auto &info = NpcOccupationDetails(occupation);
-    return (race != NpcRace::Barbarian || occupation == NpcOccupation::Explorer) &&
-           (!info.humanOnly || race == NpcRace::Human);
+    switch (NpcOccupationDetails(occupation).races)
+    {
+    case NpcRaceAccess::All:
+        return true;
+    case NpcRaceAccess::HumanOnly:
+        return race == NpcRace::Human;
+    case NpcRaceAccess::DwarfOnly:
+        return race == NpcRace::Dwarf;
+    case NpcRaceAccess::HumanOrBeastman:
+        return race == NpcRace::Human || race == NpcRace::Beastman;
+    }
+    return false;
 }
 
 const wchar_t *NpcSocialClassName(NpcSocialClass socialClass)

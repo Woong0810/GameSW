@@ -347,12 +347,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         npc.appearance = static_cast<int>((chunk.lot * 3 + i) % 8);
         npc.female = (chunk.lot + i / 8) % 2 != 0;
         npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
-        const bool templeStaff = i < 2 && !poolFor(NpcWorkplace::Temple).empty();
-        const bool mageTowerStaff = i < 2 && !poolFor(NpcWorkplace::MageTower).empty();
-        if (templeStaff || mageTowerStaff)
+        const bool templeProfession = i < 4 && !poolFor(NpcWorkplace::Temple).empty();
+        const bool mageProfession = i < 2 && !poolFor(NpcWorkplace::MageTower).empty();
+        if (templeProfession || mageProfession)
         {
-            npc.appearance = 0; // Human facility staff, not a race restriction on future priests or mages.
-            npc.female = i == 1;
+            npc.appearance = 0; // Mage, priest and paladin are human-only by the user's game rules.
+            npc.female = i % 2 != 0; // Prefer both sexes for each profession, not one sex per job.
             npc.outfit = 1;
         }
         npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
@@ -368,7 +368,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             const auto &info = NpcOccupationDetails(occupation);
             if (!NpcOccupationAllowed(npc.race, occupation) || poolFor(info.workplace).empty())
                 continue;
-            // Preferences, not exclusive racial jobs. Sex never restricts an occupation.
+            // Eligibility is checked before preferences. Sex never restricts an occupation.
             int weight = occupation == NpcOccupation::Explorer ? 2 : 1;
             if (npc.race == NpcRace::Dwarf && occupation == NpcOccupation::Blacksmith)
                 weight = 4;
@@ -379,17 +379,21 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                 candidates.push_back(occupation);
         }
         npc.occupation = candidates[seed % candidates.size()]; // SupplyPoint always admits Explorer.
-        if (templeStaff)
-            npc.occupation = NpcOccupation::TempleAttendant;
-        else if (mageTowerStaff)
-            npc.occupation = NpcOccupation::MageTowerClerk;
+        if (templeProfession)
+            npc.occupation = i < 2 ? NpcOccupation::Priest : NpcOccupation::Paladin;
+        else if (mageProfession)
+            npc.occupation = NpcOccupation::Mage;
         const auto &profession = NpcOccupationDetails(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
         if (npc.occupation == NpcOccupation::Explorer)
             npc.combatRole = static_cast<NpcCombatRole>(1 + seed % (npc.race == NpcRace::Barbarian ? 2 : 4));
-        if (npc.occupation == NpcOccupation::Alchemist ||
+        else if (npc.occupation == NpcOccupation::Paladin)
+            npc.combatRole = NpcCombatRole::Guardian; // Profile only; does not add combat AI.
+        if (npc.occupation == NpcOccupation::Mage || npc.occupation == NpcOccupation::Alchemist ||
             (npc.occupation == NpcOccupation::Appraiser && seed % 2 == 0))
             npc.training = NpcTraining::Arcane;
+        else if (npc.occupation == NpcOccupation::Priest || npc.occupation == NpcOccupation::Paladin)
+            npc.training = NpcTraining::Divine;
         npc.speed = 1.25f + static_cast<float>(i % 4) * .1f;
         const int shift = static_cast<int>((chunk.lot * 7 + i * 11) % 36);
         npc.schedule = profession.schedule;

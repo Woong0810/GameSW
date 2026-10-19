@@ -57,7 +57,7 @@ struct NpcSchedule
 
 enum class NpcSocialClass { Commoner, Noble };
 enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout };
-enum class NpcTraining { Ordinary, Arcane };
+enum class NpcTraining { Ordinary, Arcane, Divine };
 enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, MageTower, Count };
 enum class NpcOccupation
 {
@@ -73,10 +73,13 @@ enum class NpcOccupation
     GuildClerk,
     Investigator,
     Judge,
-    TempleAttendant,
-    MageTowerClerk,
+    Priest,
+    Mage,
+    Paladin,
     Count
 };
+
+enum class NpcRaceAccess { All, HumanOnly, DwarfOnly, HumanOrBeastman };
 
 // These schedules/assignments are game design values, not original-story timetables.
 struct NpcOccupationInfo
@@ -87,7 +90,7 @@ struct NpcOccupationInfo
     NpcSchedule schedule;
     const wchar_t *workAction;
     const wchar_t *information;
-    bool humanOnly = false; // Public offices; privately run shops/workshops are separate.
+    NpcRaceAccess races = NpcRaceAccess::HumanOnly; // Explicit game-design eligibility, independent of render role.
 };
 
 const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation);

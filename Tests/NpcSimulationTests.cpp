@@ -13,27 +13,33 @@ int main()
         assert((AllowedNpcRole(race, NpcRole::FacilityStaff) == NpcRole::FacilityStaff) == (race == NpcRace::Human));
     }
     assert(AllowedNpcRole(NpcRace::Barbarian, NpcRole::Merchant) == NpcRole::Explorer);
+    // Legacy render-role eligibility is not occupation eligibility; only the matrix below assigns jobs.
     assert(AllowedNpcRole(NpcRace::Elf, NpcRole::Merchant) == NpcRole::Merchant);
     assert(NpcHeight(1) == 2.10f && NpcHeight(2) < NpcHeight(0));
 
-    // Private trades admit non-human citizens; public offices remain human-only.
-    assert(NpcOccupationAllowed(NpcRace::Dwarf, NpcOccupation::Blacksmith));
-    assert(NpcOccupationAllowed(NpcRace::Beastman, NpcOccupation::Cook));
-    assert(NpcOccupationAllowed(NpcRace::Elf, NpcOccupation::Innkeeper));
+    // Independent expected matrix: Human, Barbarian, Dwarf, Elf, Beastman bits.
+    constexpr std::array<unsigned, static_cast<size_t>(NpcOccupation::Count)> expectedRaces = {
+        0x1f, 0x01, 0x04, 0x01, 0x01, 0x11, 0x11, 0x11, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
+    static_assert(static_cast<size_t>(NpcOccupation::Count) == 15, "Review all occupation eligibility changes");
     assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::Count));
-    assert(NpcOccupationDetails(NpcOccupation::TempleAttendant).workplace == NpcWorkplace::Temple);
-    assert(NpcOccupationAllowed(NpcRace::Human, NpcOccupation::TempleAttendant));
-    assert(!NpcOccupationAllowed(NpcRace::Elf, NpcOccupation::TempleAttendant));
-    assert(NpcOccupationDetails(NpcOccupation::MageTowerClerk).workplace == NpcWorkplace::MageTower);
-    assert(NpcOccupationAllowed(NpcRace::Human, NpcOccupation::MageTowerClerk));
-    assert(!NpcOccupationAllowed(NpcRace::Dwarf, NpcOccupation::MageTowerClerk));
+    assert(!NpcOccupationAllowed(static_cast<NpcRace>(-1), NpcOccupation::Explorer));
+    assert(!NpcOccupationAllowed(static_cast<NpcRace>(5), NpcOccupation::Explorer));
+    assert(NpcOccupationDetails(NpcOccupation::Priest).workplace == NpcWorkplace::Temple);
+    assert(NpcOccupationDetails(NpcOccupation::Paladin).workplace == NpcWorkplace::Temple);
+    assert(NpcOccupationDetails(NpcOccupation::Mage).workplace == NpcWorkplace::MageTower);
+    const auto mageSchedule = NpcOccupationDetails(NpcOccupation::Mage).schedule;
+    const auto priestSchedule = NpcOccupationDetails(NpcOccupation::Priest).schedule;
+    const auto paladinSchedule = NpcOccupationDetails(NpcOccupation::Paladin).schedule;
+    assert(mageSchedule.leaveHome == 480 && mageSchedule.leaveWork == 1080 && mageSchedule.returnHome == 1260);
+    assert(priestSchedule.leaveHome == 420 && priestSchedule.leaveWork == 1080 && priestSchedule.returnHome == 1260);
+    assert(paladinSchedule.leaveHome == 420 && paladinSchedule.leaveWork == 1140 && paladinSchedule.returnHome == 1320);
     for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
     {
         const auto occupation = static_cast<NpcOccupation>(job);
         const auto &info = NpcOccupationDetails(occupation);
-        assert(NpcOccupationAllowed(NpcRace::Human, occupation));
-        assert(NpcOccupationAllowed(NpcRace::Barbarian, occupation) == (occupation == NpcOccupation::Explorer));
-        assert(!info.humanOnly || !NpcOccupationAllowed(NpcRace::Beastman, occupation));
+        for (NpcRace race : {NpcRace::Human, NpcRace::Barbarian, NpcRace::Dwarf, NpcRace::Elf, NpcRace::Beastman})
+            assert(NpcOccupationAllowed(race, occupation) ==
+                   ((expectedRaces[job] & (1u << static_cast<unsigned>(race))) != 0));
         assert(static_cast<int>(info.role) >= 0 && static_cast<int>(info.role) <= 2); // Existing mesh catalog.
         assert(static_cast<size_t>(info.workplace) < static_cast<size_t>(NpcWorkplace::Count));
         NpcSchedule shifted = info.schedule;
