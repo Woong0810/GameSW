@@ -22,6 +22,9 @@ int main()
         0x1f, 0x01, 0x04, 0x01, 0x01, 0x11, 0x11, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
     static_assert(static_cast<size_t>(NpcOccupation::Count) == 14, "Review all occupation eligibility changes");
     assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::Count));
+    assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::None)); // A passerby is not an occupation.
+    assert(!NpcOccupationIsStationary(NpcOccupation::None));
+    assert(NpcOccupationDetails(NpcOccupation::None).workplace == NpcWorkplace::PublicSpace);
     assert(!NpcOccupationAllowed(static_cast<NpcRace>(-1), NpcOccupation::Explorer));
     assert(!NpcOccupationAllowed(static_cast<NpcRace>(5), NpcOccupation::Explorer));
     assert(NpcOccupationDetails(NpcOccupation::Priest).workplace == NpcWorkplace::Temple);
@@ -29,6 +32,31 @@ int main()
     assert(NpcOccupationDetails(NpcOccupation::Mage).workplace == NpcWorkplace::MageTower);
     const auto mageSchedule = NpcOccupationDetails(NpcOccupation::Mage).schedule;
     assert(mageSchedule.leaveHome == 480 && mageSchedule.leaveWork == 1080 && mageSchedule.returnHome == 1260);
+    const auto standardPopulation = PlanNpcPopulation(16, true, false);
+    assert(standardPopulation.facilities == 4 && standardPopulation.mages == 0);
+    assert(standardPopulation.passersby == 9 && standardPopulation.explorers == 3);
+    const auto towerPopulation = PlanNpcPopulation(16, true, true);
+    assert(towerPopulation.facilities == 4 && towerPopulation.mages == 2);
+    assert(towerPopulation.passersby == 7 && towerPopulation.explorers == 3);
+    for (size_t capacity = 0; capacity <= 64; ++capacity)
+        for (bool facilities : {false, true})
+            for (bool tower : {false, true})
+            {
+                const auto budget = PlanNpcPopulation(capacity, facilities, tower);
+                assert(budget.facilities + budget.mages + budget.Ambient() == capacity);
+                assert(budget.facilities <= 4 && budget.mages <= 2);
+                assert(budget.mages == (tower ? (capacity < 2 ? capacity : 2) : 0));
+                size_t passersby = 0, explorers = 0;
+                for (size_t ordinal = 0; ordinal < budget.Ambient(); ++ordinal)
+                {
+                    const auto occupation = AmbientNpcOccupation(ordinal, budget);
+                    assert(occupation == NpcOccupation::None || occupation == NpcOccupation::Explorer);
+                    passersby += occupation == NpcOccupation::None;
+                    explorers += occupation == NpcOccupation::Explorer;
+                }
+                assert(passersby == budget.passersby && explorers == budget.explorers);
+                assert(budget.Ambient() % 4 != 0 || passersby == 3 * explorers);
+            }
     for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
     {
         const auto occupation = static_cast<NpcOccupation>(job);
@@ -72,6 +100,18 @@ int main()
 
     const std::vector<NpcNavNode> graph = {
         {{0, 0, 0}, {1, 2}}, {{2, 0, 0}, {0, 3}}, {{0, 0, 2}, {0, 3}}, {{2, 0, 2}, {1, 2}}};
+    NpcState passerby;
+    passerby.occupation = NpcOccupation::None;
+    passerby.schedule = NpcOccupationDetails(passerby.occupation).schedule;
+    passerby.places = {0, 3, 2};
+    assert(NpcSimulation::Destination(passerby, 8 * 60) == 0);
+    assert(NpcSimulation::Destination(passerby, 10 * 60) == 1);
+    assert(NpcSimulation::Destination(passerby, 19 * 60) == 2);
+    assert(NpcSimulation::Destination(passerby, 22 * 60) == 0);
+    NpcSimulation::Settle(passerby, graph, 0);
+    assert(NpcSimulation::Plan(passerby, graph, 1));
+    NpcSimulation::Advance(passerby, graph, 100);
+    assert(passerby.activity == NpcActivity::Work && passerby.node == 3);
     for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
     {
         NpcState sample;

@@ -58,9 +58,10 @@ struct NpcSchedule
 enum class NpcSocialClass { Commoner, Noble };
 enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout };
 enum class NpcTraining { Ordinary, Arcane, Divine };
-enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, MageTower, Count };
+enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, MageTower, PublicSpace, Count };
 enum class NpcOccupation
 {
+    None = -1, // Unspecified occupation; the displayed passerby label is a life role, not a new job.
     Explorer,
     Merchant,
     Blacksmith,
@@ -97,6 +98,15 @@ struct NpcOccupationInfo
 const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation);
 bool NpcOccupationAllowed(NpcRace race, NpcOccupation occupation);
 bool NpcOccupationIsStationary(NpcOccupation occupation);
+
+// Facility workers and the reserved mage pair do not enter the 75:25 ambient quota.
+struct NpcPopulationBudget
+{
+    size_t facilities = 0, mages = 0, passersby = 0, explorers = 0;
+    size_t Ambient() const { return passersby + explorers; }
+};
+NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower);
+NpcOccupation AmbientNpcOccupation(size_t ordinal, const NpcPopulationBudget &budget);
 const wchar_t *NpcSocialClassName(NpcSocialClass socialClass);
 const wchar_t *NpcCombatRoleName(NpcCombatRole role);
 

@@ -8,6 +8,11 @@
 
 namespace
 {
+// Not in Occupations[]: citizenship and a passerby life role are not professions.
+constexpr NpcOccupationInfo Passerby = {
+    L"일반 행인", NpcRole::Worker, NpcWorkplace::PublicSpace, {540, 1080, 1260}, L"거리 구경",
+    L"시장과 광장을 둘러보는 중입니다. 쉬었다가 집으로 돌아갈 생각이에요.",
+    NpcRaceAccess::All, NpcMobility::DailyRoutine};
 constexpr NpcOccupationInfo Occupations[] = {
     {L"탐험가", NpcRole::Explorer, NpcWorkplace::SupplyPoint, {360, 1020, 1200}, L"원정 준비",
      L"도시에서는 장비와 보급품을 점검하며 다음 미궁 탐사를 준비합니다.", NpcRaceAccess::All, NpcMobility::DailyRoutine},
@@ -44,6 +49,8 @@ static_assert(sizeof(Occupations) / sizeof(Occupations[0]) == static_cast<size_t
 
 const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation)
 {
+    if (occupation == NpcOccupation::None)
+        return Passerby;
     const size_t index = static_cast<size_t>(occupation);
     return Occupations[index < static_cast<size_t>(NpcOccupation::Count) ? index : 0];
 }
@@ -70,6 +77,27 @@ bool NpcOccupationAllowed(NpcRace race, NpcOccupation occupation)
 bool NpcOccupationIsStationary(NpcOccupation occupation)
 {
     return NpcOccupationDetails(occupation).mobility == NpcMobility::Stationary;
+}
+
+NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower)
+{
+    NpcPopulationBudget budget;
+    budget.mages = hasMageTower ? (std::min)(size_t{2}, capacity) : 0;
+    budget.facilities = hasFacilities ? (std::min)(size_t{4}, capacity - budget.mages) : 0;
+    const size_t ambient = capacity - budget.facilities - budget.mages;
+    budget.explorers = (ambient + 2) / 4; // Nearest whole person; never a percentage of service NPCs.
+    budget.passersby = ambient - budget.explorers;
+    return budget;
+}
+
+NpcOccupation AmbientNpcOccupation(size_t ordinal, const NpcPopulationBudget &budget)
+{
+    const size_t ambient = budget.Ambient();
+    if (!ambient || ordinal >= ambient)
+        return NpcOccupation::None;
+    // Spread explorer slots across the crowd instead of grouping all of them together.
+    return (ordinal + 1) * budget.explorers / ambient > ordinal * budget.explorers / ambient
+               ? NpcOccupation::Explorer : NpcOccupation::None;
 }
 
 int NpcSimulation::Destination(const NpcState &npc, double minutes)

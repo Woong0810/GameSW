@@ -55,7 +55,7 @@ int Pose(const NpcState &npc)
     if (npc.waiting || npc.yielding)
         return 0;
 
-    if (npc.activity == NpcActivity::Work)
+    if (npc.activity == NpcActivity::Work && npc.occupation != NpcOccupation::None)
     {
         const float phase = std::fmod(npc.actionTime + static_cast<float>(npc.actor % 7) * .37f, 3.f);
         return phase < 1.1f ? 3 : 0;
@@ -333,6 +333,17 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     // Explorers may prepare at a public meeting point in blocks without supply shops.
     if (poolFor(NpcWorkplace::SupplyPoint).empty())
         poolFor(NpcWorkplace::SupplyPoint) = component;
+    poolFor(NpcWorkplace::PublicSpace) = component; // Public outings do not require an employer.
+
+    std::vector<NpcOccupation> serviceJobs;
+    for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
+    {
+        const auto occupation = static_cast<NpcOccupation>(job);
+        if (NpcOccupationIsStationary(occupation) && !poolFor(NpcOccupationDetails(occupation).workplace).empty())
+            serviceJobs.push_back(occupation);
+    }
+    const size_t capacity = m_activeDistrict == 7 && chunk.lot == 11 ? 8 : 16;
+    const auto population = PlanNpcPopulation(capacity, !serviceJobs.empty(), !poolFor(NpcWorkplace::MageTower).empty());
 
     // Permanent posts need a broad-road edge, not a narrow lane or intersection centre.
     // Keep them on the existing validated graph so approach/collision rules stay shared.
@@ -366,52 +377,61 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     size_t created = 0, fallbacks = 0;
     std::vector<size_t> reserved;
 
-    for (size_t i = 0; i < 16; ++i)
+    for (size_t i = 0; i < capacity; ++i)
     {
-        // Keep the square open, but allow visiting explorers.
-        if (m_activeDistrict == 7 && chunk.lot == 11 && i >= 8)
-            continue;
         NpcState npc;
         npc.block = index;
+        const size_t seed = chunk.lot * 97 + i * 29 + (i / 8) * 13;
+        const bool mageProfession = i < population.mages;
+        const bool facility = !mageProfession && i < population.mages + population.facilities;
+        const size_t serviceOrdinal = facility ? i - population.mages : 0;
+        const bool templeProfession = facility && !poolFor(NpcWorkplace::Temple).empty();
+        if (mageProfession)
+            npc.occupation = NpcOccupation::Mage; // The only mage slots: one man and one woman at the tower.
+        else if (templeProfession)
+            npc.occupation = serviceOrdinal < 2 ? NpcOccupation::Priest : NpcOccupation::Paladin;
+        else if (facility)
+            npc.occupation = serviceJobs[(chunk.lot + serviceOrdinal) % serviceJobs.size()];
+        else
+            npc.occupation = AmbientNpcOccupation(i - population.mages - population.facilities, population);
+
         npc.appearance = static_cast<int>((chunk.lot * 3 + i) % 8);
         npc.female = (chunk.lot + i / 8) % 2 != 0;
         npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
-        const bool templeProfession = i < 4 && !poolFor(NpcWorkplace::Temple).empty();
-        const bool mageProfession = i < 2 && !poolFor(NpcWorkplace::MageTower).empty();
         if (templeProfession || mageProfession)
         {
-            npc.appearance = 0; // Mage, priest and paladin are human-only by the user's game rules.
-            npc.female = i % 2 != 0; // Prefer both sexes for each profession, not one sex per job.
+            npc.appearance = 0;
+            npc.female = (mageProfession ? i : serviceOrdinal) % 2 != 0;
             npc.outfit = 1;
+        }
+        else if (facility)
+        {
+            // Select the occupation first, then an eligible appearance. No non-human public staff.
+            std::vector<int> appearances;
+            for (int appearance = 0; appearance < 8; ++appearance)
+            {
+                const auto race = appearance < 4 ? static_cast<NpcRace>(appearance) : NpcRace::Beastman;
+                if (!NpcOccupationAllowed(race, npc.occupation))
+                    continue;
+                appearances.push_back(appearance);
+                if (npc.occupation == NpcOccupation::Cook && appearance == 5)
+                    appearances.push_back(appearance); // Keep the black-bear cook preference.
+            }
+            if (appearances.empty())
+                continue; // A future restricted job must not create an invalid race or divide by zero.
+            npc.appearance = appearances[seed % appearances.size()];
+        }
+        else if (npc.occupation == NpcOccupation::None)
+        {
+            // Barbarians retain the explorer-only rule. Other races may be unspecified civilian passersby.
+            constexpr int civilianAppearances[] = {0, 2, 3, 4, 5, 6, 7};
+            npc.appearance = civilianAppearances[seed % (sizeof(civilianAppearances) / sizeof(civilianAppearances[0]))];
         }
         npc.race = npc.appearance < 4 ? static_cast<NpcRace>(npc.appearance) : NpcRace::Beastman;
         if (npc.race == NpcRace::Barbarian)
             npc.outfit = 0; // Dedicated tribal costume; never assign civilian clothing.
         if (npc.race == NpcRace::Beastman)
             npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
-        const size_t seed = chunk.lot * 97 + i * 29 + (i / 8) * 13;
-        std::vector<NpcOccupation> candidates;
-        for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
-        {
-            const auto occupation = static_cast<NpcOccupation>(job);
-            const auto &info = NpcOccupationDetails(occupation);
-            if (!NpcOccupationAllowed(npc.race, occupation) || poolFor(info.workplace).empty())
-                continue;
-            // Eligibility is checked before preferences. Sex never restricts an occupation.
-            int weight = occupation == NpcOccupation::Explorer ? 2 : 1;
-            if (npc.race == NpcRace::Dwarf && occupation == NpcOccupation::Blacksmith)
-                weight = 4;
-            else if (npc.race == NpcRace::Beastman && npc.tribe == BeastTribe::BlackBear &&
-                     occupation == NpcOccupation::Cook)
-                weight = 2;
-            for (int copy = 0; copy < weight; ++copy)
-                candidates.push_back(occupation);
-        }
-        npc.occupation = candidates[seed % candidates.size()]; // SupplyPoint always admits Explorer.
-        if (templeProfession)
-            npc.occupation = i < 2 ? NpcOccupation::Priest : NpcOccupation::Paladin;
-        else if (mageProfession)
-            npc.occupation = NpcOccupation::Mage;
         const auto &profession = NpcOccupationDetails(npc.occupation);
         const bool stationary = NpcOccupationIsStationary(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
@@ -475,7 +495,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                     }
 
                 float distance = Distance(graph[node].position, graph[npc.places[place]].position);
-                if (place == 1 && npc.occupation != NpcOccupation::Explorer)
+                if (place == 1 && stationary)
                     for (size_t approach : poolFor(profession.workplace))
                         distance = (std::min)(distance, Distance(graph[node].position, graph[approach].position));
 
@@ -530,10 +550,13 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         ++created;
     }
 
+    std::array<size_t, 4> actual{}; // Passerby, explorer, mage, fixed facility NPC.
     for (const auto &npc : m_npcs)
     {
         if (npc.block != index)
             continue;
+        ++actual[npc.occupation == NpcOccupation::None ? 0 : npc.occupation == NpcOccupation::Explorer ? 1 :
+                 npc.occupation == NpcOccupation::Mage ? 2 : 3];
         for (int pose = 0; pose < 4; ++pose)
         {
             const BuildingModelKey key = {1, 0, InteriorProp::None, static_cast<int>(npc.role), pose,
@@ -544,7 +567,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     m_sceneGraph.Update();
     std::cout << "[NPC] block=" << chunk.lot + 1 << " population=" << created << " nav nodes=" << graph.size()
-              << " connected=" << component.size() << " public-point fallbacks=" << fallbacks << '\n';
+              << " connected=" << component.size() << " public-point fallbacks=" << fallbacks
+              << " passersby=" << actual[0] << " explorers=" << actual[1] << " mages=" << actual[2]
+              << " facilities=" << actual[3] << '\n';
 }
 
 void PrototypeWorld::SkipNpcTime()

@@ -49,7 +49,8 @@ std::wstring Information(const NpcState &npc)
     const auto time = [&](int minutes) {
         text << std::setfill(L'0') << std::setw(2) << minutes / 60 << L":" << std::setw(2) << minutes % 60;
     };
-    text << NpcOccupationDetails(npc.occupation).information << L"\n출근 ";
+    text << NpcOccupationDetails(npc.occupation).information
+         << (npc.occupation == NpcOccupation::None ? L"\n외출 출발 " : L"\n출근 ");
     time(npc.schedule.leaveHome);
     text << L" · 휴식 출발 ";
     time(npc.schedule.leaveWork);
