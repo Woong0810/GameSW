@@ -232,6 +232,8 @@ public:
     static void Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination);
     static void ConfigureStreetLife(NpcState &npc, std::uint32_t seed);
     static unsigned PersonalityWeight(const NpcState &npc, NpcPersonality personality);
+    static bool InterestAllowed(const NpcState &npc, NpcInterest interest);
+    static unsigned InterestAffinity(NpcPersonality personality, NpcInterest interest);
     static unsigned InterestWeight(const NpcState &npc, NpcInterest interest);
     static bool CanVisit(const NpcState &npc, NpcWorkplace place);
     static unsigned SocialChance(const NpcState &npc);

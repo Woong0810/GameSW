@@ -33,7 +33,7 @@
 | --- | --- | --- |
 | 배정 NPC | 고정형 12종·자율형 탐험가/마법사와 일반 행인. 종족 제한 유지. 일반 48명/차원광장 32명 목표 | `SimpleGame/PrototypeNpcs.cpp` |
 | 고정형 | 건물별 담당자와 역할을 연결. 문 옆/공유 광장, 기하 반경 0.45m와 출입구·중앙 통행로 보호. 연금술 공방/주점 분류 교정. 부족한 배치는 건물별 로그/HUD로 명시 | `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeServiceBlock.cpp` |
-| 자율 행동 | 성격 12종·관심사 16종을 종족/직업별 가중 배정. 선호·목적지 허용 조건·대화 주제·빈도·구경 시간에 반영. 시간표는 호환용. 상세 `NPC_DISPOSITION_DESIGN.md` | `SimpleGame/NpcSimulation.h/.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
+| 자율 행동 | 성격 12종·관심사 16종. 사용자 종족별 목록→성격별 제외/배수→직업 가중 추첨. 선호·대화 등에 반영. 시간표는 호환용. 최신 표 `NPC_INTEREST_RULES.md` | `SimpleGame/NpcSimulation.h/.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
 | 보행·충돌 | 실제 포장 Quad 메타데이터·도로의 균등 샘플(2048 노드), 모든 유효 구역 유지, 개인별 동일 구역 목적지. NPC-NPC 하드 충돌/대기/동적 우회/목적지 포기 제거. 몸통 폭·상대 진행 방향을 예측해 좌우 간격을 확보하고 몸체/경유점에 함께 반영. 물리적으로 공간이 부족해도 하드 블로킹은 추가하지 않음. 플레이어/정적 충돌 유지 | `SimpleGame/PrototypeMarketStudy.cpp`, `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
 | 표현 | 종족/성별/복장/역할별 공유 모델과 대기·보행 2자세·작업 자세. 일터에서는 짧은 손 동작을 반복하지만 물품·거래 상태를 실제로 바꾸지는 않음 | `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeBuildingLibrary.cpp` |
 | 일반 대화 | F 안내와 자율 NPC의 쉬는 중 잡담/이동 중 인사. J 관찰·Shift+J 1회 테스트, 현재/누적 수·NPC SOCIAL 로그. 테스트도 이동 중 경로/목적지를 변경하지 않음 | `SimpleGame/PrototypeNpcInteraction.cpp`, `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |

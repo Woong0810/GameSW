@@ -26,20 +26,54 @@ int main()
                 const auto personality = static_cast<NpcPersonality>(p);
                 assert((NpcSimulation::PersonalityWeight(sample, personality) > 0) == raceAllows(race, personality));
             }
-    // Interest eligibility is still based on race/profession, independently of the selected personality.
-    for (unsigned i = 0; i < static_cast<unsigned>(NpcInterest::Count); ++i)
-    {
-        NpcState sample;
-        sample.race = NpcRace::Barbarian; sample.occupation = NpcOccupation::Explorer;
-        const auto interest = static_cast<NpcInterest>(i);
-        sample.personality = NpcPersonality::Bold;
-        const auto weight = NpcSimulation::InterestWeight(sample, interest);
-        for (auto personality : {NpcPersonality::Loyal, NpcPersonality::Proud})
+    NpcState boldBarbarian, loyalBarbarian;
+    boldBarbarian.race = loyalBarbarian.race = NpcRace::Barbarian;
+    boldBarbarian.occupation = loyalBarbarian.occupation = NpcOccupation::Explorer;
+    boldBarbarian.personality = NpcPersonality::Bold;
+    loyalBarbarian.personality = NpcPersonality::Loyal;
+    assert(NpcSimulation::InterestWeight(boldBarbarian, NpcInterest::Food) >
+           NpcSimulation::InterestWeight(loyalBarbarian, NpcInterest::Food));
+    assert(NpcSimulation::InterestWeight(loyalBarbarian, NpcInterest::Fellowship) > 0);
+    assert(!NpcSimulation::InterestAllowed(boldBarbarian, NpcInterest::Tradition));
+    const auto userInterestPool = [](NpcRace race, NpcInterest i) {
+        const bool expedition = i == NpcInterest::Equipment || i == NpcInterest::Supplies ||
+            i == NpcInterest::Fellowship || i == NpcInterest::Training || i == NpcInterest::Materials || i == NpcInterest::Exploration;
+        const bool everyday = i == NpcInterest::Shopping || i == NpcInterest::Food || i == NpcInterest::Leisure ||
+            i == NpcInterest::Earnings || i == NpcInterest::Trade;
+        switch (race)
         {
-            sample.personality = personality;
-            assert(NpcSimulation::InterestWeight(sample, interest) == weight);
+        case NpcRace::Barbarian:
+            return i == NpcInterest::Equipment || i == NpcInterest::Fellowship || i == NpcInterest::Training || i == NpcInterest::Food;
+        case NpcRace::Dwarf:
+            return expedition || i == NpcInterest::Tradition || i == NpcInterest::Earnings || i == NpcInterest::Trade;
+        case NpcRace::Human: return everyday || expedition || i == NpcInterest::Faith || i == NpcInterest::Arcane;
+        case NpcRace::Elf: return everyday || expedition || i == NpcInterest::Spirits;
+        case NpcRace::Beastman: return everyday || expedition || i == NpcInterest::SoulBeasts;
         }
-    }
+        return false;
+    };
+    // Full race/profession/personality matrix: a large job bonus never bypasses either hard filter.
+    for (NpcRace race : {NpcRace::Human, NpcRace::Barbarian, NpcRace::Dwarf, NpcRace::Elf, NpcRace::Beastman})
+        for (int job = -1; job < static_cast<int>(NpcOccupation::Count); ++job)
+            for (unsigned p = 0; p < static_cast<unsigned>(NpcPersonality::Count); ++p)
+            {
+                NpcState sample;
+                sample.race = race; sample.occupation = static_cast<NpcOccupation>(job);
+                sample.personality = static_cast<NpcPersonality>(p); sample.training = NpcTraining::Arcane;
+                unsigned total = 0;
+                for (unsigned i = 0; i < static_cast<unsigned>(NpcInterest::Count); ++i)
+                {
+                    const auto interest = static_cast<NpcInterest>(i);
+                    const bool allowed = userInterestPool(race, interest) &&
+                        (interest != NpcInterest::Arcane || sample.occupation == NpcOccupation::Mage);
+                    assert(NpcSimulation::InterestAllowed(sample, interest) == allowed);
+                    const auto affinity = NpcSimulation::InterestAffinity(sample.personality, interest);
+                    const auto weight = NpcSimulation::InterestWeight(sample, interest);
+                    assert((weight > 0) == (allowed && affinity > 0));
+                    total += weight;
+                }
+                if (raceAllows(race, sample.personality)) assert(total > 0);
+            }
     for (NpcRace race : {NpcRace::Human, NpcRace::Barbarian, NpcRace::Dwarf, NpcRace::Elf, NpcRace::Beastman})
         for (int job = -1; job < static_cast<int>(NpcOccupation::Count); ++job)
         {
@@ -51,10 +85,13 @@ int main()
             for (unsigned seed = 0; seed < 512; ++seed)
             {
                 auto same = npc;
+                same.personality = NpcPersonality::Count; // Old/default state must not affect new interest selection.
                 NpcSimulation::ConfigureStreetLife(npc, seed);
                 NpcSimulation::ConfigureStreetLife(same, seed);
                 assert(npc.interest == same.interest && npc.personality == same.personality && npc.random == same.random);
                 assert(NpcSimulation::InterestWeight(npc, npc.interest) > 0);
+                assert(NpcSimulation::InterestAllowed(npc, npc.interest));
+                assert(NpcSimulation::InterestAffinity(npc.personality, npc.interest) > 0);
                 assert(NpcSimulation::PersonalityWeight(npc, npc.personality) > 0);
                 assert(raceAllows(race, npc.personality));
                 assert(npc.autonomous == !NpcOccupationIsStationary(occupation));
@@ -76,7 +113,7 @@ int main()
     smith.race = NpcRace::Dwarf; smith.occupation = NpcOccupation::Blacksmith;
     priest.occupation = NpcOccupation::Priest;
     assert(NpcSimulation::PersonalityWeight(barbarian, NpcPersonality::Bold) > NpcSimulation::PersonalityWeight(human, NpcPersonality::Bold));
-    assert(NpcSimulation::InterestWeight(barbarian, NpcInterest::Tradition) > NpcSimulation::InterestWeight(human, NpcInterest::Tradition));
+    assert(NpcSimulation::InterestWeight(barbarian, NpcInterest::Tradition) == 0);
     assert(NpcSimulation::InterestWeight(dwarf, NpcInterest::Materials) > NpcSimulation::InterestWeight(human, NpcInterest::Materials));
     assert(NpcSimulation::InterestWeight(mage, NpcInterest::Arcane) > NpcSimulation::InterestWeight(mage, NpcInterest::Food));
     assert(NpcSimulation::InterestWeight(alchemist, NpcInterest::Arcane) == 0);
@@ -92,6 +129,18 @@ int main()
     assert(!NpcSimulation::CanVisit(human, NpcWorkplace::Count));
     assert(!NpcSimulation::InterestWeight(human, NpcInterest::Count));
     assert(!NpcSimulation::PersonalityWeight(human, NpcPersonality::Count));
+    human.personality = NpcPersonality::Bold; human.interest = NpcInterest::Shopping;
+    assert(NpcSimulation::InterestAllowed(human, NpcInterest::Shopping));
+    assert(NpcSimulation::InterestWeight(human, NpcInterest::Shopping) == 0);
+    const auto excludedVisit = NpcSimulation::VisitWeight(human, NpcWorkplace::Shop);
+    human.interest = NpcInterest::Count;
+    assert(NpcSimulation::VisitWeight(human, NpcWorkplace::Shop) == excludedVisit);
+    assert(!NpcSimulation::InterestAffinity(NpcPersonality::Count, NpcInterest::Food));
+    assert(!NpcSimulation::InterestAllowed(human, NpcInterest::Count));
+    NpcState invalidRace;
+    invalidRace.race = static_cast<NpcRace>(-1);
+    NpcSimulation::ConfigureStreetLife(invalidRace, 123);
+    assert(invalidRace.interest == NpcInterest::Count); // No forbidden Shopping fallback on an empty pool.
     std::vector<NpcNavNode> graph = {{{0,0,0},{3}},{{1,0,0},{3}},{{2,0,0},{3}},{{3,0,0},{0,1,2}}};
     const std::vector<NpcVisitPoint> forbidden = {{1,NpcWorkplace::Temple},{2,NpcWorkplace::MageTower}};
     barbarian.node=0; barbarian.position=graph[0].position;
@@ -116,7 +165,7 @@ int main()
         lead.interest = lead.occupation==NpcOccupation::Mage ? NpcInterest::Arcane :
             lead.occupation==NpcOccupation::Priest ? NpcInterest::Faith :
             lead.race==NpcRace::Elf ? NpcInterest::Spirits :
-            lead.race==NpcRace::Beastman ? NpcInterest::SoulBeasts : NpcInterest::Tradition;
+            lead.race==NpcRace::Beastman ? NpcInterest::SoulBeasts : NpcInterest::Fellowship;
         // Use a moving priest-shaped test speaker to exercise topic ownership, not staff AI.
         if (lead.occupation==NpcOccupation::Priest) lead.occupation=NpcOccupation::None;
         for (unsigned seed=1; seed<=64; ++seed)
