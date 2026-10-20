@@ -57,7 +57,7 @@ void PrototypeWorld::DrawInventoryStatus()
     frame({354, 48, 274, 502}, panel);
     frame({640, 48, 560, 502}, panel);
 
-    text(18, 64, L"바바리안 · 레벨 1", white, 20, 304);
+    text(18, 64, L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()), white, 18, 304);
     text(18, 94, StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
                      StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1", muted, 14, 304);
     text(18, 120,

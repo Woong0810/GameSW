@@ -1,0 +1,165 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <deque>
+#include <string>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+// Authoritative results, not a random story generator. No fabricated baseline news.
+// Lives for one running game, independently of streamed actors and scene rebuilds.
+class WorldHistory
+{
+public:
+    static constexpr unsigned FameThreshold = 20, KillMilestone = 20;
+    static constexpr size_t EventLimit = 128, EntityLimit = 64, IncidentLimit = 4096;
+    enum class ExpeditionStatus { Away, Missing, Returned, Destroyed };
+    enum class Misdeed { Theft, CivilianAssault };
+    struct Event
+    {
+        std::uint64_t id = 0;
+        double at = 0;
+        std::string kind, origin;
+        std::wstring text;
+        bool playerRelated = false;
+    };
+    struct Expedition
+    {
+        std::uint64_t id;
+        std::wstring name;
+        unsigned renown;
+        ExpeditionStatus status;
+    };
+    struct Faction
+    {
+        std::uint64_t id;
+        std::wstring name;
+        int influence, announcedInfluence;
+    };
+
+    unsigned Fame() const { return m_fame; }
+    unsigned Kills() const { return m_kills; }
+    unsigned Misdeeds() const { return m_misdeeds; }
+    unsigned ReportedKills() const { return m_reportedKills; }
+    const std::deque<Event> &Events() const { return m_events; }
+
+    void BeginExpedition() { m_expeditionVictims.clear(); }
+    bool MonsterDefeated(std::uint32_t spawnId)
+    {
+        // The producer calls only on the HP > 0 -> 0 player-caused transition.
+        if (m_expeditionVictims.size() >= 65536 || !m_expeditionVictims.insert(spawnId).second)
+            return false;
+        ++m_kills;
+        AddFame(1);
+        return true;
+    }
+
+    bool ReportToGuild(double now)
+    {
+        if (!ValidTime(now) || m_fame < FameThreshold || m_kills / KillMilestone <= m_reportedKills / KillMilestone)
+            return false;
+        m_reportedKills = m_kills;
+        Emit(now, "player_achievement", "guild_combat_report",
+            L"바바리안이 미궁 몬스터 " + std::to_wstring(m_kills) + L"마리를 처치한 전과를 길드에 보고했대.", true);
+        return true;
+    }
+
+    // Called by confirmed crime resolution only, never by input/attack animation.
+    // Incident IDs must be stable and unique for this run. Reject when dedup storage is full.
+    bool ConfirmMisdeed(std::uint64_t incident, Misdeed deed, const std::wstring &victim, double now)
+    {
+        if (!incident || !ValidName(victim) || !ValidTime(now) ||
+            (deed != Misdeed::Theft && deed != Misdeed::CivilianAssault) ||
+            m_incidents.size() >= IncidentLimit || !m_incidents.insert(incident).second)
+            return false;
+        ++m_misdeeds;
+        AddFame(5); // Recognition, not virtue: notoriety also makes a person known.
+        if (m_fame >= FameThreshold)
+            Emit(now, "player_misdeed", "confirmed_crime",
+                L"바바리안이 " + victim + (deed == Misdeed::Theft ? L"의 물건을 훔친 사건이 확인됐대." :
+                    L"을 공격한 사건이 확인됐대."), true);
+        return true;
+    }
+
+    bool RegisterExpedition(std::uint64_t id, const std::wstring &name, unsigned renown,
+                            ExpeditionStatus status = ExpeditionStatus::Away)
+    {
+        if (!id || !ValidName(name) || !ValidStatus(status) || m_expeditions.size() >= EntityLimit ||
+            std::any_of(m_expeditions.begin(), m_expeditions.end(), [id](const Expedition &e) { return e.id == id; }))
+            return false;
+        m_expeditions.push_back({id, name, renown, status});
+        return true; // Initial registration never manufactures a past event.
+    }
+    bool ResolveExpedition(std::uint64_t id, ExpeditionStatus next, double now)
+    {
+        if (!ValidTime(now) || !ValidStatus(next)) return false;
+        for (auto &e : m_expeditions)
+            if (e.id == id)
+            {
+                const bool valid = (e.status == ExpeditionStatus::Away && next != ExpeditionStatus::Away) ||
+                    (e.status == ExpeditionStatus::Missing &&
+                        (next == ExpeditionStatus::Returned || next == ExpeditionStatus::Destroyed)) ||
+                    (e.status == ExpeditionStatus::Returned && next == ExpeditionStatus::Away);
+                if (!valid) return false;
+                e.status = next;
+                if (e.renown >= FameThreshold && next != ExpeditionStatus::Away)
+                    Emit(now, "expedition_result", "expedition_status_change", e.name +
+                        (next == ExpeditionStatus::Missing ? L" 탐험대의 실종이 확인됐대." :
+                         next == ExpeditionStatus::Returned ? L" 탐험대가 귀환했대." : L" 탐험대의 전멸이 확인됐대."));
+                return true;
+            }
+        return false;
+    }
+
+    bool RegisterFaction(std::uint64_t id, const std::wstring &name, int influence)
+    {
+        if (!id || !ValidName(name) || influence < 0 || influence > 100 || m_factions.size() >= EntityLimit ||
+            std::any_of(m_factions.begin(), m_factions.end(), [id](const Faction &f) { return f.id == id; }))
+            return false;
+        m_factions.push_back({id, name, influence, influence});
+        return true;
+    }
+    bool ChangeFactionInfluence(std::uint64_t id, int influence, double now)
+    {
+        if (!ValidTime(now) || influence < 0 || influence > 100) return false;
+        for (auto &f : m_factions)
+            if (f.id == id)
+            {
+                if (f.influence == influence) return false;
+                f.influence = influence;
+                // Coalesce minor updates, but keep the authoritative state current.
+                if (std::abs(influence - f.announcedInfluence) >= 20)
+                {
+                    Emit(now, "faction_change", "faction_influence_change", f.name + L"의 영향력이 " +
+                        std::to_wstring(f.announcedInfluence) + L"에서 " + std::to_wstring(influence) + L"로 바뀌었대.");
+                    f.announcedInfluence = influence;
+                }
+                return true;
+            }
+        return false;
+    }
+
+private:
+    static bool ValidTime(double now) { return std::isfinite(now) && now >= 0; }
+    static bool ValidName(const std::wstring &name) { return !name.empty() && name.size() <= 80; }
+    static bool ValidStatus(ExpeditionStatus s)
+    {
+        return s == ExpeditionStatus::Away || s == ExpeditionStatus::Missing ||
+            s == ExpeditionStatus::Returned || s == ExpeditionStatus::Destroyed;
+    }
+    void AddFame(unsigned amount) { m_fame = (std::min)(1000000u, m_fame + amount); }
+    void Emit(double now, std::string kind, std::string origin, std::wstring text, bool player = false)
+    {
+        m_events.push_back({++m_sequence, now, std::move(kind), std::move(origin), std::move(text), player});
+        if (m_events.size() > EventLimit) m_events.pop_front();
+    }
+    unsigned m_fame = 0, m_kills = 0, m_misdeeds = 0, m_reportedKills = 0;
+    std::uint64_t m_sequence = 0;
+    std::unordered_set<std::uint32_t> m_expeditionVictims;
+    std::unordered_set<std::uint64_t> m_incidents;
+    std::vector<Expedition> m_expeditions;
+    std::vector<Faction> m_factions;
+    std::deque<Event> m_events;
+};

@@ -193,6 +193,7 @@
     <ClInclude Include="NpcSimulation.h" />
     <ClInclude Include="NpcCollision.h" />
     <ClInclude Include="NpcSocial.h" />
+    <ClInclude Include="WorldHistory.h" />
     <ClInclude Include="MonitorExport.h" />
     <ClInclude Include="PrototypeBuildingLibrary.h" />
     <ClInclude Include="stdafx.h" />

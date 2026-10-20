@@ -1,16 +1,35 @@
 #include "stdafx.h"
 #include "NpcSocial.h"
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 void NpcSocialLedger::Reset()
 {
     m_sequence = 0;
+    m_nextRumor = 0;
+    m_lastCause = 0;
     m_events.clear();
-    m_rumors = {
-        {1, L"오래된 미궁 지도에는 지금과 다른 통로가 그려져 있다는 이야기야.", "game_fiction_unverified"},
-        {2, L"마탑의 누군가 사라진 마법 기록을 찾고 있다는 소문이 있어.", "game_fiction_unverified"},
-        {3, L"신전에 오래전 탐험대의 귀환을 기다리는 사람이 있다는 이야기야.", "game_fiction_unverified"}};
+    m_rumors.clear();
+}
+
+bool NpcSocialLedger::Publish(const WorldHistory::Event &event, double now)
+{
+    if (event.id <= m_lastCause || event.text.empty() || !std::isfinite(now) || !std::isfinite(event.at) ||
+        event.at < 0 || now < event.at || now - event.at >= RumorSeconds ||
+        std::any_of(m_rumors.begin(), m_rumors.end(), [&](const NpcRumor &r) { return r.cause == event.id; }))
+        return false;
+    if (m_rumors.size() == RumorLimit) m_rumors.erase(m_rumors.begin());
+    NpcRumor rumor;
+    rumor.id = ++m_nextRumor; // Never reuse an evicted ID while NPCs still remember it.
+    rumor.text = event.text;
+    rumor.origin = event.origin;
+    rumor.created = event.at;
+    rumor.cause = event.id;
+    rumor.kind = event.kind;
+    m_rumors.push_back(std::move(rumor));
+    m_lastCause = event.id;
+    return true;
 }
 
 const NpcRumor *NpcSocialLedger::Find(std::uint32_t id) const
@@ -24,7 +43,7 @@ const NpcRumor *NpcSocialLedger::Find(std::uint32_t id) const
 bool NpcSocialLedger::Current(const NpcRumorKnowledge &knowledge, double now) const
 {
     const auto *rumor = Find(knowledge.rumor);
-    return rumor && now >= knowledge.learned && now - knowledge.learned < MemorySeconds &&
+    return rumor && now >= rumor->created && now >= knowledge.learned && now - knowledge.learned < MemorySeconds &&
            now - rumor->created < RumorSeconds;
 }
 
@@ -46,14 +65,25 @@ void NpcSocialLedger::Remember(NpcState &npc, NpcRumorKnowledge knowledge)
     *slot = knowledge;
 }
 
-void NpcSocialLedger::Seed(NpcState &npc, double now)
+void NpcSocialLedger::Seed(NpcState &npc, double now, int district, int parcel)
 {
-    if (npc.identity % 11 != 0 || !npc.autonomous)
+    if (!npc.identity || !npc.autonomous)
         return;
-    const auto id = static_cast<std::uint32_t>(1 + npc.identity % 3);
-    const auto *rumor = Find(id);
-    if (rumor && now - rumor->created < RumorSeconds)
-        Remember(npc, {id, npc.identity, now, 0});
+    for (auto &rumor : m_rumors)
+    {
+        if (rumor.initialRecipients >= 2 || now < rumor.created || now - rumor.created >= RumorSeconds)
+            continue;
+        if (std::find(rumor.initialIds.begin(), rumor.initialIds.end(), npc.identity) != rumor.initialIds.end())
+            continue;
+        if (std::any_of(npc.rumors.begin(), npc.rumors.end(), [&](const NpcRumorKnowledge &k) { return k.rumor == rumor.id; }))
+            continue;
+        rumor.initialIds[rumor.initialRecipients++] = npc.identity;
+        if (!rumor.source) rumor.source = npc.identity;
+        Remember(npc, {rumor.id, npc.identity, now, 0});
+        Record("rumor_received", npc, nullptr, district, parcel, now,
+            npc.name + L": 사건 소식을 처음 접함 · " + rumor.text, rumor.id, npc.identity);
+        break; // At most one notice per checked NPC, not instant knowledge for the crowd.
+    }
 }
 
 void NpcSocialLedger::Record(std::string kind, const NpcState &a, const NpcState *b,
@@ -89,8 +119,7 @@ bool NpcSocialLedger::Share(NpcState &from, NpcState &to, int district, int parc
                 ++rumor.transfers;
                 Remember(to, {rumor.id, from.identity, now, known.hops + 1});
                 from.socialSpeech = rumor.text;
-                to.socialSpeech = rumor.origin == "observed_event" ? L"그곳에 들렀다는 말이군." :
-                    L"그런 이야기가 있었군. 아직 확인된 건 아니겠지?";
+                to.socialSpeech = L"그런 일이 있었군. 소식 알려줘서 고마워.";
                 Record("rumor_shared", from, &to, district, parcel, now,
                     from.name + L" → " + to.name + L": " + rumor.text, rumor.id, known.source);
                 return true;
@@ -115,11 +144,4 @@ void NpcSocialLedger::Visit(NpcState &npc, int district, int parcel, double now)
         return;
     Record("facility_visit", npc, nullptr, district, parcel, now,
            npc.name + L": " + NpcVisitName(npc.visiting));
-    if (m_rumors.size() < RumorLimit && npc.identity % 13 == 0)
-    {
-        const auto id = static_cast<std::uint32_t>(m_rumors.size() + 1);
-        m_rumors.push_back({id, npc.name + L"가 " + NpcVisitName(npc.visiting) + L" 중인 모습을 봤다는 이야기야.",
-                            "observed_event", npc.identity, now});
-        Remember(npc, {id, npc.identity, now, 0});
-    }
 }

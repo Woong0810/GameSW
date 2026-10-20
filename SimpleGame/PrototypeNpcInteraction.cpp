@@ -168,6 +168,8 @@ void PrototypeWorld::InteractNpc()
 
     if (!m_dialogueNpc)
     {
+        if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock))
+            m_systemMessages.Push(L"[명성] 전과 보고 완료 · 바바리안의 업적 소식이 도시로 전해집니다.");
         if (found->socialPartner)
         {
             const auto partner = std::find_if(m_npcs.begin(), m_npcs.end(), [&](const NpcState &npc) {

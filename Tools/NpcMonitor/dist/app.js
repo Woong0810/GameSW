@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id);
 const ui = {state:null, envelope:null, selected:null, tab:'npcs', page:0, session:null, lastEvent:0, missed:0};
 const PAGE = 40;
-const kinds = {greeting:'이동 중 인사',small_talk:'잡담',expedition_talk:'원정 이야기',food_talk:'식사 이야기',facility_visit:'시설 방문',rumor_shared:'소문 전달'};
+const kinds = {greeting:'이동 중 인사',small_talk:'잡담',expedition_talk:'원정 이야기',food_talk:'식사 이야기',facility_visit:'시설 방문',rumor_received:'최초 소식 수신',rumor_shared:'소문 전달',player_achievement:'플레이어 업적',player_misdeed:'플레이어 악행',expedition_result:'탐험대 결과',faction_change:'세력 변화'};
+const origins = {guild_combat_report:'길드 전과 보고',confirmed_crime:'확인된 범죄 사건',expedition_status_change:'탐험대 상태 변경',faction_influence_change:'세력 영향력 변경'};
 function node(tag, text, cls) { const n=document.createElement(tag); if(text!==undefined)n.textContent=String(text); if(cls)n.className=cls; return n; }
 function empty(container,text) { container.replaceChildren(node('p',text,'muted')); }
 function name(id) { return ui.state?.npcs.find(n=>n.id===id)?.name || (id==='0'?'외부/초기 출처':`ID ${id}`); }
@@ -28,7 +29,27 @@ function renderEvents() {
  $('event-window').textContent=`보관 #${ui.state.eventWindow.first}~${ui.state.eventWindow.last}${ui.missed?` · 관측 사이 누락 ${ui.missed}건`:''}`;
 }
 function renderRumors() {
- if(!ui.state)return;const rows=ui.state.rumors.map(r=>{const card=node('article',undefined,`rumor${r.expired?' expired':''}`);const holders=ui.state.npcs.filter(n=>n.rumors.some(k=>k.id===r.id));card.append(node('span',r.origin==='observed_event'?'실제 목격 기록':'창작·미확인','chip'),node('h3',`#${r.id} ${r.text}`),node('p',`${r.expired?'기간 만료 · ':''}현재 보유 ${holders.length}명 / 누적 전달 ${r.transfers}회`,'muted'));if(holders.length)card.append(node('p',`보유자: ${holders.slice(0,8).map(n=>n.name).join(', ')}${holders.length>8?' 외 '+(holders.length-8)+'명':''}`,'hint'));if(r.sourceId!=='0')card.append(node('p',`최초 기록: ${name(r.sourceId)}`,'hint'));const ol=node('ol');for(const e of ui.state.events.filter(e=>e.rumorId===r.id))ol.append(node('li',`${sec(e.at)} · ${name(e.firstId)} → ${name(e.secondId)}`));if(!ol.children.length)ol.append(node('li','최근 보관 범위에 전달 기록 없음'));card.append(ol);return card;});$('rumors').replaceChildren(...rows);
+ if(!ui.state)return;
+ const rows=ui.state.rumors.map(r=>{
+  const card=node('article',undefined,`rumor${r.expired?' expired':''}`);
+  const holders=ui.state.npcs.filter(n=>n.rumors.some(k=>k.id===r.id));
+  card.append(node('span',kinds[r.kind]||'구버전 소문 · 재빌드 필요','chip'),node('h3',`#${r.id} ${r.text}`),node('p',`${r.expired?'기간 만료 · ':''}현재 보유 ${holders.length}명 / 이번 장면 전달 ${r.transfers}회`,'muted'));
+  card.append(node('p',`원인 사건 #${r.causeId||'—'} · ${origins[r.origin]||r.origin}`,'hint'));
+  if(holders.length)card.append(node('p',`보유자: ${holders.slice(0,8).map(n=>n.name).join(', ')}${holders.length>8?' 외 '+(holders.length-8)+'명':''}`,'hint'));
+  if(r.sourceId!=='0')card.append(node('p',`최초 소식 수신자: ${name(r.sourceId)}`,'hint'));
+  const ol=node('ol');
+  for(const e of ui.state.events.filter(e=>e.rumorId===r.id))ol.append(node('li',`${sec(e.at)} · ${e.kind==='rumor_received'?`${name(e.firstId)} · 최초 수신`:`${name(e.firstId)} → ${name(e.secondId)}`}`));
+  if(!ol.children.length)ol.append(node('li','최근 보관 범위에 전달 기록 없음'));
+  card.append(ol);return card;
+ });
+ $('rumors').replaceChildren(...rows);
+ if(!rows.length)empty($('rumors'),'발생한 소문이 없습니다. 명성 20 이상에서 길드에 전과를 보고하거나 실제 세계 사건이 확정돼야 생성됩니다.');
+ const events=(ui.state.worldEvents||[]).slice().reverse().map(e=>{
+  const row=node('article',undefined,'event');row.append(node('time',`사건 #${e.id} · ${sec(e.at)}`));
+  const body=node('div');body.append(node('strong',kinds[e.kind]||e.kind),node('p',e.text),node('span',origins[e.origin]||e.origin,'muted'));row.append(body);return row;
+ });
+ $('world-events').replaceChildren(...events);
+ if(!events.length)empty($('world-events'),'확정된 주요 사건 없음. 자동으로 가상의 실종·세력 변화를 생성하지 않습니다.');
 }
 function drawMap() {
  const canvas=$('map'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);if(!ui.state?.npcs.length){ctx.fillStyle='#9caeae';ctx.font='14px sans-serif';ctx.fillText('현재 장면에 NPC 데이터가 없습니다.',25,45);return;}
@@ -36,7 +57,7 @@ function drawMap() {
  for(const n of all){const[x,y]=pos(n.position);ctx.beginPath();ctx.arc(x,y,n.active?2.7:1.4,0,Math.PI*2);ctx.fillStyle=n.active?'#82d4b6':'#4c6067';ctx.fill();}if(selected){const[x,y]=pos(selected.position);ctx.strokeStyle='#e9be79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke();if(selected.goal){const[a,b]=pos(selected.goal);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();}}
 }
 function render() {
- const s=ui.state;if(!s)return;const pairs=s.npcs.filter(n=>n.active&&n.partnerId).length/2;const items=[['생성 NPC',s.npcGenerated,`활성 ${s.npcActive} · 생활 ${s.npcSimulated} / 고정 모델 ${s.npcAuthored}`],['살아 있는 몬스터',s.monsters.alive,`생성 ${number(s.monsters.generated)} · 활성 ${number(s.monsters.active)}`],['진행 중 상호작용',pairs,'대화·이동 중 인사 쌍'],['기록된 사건',s.eventWindow.last,`최근 ${s.events.length}건 보관`],['소문 전달',s.rumors.reduce((n,r)=>n+r.transfers,0),`등록 소문 ${s.rumors.length}개`]];
+ const s=ui.state;if(!s)return;const pairs=s.npcs.filter(n=>n.active&&n.partnerId).length/2;const items=[['생성 NPC',s.npcGenerated,`활성 ${s.npcActive} · 생활 ${s.npcSimulated} / 고정 모델 ${s.npcAuthored}`],['살아 있는 몬스터',s.monsters.alive,`생성 ${number(s.monsters.generated)} · 활성 ${number(s.monsters.active)}`],['진행 중 상호작용',pairs,'대화·이동 중 인사 쌍'],['기록된 사건',s.eventWindow.last,`최근 ${s.events.length}건 보관`],['소문 전달',s.rumors.reduce((n,r)=>n+r.transfers,0),`이번 장면 · 등록 소문 ${s.rumors.length}개`],['플레이어 명성',s.player?.fame,s.player?`전파 기준 ${s.player.rumorThreshold} · 처치 ${s.player.kills} / 보고 ${s.player.reportedKills} · 악행 ${s.player.confirmedMisdeeds}`:'게임 재빌드 필요']];
  $('cards').replaceChildren(...items.map(([label,value,hint])=>{const c=node('article',undefined,'card');c.append(node('p',label),node('strong',number(value)),node('span',hint));return c;}));$('coverage').textContent=s.mode==='city'?`${s.district}구역 / 현재 생성 범위`:s.mode==='cave'?'수정동굴':'외형 검토 장면';
  $('districts').replaceChildren(...s.districts.map(d=>node('span',`${d.id}구역 · ${d.sampled?`${d.mood} · 생성 ${d.npcGenerated} / 활성 ${d.npcActive}명`:'미집계'}`,'chip')));$('regions').replaceChildren(...s.regions.map(r=>{const tr=node('tr');for(const v of [r.parcel,r.mood,`${number(r.npcGenerated)} / ${r.npcActive}`,`${r.moving} / ${r.visiting}`,r.pairs,`${r.staffPlaced} / ${r.staffRequired}`])tr.append(node('td',v));return tr;}));
  const unique=key=>[...new Set(s.npcs.map(n=>String(n[key])))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));options('race',unique('race'),'모든 종족');options('job',unique('job'),'모든 직업');options('parcel',unique('parcel'),'모든 블록');

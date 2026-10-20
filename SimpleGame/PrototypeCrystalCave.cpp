@@ -135,6 +135,7 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"수정동굴 연결 검증에 실패했습니다. 도시에서 진입을 중단합니다.");
         return;
     }
+    m_worldHistory.BeginExpedition();
     m_caveMonsters.clear();
     m_caveScents.clear();
     m_caveHasPlayerSample = false;
@@ -1394,6 +1395,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.memory = 8.f;
             if (monster.hp == 0)
             {
+                m_worldHistory.MonsterDefeated(monster.spawn.id);
                 monster.attackPhase = 0;
                 StartCaveDeathDust(monster);
                 DropCaveMagicStone(monster);

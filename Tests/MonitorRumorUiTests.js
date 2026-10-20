@@ -1,0 +1,43 @@
+// Node-only DOM stub: checks dashboard rendering without launching the game/browser.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+class Element {
+ constructor(tag) { this.tag=tag;this.children=[];this.textContent=''; }
+ append(...children) { this.children.push(...children); }
+ replaceChildren(...children) { this.children=[...children]; }
+ addEventListener() {}
+}
+const elements=new Map();
+const document={getElementById:id=>{if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id);},createElement:tag=>new Element(tag),querySelectorAll:()=>[]};
+const context=vm.createContext({document,console});
+const source=fs.readFileSync(path.join(__dirname,'../Tools/NpcMonitor/dist/app.js'),'utf8');
+assert.match(source,/poll\(\);\s*$/);
+vm.runInContext(source.replace(/poll\(\);\s*$/,''),context); // Suppress network polling, not rendering logic.
+const text=element=>[element.textContent,...element.children.map(text)].join(' ');
+context.fixture={npcs:[],rumors:[],events:[],worldEvents:[]};
+vm.runInContext('ui.state=fixture;renderRumors();',context);
+assert.match(text(elements.get('rumors')),/발생한 소문이 없습니다/);
+assert.match(text(elements.get('world-events')),/확정된 주요 사건 없음/);
+const literal='<img src=x onerror=alert(1)>';
+context.fixture={
+ npcs:[{id:'10',name:'수신자',rumors:[{id:1}]}],
+ rumors:[{id:1,kind:'player_achievement',origin:'guild_combat_report',causeId:'100',text:literal,sourceId:'10',transfers:1,expired:false}],
+ events:[{rumorId:1,kind:'rumor_received',firstId:'10',secondId:'0',at:1},{rumorId:1,kind:'rumor_shared',firstId:'10',secondId:'20',at:2}],
+ worldEvents:[{id:'100',kind:'player_achievement',origin:'guild_combat_report',text:literal,at:1}]
+};
+vm.runInContext('ui.state=fixture;renderRumors();',context);
+const rendered=text(elements.get('rumors'));
+assert.match(rendered,/플레이어 업적/);
+assert.match(rendered,/원인 사건 #100/);
+assert.match(rendered,/최초 수신/);
+assert.ok(rendered.includes(literal));
+const allTags=element=>[element.tag,...element.children.flatMap(allTags)];
+assert.ok(!allTags(elements.get('rumors')).includes('img')); // Received text is never interpreted as markup.
+assert.match(text(elements.get('world-events')),/길드 전과 보고/);
+delete context.fixture.worldEvents; // Additive schema remains safe with an older snapshot.
+vm.runInContext('ui.state=fixture;renderRumors();',context);
+assert.match(text(elements.get('world-events')),/확정된 주요 사건 없음/);
+console.log('Monitor rumor UI tests passed (DOM stub; not browser visual QA).');

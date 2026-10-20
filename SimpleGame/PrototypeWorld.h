@@ -43,6 +43,12 @@ public:
     bool EconomyScroll(int direction);
     bool InteractExchange();
     void PreviewStatusMessage();
+    // Trusted in-process producers only. The read-only monitor cannot create incidents.
+    bool RegisterExpedition(std::uint64_t id, const std::wstring &name, unsigned renown);
+    bool ResolveExpedition(std::uint64_t id, WorldHistory::ExpeditionStatus status);
+    bool RegisterFaction(std::uint64_t id, const std::wstring &name, int influence);
+    bool ChangeFactionInfluence(std::uint64_t id, int influence);
+    bool ConfirmPlayerMisdeed(std::uint64_t incident, WorldHistory::Misdeed deed, const std::wstring &victim);
 
     size_t StaticTriangleCount() const
     {
@@ -598,6 +604,11 @@ private:
     std::vector<NpcBlock> m_npcBlocks;
     std::vector<NpcState> m_npcs;
     NpcSocialLedger m_npcSocial;
+    WorldHistory m_worldHistory; // Run state, deliberately not reset with scene actors.
+    std::uint64_t m_newsLastEvent = 0;
+    size_t m_newsNpcCursor = 0;
+    float m_newsDelay = 0;
+    void UpdateWorldNews(float dt);
     struct MonitoredService { NpcState profile; std::wstring job; };
     std::vector<MonitoredService> m_monitoredServices; // Authored drivers/ticket clerks, not added to crowd AI.
     MonitorExport m_monitorExport;

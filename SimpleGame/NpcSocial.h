@@ -1,5 +1,7 @@
 #pragma once
 #include "NpcSimulation.h"
+#include "WorldHistory.h"
+#include <array>
 #include <deque>
 #include <string>
 #include <vector>
@@ -18,10 +20,14 @@ struct NpcRumor
 {
     std::uint32_t id = 0;
     std::wstring text;
-    std::string origin; // game_fiction_unverified or observed_event; never an original-canon claim.
+    std::string origin;
     std::uint64_t source = 0;
     double created = 0;
     unsigned transfers = 0;
+    std::uint64_t cause = 0;
+    std::string kind;
+    unsigned initialRecipients = 0;
+    std::array<std::uint64_t, 2> initialIds{};
 };
 
 class NpcSocialLedger
@@ -31,7 +37,8 @@ public:
     static constexpr unsigned HopLimit = 4, TransferLimit = 128;
     static constexpr double MemorySeconds = 600, RumorSeconds = 1800;
     void Reset();
-    void Seed(NpcState &npc, double now);
+    void Seed(NpcState &npc, double now, int district = 0, int parcel = 0);
+    bool Publish(const WorldHistory::Event &event, double now);
     void Conversation(NpcState &a, NpcState &b, int district, int parcel, double now);
     void Visit(NpcState &npc, int district, int parcel, double now);
     bool Share(NpcState &from, NpcState &to, int district, int parcel, double now);
@@ -47,4 +54,6 @@ private:
     std::deque<NpcSocialEvent> m_events;
     std::vector<NpcRumor> m_rumors;
     std::uint64_t m_sequence = 0;
+    std::uint32_t m_nextRumor = 0;
+    std::uint64_t m_lastCause = 0;
 };

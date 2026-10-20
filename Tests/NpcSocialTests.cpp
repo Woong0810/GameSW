@@ -27,14 +27,30 @@ int main()
         }
     NpcSocialLedger social;
     social.Reset();
-    assert(social.Rumors().size() == 3 && social.Events().empty());
+    assert(social.Rumors().empty() && social.Events().empty());
     a = {};
     a.identity = 22;
     a.name = L"테스트 A";
     a.autonomous = true;
     social.Seed(a, 0);
+    assert(!a.rumors[0].rumor); // No temporary stories or implicit startup knowledge.
+    WorldHistory history;
+    for (unsigned i = 0; i < WorldHistory::FameThreshold; ++i) history.MonsterDefeated(i);
+    assert(history.ReportToGuild(0));
+    assert(social.Publish(history.Events().back(), 0));
+    assert(!social.Publish(history.Events().back(), 0));
+    social.Seed(a, 0);
     assert(a.rumors[0].rumor && social.Current(a.rumors[0], 0));
     assert(!social.Current(a.rumors[0], NpcSocialLedger::MemorySeconds));
+    NpcState second, third, fixed;
+    second.identity = 24; second.autonomous = true;
+    third.identity = 25; third.autonomous = true;
+    fixed.identity = 26;
+    social.Seed(fixed, 0);
+    assert(!fixed.rumors[0].rumor);
+    social.Seed(second, 0);
+    social.Seed(third, 0);
+    assert(second.rumors[0].rumor && !third.rumors[0].rumor); // Two initial recipients, then chats only.
     b = {};
     b.identity = 23;
     b.name = L"테스트 B";
@@ -63,8 +79,10 @@ int main()
     assert(social.Events().size() == NpcSocialLedger::EventLimit);
     assert(social.Events().back().sequence - social.Events().front().sequence + 1 == NpcSocialLedger::EventLimit);
     assert(social.Rumors().size() <= NpcSocialLedger::RumorLimit);
+    assert(social.Rumors().size() == 1); // Hundreds of visits do not manufacture gossip.
     social.Reset();
     a.rumors = {};
+    assert(social.Publish(history.Events().back(), 0));
     social.Seed(a, 0);
     for (unsigned i = 0; i < NpcSocialLedger::TransferLimit; ++i)
     {
@@ -76,6 +94,18 @@ int main()
     assert(!social.Share(a, beyond, 7, 1, 1));
     assert(social.Find(a.rumors[0].rumor)->transfers == NpcSocialLedger::TransferLimit);
     assert(!social.Share(a, beyond, 7, 1, NpcSocialLedger::MemorySeconds + 1));
+    const auto firstRumor = a.rumors[0].rumor;
+    for (unsigned i = 2; i < 40; ++i)
+    {
+        auto event = history.Events().back();
+        event.id = i;
+        assert(social.Publish(event, 1));
+    }
+    assert(social.Rumors().size() == NpcSocialLedger::RumorLimit);
+    assert(!social.Find(firstRumor) && !social.Current(a.rumors[0], 1));
+    assert(!social.Publish(history.Events().back(), 1)); // Even an evicted cause cannot replay.
+    auto expired = history.Events().back(); expired.id = 100;
+    assert(!social.Publish(expired, NpcSocialLedger::RumorSeconds));
     social.Reset();
     assert(social.Events().empty() && social.LastSequence() == 0);
 }

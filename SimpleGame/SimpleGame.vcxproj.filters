@@ -57,6 +57,7 @@
     <ClInclude Include="NpcSimulation.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcCollision.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcSocial.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="WorldHistory.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="MonitorExport.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PrototypeBuildingLibrary.h">
       <Filter>헤더 파일</Filter>
