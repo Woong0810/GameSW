@@ -2,8 +2,14 @@
 ===============================================================================
 
 2026-10-20 — 로컬 세계 관측소·NPC 이름·상호작용/소문 기록 (최신)
+  [자동 실행 수정] 변경된 게임을 다시 빌드/실행하면 첫 JSON 저장 후 숨김 서버와 기본 브라우저를 자동 시작한다.
+  수동 PowerShell은 필요 없다. 포트 충돌 시 빈 포트로 열고 실제 주소는 MonitorData/dashboard.json에 기록한다.
+  EXE 옆 NpcMonitor 웹 리소스를 빌드 단계에서 복사하며 정확한 JSON 경로를 서버에 전달한다.
+  자동 열기 끄기: DUNGEON_MONITOR_AUTOOPEN=0 / 전체 끄기: DUNGEON_MONITOR=0.
+  HTML/JS/CSS/JSON HTTP 응답은 기존 스냅샷으로 확인. 게임 빌드/자동 실행 경로는 사용자 확인이 필요하다.
+  앱 내 미리보기 자동 확인은 Work 설정의 로컬 브라우저 비활성 응답으로 막혀 화면을 확인하지 못했다.
   게임은 사용자가 직접 빌드/실행한다. EXE 폴더/MonitorData/state.json에 1초 간격으로 상태를 내보낸다.
-  저장소 루트 PowerShell:
+  수동 실행이 필요한 경우에만 저장소 루트 PowerShell:
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Monitor.ps1
   브라우저 http://127.0.0.1:8790 에서 NPC 이름/상태, 구역·블록 분위기, 인원·몬스터 수, 사건/소문을 본다.
   서버/대시보드는 읽기 전용이다. 데이터 경로가 다르면 -StateFile "정확한 state.json 경로"를 지정한다.

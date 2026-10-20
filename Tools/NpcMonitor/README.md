@@ -4,15 +4,24 @@
 
 ## 실행
 
-1. Visual Studio에서 변경된 게임을 직접 빌드하고 실행한다.
-2. 저장소 루트의 PowerShell에서 실행한다.
+1. Visual Studio에서 변경된 게임을 직접 **다시 빌드하고 실행**한다.
+2. 첫 JSON 저장 후 게임이 숨김 로컬 서버를 시작하고 **기본 브라우저로 대시보드를 자동으로 연다.** PowerShell을 별도로 실행할 필요가 없다.
+3. 기본 포트는 8790이다. 사용 중이면 다른 프로세스를 종료하지 않고 빈 포트를 배정하여 그 실제 주소를 연다.
+4. 게임 종료 시 해당 게임이 시작한 서버만 정리한다. 브라우저 탭은 남지만 연결 끊김으로 표시된다. 기존 수동 서버는 종료하지 않는다.
+
+빌드할 때 `NpcMonitor/server.py`와 `NpcMonitor/dist/`를 EXE 옆으로 복사한다. 실제 JSON 경로를 게임이 인자로 넘기므로 작업 폴더/Debug·Release 탐색에 의존하지 않는다. Python은 기존 Codex 번들 또는 설치된 인터프리터를 찾고 자동 설치하지 않는다. 찾지 못하면 게임 콘솔에 안내하며 `DUNGEON_MONITOR_PYTHON`으로 실제 `python.exe` 경로를 지정할 수 있다.
+
+자동 실행만 끄려면 `DUNGEON_MONITOR_AUTOOPEN=0`을 설정한다(JSON 저장은 계속됨). `DUNGEON_MONITOR=0`은 JSON과 자동 서버 모두 끈다.
+
+### 수동 실행·문제 확인
+
+게임 콘솔 `[MONITOR]` 메시지와 EXE 폴더의 `MonitorData/server.log`를 확인한다. `MonitorData/dashboard.json`에는 자동 실행 서버의 실제 URL/PID/게임 PID가 기록된다. 경로가 바뀌었거나 수동으로 보고 싶으면 저장소 루트 PowerShell에서 실행할 수 있다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Monitor.ps1
 ```
 
-3. 브라우저에서 **http://127.0.0.1:8790** 을 연다. HTML 파일을 직접 더블클릭하는 방식은 아니다.
-4. 종료는 서버 터미널에서 `Ctrl+C`. 게임은 별도로 종료한다.
+수동 런처도 준비 확인 후 브라우저를 연다. `-NoBrowser`로 자동 열기를 끌 수 있다. 기본 주소는 **http://127.0.0.1:8790** 이지만 포트 충돌 시 콘솔에 출력된 실제 주소를 사용한다. HTML 파일 직접 더블클릭 방식이 아니다. 수동 서버 종료는 해당 터미널에서 `Ctrl+C`이며 게임은 별도로 종료한다.
 
 런처는 현재 사용자에게 설치된 Codex 번들 Python이 있으면 사용하고, 없으면 `python` 명령을 사용한다. Python 3.9 이상이 필요하며 자동 설치하지 않는다. 직접 지정할 수도 있다.
 
@@ -26,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Mon
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Monitor.ps1 -StateFile "C:\MyGame\MonitorData\state.json" -Port 8791
 ```
 
-위 경우 주소는 http://127.0.0.1:8791 이다. 포트 사용 중 오류가 나면 다른 포트를 지정한다. 서버는 자동으로 브라우저를 열거나 백그라운드 서비스를 설치하지 않는다.
+위 경우 우선 포트는 8791이다. 콘솔에 출력된 실제 주소를 사용한다. 시스템 서비스·시작 프로그램 등록이나 방화벽 설정 변경은 하지 않는다.
 
 ## 화면 사용
 
@@ -72,18 +81,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Mon
 - 게임 메인 스레드: 1초마다 현재 생성된 객체와 최대 256개 사건을 집계/직렬화. 디스크 쓰기·HTTP 처리·브라우저 대기는 하지 않는다.
 - 저장 워커: 최신 스냅샷 1개만 대기하는 메일박스, 임시 파일 후 원자적 교체. 메일박스가 잠겨 있으면 메인 스레드는 기다리지 않고 해당 갱신을 넘긴다. 파일은 계속 누적하지 않는다. 디렉터리/스레드 생성 실패 시 모니터만 비활성화한다.
 - 서버: 표준 라이브러리만 사용, `127.0.0.1`에만 바인딩, Host/Origin 제한, 고정 파일/API 경로만 제공. 임의 파일 조회/POST 게임 제어/외부 CDN·폰트·분석 도구·네트워크 AI가 없다. JSON 파일 상한 4MiB.
+- 브라우저의 대기 소켓이 전체 응답을 막지 않도록 요청을 분리 처리한다. 동시 요청은 16개로 제한하고 연결별 3초 타임아웃을 둔다. 읽기 전용 페이지의 X-Frame-Options/frame-ancestors 차단은 제거하여 로컬 미리보기를 허용하되 Host/Origin 제한은 유지한다.
+- `/api/health`가 응답한 뒤 기본 브라우저를 연다. 자동 서버는 부모 게임 PID를 감시하며 게임의 정상 종료 시에도 소유한 프로세스 핸들만 정리한다. HTTP 제어 API나 임의 프로세스 종료 기능은 없다.
 - 브라우저: NPC 표는 40명 단위, 사건 256건, 소문 16개, 텍스트는 `textContent`로 넣는다. 수신 문자열을 HTML/코드로 실행하지 않는다.
 - VS 실행 환경이나 게임 실행 터미널에서 `DUNGEON_MONITOR=0`을 지정하면 내보내기를 끌 수 있다. `DUNGEON_MONITOR_DIR`로 로컬 출력 폴더를 바꿀 수도 있다(서버에도 같은 환경 또는 `--state` 적용).
 - `MonitorData/`는 Git 제외. 실행 파일을 다른 폴더로 옮겼다면 그 폴더 쓰기 권한이 필요하다. 두 게임 인스턴스를 동시에 실행하려면 각각 다른 출력 폴더를 지정한다.
 
 ## 검증 상태와 사용자 확인
 
-빌드·게임·서버·브라우저 및 회귀 테스트는 실행하지 않았다. Python AST/JavaScript 문법·VS 프로젝트 XML 정적 검사만 수행했다. 성능과 실제 화면 배치는 실측하지 않았다. Sites 스킬의 로컬 전용/buildless 방식으로 작성했고 등록·배포는 하지 않았다.
+최초 버전은 정적 검사만 수행했다. 자동 실행 수정에서는 게임이 남긴 실제 JSON으로 임시 로컬 서버를 시작하여 HTML·JS·CSS·health·state의 HTTP 200과 NPC 335명 데이터 수신을 확인했다(과거 스냅샷은 stale:true). 게임 빌드·게임 실행·C++ 자동 실행 경로·기본 브라우저 자동 열기·회귀 테스트는 실행하지 않았다. Python AST/VS XML 정적 검사도 수행했다. 앱 내 미리보기 자동 확인은 도구에서 `Local browser use is disabled in Work settings`로 차단되어 화면 검증을 하지 못했다. 설정을 변경하거나 다른 자동화 경로로 우회하지 않았다. Sites 스킬은 로컬 미리보기/HTTP 점검에만 사용했고 외부 배포는 없다.
 
 사용자 확인 순서:
 
 1. 빌드/실행 후 콘솔 `[MONITOR] JSON:`과 파일 갱신 확인.
-2. 서버 실행 후 이름/ID·활성 상태·시설 배치 수가 게임 장면과 맞는지 확인.
+2. 게임에서 자동으로 열린 브라우저의 이름/ID·활성 상태·시설 배치 수가 게임 장면과 맞는지 확인.
 3. `Shift+J` 요청 후 사건/소문 탭에서 실제 전달 기록 확인. 소문 보유자가 아닌 쌍은 일반 대화만 한다.
 4. 다른 블록으로 이동, X 정지/재개, 5↔7구역 전환, 수정동굴 진입/지도 열기에서 null/세션/정지 표시 확인.
 5. 게임 종료 시 5초 뒤 지연 안내, 서버 종료 시 연결 끊김 안내 확인.

@@ -286,8 +286,13 @@
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
+      <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
+      <PrototypeMonitorWeb Include="$(ProjectDir)..\Tools\NpcMonitor\dist\index.html;$(ProjectDir)..\Tools\NpcMonitor\dist\app.js;$(ProjectDir)..\Tools\NpcMonitor\dist\style.css" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Shaders" />
+    <MakeDir Directories="$(OutDir)NpcMonitor\dist" />
+    <Copy SourceFiles="@(PrototypeMonitorServer)" DestinationFolder="$(OutDir)NpcMonitor" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PrototypeMonitorWeb)" DestinationFolder="$(OutDir)NpcMonitor\dist" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\UI" />
     <Copy SourceFiles="@(PrototypeUi)" DestinationFolder="$(OutDir)Assets\UI" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />

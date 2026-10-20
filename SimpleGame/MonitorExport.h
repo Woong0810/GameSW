@@ -26,6 +26,7 @@ public:
     const std::filesystem::path &Directory() const { return m_directory; }
 private:
     void Run();
+    void StartDashboard();
     std::filesystem::path m_directory;
     std::atomic<bool> m_enabled{true};
     std::mutex m_mutex;
@@ -33,4 +34,5 @@ private:
     std::string m_pending;
     bool m_stop = false;
     std::thread m_worker;
+    void *m_dashboardProcess = nullptr; // Owned hidden helper only; never an existing user's server.
 };
