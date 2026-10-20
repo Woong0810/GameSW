@@ -38,6 +38,13 @@ int main()
     const auto towerPopulation = PlanNpcPopulation(16, true, true);
     assert(towerPopulation.facilities == 4 && towerPopulation.mages == 2);
     assert(towerPopulation.passersby == 7 && towerPopulation.explorers == 3);
+    const auto crowd = PlanNpcPopulation(NpcCrowd::BlockCapacity, true, false);
+    assert(crowd.facilities == 4 && crowd.passersby == 33 && crowd.explorers == 11);
+    const auto plaza = PlanNpcPopulation(NpcCrowd::PlazaCapacity, true, false);
+    assert(plaza.facilities == 4 && plaza.passersby == 21 && plaza.explorers == 7);
+    assert(NpcCollision::Radius * 2 < .56f && NpcCollision::PostRadius == .78f);
+    assert(NpcCollision::Radius + .4f <= NpcCollision::NavigationRadius);
+    assert(NpcCrowd::PathBudget == 4 && NpcCrowd::SocialBudget == 4 && NpcCrowd::DecisionBudget == 8);
     for (size_t capacity = 0; capacity <= 64; ++capacity)
         for (bool facilities : {false, true})
             for (bool tower : {false, true})
@@ -97,6 +104,27 @@ int main()
     assert(NpcCollision::Blocker(1, {.5f, 0, 0}, {.7f, 0, 0}, .4f, 2, bodies) == 0);
     assert(NpcCollision::Blocker(1, {.5f, 0, 0}, {.3f, 0, 0}, .4f, 2, bodies) == 2);
     assert(NpcCollision::Blocker(1, {.5f, 0, 0}, {.5f, 0, 0}, .4f, 2, bodies) == 2);
+
+    std::vector<NpcCollisionBody> spread;
+    for (ActorId i = 1; i <= 500; ++i)
+        spread.push_back({i, {static_cast<float>(i) * 10 - 100, 0, -3}, NpcCollision::Radius, 1.8f});
+    NpcCollisionGrid grid;
+    grid.Build(spread);
+    assert(grid.Blocker(999, {-93, 0, -3}, {-87, 0, -3}, .24f, 1.8f) == 1);
+    assert(grid.Candidates() < 10); // Distant residents are not collision candidates.
+    assert(grid.Blocker(999, {-93, 0, 0}, {-87, 0, 0}, .24f, 1.8f) == 0);
+    grid.Update(1, {-20, 0, 5});
+    assert(grid.Blocker(999, {-93, 0, -3}, {-87, 0, -3}, .24f, 1.8f) == 0);
+    assert(grid.Blocker(999, {-22, 0, 5}, {-18, 0, 5}, .24f, 1.8f) == 1);
+    assert(grid.Neighbors(999, {-20, 0, 5}, 2.2f, 8).size() == 1);
+    assert(grid.Neighbors(1, {-20, 0, 5}, 2.2f, 8).empty());
+    // Spatial sweep agrees with brute force even across negative cells and long steps.
+    for (int x = -110; x < 110; x += 3)
+        assert((grid.Blocker(999, {static_cast<float>(x), 0, -3}, {static_cast<float>(x + 12), 0, -3}, .4f, 2) != 0) ==
+               (NpcCollision::Blocker(999, {static_cast<float>(x), 0, -3}, {static_cast<float>(x + 12), 0, -3},
+                                       .4f, 2, std::vector<NpcCollisionBody>(spread.begin() + 1, spread.end())) != 0));
+    grid.Build({{5, {3.1f, 0, 0}, 1.5f, 2}});
+    assert(grid.Blocker(2, {1.5f, 0, 0}, {1.5f, 0, 0}, .24f, 2) == 5); // Include large neighboring bodies.
 
     const std::vector<NpcNavNode> graph = {
         {{0, 0, 0}, {1, 2}}, {{2, 0, 0}, {0, 3}}, {{0, 0, 2}, {0, 3}}, {{2, 0, 2}, {1, 2}}};
@@ -181,4 +209,95 @@ int main()
     assert(schedule.Destination(18 * 60) == 2);
     assert(schedule.Destination(21 * 60) == 0);
     assert(schedule.Destination(1440 + 8 * 60) == 1);
+
+    NpcState walker, repeat;
+    walker.occupation = repeat.occupation = NpcOccupation::None;
+    NpcSimulation::ConfigureStreetLife(walker, 71);
+    NpcSimulation::ConfigureStreetLife(repeat, 71);
+    assert(walker.autonomous && walker.personality == repeat.personality && walker.interest == repeat.interest);
+    assert(walker.random == repeat.random && walker.laneOffset >= .28f && walker.laneOffset <= .4f);
+    walker.interest = NpcInterest::Equipment;
+    assert(NpcSimulation::VisitWeight(walker, NpcWorkplace::Workshop) >
+           NpcSimulation::VisitWeight(walker, NpcWorkplace::Shop));
+    walker.occupation = NpcOccupation::Explorer;
+    assert(NpcSimulation::VisitWeight(walker, NpcWorkplace::Guild) >
+           NpcSimulation::VisitWeight(walker, NpcWorkplace::Inn));
+    walker.visiting = NpcWorkplace::Shop;
+    walker.personality = NpcPersonality::Practical;
+    const float practicalPause = NpcSimulation::VisitDuration(walker);
+    walker.personality = NpcPersonality::Curious;
+    assert(NpcSimulation::VisitDuration(walker) > practicalPause);
+
+    walker.node = 0;
+    walker.position = graph[0].position;
+    walker.route = {0, 1};
+    repeat.route = {1, 0};
+    repeat.laneOffset = walker.laneOffset = .32f;
+    const auto right = NpcSimulation::RoutePoint(walker, graph, 1);
+    const auto left = NpcSimulation::RoutePoint(repeat, graph, 0);
+    assert(right.z < 0 && left.z > 0 && left.z - right.z > 2 * NpcCollision::Radius);
+    assert(!NpcCollision::Blocker(1, {-2, 0, right.z}, {2, 0, right.z}, NpcCollision::Radius, 2,
+                                  {{2, {0, 0, left.z}, NpcCollision::Radius, 2}}));
+    walker.goalNode = 1;
+    walker.visiting = NpcWorkplace::Workshop;
+    walker.activity = NpcActivity::Travelling;
+    NpcSimulation::Advance(walker, graph, 100);
+    assert(walker.activity == NpcActivity::Browsing && walker.node == 1);
+
+    std::vector<NpcNavNode> streets;
+    std::vector<size_t> points;
+    for (size_t i = 0; i < 12; ++i)
+    {
+        const float angle = static_cast<float>(i) * 6.2831853f / 12;
+        streets.push_back({{12 * std::cos(angle), 0, 12 * std::sin(angle)}, {(i + 11) % 12, (i + 1) % 12}});
+        points.push_back(i);
+    }
+    streets.push_back({{0, 0, 0}, {}}); // A fixed service post must never be selected for roaming.
+    points.push_back(12);
+    walker.node = 0;
+    walker.previousGoal = 1;
+    walker.position = streets[0].position;
+    const std::vector<NpcVisitPoint> visits = {{2, NpcWorkplace::Workshop}, {3, NpcWorkplace::Shop}};
+    for (int i = 0; i < 64; ++i)
+    {
+        const size_t chosen = NpcSimulation::ChooseStreetGoal(walker, streets, points, visits);
+        assert(chosen == streets.size() || (chosen < 12 && chosen != 0 && chosen != 1));
+    }
+    walker.actor = 10;
+    repeat.actor = 11;
+    walker.position = {0, 0, 0};
+    repeat.position = {1.2f, 0, 0};
+    walker.moving = repeat.moving = false;
+    walker.waiting = repeat.waiting = false;
+    walker.activity = repeat.activity = NpcActivity::Rest;
+    walker.socialAfter = repeat.socialAfter = 0;
+    assert(NpcSimulation::BeginChat(walker, repeat));
+    assert(walker.socialPartner == repeat.actor && repeat.socialPartner == walker.actor);
+    assert(walker.activity == NpcActivity::Chatting && walker.holdFor >= 2 && walker.holdFor < 3.5f);
+    assert(walker.socialTopic + 1 == repeat.socialTopic && !NpcSimulation::BeginChat(walker, repeat));
+    NpcSimulation::EndChat(walker);
+    NpcSimulation::EndChat(repeat);
+    assert(!walker.socialPartner && !repeat.socialPartner && !NpcSimulation::CanChat(walker)); // Cooldown survives.
+    service.autonomous = true;
+    service.socialAfter = 0;
+    service.activity = NpcActivity::Rest;
+    assert(!NpcSimulation::CanChat(service)); // Fixed staff cannot leave their service posts.
+
+    walker.occupation = NpcOccupation::Mage;
+    walker.places[1] = 0;
+    walker.node = 0;
+    walker.position = streets[0].position;
+    for (int i = 0; i < 64; ++i)
+    {
+        const size_t chosen = NpcSimulation::ChooseStreetGoal(walker, streets, points, visits);
+        assert(chosen == streets.size() ||
+               std::hypot(streets[chosen].position.x - streets[0].position.x,
+                          streets[chosen].position.z - streets[0].position.z) <= 20);
+    }
+    std::vector<NpcNavNode> chain;
+    for (size_t i = 0; i < NpcCrowd::PathExpansionLimit + 3; ++i)
+        chain.push_back({{static_cast<float>(i), 0, 0}, {i + 1}});
+    chain.back().neighbors.clear();
+    NpcState bounded;
+    assert(!NpcSimulation::PlanNode(bounded, chain, chain.size() - 1)); // Expansion budget prevents long bursts.
 }

@@ -69,6 +69,12 @@ public:
         return m_visibleNpcs;
     }
 
+    float NpcUpdateMilliseconds() const { return m_npcUpdateMs; }
+    size_t NpcPathSearchCount() const { return m_npcPathSearches; }
+    size_t NpcDecisionCount() const { return m_npcDecisions; }
+    size_t NpcSocialCheckCount() const { return m_npcSocialChecks; }
+    size_t NpcCollisionCandidateCount() const { return m_npcCollisionGrid.Candidates(); }
+
     size_t WaitingNpcCount() const
     {
         size_t count = 0;
@@ -523,6 +529,7 @@ private:
     void UpdateNpcs(float dt);
     std::vector<NpcCollisionBody> NpcBodies(bool includePlayer) const;
     bool NpcPlayerClear(V from, V to, float radius, float height) const;
+    bool NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to) const;
     void DrawNpcs();
     void DrawNpcHud();
 
@@ -576,6 +583,10 @@ private:
     struct NpcBlock
     {
         std::vector<NpcNavNode> graph;
+        std::vector<size_t> streets;
+        std::vector<NpcVisitPoint> visits;
+        std::vector<Road> roads;
+        std::vector<V> boundary;
     };
 
     std::vector<NpcBlock> m_npcBlocks;
@@ -583,6 +594,9 @@ private:
     double m_gameMinutes = 6 * 60 + 50;
     bool m_npcPaused = false;
     size_t m_visibleNpcs = 0;
+    NpcCollisionGrid m_npcCollisionGrid;
+    size_t m_npcUpdateCursor = 0, m_npcPathSearches = 0, m_npcSocialChecks = 0, m_npcDecisions = 0;
+    float m_npcUpdateMs = 0;
 
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);

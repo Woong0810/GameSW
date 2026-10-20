@@ -26,7 +26,13 @@ std::wstring Profile(const NpcState &npc)
 std::wstring Greeting(const NpcState &npc)
 {
     if (npc.waiting)
-        return L"앞이 조금 막혔군요. 길이 열리면 다시 가려고 합니다.";
+        return L"잠깐 돌아갈 길을 살펴보고 있습니다.";
+
+    if (npc.activity == NpcActivity::Chatting)
+        return L"이웃과 이야기를 나누고 있었습니다. 무슨 일이신가요?";
+
+    if (npc.activity == NpcActivity::Browsing)
+        return std::wstring(L"지금은 ") + NpcVisitName(npc.visiting) + L" 중입니다.";
 
     if (npc.activity == NpcActivity::Travelling)
         return L"지금 이동 중입니다. 무슨 일이신가요?";
@@ -45,6 +51,10 @@ std::wstring Information(const NpcState &npc)
     if (NpcOccupationIsStationary(npc.occupation))
         return std::wstring(NpcOccupationDetails(npc.occupation).information) +
                L"\n고정 시설 NPC · 출퇴근·휴식 이동 없음";
+    if (npc.autonomous)
+        return std::wstring(NpcOccupationDetails(npc.occupation).information) + L"\n성격: " +
+               NpcPersonalityName(npc.personality) + L" · 관심사: " + NpcInterestName(npc.interest) +
+               L"\n정해진 출퇴근 없이 산책·시설 방문·짧은 잡담을 합니다.";
     std::wostringstream text;
     const auto time = [&](int minutes) {
         text << std::setfill(L'0') << std::setw(2) << minutes / 60 << L":" << std::setw(2) << minutes % 60;
@@ -158,6 +168,15 @@ void PrototypeWorld::InteractNpc()
 
     if (!m_dialogueNpc)
     {
+        if (found->socialPartner)
+        {
+            const auto partner = std::find_if(m_npcs.begin(), m_npcs.end(), [&](const NpcState &npc) {
+                return npc.actor == found->socialPartner;
+            });
+            if (partner != m_npcs.end() && partner->socialPartner == found->actor)
+                NpcSimulation::EndChat(*partner);
+            NpcSimulation::EndChat(*found);
+        }
         m_dialogueNpc = target;
         m_dialoguePage = 0;
         m_dialogueRole = Profile(*found);

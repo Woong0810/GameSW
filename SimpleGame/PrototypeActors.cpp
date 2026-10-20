@@ -59,6 +59,9 @@ void PrototypeWorld::ResetActors()
 
     m_npcs.clear();
     m_npcBlocks.clear();
+    m_npcCollisionGrid.Build({});
+    m_npcUpdateCursor = m_npcPathSearches = m_npcSocialChecks = m_npcDecisions = 0;
+    m_npcUpdateMs = 0;
     m_gameMinutes = 6 * 60 + 50;
     m_npcPaused = false;
     m_visibleNpcs = 0;

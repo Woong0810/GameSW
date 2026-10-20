@@ -2,6 +2,7 @@
 #include "Actor.h"
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -45,7 +46,9 @@ enum class NpcActivity
     Work,
     Rest,
     Travelling,
-    Unreachable
+    Unreachable,
+    Browsing,
+    Chatting
 };
 
 struct NpcSchedule
@@ -81,6 +84,15 @@ enum class NpcOccupation
 
 enum class NpcRaceAccess { All, HumanOnly, DwarfOnly, HumanOrBeastman };
 enum class NpcMobility { Stationary, DailyRoutine };
+enum class NpcPersonality { Sociable, Reserved, Curious, Practical };
+enum class NpcInterest { Shopping, Food, Equipment, Faith, Leisure, Arcane };
+
+namespace NpcCrowd
+{
+inline constexpr size_t BlockCapacity = 48, PlazaCapacity = 32;
+inline constexpr int PathBudget = 4, DecisionBudget = 8, SocialBudget = 4, SocialPairLimit = 6;
+inline constexpr size_t PathExpansionLimit = 512;
+}
 
 // Daily schedules are game design values; stationary occupations keep schedule fields unused (zero).
 struct NpcOccupationInfo
@@ -116,6 +128,14 @@ struct NpcNavNode
     std::vector<size_t> neighbors;
 };
 
+struct NpcVisitPoint
+{
+    size_t node;
+    NpcWorkplace place;
+    ActorId building = 0;
+    ActorVector entrance{};
+};
+
 struct NpcState
 {
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
@@ -133,7 +153,18 @@ struct NpcState
     bool female = false;
     int outfit = 0; // Vest/shirt, tunic, apron, short coat; independent of tribe.
     NpcSchedule schedule;
-    std::array<size_t, 3> places{}; // Home, work, rest: outdoor approach points.
+    // Autonomous street life is independent of the legacy commute schedule.
+    bool autonomous = false;
+    NpcPersonality personality = NpcPersonality::Reserved;
+    NpcInterest interest = NpcInterest::Leisure;
+    std::uint32_t random = 1;
+    size_t goalNode = 0, previousGoal = static_cast<size_t>(-1);
+    NpcWorkplace visiting = NpcWorkplace::PublicSpace;
+    ActorVector visitFacing{};
+    ActorId socialPartner = 0;
+    unsigned socialTopic = 0;
+    float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
+    std::array<size_t, 3> places{}; // Legacy home/work/rest; autonomous NPCs use spawn + mage anchor only.
     std::vector<size_t> route;
 
     ActorVector position;
@@ -146,7 +177,7 @@ struct NpcState
     NpcActivity activity = NpcActivity::Home;
 };
 
-// Pure schedule/path logic. Rendering, actor ownership and city geometry stay outside.
+// Pure legacy schedule, bounded path and autonomous behavior rules; no renderer/actor mutation.
 class NpcSimulation
 {
 public:
@@ -157,4 +188,19 @@ public:
                          const EdgeClear &clear = {});
     static void Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds);
     static void Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination);
+    static void ConfigureStreetLife(NpcState &npc, std::uint32_t seed);
+    static std::uint32_t Random(NpcState &npc);
+    static unsigned VisitWeight(const NpcState &npc, NpcWorkplace place);
+    static size_t ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNode> &graph,
+                                   const std::vector<size_t> &streets, const std::vector<NpcVisitPoint> &visits);
+    static float VisitDuration(const NpcState &npc);
+    static ActorVector RoutePoint(const NpcState &npc, const std::vector<NpcNavNode> &graph, size_t cursor);
+    static bool CanChat(const NpcState &npc);
+    static bool BeginChat(NpcState &a, NpcState &b);
+    static void EndChat(NpcState &npc);
 };
+
+const wchar_t *NpcPersonalityName(NpcPersonality personality);
+const wchar_t *NpcInterestName(NpcInterest interest);
+const wchar_t *NpcVisitName(NpcWorkplace workplace);
+const wchar_t *NpcSocialLine(const NpcState &npc);

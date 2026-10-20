@@ -11,7 +11,7 @@ namespace
 // Not in Occupations[]: citizenship and a passerby life role are not professions.
 constexpr NpcOccupationInfo Passerby = {
     L"일반 행인", NpcRole::Worker, NpcWorkplace::PublicSpace, {540, 1080, 1260}, L"거리 구경",
-    L"시장과 광장을 둘러보는 중입니다. 쉬었다가 집으로 돌아갈 생각이에요.",
+    L"거리를 걷다가 마음에 드는 가게가 있으면 둘러보고 있습니다.",
     NpcRaceAccess::All, NpcMobility::DailyRoutine};
 constexpr NpcOccupationInfo Occupations[] = {
     {L"탐험가", NpcRole::Explorer, NpcWorkplace::SupplyPoint, {360, 1020, 1200}, L"원정 준비",
@@ -157,16 +157,22 @@ bool NpcSimulation::PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph
     std::vector<size_t> parent(graph.size(), missing);
     using Entry = std::pair<float, size_t>;
     std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+    const auto heuristic = [&](size_t node) {
+        return std::hypot(graph[node].position.x - graph[target].position.x,
+                          graph[node].position.z - graph[target].position.z);
+    };
     distance[npc.node] = 0;
-    open.push({0, npc.node});
+    open.push({heuristic(npc.node), npc.node});
+    size_t expanded = 0;
 
-    while (!open.empty())
+    while (!open.empty() && expanded < NpcCrowd::PathExpansionLimit)
     {
         const auto current = open.top();
         open.pop();
 
-        if (current.first > distance[current.second])
+        if (current.first > distance[current.second] + heuristic(current.second))
             continue;
+        ++expanded;
 
         if (current.second == target)
             break;
@@ -183,14 +189,14 @@ bool NpcSimulation::PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph
             if (clear && !clear(a, b))
                 continue;
 
-            const float cost = current.first + std::hypot(a.x - b.x, a.z - b.z);
+            const float cost = distance[current.second] + std::hypot(a.x - b.x, a.z - b.z);
 
             if (cost >= distance[next])
                 continue;
 
             distance[next] = cost;
             parent[next] = current.second;
-            open.push({cost, next});
+            open.push({cost + heuristic(next), next});
         }
     }
 
@@ -230,7 +236,7 @@ void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph,
             return;
         }
 
-        const auto target = graph[next].position;
+        const auto target = RoutePoint(npc, graph, npc.routeCursor);
         const float dx = target.x - npc.position.x, dz = target.z - npc.position.z, length = std::hypot(dx, dz);
 
         if (length > .0001f)
@@ -252,9 +258,204 @@ void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph,
     }
 
     if (npc.routeCursor == npc.route.size())
-        npc.activity = npc.destination == 0   ? NpcActivity::Home
+        npc.activity = npc.autonomous ? (npc.visiting == NpcWorkplace::PublicSpace ? NpcActivity::Rest : NpcActivity::Browsing)
+                       : npc.destination == 0   ? NpcActivity::Home
                        : npc.destination == 1 ? NpcActivity::Work
                                               : NpcActivity::Rest;
+}
+
+std::uint32_t NpcSimulation::Random(NpcState &npc)
+{
+    auto x = npc.random ? npc.random : 1u;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    return npc.random = x;
+}
+
+void NpcSimulation::ConfigureStreetLife(NpcState &npc, std::uint32_t seed)
+{
+    npc.random = (seed + 1u) * 747796405u + 2891336453u;
+    npc.personality = static_cast<NpcPersonality>(Random(npc) % 4);
+    npc.interest = static_cast<NpcInterest>(Random(npc) % 6);
+    npc.autonomous = !NpcOccupationIsStationary(npc.occupation);
+    // Opposite travel directions get opposite lateral offsets, plus a small personal variation.
+    npc.laneOffset = npc.autonomous ? .28f + (Random(npc) % 13) * .01f : 0;
+    npc.socialAfter = 5.f + Random(npc) % 25;
+    npc.decisionAfter = (Random(npc) % 10) * .1f;
+}
+
+unsigned NpcSimulation::VisitWeight(const NpcState &npc, NpcWorkplace place)
+{
+    unsigned weight = 1;
+    if ((npc.interest == NpcInterest::Shopping && place == NpcWorkplace::Shop) ||
+        (npc.interest == NpcInterest::Food && place == NpcWorkplace::Inn) ||
+        (npc.interest == NpcInterest::Equipment && place == NpcWorkplace::Workshop) ||
+        (npc.interest == NpcInterest::Faith && place == NpcWorkplace::Temple) ||
+        (npc.interest == NpcInterest::Leisure && place == NpcWorkplace::PublicSpace) ||
+        (npc.interest == NpcInterest::Arcane && place == NpcWorkplace::MageTower))
+        weight += 10;
+    if (npc.occupation == NpcOccupation::Explorer &&
+        (place == NpcWorkplace::Workshop || place == NpcWorkplace::Shop || place == NpcWorkplace::Guild))
+        weight += 6;
+    if (npc.occupation == NpcOccupation::Mage && place == NpcWorkplace::MageTower)
+        weight += 40;
+    return weight;
+}
+
+size_t NpcSimulation::ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNode> &graph,
+                                      const std::vector<size_t> &streets, const std::vector<NpcVisitPoint> &visits)
+{
+    const auto valid = [&](size_t node) {
+        if (node >= graph.size() || node == npc.node || node == npc.previousGoal || graph[node].neighbors.empty())
+            return false;
+        if (npc.occupation == NpcOccupation::Mage && npc.places[1] < graph.size())
+        {
+            const auto a = graph[npc.places[1]].position, b = graph[node].position;
+            if (std::hypot(a.x - b.x, a.z - b.z) > 20)
+                return false;
+        }
+        return true;
+    };
+    const unsigned baseChance = npc.personality == NpcPersonality::Practical ? 65u :
+                                npc.personality == NpcPersonality::Curious ? 55u : 35u;
+    const unsigned visitChance = npc.interest == NpcInterest::Leisure ? baseChance / 2 : baseChance;
+    size_t selected = graph.size();
+    npc.visiting = NpcWorkplace::PublicSpace;
+    if (!visits.empty() && Random(npc) % 100 < visitChance)
+    {
+        unsigned total = 0;
+        for (const auto &visit : visits)
+        {
+            if (!valid(visit.node))
+                continue;
+            const unsigned weight = VisitWeight(npc, visit.place);
+            total += weight;
+            if (Random(npc) % total < weight)
+            {
+                selected = visit.node;
+                npc.visiting = visit.place;
+                npc.visitFacing = visit.entrance;
+            }
+        }
+    }
+    if (selected == graph.size() && !streets.empty())
+    {
+        // Bounded random sampling, not a scan/path search for every point in the city.
+        for (int attempt = 0; attempt < 16; ++attempt)
+        {
+            const size_t node = streets[Random(npc) % streets.size()];
+            if (!valid(node))
+                continue;
+            const float distance = std::hypot(graph[node].position.x - npc.position.x,
+                                               graph[node].position.z - npc.position.z);
+            if (distance > 5)
+            {
+                selected = node;
+                break;
+            }
+        }
+    }
+    return selected;
+}
+
+float NpcSimulation::VisitDuration(const NpcState &npc)
+{
+    if (npc.visiting == NpcWorkplace::PublicSpace)
+        return .3f + static_cast<float>(npc.random % 10) * .1f;
+    return (npc.personality == NpcPersonality::Curious ? 3.f : 1.5f) + (npc.random % 20) * .1f;
+}
+
+ActorVector NpcSimulation::RoutePoint(const NpcState &npc, const std::vector<NpcNavNode> &graph, size_t cursor)
+{
+    const size_t node = npc.route[cursor];
+    auto p = graph[node].position;
+    if (npc.laneOffset <= 0 || npc.route.size() < 2)
+        return p;
+    const auto a = graph[npc.route[cursor ? cursor - 1 : 0]].position;
+    const auto b = graph[npc.route[cursor ? cursor : 1]].position;
+    const float dx = b.x - a.x, dz = b.z - a.z, length = std::hypot(dx, dz);
+    if (length > .0001f)
+    {
+        p.x += dz / length * npc.laneOffset;
+        p.z -= dx / length * npc.laneOffset;
+    }
+    return p;
+}
+
+const wchar_t *NpcPersonalityName(NpcPersonality personality)
+{
+    constexpr const wchar_t *names[] = {L"사교적", L"과묵함", L"호기심 많음", L"실용적"};
+    return names[static_cast<size_t>(personality) % 4];
+}
+
+bool NpcSimulation::CanChat(const NpcState &npc)
+{
+    return npc.autonomous && !NpcOccupationIsStationary(npc.occupation) && !npc.socialPartner &&
+           npc.socialAfter <= 0 && !npc.moving && !npc.waiting &&
+           (npc.activity == NpcActivity::Rest || npc.activity == NpcActivity::Browsing);
+}
+
+bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
+{
+    if (!a.actor || !b.actor || a.actor == b.actor || !CanChat(a) || !CanChat(b))
+        return false;
+    const float dx = b.position.x - a.position.x, dz = b.position.z - a.position.z;
+    if (std::hypot(dx, dz) < .5f || std::hypot(dx, dz) > 2.2f)
+        return false;
+    a.socialPartner = b.actor;
+    b.socialPartner = a.actor;
+    const unsigned topic = a.occupation == NpcOccupation::Explorer || b.occupation == NpcOccupation::Explorer ? 2u :
+                           a.interest == NpcInterest::Food || b.interest == NpcInterest::Food ? 4u :
+                           Random(a) % 2 ? 0u : 6u;
+    a.socialTopic = topic;
+    b.socialTopic = topic + 1;
+    a.holdFor = b.holdFor = 2.f + (Random(a) % 15) * .1f;
+    a.socialAfter = (a.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(a) % 15;
+    b.socialAfter = (b.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(b) % 15;
+    a.activity = b.activity = NpcActivity::Chatting;
+    a.yaw = -std::atan2(dx, dz);
+    b.yaw = -std::atan2(-dx, -dz);
+    a.route.clear();
+    b.route.clear();
+    return true;
+}
+
+void NpcSimulation::EndChat(NpcState &npc)
+{
+    npc.socialPartner = 0;
+    npc.holdFor = 0;
+    npc.activity = npc.visiting == NpcWorkplace::PublicSpace ? NpcActivity::Rest : NpcActivity::Browsing;
+    npc.decisionAfter = .15f;
+}
+
+const wchar_t *NpcInterestName(NpcInterest interest)
+{
+    constexpr const wchar_t *names[] = {L"쇼핑", L"음식", L"장비", L"신앙", L"산책", L"마법"};
+    return names[static_cast<size_t>(interest) % 6];
+}
+
+const wchar_t *NpcVisitName(NpcWorkplace workplace)
+{
+    switch (workplace)
+    {
+    case NpcWorkplace::Shop: return L"가게 둘러보기";
+    case NpcWorkplace::Workshop: return L"장비 구경";
+    case NpcWorkplace::Inn: return L"여관·식사 방문";
+    case NpcWorkplace::Guild: return L"길드 방문";
+    case NpcWorkplace::Temple: return L"신전 방문";
+    case NpcWorkplace::MageTower: return L"마탑 방문";
+    default: return L"거리 산책";
+    }
+}
+
+const wchar_t *NpcSocialLine(const NpcState &npc)
+{
+    constexpr const wchar_t *lines[] = {L"시장에 새 물건이 들어왔대.", L"나도 한번 둘러봐야겠군.",
+                                      L"원정 준비는 잘 되고 있어?", L"장비부터 점검해야겠어.",
+                                      L"근처에서 식사라도 할까?", L"좋아, 여관 쪽으로 가 보자.",
+                                      L"오늘 광장이 제법 붐비네.", L"날씨가 좋아 걷기 좋군."};
+    return lines[npc.socialTopic % 8];
 }
 
 void NpcSimulation::Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination)

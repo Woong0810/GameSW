@@ -33,6 +33,7 @@ std::array<bool, 256> keys = {};
 std::chrono::steady_clock::time_point lastTick;
 bool showPerformance = true, vsync = false;
 double sampleSeconds = 0, updateMs = 0, renderMs = 0, swapMs = 0, maxFrameMs = 0;
+double sampleNpcMs = 0, maxNpcMs = 0;
 unsigned sampleFrames = 0;
 size_t sampleDrawCalls = 0, minDrawCalls = 0, maxDrawCalls = 0;
 
@@ -82,6 +83,8 @@ void Display()
     renderMs += std::chrono::duration<double, std::milli>(rendered - updated).count();
     swapMs += std::chrono::duration<double, std::milli>(done - swapping).count();
     maxFrameMs = (std::max)(maxFrameMs, interval * 1000);
+    sampleNpcMs += world->NpcUpdateMilliseconds();
+    maxNpcMs = (std::max)(maxNpcMs, static_cast<double>(world->NpcUpdateMilliseconds()));
 
     if (sampleSeconds >= .5)
     {
@@ -102,11 +105,16 @@ void Display()
                    << " MODELS=" << world->BuildingModelCount() << " PLACED=" << world->BuildingPlacementCount()
                    << " PROPS=" << world->InteriorPropCount() << " NPC=" << world->VisibleNpcCount() << "/"
                    << world->NpcCount() << " NPC WAIT=" << world->WaitingNpcCount()
+                   << " NPC MS avg/max=" << std::setprecision(2) << sampleNpcMs / sampleFrames << "/" << maxNpcMs
+                   << " PATH=" << world->NpcPathSearchCount()
+                   << " DECISION=" << world->NpcDecisionCount()
+                   << " SOCIAL=" << world->NpcSocialCheckCount() << " BODY CAND=" << world->NpcCollisionCandidateCount()
                    << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC=" << (vsync ? "ON" : "OFF");
             std::cout << report.str() << '\n';
         }
 
         sampleSeconds = updateMs = renderMs = swapMs = maxFrameMs = 0;
+        sampleNpcMs = maxNpcMs = 0;
         sampleFrames = 0;
         sampleDrawCalls = minDrawCalls = maxDrawCalls = 0;
     }
