@@ -374,17 +374,98 @@ int main()
                 {other.x - p.position.x, 0, other.z - p.position.z}, {0, 0, pair[1 - i].speed}, .48f};
             p.avoidanceTarget = NpcSimulation::CrowdOffset(p.actor, north, p.speed, .48f,
                 p.avoidance, p.avoidanceTarget, &neighbor, 1);
-            const float step = (std::max)(-NpcCrowd::SidestepSpeed / 60,
-                (std::min)(NpcCrowd::SidestepSpeed / 60, p.avoidanceTarget - p.avoidance));
-            p.avoidance += step;
-            p.position.x += step;
-            NpcSimulation::Advance(p, corridor, 1.f / 60);
+            NpcSimulation::AdvanceStreet(p, corridor, 1.f / 60, [](ActorVector, ActorVector) { return true; });
             assert(p.activity == NpcActivity::Travelling && p.goalNode == 1 && p.route.size() == 2);
         }
     }
     assert(std::hypot(pair[0].position.x - pair[1].position.x,
                       pair[0].position.z - pair[1].position.z) >= .96f);
     assert(pair[0].position.z > 2.5f && pair[1].position.z > 2.5f); // No waiting or forward speed penalty.
+
+    // A held crowd target/zero lateral delta must not pin the NPC against the front of a prop.
+    // Clearance boxes below already include the body radius, just like NpcStreetClear's sweep.
+    const auto propClear = [](ActorVector a, ActorVector b) {
+        a.x -= 1.2f; a.z -= 2;
+        b.x -= 1.2f; b.z -= 2;
+        return NpcCollision::BoxClear(a, b, .6f, 1.f, true);
+    };
+    for (float tick : {1.f / 60, .25f}) // Near frame updates and distant 4 Hz simulation.
+    {
+        NpcState pinned = pair[0];
+        pinned.position = {1.02f, 0, .99f};
+        pinned.node = 0;
+        pinned.routeCursor = 1;
+        pinned.avoidance = pinned.avoidanceTarget = .7f;
+        pinned.avoidanceRecovery = 0;
+        const auto route = pinned.route;
+        float inwardTravel = 0;
+        for (int frame = 0; frame < static_cast<int>(5 / tick); ++frame)
+        {
+            const auto previous = pinned.position;
+            pinned.avoidanceTarget = .7f; // A nearby parallel walker persists, not just a one-frame event.
+            NpcSimulation::AdvanceStreet(pinned, corridor, tick, propClear);
+            inwardTravel += (std::max)(0.f, previous.x - pinned.position.x);
+            assert(propClear(pinned.position, pinned.position)); // Accepted legs, not their corner-cutting chord.
+            assert(pinned.route == route && pinned.goalNode == 1 && pinned.activity == NpcActivity::Travelling);
+            assert(!pinned.waiting && std::abs(pinned.position.x - previous.x) <=
+                   (NpcCrowd::SidestepSpeed + pinned.speed) * tick + .0001f);
+        }
+        assert(inwardTravel > .4f && pinned.position.z > 4); // Escapes without replan, destination change or teleport.
+    }
+    // Old clearance-margin overlap can escape, but cannot move deeper, tangentially, or through a box.
+    assert(NpcCollision::BoxClear({.99f, 0, 0}, {1.05f, 0, 0}, 1, 1, true));
+    assert(!NpcCollision::BoxClear({.99f, 0, 0}, {.95f, 0, 0}, 1, 1, true));
+    assert(!NpcCollision::BoxClear({.99f, 0, 0}, {.99f, 0, .1f}, 1, 1, true));
+    assert(!NpcCollision::BoxClear({.99f, 0, 0}, {1.05f, 0, 0}, 1, 1)); // Social sight stays strict.
+    assert(!NpcCollision::BoxClear({-2, 0, 0}, {2, 0, 0}, .01f, 1, true)); // A thin post cannot be skipped.
+    assert(NpcCollision::BoxClear({-2, 0, 1}, {2, 0, 1}, 1, 1)); // Tangency is not penetration.
+    assert(NpcCollision::BoxClear({2, 0, 2}, {2, 0, 2}, 1, 1));
+    NpcState embedded = pair[0];
+    embedded.position = {.61f, 0, 2}; // 1 cm inside the prop's left clearance margin.
+    embedded.avoidance = embedded.avoidanceTarget = .29f;
+    embedded.routeCursor = 1;
+    for (int i = 0; i < 240; ++i)
+        NpcSimulation::AdvanceStreet(embedded, corridor, 1.f / 60, propClear);
+    assert(embedded.position.z > 3.5f);
+    const NpcWalkArea rotatedPaving = {{0, 0, 0}, {2, 0, 2}, {-2, 0, 2}};
+    assert(rotatedPaving.OutsideDistance({0, 0, 1}) < .0001f);
+    assert(std::abs(rotatedPaving.OutsideDistance({2, 0, 0}) - std::sqrt(2.f)) < .0001f);
+
+    // Per-leg sweeps allow a valid corner whose chord hits a prop, and veto a genuinely blocked leg.
+    const std::vector<NpcNavNode> corner = {{{0, 0, 0}, {1}}, {{0, 0, 2}, {0, 2}}, {{2, 0, 2}, {1}}};
+    NpcState turning;
+    turning.autonomous = true;
+    turning.activity = NpcActivity::Travelling;
+    turning.route = {0, 1, 2};
+    turning.routeCursor = 1;
+    turning.position = {0, 0, 1.8f};
+    const auto cornerClear = [](ActorVector a, ActorVector b) {
+        a.x -= .1f; a.z -= 1.9f;
+        b.x -= .1f; b.z -= 1.9f;
+        return NpcCollision::BoxClear(a, b, .04f, .04f);
+    };
+    assert(!cornerClear(turning.position, {.22f, 0, 2})); // Old single-chord check falsely rejected this turn.
+    NpcSimulation::AdvanceStreet(turning, corner, .3f, cornerClear);
+    assert(turning.node == 1 && turning.routeCursor == 2 && turning.position.x > .2f);
+    turning.position = {0, 0, 1.8f};
+    turning.node = 0;
+    turning.routeCursor = 1;
+    NpcSimulation::AdvanceStreet(turning, corner, .3f, [](ActorVector a, ActorVector b) {
+        a.z -= 1.9f; b.z -= 1.9f;
+        return NpcCollision::BoxClear(a, b, .04f, .04f);
+    });
+    assert(turning.node == 0 && turning.routeCursor == 1 && turning.position.z == 1.8f);
+    // Player collision is supplied separately from other NPCs and is checked on every accepted leg.
+    NpcState playerBlocked = pair[0];
+    playerBlocked.position = {.32f, 0, .3f};
+    playerBlocked.avoidance = playerBlocked.avoidanceTarget = 0;
+    playerBlocked.routeCursor = 1;
+    const std::vector<NpcCollisionBody> playerProxy = {{999, {.32f, 0, 1}, .4f, 2}};
+    for (int i = 0; i < 120; ++i)
+        NpcSimulation::AdvanceStreet(playerBlocked, corridor, 1.f / 60, [&](ActorVector a, ActorVector b) {
+            return !NpcCollision::Blocker(playerBlocked.actor, a, b, NpcCollision::Radius, 2, playerProxy);
+        });
+    assert(std::hypot(playerBlocked.position.x - .32f, playerBlocked.position.z - 1) >= .64f - .0001f);
 
     NpcState passingA, passingB;
     passingA.actor = 40;

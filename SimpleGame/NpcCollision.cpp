@@ -3,6 +3,30 @@
 #include <algorithm>
 #include <cmath>
 
+bool NpcCollision::BoxClear(ActorVector from, ActorVector to, float halfWidth, float halfDepth, bool allowEscape)
+{
+    const float dx = to.x - from.x, dz = to.z - from.z;
+    const float px = halfWidth - std::abs(from.x), pz = halfDepth - std::abs(from.z);
+    if (px > 0 && pz > 0)
+    {
+        // An old frame/debug placement may start just inside the clearance margin. Only motion
+        // monotonically away through a nearest face is allowed, never deeper/tangential motion.
+        return allowEscape && ((px <= pz + .00001f && from.x * dx >= 0 && std::abs(dx) > .000001f) ||
+                               (pz <= px + .00001f && from.z * dz >= 0 && std::abs(dz) > .000001f));
+    }
+    float enter = 0, leave = 1;
+    const auto axis = [&](float start, float delta, float half) {
+        if (std::abs(delta) < .0000001f)
+            return std::abs(start) < half;
+        float a = (-half - start) / delta, b = (half - start) / delta;
+        if (a > b) std::swap(a, b);
+        enter = (std::max)(enter, a);
+        leave = (std::min)(leave, b);
+        return enter < leave;
+    };
+    return !(axis(from.x, dx, halfWidth) && axis(from.z, dz, halfDepth) && enter < leave);
+}
+
 ActorId NpcCollision::Blocker(ActorId self, ActorVector from, ActorVector to, float radius, float height,
                               const std::vector<NpcCollisionBody> &bodies)
 {

@@ -539,7 +539,7 @@ private:
     void UpdateNpcs(float dt);
     std::vector<NpcCollisionBody> NpcBodies(bool includePlayer) const;
     bool NpcPlayerClear(V from, V to, float radius, float height) const;
-    bool NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to) const;
+    bool NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to, bool allowEscape = false) const;
     void DrawNpcs();
     void DrawNpcHud();
 

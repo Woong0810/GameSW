@@ -145,6 +145,7 @@ struct NpcWalkArea
 {
     ActorVector origin, u, v; // Orthogonal full-edge vectors of an authored paving rectangle.
     bool Contains(ActorVector point, float radius) const;
+    float OutsideDistance(ActorVector point) const;
     std::vector<ActorVector> Samples(float spacing, float radius) const;
 };
 
@@ -203,6 +204,7 @@ struct NpcState
     unsigned socialTopic = 0;
     float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
     float avoidance = 0, avoidanceTarget = 0, avoidanceAfter = 0;
+    float avoidanceRecovery = 0; // Briefly prefer the existing route's center after a static obstruction.
     std::array<ActorId, NpcCrowd::AvoidanceNeighbors> avoidanceNeighbors{};
     size_t avoidanceCount = 0;
     bool passingChat = false;
@@ -228,7 +230,10 @@ public:
     static bool Plan(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination, const EdgeClear &clear = {});
     static bool PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph, size_t target,
                          const EdgeClear &clear = {});
-    static void Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds);
+    static void Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds,
+                        const EdgeClear &clear = {});
+    static void AdvanceStreet(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds,
+                              const EdgeClear &clear);
     static void Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination);
     static void ConfigureStreetLife(NpcState &npc, std::uint32_t seed);
     static unsigned PersonalityWeight(const NpcState &npc, NpcPersonality personality);

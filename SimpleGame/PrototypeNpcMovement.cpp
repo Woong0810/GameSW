@@ -38,7 +38,7 @@ bool PrototypeWorld::NpcPlayerClear(V from, V to, float radius, float height) co
                                   NpcBodies(false));
 }
 
-bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to) const
+bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to, bool allowEscape) const
 {
     const auto &block = m_npcBlocks[npc.block];
     const auto &chunk = m_worldChunks[npc.block];
@@ -47,6 +47,7 @@ bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, Actor
     const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
     const float radius = NpcCollision::Radius * transform.scale;
     const int samples = (std::max)(1, static_cast<int>(std::ceil(std::hypot(to.x - from.x, to.z - from.z) / .15f)));
+    float previousOutside = 0;
     for (int sample = 0; sample <= samples; ++sample)
     {
         const float t = static_cast<float>(sample) / samples;
@@ -75,23 +76,55 @@ bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, Actor
             }
         }
         if (!onRoad)
-            return false;
-        const auto world = transform.Apply(p);
-        // Only used for short avoidance steps/social sight checks, not every normal path step.
-        for (size_t i = chunk.obstacleBegin; i < chunk.obstacleEnd; ++i)
         {
-            const auto &obstacle = m_obstacles[i];
-            if (!obstacle.enabled || world.y >= obstacle.base.y + obstacle.height ||
-                world.y + NpcHeight(npc.appearance) * transform.scale <= obstacle.base.y)
-                continue;
-            const float dx = world.x - obstacle.base.x, dz = world.z - obstacle.base.z;
-            if (std::abs(dx) + std::abs(dz) > obstacle.width + obstacle.depth + 2 * transform.scale)
-                continue;
-            const float c = std::cos(obstacle.angle), s = std::sin(obstacle.angle);
-            if (std::abs(dx * c + dz * s) < obstacle.width * .5f + radius + .03f * transform.scale &&
-                std::abs(-dx * s + dz * c) < obstacle.depth * .5f + radius + .03f * transform.scale)
+            if (!allowEscape || (sample > 0 && previousOutside <= 0))
                 return false;
+            // Legacy unchecked lane motion may already be just outside the walkable union.
+            // Only continuous progress back toward it is allowed; never leave a valid surface.
+            float outside = 1.e30f;
+            for (const auto &area : block.paving)
+                outside = (std::min)(outside, area.OutsideDistance(p));
+            for (const auto &road : block.roads)
+            {
+                const float width = road.width * .5f - NpcCollision::Radius - .05f;
+                if (width < 0) continue;
+                const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length2 = dx * dx + dz * dz;
+                const float along = length2 > .0001f
+                    ? (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / length2, 0.f, 1.f) : 0;
+                outside = (std::min)(outside, (std::max)(0.f,
+                    std::hypot(p.x - road.a.x - dx * along, p.z - road.a.z - dz * along) - width));
+            }
+            if (outside >= 1.e29f || (sample > 0 && outside >= previousOutside - .000001f))
+                return false;
+            previousOutside = outside;
         }
+        else
+            previousOutside = 0;
+    }
+    const auto a = transform.Apply(from), b = transform.Apply(to);
+    // One analytic sweep per nearby obstacle, not a full obstacle scan for every .15 m sample.
+    // Thin props and corner crossings cannot slip between sample points.
+    const float margin = radius + .03f * transform.scale;
+    for (size_t i = chunk.obstacleBegin; i < chunk.obstacleEnd; ++i)
+    {
+        const auto &obstacle = m_obstacles[i];
+        if (!obstacle.enabled || (std::min)(a.y, b.y) >= obstacle.base.y + obstacle.height ||
+            (std::max)(a.y, b.y) + NpcHeight(npc.appearance) * transform.scale <= obstacle.base.y)
+            continue;
+        const float reach = (obstacle.width + obstacle.depth) * .5f + 2 * margin;
+        if ((std::min)(a.x, b.x) >= obstacle.base.x + reach ||
+            (std::max)(a.x, b.x) <= obstacle.base.x - reach ||
+            (std::min)(a.z, b.z) >= obstacle.base.z + reach ||
+            (std::max)(a.z, b.z) <= obstacle.base.z - reach)
+            continue;
+        const float c = std::cos(obstacle.angle), s = std::sin(obstacle.angle);
+        const auto local = [&](ActorVector p) {
+            const float dx = p.x - obstacle.base.x, dz = p.z - obstacle.base.z;
+            return ActorVector{dx * c + dz * s, 0, -dx * s + dz * c};
+        };
+        if (!NpcCollision::BoxClear(local(a), local(b), obstacle.width * .5f + margin,
+                                    obstacle.depth * .5f + margin, allowEscape))
+            return false;
     }
     return true;
 }
@@ -216,7 +249,6 @@ void PrototypeWorld::UpdateNpcs(float dt)
                     npc.avoidanceNeighbors[npc.avoidanceCount++] = other;
             }
             const auto forward = NpcSimulation::RouteDirection(npc, graph);
-            const ActorVector right = {forward.z, 0, -forward.x};
             std::array<NpcAvoidanceNeighbor, NpcCrowd::AvoidanceNeighbors> neighbors{};
             size_t neighborCount = 0;
             for (size_t n = 0; n < npc.avoidanceCount; ++n)
@@ -253,48 +285,19 @@ void PrototypeWorld::UpdateNpcs(float dt)
                 NpcSimulation::PersonalRadius(npc.appearance), npc.avoidance, npc.avoidanceTarget,
                 neighbors.data(), neighborCount);
             const auto before = npc.position;
-            const auto node = npc.node, cursor = npc.routeCursor;
-            const float yaw = npc.yaw, oldOffset = npc.avoidance;
-            const auto restore = [&]() {
-                npc.position = before;
-                npc.node = node;
-                npc.routeCursor = cursor;
-                npc.yaw = yaw;
-                npc.avoidance = oldOffset;
-                npc.activity = NpcActivity::Travelling;
-            };
-            const float lateralStep = (std::clamp)(npc.avoidanceTarget - oldOffset,
-                -NpcCrowd::SidestepSpeed * seconds, NpcCrowd::SidestepSpeed * seconds);
-            const auto advanceSide = [&](float step) {
-                npc.avoidance = (std::clamp)(oldOffset + step, -NpcCrowd::AvoidanceLimit, NpcCrowd::AvoidanceLimit);
-                step = npc.avoidance - oldOffset;
-                // Move the body as well as the waypoints: changing only the next waypoint left
-                // coincident parallel walkers merged for the entire length of an edge.
-                npc.position.x += right.x * step;
-                npc.position.z += right.z * step;
-                NpcSimulation::Advance(npc, graph, seconds);
-            };
-            advanceSide(lateralStep);
-            if ((std::abs(npc.avoidance) > .001f || std::abs(lateralStep) > .001f || npc.yielding) &&
-                !NpcStreetClear(npc, before, npc.position))
-            {
-                restore();
-                advanceSide(-lateralStep); // Wall on one side: try the other side, same route and speed.
-                if (!NpcStreetClear(npc, before, npc.position))
+            bool playerBlocked = false;
+            NpcSimulation::AdvanceStreet(npc, graph, seconds, [&](ActorVector a, ActorVector b) {
+                if (!NpcStreetClear(npc, a, b, true))
+                    return false;
+                if (!clear(a, b))
                 {
-                    restore();
-                    NpcSimulation::Advance(npc, graph, seconds);
-                    if (!NpcStreetClear(npc, before, npc.position))
-                        restore(); // Static world stays solid. NPC proximity never vetoes forward progress.
+                    playerBlocked = true;
+                    return false;
                 }
-            }
+                return true;
+            });
             npc.yielding = std::abs(npc.avoidance) > .02f;
-            npc.waiting = false;
-            if (!clear(before, npc.position))
-            {
-                restore(); // Preserve player-NPC collision only. Other NPCs never enter this sweep.
-                npc.waiting = true;
-            }
+            npc.waiting = playerBlocked && std::hypot(npc.position.x - before.x, npc.position.z - before.z) < .0001f;
             if (npc.activity != NpcActivity::Travelling)
             {
                 npc.decisionAfter = NpcSimulation::VisitDuration(npc);

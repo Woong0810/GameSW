@@ -286,7 +286,8 @@ bool NpcSimulation::PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph
     return true;
 }
 
-void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds)
+void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds,
+                            const EdgeClear &clear)
 {
     if (NpcOccupationIsStationary(npc.occupation) || npc.activity != NpcActivity::Travelling)
         return;
@@ -305,6 +306,12 @@ void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph,
 
         const auto target = RoutePoint(npc, graph, npc.routeCursor);
         const float dx = target.x - npc.position.x, dz = target.z - npc.position.z, length = std::hypot(dx, dz);
+        const float fraction = length > .0001f ? (std::min)(1.f, budget / length) : 1.f;
+        const ActorVector end = length <= budget + .0001f ? target :
+            ActorVector{npc.position.x + dx * fraction, npc.position.y, npc.position.z + dz * fraction};
+        // Check each leg, not the chord across a turn (which can miss or cut a corner).
+        if (clear && !clear(npc.position, end))
+            return;
 
         if (length > .0001f)
             npc.yaw = -std::atan2(dx, dz);
@@ -331,6 +338,79 @@ void NpcSimulation::Advance(NpcState &npc, const std::vector<NpcNavNode> &graph,
                                               : NpcActivity::Rest;
 }
 
+void NpcSimulation::AdvanceStreet(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds,
+                                  const EdgeClear &clear)
+{
+    if (NpcOccupationIsStationary(npc.occupation) || npc.activity != NpcActivity::Travelling || seconds <= 0 ||
+        npc.routeCursor >= npc.route.size())
+        return;
+    if (npc.route[npc.routeCursor] >= graph.size())
+    {
+        npc.activity = NpcActivity::Unreachable;
+        return;
+    }
+    // Save only motion fields: no copies of names, rumors, route vectors, or extra path searches.
+    const auto before = npc.position;
+    const auto node = npc.node, cursor = npc.routeCursor;
+    const auto activity = npc.activity;
+    const float yaw = npc.yaw, oldOffset = npc.avoidance;
+    const auto forward = RouteDirection(npc, graph);
+    const ActorVector right = {forward.z, 0, -forward.x};
+    const float limit = NpcCrowd::SidestepSpeed * seconds;
+    npc.avoidanceRecovery = (std::max)(0.f, npc.avoidanceRecovery - seconds);
+    const auto restore = [&]() {
+        npc.position = before;
+        npc.node = node;
+        npc.routeCursor = cursor;
+        npc.yaw = yaw;
+        npc.avoidance = oldOffset;
+        npc.activity = activity;
+    };
+    const auto attempt = [&](float step, float offset, bool advance) {
+        restore();
+        const ActorVector side = {before.x + right.x * step, before.y, before.z + right.z * step};
+        if (std::abs(step) > .000001f && clear && !clear(before, side))
+            return false;
+        npc.position = side;
+        npc.avoidance = offset;
+        bool blocked = false;
+        if (advance)
+            Advance(npc, graph, seconds, [&](ActorVector a, ActorVector b) {
+                if (clear && !clear(a, b)) blocked = true;
+                return !blocked;
+            });
+        return !blocked;
+    };
+    const float target = npc.avoidanceRecovery > 0 ? -npc.laneOffset : npc.avoidanceTarget;
+    const float step = (std::clamp)(target - oldOffset, -limit, limit);
+    if (attempt(step, oldOffset + step, true))
+        return;
+
+    // A zero/reversed delta can still aim at the SAME obstructed offset forever.
+    // Recover toward the *actual* centerline, including the personal lane offset.
+    // The short hold prevents a persistent neighbor from pushing us back into the wall each tick.
+    npc.avoidanceRecovery = .8f;
+    npc.avoidanceTarget = -npc.laneOffset;
+    const size_t edge = cursor ? cursor : (npc.route.size() > 1 ? 1 : 0);
+    if (npc.route[edge ? edge - 1 : 0] >= graph.size())
+    {
+        restore();
+        return;
+    }
+    const auto origin = graph[npc.route[edge ? edge - 1 : 0]].position;
+    const float sideDistance = (before.x - origin.x) * right.x + (before.z - origin.z) * right.z;
+    const float inward = (std::clamp)(-sideDistance, -limit, limit);
+    const float offset = (std::clamp)(sideDistance + inward - npc.laneOffset,
+                                     -NpcCrowd::AvoidanceLimit, NpcCrowd::AvoidanceLimit);
+    if (attempt(inward, offset, true))
+        return;
+    // The forward leg may be blocked until the body has moved inward for several ticks.
+    // Keep that safe lateral progress instead of rolling it back along with the forward leg.
+    if (std::abs(inward) > .00001f && attempt(inward, offset, false))
+        return;
+    restore(); // Truly impassable static geometry/player: never tunnel, teleport, or change goals.
+}
+
 std::uint32_t NpcSimulation::Random(NpcState &npc)
 {
     auto x = npc.random ? npc.random : 1u;
@@ -349,6 +429,16 @@ bool NpcWalkArea::Contains(ActorVector p, float radius) const
     const float a = (dx * u.x + dz * u.z) / uu, b = (dx * v.x + dz * v.z) / vv;
     const float mu = radius > 0 ? radius / std::sqrt(uu) : 0, mv = radius > 0 ? radius / std::sqrt(vv) : 0;
     return a >= mu - .0001f && a <= 1 - mu + .0001f && b >= mv - .0001f && b <= 1 - mv + .0001f;
+}
+
+float NpcWalkArea::OutsideDistance(ActorVector p) const
+{
+    const float width = std::hypot(u.x, u.z), depth = std::hypot(v.x, v.z);
+    if (width < .0001f || depth < .0001f)
+        return 1.e30f;
+    const float dx = p.x - origin.x, dz = p.z - origin.z;
+    const float a = (dx * u.x + dz * u.z) / width, b = (dx * v.x + dz * v.z) / depth;
+    return std::hypot(a - (std::clamp)(a, 0.f, width), b - (std::clamp)(b, 0.f, depth));
 }
 
 std::vector<ActorVector> NpcWalkArea::Samples(float spacing, float radius) const
@@ -913,6 +1003,7 @@ void NpcSimulation::Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, 
     npc.route.clear();
     npc.routeCursor = 0;
     npc.blockedFor = npc.repathAfter = npc.holdFor = 0;
+    npc.avoidance = npc.avoidanceTarget = npc.avoidanceRecovery = 0;
     npc.waiting = npc.yielding = npc.moving = false;
     npc.activity = destination == 0 ? NpcActivity::Home : destination == 1 ? NpcActivity::Work : NpcActivity::Rest;
 }

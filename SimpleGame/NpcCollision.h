@@ -21,6 +21,9 @@ public:
     static constexpr float Radius = .24f, NavigationRadius = .65f, PostRadius = .78f;
     static constexpr float PlacementRadius = .45f; // Visual post clearance, not the player's collision proxy.
     static constexpr float Height = CharacterDimensions::ResidentHeight;
+    // Segment versus an inflated box in its own XZ axes; escape permits only decreasing penetration.
+    static bool BoxClear(ActorVector from, ActorVector to, float halfWidth, float halfDepth,
+                         bool allowEscape = false);
     static ActorId Blocker(ActorId self, ActorVector from, ActorVector to, float radius, float height,
                            const std::vector<NpcCollisionBody> &bodies);
 };
