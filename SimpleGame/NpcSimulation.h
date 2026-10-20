@@ -93,6 +93,9 @@ inline constexpr size_t BlockCapacity = 48, PlazaCapacity = 32;
 inline constexpr int PathBudget = 4, DecisionBudget = 8, SocialBudget = 4, SocialPairLimit = 6;
 inline constexpr size_t PathExpansionLimit = 512;
 inline constexpr size_t NavigationNodeLimit = 2048;
+inline constexpr size_t AvoidanceNeighbors = 8;
+inline constexpr int AvoidanceBudget = 64;
+inline constexpr float AvoidanceLimit = 1.1f, SidestepSpeed = 1.8f;
 }
 
 // Daily schedules are game design values; stationary occupations keep schedule fields unused (zero).
@@ -145,6 +148,13 @@ struct NpcVisitPoint
     ActorVector entrance{};
 };
 
+struct NpcAvoidanceNeighbor
+{
+    ActorId actor = 0;
+    ActorVector relative, velocity; // Same local coordinate system as the route; velocity is not relative.
+    float radius = .48f;
+};
+
 struct NpcState
 {
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
@@ -174,6 +184,8 @@ struct NpcState
     unsigned socialTopic = 0;
     float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
     float avoidance = 0, avoidanceTarget = 0, avoidanceAfter = 0;
+    std::array<ActorId, NpcCrowd::AvoidanceNeighbors> avoidanceNeighbors{};
+    size_t avoidanceCount = 0;
     bool passingChat = false;
     std::array<size_t, 3> places{}; // Legacy home/work/rest; autonomous NPCs use spawn + mage anchor only.
     std::vector<size_t> route;
@@ -206,7 +218,11 @@ public:
                                    const std::vector<size_t> &streets, const std::vector<NpcVisitPoint> &visits);
     static float VisitDuration(const NpcState &npc);
     static ActorVector RoutePoint(const NpcState &npc, const std::vector<NpcNavNode> &graph, size_t cursor);
-    static float PassingOffset(ActorVector forward, ActorVector neighbor);
+    static ActorVector RouteDirection(const NpcState &npc, const std::vector<NpcNavNode> &graph);
+    static float PersonalRadius(int appearance);
+    static float CrowdOffset(ActorId self, ActorVector forward, float speed, float radius,
+                             float currentOffset, float previousTarget,
+                             const NpcAvoidanceNeighbor *neighbors, size_t count);
     static bool CanChat(const NpcState &npc);
     static bool BeginChat(NpcState &a, NpcState &b);
     static void EndChat(NpcState &npc);

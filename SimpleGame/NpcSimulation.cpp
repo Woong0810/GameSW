@@ -423,16 +423,98 @@ const wchar_t *NpcPersonalityName(NpcPersonality personality)
     return names[static_cast<size_t>(personality) % 4];
 }
 
-float NpcSimulation::PassingOffset(ActorVector forward, ActorVector neighbor)
+ActorVector NpcSimulation::RouteDirection(const NpcState &npc, const std::vector<NpcNavNode> &graph)
+{
+    if (npc.activity != NpcActivity::Travelling || npc.route.size() < 2 || npc.routeCursor >= npc.route.size())
+        return {};
+    const size_t cursor = npc.routeCursor ? npc.routeCursor : 1;
+    if (npc.route[cursor - 1] >= graph.size() || npc.route[cursor] >= graph.size())
+        return {};
+    const auto a = graph[npc.route[cursor - 1]].position, b = graph[npc.route[cursor]].position;
+    const float length = std::hypot(b.x - a.x, b.z - a.z);
+    return length > .0001f ? ActorVector{(b.x - a.x) / length, 0, (b.z - a.z) / length} : ActorVector{};
+}
+
+float NpcSimulation::PersonalRadius(int appearance)
+{
+    // Torso/arms, not the deliberately small gameplay collision circle. Tails are excluded.
+    return appearance == 1 ? .62f : appearance == 2 ? .50f : appearance == 3 ? .39f :
+           appearance == 5 ? .56f : .48f;
+}
+
+float NpcSimulation::CrowdOffset(ActorId self, ActorVector forward, float speed, float radius,
+                                float currentOffset, float previousTarget,
+                                const NpcAvoidanceNeighbor *neighbors, size_t count)
 {
     const float length = std::hypot(forward.x, forward.z);
     if (length < .0001f)
         return 0;
-    const float ahead = (forward.x * neighbor.x + forward.z * neighbor.z) / length;
-    const float lateral = std::abs(forward.z * neighbor.x - forward.x * neighbor.z) / length;
-    if (ahead < -.1f || ahead > 1.7f || lateral > .85f)
+    forward.x /= length;
+    forward.z /= length;
+    const ActorVector right = {forward.z, 0, -forward.x};
+    struct Interval { float lo, hi; };
+    std::array<Interval, NpcCrowd::AvoidanceNeighbors> occupied{};
+    size_t used = 0;
+    float preferred = 1, sidePenalty = .08f, nearest = 1.e30f;
+    for (size_t i = 0; i < (std::min)(count, occupied.size()); ++i)
+    {
+        const auto &other = neighbors[i];
+        if (!other.actor || other.actor == self)
+            continue;
+        const float along = forward.x * other.relative.x + forward.z * other.relative.z;
+        const float relativeSpeed = forward.x * other.velocity.x + forward.z * other.velocity.z - speed;
+        const float time = std::abs(relativeSpeed) > .01f
+            ? (std::clamp)(-along / relativeSpeed, 0.f, 1.f) : 0;
+        const float closest = along + relativeSpeed * time;
+        const float clearance = radius + other.radius + .12f;
+        if (std::abs(closest) >= clearance)
+            continue;
+        const float side = right.x * other.relative.x + right.z * other.relative.z;
+        const float predicted = side + (right.x * other.velocity.x + right.z * other.velocity.z) * time;
+        const float width = std::sqrt((std::max)(0.f, clearance * clearance - closest * closest)) + .08f;
+        const float lo = currentOffset + (std::min)(side, predicted) - width;
+        const float hi = currentOffset + (std::max)(side, predicted) + width;
+        if (lo > NpcCrowd::AvoidanceLimit || hi < -NpcCrowd::AvoidanceLimit)
+            continue;
+        occupied[used++] = {lo, hi};
+        const float distance2 = other.relative.x * other.relative.x + other.relative.z * other.relative.z;
+        if (distance2 < nearest)
+        {
+            nearest = distance2;
+            // Coincident parallel walkers choose opposite sides, not the same right-hand sidestep.
+            // Oncoming walkers both keep right; already separated walkers keep their existing side.
+            const bool oncoming = forward.x * other.velocity.x + forward.z * other.velocity.z < -.1f;
+            preferred = std::abs(side) > .04f ? (side > 0 ? -1.f : 1.f) :
+                        oncoming ? 1.f : self < other.actor ? -1.f : 1.f;
+            sidePenalty = std::abs(side) <= .04f && !oncoming ? .8f : .08f;
+        }
+    }
+    if (!used)
         return 0;
-    return .35f * (1 - lateral / .85f) * (1 - (std::max)(0.f, ahead) / 1.7f);
+    float best = currentOffset, bestCost = 1.e30f;
+    const auto consider = [&](float candidate) {
+        candidate = (std::clamp)(candidate, -NpcCrowd::AvoidanceLimit, NpcCrowd::AvoidanceLimit);
+        float cost = std::abs(candidate) + .3f * std::abs(candidate - previousTarget) +
+                     (candidate * preferred < -.001f ? sidePenalty : 0);
+        for (size_t i = 0; i < used; ++i)
+            if (candidate > occupied[i].lo && candidate < occupied[i].hi)
+                cost += 100 + 100 * (std::min)(candidate - occupied[i].lo, occupied[i].hi - candidate);
+        if (cost < bestCost)
+        {
+            best = candidate;
+            bestCost = cost;
+        }
+    };
+    consider(0);
+    consider(previousTarget);
+    consider(-NpcCrowd::AvoidanceLimit);
+    consider(NpcCrowd::AvoidanceLimit);
+    for (size_t i = 0; i < used; ++i)
+    {
+        consider(occupied[i].lo - .01f);
+        consider(occupied[i].hi + .01f);
+    }
+    return best; // No stop, speed reduction, route search, or destination mutation.
 }
 
 bool NpcSimulation::CanChat(const NpcState &npc)

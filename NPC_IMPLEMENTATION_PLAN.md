@@ -32,14 +32,14 @@
 | 배정 NPC | 고정형 12종·자율형 탐험가/마법사와 일반 행인. 종족 제한 유지. 일반 48명/차원광장 32명 목표 | `SimpleGame/PrototypeNpcs.cpp` |
 | 고정형 | 건물별 담당자와 역할을 연결. 문 옆/공유 광장, 기하 반경 0.45m와 출입구·중앙 통행로 보호. 연금술 공방/주점 분류 교정. 부족한 배치는 건물별 로그/HUD로 명시 | `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeServiceBlock.cpp` |
 | 자율 행동 | 성격 4종·관심사 6종, 배회·시설 구경·짧은 휴식·서로 바라보는 잡담. 시간표 데이터는 호환용이며 실제 출퇴근에는 사용하지 않음 | `SimpleGame/NpcSimulation.h/.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
-| 보행·충돌 | 실제 포장 Quad 메타데이터·도로의 균등 샘플(2048 노드), 모든 유효 구역 유지, 개인별 동일 구역 목적지. NPC-NPC 하드 충돌/대기/동적 우회/목적지 포기 제거. 근접 소프트 회피만 적용하며 공간 부족 시 겹쳐 통과. 플레이어/정적 충돌 유지 | `SimpleGame/PrototypeMarketStudy.cpp`, `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
+| 보행·충돌 | 실제 포장 Quad 메타데이터·도로의 균등 샘플(2048 노드), 모든 유효 구역 유지, 개인별 동일 구역 목적지. NPC-NPC 하드 충돌/대기/동적 우회/목적지 포기 제거. 몸통 폭·상대 진행 방향을 예측해 좌우 간격을 확보하고 몸체/경유점에 함께 반영. 물리적으로 공간이 부족해도 하드 블로킹은 추가하지 않음. 플레이어/정적 충돌 유지 | `SimpleGame/PrototypeMarketStudy.cpp`, `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
 | 표현 | 종족/성별/복장/역할별 공유 모델과 대기·보행 2자세·작업 자세. 일터에서는 짧은 손 동작을 반복하지만 물품·거래 상태를 실제로 바꾸지는 않음 | `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeBuildingLibrary.cpp` |
 | 일반 대화 | F 안내와 자율 NPC의 쉬는 중 잡담/이동 중 인사. J 관찰·Shift+J 1회 테스트, 현재/누적 수·NPC SOCIAL 로그. 테스트도 이동 중 경로/목적지를 변경하지 않음 | `SimpleGame/PrototypeNpcInteraction.cpp`, `SimpleGame/PrototypeNpcs.cpp`, `SimpleGame/PrototypeNpcMovement.cpp` |
 | 서비스 담당 | 마부/매표원은 마차 UI, 환전소 직원은 마석 환전 UI에 연결. 생활 NPC의 시간표·대화 모델과는 별도 경로 | `SimpleGame/PrototypeTransport.cpp`, `SimpleGame/PrototypeEconomy.cpp` |
 | 시간·진단 | 시작 06:50, 실제 1초당 게임 2분. M으로 4시간 진행, X로 일과 정지·재개, F1 역할/행동 표식, 콘솔 NPC 수·대기 수 | `SimpleGame/PrototypeActors.cpp`, `SimpleGame/PrototypeNpcMovement.cpp`, `SimpleGame/PrototypeNpcs.cpp` |
 | 기존 검사 소스 | 충돌·경로·시간표에 대한 독립 회귀 검사 소스가 있음. 본 문서 작성 중 실행하지 않음 | `Tests/NpcSimulationTests.cpp` |
 
-배정 NPC는 블록 자식 Actor다. 비활성 블록 동결/원거리 4Hz, 목적지 선택 8회·탐색 4회·사회적 검사 4회·회피 근접 조회 24회/프레임 상한을 사용한다. 탐색당 노드 확장 512개, 회피 이웃 6명/대화 이웃 8명, 동시 대화 6쌍·말풍선 6개다. 포장·구역을 캐시하고 장애물 축을 사전 계산한다. F10에서 CPU 평균/최대와 FPS를 확인한다. 실제 빌드·게임·테스트·성능 실측은 수행하지 않았다. 영속 저장·경제 활동·생성형 대화는 없다.
+배정 NPC는 블록 자식 Actor다. 비활성 블록 동결/원거리 4Hz, 목적지 선택 8회·탐색 4회·사회적 검사 4회·회피 캐시 갱신 64회/프레임 상한을 사용한다. 탐색당 노드 확장 512개, 회피 이웃 거리순 8명(캐시)/대화 이웃 8명, 동시 대화 6쌍·말풍선 6개다. 포장·구역을 캐시하고 장애물 축을 사전 계산한다. F10에서 CPU 평균/최대와 FPS를 확인한다. 실제 빌드·게임·테스트·성능 실측은 수행하지 않았다. 영속 저장·경제 활동·생성형 대화는 없다.
 
 ## 2. 이번 작업에서 말하는 ‘NPC 완성’
 

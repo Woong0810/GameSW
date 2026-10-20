@@ -116,7 +116,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
             ++chatting;
     }
     int searches = NpcCrowd::PathBudget, decisions = NpcCrowd::DecisionBudget;
-    int socialChecks = NpcCrowd::SocialBudget, avoidanceChecks = 24;
+    int socialChecks = NpcCrowd::SocialBudget, avoidanceChecks = NpcCrowd::AvoidanceBudget;
     const auto endConversation = [&](NpcState &npc) {
         const auto partner = indices.find(npc.socialPartner);
         if (partner != indices.end() && m_npcs[partner->second].socialPartner == npc.actor)
@@ -206,45 +206,89 @@ void PrototypeWorld::UpdateNpcs(float dt)
         if (npc.activity == NpcActivity::Travelling)
         {
             npc.avoidanceAfter -= seconds;
-            if (!distant && npc.avoidanceAfter <= 0 && avoidanceChecks > 0)
+            if (npc.avoidanceAfter <= 0 && avoidanceChecks > 0)
             {
                 --avoidanceChecks;
-                npc.avoidanceAfter = .15f + (npc.actor % 4) * .03f;
-                npc.avoidanceTarget = 0;
-                const ActorVector forward = {-std::sin(npc.yaw), 0, std::cos(npc.yaw)};
-                for (ActorId other : m_npcCollisionGrid.Neighbors(npc.actor, world, 1.9f * transform.scale, 6))
-                    if (const auto *body = m_npcCollisionGrid.Find(other))
-                    {
-                        const auto local = transform.Inverse(body->position);
-                        npc.avoidanceTarget = (std::max)(npc.avoidanceTarget,
-                            NpcSimulation::PassingOffset(forward, {local.x - npc.position.x, 0, local.z - npc.position.z}));
-                    }
+                npc.avoidanceAfter = .12f + (npc.actor % 4) * .02f;
+                npc.avoidanceCount = 0;
+                for (ActorId other : m_npcCollisionGrid.Neighbors(npc.actor, world, 3.4f * transform.scale,
+                                                                 NpcCrowd::AvoidanceNeighbors))
+                    npc.avoidanceNeighbors[npc.avoidanceCount++] = other;
             }
-            if (distant)
-                npc.avoidanceTarget = 0;
-            npc.avoidance += (npc.avoidanceTarget - npc.avoidance) * (1 - std::exp(-8.f * seconds));
+            const auto forward = NpcSimulation::RouteDirection(npc, graph);
+            const ActorVector right = {forward.z, 0, -forward.x};
+            std::array<NpcAvoidanceNeighbor, NpcCrowd::AvoidanceNeighbors> neighbors{};
+            size_t neighborCount = 0;
+            for (size_t n = 0; n < npc.avoidanceCount; ++n)
+            {
+                const ActorId id = npc.avoidanceNeighbors[n];
+                const auto *body = m_npcCollisionGrid.Find(id);
+                if (!body || world.y >= body->position.y + body->height ||
+                    world.y + NpcHeight(npc.appearance) * transform.scale <= body->position.y)
+                    continue;
+                const auto local = transform.Inverse(body->position);
+                ActorVector velocity{};
+                float radius = body->radius / transform.scale;
+                const auto found = indices.find(id);
+                if (found != indices.end())
+                {
+                    const auto &other = m_npcs[found->second];
+                    const auto *otherActor = m_sceneGraph.Find(id);
+                    const auto *otherParent = otherActor ? m_sceneGraph.Find(otherActor->Parent()) : nullptr;
+                    const auto otherTransform = otherParent ? otherParent->WorldTransform() : ActorTransform{};
+                    radius = NpcSimulation::PersonalRadius(other.appearance) * otherTransform.scale / transform.scale;
+                    if (other.actor != m_dialogueNpc && !other.waiting)
+                    {
+                        const auto direction = NpcSimulation::RouteDirection(other, m_npcBlocks[other.block].graph);
+                        const auto tip = otherTransform.Apply({other.position.x + direction.x * other.speed, other.position.y,
+                                                               other.position.z + direction.z * other.speed});
+                        const auto endpoint = transform.Inverse(tip);
+                        velocity = {endpoint.x - local.x, 0, endpoint.z - local.z};
+                    }
+                }
+                neighbors[neighborCount++] = {id, {local.x - npc.position.x, 0, local.z - npc.position.z},
+                                               velocity, radius};
+            }
+            npc.avoidanceTarget = NpcSimulation::CrowdOffset(npc.actor, forward, npc.speed,
+                NpcSimulation::PersonalRadius(npc.appearance), npc.avoidance, npc.avoidanceTarget,
+                neighbors.data(), neighborCount);
             const auto before = npc.position;
             const auto node = npc.node, cursor = npc.routeCursor;
-            const float yaw = npc.yaw;
+            const float yaw = npc.yaw, oldOffset = npc.avoidance;
             const auto restore = [&]() {
                 npc.position = before;
                 npc.node = node;
                 npc.routeCursor = cursor;
                 npc.yaw = yaw;
+                npc.avoidance = oldOffset;
                 npc.activity = NpcActivity::Travelling;
             };
-            NpcSimulation::Advance(npc, graph, seconds);
-            // Body proximity changes only the lateral blend. It never blocks, replans or changes a goal.
-            if ((npc.avoidance > .001f || npc.yielding) && !NpcStreetClear(npc, before, npc.position))
+            const float lateralStep = (std::clamp)(npc.avoidanceTarget - oldOffset,
+                -NpcCrowd::SidestepSpeed * seconds, NpcCrowd::SidestepSpeed * seconds);
+            const auto advanceSide = [&](float step) {
+                npc.avoidance = (std::clamp)(oldOffset + step, -NpcCrowd::AvoidanceLimit, NpcCrowd::AvoidanceLimit);
+                step = npc.avoidance - oldOffset;
+                // Move the body as well as the waypoints: changing only the next waypoint left
+                // coincident parallel walkers merged for the entire length of an edge.
+                npc.position.x += right.x * step;
+                npc.position.z += right.z * step;
+                NpcSimulation::Advance(npc, graph, seconds);
+            };
+            advanceSide(lateralStep);
+            if ((std::abs(npc.avoidance) > .001f || std::abs(lateralStep) > .001f || npc.yielding) &&
+                !NpcStreetClear(npc, before, npc.position))
             {
                 restore();
-                npc.avoidance = npc.avoidanceTarget = 0;
-                npc.avoidanceAfter = .3f;
-                NpcSimulation::Advance(npc, graph, seconds); // No room to evade: use the original path, overlap allowed.
+                advanceSide(-lateralStep); // Wall on one side: try the other side, same route and speed.
                 if (!NpcStreetClear(npc, before, npc.position))
-                    restore(); // World geometry remains solid; this is not an NPC contact response.
+                {
+                    restore();
+                    NpcSimulation::Advance(npc, graph, seconds);
+                    if (!NpcStreetClear(npc, before, npc.position))
+                        restore(); // Static world stays solid. NPC proximity never vetoes forward progress.
+                }
             }
-            npc.yielding = npc.avoidance > .02f;
+            npc.yielding = std::abs(npc.avoidance) > .02f;
             npc.waiting = false;
             if (!clear(before, npc.position))
             {

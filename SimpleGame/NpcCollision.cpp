@@ -101,12 +101,17 @@ ActorId NpcCollisionGrid::Blocker(ActorId self, ActorVector from, ActorVector to
 std::vector<ActorId> NpcCollisionGrid::Neighbors(ActorId self, ActorVector position, float range, size_t limit) const
 {
     std::vector<ActorId> result;
+    if (!limit)
+        return result;
+    std::vector<float> distances;
+    result.reserve(limit);
+    distances.reserve(limit);
     const int x0 = static_cast<int>(std::floor((position.x - range) / 3));
     const int x1 = static_cast<int>(std::floor((position.x + range) / 3));
     const int z0 = static_cast<int>(std::floor((position.z - range) / 3));
     const int z1 = static_cast<int>(std::floor((position.z + range) / 3));
-    for (int x = x0; x <= x1 && result.size() < limit; ++x)
-        for (int z = z0; z <= z1 && result.size() < limit; ++z)
+    for (int x = x0; x <= x1; ++x)
+        for (int z = z0; z <= z1; ++z)
         {
             const auto cell = m_cells.find(Key(x, z));
             if (cell == m_cells.end())
@@ -115,11 +120,23 @@ std::vector<ActorId> NpcCollisionGrid::Neighbors(ActorId self, ActorVector posit
             {
                 ++m_candidates;
                 const auto &body = m_bodies[i];
-                if (body.actor != self && std::hypot(position.x - body.position.x, position.z - body.position.z) <= range)
+                const float dx = position.x - body.position.x, dz = position.z - body.position.z;
+                const float distance2 = dx * dx + dz * dz;
+                if (body.actor != self && distance2 <= range * range)
                 {
-                    result.push_back(body.actor);
-                    if (result.size() == limit)
-                        break;
+                    size_t at = 0;
+                    while (at < distances.size() && (distances[at] < distance2 ||
+                           (distances[at] == distance2 && result[at] < body.actor)))
+                        ++at;
+                    if (at >= limit)
+                        continue;
+                    distances.insert(distances.begin() + at, distance2);
+                    result.insert(result.begin() + at, body.actor);
+                    if (result.size() > limit)
+                    {
+                        result.pop_back();
+                        distances.pop_back();
+                    }
                 }
             }
         }

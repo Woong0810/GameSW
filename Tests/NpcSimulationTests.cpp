@@ -2,6 +2,7 @@
 // Link with NpcSimulation.cpp and NpcCollision.cpp. Not executed by this change.
 #include "../SimpleGame/NpcSimulation.h"
 #include "../SimpleGame/NpcCollision.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -330,9 +331,60 @@ int main()
                                                                 {{4, NpcWorkplace::Shop}});
         assert(selected == regions.size() || regions[selected].component == 1);
     }
-    assert(NpcSimulation::PassingOffset({0, 0, 1}, {0, 0, .7f}) > 0);
-    assert(NpcSimulation::PassingOffset({0, 0, 1}, {0, 0, -1}) == 0);
-    assert(NpcSimulation::PassingOffset({0, 0, 1}, {2, 0, .7f}) == 0);
+    assert(NpcSimulation::PersonalRadius(1) > NpcSimulation::PersonalRadius(0));
+    const ActorVector north = {0, 0, 1};
+    const NpcAvoidanceNeighbor parallel = {2, {0, 0, .4f}, {0, 0, 1.4f}, .48f};
+    const NpcAvoidanceNeighbor behind = {1, {0, 0, -.4f}, {0, 0, 1.4f}, .48f};
+    assert(NpcSimulation::CrowdOffset(1, north, 1.4f, .48f, 0, 0, &parallel, 1) < 0);
+    assert(NpcSimulation::CrowdOffset(2, north, 1.4f, .48f, 0, 0, &behind, 1) > 0);
+    assert(NpcSimulation::CrowdOffset(1, north, 1.4f, .48f, 0, .7f, &parallel, 1) < 0);
+    const NpcAvoidanceNeighbor oncoming = {2, {0, 0, 2}, {0, 0, -1.4f}, .48f};
+    assert(NpcSimulation::CrowdOffset(1, north, 1.4f, .48f, 0, 0, &oncoming, 1) > 0);
+    const NpcAvoidanceNeighbor coincident = {2, {}, {0, 0, 1.4f}, .48f};
+    assert(std::isfinite(NpcSimulation::CrowdOffset(1, north, 1.4f, .48f, 0, 0, &coincident, 1)));
+    assert(NpcSimulation::CrowdOffset(1, north, 1.4f, .48f, .7f, .7f, nullptr, 0) == 0);
+    grid.Build({{9, {1.8f, 0, 0}, .24f, 2}, {8, {.8f, 0, 0}, .24f, 2},
+                {7, {.01f, 0, 0}, .24f, 2}});
+    const auto nearestOnly = grid.Neighbors(1, {}, 3.4f, 1);
+    assert(nearestOnly.size() == 1 && nearestOnly[0] == 7); // Closest must beat insertion/cell order.
+    assert(grid.Neighbors(1, {}, 3.4f, 0).empty());
+
+    // Parallel walkers starting overlapped must separate while preserving forward motion and goals.
+    const std::vector<NpcNavNode> corridor = {{{0, 0, 0}, {1}}, {{0, 0, 20}, {0}}};
+    NpcState pair[2];
+    for (int i = 0; i < 2; ++i)
+    {
+        pair[i].actor = i + 1;
+        pair[i].autonomous = true;
+        pair[i].activity = NpcActivity::Travelling;
+        pair[i].route = {0, 1};
+        pair[i].routeCursor = 1;
+        pair[i].goalNode = 1;
+        pair[i].laneOffset = .32f;
+        pair[i].position = {.32f, 0, i * .05f};
+    }
+    for (int frame = 0; frame < 120; ++frame)
+    {
+        const auto a = pair[0].position, b = pair[1].position;
+        for (int i = 0; i < 2; ++i)
+        {
+            auto &p = pair[i];
+            const auto other = i == 0 ? b : a;
+            const NpcAvoidanceNeighbor neighbor = {pair[1 - i].actor,
+                {other.x - p.position.x, 0, other.z - p.position.z}, {0, 0, pair[1 - i].speed}, .48f};
+            p.avoidanceTarget = NpcSimulation::CrowdOffset(p.actor, north, p.speed, .48f,
+                p.avoidance, p.avoidanceTarget, &neighbor, 1);
+            const float step = (std::max)(-NpcCrowd::SidestepSpeed / 60,
+                (std::min)(NpcCrowd::SidestepSpeed / 60, p.avoidanceTarget - p.avoidance));
+            p.avoidance += step;
+            p.position.x += step;
+            NpcSimulation::Advance(p, corridor, 1.f / 60);
+            assert(p.activity == NpcActivity::Travelling && p.goalNode == 1 && p.route.size() == 2);
+        }
+    }
+    assert(std::hypot(pair[0].position.x - pair[1].position.x,
+                      pair[0].position.z - pair[1].position.z) >= .96f);
+    assert(pair[0].position.z > 2.5f && pair[1].position.z > 2.5f); // No waiting or forward speed penalty.
 
     NpcState passingA, passingB;
     passingA.actor = 40;
