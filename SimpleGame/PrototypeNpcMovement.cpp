@@ -316,8 +316,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
         {
             --socialChecks;
             ++m_npcSocialChecks;
-            const unsigned chance = npc.personality == NpcPersonality::Sociable ? 75u :
-                                    npc.personality == NpcPersonality::Reserved ? 15u : 40u;
+            const unsigned chance = NpcSimulation::SocialChance(npc);
             if (m_npcSocialTest || NpcSimulation::Random(npc) % 100 < chance)
                 for (ActorId candidate : m_npcCollisionGrid.Neighbors(npc.actor, transform.Apply(npc.position), 2.2f, 8))
                 {

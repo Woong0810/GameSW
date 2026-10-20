@@ -45,6 +45,42 @@ constexpr NpcOccupationInfo Occupations[] = {
 };
 static_assert(sizeof(Occupations) / sizeof(Occupations[0]) == static_cast<size_t>(NpcOccupation::Count),
               "Every occupation needs a profile");
+
+// Game-design traits inspired by the setting, not canonical percentages or race-wide absolutes.
+struct Disposition { unsigned social, visit; float cooldown, browse; };
+constexpr Disposition Dispositions[] = {
+    {75,35,12,1.5f}, {15,35,25,1.5f}, {40,55,25,3.f}, {40,65,25,1.5f},
+    {65,35,14,1.4f}, {25,50,28,2.4f}, {12,30,35,1.3f}, {55,40,18,2.f},
+    {45,60,20,1.8f}, {25,55,28,2.8f}, {30,70,25,3.5f}, {22,45,30,2.f}};
+static_assert(sizeof(Dispositions) / sizeof(Dispositions[0]) == static_cast<size_t>(NpcPersonality::Count),
+              "Every personality must affect behavior");
+const Disposition &Traits(const NpcState &npc)
+{
+    const size_t i = static_cast<size_t>(npc.personality);
+    return Dispositions[i < static_cast<size_t>(NpcPersonality::Count) ? i : 1];
+}
+unsigned ConversationTopic(const NpcState &npc)
+{
+    if (!NpcSimulation::InterestWeight(npc, npc.interest)) return npc.occupation == NpcOccupation::Explorer ? 2u : 0u;
+    switch (npc.interest)
+    {
+    case NpcInterest::Food: return 4;
+    case NpcInterest::Earnings: return 6;
+    case NpcInterest::Equipment: return 8;
+    case NpcInterest::Supplies: return 10;
+    case NpcInterest::Fellowship: return 12;
+    case NpcInterest::Training: return 14;
+    case NpcInterest::Tradition: return 16;
+    case NpcInterest::Faith: return 18;
+    case NpcInterest::Arcane: return 20;
+    case NpcInterest::Materials: return 22;
+    case NpcInterest::Spirits: return 24;
+    case NpcInterest::SoulBeasts: return 26;
+    case NpcInterest::Shopping: case NpcInterest::Trade: return 28;
+    case NpcInterest::Exploration: return 30;
+    default: return npc.occupation == NpcOccupation::Explorer ? 2u : 0u;
+    }
+}
 }
 
 const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation)
@@ -308,14 +344,155 @@ std::vector<ActorVector> NpcWalkArea::Samples(float spacing, float radius) const
 void NpcSimulation::ConfigureStreetLife(NpcState &npc, std::uint32_t seed)
 {
     npc.random = (seed + 1u) * 747796405u + 2891336453u;
-    npc.personality = static_cast<NpcPersonality>(Random(npc) % 4);
-    npc.interest = static_cast<NpcInterest>(Random(npc) % 6);
+    std::array<unsigned, static_cast<size_t>(NpcPersonality::Count)> personalities{};
+    std::array<unsigned, static_cast<size_t>(NpcInterest::Count)> interests{};
+    for (size_t i = 0; i < personalities.size(); ++i)
+        personalities[i] = PersonalityWeight(npc, static_cast<NpcPersonality>(i));
+    for (size_t i = 0; i < interests.size(); ++i)
+        interests[i] = InterestWeight(npc, static_cast<NpcInterest>(i));
+    const auto select = [&](const auto &weights) {
+        unsigned total = 0;
+        for (const auto weight : weights) total += weight;
+        if (!total) return size_t{0};
+        unsigned roll = Random(npc) % total;
+        for (size_t i = 0; i < weights.size(); ++i)
+        {
+            if (roll < weights[i]) return i;
+            roll -= weights[i];
+        }
+        return size_t{0};
+    };
+    npc.personality = static_cast<NpcPersonality>(select(personalities));
+    npc.interest = static_cast<NpcInterest>(select(interests));
     npc.autonomous = !NpcOccupationIsStationary(npc.occupation);
     // Opposite travel directions get opposite lateral offsets, plus a small personal variation.
     npc.laneOffset = npc.autonomous ? .28f + (Random(npc) % 13) * .01f : 0;
     npc.socialAfter = 5.f + Random(npc) % 25;
     npc.decisionAfter = (Random(npc) % 10) * .1f;
 }
+
+unsigned NpcSimulation::PersonalityWeight(const NpcState &npc, NpcPersonality p)
+{
+    if (static_cast<size_t>(p) >= static_cast<size_t>(NpcPersonality::Count)) return 0;
+    unsigned w = 4; // Keep individual variation; no species is forced into a single temperament.
+    const auto add = [&](NpcPersonality value, unsigned amount) { if (p == value) w += amount; };
+    switch (npc.race)
+    {
+    case NpcRace::Barbarian:
+        add(NpcPersonality::Bold,18); add(NpcPersonality::Loyal,16);
+        add(NpcPersonality::Proud,12); add(NpcPersonality::Practical,6); break;
+    case NpcRace::Dwarf:
+        add(NpcPersonality::Bold,12); add(NpcPersonality::Meticulous,12);
+        add(NpcPersonality::Practical,10); add(NpcPersonality::Proud,8); break;
+    case NpcRace::Elf:
+        add(NpcPersonality::Cautious,12); add(NpcPersonality::Loyal,10);
+        add(NpcPersonality::Proud,8); add(NpcPersonality::Reserved,6); break;
+    case NpcRace::Beastman:
+        add(NpcPersonality::Cautious,5); add(NpcPersonality::Practical,5);
+        add(NpcPersonality::Sociable,4); add(NpcPersonality::Loyal,5); break;
+    default: break;
+    }
+    switch (npc.occupation)
+    {
+    case NpcOccupation::Explorer:
+        add(NpcPersonality::Cautious,12); add(NpcPersonality::Practical,10);
+        add(NpcPersonality::Loyal,8); add(NpcPersonality::Ambitious,8); add(NpcPersonality::Suspicious,6); break;
+    case NpcOccupation::Mage:
+        add(NpcPersonality::Curious,18); add(NpcPersonality::Meticulous,16);
+        add(NpcPersonality::Proud,10); add(NpcPersonality::Reserved,8); break;
+    case NpcOccupation::Blacksmith:
+        add(NpcPersonality::Meticulous,20); add(NpcPersonality::Practical,12); add(NpcPersonality::Proud,10); break;
+    case NpcOccupation::Merchant: case NpcOccupation::Appraiser:
+        add(NpcPersonality::Frugal,16); add(NpcPersonality::Practical,12); add(NpcPersonality::Meticulous,10);
+        if (npc.occupation == NpcOccupation::Merchant) add(NpcPersonality::Sociable,10);
+        break;
+    case NpcOccupation::Alchemist:
+        add(NpcPersonality::Curious,16); add(NpcPersonality::Meticulous,20); break;
+    case NpcOccupation::Priest:
+        add(NpcPersonality::Loyal,16); add(NpcPersonality::Meticulous,8); add(NpcPersonality::Reserved,6); break;
+    case NpcOccupation::Paladin:
+        add(NpcPersonality::Cautious,16); add(NpcPersonality::Loyal,16); add(NpcPersonality::Proud,10); break;
+    case NpcOccupation::Administrator: case NpcOccupation::GuildClerk:
+    case NpcOccupation::Investigator: case NpcOccupation::Judge:
+        add(NpcPersonality::Meticulous,18); add(NpcPersonality::Cautious,12);
+        if (npc.occupation == NpcOccupation::Investigator) add(NpcPersonality::Suspicious,8);
+        break;
+    case NpcOccupation::Innkeeper: case NpcOccupation::Cook:
+        add(NpcPersonality::Sociable,12); add(NpcPersonality::Practical,10); add(NpcPersonality::Meticulous,6); break;
+    default: break;
+    }
+    return w;
+}
+
+unsigned NpcSimulation::InterestWeight(const NpcState &npc, NpcInterest interest)
+{
+    if (static_cast<size_t>(interest) >= static_cast<size_t>(NpcInterest::Count)) return 0;
+    // Explicit game restrictions. Arcane training on an alchemist/appraiser is NOT a mage profession.
+    if (interest == NpcInterest::Arcane && (npc.race != NpcRace::Human || npc.occupation != NpcOccupation::Mage)) return 0;
+    if (interest == NpcInterest::Faith && npc.race != NpcRace::Human) return 0; // Human temple worship, not all belief.
+    if (interest == NpcInterest::Spirits && npc.race != NpcRace::Elf) return 0;
+    if (interest == NpcInterest::SoulBeasts && npc.race != NpcRace::Beastman) return 0;
+    if (interest == NpcInterest::Exploration && npc.occupation != NpcOccupation::Explorer) return 0;
+    if (interest == NpcInterest::Training && npc.occupation != NpcOccupation::Explorer && npc.occupation != NpcOccupation::Paladin) return 0;
+    unsigned w = interest == NpcInterest::Food ? 6 : interest == NpcInterest::Earnings ? 7 :
+                 interest == NpcInterest::Leisure || interest == NpcInterest::Supplies ? 5 :
+                 interest == NpcInterest::Shopping ? 4 : 2;
+    const auto add = [&](NpcInterest value, unsigned amount) { if (interest == value) w += amount; };
+    switch (npc.race)
+    {
+    case NpcRace::Barbarian:
+        add(NpcInterest::Tradition,15); add(NpcInterest::Training,12); add(NpcInterest::Fellowship,10);
+        add(NpcInterest::Equipment,8); add(NpcInterest::Supplies,6); add(NpcInterest::Earnings,8); break;
+    case NpcRace::Dwarf:
+        add(NpcInterest::Equipment,12); add(NpcInterest::Materials,15);
+        add(NpcInterest::Trade,6); add(NpcInterest::Tradition,6); break;
+    case NpcRace::Elf:
+        add(NpcInterest::Spirits,18); add(NpcInterest::Tradition,10); add(NpcInterest::Fellowship,5); break;
+    case NpcRace::Beastman:
+        add(NpcInterest::SoulBeasts,14); add(NpcInterest::Tradition,5); add(NpcInterest::Fellowship,5); break;
+    default: break;
+    }
+    switch (npc.occupation)
+    {
+    case NpcOccupation::Explorer:
+        add(NpcInterest::Exploration,20); add(NpcInterest::Supplies,15); add(NpcInterest::Equipment,15);
+        add(NpcInterest::Earnings,12); add(NpcInterest::Fellowship,10); add(NpcInterest::Training,10); break;
+    case NpcOccupation::Mage:
+        add(NpcInterest::Arcane,90); add(NpcInterest::Materials,12); break;
+    case NpcOccupation::Blacksmith:
+        add(NpcInterest::Materials,65); add(NpcInterest::Equipment,50); break;
+    case NpcOccupation::Alchemist:
+        add(NpcInterest::Materials,90); break;
+    case NpcOccupation::Appraiser:
+        add(NpcInterest::Trade,65); add(NpcInterest::Equipment,15); break;
+    case NpcOccupation::Merchant:
+        add(NpcInterest::Trade,65); add(NpcInterest::Shopping,25); add(NpcInterest::Earnings,15); break;
+    case NpcOccupation::Priest:
+        add(NpcInterest::Faith,100); break;
+    case NpcOccupation::Paladin:
+        add(NpcInterest::Faith,60); add(NpcInterest::Training,25); break;
+    case NpcOccupation::Innkeeper:
+        add(NpcInterest::Food,45); add(NpcInterest::Trade,20); break;
+    case NpcOccupation::Cook:
+        add(NpcInterest::Food,80); add(NpcInterest::Materials,12); break;
+    case NpcOccupation::Administrator: case NpcOccupation::GuildClerk:
+    case NpcOccupation::Investigator: case NpcOccupation::Judge:
+        add(NpcInterest::Earnings,20); add(NpcInterest::Tradition,8); break;
+    default: break;
+    }
+    return w;
+}
+
+bool NpcSimulation::CanVisit(const NpcState &npc, NpcWorkplace place)
+{
+    if (static_cast<size_t>(place) >= static_cast<size_t>(NpcWorkplace::Count)) return false;
+    if (place == NpcWorkplace::MageTower) return npc.race == NpcRace::Human && npc.occupation == NpcOccupation::Mage;
+    if (place == NpcWorkplace::Temple) return npc.race == NpcRace::Human;
+    return true; // Passing a temple/tower on a public street is not a purposeful visit.
+}
+
+unsigned NpcSimulation::SocialChance(const NpcState &npc) { return Traits(npc).social; }
+float NpcSimulation::SocialCooldown(const NpcState &npc) { return Traits(npc).cooldown; }
 
 void NpcSimulation::AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot)
 {
@@ -343,6 +520,7 @@ void NpcSimulation::AssignIdentity(NpcState &npc, unsigned district, unsigned pa
 
 unsigned NpcSimulation::VisitWeight(const NpcState &npc, NpcWorkplace place)
 {
+    if (!CanVisit(npc, place)) return 0;
     unsigned weight = 1;
     if ((npc.interest == NpcInterest::Shopping && place == NpcWorkplace::Shop) ||
         (npc.interest == NpcInterest::Food && place == NpcWorkplace::Inn) ||
@@ -351,6 +529,16 @@ unsigned NpcSimulation::VisitWeight(const NpcState &npc, NpcWorkplace place)
         (npc.interest == NpcInterest::Leisure && place == NpcWorkplace::PublicSpace) ||
         (npc.interest == NpcInterest::Arcane && place == NpcWorkplace::MageTower))
         weight += 10;
+    if (((npc.interest == NpcInterest::Supplies || npc.interest == NpcInterest::Trade || npc.interest == NpcInterest::Earnings) && place == NpcWorkplace::Shop) ||
+        ((npc.interest == NpcInterest::Materials || npc.interest == NpcInterest::Training) && place == NpcWorkplace::Workshop) ||
+        ((npc.interest == NpcInterest::Fellowship || npc.interest == NpcInterest::Exploration || npc.interest == NpcInterest::Earnings || npc.interest == NpcInterest::Training) && place == NpcWorkplace::Guild) ||
+        ((npc.interest == NpcInterest::Tradition || npc.interest == NpcInterest::Spirits || npc.interest == NpcInterest::SoulBeasts) && place == NpcWorkplace::PublicSpace))
+        weight += 10;
+    if (npc.race == NpcRace::Dwarf && place == NpcWorkplace::Workshop) weight += 6;
+    if (npc.race == NpcRace::Elf && place == NpcWorkplace::PublicSpace) weight += 6;
+    if (npc.race == NpcRace::Barbarian && place == NpcWorkplace::Guild) weight += 5;
+    if (npc.personality == NpcPersonality::Loyal && place == NpcWorkplace::Guild) weight += 4;
+    if (npc.personality == NpcPersonality::Frugal && place == NpcWorkplace::Shop) weight += 4;
     if (npc.occupation == NpcOccupation::Explorer &&
         (place == NpcWorkplace::Workshop || place == NpcWorkplace::Shop || place == NpcWorkplace::Guild))
         weight += 6;
@@ -375,8 +563,7 @@ size_t NpcSimulation::ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNo
         }
         return true;
     };
-    const unsigned baseChance = npc.personality == NpcPersonality::Practical ? 65u :
-                                npc.personality == NpcPersonality::Curious ? 55u : 35u;
+    const unsigned baseChance = Traits(npc).visit;
     const unsigned visitChance = npc.interest == NpcInterest::Leisure ? baseChance / 2 : baseChance;
     size_t selected = graph.size();
     npc.visiting = NpcWorkplace::PublicSpace;
@@ -388,6 +575,7 @@ size_t NpcSimulation::ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNo
             if (!valid(visit.node))
                 continue;
             const unsigned weight = VisitWeight(npc, visit.place);
+            if (!weight) continue; // Hard exclusions must not reach modulo zero or fall back to a forbidden visit.
             total += weight;
             if (Random(npc) % total < weight)
             {
@@ -421,7 +609,7 @@ float NpcSimulation::VisitDuration(const NpcState &npc)
 {
     if (npc.visiting == NpcWorkplace::PublicSpace)
         return .3f + static_cast<float>(npc.random % 10) * .1f;
-    return (npc.personality == NpcPersonality::Curious ? 3.f : 1.5f) + (npc.random % 20) * .1f;
+    return Traits(npc).browse + (npc.random % 20) * .1f;
 }
 
 ActorVector NpcSimulation::RoutePoint(const NpcState &npc, const std::vector<NpcNavNode> &graph, size_t cursor)
@@ -443,8 +631,11 @@ ActorVector NpcSimulation::RoutePoint(const NpcState &npc, const std::vector<Npc
 
 const wchar_t *NpcPersonalityName(NpcPersonality personality)
 {
-    constexpr const wchar_t *names[] = {L"사교적", L"과묵함", L"호기심 많음", L"실용적"};
-    return names[static_cast<size_t>(personality) % 4];
+    constexpr const wchar_t *names[] = {L"사교적", L"과묵함", L"호기심 많음", L"실용적", L"호방함", L"신중함",
+        L"경계심 강함", L"의리 중시", L"야심 있음", L"검소함", L"꼼꼼함", L"자존심 강함"};
+    static_assert(sizeof(names) / sizeof(names[0]) == static_cast<size_t>(NpcPersonality::Count), "Personality names");
+    const size_t i = static_cast<size_t>(personality);
+    return i < static_cast<size_t>(NpcPersonality::Count) ? names[i] : L"미설정";
 }
 
 ActorVector NpcSimulation::RouteDirection(const NpcState &npc, const std::vector<NpcNavNode> &graph)
@@ -561,14 +752,13 @@ bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
     a.socialSpeech.clear();
     b.socialSpeech.clear();
     a.passingChat = b.passingChat = a.activity == NpcActivity::Travelling || b.activity == NpcActivity::Travelling;
-    const unsigned topic = a.occupation == NpcOccupation::Explorer || b.occupation == NpcOccupation::Explorer ? 2u :
-                           a.interest == NpcInterest::Food || b.interest == NpcInterest::Food ? 4u :
-                           Random(a) % 2 ? 0u : 6u;
-    a.socialTopic = topic;
-    b.socialTopic = topic + 1;
+    const bool leadA = Random(a) % 2 == 0;
+    const unsigned topic = ConversationTopic(leadA ? a : b);
+    a.socialTopic = topic + (leadA ? 0 : 1);
+    b.socialTopic = topic + (leadA ? 1 : 0); // A non-mage listener never speaks the mage's research line.
     a.holdFor = b.holdFor = a.passingChat ? 1.5f : 2.f + (Random(a) % 15) * .1f;
-    a.socialAfter = (a.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(a) % 15;
-    b.socialAfter = (b.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(b) % 15;
+    a.socialAfter = SocialCooldown(a) + Random(a) % 15;
+    b.socialAfter = SocialCooldown(b) + Random(b) % 15;
     if (!a.passingChat)
     {
         a.activity = b.activity = NpcActivity::Chatting;
@@ -595,8 +785,12 @@ void NpcSimulation::EndChat(NpcState &npc)
 
 const wchar_t *NpcInterestName(NpcInterest interest)
 {
-    constexpr const wchar_t *names[] = {L"쇼핑", L"음식", L"장비", L"신앙", L"산책", L"마법"};
-    return names[static_cast<size_t>(interest) % 6];
+    constexpr const wchar_t *names[] = {L"생활용품", L"식사", L"무구 손질", L"신전 신앙", L"휴식·산책", L"술식 연구",
+        L"원정 보급", L"수입·세금", L"동료·원정대", L"전투 수련", L"동족·전통", L"제작·재료",
+        L"거래·시세", L"미궁 정보", L"정령·세계수", L"영혼수 전승"};
+    static_assert(sizeof(names) / sizeof(names[0]) == static_cast<size_t>(NpcInterest::Count), "Interest names");
+    const size_t i = static_cast<size_t>(interest);
+    return i < static_cast<size_t>(NpcInterest::Count) ? names[i] : L"미설정";
 }
 
 const wchar_t *NpcVisitName(NpcWorkplace workplace)
@@ -617,11 +811,43 @@ const wchar_t *NpcSocialLine(const NpcState &npc)
 {
     if (!npc.socialSpeech.empty())
         return npc.socialSpeech.c_str();
-    constexpr const wchar_t *lines[] = {L"시장에 새 물건이 들어왔대.", L"나도 한번 둘러봐야겠군.",
-                                      L"원정 준비는 잘 되고 있어?", L"장비부터 점검해야겠어.",
-                                      L"근처에서 식사라도 할까?", L"좋아, 여관 쪽으로 가 보자.",
-                                      L"오늘 광장이 제법 붐비네.", L"날씨가 좋아 걷기 좋군."};
-    return lines[npc.socialTopic % 8];
+    if (npc.socialTopic == 16)
+    {
+        if (npc.race == NpcRace::Barbarian) return L"동족과 조상신을 잊지 않는 전사로 살고 싶군.";
+        if (npc.race == NpcRace::Elf) return L"세계수와 동족의 전통은 소중히 여겨야지.";
+        if (npc.race == NpcRace::Dwarf) return L"내 망치를 걸고 한 약속은 지켜야지.";
+    }
+    // Conversational flavor, not reports of unobserved stock arrivals, weather or world incidents.
+    // Interest in spirits/soul beasts does not assert that the speaker has a contract.
+    constexpr const wchar_t *lines[] = {
+        L"잠깐 거리를 걷는 중이야.", L"나도 잠시 숨을 돌리고 있지.",
+        L"다음 미궁 탐사 준비는 끝났나?", L"장비와 보급품부터 확인하려고.",
+        L"식비를 아껴도 끼니는 챙겨야지.", L"돌아다니니 식사 생각이 나는군.",
+        L"이번 달 세금까지 생각하면 쉽게 돈을 못 쓰겠어.", L"쓸 돈과 남길 돈을 나눠 둬야겠군.",
+        L"무기와 방어구는 미리 손봐 둬야 해.", L"미궁에 들어가서 고장 나면 늦지.",
+        L"식량과 소모품은 여유 있게 챙기는 편이야.", L"싼 것보다 쓸 만한 걸 골라야겠지.",
+        L"믿을 만한 동료를 구하기가 쉽지 않군.", L"함께 돌아올 사람인지부터 봐야겠지.",
+        L"싸움에서 버티려면 평소 몸을 단련해야지.", L"무리하지 않고 준비하는 것도 중요해.",
+        L"동족이 지켜 온 풍습을 잊지 않으려 해.", L"그대의 전통을 소중히 여기는군.",
+        L"신전에 들러 기도를 올릴 생각이야.", L"그런가. 무사한 하루가 되길 바라지.",
+        L"술식 연구에 쓸 자료를 다시 살펴봐야겠어.", L"연구가 잘 풀리길 바라.",
+        L"쓸 재료는 품질부터 살펴봐야겠어.", L"값만 보고 골랐다가 손해 볼 수 있지.",
+        L"정령에 관한 이야기는 늘 흥미롭지.", L"동족에게 전해지는 지식도 중요하겠군.",
+        L"영혼수에 관한 전승을 좀 더 듣고 싶군.", L"특별한 인연으로 여기는군.",
+        L"같은 물건도 품질과 값을 비교해야 해.", L"성급하게 거래할 필요는 없지.",
+        L"미궁에서 돌아온 사람들의 준비 조언을 듣고 싶군.", L"확인되지 않은 정보는 조심해서 들어야지."};
+    static_assert(sizeof(lines) / sizeof(lines[0]) == 32, "Every topic needs two speaker lines");
+    return lines[npc.socialTopic < 32 ? npc.socialTopic : 0];
+}
+
+const char *NpcConversationKind(const NpcState &npc)
+{
+    if (npc.passingChat) return "greeting";
+    constexpr const char *kinds[] = {"small_talk", "expedition_talk", "food_talk", "money_talk",
+        "equipment_talk", "supplies_talk", "companions_talk", "training_talk", "tradition_talk", "faith_talk",
+        "arcane_talk", "materials_talk", "spirits_talk", "soulbeast_talk", "trade_talk", "exploration_talk"};
+    static_assert(sizeof(kinds) / sizeof(kinds[0]) == 16, "Conversation topic labels");
+    return kinds[npc.socialTopic < 32 ? npc.socialTopic / 2 : 0];
 }
 
 void NpcSimulation::Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination)

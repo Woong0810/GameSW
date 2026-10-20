@@ -16,6 +16,10 @@ const context=vm.createContext({document,console});
 const source=fs.readFileSync(path.join(__dirname,'../Tools/NpcMonitor/dist/app.js'),'utf8');
 assert.match(source,/poll\(\);\s*$/);
 vm.runInContext(source.replace(/poll\(\);\s*$/,''),context); // Suppress network polling, not rendering logic.
+assert.ok(elements.get('event-kind').children.some(option=>option.value==='arcane_talk'&&option.textContent==='술식 연구 이야기'));
+assert.ok(elements.get('event-kind').children.some(option=>option.value==='tradition_talk'));
+assert.ok(elements.get('event-kind').children.some(option=>option.value==='rumor_received'));
+assert.ok(!elements.get('event-kind').children.some(option=>option.value==='player_achievement')); // Major events have their own list.
 const text=element=>[element.textContent,...element.children.map(text)].join(' ');
 context.fixture={npcs:[],rumors:[],events:[],worldEvents:[]};
 vm.runInContext('ui.state=fixture;renderRumors();',context);
@@ -40,4 +44,8 @@ assert.match(text(elements.get('world-events')),/길드 전과 보고/);
 delete context.fixture.worldEvents; // Additive schema remains safe with an older snapshot.
 vm.runInContext('ui.state=fixture;renderRumors();',context);
 assert.match(text(elements.get('world-events')),/확정된 주요 사건 없음/);
+context.fixture={events:[{sequence:1,kind:'soulbeast_talk',text:'전승 이야기',parcel:1,at:1}],eventWindow:{first:1,last:1}};
+elements.get('event-kind').value='soulbeast_talk';elements.get('event-search').value='';
+vm.runInContext('ui.state=fixture;renderEvents();',context);
+assert.match(text(elements.get('events')),/영혼수 전승 이야기/);
 console.log('Monitor rumor UI tests passed (DOM stub; not browser visual QA).');

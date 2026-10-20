@@ -84,8 +84,16 @@ enum class NpcOccupation
 
 enum class NpcRaceAccess { All, HumanOnly, DwarfOnly, HumanOrBeastman };
 enum class NpcMobility { Stationary, DailyRoutine };
-enum class NpcPersonality { Sociable, Reserved, Curious, Practical };
-enum class NpcInterest { Shopping, Food, Equipment, Faith, Leisure, Arcane };
+enum class NpcPersonality
+{
+    Sociable, Reserved, Curious, Practical, Bold, Cautious, Suspicious, Loyal,
+    Ambitious, Frugal, Meticulous, Proud, Count
+};
+enum class NpcInterest
+{
+    Shopping, Food, Equipment, Faith, Leisure, Arcane, Supplies, Earnings,
+    Fellowship, Training, Tradition, Materials, Trade, Exploration, Spirits, SoulBeasts, Count
+};
 
 namespace NpcCrowd
 {
@@ -223,6 +231,11 @@ public:
     static void Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds);
     static void Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination);
     static void ConfigureStreetLife(NpcState &npc, std::uint32_t seed);
+    static unsigned PersonalityWeight(const NpcState &npc, NpcPersonality personality);
+    static unsigned InterestWeight(const NpcState &npc, NpcInterest interest);
+    static bool CanVisit(const NpcState &npc, NpcWorkplace place);
+    static unsigned SocialChance(const NpcState &npc);
+    static float SocialCooldown(const NpcState &npc);
     static void AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot);
     static std::uint32_t Random(NpcState &npc);
     static unsigned VisitWeight(const NpcState &npc, NpcWorkplace place);
@@ -244,3 +257,4 @@ const wchar_t *NpcPersonalityName(NpcPersonality personality);
 const wchar_t *NpcInterestName(NpcInterest interest);
 const wchar_t *NpcVisitName(NpcWorkplace workplace);
 const wchar_t *NpcSocialLine(const NpcState &npc);
+const char *NpcConversationKind(const NpcState &npc);

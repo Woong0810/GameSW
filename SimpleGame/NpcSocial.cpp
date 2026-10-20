@@ -130,8 +130,7 @@ bool NpcSocialLedger::Share(NpcState &from, NpcState &to, int district, int parc
 
 void NpcSocialLedger::Conversation(NpcState &a, NpcState &b, int district, int parcel, double now)
 {
-    const char *kind = a.passingChat ? "greeting" : a.socialTopic == 2 ? "expedition_talk" :
-                       a.socialTopic == 4 ? "food_talk" : "small_talk";
+    const char *kind = NpcConversationKind(a);
     Record(kind, a, &b, district, parcel, now,
            a.name + L" ↔ " + b.name + L": " + NpcSocialLine(a));
     if (!Share(a, b, district, parcel, now))

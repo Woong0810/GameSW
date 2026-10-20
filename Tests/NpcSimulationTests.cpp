@@ -278,7 +278,7 @@ int main()
     assert(NpcSimulation::BeginChat(walker, repeat));
     assert(walker.socialPartner == repeat.actor && repeat.socialPartner == walker.actor);
     assert(walker.activity == NpcActivity::Chatting && walker.holdFor >= 2 && walker.holdFor < 3.5f);
-    assert(walker.socialTopic + 1 == repeat.socialTopic && !NpcSimulation::BeginChat(walker, repeat));
+    assert((walker.socialTopic ^ 1u) == repeat.socialTopic && !NpcSimulation::BeginChat(walker, repeat));
     NpcSimulation::EndChat(walker);
     NpcSimulation::EndChat(repeat);
     assert(!walker.socialPartner && !repeat.socialPartner && !NpcSimulation::CanChat(walker)); // Cooldown survives.
