@@ -298,6 +298,8 @@ void PrototypeWorld::UpdateNpcs(float dt)
             if (npc.activity != NpcActivity::Travelling)
             {
                 npc.decisionAfter = NpcSimulation::VisitDuration(npc);
+                if (npc.activity == NpcActivity::Browsing)
+                    m_npcSocial.Visit(npc, m_activeDistrict, static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
                 npc.yielding = false;
                 if (npc.visiting != NpcWorkplace::PublicSpace)
                     npc.yaw = -std::atan2(npc.visitFacing.x - npc.position.x, npc.visitFacing.z - npc.position.z);
@@ -336,6 +338,8 @@ void PrototypeWorld::UpdateNpcs(float dt)
                     {
                         chatting += 2;
                         ++m_npcChatEvents;
+                        m_npcSocial.Conversation(npc, partner, m_activeDistrict,
+                            static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
                         const bool test = m_npcSocialTest;
                         m_npcSocialTest = false;
                         if (test && !npc.passingChat)

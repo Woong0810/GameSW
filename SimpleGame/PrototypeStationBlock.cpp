@@ -8,7 +8,7 @@
 void PrototypeWorld::StationAttendant(V p, float angle, bool seated)
 {
     // Human-only service/guard geometry, excluded from random ancestry assignment.
-    ActorScope actor(*this, "Attendant", false);
+    ActorScope actor(*this, seated ? "Carriage driver" : "Attendant", false);
     const float c = std::cos(angle), s = std::sin(angle);
     const auto at = [&](float x, float y, float z) -> V { return {p.x + x * c - z * s, p.y + y, p.z + x * s + z * c}; };
     const auto box = [&](V q, float w, float d, float h, Color color) {

@@ -155,8 +155,19 @@ struct NpcAvoidanceNeighbor
     float radius = .48f;
 };
 
+struct NpcRumorKnowledge
+{
+    std::uint32_t rumor = 0;
+    std::uint64_t source = 0;
+    double learned = 0;
+    unsigned hops = 0;
+};
+
 struct NpcState
 {
+    std::uint64_t identity = 0; // Stable district/parcel/slot key, independent of actor creation order.
+    std::wstring name, socialSpeech;
+    std::array<NpcRumorKnowledge, 4> rumors{};
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
     size_t block = 0, node = 0, routeCursor = 0;
 
@@ -212,6 +223,7 @@ public:
     static void Advance(NpcState &npc, const std::vector<NpcNavNode> &graph, float seconds);
     static void Settle(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination);
     static void ConfigureStreetLife(NpcState &npc, std::uint32_t seed);
+    static void AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot);
     static std::uint32_t Random(NpcState &npc);
     static unsigned VisitWeight(const NpcState &npc, NpcWorkplace place);
     static size_t ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNode> &graph,

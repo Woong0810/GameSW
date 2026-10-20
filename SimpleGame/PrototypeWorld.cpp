@@ -415,7 +415,10 @@ bool PrototypeWorld::PlayerAttackTransformCurrent() const
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
     if (m_crystalCave && m_caveMapOpen)
+    {
+        UpdateMonitor(dt); // Map pauses gameplay, not the local observer's heartbeat.
         return;
+    }
     SyncActors();
     SyncPlayerActor();
     UpdatePlayerHitResponse(dt);
@@ -553,6 +556,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateNpcs(dt);
 
     UpdateNpcInteraction();
+    UpdateMonitor(dt);
 }
 
 void PrototypeWorld::Zoom(int direction)

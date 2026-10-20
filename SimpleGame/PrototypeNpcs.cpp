@@ -84,6 +84,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     if (!graph.empty())
         return;
 
+    RegisterMonitoredServices(index);
+
     const auto &chunk = m_worldChunks[index];
     const auto &lot = m_planLots[chunk.lot];
     const std::vector<V> polygon(lot.boundary.begin(), lot.boundary.end());
@@ -781,6 +783,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         }
 
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
+        NpcSimulation::AssignIdentity(npc, static_cast<unsigned>(m_activeDistrict),
+                                       static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i));
+        m_npcSocial.Seed(npc, m_monitorClock);
         m_npcs.push_back(std::move(npc));
         if (stationary)
         {
@@ -993,7 +998,7 @@ void PrototypeWorld::DrawNpcHud()
             if (p.x < 80 * u || p.x > w - 80 * u || p.y < 155 * u || p.y > h - 130 * u)
                 continue;
 
-            m_renderer.Text(p.x - 55 * u, p.y, std::wstring(NpcAncestryName(npc.appearance)) + L" " +
+            m_renderer.Text(p.x - 55 * u, p.y, npc.name + L" · " + NpcAncestryName(npc.appearance) + L" " +
                                                  NpcOccupationDetails(npc.occupation).name + L" · " + ActionName(npc),
                             {.93f, .85f, .65f, 1}, 12 * u, 270 * u);
 

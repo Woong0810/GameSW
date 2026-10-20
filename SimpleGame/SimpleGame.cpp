@@ -215,7 +215,13 @@ void KeyDown(unsigned char key, int, int)
         world->SelectDistrictPlan();
 
     if (lower == 'j')
-        world->SelectLodgingStudy();
+    {
+        if (world->NpcObservationAvailable())
+            world->ObserveNpcChat((glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0);
+        else
+            world->SelectLodgingStudy();
+        return; // Exactly one context-specific action; never switch scenes before observing NPCs.
+    }
 
     if (lower == 'k')
         world->SelectDistrictWorld();
@@ -237,9 +243,6 @@ void KeyDown(unsigned char key, int, int)
 
     if (lower == 'x')
         world->ToggleNpcTime();
-
-    if (lower == 'j')
-        world->ObserveNpcChat((glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0);
 
     if (lower == 'f')
     {

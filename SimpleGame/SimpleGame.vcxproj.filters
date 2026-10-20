@@ -56,6 +56,8 @@
     <ClInclude Include="SceneGraph.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcSimulation.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcCollision.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="NpcSocial.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="MonitorExport.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PrototypeBuildingLibrary.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -83,6 +85,9 @@
     <ClCompile Include="SceneGraph.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcSimulation.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcCollision.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NpcSocial.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="MonitorExport.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeMonitor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcMovement.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeTransport.cpp"><Filter>소스 파일</Filter></ClCompile>

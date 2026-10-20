@@ -10,6 +10,8 @@
 #include "SceneGraph.h"
 #include "NpcSimulation.h"
 #include "NpcCollision.h"
+#include "NpcSocial.h"
+#include "MonitorExport.h"
 #include "PlayerInventory.h"
 #include "PlayerStats.h"
 #include "SystemMessageLog.h"
@@ -87,6 +89,7 @@ public:
 
     void SkipNpcTime();
     void ObserveNpcChat(bool requestTest);
+    bool NpcObservationAvailable() const { return m_districtWorld && !m_crystalCave; }
 
     void ToggleNpcTime()
     {
@@ -594,6 +597,17 @@ private:
 
     std::vector<NpcBlock> m_npcBlocks;
     std::vector<NpcState> m_npcs;
+    NpcSocialLedger m_npcSocial;
+    struct MonitoredService { NpcState profile; std::wstring job; };
+    std::vector<MonitoredService> m_monitoredServices; // Authored drivers/ticket clerks, not added to crowd AI.
+    MonitorExport m_monitorExport;
+    double m_monitorClock = 0;
+    float m_monitorDelay = 0, m_monitorCostMs = 0;
+    std::uint64_t m_monitorSequence = 0, m_monitorEpoch = 0;
+    std::string m_monitorSession;
+    void ResetMonitor();
+    void UpdateMonitor(float dt);
+    void RegisterMonitoredServices(size_t block);
     double m_gameMinutes = 6 * 60 + 50;
     bool m_npcPaused = false;
     size_t m_visibleNpcs = 0;

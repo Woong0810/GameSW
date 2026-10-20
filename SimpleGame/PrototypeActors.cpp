@@ -58,6 +58,7 @@ void PrototypeWorld::ResetActors()
         stop.actor = 0;
 
     m_npcs.clear();
+    ResetMonitor();
     m_npcBlocks.clear();
     m_npcCollisionGrid.Build({});
     m_npcUpdateCursor = m_npcPathSearches = m_npcSocialChecks = m_npcDecisions = 0;

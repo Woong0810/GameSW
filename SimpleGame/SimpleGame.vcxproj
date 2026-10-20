@@ -192,6 +192,8 @@
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="NpcSimulation.h" />
     <ClInclude Include="NpcCollision.h" />
+    <ClInclude Include="NpcSocial.h" />
+    <ClInclude Include="MonitorExport.h" />
     <ClInclude Include="PrototypeBuildingLibrary.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
@@ -205,6 +207,9 @@
     <ClCompile Include="SceneGraph.cpp" />
     <ClCompile Include="NpcSimulation.cpp" />
     <ClCompile Include="NpcCollision.cpp" />
+    <ClCompile Include="NpcSocial.cpp" />
+    <ClCompile Include="MonitorExport.cpp" />
+    <ClCompile Include="PrototypeMonitor.cpp" />
     <ClCompile Include="PrototypeNpcMovement.cpp" />
     <ClCompile Include="PrototypeNpcInteraction.cpp" />
     <ClCompile Include="PrototypeTransport.cpp" />

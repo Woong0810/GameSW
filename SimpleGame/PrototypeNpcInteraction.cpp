@@ -11,7 +11,7 @@ constexpr float TalkDistance = 3.5f;
 
 std::wstring Profile(const NpcState &npc)
 {
-    std::wstring text = std::wstring(NpcAncestryName(npc.appearance)) + L" · " +
+    std::wstring text = npc.name + L" · " + NpcAncestryName(npc.appearance) + L" · " +
                         (npc.citizen ? L"시민" : L"비시민") + L" / " + NpcSocialClassName(npc.socialClass) +
                         L" · " + NpcOccupationDetails(npc.occupation).name;
     if (npc.combatRole != NpcCombatRole::None)

@@ -317,6 +317,30 @@ void NpcSimulation::ConfigureStreetLife(NpcState &npc, std::uint32_t seed)
     npc.decisionAfter = (Random(npc) % 10) * .1f;
 }
 
+void NpcSimulation::AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot)
+{
+    npc.identity = (static_cast<std::uint64_t>(district) << 40) |
+                   (static_cast<std::uint64_t>(parcel) << 20) | (slot + 1u);
+    // Original game names, not names of canonical novel/webtoon characters.
+    static const wchar_t *male[][8] = {
+        {L"레온", L"에드릭", L"마르텐", L"테오", L"루카", L"오스틴", L"페릭", L"다렌"},
+        {L"하르겐", L"토르반", L"브라크", L"울릭", L"가르돈", L"로칸", L"에르군", L"드라벤"},
+        {L"브로딘", L"오르딘", L"토르딘", L"그론", L"발두르", L"도르겐", L"루드릭", L"바르딘"},
+        {L"엘리온", L"세리안", L"루엔", L"라시엘", L"테리온", L"아르넬", L"이오렌", L"실렌"},
+        {L"카일", L"레크", L"라온", L"니르", L"제르", L"타린", L"루칸", L"세온"}};
+    static const wchar_t *female[][8] = {
+        {L"엘라", L"마리엔", L"셀린", L"로제", L"이네스", L"레나", L"아델", L"테사"},
+        {L"헬가", L"브리나", L"아스트라", L"룬다", L"실가", L"프레나", L"에르다", L"카라"},
+        {L"브리다", L"도르나", L"그레타", L"힐다", L"볼라", L"루드나", L"토르나", L"에르나"},
+        {L"엘리네", L"세리엘", L"루시아", L"아르웬", L"이리엘", L"라니아", L"실레아", L"테리네"},
+        {L"리나", L"네리", L"라샤", L"키라", L"미르", L"세라", L"루네", L"타냐"}};
+    static const wchar_t *family[] = {L"베른", L"로엔", L"칼렌", L"헤른", L"바렌", L"메르", L"도란", L"세른",
+                                      L"테른", L"엘든", L"노르", L"페른", L"리덴", L"카른", L"오렌", L"레든"};
+    const unsigned race = (std::min)(4u, static_cast<unsigned>(npc.race));
+    const unsigned seed = district * 4099u + parcel * 97u + slot * 29u + static_cast<unsigned>(npc.appearance) * 17u;
+    npc.name = std::wstring(npc.female ? female[race][seed % 8] : male[race][seed % 8]) + L" " + family[(seed / 8) % 16];
+}
+
 unsigned NpcSimulation::VisitWeight(const NpcState &npc, NpcWorkplace place)
 {
     unsigned weight = 1;
@@ -534,6 +558,8 @@ bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
         return false;
     a.socialPartner = b.actor;
     b.socialPartner = a.actor;
+    a.socialSpeech.clear();
+    b.socialSpeech.clear();
     a.passingChat = b.passingChat = a.activity == NpcActivity::Travelling || b.activity == NpcActivity::Travelling;
     const unsigned topic = a.occupation == NpcOccupation::Explorer || b.occupation == NpcOccupation::Explorer ? 2u :
                            a.interest == NpcInterest::Food || b.interest == NpcInterest::Food ? 4u :
@@ -556,6 +582,7 @@ bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
 
 void NpcSimulation::EndChat(NpcState &npc)
 {
+    npc.socialSpeech.clear();
     npc.socialPartner = 0;
     npc.holdFor = 0;
     if (!npc.passingChat)
@@ -588,6 +615,8 @@ const wchar_t *NpcVisitName(NpcWorkplace workplace)
 
 const wchar_t *NpcSocialLine(const NpcState &npc)
 {
+    if (!npc.socialSpeech.empty())
+        return npc.socialSpeech.c_str();
     constexpr const wchar_t *lines[] = {L"시장에 새 물건이 들어왔대.", L"나도 한번 둘러봐야겠군.",
                                       L"원정 준비는 잘 되고 있어?", L"장비부터 점검해야겠어.",
                                       L"근처에서 식사라도 할까?", L"좋아, 여관 쪽으로 가 보자.",
