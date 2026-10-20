@@ -784,7 +784,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         NpcSimulation::AssignIdentity(npc, static_cast<unsigned>(m_activeDistrict),
-                                       static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i));
+                                       static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i), &m_npcNames);
         m_npcs.push_back(std::move(npc));
         if (stationary)
         {

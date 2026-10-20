@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <unordered_map>
 #include <vector>
 
 enum class NpcRole
@@ -176,6 +177,7 @@ struct NpcState
 {
     std::uint64_t identity = 0; // Stable district/parcel/slot key, independent of actor creation order.
     std::wstring name, socialSpeech;
+    bool referenceName = false; // Borrowed original name only; not a canonical character/biography implementation.
     std::array<NpcRumorKnowledge, 4> rumors{};
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
     size_t block = 0, node = 0, routeCursor = 0;
@@ -221,6 +223,20 @@ struct NpcState
     NpcActivity activity = NpcActivity::Home;
 };
 
+// Owned by the world, retained across actor/chunk resets for stable names during one run.
+// Used only at creation, never in the movement/social update loop.
+class NpcNameRegistry
+{
+public:
+    void Assign(NpcState &npc);
+    size_t Size() const { return m_assigned.size(); }
+
+private:
+    struct Entry { std::wstring name; bool reference = false; };
+    std::unordered_map<std::uint64_t, Entry> m_assigned;
+    std::unordered_map<std::wstring, std::uint64_t> m_owners;
+};
+
 // Pure legacy schedule, bounded path and autonomous behavior rules; no renderer/actor mutation.
 class NpcSimulation
 {
@@ -243,7 +259,8 @@ public:
     static bool CanVisit(const NpcState &npc, NpcWorkplace place);
     static unsigned SocialChance(const NpcState &npc);
     static float SocialCooldown(const NpcState &npc);
-    static void AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot);
+    static void AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot,
+                               NpcNameRegistry *names = nullptr);
     static std::uint32_t Random(NpcState &npc);
     static unsigned VisitWeight(const NpcState &npc, NpcWorkplace place);
     static size_t ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNode> &graph,

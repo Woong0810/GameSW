@@ -603,6 +603,7 @@ private:
 
     std::vector<NpcBlock> m_npcBlocks;
     std::vector<NpcState> m_npcs;
+    NpcNameRegistry m_npcNames; // Keep across ResetActors: identities/names survive district reloads in this run.
     NpcSocialLedger m_npcSocial;
     WorldHistory m_worldHistory; // Run state, deliberately not reset with scene actors.
     std::uint64_t m_newsLastEvent = 0;

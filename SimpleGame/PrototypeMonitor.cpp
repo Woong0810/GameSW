@@ -116,7 +116,7 @@ void PrototypeWorld::RegisterMonitoredServices(size_t block)
         profile.activity = NpcActivity::Work;
         profile.position = actor->WorldTransform().position;
         NpcSimulation::AssignIdentity(profile, static_cast<unsigned>(m_activeDistrict),
-            static_cast<unsigned>(chunk.lot), slot++);
+            static_cast<unsigned>(chunk.lot), slot++, &m_npcNames);
         if (std::any_of(m_monitoredServices.begin(), m_monitoredServices.end(),
             [&](const MonitoredService &service) { return service.profile.actor == id; }))
             continue;
@@ -260,6 +260,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         const auto partner = identities.find(npc.socialPartner);
         out << "{\"id\":" << Quote(std::to_string(npc.identity)) << ",\"actor\":" << Quote(std::to_string(npc.actor))
             << ",\"name\":" << Quote(npc.name) << ",\"race\":" << Quote(NpcAncestryName(npc.appearance))
+            << ",\"nameOrigin\":" << Quote(npc.referenceName ? "original-reference" : "created")
             << ",\"sex\":" << Quote(npc.female ? L"여성" : L"남성")
             << ",\"job\":" << (serviceJob ? Quote(*serviceJob) : Quote(NpcOccupationDetails(npc.occupation).name))
             << ",\"authoredService\":" << (serviceJob ? "true" : "false")

@@ -1,7 +1,9 @@
 // Standalone regression source only; not executed by this change.
 // Link NpcSimulation.cpp + NpcSocial.cpp (and normal project PCH settings if needed).
 #include "../SimpleGame/NpcSocial.h"
+#include "../SimpleGame/NpcNameData.h"
 #include <cassert>
+#include <set>
 
 int main()
 {
@@ -25,6 +27,50 @@ int main()
             NpcSimulation::AssignIdentity(b, 7, 2, 6);
             assert(!b.name.empty());
         }
+    // Creation-only world registry: reference eligibility, exhaustion, and revisits across district resets.
+    NpcNameRegistry names;
+    std::set<std::wstring> unique;
+    unsigned referenceSlot = 0;
+    for (const auto &reference : NpcNameData::References)
+    {
+        NpcState named;
+        named.race = reference.race;
+        named.female = reference.female;
+        named.occupation = reference.occupation;
+        named.tribe = reference.tribe;
+        NpcSimulation::AssignIdentity(named, 7, 1, referenceSlot++, &names);
+        assert(named.referenceName && named.name == reference.name);
+        assert(unique.insert(named.name).second);
+        auto reloaded = named;
+        reloaded.actor = named.actor + 9000;
+        reloaded.name.clear();
+        NpcSimulation::AssignIdentity(reloaded, 7, 1, referenceSlot - 1, &names);
+        assert(reloaded.name == named.name && reloaded.referenceName); // Same identity, different actor/load order.
+    }
+    for (unsigned district : {5u, 7u})
+        for (unsigned group = 0; group < 8; ++group)
+            for (unsigned slot = 0; slot < 160; ++slot)
+            {
+                NpcState named;
+                named.race = group < 4 ? static_cast<NpcRace>(group) : NpcRace::Beastman;
+                named.tribe = group < 4 ? BeastTribe::RedCat : static_cast<BeastTribe>(group - 4);
+                named.female = slot % 2 != 0;
+                named.occupation = NpcOccupation::Explorer;
+                NpcSimulation::AssignIdentity(named, district, group + 3, slot, &names);
+                assert(unique.insert(named.name).second && !named.name.empty());
+                if (group == 6 || group == 7) assert(!named.referenceName); // No invented tribal attribution.
+            }
+    bool usedCompound = false;
+    for (unsigned slot = 0; slot < 1100; ++slot)
+    {
+        NpcState smith;
+        smith.race = NpcRace::Dwarf;
+        smith.occupation = NpcOccupation::Blacksmith;
+        NpcSimulation::AssignIdentity(smith, 5, 18, slot, &names);
+        assert(unique.insert(smith.name).second && !smith.referenceName);
+        usedCompound = usedCompound || smith.name.find(L'-') != std::wstring::npos;
+    }
+    assert(usedCompound && names.Size() == unique.size());
     NpcSocialLedger social;
     social.Reset();
     assert(social.Rumors().empty() && social.Events().empty());

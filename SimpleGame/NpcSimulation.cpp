@@ -1,10 +1,12 @@
 #include "stdafx.h"
 #include "NpcSimulation.h"
+#include "NpcNameData.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <queue>
 #include <functional>
+#include <utility>
 
 namespace
 {
@@ -632,28 +634,149 @@ bool NpcSimulation::CanVisit(const NpcState &npc, NpcWorkplace place)
 unsigned NpcSimulation::SocialChance(const NpcState &npc) { return Traits(npc).social; }
 float NpcSimulation::SocialCooldown(const NpcState &npc) { return Traits(npc).cooldown; }
 
-void NpcSimulation::AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot)
+namespace
+{
+unsigned NameGroup(const NpcState &npc)
+{
+    return npc.race == NpcRace::Beastman ? 4u + (std::min)(3u, static_cast<unsigned>(npc.tribe)) :
+           (std::min)(3u, static_cast<unsigned>(npc.race));
+}
+
+NpcNameData::Register NameRegister(const NpcState &npc)
+{
+    using R = NpcNameData::Register;
+    if (npc.race != NpcRace::Human) return R::Everyday; // Never erase a tribe's vocabulary with a human job pool.
+    switch (npc.occupation)
+    {
+    case NpcOccupation::Mage: case NpcOccupation::Alchemist: case NpcOccupation::Appraiser: return R::Scholarly;
+    case NpcOccupation::Administrator: case NpcOccupation::GuildClerk:
+    case NpcOccupation::Investigator: case NpcOccupation::Judge: return R::Civic;
+    case NpcOccupation::Priest: case NpcOccupation::Paladin: return R::Temple;
+    case NpcOccupation::Merchant: case NpcOccupation::Innkeeper: case NpcOccupation::Cook: return R::Trade;
+    case NpcOccupation::Explorer: return R::Martial;
+    default: return R::Everyday;
+    }
+}
+
+unsigned GivenCount(const NpcState &npc) { return NameRegister(npc) == NpcNameData::Register::Everyday ? 32u : 40u; }
+
+const wchar_t *GivenName(const NpcState &npc, unsigned index)
+{
+    if (index < 32)
+        return npc.female ? NpcNameData::Female[NameGroup(npc)][index] : NpcNameData::Male[NameGroup(npc)][index];
+    const unsigned row = static_cast<unsigned>(NameRegister(npc)) - 1;
+    return npc.female ? NpcNameData::ProfessionalFemale[row][index - 32] :
+                        NpcNameData::ProfessionalMale[row][index - 32];
+}
+
+const wchar_t *ParentOrFamily(const NpcState &npc, unsigned index)
+{
+    // Male: father's personal name. Female: mother's personal name. Neither is a hereditary clan surname.
+    if (npc.race == NpcRace::Barbarian)
+        return npc.female ? NpcNameData::Female[1][index] : NpcNameData::Male[1][index];
+    return NpcNameData::Family[NameGroup(npc)][index];
+}
+
+std::uint32_t NameSeed(const NpcState &npc)
+{
+    auto x = static_cast<std::uint32_t>(npc.identity) ^ static_cast<std::uint32_t>(npc.identity >> 32) ^
+             (NameGroup(npc) + 1) * 0x9e3779b9u ^ (npc.female ? 0x85ebca6bu : 0u) ^
+             static_cast<unsigned>(NameRegister(npc)) * 0xc2b2ae35u;
+    x ^= x >> 16; x *= 0x7feb352du;
+    x ^= x >> 15; x *= 0x846ca68bu;
+    return x ^ (x >> 16); // Independent mixing replaces the correlated parcel*97 + slot*29 pattern.
+}
+
+std::wstring CreatedName(const NpcState &npc, unsigned probe)
+{
+    const unsigned given = GivenCount(npc), capacity = given * 32;
+    const auto seed = NameSeed(npc);
+    unsigned stride = (seed >> 16) | 1u;
+    const auto gcd = [](unsigned a, unsigned b) {
+        while (b) { const auto remainder = a % b; a = b; b = remainder; }
+        return a;
+    };
+    while (gcd(stride, capacity) != 1) stride += 2;
+    const unsigned rank = static_cast<unsigned>((seed + static_cast<std::uint64_t>(stride) * (probe % capacity)) % capacity);
+    const unsigned first = rank % given, parent = rank / given;
+    auto name = std::wstring(GivenName(npc, first));
+    if (probe >= capacity) // Only after *all* plain combinations are unavailable: compound personal names.
+        name += L"-" + std::wstring(GivenName(npc, (first + probe / capacity) % given));
+    // Avoid self-parent names for barbarians without filtering or changing their gender-specific parent pool.
+    const unsigned family = npc.race == NpcRace::Barbarian && first == parent ? (parent + 1) % 32 : parent;
+    return name + L" " + ParentOrFamily(npc, family);
+}
+
+bool ReservedName(const std::wstring &name)
+{
+    for (const auto &entry : NpcNameData::References)
+        if (name == entry.name) return true;
+    return name == L"비요른 얀델"; // Player/protagonist is never borrowed for a background NPC.
+}
+}
+
+void NpcNameRegistry::Assign(NpcState &npc)
+{
+    const auto previous = m_assigned.find(npc.identity);
+    if (previous != m_assigned.end())
+    {
+        npc.name = previous->second.name;
+        npc.referenceName = previous->second.reference;
+        return;
+    }
+    npc.name.clear();
+    npc.referenceName = false;
+    // Borrow a complete reference name once, and only for matching race/sex/occupation/tribe.
+    // Actual biography, allegiance, rank, story-era and appearance are not instantiated by a name.
+    for (const auto &entry : NpcNameData::References)
+        if (npc.race == entry.race && npc.female == entry.female && npc.occupation == entry.occupation &&
+            (npc.race != NpcRace::Beastman || npc.tribe == entry.tribe) && m_owners.find(entry.name) == m_owners.end())
+        {
+            npc.name = entry.name;
+            npc.referenceName = true;
+            break;
+        }
+    if (npc.name.empty())
+    {
+        const unsigned capacity = GivenCount(npc) * 32;
+        const unsigned limit = capacity * GivenCount(npc); // >=32768 candidates/profile, bounded creation-only work.
+        for (unsigned probe = 0; probe < limit; ++probe)
+        {
+            auto candidate = CreatedName(npc, probe);
+            if (ReservedName(candidate) || m_owners.find(candidate) != m_owners.end()) continue;
+            npc.name = std::move(candidate);
+            break;
+        }
+    }
+    if (npc.name.empty())
+    {
+        // Beyond even compound vocabulary (far above the supported city population): a readable
+        // identity-encoded personal-name extension, never rename an existing resident or print a serial number.
+        constexpr const wchar_t *syllables[] = {L"라", L"네", L"시", L"오", L"무", L"제", L"하", L"비",
+                                                L"르", L"카", L"도", L"엘", L"나", L"테", L"구", L"아"};
+        auto key = npc.identity;
+        npc.name = GivenName(npc, NameSeed(npc) % GivenCount(npc));
+        npc.name += L"-";
+        do { npc.name += syllables[key & 15]; key >>= 4; } while (key);
+        npc.name += L" " + std::wstring(ParentOrFamily(npc, NameSeed(npc) % 32));
+        while (m_owners.find(npc.name) != m_owners.end()) npc.name.insert(npc.name.find(L' '), L"르");
+    }
+    m_owners.emplace(npc.name, npc.identity);
+    m_assigned.emplace(npc.identity, Entry{npc.name, npc.referenceName});
+}
+
+void NpcSimulation::AssignIdentity(NpcState &npc, unsigned district, unsigned parcel, unsigned slot,
+                                  NpcNameRegistry *names)
 {
     npc.identity = (static_cast<std::uint64_t>(district) << 40) |
                    (static_cast<std::uint64_t>(parcel) << 20) | (slot + 1u);
-    // Original game names, not names of canonical novel/webtoon characters.
-    static const wchar_t *male[][8] = {
-        {L"레온", L"에드릭", L"마르텐", L"테오", L"루카", L"오스틴", L"페릭", L"다렌"},
-        {L"하르겐", L"토르반", L"브라크", L"울릭", L"가르돈", L"로칸", L"에르군", L"드라벤"},
-        {L"브로딘", L"오르딘", L"토르딘", L"그론", L"발두르", L"도르겐", L"루드릭", L"바르딘"},
-        {L"엘리온", L"세리안", L"루엔", L"라시엘", L"테리온", L"아르넬", L"이오렌", L"실렌"},
-        {L"카일", L"레크", L"라온", L"니르", L"제르", L"타린", L"루칸", L"세온"}};
-    static const wchar_t *female[][8] = {
-        {L"엘라", L"마리엔", L"셀린", L"로제", L"이네스", L"레나", L"아델", L"테사"},
-        {L"헬가", L"브리나", L"아스트라", L"룬다", L"실가", L"프레나", L"에르다", L"카라"},
-        {L"브리다", L"도르나", L"그레타", L"힐다", L"볼라", L"루드나", L"토르나", L"에르나"},
-        {L"엘리네", L"세리엘", L"루시아", L"아르웬", L"이리엘", L"라니아", L"실레아", L"테리네"},
-        {L"리나", L"네리", L"라샤", L"키라", L"미르", L"세라", L"루네", L"타냐"}};
-    static const wchar_t *family[] = {L"베른", L"로엔", L"칼렌", L"헤른", L"바렌", L"메르", L"도란", L"세른",
-                                      L"테른", L"엘든", L"노르", L"페른", L"리덴", L"카른", L"오렌", L"레든"};
-    const unsigned race = (std::min)(4u, static_cast<unsigned>(npc.race));
-    const unsigned seed = district * 4099u + parcel * 97u + slot * 29u + static_cast<unsigned>(npc.appearance) * 17u;
-    npc.name = std::wstring(npc.female ? female[race][seed % 8] : male[race][seed % 8]) + L" " + family[(seed / 8) % 16];
+    if (names) names->Assign(npc);
+    else
+    {
+        // Standalone callers retain deterministic names; world creation always supplies its shared registry.
+        npc.name = CreatedName(npc, 0);
+        npc.referenceName = false;
+    }
 }
 
 unsigned NpcSimulation::VisitWeight(const NpcState &npc, NpcWorkplace place)

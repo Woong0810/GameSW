@@ -191,6 +191,7 @@
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="NpcSimulation.h" />
+    <ClInclude Include="NpcNameData.h" />
     <ClInclude Include="NpcCollision.h" />
     <ClInclude Include="NpcSocial.h" />
     <ClInclude Include="WorldHistory.h" />
