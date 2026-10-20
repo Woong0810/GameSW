@@ -19,6 +19,7 @@ class NpcCollision
 {
 public:
     static constexpr float Radius = .24f, NavigationRadius = .65f, PostRadius = .78f;
+    static constexpr float PlacementRadius = .45f; // Visual post clearance, not the player's collision proxy.
     static constexpr float Height = CharacterDimensions::ResidentHeight;
     static ActorId Blocker(ActorId self, ActorVector from, ActorVector to, float radius, float height,
                            const std::vector<NpcCollisionBody> &bodies);
@@ -41,5 +42,5 @@ private:
     std::unordered_map<ActorId, size_t> m_index;
     std::unordered_map<std::uint64_t, std::vector<size_t>> m_cells;
     float m_maxRadius = 0;
-    size_t m_candidates = 0;
+    mutable size_t m_candidates = 0;
 };

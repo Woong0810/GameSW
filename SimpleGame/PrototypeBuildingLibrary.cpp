@@ -515,7 +515,7 @@ std::vector<BuildingVector> PrototypeBuildingLibrary::EntranceSidePositions(cons
     // Preserve the door frame plus a player-sized passage; offsets are metres, not model scale.
     const float jamb = entrance.halfWidth + radius + .55f;
     for (float extra : {0.f, .4f, 1.75f, 2.2f})
-        for (float forward : {radius + .10f, radius + .45f, radius + .85f})
+        for (float forward : {radius + .10f, radius + .45f, radius + .85f, radius + 1.2f, radius + 1.65f})
             for (float side : {-1.f, 1.f})
                 positions.push_back({entrance.position.x + n.x * forward + tangent.x * side * (jamb + extra),
                                      entrance.position.y + .04f,

@@ -86,6 +86,7 @@ public:
     }
 
     void SkipNpcTime();
+    void ObserveNpcChat(bool requestTest);
 
     void ToggleNpcTime()
     {
@@ -257,7 +258,7 @@ private:
     bool m_lodgingStudy = false;
     void StationCarriage(V base, bool noble, float angle);
     void StationAttendant(V base, float angle, bool seated = false);
-    void PaveStudy(float x, float z, float width, float depth, float y, Color color);
+    void PaveStudy(float x, float z, float width, float depth, float y, Color color, bool walkable = true);
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;
     std::vector<ActorId> m_lampActors;
@@ -587,6 +588,8 @@ private:
         std::vector<NpcVisitPoint> visits;
         std::vector<Road> roads;
         std::vector<V> boundary;
+        std::vector<NpcWalkArea> paving;
+        size_t serviceExpected = 0, servicePlaced = 0, connectedAreas = 0;
     };
 
     std::vector<NpcBlock> m_npcBlocks;
@@ -597,6 +600,9 @@ private:
     NpcCollisionGrid m_npcCollisionGrid;
     size_t m_npcUpdateCursor = 0, m_npcPathSearches = 0, m_npcSocialChecks = 0, m_npcDecisions = 0;
     float m_npcUpdateMs = 0;
+    bool m_npcSocialTest = false;
+    size_t m_npcChatEvents = 0;
+    ActorId m_npcObserved = 0;
 
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);

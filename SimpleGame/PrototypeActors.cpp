@@ -62,6 +62,9 @@ void PrototypeWorld::ResetActors()
     m_npcCollisionGrid.Build({});
     m_npcUpdateCursor = m_npcPathSearches = m_npcSocialChecks = m_npcDecisions = 0;
     m_npcUpdateMs = 0;
+    m_npcSocialTest = false;
+    m_npcChatEvents = 0;
+    m_npcObserved = 0;
     m_gameMinutes = 6 * 60 + 50;
     m_npcPaused = false;
     m_visibleNpcs = 0;

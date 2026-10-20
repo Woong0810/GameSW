@@ -96,13 +96,13 @@ int main()
                 assert(std::abs(door.outward.z + side * s) < .0001f);
                 assert(std::abs(door.halfWidth - widths[variant] * 1.8f) < .0001f);
                 const auto posts = PrototypeBuildingLibrary::EntranceSidePositions(door, radius);
-                assert(posts.size() == 24);
+                assert(posts.size() == 40);
                 for (const auto p : posts)
                 {
                     const float dx = p.x - door.position.x, dz = p.z - door.position.z;
                     const float forward = dx * door.outward.x + dz * door.outward.z;
                     const float lateral = -dx * door.outward.z + dz * door.outward.x;
-                    assert(forward > radius && forward < radius + .86f);
+                    assert(forward > radius && forward < radius + 1.66f);
                     assert(std::abs(lateral) > door.halfWidth + radius + .5f);
                     assert(std::abs(p.y - 2.04f) < .0001f);
                 }

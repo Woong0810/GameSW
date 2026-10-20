@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iostream>
 #include <unordered_map>
 
 std::vector<NpcCollisionBody> PrototypeWorld::NpcBodies(bool includePlayer) const
@@ -53,8 +54,16 @@ bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, Actor
         if (!Inside(block.boundary, p.x, p.z))
             return false;
         bool onRoad = false;
+        for (const auto &area : block.paving)
+            if (area.Contains(p, 0))
+            {
+                onRoad = true;
+                break;
+            }
         for (const auto &road : block.roads)
         {
+            if (onRoad)
+                break;
             const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length2 = dx * dx + dz * dz;
             const float along = length2 > .0001f
                 ? (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / length2, 0.f, 1.f) : 0;
@@ -93,7 +102,10 @@ void PrototypeWorld::UpdateNpcs(float dt)
     m_npcPathSearches = m_npcSocialChecks = m_npcDecisions = 0;
     if (!m_npcPaused)
         m_gameMinutes += dt * 2.0;
-    m_npcCollisionGrid.Build(NpcBodies(true)); // O(active population), never an all-pairs pass.
+    m_npcCollisionGrid.Build(NpcBodies(true)); // Proximity for soft avoidance/social events only.
+    std::vector<NpcCollisionBody> playerBody;
+    if (const auto *player = m_npcCollisionGrid.Find(m_playerActor))
+        playerBody.push_back(*player);
     std::unordered_map<ActorId, size_t> indices;
     indices.reserve(m_npcs.size());
     size_t chatting = 0;
@@ -104,7 +116,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
             ++chatting;
     }
     int searches = NpcCrowd::PathBudget, decisions = NpcCrowd::DecisionBudget;
-    int socialChecks = NpcCrowd::SocialBudget, steerChecks = 24, reroutes = 1;
+    int socialChecks = NpcCrowd::SocialBudget, avoidanceChecks = 24;
     const auto endConversation = [&](NpcState &npc) {
         const auto partner = indices.find(npc.socialPartner);
         if (partner != indices.end() && m_npcs[partner->second].socialPartner == npc.actor)
@@ -149,15 +161,14 @@ void PrototypeWorld::UpdateNpcs(float dt)
         auto &block = m_npcBlocks[npc.block];
         const auto &graph = block.graph;
         const auto clear = [&](ActorVector from, ActorVector to) {
-            return !m_npcCollisionGrid.Blocker(npc.actor, transform.Apply(from), transform.Apply(to),
-                                               NpcCollision::Radius * transform.scale,
-                                               NpcHeight(npc.appearance) * transform.scale);
+            return !NpcCollision::Blocker(npc.actor, transform.Apply(from), transform.Apply(to),
+                                          NpcCollision::Radius * transform.scale,
+                                          NpcHeight(npc.appearance) * transform.scale, playerBody);
         };
         npc.moving = false;
         npc.actionTime += seconds;
         npc.socialAfter = (std::max)(0.f, npc.socialAfter - seconds);
         npc.decisionAfter = (std::max)(0.f, npc.decisionAfter - seconds);
-        npc.repathAfter = (std::max)(0.f, npc.repathAfter - seconds);
 
         if (npc.socialPartner)
         {
@@ -176,13 +187,13 @@ void PrototypeWorld::UpdateNpcs(float dt)
             const auto previousFacing = npc.visitFacing;
             const size_t target = NpcSimulation::ChooseStreetGoal(npc, graph, block.streets, block.visits);
             npc.decisionAfter = .3f; // Retry timers are staggered; never search repeatedly within one frame.
-            if (target < graph.size() && clear(graph[target].position, graph[target].position))
+            if (target < graph.size())
             {
                 --searches;
                 ++m_npcPathSearches;
                 npc.previousGoal = npc.goalNode;
                 npc.goalNode = target;
-                npc.waiting = false; // Preserve static avoidance checks until a detour rejoins its path.
+                npc.waiting = false;
                 if (!NpcSimulation::PlanNode(npc, graph, target))
                     npc.decisionAfter = 1.f;
             }
@@ -194,110 +205,112 @@ void PrototypeWorld::UpdateNpcs(float dt)
         }
         if (npc.activity == NpcActivity::Travelling)
         {
+            npc.avoidanceAfter -= seconds;
+            if (!distant && npc.avoidanceAfter <= 0 && avoidanceChecks > 0)
+            {
+                --avoidanceChecks;
+                npc.avoidanceAfter = .15f + (npc.actor % 4) * .03f;
+                npc.avoidanceTarget = 0;
+                const ActorVector forward = {-std::sin(npc.yaw), 0, std::cos(npc.yaw)};
+                for (ActorId other : m_npcCollisionGrid.Neighbors(npc.actor, world, 1.9f * transform.scale, 6))
+                    if (const auto *body = m_npcCollisionGrid.Find(other))
+                    {
+                        const auto local = transform.Inverse(body->position);
+                        npc.avoidanceTarget = (std::max)(npc.avoidanceTarget,
+                            NpcSimulation::PassingOffset(forward, {local.x - npc.position.x, 0, local.z - npc.position.z}));
+                    }
+            }
+            if (distant)
+                npc.avoidanceTarget = 0;
+            npc.avoidance += (npc.avoidanceTarget - npc.avoidance) * (1 - std::exp(-8.f * seconds));
             const auto before = npc.position;
             const auto node = npc.node, cursor = npc.routeCursor;
             const float yaw = npc.yaw;
-            NpcSimulation::Advance(npc, graph, seconds);
-            const auto intended = npc.position;
-            const bool blocked = !clear(before, intended) || (npc.yielding && !NpcStreetClear(npc, before, intended));
-            if (!blocked)
-            {
-                npc.waiting = false;
-                npc.blockedFor = 0;
-                if (npc.node != node)
-                    npc.yielding = false;
-                if (npc.activity != NpcActivity::Travelling)
-                {
-                    npc.decisionAfter = NpcSimulation::VisitDuration(npc);
-                    npc.yielding = false;
-                    if (npc.visiting != NpcWorkplace::PublicSpace)
-                        npc.yaw = -std::atan2(npc.visitFacing.x - npc.position.x, npc.visitFacing.z - npc.position.z);
-                }
-            }
-            else
-            {
+            const auto restore = [&]() {
                 npc.position = before;
                 npc.node = node;
                 npc.routeCursor = cursor;
                 npc.yaw = yaw;
                 npc.activity = NpcActivity::Travelling;
+            };
+            NpcSimulation::Advance(npc, graph, seconds);
+            // Body proximity changes only the lateral blend. It never blocks, replans or changes a goal.
+            if ((npc.avoidance > .001f || npc.yielding) && !NpcStreetClear(npc, before, npc.position))
+            {
+                restore();
+                npc.avoidance = npc.avoidanceTarget = 0;
+                npc.avoidanceAfter = .3f;
+                NpcSimulation::Advance(npc, graph, seconds); // No room to evade: use the original path, overlap allowed.
+                if (!NpcStreetClear(npc, before, npc.position))
+                    restore(); // World geometry remains solid; this is not an NPC contact response.
+            }
+            npc.yielding = npc.avoidance > .02f;
+            npc.waiting = false;
+            if (!clear(before, npc.position))
+            {
+                restore(); // Preserve player-NPC collision only. Other NPCs never enter this sweep.
                 npc.waiting = true;
-                npc.blockedFor += seconds;
-                const float dx = intended.x - before.x, dz = intended.z - before.z;
-                const float length = std::hypot(dx, dz);
-                const float fx = length > .0001f ? dx / length : -std::sin(yaw);
-                const float fz = length > .0001f ? dz / length : std::cos(yaw);
-                for (float side : {1.f, -1.f})
-                {
-                    if (steerChecks <= 0)
-                        break;
-                    --steerChecks;
-                    const float step = npc.speed * seconds;
-                    const ActorVector dodge = {before.x + (fz * side * .94f + fx * .34f) * step, before.y,
-                                                before.z + (-fx * side * .94f + fz * .34f) * step};
-                    if (clear(before, dodge) && NpcStreetClear(npc, before, dodge))
-                    {
-                        npc.position = dodge;
-                        npc.yaw = -std::atan2(dodge.x - before.x, dodge.z - before.z);
-                        npc.yielding = true;
-                        npc.waiting = false;
-                        break;
-                    }
-                }
-                if (npc.blockedFor > 1 && npc.repathAfter <= 0 && searches > 0 && reroutes > 0)
-                {
-                    --reroutes;
-                    --searches;
-                    ++m_npcPathSearches;
-                    npc.repathAfter = 1.f + (npc.actor % 5) * .1f;
-                    // Route around occupied edges, with a global per-frame search cap.
-                    NpcSimulation::PlanNode(npc, graph, npc.goalNode, clear);
-                }
-                if (npc.blockedFor > 3 || npc.activity == NpcActivity::Unreachable)
-                {
-                    // Drop the blocked errand and choose a different direction, never wait indefinitely.
-                    npc.previousGoal = npc.goalNode;
-                    npc.activity = NpcActivity::Rest;
-                    npc.visiting = NpcWorkplace::PublicSpace;
-                    npc.socialAfter = (std::max)(npc.socialAfter, 3.f); // Clear a jam before starting a chat.
-                    npc.route.clear();
-                    npc.decisionAfter = .15f + (npc.actor % 5) * .05f;
-                    npc.blockedFor = 0;
-                    npc.waiting = false;
-                }
+            }
+            if (npc.activity != NpcActivity::Travelling)
+            {
+                npc.decisionAfter = NpcSimulation::VisitDuration(npc);
+                npc.yielding = false;
+                if (npc.visiting != NpcWorkplace::PublicSpace)
+                    npc.yaw = -std::atan2(npc.visitFacing.x - npc.position.x, npc.visitFacing.z - npc.position.z);
             }
             const float distance = std::hypot(npc.position.x - before.x, npc.position.z - before.z);
             npc.moving = distance > .0001f;
             npc.stride += distance * 5;
         }
 
+        const float socialBeforeTest = npc.socialAfter;
+        if (m_npcSocialTest && !npc.socialPartner)
+            npc.socialAfter = 0;
         if (!distant && chatting < 2 * NpcCrowd::SocialPairLimit && socialChecks > 0 && NpcSimulation::CanChat(npc))
         {
             --socialChecks;
             ++m_npcSocialChecks;
             const unsigned chance = npc.personality == NpcPersonality::Sociable ? 75u :
                                     npc.personality == NpcPersonality::Reserved ? 15u : 40u;
-            if (NpcSimulation::Random(npc) % 100 < chance)
+            if (m_npcSocialTest || NpcSimulation::Random(npc) % 100 < chance)
                 for (ActorId candidate : m_npcCollisionGrid.Neighbors(npc.actor, transform.Apply(npc.position), 2.2f, 8))
                 {
                     const auto found = indices.find(candidate);
                     if (found == indices.end() || candidate == m_dialogueNpc)
                         continue;
                     auto &partner = m_npcs[found->second];
+                    const float partnerBeforeTest = partner.socialAfter;
+                    if (m_npcSocialTest)
+                        partner.socialAfter = 0;
                     if (partner.block != npc.block || !NpcSimulation::CanChat(partner) ||
                         !NpcStreetClear(npc, npc.position, partner.position))
+                    {
+                        partner.socialAfter = partnerBeforeTest;
                         continue;
+                    }
                     if (NpcSimulation::BeginChat(npc, partner))
                     {
                         chatting += 2;
+                        ++m_npcChatEvents;
+                        const bool test = m_npcSocialTest;
+                        m_npcSocialTest = false;
+                        if (test && !npc.passingChat)
+                            npc.holdFor = partner.holdFor = 8.f; // Observation-only dwell, no relocation/route edits.
                         m_sceneGraph.SetLocalTransform(partner.actor, {partner.position, partner.yaw, 1});
+                        std::cout << "[NPC SOCIAL] event=" << m_npcChatEvents << " a=" << npc.actor
+                                  << " b=" << partner.actor << " passing=" << npc.passingChat << " test=" << test << '\n';
+                        if (test)
+                            ObserveNpcChat(false);
                         break;
                     }
+                    partner.socialAfter = partnerBeforeTest;
                 }
             if (!npc.socialPartner)
                 npc.socialAfter = 5.f + NpcSimulation::Random(npc) % 10;
         }
 
+        if (m_npcSocialTest && !npc.socialPartner)
+            npc.socialAfter = socialBeforeTest;
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         m_npcCollisionGrid.Update(npc.actor, transform.Apply(npc.position));
     }

@@ -79,11 +79,11 @@ bool NpcOccupationIsStationary(NpcOccupation occupation)
     return NpcOccupationDetails(occupation).mobility == NpcMobility::Stationary;
 }
 
-NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower)
+NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower, size_t facilityCount)
 {
     NpcPopulationBudget budget;
     budget.mages = hasMageTower ? (std::min)(size_t{2}, capacity) : 0;
-    budget.facilities = hasFacilities ? (std::min)(size_t{4}, capacity - budget.mages) : 0;
+    budget.facilities = hasFacilities ? (std::min)(facilityCount, capacity - budget.mages) : 0;
     const size_t ambient = capacity - budget.facilities - budget.mages;
     budget.explorers = (ambient + 2) / 4; // Nearest whole person; never a percentage of service NPCs.
     budget.passersby = ambient - budget.explorers;
@@ -146,7 +146,9 @@ bool NpcSimulation::PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph
 {
     if (NpcOccupationIsStationary(npc.occupation))
         return false;
-    if (npc.node >= graph.size() || target >= graph.size() || (clear && !clear(npc.position, graph[npc.node].position)))
+    if (npc.node >= graph.size() || target >= graph.size() ||
+        graph[npc.node].component != graph[target].component ||
+        (clear && !clear(npc.position, graph[npc.node].position)))
     {
         npc.activity = NpcActivity::Unreachable;
         return false;
@@ -273,6 +275,36 @@ std::uint32_t NpcSimulation::Random(NpcState &npc)
     return npc.random = x;
 }
 
+bool NpcWalkArea::Contains(ActorVector p, float radius) const
+{
+    const float uu = u.x * u.x + u.z * u.z, vv = v.x * v.x + v.z * v.z;
+    if (uu < .0001f || vv < .0001f)
+        return false;
+    const float dx = p.x - origin.x, dz = p.z - origin.z;
+    const float a = (dx * u.x + dz * u.z) / uu, b = (dx * v.x + dz * v.z) / vv;
+    const float mu = radius > 0 ? radius / std::sqrt(uu) : 0, mv = radius > 0 ? radius / std::sqrt(vv) : 0;
+    return a >= mu - .0001f && a <= 1 - mu + .0001f && b >= mv - .0001f && b <= 1 - mv + .0001f;
+}
+
+std::vector<ActorVector> NpcWalkArea::Samples(float spacing, float radius) const
+{
+    std::vector<ActorVector> points;
+    const float width = std::hypot(u.x, u.z), depth = std::hypot(v.x, v.z);
+    if (spacing <= 0 || width <= 2 * radius || depth <= 2 * radius)
+        return points;
+    spacing = (std::max)(spacing, std::sqrt(width * depth / 1024.f));
+    const int nx = (std::max)(1, static_cast<int>(std::ceil((width - 2 * radius) / spacing)));
+    const int nz = (std::max)(1, static_cast<int>(std::ceil((depth - 2 * radius) / spacing)));
+    for (int x = 0; x <= nx; ++x)
+        for (int z = 0; z <= nz; ++z)
+        {
+            const float a = radius / width + (1 - 2 * radius / width) * x / nx;
+            const float b = radius / depth + (1 - 2 * radius / depth) * z / nz;
+            points.push_back({origin.x + u.x * a + v.x * b, .04f, origin.z + u.z * a + v.z * b});
+        }
+    return points;
+}
+
 void NpcSimulation::ConfigureStreetLife(NpcState &npc, std::uint32_t seed)
 {
     npc.random = (seed + 1u) * 747796405u + 2891336453u;
@@ -308,6 +340,8 @@ size_t NpcSimulation::ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNo
 {
     const auto valid = [&](size_t node) {
         if (node >= graph.size() || node == npc.node || node == npc.previousGoal || graph[node].neighbors.empty())
+            return false;
+        if (npc.node >= graph.size() || graph[node].component != graph[npc.node].component)
             return false;
         if (npc.occupation == NpcOccupation::Mage && npc.places[1] < graph.size())
         {
@@ -349,7 +383,7 @@ size_t NpcSimulation::ChooseStreetGoal(NpcState &npc, const std::vector<NpcNavNo
                 continue;
             const float distance = std::hypot(graph[node].position.x - npc.position.x,
                                                graph[node].position.z - npc.position.z);
-            if (distance > 5)
+            if (distance > 2)
             {
                 selected = node;
                 break;
@@ -377,8 +411,8 @@ ActorVector NpcSimulation::RoutePoint(const NpcState &npc, const std::vector<Npc
     const float dx = b.x - a.x, dz = b.z - a.z, length = std::hypot(dx, dz);
     if (length > .0001f)
     {
-        p.x += dz / length * npc.laneOffset;
-        p.z -= dx / length * npc.laneOffset;
+        p.x += dz / length * (npc.laneOffset + npc.avoidance);
+        p.z -= dx / length * (npc.laneOffset + npc.avoidance);
     }
     return p;
 }
@@ -389,11 +423,24 @@ const wchar_t *NpcPersonalityName(NpcPersonality personality)
     return names[static_cast<size_t>(personality) % 4];
 }
 
+float NpcSimulation::PassingOffset(ActorVector forward, ActorVector neighbor)
+{
+    const float length = std::hypot(forward.x, forward.z);
+    if (length < .0001f)
+        return 0;
+    const float ahead = (forward.x * neighbor.x + forward.z * neighbor.z) / length;
+    const float lateral = std::abs(forward.z * neighbor.x - forward.x * neighbor.z) / length;
+    if (ahead < -.1f || ahead > 1.7f || lateral > .85f)
+        return 0;
+    return .35f * (1 - lateral / .85f) * (1 - (std::max)(0.f, ahead) / 1.7f);
+}
+
 bool NpcSimulation::CanChat(const NpcState &npc)
 {
     return npc.autonomous && !NpcOccupationIsStationary(npc.occupation) && !npc.socialPartner &&
-           npc.socialAfter <= 0 && !npc.moving && !npc.waiting &&
-           (npc.activity == NpcActivity::Rest || npc.activity == NpcActivity::Browsing);
+           npc.socialAfter <= 0 && !npc.waiting &&
+           (npc.activity == NpcActivity::Rest || npc.activity == NpcActivity::Browsing ||
+            npc.activity == NpcActivity::Travelling);
 }
 
 bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
@@ -405,19 +452,23 @@ bool NpcSimulation::BeginChat(NpcState &a, NpcState &b)
         return false;
     a.socialPartner = b.actor;
     b.socialPartner = a.actor;
+    a.passingChat = b.passingChat = a.activity == NpcActivity::Travelling || b.activity == NpcActivity::Travelling;
     const unsigned topic = a.occupation == NpcOccupation::Explorer || b.occupation == NpcOccupation::Explorer ? 2u :
                            a.interest == NpcInterest::Food || b.interest == NpcInterest::Food ? 4u :
                            Random(a) % 2 ? 0u : 6u;
     a.socialTopic = topic;
     b.socialTopic = topic + 1;
-    a.holdFor = b.holdFor = 2.f + (Random(a) % 15) * .1f;
+    a.holdFor = b.holdFor = a.passingChat ? 1.5f : 2.f + (Random(a) % 15) * .1f;
     a.socialAfter = (a.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(a) % 15;
     b.socialAfter = (b.personality == NpcPersonality::Sociable ? 12.f : 25.f) + Random(b) % 15;
-    a.activity = b.activity = NpcActivity::Chatting;
-    a.yaw = -std::atan2(dx, dz);
-    b.yaw = -std::atan2(-dx, -dz);
-    a.route.clear();
-    b.route.clear();
+    if (!a.passingChat)
+    {
+        a.activity = b.activity = NpcActivity::Chatting;
+        a.yaw = -std::atan2(dx, dz);
+        b.yaw = -std::atan2(-dx, -dz);
+        a.route.clear();
+        b.route.clear();
+    } // Passing greetings preserve movement, routes and destination.
     return true;
 }
 
@@ -425,8 +476,12 @@ void NpcSimulation::EndChat(NpcState &npc)
 {
     npc.socialPartner = 0;
     npc.holdFor = 0;
-    npc.activity = npc.visiting == NpcWorkplace::PublicSpace ? NpcActivity::Rest : NpcActivity::Browsing;
-    npc.decisionAfter = .15f;
+    if (!npc.passingChat)
+    {
+        npc.activity = npc.visiting == NpcWorkplace::PublicSpace ? NpcActivity::Rest : NpcActivity::Browsing;
+        npc.decisionAfter = .15f;
+    }
+    npc.passingChat = false;
 }
 
 const wchar_t *NpcInterestName(NpcInterest interest)

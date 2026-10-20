@@ -113,6 +113,7 @@ std::vector<ActorId> NpcCollisionGrid::Neighbors(ActorId self, ActorVector posit
                 continue;
             for (size_t i : cell->second)
             {
+                ++m_candidates;
                 const auto &body = m_bodies[i];
                 if (body.actor != self && std::hypot(position.x - body.position.x, position.z - body.position.z) <= range)
                 {

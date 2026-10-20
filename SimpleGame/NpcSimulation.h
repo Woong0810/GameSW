@@ -92,6 +92,7 @@ namespace NpcCrowd
 inline constexpr size_t BlockCapacity = 48, PlazaCapacity = 32;
 inline constexpr int PathBudget = 4, DecisionBudget = 8, SocialBudget = 4, SocialPairLimit = 6;
 inline constexpr size_t PathExpansionLimit = 512;
+inline constexpr size_t NavigationNodeLimit = 2048;
 }
 
 // Daily schedules are game design values; stationary occupations keep schedule fields unused (zero).
@@ -117,7 +118,7 @@ struct NpcPopulationBudget
     size_t facilities = 0, mages = 0, passersby = 0, explorers = 0;
     size_t Ambient() const { return passersby + explorers; }
 };
-NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower);
+NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool hasMageTower, size_t facilityCount = 4);
 NpcOccupation AmbientNpcOccupation(size_t ordinal, const NpcPopulationBudget &budget);
 const wchar_t *NpcSocialClassName(NpcSocialClass socialClass);
 const wchar_t *NpcCombatRoleName(NpcCombatRole role);
@@ -126,6 +127,14 @@ struct NpcNavNode
 {
     ActorVector position;
     std::vector<size_t> neighbors;
+    size_t component = 0;
+};
+
+struct NpcWalkArea
+{
+    ActorVector origin, u, v; // Orthogonal full-edge vectors of an authored paving rectangle.
+    bool Contains(ActorVector point, float radius) const;
+    std::vector<ActorVector> Samples(float spacing, float radius) const;
 };
 
 struct NpcVisitPoint
@@ -164,6 +173,8 @@ struct NpcState
     ActorId socialPartner = 0;
     unsigned socialTopic = 0;
     float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
+    float avoidance = 0, avoidanceTarget = 0, avoidanceAfter = 0;
+    bool passingChat = false;
     std::array<size_t, 3> places{}; // Legacy home/work/rest; autonomous NPCs use spawn + mage anchor only.
     std::vector<size_t> route;
 
@@ -195,6 +206,7 @@ public:
                                    const std::vector<size_t> &streets, const std::vector<NpcVisitPoint> &visits);
     static float VisitDuration(const NpcState &npc);
     static ActorVector RoutePoint(const NpcState &npc, const std::vector<NpcNavNode> &graph, size_t cursor);
+    static float PassingOffset(ActorVector forward, ActorVector neighbor);
     static bool CanChat(const NpcState &npc);
     static bool BeginChat(NpcState &a, NpcState &b);
     static void EndChat(NpcState &npc);

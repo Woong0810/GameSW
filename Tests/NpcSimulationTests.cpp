@@ -45,6 +45,9 @@ int main()
     assert(NpcCollision::Radius * 2 < .56f && NpcCollision::PostRadius == .78f);
     assert(NpcCollision::Radius + .4f <= NpcCollision::NavigationRadius);
     assert(NpcCrowd::PathBudget == 4 && NpcCrowd::SocialBudget == 4 && NpcCrowd::DecisionBudget == 8);
+    const auto staffed = PlanNpcPopulation(48, true, false, 10);
+    assert(staffed.facilities == 10 && staffed.passersby == 28 && staffed.explorers == 10);
+    assert(PlanNpcPopulation(48, false, false, 10).facilities == 0);
     for (size_t capacity = 0; capacity <= 64; ++capacity)
         for (bool facilities : {false, true})
             for (bool tower : {false, true})
@@ -300,4 +303,57 @@ int main()
     chain.back().neighbors.clear();
     NpcState bounded;
     assert(!NpcSimulation::PlanNode(bounded, chain, chain.size() - 1)); // Expansion budget prevents long bursts.
+
+    const NpcWalkArea rotatedCourt = {{20, 0, 30}, {0, 0, 10}, {-4, 0, 0}};
+    assert(rotatedCourt.Contains({18, 0, 35}, .65f));
+    assert(!rotatedCourt.Contains({21, 0, 35}, 0));
+    const auto courtPoints = rotatedCourt.Samples(2.2f, .75f);
+    assert(courtPoints.size() >= 4);
+    for (const auto point : courtPoints)
+        assert(rotatedCourt.Contains(point, .7499f));
+    const NpcWalkArea thin = {{0, 0, 0}, {.4f, 0, 0}, {0, 0, 10}};
+    assert(thin.Samples(2.2f, .65f).empty());
+    assert(!NpcWalkArea{}.Contains({0, 0, 0}, 0));
+
+    // Retain multiple regions, but never send a resident through an unreachable region.
+    auto regions = graph;
+    for (auto &node : regions)
+        node.component = 1;
+    regions.push_back({{12, 0, 0}, {5}, 2});
+    regions.push_back({{15, 0, 0}, {4}, 2});
+    NpcState regionWalker;
+    regionWalker.position = regions[0].position;
+    assert(!NpcSimulation::PlanNode(regionWalker, regions, 4));
+    for (int i = 0; i < 32; ++i)
+    {
+        const size_t selected = NpcSimulation::ChooseStreetGoal(regionWalker, regions, {0, 1, 2, 3, 4, 5},
+                                                                {{4, NpcWorkplace::Shop}});
+        assert(selected == regions.size() || regions[selected].component == 1);
+    }
+    assert(NpcSimulation::PassingOffset({0, 0, 1}, {0, 0, .7f}) > 0);
+    assert(NpcSimulation::PassingOffset({0, 0, 1}, {0, 0, -1}) == 0);
+    assert(NpcSimulation::PassingOffset({0, 0, 1}, {2, 0, .7f}) == 0);
+
+    NpcState passingA, passingB;
+    passingA.actor = 40;
+    passingB.actor = 41;
+    passingA.autonomous = passingB.autonomous = true;
+    passingA.activity = passingB.activity = NpcActivity::Travelling;
+    passingA.position = {0, 0, 0};
+    passingB.position = {1.2f, 0, 0};
+    passingA.route = {0, 1};
+    passingB.route = {1, 0};
+    passingA.goalNode = 1;
+    passingB.goalNode = 0;
+    passingA.moving = passingB.moving = true;
+    assert(NpcSimulation::BeginChat(passingA, passingB));
+    assert(passingA.passingChat && passingB.passingChat);
+    assert(passingA.activity == NpcActivity::Travelling && passingA.route.size() == 2 && passingA.goalNode == 1);
+    passingA.avoidance = .2f;
+    passingA.laneOffset = .32f;
+    NpcSimulation::Advance(passingA, graph, .1f);
+    assert(passingA.goalNode == 1 && passingA.route.size() == 2); // Soft offset cannot replan/cancel a trip.
+    NpcSimulation::EndChat(passingA);
+    NpcSimulation::EndChat(passingB);
+    assert(!passingA.socialPartner && passingA.activity == NpcActivity::Travelling && passingA.goalNode == 1);
 }

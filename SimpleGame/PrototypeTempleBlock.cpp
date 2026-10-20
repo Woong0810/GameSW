@@ -69,8 +69,8 @@ void PrototypeWorld::BuildTempleBlock()
     for (float side : {-1.f, 1.f})
     {
         const float x = side * 30;
-        PaveStudy(x, -10, 12, 38, .025f, grass);
-        PaveStudy(side * 25, 29, 22, 4, .025f, grass);
+        PaveStudy(x, -10, 12, 38, .025f, grass, false);
+        PaveStudy(side * 25, 29, 22, 4, .025f, grass, false);
         PaveStudy(x, -8, 9, 9, .04f, paving);
         RoadStrip({{side * 21, 0, -8}, {side * 26, 0, -8}}, 2.5f, .035f, paving);
         flowerbed({x, 0, -18}, 9, 3);

@@ -238,6 +238,9 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'x')
         world->ToggleNpcTime();
 
+    if (lower == 'j')
+        world->ObserveNpcChat((glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0);
+
     if (lower == 'f')
     {
         if (!world->InteractDistrict() && !world->InteractExchange() && !world->InteractTransport())

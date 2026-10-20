@@ -1,6 +1,7 @@
 #pragma once
 #include "PrototypeRenderer.h"
 #include "Actor.h"
+#include "NpcSimulation.h"
 #include <array>
 #include <cstddef>
 #include <vector>
@@ -24,6 +25,7 @@ struct BuildingFace
     Color color;
     ActorId actor = 0;
     bool visible = true;
+    bool walkablePaving = false; // Authored floor metadata follows face/actor/district transforms.
 };
 
 struct BuildingObstacle
@@ -114,6 +116,7 @@ struct BuildingPlacement
     // Explicit authored courtyard, in model-local coordinates. Not an arbitrary road/paving surface.
     std::array<BuildingVector, 4> servicePlaza{};
     bool hasServicePlaza = false;
+    NpcOccupation serviceOccupation = NpcOccupation::Count; // Count: infer from facility use.
 };
 
 struct BuildingInstance

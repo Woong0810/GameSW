@@ -46,7 +46,11 @@ void PrototypeWorld::BuildServiceBlock()
         Flask
     };
     const auto shop = [&](V p, int side, int variant, const wchar_t *name, Sign symbol) {
-        StreetBuilding(p, side, variant, 0, {1, 1, 1}, BuildingUse::Shop);
+        StreetBuilding(p, side, variant, 0, {1, 1, 1},
+                       symbol == Sign::Flask ? BuildingUse::Workshop :
+                       symbol == Sign::Mug ? BuildingUse::Inn : BuildingUse::Shop);
+        if (symbol == Sign::Flask)
+            m_buildingInstances.back().placement.serviceOccupation = NpcOccupation::Alchemist;
         const float faceX = p.x - side * 4.25f;
         const auto panel = [&](float u, float y, float width, float height, Color color, float lift = 0.f) {
             const float x = faceX - side * lift;

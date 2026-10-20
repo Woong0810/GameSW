@@ -39,6 +39,8 @@ const wchar_t *ActivityName(NpcActivity activity)
 
 const wchar_t *ActionName(const NpcState &npc)
 {
+    if (npc.socialPartner)
+        return npc.passingChat ? L"이동 중 인사" : L"잡담 중";
     if (npc.yielding && npc.moving)
         return L"비켜가는 중";
 
@@ -85,6 +87,19 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     const auto &chunk = m_worldChunks[index];
     const auto &lot = m_planLots[chunk.lot];
     const std::vector<V> polygon(lot.boundary.begin(), lot.boundary.end());
+    auto &block = m_npcBlocks[index];
+    std::vector<NpcWalkArea> paving;
+    for (size_t f = chunk.faceBegin; f + 1 < chunk.faceEnd; ++f)
+    {
+        if (!m_faces[f].walkablePaving || !m_faces[f + 1].walkablePaving ||
+            m_faces[f].actor != m_faces[f + 1].actor)
+            continue;
+        // PaveStudy emits Quad(a,b,c,d) as (a,b,c),(a,c,d). Metadata follows its transformed faces.
+        const auto a = m_faces[f].vertices[0], b = m_faces[f].vertices[1], d = m_faces[f + 1].vertices[2];
+        paving.push_back({{a.x, a.y, a.z}, {b.x - a.x, 0, b.z - a.z}, {d.x - a.x, 0, d.z - a.z}});
+        ++f;
+    }
+    block.paving = paving;
     std::vector<Road> roads;
 
     for (size_t r = 0; r < m_roads.size(); ++r)
@@ -103,14 +118,25 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (std::abs(obstacle.base.x - lot.center.x) < reachX + std::hypot(obstacle.width, obstacle.depth) &&
             std::abs(obstacle.base.z - lot.center.z) < reachZ + std::hypot(obstacle.width, obstacle.depth))
             obstacles.push_back(obstacle);
+    std::vector<std::pair<float, float>> obstacleAxes;
+    for (const auto &obstacle : obstacles)
+        obstacleAxes.push_back({std::cos(obstacle.angle), std::sin(obstacle.angle)});
     const auto clear = [&](ActorVector p, bool requireRoad = true) {
         if (!Inside(polygon, p.x, p.z))
             return false;
 
         bool onRoad = false;
+        for (const auto &area : paving)
+            if (area.Contains(p, 0))
+            {
+                onRoad = true;
+                break;
+            }
 
         for (const auto &road : roads)
         {
+            if (onRoad)
+                break;
             const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, l2 = dx * dx + dz * dz;
             const float t =
                 l2 > .0001f ? (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / l2, 0.f, 1.f) : 0;
@@ -134,19 +160,23 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                 const float dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz;
                 const float t = length2 > .0001f
                     ? (std::clamp)(((p.x - a.x) * dx + (p.z - a.z) * dz) / length2, 0.f, 1.f) : 0;
-                if (std::hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < NpcCollision::PostRadius + .05f)
+                if (std::hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < NpcCollision::PlacementRadius + .05f)
                     return false;
             }
 
-        for (const auto &obstacle : obstacles)
+        for (size_t i = 0; i < obstacles.size(); ++i)
         {
-            if (!obstacle.enabled)
+            const auto &obstacle = obstacles[i];
+            if (!obstacle.enabled || p.y >= obstacle.base.y + obstacle.height || p.y + 2.1f <= obstacle.base.y)
                 continue;
 
-            const float c = std::cos(obstacle.angle), s = std::sin(obstacle.angle);
+            const auto axes = obstacleAxes[i];
+            const float c = axes.first, s = axes.second;
             const float dx = p.x - obstacle.base.x, dz = p.z - obstacle.base.z;
+            if (std::abs(dx) + std::abs(dz) > obstacle.width + obstacle.depth + 2)
+                continue;
 
-            const float radius = requireRoad ? NpcCollision::NavigationRadius : NpcCollision::PostRadius;
+            const float radius = requireRoad ? NpcCollision::NavigationRadius : NpcCollision::PlacementRadius;
             if (std::abs(dx * c + dz * s) < obstacle.width * .5f + radius + .05f &&
                 std::abs(-dx * s + dz * c) < obstacle.depth * .5f + radius + .05f)
                 return false;
@@ -155,51 +185,69 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         return true;
     };
 
-    // Offset lanes keep pedestrians away from the middle of broad carriage roads.
-    for (const auto &road : roads)
-    {
-        const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length = std::hypot(dx, dz);
-
-        if (length < .1f)
-            continue;
-
-        const int samples = static_cast<int>(std::ceil(length / 2.5f));
-
-        for (int i = 0; i <= samples && graph.size() < 1000; ++i)
-            for (float side : {-1.f, 1.f})
-            {
-                if (graph.size() >= 1000)
-                    break;
-
-                const float offset =
-                    road.width > 5 ? road.width * .5f - 1.1f
-                    : road.width > 3.2f
-                        ? road.width * .5f - .9f
-                        : (std::max)(0.f, (std::min)(.3f, road.width * .5f - NpcCollision::NavigationRadius - .1f));
-                const float t = static_cast<float>(i) / samples;
-                const ActorVector p = {road.a.x + dx * t - dz / length * offset * side, .04f,
-                                       road.a.z + dz * t + dx / length * offset * side};
-
-                if (!clear(p))
-                    continue;
-
-                bool duplicate = false;
-
-                for (const auto &node : graph)
-                    if (Distance(p, node.position) < .65f)
-                    {
-                        duplicate = true;
-                        break;
-                    }
-
-                if (!duplicate)
-                    graph.push_back({p, {}});
-            }
-    }
-
     const auto cell = [](int x, int z) -> std::uint64_t {
         return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32) | static_cast<std::uint32_t>(z);
     };
+    std::vector<std::vector<ActorVector>> batches;
+    for (const auto &area : paving)
+        batches.push_back(area.Samples(2.2f, NpcCollision::NavigationRadius + .1f));
+    for (const auto &road : roads)
+    {
+        if ((std::max)(road.a.x, road.b.x) + road.width < lot.center.x - reachX ||
+            (std::min)(road.a.x, road.b.x) - road.width > lot.center.x + reachX ||
+            (std::max)(road.a.z, road.b.z) + road.width < lot.center.z - reachZ ||
+            (std::min)(road.a.z, road.b.z) - road.width > lot.center.z + reachZ)
+            continue;
+        const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length = std::hypot(dx, dz);
+        if (length < .1f)
+            continue;
+        const int samples = static_cast<int>(std::ceil(length / 2.5f));
+        const float offset = road.width > 5 ? road.width * .5f - 1.1f :
+                             road.width > 3.2f ? road.width * .5f - .9f :
+                             (std::max)(0.f, (std::min)(.3f, road.width * .5f - NpcCollision::NavigationRadius - .1f));
+        std::vector<ActorVector> points;
+        for (int i = 0; i <= samples; ++i)
+            for (float side : {-1.f, 1.f})
+            {
+                const float t = static_cast<float>(i) / samples;
+                points.push_back({road.a.x + dx * t - dz / length * offset * side, .04f,
+                                   road.a.z + dz * t + dx / length * offset * side});
+            }
+        batches.push_back(std::move(points));
+    }
+    // Interleave all surfaces; main roads can no longer exhaust the node cap before alleys/courts.
+    std::unordered_map<std::uint64_t, std::vector<size_t>> seedBuckets;
+    for (size_t sample = 0; graph.size() < NpcCrowd::NavigationNodeLimit; ++sample)
+    {
+        bool more = false;
+        for (const auto &batch : batches)
+        {
+            if (sample >= batch.size() || graph.size() >= NpcCrowd::NavigationNodeLimit)
+                continue;
+            more = true;
+            const auto p = batch[sample];
+            if (!clear(p))
+                continue;
+            const int x = static_cast<int>(std::floor(p.x)), z = static_cast<int>(std::floor(p.z));
+            bool duplicate = false;
+            for (int ox = -1; ox <= 1; ++ox)
+                for (int oz = -1; oz <= 1; ++oz)
+                {
+                    const auto found = seedBuckets.find(cell(x + ox, z + oz));
+                    if (found != seedBuckets.end())
+                        for (size_t node : found->second)
+                            duplicate |= Distance(p, graph[node].position) < .65f;
+                }
+            if (!duplicate)
+            {
+                seedBuckets[cell(x, z)].push_back(graph.size());
+                graph.push_back({p, {}});
+            }
+        }
+        if (!more)
+            break;
+    }
+
     std::unordered_map<std::uint64_t, std::vector<size_t>> buckets;
 
     for (size_t i = 0; i < graph.size(); ++i)
@@ -248,16 +296,15 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         buckets[cell(x, z)].push_back(i);
     }
 
-    // Restrict destinations to one connected component. Never teleport across a broken path.
+    // Keep every useful connected region. Each person stays within their own region, with no teleport.
     std::vector<bool> visited(graph.size(), false);
     std::vector<size_t> component;
-
+    size_t region = 0;
     for (size_t start = 0; start < graph.size(); ++start)
         if (!visited[start])
         {
             std::vector<size_t> found = {start};
             visited[start] = true;
-
             for (size_t i = 0; i < found.size(); ++i)
                 for (size_t next : graph[found[i]].neighbors)
                     if (!visited[next])
@@ -265,20 +312,20 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                         visited[next] = true;
                         found.push_back(next);
                     }
-
-            if (found.size() > component.size())
-                component = std::move(found);
+            ++region;
+            for (size_t node : found)
+                graph[node].component = region;
+            if (found.size() >= 4)
+            {
+                component.insert(component.end(), found.begin(), found.end());
+                ++block.connectedAreas;
+            }
         }
-
-    if (component.size() < 12)
-    {
-        std::cout << "[NPC] block=" << chunk.lot + 1 << " no sufficiently connected pedestrian route\n";
-        return;
-    }
-    auto &block = m_npcBlocks[index];
     block.streets = component;
     block.roads = roads;
     block.boundary = polygon;
+    if (component.empty())
+        std::cout << "[NPC] block=" << chunk.lot + 1 << " no roaming region; facility posts remain independent\n";
 
     std::array<std::vector<size_t>, static_cast<size_t>(NpcWorkplace::Count)> workplaces;
     struct ServiceBuilding
@@ -287,8 +334,11 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         BuildingEntrance entrance;
         ActorId actor;
     };
-    std::array<std::vector<ServiceBuilding>, static_cast<size_t>(NpcWorkplace::Count)> serviceBuildings;
     std::vector<BuildingEntrance> entrances;
+    struct ServiceRequest { NpcOccupation occupation; ServiceBuilding building; int female = -1; };
+    std::vector<ServiceRequest> services;
+    std::vector<ActorVector> innCourts;
+    bool hasAppraiser = false;
     const auto poolFor = [&](NpcWorkplace workplace) -> std::vector<size_t> & {
         return workplaces[static_cast<size_t>(workplace)];
     };
@@ -309,10 +359,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (entrance.halfWidth > 0)
             entrances.push_back(entrance);
 
-        const float offset = -p.model.side * (4 * p.scale.x + 2);
-        const ActorVector door = {p.position.x + offset * std::cos(p.angle), .04f,
-                                  p.position.z + offset * std::sin(p.angle)};
-        size_t nearest = component[0];
+        const ActorVector door = {entrance.position.x + entrance.outward.x * 1.4f, .04f,
+                                  entrance.position.z + entrance.outward.z * 1.4f};
+        size_t nearest = graph.size();
         float best = 18;
         bool found = false;
 
@@ -328,18 +377,76 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             }
         }
 
-        if (!found)
-            continue;
-
         const auto registerService = [&](NpcWorkplace workplace) {
-            append(poolFor(workplace), nearest);
-            if (block.visits.size() < 128 && entrance.halfWidth > 0 &&
-                Distance({entrance.position.x, entrance.position.y, entrance.position.z}, graph[nearest].position) <= 6)
-                block.visits.push_back({nearest, workplace, m_faces[instance.faceBegin].actor,
-                                        {entrance.position.x, entrance.position.y, entrance.position.z}});
-            if (entrance.halfWidth > 0)
-                serviceBuildings[static_cast<size_t>(workplace)].push_back(
-                    {i, entrance, m_faces[instance.faceBegin].actor});
+            if (found)
+            {
+                append(poolFor(workplace), nearest);
+                if (block.visits.size() < 128 && entrance.halfWidth > 0 &&
+                    Distance({entrance.position.x, entrance.position.y, entrance.position.z}, graph[nearest].position) <= 6)
+                    block.visits.push_back({nearest, workplace, m_faces[instance.faceBegin].actor,
+                                            {entrance.position.x, entrance.position.y, entrance.position.z}});
+            }
+            if (entrance.halfWidth <= 0)
+                return;
+            const ServiceBuilding building = {i, entrance, m_faces[instance.faceBegin].actor};
+            const auto request = [&](NpcOccupation job, int female = -1) {
+                services.push_back({job, building, female});
+            };
+            if (p.serviceOccupation != NpcOccupation::Count && NpcOccupationIsStationary(p.serviceOccupation))
+            {
+                request(p.serviceOccupation);
+                return;
+            }
+            switch (workplace)
+            {
+            case NpcWorkplace::Shop:
+                request(NpcOccupation::Merchant);
+                if (!hasAppraiser)
+                {
+                    request(NpcOccupation::Appraiser);
+                    hasAppraiser = true;
+                }
+                break;
+            case NpcWorkplace::Workshop:
+                request(NpcOccupation::Blacksmith);
+                break;
+            case NpcWorkplace::Inn:
+                if (p.hasServicePlaza)
+                {
+                    ActorVector center;
+                    for (const auto corner : p.servicePlaza)
+                    {
+                        center.x += corner.x * .25f;
+                        center.z += corner.z * .25f;
+                    }
+                    const float c = std::cos(p.angle), sn = std::sin(p.angle);
+                    const ActorVector world = {p.position.x + center.x * p.scale.x * c - center.z * p.scale.z * sn, 0,
+                                               p.position.z + center.x * p.scale.x * sn + center.z * p.scale.z * c};
+                    for (const auto existing : innCourts)
+                        if (Distance(existing, world) < .1f)
+                            return; // Multiple wings of one inn share an owner/cook pair.
+                    innCourts.push_back(world);
+                }
+                request(NpcOccupation::Innkeeper);
+                request(NpcOccupation::Cook);
+                break;
+            case NpcWorkplace::Administration:
+                request(NpcOccupation::Administrator);
+                request(NpcOccupation::Judge);
+                break;
+            case NpcWorkplace::Guild:
+                request(NpcOccupation::GuildClerk);
+                request(NpcOccupation::Investigator);
+                break;
+            case NpcWorkplace::Temple:
+                request(NpcOccupation::Priest, 0);
+                request(NpcOccupation::Priest, 1);
+                request(NpcOccupation::Paladin, 0);
+                request(NpcOccupation::Paladin, 1);
+                break;
+            default:
+                break;
+            }
         };
         switch (p.use)
         {
@@ -351,11 +458,13 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         case BuildingUse::Shop:
         case BuildingUse::Wholesale:
             registerService(NpcWorkplace::Shop);
-            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            if (found)
+                append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         case BuildingUse::Workshop:
             registerService(NpcWorkplace::Workshop);
-            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            if (found)
+                append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         case BuildingUse::Administration:
             registerService(NpcWorkplace::Administration);
@@ -369,7 +478,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         case BuildingUse::GuildWing:
         case BuildingUse::GuildBranch:
             registerService(NpcWorkplace::Guild);
-            append(poolFor(NpcWorkplace::SupplyPoint), nearest);
+            if (found)
+                append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         default:
             break; // Fixed exchange/transport staff retain their existing services.
@@ -380,16 +490,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         poolFor(NpcWorkplace::SupplyPoint) = component;
     poolFor(NpcWorkplace::PublicSpace) = component; // Public outings do not require an employer.
 
-    std::vector<NpcOccupation> serviceJobs;
-    for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
-    {
-        const auto occupation = static_cast<NpcOccupation>(job);
-        if (NpcOccupationIsStationary(occupation) && !poolFor(NpcOccupationDetails(occupation).workplace).empty())
-            serviceJobs.push_back(occupation);
-    }
-    const size_t capacity = m_activeDistrict == 7 && chunk.lot == 11
-                                ? NpcCrowd::PlazaCapacity : NpcCrowd::BlockCapacity;
-    const auto population = PlanNpcPopulation(capacity, !serviceJobs.empty(), !poolFor(NpcWorkplace::MageTower).empty());
+    block.serviceExpected = services.size();
+    const bool hasTower = !poolFor(NpcWorkplace::MageTower).empty();
+    const size_t baseCapacity = m_activeDistrict == 7 && chunk.lot == 11
+                                   ? NpcCrowd::PlazaCapacity : NpcCrowd::BlockCapacity;
+    const size_t capacity = (std::max)(baseCapacity, services.size() + (hasTower ? 2 : 0) + 16);
+    const auto population = PlanNpcPopulation(capacity, !services.empty(), hasTower, services.size());
 
     // Fixed services are bound to actual doors/courtyards, never to a nearby road sample.
     const auto postClear = [&](ActorVector p) {
@@ -401,16 +507,16 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             const float t = l2 > .0001f
                 ? (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / l2, 0.f, 1.f) : 0;
             if (std::hypot(p.x - road.a.x - dx * t, p.z - road.a.z - dz * t) <
-                road.width * .5f + NpcCollision::PostRadius + .05f)
-                return false; // Keep the whole through-road clear, including crossings and narrow lanes.
+                (std::min)(1.2f, road.width * .5f) + NpcCollision::PlacementRadius + .05f)
+                return false; // Reserve the central through-lane, not the entire sidewalk/forecourt.
         }
         for (const auto &entrance : entrances)
         {
             const float dx = p.x - entrance.position.x, dz = p.z - entrance.position.z;
             const auto n = entrance.outward;
             const float forward = dx * n.x + dz * n.z, side = -dx * n.z + dz * n.x;
-            if (forward > -NpcCollision::PostRadius && forward < 3 + NpcCollision::PostRadius &&
-                std::abs(side) < entrance.halfWidth + NpcCollision::PostRadius + .5f)
+            if (forward > -NpcCollision::PlacementRadius && forward < 3 + NpcCollision::PlacementRadius &&
+                std::abs(side) < entrance.halfWidth + NpcCollision::PlacementRadius + .5f)
                 return false; // All doors, not just this worker's door, retain an exit corridor.
         }
         return true;
@@ -427,23 +533,24 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         const bool mageProfession = i < population.mages;
         const bool facility = !mageProfession && i < population.mages + population.facilities;
         const size_t serviceOrdinal = facility ? i - population.mages : 0;
-        const bool templeProfession = facility && !poolFor(NpcWorkplace::Temple).empty();
         if (mageProfession)
-            npc.occupation = NpcOccupation::Mage; // The only mage slots: one man and one woman at the tower.
-        else if (templeProfession)
-            npc.occupation = serviceOrdinal < 2 ? NpcOccupation::Priest : NpcOccupation::Paladin;
+            npc.occupation = NpcOccupation::Mage;
         else if (facility)
-            npc.occupation = serviceJobs[(chunk.lot + serviceOrdinal) % serviceJobs.size()];
+            npc.occupation = services[serviceOrdinal].occupation;
         else
             npc.occupation = AmbientNpcOccupation(i - population.mages - population.facilities, population);
 
+        if (!facility && component.empty())
+            continue;
+        const bool templeProfession = facility &&
+            (npc.occupation == NpcOccupation::Priest || npc.occupation == NpcOccupation::Paladin);
         npc.appearance = static_cast<int>((chunk.lot * 3 + i) % 8);
         npc.female = (chunk.lot + i / 8) % 2 != 0;
         npc.outfit = static_cast<int>((chunk.lot + i / 4) % 4);
         if (templeProfession || mageProfession)
         {
             npc.appearance = 0;
-            npc.female = (mageProfession ? i : serviceOrdinal) % 2 != 0;
+            npc.female = mageProfession ? i % 2 != 0 : services[serviceOrdinal].female == 1;
             npc.outfit = 1;
         }
         else if (facility)
@@ -521,8 +628,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         const size_t graphBegin = graph.size();
         if (stationary)
         {
-            const auto &buildings = serviceBuildings[static_cast<size_t>(profession.workplace)];
-            const auto bodies = NpcBodies(true);
+            const std::array<ServiceBuilding, 1> buildings = {services[serviceOrdinal].building};
+            auto bodies = NpcBodies(true);
+            bodies.erase(std::remove_if(bodies.begin(), bodies.end(),
+                         [&](const NpcCollisionBody &body) { return body.actor != m_playerActor; }), bodies.end());
             const auto *owner = m_sceneGraph.Find(chunk.actor);
             const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
             bool found = false;
@@ -534,8 +643,8 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                     const auto &building = buildings[(seed + b) % buildings.size()];
                     const auto &placement = m_buildingInstances[building.instance].placement;
                     auto candidates = plaza
-                        ? PrototypeBuildingLibrary::PlazaEdgePositions(placement, NpcCollision::PostRadius)
-                        : PrototypeBuildingLibrary::EntranceSidePositions(building.entrance, NpcCollision::PostRadius);
+                        ? PrototypeBuildingLibrary::PlazaEdgePositions(placement, NpcCollision::PlacementRadius)
+                        : PrototypeBuildingLibrary::EntranceSidePositions(building.entrance, NpcCollision::PlacementRadius);
                     const ActorVector door = {building.entrance.position.x, building.entrance.position.y,
                                               building.entrance.position.z};
                     std::stable_sort(candidates.begin(), candidates.end(), [&](V a, V b) {
@@ -548,7 +657,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                             continue;
                         bool free = true;
                         for (size_t used : reserved)
-                            if (Distance(p, graph[used].position) < 2 * NpcCollision::PostRadius + .1f)
+                            if (Distance(p, graph[used].position) < 2 * NpcCollision::PlacementRadius + .1f)
                                 free = false;
                         const auto world = parent.Apply(p);
                         if (!free || NpcCollision::Blocker(0, world, world, NpcCollision::PostRadius * parent.scale,
@@ -605,7 +714,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
                 for (size_t used : reserved)
                     if (Distance(graph[node].position, graph[used].position) < NpcCollision::Radius + .1f +
-                        (graph[used].neighbors.empty() ? NpcCollision::PostRadius : NpcCollision::Radius))
+                        (graph[used].neighbors.empty() ? NpcCollision::PlacementRadius : NpcCollision::Radius))
                     {
                         free = false;
                         break;
@@ -635,7 +744,11 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (!space)
         {
             reserved.resize(reservedBegin);
-            continue; // Another job/home may still fit; do not relocate this worker far from the facility.
+            if (stationary)
+                std::cout << "[NPC] MISSING SERVICE block=" << chunk.lot + 1
+                          << " building=" << services[serviceOrdinal].building.actor
+                          << " occupation=" << static_cast<int>(npc.occupation) << " no safe doorway/plaza post\n";
+            continue;
         }
 
         npc.actor = m_sceneGraph.Create(
@@ -648,13 +761,19 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         }
         const auto *owner = m_sceneGraph.Find(chunk.actor);
         const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
-        const auto bodies = NpcBodies(true);
+        auto bodies = NpcBodies(true);
+        bodies.erase(std::remove_if(bodies.begin(), bodies.end(),
+                     [&](const NpcCollisionBody &body) { return body.actor != m_playerActor; }), bodies.end());
         const auto p = parent.Apply(npc.position);
 
         if (NpcCollision::Blocker(npc.actor, p, p,
                                   (stationary ? NpcCollision::PostRadius : NpcCollision::Radius) * parent.scale,
                                   NpcHeight(npc.appearance) * parent.scale, bodies))
         {
+            if (stationary)
+                std::cout << "[NPC] MISSING SERVICE block=" << chunk.lot + 1
+                          << " building=" << services[serviceOrdinal].building.actor
+                          << " occupation=" << static_cast<int>(npc.occupation) << " player overlaps post\n";
             m_sceneGraph.Remove(npc.actor);
             reserved.resize(reservedBegin);
             graph.resize(graphBegin); // Discard a rejected isolated fixed post; moving nodes are unchanged.
@@ -664,7 +783,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         m_npcs.push_back(std::move(npc));
         if (stationary)
+        {
             ++(plazaPost ? plazaPosts : doorPosts);
+            ++block.servicePlaced;
+        }
         ++created;
     }
 
@@ -685,9 +807,54 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     m_sceneGraph.Update();
     std::cout << "[NPC] block=" << chunk.lot + 1 << " population=" << created << " nav nodes=" << graph.size()
-              << " connected=" << component.size() << " public-point fallbacks=" << fallbacks
+              << " connected=" << component.size() << " regions=" << block.connectedAreas << " paving=" << paving.size() << " public-point fallbacks=" << fallbacks
               << " passersby=" << actual[0] << " explorers=" << actual[1] << " mages=" << actual[2]
-              << " facilities=" << actual[3] << " door-posts=" << doorPosts << " plaza-posts=" << plazaPosts << '\n';
+              << " facilities=" << actual[3] << "/" << block.serviceExpected << " door-posts=" << doorPosts << " plaza-posts=" << plazaPosts << '\n';
+}
+
+void PrototypeWorld::ObserveNpcChat(bool requestTest)
+{
+    if (!m_districtWorld || m_crystalCave)
+        return;
+    if (requestTest)
+    {
+        m_npcSocialTest = !m_npcSocialTest;
+        m_systemMessages.Push(m_npcSocialTest
+            ? L"[NPC 테스트 대기] 근처 두 NPC가 만나면 1회 대화를 시작하고 관찰 시점으로 전환합니다. X가 정지 상태면 재개하세요."
+            : L"[NPC 테스트] 대기 요청을 취소했습니다.");
+        return;
+    }
+    const NpcState *selected = nullptr;
+    float best = 1.e30f;
+    for (const auto &npc : m_npcs)
+    {
+        const auto *actor = m_sceneGraph.Find(npc.actor);
+        if (!npc.socialPartner || !actor || !actor->Active() || !m_worldChunks[npc.block].active)
+            continue;
+        const auto p = actor->WorldTransform().position;
+        const float distance = std::hypot(p.x - m_cameraX, p.z - m_cameraZ);
+        if (distance < best)
+        {
+            best = distance;
+            selected = &npc;
+        }
+    }
+    if (!selected)
+    {
+        m_systemMessages.Push(L"[NPC 관찰] 현재 대화 중인 쌍이 없습니다. 사람이 있는 거리에서 Shift+J로 1회 테스트를 요청하세요.");
+        return;
+    }
+    const auto p = m_sceneGraph.Find(selected->actor)->WorldTransform().position;
+    m_npcObserved = selected->actor;
+    m_observing = true;
+    m_cameraX = p.x;
+    m_cameraZ = p.z;
+    m_cameraHeight = p.y + 1.4f;
+    m_zoom = 18;
+    m_pitch = .9f;
+    m_view = 0;
+    m_labels = true;
+    m_systemMessages.Push(L"[NPC 관찰] 말풍선·'잡담 중/이동 중 인사' 표식을 확인하세요. F1 표식, X 정지/재개, 2 플레이어 시점 복귀.");
 }
 
 void PrototypeWorld::SkipNpcTime()
@@ -754,10 +921,22 @@ void PrototypeWorld::DrawNpcHud()
     const float u = (std::min)(w / 1280.f, h / 800.f);
     const int minute = static_cast<int>(std::fmod(m_gameMinutes, 1440.0));
     const auto two = [](int value) { return (value < 10 ? L"0" : L"") + std::to_wstring(value); };
+    size_t posts = 0, expected = 0, pairs = 0;
+    for (size_t i = 0; i < m_npcBlocks.size(); ++i)
+        if (m_worldChunks[i].active)
+        {
+            posts += m_npcBlocks[i].servicePlaced;
+            expected += m_npcBlocks[i].serviceExpected;
+        }
+    for (const auto &npc : m_npcs)
+        if (npc.socialPartner > npc.actor && m_worldChunks[npc.block].active)
+            ++pairs;
     const std::wstring text = L"생활 시간 " + two(minute / 60) + L":" + two(minute % 60) +
                               (m_npcPaused ? L" · 정지" : L" · 진행") + L" | NPC " + std::to_wstring(m_visibleNpcs) +
-                              L"/" + std::to_wstring(m_npcs.size()) + L" · 통행 대기 " +
-                              std::to_wstring(WaitingNpcCount()) + L" | M +4시간 · X NPC 행동 정지";
+                              L"/" + std::to_wstring(m_npcs.size()) + L" · 시설 " + std::to_wstring(posts) + L"/" +
+                              std::to_wstring(expected) + L" · 대화 " + std::to_wstring(pairs) + L"쌍/누적 " +
+                              std::to_wstring(m_npcChatEvents) + L" | J 관찰 · Shift+J 테스트" +
+                              (m_npcSocialTest ? L" 대기 중" : L"");
     m_renderer.Rect(20 * u, 100 * u, w - 40 * u, 28 * u, {.04f, .06f, .08f, .9f});
     m_renderer.Text(36 * u, 104 * u, text, {.9f, .85f, .7f, 1}, 13 * u, w - 72 * u);
 
@@ -765,9 +944,21 @@ void PrototypeWorld::DrawNpcHud()
     if (m_zoom > 3)
     {
         size_t bubbles = 0;
+        std::array<const NpcState *, NpcCrowd::SocialPairLimit * 2> speakers{};
+        size_t speakerCount = 0;
         for (const auto &npc : m_npcs)
+            if (npc.socialPartner && m_worldChunks[npc.block].active && speakerCount < speakers.size())
+                speakers[speakerCount++] = &npc;
+        std::stable_sort(speakers.begin(), speakers.begin() + speakerCount, [&](const NpcState *a, const NpcState *b) {
+            const bool ap = a->actor == m_npcObserved || a->socialPartner == m_npcObserved;
+            const bool bp = b->actor == m_npcObserved || b->socialPartner == m_npcObserved;
+            return ap != bp ? ap : Distance(a->position, {m_cameraX, 0, m_cameraZ}) <
+                                   Distance(b->position, {m_cameraX, 0, m_cameraZ});
+        });
+        for (size_t i = 0; i < speakerCount; ++i)
         {
-            if (npc.activity != NpcActivity::Chatting || npc.actor == m_dialogueNpc ||
+            const auto &npc = *speakers[i];
+            if (!npc.socialPartner || npc.actor == m_dialogueNpc ||
                 !m_worldChunks[npc.block].active)
                 continue;
             const auto *actor = m_sceneGraph.Find(npc.actor);
@@ -777,8 +968,9 @@ void PrototypeWorld::DrawNpcHud()
             const auto p = Project({world.x, world.y, world.z});
             if (p.x < 120 * u || p.x > w - 120 * u || p.y < 160 * u || p.y > h - 150 * u)
                 continue;
-            m_renderer.Rect(p.x - 110 * u, p.y, 220 * u, 23 * u, {.05f, .06f, .07f, .9f});
-            m_renderer.Text(p.x - 104 * u, p.y + 3 * u, NpcSocialLine(npc), {.95f, .92f, .82f, 1}, 12 * u, 208 * u);
+            const float y = p.y - 25 * u - (npc.actor > npc.socialPartner ? 26 * u : 0);
+            m_renderer.Rect(p.x - 110 * u, y, 220 * u, 23 * u, {.05f, .06f, .07f, .9f});
+            m_renderer.Text(p.x - 104 * u, y + 3 * u, NpcSocialLine(npc), {.95f, .92f, .82f, 1}, 12 * u, 208 * u);
             if (++bubbles == 6)
                 break;
         }

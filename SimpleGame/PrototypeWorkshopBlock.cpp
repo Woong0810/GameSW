@@ -72,8 +72,11 @@ void PrototypeWorld::BuildWorkshopBlock()
     const auto alley = [&](V a, V b, float width) {
         const float length = std::hypot(b.x - a.x, b.z - a.z);
         const float nx = -(b.z - a.z) * width / (2 * length), nz = (b.x - a.x) * width / (2 * length);
+        const size_t begin = m_faces.size();
         Quad({a.x + nx, .027f, a.z + nz}, {b.x + nx, .027f, b.z + nz}, {b.x - nx, .027f, b.z - nz},
              {a.x - nx, .027f, a.z - nz}, lane, false);
+        for (size_t f = begin; f < m_faces.size(); ++f)
+            m_faces[f].walkablePaving = true;
     };
     alley({20, 0, -47}, {20.5f, 0, -70}, 3.8f);
     alley({20.5f, 0, -70}, {20, 0, -93.5f}, 3.8f);
@@ -88,10 +91,10 @@ void PrototypeWorld::BuildWorkshopBlock()
     StreetBuilding({26, 0, -87}, 1, 2, .04f, {1.1f, .96f, 1}, BuildingUse::Workshop);
 
     // Four shops enclose the far end while leaving a return route on both sides.
-    StreetBuilding({-14, 0, -100}, -1, 1, .035f);
-    StreetBuilding({-26, 0, -100}, -1, 0, -.02f);
-    StreetBuilding({14, 0, -101}, 1, 0, .03f);
-    StreetBuilding({26, 0, -101}, 1, 1, -.03f);
+    StreetBuilding({-14, 0, -100}, -1, 1, .035f, {1, 1, 1}, BuildingUse::Shop);
+    StreetBuilding({-26, 0, -100}, -1, 0, -.02f, {1, 1, 1}, BuildingUse::Shop);
+    StreetBuilding({14, 0, -101}, 1, 0, .03f, {1, 1, 1}, BuildingUse::Shop);
+    StreetBuilding({26, 0, -101}, 1, 1, -.03f, {1, 1, 1}, BuildingUse::Shop);
 
     for (int side : {-1, 1})
         PaveStudy(side * 20.f, -100, 3.8f, 18, .027f, lane);

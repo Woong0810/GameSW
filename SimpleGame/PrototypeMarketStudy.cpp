@@ -12,15 +12,18 @@ void PrototypeWorld::SelectMarketStudy()
     ResetStudy();
 }
 
-void PrototypeWorld::PaveStudy(float x, float z, float width, float depth, float y, Color color)
+void PrototypeWorld::PaveStudy(float x, float z, float width, float depth, float y, Color color, bool walkable)
 {
     ActorScope actor(*this, "Paving", false);
 
     if (m_districtWorld)
     {
         // Large city views reuse broad paving surfaces rather than thousands of tiles.
+        const size_t begin = m_faces.size();
         Quad({x - width / 2, y, z - depth / 2}, {x - width / 2, y, z + depth / 2}, {x + width / 2, y, z + depth / 2},
              {x + width / 2, y, z - depth / 2}, color, false);
+        for (size_t i = begin; i < m_faces.size(); ++i)
+            m_faces[i].walkablePaving = walkable;
         return;
     }
 
@@ -98,10 +101,12 @@ void PrototypeWorld::BuildMarketBlock()
         int variant = side == 1 ? 1 : 0;
 
         for (float z : {-34.f, -21.f, 5.f, 18.f, 31.f})
-            StreetBuilding({side * 14.f, 0, z}, side, (variant++) % 3);
+            StreetBuilding({side * 14.f, 0, z}, side, (variant++) % 3, 0, {1, 1, 1},
+                           side == 1 && z == 31.f ? BuildingUse::Inn : BuildingUse::Shop);
 
         for (float z : {-34.f, -21.f, -8.f, 5.f, 18.f, 31.f})
-            StreetBuilding({side * 26.f, 0, z}, side, (variant++) % 3);
+            StreetBuilding({side * 26.f, 0, z}, side, (variant++) % 3, 0, {1, 1, 1},
+                           side == -1 && z == 18.f ? BuildingUse::Workshop : BuildingUse::Shop);
     }
 
     // A compact trading pocket, not a monumental civic square.
