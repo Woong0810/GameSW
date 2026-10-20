@@ -69,10 +69,18 @@ void PrototypeWorld::UpdateNpcs(float dt)
             continue; // Only the conversation partner pauses; the city keeps its schedule.
         }
 
+        if (NpcOccupationIsStationary(npc.occupation))
+        {
+            npc.moving = false;
+            if (!m_npcPaused)
+                npc.actionTime += dt; // Optional in-place work pose, never a route or offscreen relocation.
+            continue;
+        }
+
         const auto *parent = m_sceneGraph.Find(actor->Parent());
         const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
         const auto &graph = m_npcBlocks[npc.block].graph;
-        const int destination = npc.schedule.Destination(m_gameMinutes);
+        const int destination = NpcSimulation::Destination(npc, m_gameMinutes);
         const auto clear = [&](ActorVector from, ActorVector to) {
             return !NpcCollision::Blocker(npc.actor, transform.Apply(from), transform.Apply(to),
                                           NpcCollision::Radius * transform.scale,

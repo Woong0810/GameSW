@@ -42,6 +42,9 @@ std::wstring Greeting(const NpcState &npc)
 
 std::wstring Information(const NpcState &npc)
 {
+    if (NpcOccupationIsStationary(npc.occupation))
+        return std::wstring(NpcOccupationDetails(npc.occupation).information) +
+               L"\n고정 시설 NPC · 출퇴근·휴식 이동 없음";
     std::wostringstream text;
     const auto time = [&](int minutes) {
         text << std::setfill(L'0') << std::setw(2) << minutes / 60 << L":" << std::setw(2) << minutes % 60;

@@ -68,7 +68,6 @@ enum class NpcOccupation
     Appraiser,
     Innkeeper,
     Cook,
-    TavernWorker,
     Administrator,
     GuildClerk,
     Investigator,
@@ -80,8 +79,9 @@ enum class NpcOccupation
 };
 
 enum class NpcRaceAccess { All, HumanOnly, DwarfOnly, HumanOrBeastman };
+enum class NpcMobility { Stationary, DailyRoutine };
 
-// These schedules/assignments are game design values, not original-story timetables.
+// Daily schedules are game design values; stationary occupations keep schedule fields unused (zero).
 struct NpcOccupationInfo
 {
     const wchar_t *name;
@@ -91,10 +91,12 @@ struct NpcOccupationInfo
     const wchar_t *workAction;
     const wchar_t *information;
     NpcRaceAccess races = NpcRaceAccess::HumanOnly; // Explicit game-design eligibility, independent of render role.
+    NpcMobility mobility = NpcMobility::Stationary;
 };
 
 const NpcOccupationInfo &NpcOccupationDetails(NpcOccupation occupation);
 bool NpcOccupationAllowed(NpcRace race, NpcOccupation occupation);
+bool NpcOccupationIsStationary(NpcOccupation occupation);
 const wchar_t *NpcSocialClassName(NpcSocialClass socialClass);
 const wchar_t *NpcCombatRoleName(NpcCombatRole role);
 
@@ -139,6 +141,7 @@ class NpcSimulation
 {
 public:
     using EdgeClear = std::function<bool(ActorVector, ActorVector)>;
+    static int Destination(const NpcState &npc, double minutes);
     static bool Plan(NpcState &npc, const std::vector<NpcNavNode> &graph, int destination, const EdgeClear &clear = {});
     static bool PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph, size_t target,
                          const EdgeClear &clear = {});

@@ -19,8 +19,8 @@ int main()
 
     // Independent expected matrix: Human, Barbarian, Dwarf, Elf, Beastman bits.
     constexpr std::array<unsigned, static_cast<size_t>(NpcOccupation::Count)> expectedRaces = {
-        0x1f, 0x01, 0x04, 0x01, 0x01, 0x11, 0x11, 0x11, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
-    static_assert(static_cast<size_t>(NpcOccupation::Count) == 15, "Review all occupation eligibility changes");
+        0x1f, 0x01, 0x04, 0x01, 0x01, 0x11, 0x11, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
+    static_assert(static_cast<size_t>(NpcOccupation::Count) == 14, "Review all occupation eligibility changes");
     assert(!NpcOccupationAllowed(NpcRace::Human, NpcOccupation::Count));
     assert(!NpcOccupationAllowed(static_cast<NpcRace>(-1), NpcOccupation::Explorer));
     assert(!NpcOccupationAllowed(static_cast<NpcRace>(5), NpcOccupation::Explorer));
@@ -28,11 +28,7 @@ int main()
     assert(NpcOccupationDetails(NpcOccupation::Paladin).workplace == NpcWorkplace::Temple);
     assert(NpcOccupationDetails(NpcOccupation::Mage).workplace == NpcWorkplace::MageTower);
     const auto mageSchedule = NpcOccupationDetails(NpcOccupation::Mage).schedule;
-    const auto priestSchedule = NpcOccupationDetails(NpcOccupation::Priest).schedule;
-    const auto paladinSchedule = NpcOccupationDetails(NpcOccupation::Paladin).schedule;
     assert(mageSchedule.leaveHome == 480 && mageSchedule.leaveWork == 1080 && mageSchedule.returnHome == 1260);
-    assert(priestSchedule.leaveHome == 420 && priestSchedule.leaveWork == 1080 && priestSchedule.returnHome == 1260);
-    assert(paladinSchedule.leaveHome == 420 && paladinSchedule.leaveWork == 1140 && paladinSchedule.returnHome == 1320);
     for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
     {
         const auto occupation = static_cast<NpcOccupation>(job);
@@ -42,6 +38,13 @@ int main()
                    ((expectedRaces[job] & (1u << static_cast<unsigned>(race))) != 0));
         assert(static_cast<int>(info.role) >= 0 && static_cast<int>(info.role) <= 2); // Existing mesh catalog.
         assert(static_cast<size_t>(info.workplace) < static_cast<size_t>(NpcWorkplace::Count));
+        const bool fixed = occupation != NpcOccupation::Explorer && occupation != NpcOccupation::Mage;
+        assert(NpcOccupationIsStationary(occupation) == fixed);
+        if (fixed)
+        {
+            assert(info.schedule.leaveHome == 0 && info.schedule.leaveWork == 0 && info.schedule.returnHome == 0);
+            continue; // Zero fields mean unused, not midnight opening/closing hours.
+        }
         NpcSchedule shifted = info.schedule;
         shifted.leaveHome += 35;
         shifted.leaveWork += 35;
@@ -69,6 +72,29 @@ int main()
 
     const std::vector<NpcNavNode> graph = {
         {{0, 0, 0}, {1, 2}}, {{2, 0, 0}, {0, 3}}, {{0, 0, 2}, {0, 3}}, {{2, 0, 2}, {1, 2}}};
+    for (size_t job = 0; job < static_cast<size_t>(NpcOccupation::Count); ++job)
+    {
+        NpcState sample;
+        sample.occupation = static_cast<NpcOccupation>(job);
+        sample.schedule = NpcOccupationDetails(sample.occupation).schedule;
+        sample.places = {0, 3, 2};
+        const bool fixed = NpcOccupationIsStationary(sample.occupation);
+        for (double time : {0., 410., 480., 1080., 1260., 1439., 1440., 3000.})
+            assert(NpcSimulation::Destination(sample, time) == (fixed ? 1 : sample.schedule.Destination(time)));
+        NpcSimulation::Settle(sample, graph, 0);
+        if (!fixed)
+        {
+            assert(sample.activity == NpcActivity::Home && sample.node == 0);
+            continue;
+        }
+        assert(sample.activity == NpcActivity::Work && sample.node == 3 && sample.destination == 1);
+        assert(!NpcSimulation::Plan(sample, graph, 0));
+        assert(!NpcSimulation::PlanNode(sample, graph, 2)); // No crowd-yield detour for a permanent post.
+        NpcSimulation::Advance(sample, graph, 3600);
+        NpcSimulation::Settle(sample, graph, 2); // Offscreen/skip-time calls must not send a service NPC home.
+        assert(sample.position.x == 2 && sample.position.z == 2 && sample.node == 3);
+        assert(sample.activity == NpcActivity::Work && !sample.moving && sample.route.empty());
+    }
     NpcState npc;
     npc.node = 0;
     npc.position = graph[0].position;

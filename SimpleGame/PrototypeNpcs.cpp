@@ -334,6 +334,35 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     if (poolFor(NpcWorkplace::SupplyPoint).empty())
         poolFor(NpcWorkplace::SupplyPoint) = component;
 
+    // Permanent posts need a broad-road edge, not a narrow lane or intersection centre.
+    // Keep them on the existing validated graph so approach/collision rules stay shared.
+    std::vector<bool> postNodes(graph.size(), false);
+    std::vector<float> postYaw(graph.size(), 0);
+    for (size_t node : component)
+    {
+        const auto p = graph[node].position;
+        float best = 1.e30f;
+        bool crossing = false;
+        for (const auto &road : roads)
+        {
+            const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, l2 = dx * dx + dz * dz;
+            if (l2 < .0001f)
+                continue;
+            const float t = (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / l2, 0.f, 1.f);
+            const ActorVector centre = {road.a.x + dx * t, p.y, road.a.z + dz * t};
+            const float distance = Distance(p, centre);
+            crossing |= distance < NpcCollision::Radius + .1f;
+            if (road.width >= 4 && distance <= road.width * .5f - NpcCollision::Radius - .05f && distance < best)
+            {
+                best = distance;
+                postNodes[node] = true;
+                postYaw[node] = -std::atan2(centre.x - p.x, centre.z - p.z);
+            }
+        }
+        if (crossing)
+            postNodes[node] = false;
+    }
+
     size_t created = 0, fallbacks = 0;
     std::vector<size_t> reserved;
 
@@ -373,7 +402,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             if (npc.race == NpcRace::Dwarf && occupation == NpcOccupation::Blacksmith)
                 weight = 4;
             else if (npc.race == NpcRace::Beastman && npc.tribe == BeastTribe::BlackBear &&
-                     (occupation == NpcOccupation::Cook || occupation == NpcOccupation::TavernWorker))
+                     occupation == NpcOccupation::Cook)
                 weight = 2;
             for (int copy = 0; copy < weight; ++copy)
                 candidates.push_back(occupation);
@@ -384,6 +413,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         else if (mageProfession)
             npc.occupation = NpcOccupation::Mage;
         const auto &profession = NpcOccupationDetails(npc.occupation);
+        const bool stationary = NpcOccupationIsStationary(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
         if (npc.occupation == NpcOccupation::Explorer)
             npc.combatRole = static_cast<NpcCombatRole>(1 + seed % (npc.race == NpcRace::Barbarian ? 2 : 4));
@@ -397,9 +427,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         npc.speed = 1.25f + static_cast<float>(i % 4) * .1f;
         const int shift = static_cast<int>((chunk.lot * 7 + i * 11) % 36);
         npc.schedule = profession.schedule;
-        npc.schedule.leaveHome += shift;
-        npc.schedule.leaveWork += shift;
-        npc.schedule.returnHome += shift;
+        if (!stationary)
+        {
+            npc.schedule.leaveHome += shift;
+            npc.schedule.leaveWork += shift;
+            npc.schedule.returnHome += shift;
+        }
         const auto choose = [&](const std::vector<size_t> &pool, size_t destinationSeed) {
             if (pool.empty())
             {
@@ -409,9 +442,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
             return pool[destinationSeed % pool.size()];
         };
-        npc.places = {choose(npc.occupation == NpcOccupation::Explorer && !rest.empty() ? rest : homes,
-                             i * 17 + chunk.lot),
-                      choose(poolFor(profession.workplace), i * 31 + 5), choose(rest, i * 43 + 11)};
+        if (stationary)
+            npc.places.fill(choose(poolFor(profession.workplace), i * 31 + 5));
+        else
+            npc.places = {choose(npc.occupation == NpcOccupation::Explorer && !rest.empty() ? rest : homes,
+                                 i * 17 + chunk.lot),
+                          choose(poolFor(profession.workplace), i * 31 + 5), choose(rest, i * 43 + 11)};
 
         // Nearby destinations are valid; do not replace them with an unrelated far-away point.
 
@@ -419,13 +455,16 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         bool space = true;
         const size_t reservedBegin = reserved.size();
 
-        for (size_t place = 0; place < 3; ++place)
+        const size_t placeBegin = stationary ? 1 : 0, placeEnd = stationary ? 2 : 3;
+        for (size_t place = placeBegin; place < placeEnd; ++place)
         {
             size_t selected = graph.size();
             float best = 1.e30f;
 
             for (size_t node : component)
             {
+                if (stationary && !postNodes[node])
+                    continue;
                 bool free = true;
 
                 for (size_t used : reserved)
@@ -465,9 +504,14 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             continue; // Another job/home may still fit; do not relocate this worker far from the facility.
         }
 
+        if (stationary)
+        {
+            npc.places.fill(npc.places[1]); // Reserve one permanent post, not fictitious home/rest positions.
+            npc.yaw = postYaw[npc.places[1]];
+        }
         npc.actor = m_sceneGraph.Create(
             "NPC block " + std::to_string(chunk.lot + 1) + " person " + std::to_string(i + 1), chunk.actor);
-        NpcSimulation::Settle(npc, graph, npc.schedule.Destination(m_gameMinutes));
+        NpcSimulation::Settle(npc, graph, NpcSimulation::Destination(npc, m_gameMinutes));
         const auto *owner = m_sceneGraph.Find(chunk.actor);
         const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
         const auto bodies = NpcBodies(true);
@@ -481,7 +525,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             continue;
         }
 
-        m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, 0, 1});
+        m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         m_npcs.push_back(std::move(npc));
         ++created;
     }
