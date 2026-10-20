@@ -48,8 +48,11 @@ void PrototypeWorld::BuildWorkshopBlock()
     PaveStudy(-18.5f, -70, 19, 17, .028f, {.48f, .46f, .41f, 1});
     PaveStudy(-8, -70, 8, 12, .029f, {.47f, .45f, .40f, 1});
     StreetBuilding({-18, 0, -57}, 1, 0, Pi / 2, {1, 1.13f, 1.8f}, BuildingUse::Inn);
+    SetBuildingServicePlaza({-18.5f, 0, -70}, 19, 17);
     StreetBuilding({-18, 0, -83}, 1, 0, -Pi / 2, {1, 1.13f, 1.8f}, BuildingUse::Inn);
+    SetBuildingServicePlaza({-18.5f, 0, -70}, 19, 17);
     StreetBuilding({-28, 0, -70}, -1, 1, 0, {1, 1.2f, 1.6f}, BuildingUse::Inn);
+    SetBuildingServicePlaza({-18.5f, 0, -70}, 19, 17);
 
     // Public well, a few benches and a muted red awning identify the inn court.
     Cylinder({-20, 0, -70}, 1.1f, .8f, stone, 12);

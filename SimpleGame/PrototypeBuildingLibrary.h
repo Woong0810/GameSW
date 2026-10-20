@@ -88,10 +88,17 @@ struct BuildingModelKey
     int outfit = 0;
 };
 
+struct BuildingEntrance
+{
+    BuildingVector position = {0, 0, 0}, outward = {-1, 0, 0};
+    float halfWidth = 0; // Door frame half-width; zero means this mesh has no entrance.
+};
+
 struct BuildingMesh
 {
     std::vector<BuildingFace> faces;
     std::vector<BuildingObstacle> obstacles;
+    BuildingEntrance entrance;
 };
 
 struct BuildingPlacement
@@ -104,6 +111,9 @@ struct BuildingPlacement
     BuildingBlock block = BuildingBlock::StreetSample;
     BuildingUse use = BuildingUse::Unassigned;
     int parcel = -1; // District plan lot index; -1 denotes an isolated sample.
+    // Explicit authored courtyard, in model-local coordinates. Not an arbitrary road/paving surface.
+    std::array<BuildingVector, 4> servicePlaza{};
+    bool hasServicePlaza = false;
 };
 
 struct BuildingInstance
@@ -120,6 +130,9 @@ class PrototypeBuildingLibrary
 public:
     static size_t ModelIndex(BuildingModelKey key);
     const BuildingMesh &Get(BuildingModelKey key);
+    BuildingEntrance GetEntrance(const BuildingPlacement &placement);
+    static std::vector<BuildingVector> EntranceSidePositions(const BuildingEntrance &entrance, float radius);
+    static std::vector<BuildingVector> PlazaEdgePositions(const BuildingPlacement &placement, float radius);
     size_t CachedModelCount() const;
 
 private:

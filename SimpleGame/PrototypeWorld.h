@@ -597,6 +597,7 @@ private:
     void StreetBuilding(V center, int side, int variant, float angle = 0, V stretch = {1, 1, 1},
                         BuildingUse use = BuildingUse::Unassigned);
     void PlaceBuilding(const BuildingPlacement &placement);
+    void SetBuildingServicePlaza(V center, float width, float depth);
     void FinishBuildingAttachments();
     void AddShopfrontDetails(const BuildingPlacement &placement, unsigned seed);
 

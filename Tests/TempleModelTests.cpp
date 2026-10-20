@@ -78,4 +78,62 @@ int main()
         assert(&mesh == &library.Get(key));
     }
     assert(library.CachedModelCount() == 4);
+
+    // Door metadata follows the same mirror, non-uniform scale and rotation as the rendered facade.
+    const float fronts[] = {4.15f, 4.15f, 4.15f, 4.28f, 4.22f};
+    const float widths[] = {.98f, .98f, .98f, 1.68f, 2.2f};
+    constexpr float radius = .78f, Pi = 3.14159265f;
+    for (int side : {-1, 1})
+        for (int variant = 0; variant < 5; ++variant)
+            for (float angle : {0.f, Pi / 2, -Pi / 2, .63f})
+            {
+                const BuildingPlacement placement = {{side, variant}, {37, 2, -19}, angle, {3, 1.2f, 1.8f}};
+                const auto door = library.GetEntrance(placement);
+                const float c = std::cos(angle), s = std::sin(angle);
+                assert(std::abs(door.position.x - (37 - side * fronts[variant] * 3 * c)) < .0001f);
+                assert(std::abs(door.position.z - (-19 - side * fronts[variant] * 3 * s)) < .0001f);
+                assert(std::abs(door.outward.x + side * c) < .0001f);
+                assert(std::abs(door.outward.z + side * s) < .0001f);
+                assert(std::abs(door.halfWidth - widths[variant] * 1.8f) < .0001f);
+                const auto posts = PrototypeBuildingLibrary::EntranceSidePositions(door, radius);
+                assert(posts.size() == 24);
+                for (const auto p : posts)
+                {
+                    const float dx = p.x - door.position.x, dz = p.z - door.position.z;
+                    const float forward = dx * door.outward.x + dz * door.outward.z;
+                    const float lateral = -dx * door.outward.z + dz * door.outward.x;
+                    assert(forward > radius && forward < radius + .86f);
+                    assert(std::abs(lateral) > door.halfWidth + radius + .5f);
+                    assert(std::abs(p.y - 2.04f) < .0001f);
+                }
+            }
+    assert(PrototypeBuildingLibrary::EntranceSidePositions({}, radius).empty());
+    assert(library.GetEntrance({{1, 0, InteriorProp::Crates}, {0, 0, 0}}).halfWidth == 0);
+
+    BuildingPlacement plaza = {{1, 0}, {12, 0, 23}, .63f, {3, 1, 2}};
+    assert(PrototypeBuildingLibrary::PlazaEdgePositions(plaza, radius).empty());
+    plaza.hasServicePlaza = true;
+    plaza.servicePlaza = {{{-5, 0, -4}, {5, 0, -4}, {5, 0, 4}, {-5, 0, 4}}};
+    const auto posts = PrototypeBuildingLibrary::PlazaEdgePositions(plaza, radius);
+    assert(posts.size() == 16);
+    for (const auto p : posts)
+    {
+        const float dx = p.x - plaza.position.x, dz = p.z - plaza.position.z;
+        const float x = dx * std::cos(plaza.angle) + dz * std::sin(plaza.angle);
+        const float z = -dx * std::sin(plaza.angle) + dz * std::cos(plaza.angle);
+        assert(std::abs(x) <= 15 - radius - .1499f && std::abs(z) <= 8 - radius - .1499f);
+        assert(std::abs(std::abs(x) - (15 - radius - .15f)) < .0001f ||
+               std::abs(std::abs(z) - (8 - radius - .15f)) < .0001f); // Never a central walking position.
+    }
+    // Camera-facing facade flips preserve the authored courtyard instead of flipping it behind the inn.
+    plaza.angle += Pi;
+    for (auto &corner : plaza.servicePlaza)
+    {
+        corner.x = -corner.x;
+        corner.z = -corner.z;
+    }
+    const auto flipped = PrototypeBuildingLibrary::PlazaEdgePositions(plaza, radius);
+    for (size_t i = 0; i < posts.size(); ++i)
+        assert(std::hypot(posts[i].x - flipped[i].x, posts[i].z - flipped[i].z) < .0001f);
+    assert(PrototypeBuildingLibrary::PlazaEdgePositions(plaza, 9).empty()); // No room for this body.
 }

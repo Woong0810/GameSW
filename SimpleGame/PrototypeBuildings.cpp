@@ -17,6 +17,25 @@ void PrototypeWorld::StreetBuilding(V center, int side, int variant, float angle
                    use});
 }
 
+void PrototypeWorld::SetBuildingServicePlaza(V center, float width, float depth)
+{
+    // Call immediately after the owning StreetBuilding, before actor capture/district transforms.
+    if (m_buildingInstances.empty() || !(width > 0 && depth > 0))
+        throw std::invalid_argument("Service plaza requires an owning building and positive dimensions");
+    auto &p = m_buildingInstances.back().placement;
+    const float c = std::cos(p.angle), s = std::sin(p.angle);
+    const std::array<V, 4> corners = {{{center.x - width / 2, center.y, center.z - depth / 2},
+                                      {center.x + width / 2, center.y, center.z - depth / 2},
+                                      {center.x + width / 2, center.y, center.z + depth / 2},
+                                      {center.x - width / 2, center.y, center.z + depth / 2}}};
+    for (size_t i = 0; i < corners.size(); ++i)
+    {
+        const float dx = corners[i].x - p.position.x, dz = corners[i].z - p.position.z;
+        p.servicePlaza[i] = {(dx * c + dz * s) / p.scale.x, 0, (-dx * s + dz * c) / p.scale.z};
+    }
+    p.hasServicePlaza = true;
+}
+
 void PrototypeWorld::PlaceBuilding(const BuildingPlacement &placement)
 {
     ActorScope actor(*this, placement.model.prop == InteriorProp::None ? "Building" : "Interior prop cluster");

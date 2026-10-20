@@ -95,7 +95,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (std::abs(obstacle.base.x - lot.center.x) < reachX + std::hypot(obstacle.width, obstacle.depth) &&
             std::abs(obstacle.base.z - lot.center.z) < reachZ + std::hypot(obstacle.width, obstacle.depth))
             obstacles.push_back(obstacle);
-    const auto clear = [&](ActorVector p) {
+    const auto clear = [&](ActorVector p, bool requireRoad = true) {
         if (!Inside(polygon, p.x, p.z))
             return false;
 
@@ -115,8 +115,20 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             }
         }
 
-        if (!onRoad)
+        if (requireRoad && !onRoad)
             return false;
+
+        // Fixed posts may occupy a courtyard, but their whole body must remain inside the parcel.
+        if (!requireRoad)
+            for (size_t edge = 0; edge < polygon.size(); ++edge)
+            {
+                const auto a = polygon[edge], b = polygon[(edge + 1) % polygon.size()];
+                const float dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz;
+                const float t = length2 > .0001f
+                    ? (std::clamp)(((p.x - a.x) * dx + (p.z - a.z) * dz) / length2, 0.f, 1.f) : 0;
+                if (std::hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < NpcCollision::Radius + .05f)
+                    return false;
+            }
 
         for (const auto &obstacle : obstacles)
         {
@@ -257,6 +269,14 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     std::vector<size_t> homes;
     std::array<std::vector<size_t>, static_cast<size_t>(NpcWorkplace::Count)> workplaces;
+    struct ServiceBuilding
+    {
+        size_t instance;
+        BuildingEntrance entrance;
+        ActorId actor;
+    };
+    std::array<std::vector<ServiceBuilding>, static_cast<size_t>(NpcWorkplace::Count)> serviceBuildings;
+    std::vector<BuildingEntrance> entrances;
     const auto poolFor = [&](NpcWorkplace workplace) -> std::vector<size_t> & {
         return workplaces[static_cast<size_t>(workplace)];
     };
@@ -268,10 +288,15 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     for (size_t i = chunk.instanceBegin; i < chunk.instanceEnd; ++i)
     {
-        const auto &p = m_buildingInstances[i].placement;
+        const auto &instance = m_buildingInstances[i];
+        const auto &p = instance.placement;
 
         if (p.model.prop != InteriorProp::None)
             continue;
+
+        const auto entrance = m_buildingLibrary.GetEntrance(p);
+        if (entrance.halfWidth > 0)
+            entrances.push_back(entrance);
 
         const float offset = -p.model.side * (4 * p.scale.x + 2);
         const ActorVector door = {p.position.x + offset * std::cos(p.angle), .04f,
@@ -295,35 +320,41 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (!found)
             continue;
 
+        const auto registerService = [&](NpcWorkplace workplace) {
+            append(poolFor(workplace), nearest);
+            if (entrance.halfWidth > 0)
+                serviceBuildings[static_cast<size_t>(workplace)].push_back(
+                    {i, entrance, m_faces[instance.faceBegin].actor});
+        };
         switch (p.use)
         {
         case BuildingUse::Residence:
             append(homes, nearest);
             break;
         case BuildingUse::Inn:
-            append(rest, nearest);
+            registerService(NpcWorkplace::Inn);
             break;
         case BuildingUse::Shop:
         case BuildingUse::Wholesale:
-            append(poolFor(NpcWorkplace::Shop), nearest);
+            registerService(NpcWorkplace::Shop);
             append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         case BuildingUse::Workshop:
-            append(poolFor(NpcWorkplace::Workshop), nearest);
+            registerService(NpcWorkplace::Workshop);
             append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         case BuildingUse::Administration:
-            append(poolFor(NpcWorkplace::Administration), nearest);
+            registerService(NpcWorkplace::Administration);
             break;
         case BuildingUse::Temple:
-            append(poolFor(NpcWorkplace::Temple), nearest);
+            registerService(NpcWorkplace::Temple);
             break;
         case BuildingUse::MageTower:
-            append(poolFor(NpcWorkplace::MageTower), nearest);
+            registerService(NpcWorkplace::MageTower);
             break;
         case BuildingUse::GuildWing:
         case BuildingUse::GuildBranch:
-            append(poolFor(NpcWorkplace::Guild), nearest);
+            registerService(NpcWorkplace::Guild);
             append(poolFor(NpcWorkplace::SupplyPoint), nearest);
             break;
         default:
@@ -345,36 +376,32 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     const size_t capacity = m_activeDistrict == 7 && chunk.lot == 11 ? 8 : 16;
     const auto population = PlanNpcPopulation(capacity, !serviceJobs.empty(), !poolFor(NpcWorkplace::MageTower).empty());
 
-    // Permanent posts need a broad-road edge, not a narrow lane or intersection centre.
-    // Keep them on the existing validated graph so approach/collision rules stay shared.
-    std::vector<bool> postNodes(graph.size(), false);
-    std::vector<float> postYaw(graph.size(), 0);
-    for (size_t node : component)
-    {
-        const auto p = graph[node].position;
-        float best = 1.e30f;
-        bool crossing = false;
+    // Fixed services are bound to actual doors/courtyards, never to a nearby road sample.
+    const auto postClear = [&](ActorVector p) {
+        if (!clear(p, false))
+            return false;
         for (const auto &road : roads)
         {
             const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, l2 = dx * dx + dz * dz;
-            if (l2 < .0001f)
-                continue;
-            const float t = (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / l2, 0.f, 1.f);
-            const ActorVector centre = {road.a.x + dx * t, p.y, road.a.z + dz * t};
-            const float distance = Distance(p, centre);
-            crossing |= distance < NpcCollision::Radius + .1f;
-            if (road.width >= 4 && distance <= road.width * .5f - NpcCollision::Radius - .05f && distance < best)
-            {
-                best = distance;
-                postNodes[node] = true;
-                postYaw[node] = -std::atan2(centre.x - p.x, centre.z - p.z);
-            }
+            const float t = l2 > .0001f
+                ? (std::clamp)(((p.x - road.a.x) * dx + (p.z - road.a.z) * dz) / l2, 0.f, 1.f) : 0;
+            if (std::hypot(p.x - road.a.x - dx * t, p.z - road.a.z - dz * t) <
+                road.width * .5f + NpcCollision::Radius + .05f)
+                return false; // Keep the whole through-road clear, including crossings and narrow lanes.
         }
-        if (crossing)
-            postNodes[node] = false;
-    }
+        for (const auto &entrance : entrances)
+        {
+            const float dx = p.x - entrance.position.x, dz = p.z - entrance.position.z;
+            const auto n = entrance.outward;
+            const float forward = dx * n.x + dz * n.z, side = -dx * n.z + dz * n.x;
+            if (forward > -NpcCollision::Radius && forward < 3 + NpcCollision::Radius &&
+                std::abs(side) < entrance.halfWidth + NpcCollision::Radius + .5f)
+                return false; // All doors, not just this worker's door, retain an exit corridor.
+        }
+        return true;
+    };
 
-    size_t created = 0, fallbacks = 0;
+    size_t created = 0, fallbacks = 0, doorPosts = 0, plazaPosts = 0;
     std::vector<size_t> reserved;
 
     for (size_t i = 0; i < capacity; ++i)
@@ -462,9 +489,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
             return pool[destinationSeed % pool.size()];
         };
-        if (stationary)
-            npc.places.fill(choose(poolFor(profession.workplace), i * 31 + 5));
-        else
+        if (!stationary)
             npc.places = {choose(npc.occupation == NpcOccupation::Explorer && !rest.empty() ? rest : homes,
                                  i * 17 + chunk.lot),
                           choose(poolFor(profession.workplace), i * 31 + 5), choose(rest, i * 43 + 11)};
@@ -473,18 +498,92 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
         // Spread outdoor waiting positions so several households do not share one point.
         bool space = true;
+        bool plazaPost = false;
         const size_t reservedBegin = reserved.size();
 
-        const size_t placeBegin = stationary ? 1 : 0, placeEnd = stationary ? 2 : 3;
-        for (size_t place = placeBegin; place < placeEnd; ++place)
+        const size_t graphBegin = graph.size();
+        if (stationary)
+        {
+            const auto &buildings = serviceBuildings[static_cast<size_t>(profession.workplace)];
+            const auto bodies = NpcBodies(true);
+            const auto *owner = m_sceneGraph.Find(chunk.actor);
+            const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
+            bool found = false;
+            // Prefer a genuine courtyard; fall back only to the sides of this facility's actual doors.
+            for (bool plaza : {true, false})
+            {
+                for (size_t b = 0; b < buildings.size() && !found; ++b)
+                {
+                    const auto &building = buildings[(seed + b) % buildings.size()];
+                    const auto &placement = m_buildingInstances[building.instance].placement;
+                    auto candidates = plaza
+                        ? PrototypeBuildingLibrary::PlazaEdgePositions(placement, NpcCollision::Radius)
+                        : PrototypeBuildingLibrary::EntranceSidePositions(building.entrance, NpcCollision::Radius);
+                    const ActorVector door = {building.entrance.position.x, building.entrance.position.y,
+                                              building.entrance.position.z};
+                    std::stable_sort(candidates.begin(), candidates.end(), [&](V a, V b) {
+                        return Distance({a.x, a.y, a.z}, door) < Distance({b.x, b.y, b.z}, door);
+                    });
+                    for (const auto candidate : candidates)
+                    {
+                        const ActorVector p = {candidate.x, candidate.y, candidate.z};
+                        if (!postClear(p))
+                            continue;
+                        bool free = true;
+                        for (size_t used : reserved)
+                            if (Distance(p, graph[used].position) < 2 * NpcCollision::Radius + .1f)
+                                free = false;
+                        const auto world = parent.Apply(p);
+                        if (!free || NpcCollision::Blocker(0, world, world, NpcCollision::Radius * parent.scale,
+                                                          NpcHeight(npc.appearance) * parent.scale, bodies))
+                            continue;
+                        auto facing = building.entrance.outward;
+                        if (plaza)
+                        {
+                            // Face into the court, leaving space to approach for F interaction.
+                            BuildingVector center = {};
+                            for (const auto corner : placement.servicePlaza)
+                            {
+                                center.x += corner.x * .25f;
+                                center.z += corner.z * .25f;
+                            }
+                            const float c = std::cos(placement.angle), s = std::sin(placement.angle);
+                            const float x = center.x * placement.scale.x, z = center.z * placement.scale.z;
+                            facing = {placement.position.x + x * c - z * s - p.x, 0,
+                                      placement.position.z + x * s + z * c - p.z};
+                            const float length = std::hypot(facing.x, facing.z);
+                            facing.x /= length;
+                            facing.z /= length;
+                        }
+                        // A clear standing post alone is insufficient if the customer cannot stand in front.
+                        for (float step : {.35f, .7f, 1.05f, 1.4f})
+                            if (!clear({p.x + facing.x * step, p.y, p.z + facing.z * step}, false))
+                                free = false;
+                        if (!free)
+                            continue;
+                        const size_t node = graph.size();
+                        graph.push_back({p, {}}); // Isolated post: never add a roaming destination/path edge.
+                        npc.places.fill(node);
+                        npc.yaw = -std::atan2(facing.x, facing.z);
+                        npc.workplaceActor = building.actor;
+                        plazaPost = plaza;
+                        reserved.push_back(node);
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                    break;
+            }
+            space = found;
+        }
+        for (size_t place = 0; !stationary && place < 3; ++place)
         {
             size_t selected = graph.size();
             float best = 1.e30f;
 
             for (size_t node : component)
             {
-                if (stationary && !postNodes[node])
-                    continue;
                 bool free = true;
 
                 for (size_t used : reserved)
@@ -495,9 +594,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                     }
 
                 float distance = Distance(graph[node].position, graph[npc.places[place]].position);
-                if (place == 1 && stationary)
-                    for (size_t approach : poolFor(profession.workplace))
-                        distance = (std::min)(distance, Distance(graph[node].position, graph[approach].position));
 
                 if (free && distance < best)
                 {
@@ -524,11 +620,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             continue; // Another job/home may still fit; do not relocate this worker far from the facility.
         }
 
-        if (stationary)
-        {
-            npc.places.fill(npc.places[1]); // Reserve one permanent post, not fictitious home/rest positions.
-            npc.yaw = postYaw[npc.places[1]];
-        }
         npc.actor = m_sceneGraph.Create(
             "NPC block " + std::to_string(chunk.lot + 1) + " person " + std::to_string(i + 1), chunk.actor);
         NpcSimulation::Settle(npc, graph, NpcSimulation::Destination(npc, m_gameMinutes));
@@ -542,11 +633,14 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         {
             m_sceneGraph.Remove(npc.actor);
             reserved.resize(reservedBegin);
+            graph.resize(graphBegin); // Discard a rejected isolated fixed post; moving nodes are unchanged.
             continue;
         }
 
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         m_npcs.push_back(std::move(npc));
+        if (stationary)
+            ++(plazaPost ? plazaPosts : doorPosts);
         ++created;
     }
 
@@ -569,7 +663,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     std::cout << "[NPC] block=" << chunk.lot + 1 << " population=" << created << " nav nodes=" << graph.size()
               << " connected=" << component.size() << " public-point fallbacks=" << fallbacks
               << " passersby=" << actual[0] << " explorers=" << actual[1] << " mages=" << actual[2]
-              << " facilities=" << actual[3] << '\n';
+              << " facilities=" << actual[3] << " door-posts=" << doorPosts << " plaza-posts=" << plazaPosts << '\n';
 }
 
 void PrototypeWorld::SkipNpcTime()

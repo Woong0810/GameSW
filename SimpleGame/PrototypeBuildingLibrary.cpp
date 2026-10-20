@@ -81,6 +81,7 @@ void StreetMeshBuilder::Box(V p, float w, float d, float h, Color color, float a
 
 BuildingMesh StreetMeshBuilder::Build(int side, int variant)
 {
+    mesh.entrance = {{-side * 4.15f, 0, 0}, {-static_cast<float>(side), 0, 0}, .98f};
     const V center = {0, 0, 0};
     const Color stone = Tint({.57f, .59f, .58f, 1}, 1.f - variant * .035f);
     const Color trim = {.46f, .49f, .49f, 1}, wood = {.24f, .20f, .17f, 1};
@@ -284,6 +285,7 @@ BuildingMesh StreetMeshBuilder::BuildProp(InteriorProp kind)
 
 BuildingMesh StreetMeshBuilder::BuildTemple(int side)
 {
+    mesh.entrance = {{-side * 4.28f, 0, 0}, {-static_cast<float>(side), 0, 0}, 1.68f};
     // Same front-depth convention as street buildings: front is X = -side * 4.
     // A white Romanesque basilica is an adaptation, not a claim of a canon elevation.
     // Photo + attribution and novel-description limits are in TEMPLE_REFERENCE.md.
@@ -424,6 +426,7 @@ BuildingMesh StreetMeshBuilder::BuildTemple(int side)
 
 BuildingMesh StreetMeshBuilder::BuildMageTower(int side)
 {
+    mesh.entrance = {{-side * 4.22f, 0, 0}, {-static_cast<float>(side), 0, 0}, 2.2f};
     // Faceted plan and cornices are an adaptation; the black colour, no windows
     // and tall spire follow the researched description. See MAGE_TOWER_REFERENCE.md.
     const Color stone = {.17f, .19f, .21f, 1}, trim = {.28f, .30f, .31f, 1};
@@ -483,6 +486,78 @@ BuildingMesh StreetMeshBuilder::BuildMageTower(int side)
     Box({-side * 4.4f, 0, 0}, .8f, 5, .18f, trim);
     Block({-side * 4.4f, 0, 0}, .8f, 5, .4f);
     return std::move(mesh);
+}
+
+BuildingEntrance PrototypeBuildingLibrary::GetEntrance(const BuildingPlacement &placement)
+{
+    auto entrance = Get(placement.model).entrance;
+    if (entrance.halfWidth <= 0)
+        return entrance;
+    const float c = std::cos(placement.angle), s = std::sin(placement.angle);
+    const float x = entrance.position.x * placement.scale.x, z = entrance.position.z * placement.scale.z;
+    entrance.position = {placement.position.x + x * c - z * s, placement.position.y,
+                         placement.position.z + x * s + z * c};
+    // Every current facade is local X-normal and its doorway width runs along local Z.
+    const float nx = entrance.outward.x, nz = entrance.outward.z;
+    entrance.outward = {nx * c - nz * s, 0, nx * s + nz * c};
+    entrance.halfWidth *= placement.scale.z;
+    return entrance;
+}
+
+std::vector<BuildingVector> PrototypeBuildingLibrary::EntranceSidePositions(const BuildingEntrance &entrance,
+                                                                          float radius)
+{
+    std::vector<BuildingVector> positions;
+    if (entrance.halfWidth <= 0 || !(radius > 0))
+        return positions;
+    const auto n = entrance.outward;
+    const BuildingVector tangent = {-n.z, 0, n.x};
+    // Preserve the door frame plus a player-sized passage; offsets are metres, not model scale.
+    const float jamb = entrance.halfWidth + radius + .55f;
+    for (float extra : {0.f, .4f, 1.75f, 2.2f})
+        for (float forward : {radius + .10f, radius + .45f, radius + .85f})
+            for (float side : {-1.f, 1.f})
+                positions.push_back({entrance.position.x + n.x * forward + tangent.x * side * (jamb + extra),
+                                     entrance.position.y + .04f,
+                                     entrance.position.z + n.z * forward + tangent.z * side * (jamb + extra)});
+    return positions;
+}
+
+std::vector<BuildingVector> PrototypeBuildingLibrary::PlazaEdgePositions(const BuildingPlacement &placement,
+                                                                      float radius)
+{
+    std::vector<BuildingVector> positions;
+    if (!placement.hasServicePlaza || !(radius > 0))
+        return positions;
+    std::array<BuildingVector, 4> corners;
+    const float c = std::cos(placement.angle), s = std::sin(placement.angle);
+    for (size_t i = 0; i < corners.size(); ++i)
+    {
+        const auto p = placement.servicePlaza[i];
+        const float x = p.x * placement.scale.x, z = p.z * placement.scale.z;
+        corners[i] = {placement.position.x + x * c - z * s, placement.position.y + .04f,
+                      placement.position.z + x * s + z * c};
+    }
+    const auto a = corners[0], b = corners[1], d = corners[3];
+    const float width = std::hypot(b.x - a.x, b.z - a.z), depth = std::hypot(d.x - a.x, d.z - a.z);
+    const float inset = radius + .15f;
+    if (width <= 2 * inset || depth <= 2 * inset)
+        return positions;
+    const float u = inset / width, v = inset / depth;
+    const auto at = [&](float x, float z) {
+        positions.push_back({a.x + (b.x - a.x) * x + (d.x - a.x) * z, a.y,
+                             a.z + (b.z - a.z) * x + (d.z - a.z) * z});
+    };
+    // Use corner-side perimeter zones; leave the centre and the middle of each access edge empty.
+    for (float fraction : {0.f, .2f, .8f, 1.f})
+    {
+        const float x = u + (1 - 2 * u) * fraction, z = v + (1 - 2 * v) * fraction;
+        at(x, v);
+        at(x, 1 - v);
+        at(u, z);
+        at(1 - u, z);
+    }
+    return positions;
 }
 
 size_t PrototypeBuildingLibrary::ModelIndex(BuildingModelKey key)

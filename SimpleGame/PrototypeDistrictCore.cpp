@@ -63,6 +63,12 @@ void PrototypeWorld::OrientDistrictFrontages(size_t instanceBegin, size_t labelB
             if (owners[l - labelBegin] == i)
                 m_landmarks[l].position = flip(m_landmarks[l].position);
         p.angle += Pi;
+        // The courtyard belongs to the block, not the facade's camera-facing flip.
+        for (auto &corner : p.servicePlaza)
+        {
+            corner.x = -corner.x;
+            corner.z = -corner.z;
+        }
     }
 }
 

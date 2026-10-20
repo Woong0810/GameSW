@@ -87,8 +87,11 @@ void PrototypeWorld::BuildLodgingBlock()
     PaveStudy(89, -18, 9, 14, .030f, paving);
     PaveStudy(89, -8, 9, 8, .031f, paving);
     StreetBuilding({89, 0, -30}, 1, 0, -Pi / 2, {1, 1.06f, 2}, BuildingUse::Inn);
+    SetBuildingServicePlaza({89, 0, -18}, 9, 14);
     StreetBuilding({80, 0, -17}, -1, 1, 0, {1, 1, 1}, BuildingUse::Inn);
+    SetBuildingServicePlaza({89, 0, -18}, 9, 14);
     StreetBuilding({98, 0, -17}, 1, 1, 0, {1, 1, 1}, BuildingUse::Inn);
+    SetBuildingServicePlaza({89, 0, -18}, 9, 14);
 
     for (int row = 0; row < 2; ++row)
         for (int col = 0; col < 2; ++col)

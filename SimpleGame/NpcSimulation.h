@@ -118,7 +118,7 @@ struct NpcNavNode
 
 struct NpcState
 {
-    ActorId actor = 0;
+    ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
     size_t block = 0, node = 0, routeCursor = 0;
 
     NpcRole role = NpcRole::Explorer;

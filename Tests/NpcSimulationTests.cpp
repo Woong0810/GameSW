@@ -135,6 +135,27 @@ int main()
         assert(sample.position.x == 2 && sample.position.z == 2 && sample.node == 3);
         assert(sample.activity == NpcActivity::Work && !sample.moving && sample.route.empty());
     }
+    // A fixed courtyard/door post is isolated from pedestrian routing and retains its building/facing.
+    auto postGraph = graph;
+    const size_t post = postGraph.size();
+    postGraph.push_back({{8.5f, .04f, -3}, {}});
+    NpcState service;
+    service.occupation = NpcOccupation::Priest;
+    service.workplaceActor = 999;
+    service.places.fill(post);
+    service.yaw = 1.2f;
+    for (int destination : {0, 1, 2})
+    {
+        NpcSimulation::Settle(service, postGraph, destination);
+        assert(service.node == post && service.position.x == 8.5f && service.position.z == -3);
+        assert(service.activity == NpcActivity::Work && service.workplaceActor == 999 && service.yaw == 1.2f);
+        assert(!NpcSimulation::PlanNode(service, postGraph, 0));
+    }
+    NpcState visitor;
+    visitor.node = 0;
+    visitor.position = graph[0].position;
+    assert(!NpcSimulation::PlanNode(visitor, postGraph, post)); // No artificial route through the fixed post.
+
     NpcState npc;
     npc.node = 0;
     npc.position = graph[0].position;
