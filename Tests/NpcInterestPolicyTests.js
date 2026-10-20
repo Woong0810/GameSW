@@ -17,10 +17,10 @@ const reportRows=reportBlock[1].trim().split('\n').map(line=>(line.match(/\b[0-4
 assert.deepEqual(reportRows,affinities,'human review report must exactly match C++ policy data');
 const everyday=['Shopping','Food','Leisure','Earnings','Trade'];
 const expedition=['Equipment','Supplies','Fellowship','Training','Materials','Exploration'];
-const expected={Human:[...everyday,...expedition,'Faith','Arcane'],Barbarian:['Equipment','Fellowship','Training','Food'],Dwarf:[...expedition,'Tradition','Earnings','Trade'],Elf:[...everyday,...expedition,'Spirits'],Beastman:[...everyday,...expedition,'SoulBeasts']};
+const expected={Human:[...everyday,...expedition,'Faith','Arcane'],Barbarian:['Equipment','Fellowship','Training','Food','Tradition'],Dwarf:[...expedition,'Tradition','Earnings','Trade'],Elf:[...everyday,...expedition,'Spirits'],Beastman:[...everyday,...expedition,'SoulBeasts']};
 for(const[r,race]of races.entries())for(const[i,interest]of interests.entries())assert.equal(raceTable[r][i],Number(expected[race].includes(interest)),`${race}/${interest}`);
-assert.deepEqual(races.map((_,r)=>raceTable[r].reduce((a,b)=>a+b,0)),[13,4,9,12,12]);
-const zeros={Bold:['Shopping','Earnings'],Suspicious:['Fellowship'],Ambitious:['Shopping','Leisure'],Proud:['Shopping','Leisure']};
+assert.deepEqual(races.map((_,r)=>raceTable[r].reduce((a,b)=>a+b,0)),[13,5,9,12,12]);
+const zeros={Bold:['Shopping','Earnings','Leisure','Trade'],Suspicious:['Fellowship'],Ambitious:['Shopping','Leisure'],Proud:['Shopping','Leisure']};
 const preferred={Sociable:['Fellowship'],Reserved:[],Curious:['Arcane','Materials','Exploration','Spirits','SoulBeasts'],Practical:['Equipment','Supplies','Earnings','Materials','Trade'],Bold:['Food','Fellowship','Training'],Cautious:['Equipment','Supplies','Exploration'],Suspicious:['Supplies','Earnings','Exploration'],Loyal:['Fellowship','Tradition'],Ambitious:['Equipment','Arcane','Earnings','Training','Trade','Exploration'],Frugal:['Shopping','Equipment','Supplies','Earnings','Materials','Trade'],Meticulous:['Equipment','Arcane','Supplies','Materials','Trade','Exploration'],Proud:['Equipment','Arcane','Training','Tradition','Spirits','SoulBeasts']};
 for(const[p,personality]of personalities.entries()){
  const row=affinities[p];assert.ok(row.every(n=>Number.isInteger(n)&&n>=0&&n<=4));
@@ -28,14 +28,18 @@ for(const[p,personality]of personalities.entries()){
  assert.deepEqual(interests.filter((_,i)=>row[i]===4).sort(),preferred[personality].slice().sort(),`${personality} preferences`);
 }
 let combinations=0;
-for(const[r,race]of races.entries())for(const[p,personality]of personalities.entries())for(const mage of [false,true]){
- const candidates=interests.filter((interest,i)=>raceTable[r][i]&&affinities[p][i]&&(interest!=='Arcane'||mage));
- assert.ok(candidates.length,`${race}/${personality}/${mage} has no candidates`);
- if(!mage)assert.ok(!candidates.includes('Arcane'));
- if(race==='Barbarian')assert.ok(candidates.every(i=>['Equipment','Fellowship','Training','Food'].includes(i)));
+for(const[r,race]of races.entries())for(const[p,personality]of personalities.entries())for(const job of ['Explorer','Mage','Other']){
+ const candidates=interests.filter((interest,i)=>raceTable[r][i]&&affinities[p][i]&&(interest!=='Arcane'||job==='Mage')&&(!['Training','Exploration'].includes(interest)||job==='Explorer'));
+ assert.ok(candidates.length,`${race}/${personality}/${job} has no candidates`);
+ if(job!=='Mage')assert.ok(!candidates.includes('Arcane'));
+ if(job!=='Explorer')assert.ok(!candidates.includes('Training')&&!candidates.includes('Exploration'));
+ if(race==='Barbarian')assert.ok(candidates.every(i=>expected.Barbarian.includes(i)));
  combinations+=interests.length;
 }
 const configure=source.slice(source.indexOf('void NpcSimulation::ConfigureStreetLife'),source.indexOf('unsigned NpcSimulation::PersonalityWeight'));
+const allowed=source.slice(source.indexOf('bool NpcSimulation::InterestAllowed'),source.indexOf('unsigned NpcSimulation::InterestAffinity'));
+assert.match(allowed,/interest == NpcInterest::Training \|\| interest == NpcInterest::Exploration/);
+assert.match(allowed,/npc\.occupation != NpcOccupation::Explorer\) return false/);
 assert.ok(configure.indexOf('npc.personality =')<configure.indexOf('interests[i] = InterestWeight'));
 assert.ok(configure.indexOf('interests[i] = InterestWeight')<configure.indexOf('npc.interest ='));
 assert.ok(configure.includes('if (!total) return weights.size()'));

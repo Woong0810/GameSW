@@ -59,7 +59,7 @@ static_assert(sizeof(Dispositions) / sizeof(Dispositions[0]) == static_cast<size
 //                    shop food gear faith rest spell supply income team train tradition material trade maze spirit beast
 constexpr unsigned RaceInterests[][static_cast<size_t>(NpcInterest::Count)] = {
     {1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,0}, // Human; spell research also requires Mage.
-    {0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0}, // Barbarian
+    {0,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0}, // Barbarian
     {0,0,1,0,0,0,1,1,1,1,1,1,1,1,0,0}, // Dwarf
     {1,1,1,0,1,0,1,1,1,1,0,1,1,1,1,0}, // Elf
     {1,1,1,0,1,0,1,1,1,1,0,1,1,1,0,1}}; // Beastman (all four approved tribes)
@@ -73,7 +73,7 @@ constexpr unsigned PersonalityInterests[][static_cast<size_t>(NpcInterest::Count
     {1,1,3,2,3,3,3,2,1,2,2,3,1,3,3,3}, // Reserved
     {3,2,2,1,3,4,2,1,2,2,2,4,2,4,4,4}, // Curious
     {2,2,4,1,1,2,4,4,2,3,1,4,4,3,1,1}, // Practical
-    {0,4,3,1,2,1,2,0,4,4,3,1,1,2,1,1}, // Bold
+    {0,4,3,1,0,1,2,0,4,4,3,1,0,2,1,1}, // Bold
     {2,2,4,2,2,2,4,3,2,3,2,3,2,4,2,2}, // Cautious
     {1,1,3,1,2,2,4,4,0,3,1,2,3,4,1,1}, // Suspicious
     {1,2,3,3,1,1,3,1,4,3,4,1,1,3,3,3}, // Loyal
@@ -465,7 +465,9 @@ bool NpcSimulation::InterestAllowed(const NpcState &npc, NpcInterest interest)
     const size_t race = static_cast<size_t>(npc.race), i = static_cast<size_t>(interest);
     if (race >= sizeof(RaceInterests) / sizeof(RaceInterests[0]) || i >= static_cast<size_t>(NpcInterest::Count)) return false;
     if (!RaceInterests[race][i]) return false;
-    // A training marker alone is not a mage profession. Other jobs bias weights, not curiosity/ability eligibility.
+    if ((interest == NpcInterest::Training || interest == NpcInterest::Exploration) &&
+        npc.occupation != NpcOccupation::Explorer) return false;
+    // A training marker alone is not a mage profession; neither does it grant explorer-only interests.
     return interest != NpcInterest::Arcane || npc.occupation == NpcOccupation::Mage;
 }
 
@@ -516,7 +518,7 @@ unsigned NpcSimulation::InterestWeight(const NpcState &npc, NpcInterest interest
     case NpcOccupation::Priest:
         add(NpcInterest::Faith,100); break;
     case NpcOccupation::Paladin:
-        add(NpcInterest::Faith,60); add(NpcInterest::Training,25); break;
+        add(NpcInterest::Faith,60); break;
     case NpcOccupation::Innkeeper:
         add(NpcInterest::Food,45); add(NpcInterest::Trade,20); break;
     case NpcOccupation::Cook:
@@ -862,6 +864,7 @@ const wchar_t *NpcSocialLine(const NpcState &npc)
         return npc.socialSpeech.c_str();
     if (npc.socialTopic == 16)
     {
+        if (npc.race == NpcRace::Barbarian) return L"동족과 조상신을 잊지 않는 전사로 살고 싶군.";
         if (npc.race == NpcRace::Dwarf) return L"내 망치를 걸고 한 약속은 지켜야지.";
     }
     // Conversational flavor, not reports of unobserved stock arrivals, weather or world incidents.

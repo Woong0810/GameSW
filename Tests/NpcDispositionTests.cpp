@@ -34,7 +34,7 @@ int main()
     assert(NpcSimulation::InterestWeight(boldBarbarian, NpcInterest::Food) >
            NpcSimulation::InterestWeight(loyalBarbarian, NpcInterest::Food));
     assert(NpcSimulation::InterestWeight(loyalBarbarian, NpcInterest::Fellowship) > 0);
-    assert(!NpcSimulation::InterestAllowed(boldBarbarian, NpcInterest::Tradition));
+    assert(NpcSimulation::InterestAllowed(boldBarbarian, NpcInterest::Tradition));
     const auto userInterestPool = [](NpcRace race, NpcInterest i) {
         const bool expedition = i == NpcInterest::Equipment || i == NpcInterest::Supplies ||
             i == NpcInterest::Fellowship || i == NpcInterest::Training || i == NpcInterest::Materials || i == NpcInterest::Exploration;
@@ -43,7 +43,8 @@ int main()
         switch (race)
         {
         case NpcRace::Barbarian:
-            return i == NpcInterest::Equipment || i == NpcInterest::Fellowship || i == NpcInterest::Training || i == NpcInterest::Food;
+            return i == NpcInterest::Equipment || i == NpcInterest::Fellowship || i == NpcInterest::Training ||
+                i == NpcInterest::Food || i == NpcInterest::Tradition;
         case NpcRace::Dwarf:
             return expedition || i == NpcInterest::Tradition || i == NpcInterest::Earnings || i == NpcInterest::Trade;
         case NpcRace::Human: return everyday || expedition || i == NpcInterest::Faith || i == NpcInterest::Arcane;
@@ -65,7 +66,9 @@ int main()
                 {
                     const auto interest = static_cast<NpcInterest>(i);
                     const bool allowed = userInterestPool(race, interest) &&
-                        (interest != NpcInterest::Arcane || sample.occupation == NpcOccupation::Mage);
+                        (interest != NpcInterest::Arcane || sample.occupation == NpcOccupation::Mage) &&
+                        ((interest != NpcInterest::Training && interest != NpcInterest::Exploration) ||
+                            sample.occupation == NpcOccupation::Explorer);
                     assert(NpcSimulation::InterestAllowed(sample, interest) == allowed);
                     const auto affinity = NpcSimulation::InterestAffinity(sample.personality, interest);
                     const auto weight = NpcSimulation::InterestWeight(sample, interest);
@@ -113,7 +116,7 @@ int main()
     smith.race = NpcRace::Dwarf; smith.occupation = NpcOccupation::Blacksmith;
     priest.occupation = NpcOccupation::Priest;
     assert(NpcSimulation::PersonalityWeight(barbarian, NpcPersonality::Bold) > NpcSimulation::PersonalityWeight(human, NpcPersonality::Bold));
-    assert(NpcSimulation::InterestWeight(barbarian, NpcInterest::Tradition) == 0);
+    assert(NpcSimulation::InterestWeight(barbarian, NpcInterest::Tradition) > 0);
     assert(NpcSimulation::InterestWeight(dwarf, NpcInterest::Materials) > NpcSimulation::InterestWeight(human, NpcInterest::Materials));
     assert(NpcSimulation::InterestWeight(mage, NpcInterest::Arcane) > NpcSimulation::InterestWeight(mage, NpcInterest::Food));
     assert(NpcSimulation::InterestWeight(alchemist, NpcInterest::Arcane) == 0);
@@ -136,6 +139,12 @@ int main()
     human.interest = NpcInterest::Count;
     assert(NpcSimulation::VisitWeight(human, NpcWorkplace::Shop) == excludedVisit);
     assert(!NpcSimulation::InterestAffinity(NpcPersonality::Count, NpcInterest::Food));
+    for (auto interest : {NpcInterest::Shopping, NpcInterest::Earnings, NpcInterest::Leisure, NpcInterest::Trade})
+        assert(!NpcSimulation::InterestAffinity(NpcPersonality::Bold, interest));
+    NpcState paladin = human;
+    paladin.occupation = NpcOccupation::Paladin;
+    assert(!NpcSimulation::InterestAllowed(paladin, NpcInterest::Training));
+    assert(!NpcSimulation::InterestAllowed(paladin, NpcInterest::Exploration));
     assert(!NpcSimulation::InterestAllowed(human, NpcInterest::Count));
     NpcState invalidRace;
     invalidRace.race = static_cast<NpcRace>(-1);
