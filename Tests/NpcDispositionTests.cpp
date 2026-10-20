@@ -8,6 +8,38 @@ int main()
 {
     static_assert(static_cast<size_t>(NpcPersonality::Count) == 12, "Review personality policy");
     static_assert(static_cast<size_t>(NpcInterest::Count) == 16, "Review interest policy");
+    const auto raceAllows = [](NpcRace race, NpcPersonality p) {
+        if (race == NpcRace::Barbarian)
+            return p == NpcPersonality::Bold || p == NpcPersonality::Loyal || p == NpcPersonality::Proud;
+        if (race == NpcRace::Dwarf)
+            return p == NpcPersonality::Bold || p == NpcPersonality::Loyal || p == NpcPersonality::Practical ||
+                p == NpcPersonality::Ambitious || p == NpcPersonality::Meticulous || p == NpcPersonality::Proud;
+        return true;
+    };
+    // All profession combinations, including normally forbidden jobs: no job bonus can resurrect an excluded trait.
+    for (NpcRace race : {NpcRace::Human, NpcRace::Barbarian, NpcRace::Dwarf, NpcRace::Elf, NpcRace::Beastman})
+        for (int job = -1; job < static_cast<int>(NpcOccupation::Count); ++job)
+            for (unsigned p = 0; p < static_cast<unsigned>(NpcPersonality::Count); ++p)
+            {
+                NpcState sample;
+                sample.race = race; sample.occupation = static_cast<NpcOccupation>(job);
+                const auto personality = static_cast<NpcPersonality>(p);
+                assert((NpcSimulation::PersonalityWeight(sample, personality) > 0) == raceAllows(race, personality));
+            }
+    // Interest eligibility is still based on race/profession, independently of the selected personality.
+    for (unsigned i = 0; i < static_cast<unsigned>(NpcInterest::Count); ++i)
+    {
+        NpcState sample;
+        sample.race = NpcRace::Barbarian; sample.occupation = NpcOccupation::Explorer;
+        const auto interest = static_cast<NpcInterest>(i);
+        sample.personality = NpcPersonality::Bold;
+        const auto weight = NpcSimulation::InterestWeight(sample, interest);
+        for (auto personality : {NpcPersonality::Loyal, NpcPersonality::Proud})
+        {
+            sample.personality = personality;
+            assert(NpcSimulation::InterestWeight(sample, interest) == weight);
+        }
+    }
     for (NpcRace race : {NpcRace::Human, NpcRace::Barbarian, NpcRace::Dwarf, NpcRace::Elf, NpcRace::Beastman})
         for (int job = -1; job < static_cast<int>(NpcOccupation::Count); ++job)
         {
@@ -24,6 +56,7 @@ int main()
                 assert(npc.interest == same.interest && npc.personality == same.personality && npc.random == same.random);
                 assert(NpcSimulation::InterestWeight(npc, npc.interest) > 0);
                 assert(NpcSimulation::PersonalityWeight(npc, npc.personality) > 0);
+                assert(raceAllows(race, npc.personality));
                 assert(npc.autonomous == !NpcOccupationIsStationary(occupation));
                 assert(npc.interest != NpcInterest::Arcane || (race == NpcRace::Human && occupation == NpcOccupation::Mage));
                 assert(npc.interest != NpcInterest::Faith || race == NpcRace::Human);

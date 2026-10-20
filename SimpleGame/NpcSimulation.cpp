@@ -374,13 +374,19 @@ void NpcSimulation::ConfigureStreetLife(NpcState &npc, std::uint32_t seed)
 unsigned NpcSimulation::PersonalityWeight(const NpcState &npc, NpcPersonality p)
 {
     if (static_cast<size_t>(p) >= static_cast<size_t>(NpcPersonality::Count)) return 0;
-    unsigned w = 4; // Keep individual variation; no species is forced into a single temperament.
+    // User-authored eligibility precedes all cultural/profession bonuses: jobs cannot bypass it.
+    if (npc.race == NpcRace::Barbarian && p != NpcPersonality::Bold &&
+        p != NpcPersonality::Loyal && p != NpcPersonality::Proud) return 0;
+    if (npc.race == NpcRace::Dwarf && p != NpcPersonality::Bold && p != NpcPersonality::Loyal &&
+        p != NpcPersonality::Practical && p != NpcPersonality::Ambitious &&
+        p != NpcPersonality::Meticulous && p != NpcPersonality::Proud) return 0;
+    unsigned w = 4; // Individual variation within each race's allowed set.
     const auto add = [&](NpcPersonality value, unsigned amount) { if (p == value) w += amount; };
     switch (npc.race)
     {
     case NpcRace::Barbarian:
         add(NpcPersonality::Bold,18); add(NpcPersonality::Loyal,16);
-        add(NpcPersonality::Proud,12); add(NpcPersonality::Practical,6); break;
+        add(NpcPersonality::Proud,12); break;
     case NpcRace::Dwarf:
         add(NpcPersonality::Bold,12); add(NpcPersonality::Meticulous,12);
         add(NpcPersonality::Practical,10); add(NpcPersonality::Proud,8); break;
