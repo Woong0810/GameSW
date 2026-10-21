@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-10-22",
+  "unit": "스톤",
+  "scope": "상점 포션 및 초기 장비 수리의 1차 프로토타입. 원작 근거 사례와 게임 임시값을 분리.",
+  "evidenceLevel": "공개 영문 소설 번역 본문에서 금액과 맥락 대조. 공식 한국어 연재 원문/공식 설정집 검증 아님. 회차는 열람 사이트 번호.",
+  "sources": {
+    "mace21": {"url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-21", "title": "Level Up (1)", "finding": "바바리안용 메이스 호가 250000, 흥정 후 220000, 아이템 레벨 +85. 현재 레벨 24 테스트 메이스와 다른 장비.", "amounts": [250000, 220000]},
+    "potion61": {"url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-61", "title": "Rules of Survival (4)", "finding": "상급 회복 포션 1병 200000 언급. 하급/중급의 가격표나 HP 회복량을 뜻하지 않음.", "amounts": [200000]},
+    "repair72": {"url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-72", "title": "Ghostbusters (1)", "finding": "구매 총액 4000000인 특수 금속 장비의 심한 부식 수리비 500000. 개별 사례이며 모든 장비에 적용하는 정률 수리 공식이 아님.", "amounts": [4000000, 500000]},
+    "potion108": {"url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-108", "title": "Baby Barbarian (1)", "finding": "최상급 포션 1병 1000000 초과. 정확한 단일 정가로 확정하지 않음.", "minimumExclusive": 1000000}
+  },
+  "goods": [
+    {"id": "MinorPotion", "name": "하급 회복 포션", "buyPrice": 3000, "sellPrice": 1200, "healing": 25, "status": "estimated", "reason": "상급 20만보다 크게 낮은 초반 보급품으로 임시 배치. 초기 테스트 자금 1만으로 3병까지 구매 가능. 원작의 등급별 환산 공식 아님.", "reference": "potion61"},
+    {"id": "StandardPotion", "name": "중급 회복 포션", "buyPrice": 18000, "sellPrice": 7200, "healing": 60, "status": "estimated", "reason": "상급보다 저렴하되 하급보다 비싼 비상 회복품으로 임시 배치. 가격과 회복량 배수는 자체 밸런스.", "reference": "potion61"}
+  ],
+  "resale": {"percent": 40, "status": "estimated", "reason": "확인된 고정 매입률 없음. 되팔기 차익 방지를 위한 임시 상점 매입 비율."},
+  "repair": {
+    "status": "estimated",
+    "fullRepairPercent": 20,
+    "formula": "손실률 = (최대 내구도 - 현재 내구도) / 최대 내구도; 견적 = ceil(추정 교체가 * 0.20 * 손실률). 손상 장비 최소 1, 정상 장비 0.",
+    "reason": "특수 부식 수리 사례로 손상과 장비 가치가 비용에 관여함을 참고. 해당 사례 12.5%를 공식으로 일반화하지 않고 완전 소모 복구율 20%를 임시 게임 규칙으로 별도 설정.",
+    "reference": "repair72",
+    "replacementValues": {"Axe": 8000, "Mace": 10000, "Hammer": 12000, "IronShield": 10000, "SteelShield": 18000},
+    "replacementValueMeaning": "현재 저레벨 프로토타입 장비를 위한 추정 기준가이며 실제 상점 판매 품목/원작 확정가가 아님. 아이템 레벨당 가격 공식을 주장하지 않음."
+  },
+  "limits": {"stackPerGood": 99, "shopSupply": "unlimited-prototype", "diskSave": false, "equipmentTrade": false, "magicStoneSale": "exchange-only", "instantHealing": "prototype-not-novel-mechanics"}
+}

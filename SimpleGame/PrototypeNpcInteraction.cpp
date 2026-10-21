@@ -184,6 +184,12 @@ void PrototypeWorld::InteractNpc()
         m_dialoguePage = 0;
         m_dialogueRole = Profile(*found);
         m_dialogueText = Greeting(*found);
+        m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
+                        : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair : TownService::None;
+        m_serviceSelection = 0;
+        m_serviceSelling = false;
+        m_serviceResult.clear();
+        CancelPlayerAttack();
         found->moving = false;
         m_moving = false;
     }
@@ -199,6 +205,10 @@ void PrototypeWorld::CloseNpcDialogue()
     m_dialoguePage = 0;
     m_dialogueRole.clear();
     m_dialogueText.clear();
+    m_townService = TownService::None;
+    m_serviceSelection = 0;
+    m_serviceSelling = false;
+    m_serviceResult.clear();
 }
 
 void PrototypeWorld::AdjustPlayerSpeed(int direction)
@@ -238,6 +248,11 @@ void PrototypeWorld::DrawInteractionHud()
 
         const auto position = actor->WorldTransform().Apply({0, 2.5f, 0});
         const auto screen = Project({position.x, position.y, position.z});
-        m_renderer.Text(screen.x - 45 * u, screen.y, L"F 말 걸기", {1, .85f, .4f, 1}, 17 * u, 130 * u);
+        const auto npc = std::find_if(m_npcs.begin(), m_npcs.end(),
+                                     [&](const NpcState &entry) { return entry.actor == m_nearbyNpc; });
+        const wchar_t *prompt = npc != m_npcs.end() && npc->occupation == NpcOccupation::Merchant ? L"F 상점 거래"
+                               : npc != m_npcs.end() && npc->occupation == NpcOccupation::Blacksmith ? L"F 장비 수리"
+                               : L"F 말 걸기";
+        m_renderer.Text(screen.x - 45 * u, screen.y, prompt, {1, .85f, .4f, 1}, 17 * u, 160 * u);
     }
 }

@@ -341,6 +341,17 @@ public:
         return before > 0 && remaining == 0; // Emit depletion once, retain the item.
     }
 
+    bool Repair(int slot)
+    {
+        const auto *item = Equipped(slot);
+        if (!item || !std::isfinite(item->maxDurability) || item->maxDurability <= 0 ||
+            Durability(slot) >= item->maxDurability)
+            return false;
+
+        m_durability[DurabilityIndex(*item)] = item->maxDurability;
+        return true;
+    }
+
     float ItemLevel() const
     {
         float result = 0;

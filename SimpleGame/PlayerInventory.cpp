@@ -7,6 +7,7 @@ void PlayerInventory::ResetPrototype()
 {
     m_stones = 10000;
     m_magicStones.clear();
+    m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
 
     // Test appraisals, not canonical grade-wide fixed exchange rates.
     for (int i = 0; i < 10; ++i)
@@ -48,6 +49,57 @@ bool PlayerInventory::Spend(StoneAmount amount)
         return false;
 
     m_stones -= amount;
+    return true;
+}
+
+unsigned PlayerInventory::GoodCount(TownGoods::Id id) const
+{
+    const auto *item = TownGoods::Find(id);
+    return item ? m_goods[static_cast<size_t>(id)] : 0;
+}
+
+TradeStatus PlayerInventory::BuyGood(TownGoods::Id id)
+{
+    const auto *item = TownGoods::Find(id);
+    if (!item)
+        return TradeStatus::InvalidItem;
+
+    auto &count = m_goods[static_cast<size_t>(id)];
+    if (count >= TownGoods::StackLimit)
+        return TradeStatus::StackFull;
+    if (m_stones < item->buyPrice)
+        return TradeStatus::InsufficientFunds;
+
+    m_stones -= item->buyPrice;
+    ++count;
+    return TradeStatus::Ready;
+}
+
+TradeStatus PlayerInventory::SellGood(TownGoods::Id id)
+{
+    const auto *item = TownGoods::Find(id);
+    if (!item)
+        return TradeStatus::InvalidItem;
+
+    auto &count = m_goods[static_cast<size_t>(id)];
+    if (!count)
+        return TradeStatus::Empty;
+    if (m_stones > (std::numeric_limits<StoneAmount>::max)() - item->sellPrice)
+        return TradeStatus::Overflow;
+
+    --count;
+    m_stones += item->sellPrice;
+    return TradeStatus::Ready;
+}
+
+bool PlayerInventory::UseGood(TownGoods::Id id, int &hp, int maximumHp)
+{
+    const auto *item = TownGoods::Find(id);
+    if (!item || hp <= 0 || maximumHp <= 0 || hp >= maximumHp || !GoodCount(id))
+        return false; // Never resurrect or waste a bottle at full HP.
+
+    hp += (std::min)(maximumHp - hp, item->healing);
+    --m_goods[static_cast<size_t>(id)];
     return true;
 }
 

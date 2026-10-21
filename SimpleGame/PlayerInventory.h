@@ -1,5 +1,7 @@
 #pragma once
 
+#include "TownGoods.h"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -35,6 +37,8 @@ struct ExchangeQuote
     StoneAmount gross = 0, fee = 0, net = 0;
 };
 
+enum class TradeStatus { Ready, InvalidItem, InsufficientFunds, StackFull, Empty, Overflow };
+
 // Owns wallet/individual stones. Input is in PrototypeEconomy.cpp; UI in PrototypeInventoryHud.cpp.
 class PlayerInventory
 {
@@ -45,10 +49,15 @@ public:
     size_t Count(int grade = 0) const;
     bool AddMagicStone(MagicStoneItem item);
     bool Spend(StoneAmount amount);
+    unsigned GoodCount(TownGoods::Id id) const;
+    TradeStatus BuyGood(TownGoods::Id id);
+    TradeStatus SellGood(TownGoods::Id id);
+    bool UseGood(TownGoods::Id id, int &hp, int maximumHp);
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 
 private:
     StoneAmount m_stones = 0;
     std::vector<MagicStoneItem> m_magicStones;
+    std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
 };

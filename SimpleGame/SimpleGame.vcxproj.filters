@@ -56,6 +56,8 @@
     <ClInclude Include="SceneGraph.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcSimulation.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcNameData.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="TownGoods.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="TownServiceUi.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcCollision.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcSocial.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="WorldHistory.h"><Filter>헤더 파일</Filter></ClInclude>

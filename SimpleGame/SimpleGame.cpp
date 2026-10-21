@@ -162,6 +162,8 @@ void KeyDown(unsigned char key, int, int)
 
     if (key == 27)
     {
+        if (world->EconomyKey(key))
+            return;
         glutLeaveMainLoop();
         return;
     }

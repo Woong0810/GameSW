@@ -91,5 +91,10 @@ struct Layout
     {
         return {18.f + button * 152, 519, 144, 26};
     }
+
+    static Rect GoodUse(int item)
+    {
+        return {648, 386.f + item * 54, 510, 46};
+    }
 };
 }

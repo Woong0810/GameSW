@@ -187,6 +187,8 @@
     <ClInclude Include="CombatStats.h" />
     <ClInclude Include="MonsterStats.h" />
     <ClInclude Include="InventoryUiLayout.h" />
+    <ClInclude Include="TownGoods.h" />
+    <ClInclude Include="TownServiceUi.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />

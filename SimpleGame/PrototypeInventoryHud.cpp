@@ -139,9 +139,19 @@ void PrototypeWorld::DrawInventoryStatus()
         text(cell.x + 3, cell.y + 2, std::to_wstring(grade), white, 10, 36);
         text(cell.x + 18, cell.y + 29, std::to_wstring(count), white, 10, 24);
     }
+    for (const auto &item : TownGoods::Catalog)
+    {
+        const auto cell = Layout::Item(used++);
+        const auto count = m_inventory.GoodCount(item.id);
+        frame(cell, m_statusGroup < 0 ? Color{.19f, .23f, .22f, 1} : dark);
+        rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
+        rect({cell.x + 18, cell.y + 6, 8, 8}, border);
+        text(cell.x + 2, cell.y + 1, item.id == TownGoods::Id::MinorPotion ? L"하" : L"중", white, 10, 16);
+        text(cell.x + 20, cell.y + 29, std::to_wstring(count), white, 10, 24);
+    }
     for (int slot = used; slot < 20; ++slot)
         frame(Layout::Item(slot), dark);
-    text(374, 518, L"아이콘 클릭: 선택 / 등급별 묶음 표시", muted, 12, 234);
+    text(374, 518, L"마석: 선택 / 포션: 사용 메뉴 열기", muted, 12, 234);
 
     if (m_exchangeOpen)
     {
@@ -227,9 +237,18 @@ void PrototypeWorld::DrawInventoryStatus()
     }
     else
     {
-        text(658, 62, L"세부 능력치 접힘", gold, 20);
+        text(658, 62, L"소지품 · 회복 포션", gold, 20);
         text(658, 109, L"육체·정신·이능 옆 + 버튼을 누르세요.", white, 16);
         text(658, 145, L"1 / 2 / 3으로도 각 목록을 펼칠 수 있습니다.", muted, 14);
+        text(658, 220, L"미궁에서 HP가 줄었을 때 아래 버튼으로 사용합니다.", white, 15);
+        text(658, 252, L"최대 HP를 넘기지 않으며 정상 HP/사망 시 소모하지 않습니다.", muted, 13);
+        text(658, 284, L"회복량은 임시 게임 수치 · 사용은 즉시 적용됩니다.", muted, 13);
+        for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
+        {
+            const auto &item = TownGoods::Catalog[i];
+            button(Layout::GoodUse(static_cast<int>(i)), std::wstring(item.name) + L" 1개 사용 · HP +" +
+                   std::to_wstring(item.healing) + L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)), false);
+        }
     }
 
     if (!m_exchangeOpen)
@@ -251,6 +270,6 @@ void PrototypeWorld::DrawInventoryStatus()
     text(8, 556,
          std::to_wstring(grade) + L"등급 마석 " + std::to_wstring(m_inventory.Count(grade)) + L"개 · 개별 감정가 " +
              std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) +
-             L"스톤 / 일반 마석은 빨간색 · 인벤토리는 일시정지가 아닙니다",
+             L"스톤 / 포션 아이콘: 사용 메뉴 · 인벤토리는 일시정지가 아닙니다",
          muted, 13, 1184);
 }

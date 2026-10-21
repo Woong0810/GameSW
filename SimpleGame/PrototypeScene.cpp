@@ -655,9 +655,12 @@ void PrototypeWorld::Render()
     m_renderer.EndScene();
 
     // Do not rasterize obscured world labels behind a modal inventory (bounded text-cache budget).
-    if (m_inventoryOpen)
+    if (m_inventoryOpen || m_townService != TownService::None)
     {
-        DrawEconomyHud();
+        if (m_townService != TownService::None)
+            DrawTownService();
+        else
+            DrawEconomyHud();
         DrawSystemMessages();
         m_renderer.Flush(false);
         return;

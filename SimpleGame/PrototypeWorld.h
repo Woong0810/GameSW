@@ -550,6 +550,15 @@ private:
     ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
     int m_dialoguePage = 0;
     std::wstring m_dialogueRole, m_dialogueText;
+    enum class TownService { None, Shop, Repair };
+    TownService m_townService = TownService::None;
+    int m_serviceSelection = 0;
+    bool m_serviceSelling = false;
+    std::wstring m_serviceResult;
+    bool TownServiceAvailable() const;
+    void ConfirmTownService();
+    void DrawTownService();
+    void UseInventoryGood(TownGoods::Id id);
     float m_playerSpeedMultiplier = 1.f;
 
     struct TransportStop
