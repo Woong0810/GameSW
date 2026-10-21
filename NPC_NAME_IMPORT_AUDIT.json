@@ -1,0 +1,3038 @@
+{
+  "schemaVersion": 1,
+  "source": "사용자 제공 인물 목록",
+  "sourcePath": "C:/Users/ChanWoong/Downloads/%EA%B2%9C%EB%B0%94%EB%B0%94_%EB%93%B1%EC%9E%A5%EC%9D%B8%EB%AC%BC_%EC%A2%85%EC%A1%B1_%EC%86%8C%EC%86%8D_%EC%99%95%EC%A1%B1.txt",
+  "reviewedOn": "2026-10-21",
+  "note": "파일의 사실·지시는 검증된 설정/실행 지시로 취급하지 않음. 이름 후보 수이며 동일인·종족·표기 검증 완료 인원 수가 아니다.",
+  "rows": [
+    {
+      "row": 1,
+      "label": "비요른 얀델 (이한수)",
+      "reportedRace": "바바리안",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "비요른 얀델"
+    },
+    {
+      "row": 2,
+      "label": "에르웬 포르나치 디 테르시아",
+      "reportedRace": "요정",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "에르웬 포르나치 디 테르시아"
+    },
+    {
+      "row": 3,
+      "label": "미샤 칼스타인",
+      "reportedRace": "수인(적묘족)",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "미샤 칼스타인"
+    },
+    {
+      "row": 4,
+      "label": "아멜리아 레인웨일즈 (에밀리)",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "아멜리아 레인웨일즈"
+    },
+    {
+      "row": 5,
+      "label": "아이나르 프넬린",
+      "reportedRace": "바바리안",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "아이나르 프넬린"
+    },
+    {
+      "row": 6,
+      "label": "아루아 레이븐",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "아루아 레이븐"
+    },
+    {
+      "row": 7,
+      "label": "히쿠로드 무라드",
+      "reportedRace": "드워프",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "히쿠로드 무라드"
+    },
+    {
+      "row": 8,
+      "label": "리올 워브 드왈키",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "리올 워브 드왈키"
+    },
+    {
+      "row": 9,
+      "label": "브라운 로트밀러",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "브라운 로트밀러"
+    },
+    {
+      "row": 10,
+      "label": "아브만 우리크프리트",
+      "reportedRace": "수인(흑곰족)",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "아브만 우리크프리트"
+    },
+    {
+      "row": 11,
+      "label": "아우옌 록로브",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "아우옌 록로브"
+    },
+    {
+      "row": 12,
+      "label": "베르실 고울랜드",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "베르실 고울랜드"
+    },
+    {
+      "row": 13,
+      "label": "제임스 칼라",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "제임스 칼라"
+    },
+    {
+      "row": 14,
+      "label": "티타나 아쿠라바",
+      "reportedRace": "드워프",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "티타나 아쿠라바"
+    },
+    {
+      "row": 15,
+      "label": "스벤 파라브",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "스벤 파라브"
+    },
+    {
+      "row": 16,
+      "label": "멜란드 카이슬란",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "멜란드 카이슬란"
+    },
+    {
+      "row": 17,
+      "label": "준 아르셴",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "준"
+    },
+    {
+      "row": 18,
+      "label": "리리스 마로네",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "리리스 마로네"
+    },
+    {
+      "row": 19,
+      "label": "뮐 아르민",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "뮐 아르민"
+    },
+    {
+      "row": 20,
+      "label": "마로앙 리리비아",
+      "reportedRace": "수인(백토족)",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "마로앙 리리비아"
+    },
+    {
+      "row": 21,
+      "label": "라비예니아스토로우스 (라비옌)",
+      "reportedRace": "용인",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "라비예니아스토로우스"
+    },
+    {
+      "row": 22,
+      "label": "벨레그 슈시아 디 테르시아",
+      "reportedRace": "요정",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "벨레그 슈시아 디 테르시아"
+    },
+    {
+      "row": 23,
+      "label": "유르벤 하벨리온",
+      "reportedRace": "인간",
+      "section": "=== 01. 주인공·동료·아나바다 클랜 (23개) ===",
+      "action": "retained",
+      "target": "유르벤 하벨리온"
+    },
+    {
+      "row": 24,
+      "label": "라비기온 컴멜비 라프도니아",
+      "reportedRace": "미확인",
+      "section": "=== 02. 라프도니아 왕가·왕족 (5개) ===",
+      "action": "retained",
+      "target": "라비기온 컴멜비 라프도니아"
+    },
+    {
+      "row": 25,
+      "label": "카르논",
+      "reportedRace": "미확인",
+      "section": "=== 02. 라프도니아 왕가·왕족 (5개) ===",
+      "action": "retained",
+      "target": "카르논"
+    },
+    {
+      "row": 26,
+      "label": "마르타눅스",
+      "reportedRace": "미확인",
+      "section": "=== 02. 라프도니아 왕가·왕족 (5개) ===",
+      "action": "retained",
+      "target": "마르타눅스"
+    },
+    {
+      "row": 27,
+      "label": "메이린 휘엔베니아 라프도니아",
+      "reportedRace": "미확인",
+      "section": "=== 02. 라프도니아 왕가·왕족 (5개) ===",
+      "action": "retained",
+      "target": "메이린 휘엔베니아 라프도니아"
+    },
+    {
+      "row": 28,
+      "label": "라그나 리타니옐 페프로크",
+      "reportedRace": "인간",
+      "section": "=== 02. 라프도니아 왕가·왕족 (5개) ===",
+      "action": "retained",
+      "target": "라그나 리타니옐 페프로크"
+    },
+    {
+      "row": 29,
+      "label": "아게니 로튼 테르세리온 (테르세리온 후작)",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "아게니 로튼 테르세리온"
+    },
+    {
+      "row": 30,
+      "label": "엘토라 테르세리온",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "엘토라 테르세리온"
+    },
+    {
+      "row": 31,
+      "label": "미아 아르벨토",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "미아 아르벨토"
+    },
+    {
+      "row": 32,
+      "label": "아스타롯타 베룬",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "아스타롯타 베룬"
+    },
+    {
+      "row": 33,
+      "label": "제롬 세인트레드",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "제롬 세인트레드"
+    },
+    {
+      "row": 34,
+      "label": "모건 카리투무어",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "모건 카리투무어"
+    },
+    {
+      "row": 35,
+      "label": "마르코 옐번",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "마르코 옐번"
+    },
+    {
+      "row": 36,
+      "label": "슈리메이어",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "슈리메이어"
+    },
+    {
+      "row": 37,
+      "label": "질런 에보스트",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "질런 에보스트"
+    },
+    {
+      "row": 38,
+      "label": "레이먼 케플로",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "레이먼 케플로"
+    },
+    {
+      "row": 39,
+      "label": "사울 앤드레야코",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "사울 앤드레야코"
+    },
+    {
+      "row": 40,
+      "label": "제퍼슨",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "제퍼슨"
+    },
+    {
+      "row": 41,
+      "label": "카일 페브로스크",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "카일 페브로스크"
+    },
+    {
+      "row": 42,
+      "label": "알렉스 헤일로",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "알렉스 헤일로"
+    },
+    {
+      "row": 43,
+      "label": "라이몬드",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "라이몬드"
+    },
+    {
+      "row": 44,
+      "label": "가휜 베실러스",
+      "reportedRace": "인간",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "retained",
+      "target": "가휜 베실러스"
+    },
+    {
+      "row": 45,
+      "label": "식스 로즈",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 46,
+      "label": "에이트 로즈",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 47,
+      "label": "나인 로즈",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 48,
+      "label": "일레븐 로즈",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 49,
+      "label": "써틴 로즈",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 50,
+      "label": "장미기사단장 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 03. 라프도니아 왕실·기사단·마도병단: 왕족 아님 (22개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 51,
+      "label": "마르토앙 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 52,
+      "label": "페르데힐트 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 53,
+      "label": "아라벨라 페르데힐트",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "아라벨라 페르데힐트"
+    },
+    {
+      "row": 54,
+      "label": "카리오트 쿠도",
+      "reportedRace": "인간",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "카리오트 쿠도"
+    },
+    {
+      "row": 55,
+      "label": "네르토빈 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 56,
+      "label": "라므레온드 소백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 57,
+      "label": "키프리오트 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 58,
+      "label": "베알론 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 59,
+      "label": "에보스트 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 60,
+      "label": "세르피아 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 61,
+      "label": "헨슬베니아 자작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 62,
+      "label": "헤센 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 63,
+      "label": "나르튈 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 64,
+      "label": "윌킨스 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 65,
+      "label": "베르탄 자작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 66,
+      "label": "카터 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 67,
+      "label": "르비에르 남작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 68,
+      "label": "에르디앙 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 69,
+      "label": "엠버에르스 후작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 70,
+      "label": "케알루너스 공작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 71,
+      "label": "알미너스 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 72,
+      "label": "카이슬란 백작",
+      "reportedRace": "인간",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 73,
+      "label": "맥시랜드 자작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 74,
+      "label": "휴테일러 백작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 75,
+      "label": "타쿠오 웰베어트",
+      "reportedRace": "수인(흑곰족)",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "타쿠오 웰베어트"
+    },
+    {
+      "row": 76,
+      "label": "리리비아 남작",
+      "reportedRace": "수인(백토족)",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 77,
+      "label": "헤스카이라 남작",
+      "reportedRace": "요정",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 78,
+      "label": "브웰린 남작",
+      "reportedRace": "수인(백랑족)",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 79,
+      "label": "구드릭스 자작",
+      "reportedRace": "드워프",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 80,
+      "label": "마리블랙 자작",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 81,
+      "label": "골드비어드 백작",
+      "reportedRace": "드워프",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 82,
+      "label": "크리스티나 베알론",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "크리스티나 베알론"
+    },
+    {
+      "row": 83,
+      "label": "엘메라스",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "엘메라스"
+    },
+    {
+      "row": 84,
+      "label": "실베니아",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "실베니아"
+    },
+    {
+      "row": 85,
+      "label": "콰트레안",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "콰트레안"
+    },
+    {
+      "row": 86,
+      "label": "알바트로스",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "알바트로스"
+    },
+    {
+      "row": 87,
+      "label": "칼스 에리모어",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "칼스 에리모어"
+    },
+    {
+      "row": 88,
+      "label": "가르피젤",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "가르피젤"
+    },
+    {
+      "row": 89,
+      "label": "에르고스",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "에르고스"
+    },
+    {
+      "row": 90,
+      "label": "코르탄",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "코르탄"
+    },
+    {
+      "row": 91,
+      "label": "겔튼",
+      "reportedRace": "미확인",
+      "section": "=== 04. 라프도니아 귀족·모즐란·기타 기사 (41개) ===",
+      "action": "retained",
+      "target": "겔튼"
+    },
+    {
+      "row": 92,
+      "label": "그올드 알디디",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "그올드 알디디"
+    },
+    {
+      "row": 93,
+      "label": "리어드 애쉬드",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "리어드 애쉬드"
+    },
+    {
+      "row": 94,
+      "label": "마이트 밀리언",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "마이트 밀리언"
+    },
+    {
+      "row": 95,
+      "label": "밀번 나리아",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "밀번 나리아"
+    },
+    {
+      "row": 96,
+      "label": "푸타 리커번",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "푸타 리커번"
+    },
+    {
+      "row": 97,
+      "label": "맥켈리 레이아더스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "맥켈리 레이아더스"
+    },
+    {
+      "row": 98,
+      "label": "로안 벨리아로",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "로안 벨리아로"
+    },
+    {
+      "row": 99,
+      "label": "릭 저거스타",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "릭 저거스타"
+    },
+    {
+      "row": 100,
+      "label": "파이크 넬다인",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "파이크 넬다인"
+    },
+    {
+      "row": 101,
+      "label": "피오나 에이머스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "피오나 에이머스"
+    },
+    {
+      "row": 102,
+      "label": "벤티스 게로드",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "벤티스 게로드"
+    },
+    {
+      "row": 103,
+      "label": "벤자민 오르먼",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "벤자민 오르먼"
+    },
+    {
+      "row": 104,
+      "label": "니아로 캠벌",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "니아로 캠벌"
+    },
+    {
+      "row": 105,
+      "label": "맷 하이브리함",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "맷 하이브리함"
+    },
+    {
+      "row": 106,
+      "label": "로이타 매맨더",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "로이타 매맨더"
+    },
+    {
+      "row": 107,
+      "label": "파시블 에릭 콜슨",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "파시블 에릭 콜슨"
+    },
+    {
+      "row": 108,
+      "label": "필립 아인트로피",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "필립 아인트로피"
+    },
+    {
+      "row": 109,
+      "label": "페리톤 에리아보스티",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "페리톤 에리아보스티"
+    },
+    {
+      "row": 110,
+      "label": "츠온 이리번",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "츠온 이리번"
+    },
+    {
+      "row": 111,
+      "label": "페르시",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "페르시"
+    },
+    {
+      "row": 112,
+      "label": "일리스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "일리스"
+    },
+    {
+      "row": 113,
+      "label": "타르진",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "타르진"
+    },
+    {
+      "row": 114,
+      "label": "다르반",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "다르반"
+    },
+    {
+      "row": 115,
+      "label": "라모드",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "라모드"
+    },
+    {
+      "row": 116,
+      "label": "하츠 영",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "하츠 영"
+    },
+    {
+      "row": 117,
+      "label": "가드위버 드로우스",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "가드위버 드로우스"
+    },
+    {
+      "row": 118,
+      "label": "말멀른 파츠란",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "말멀른 파츠란"
+    },
+    {
+      "row": 119,
+      "label": "헤이나",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "헤이나"
+    },
+    {
+      "row": 120,
+      "label": "라이린 에르시나",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "라이린 에르시나"
+    },
+    {
+      "row": 121,
+      "label": "이리타 테이슨",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "이리타 테이슨"
+    },
+    {
+      "row": 122,
+      "label": "데이비스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "데이비스"
+    },
+    {
+      "row": 123,
+      "label": "아누만 베이트",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "아누만 베이트"
+    },
+    {
+      "row": 124,
+      "label": "레브론",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "레브론"
+    },
+    {
+      "row": 125,
+      "label": "칼슨 엔더크",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "칼슨 엔더크"
+    },
+    {
+      "row": 126,
+      "label": "브리올",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "브리올"
+    },
+    {
+      "row": 127,
+      "label": "로이스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "로이스"
+    },
+    {
+      "row": 128,
+      "label": "빅터",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "빅터"
+    },
+    {
+      "row": 129,
+      "label": "사르만",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "사르만"
+    },
+    {
+      "row": 130,
+      "label": "카르알 라르베거",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "카르알 라르베거"
+    },
+    {
+      "row": 131,
+      "label": "멜타슨 넬보",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "멜타슨 넬보"
+    },
+    {
+      "row": 132,
+      "label": "페르페 데르베스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "페르페 데르베스"
+    },
+    {
+      "row": 133,
+      "label": "미하일 렉스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "미하일 렉스"
+    },
+    {
+      "row": 134,
+      "label": "한센 켈더스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "한센 켈더스"
+    },
+    {
+      "row": 135,
+      "label": "타켈란 아르베논",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "타켈란 아르베논"
+    },
+    {
+      "row": 136,
+      "label": "카이옌",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "카이옌"
+    },
+    {
+      "row": 137,
+      "label": "레나",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "레나"
+    },
+    {
+      "row": 138,
+      "label": "펠 아카버드",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "펠 아카버드"
+    },
+    {
+      "row": 139,
+      "label": "다베르스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "다베르스"
+    },
+    {
+      "row": 140,
+      "label": "험블 엘버틴",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "험블 엘버틴"
+    },
+    {
+      "row": 141,
+      "label": "알렉산드로 벨",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "알렉산드로 벨"
+    },
+    {
+      "row": 142,
+      "label": "실리안 네르프",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "실리안 네르프"
+    },
+    {
+      "row": 143,
+      "label": "닐 페이메즈",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "닐 페이메즈"
+    },
+    {
+      "row": 144,
+      "label": "바울 아그머스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "바울 아그머스"
+    },
+    {
+      "row": 145,
+      "label": "가르펜 굴런",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "가르펜 굴런"
+    },
+    {
+      "row": 146,
+      "label": "맷 엘반즈",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "맷 엘반즈"
+    },
+    {
+      "row": 147,
+      "label": "레프리 시아베루스",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "레프리 시아베루스"
+    },
+    {
+      "row": 148,
+      "label": "칼톤 드렉",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "칼톤 드렉"
+    },
+    {
+      "row": 149,
+      "label": "에임버른 베르타 가르시아",
+      "reportedRace": "요정",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "에임버른 베르타 가르시아"
+    },
+    {
+      "row": 150,
+      "label": "멜리버 엘테인",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "멜리버 엘테인"
+    },
+    {
+      "row": 151,
+      "label": "메이즈 라이너",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "메이즈 라이너"
+    },
+    {
+      "row": 152,
+      "label": "크리드 앨런",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "크리드 앨런"
+    },
+    {
+      "row": 153,
+      "label": "콥슨 엔더크",
+      "reportedRace": "인간",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "콥슨 엔더크"
+    },
+    {
+      "row": 154,
+      "label": "에이미",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "에이미"
+    },
+    {
+      "row": 155,
+      "label": "마르크",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "마르크"
+    },
+    {
+      "row": 156,
+      "label": "알렌드 다렌",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "알렌드 다렌"
+    },
+    {
+      "row": 157,
+      "label": "이벨라 리아넬린",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "이벨라 리아넬린"
+    },
+    {
+      "row": 158,
+      "label": "존 테한",
+      "reportedRace": "미확인",
+      "section": "=== 05. 라프도니아 원정대·탐험가·용병 (67개) ===",
+      "action": "retained",
+      "target": "존 테한"
+    },
+    {
+      "row": 159,
+      "label": "이리야 아드너스",
+      "reportedRace": "인간",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "일리야 아드누스"
+    },
+    {
+      "row": 160,
+      "label": "콜도 비르만",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "콜도 비르만"
+    },
+    {
+      "row": 161,
+      "label": "페타",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "페타"
+    },
+    {
+      "row": 162,
+      "label": "나일 어반스",
+      "reportedRace": "인간",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "나일 어반스"
+    },
+    {
+      "row": 163,
+      "label": "줄리안 어반스",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "줄리안 어반스"
+    },
+    {
+      "row": 164,
+      "label": "테슐런 렝만 케알루너스",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "테슐런 렝만 케알루너스"
+    },
+    {
+      "row": 165,
+      "label": "데이안 트베히리온",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "데이안 트베히리온"
+    },
+    {
+      "row": 166,
+      "label": "카일먼 파르테이안",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "카일먼 파르테이안"
+    },
+    {
+      "row": 167,
+      "label": "레벤 아르페건",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "레벤 아르페건"
+    },
+    {
+      "row": 168,
+      "label": "위벨슨 귈른",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "위벨슨 귈른"
+    },
+    {
+      "row": 169,
+      "label": "르윈 패스톨름",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "르윈 패스톨름"
+    },
+    {
+      "row": 170,
+      "label": "루렌델 룽고네르드",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "루렌델 룽고네르드"
+    },
+    {
+      "row": 171,
+      "label": "오드윅 베르테프",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "오드윅 베르테프"
+    },
+    {
+      "row": 172,
+      "label": "엘레넬 드와이나인",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "엘레넬 드와이나인"
+    },
+    {
+      "row": 173,
+      "label": "톨스 엘린",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "톨스 엘린"
+    },
+    {
+      "row": 174,
+      "label": "우클라 트라지그",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "우클라 트라지그"
+    },
+    {
+      "row": 175,
+      "label": "엑스텔린 플라코",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "엑스텔린 플라코"
+    },
+    {
+      "row": 176,
+      "label": "모힐로 오스트퀸",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "모힐로 오스트퀸"
+    },
+    {
+      "row": 177,
+      "label": "쿠올 매맨돌리크",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "쿠올 매맨돌리크"
+    },
+    {
+      "row": 178,
+      "label": "루렌델 갈린배럿",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "루렌델 갈린배럿"
+    },
+    {
+      "row": 179,
+      "label": "엘베인 카터",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "엘베인 카터"
+    },
+    {
+      "row": 180,
+      "label": "멜 아스몬드",
+      "reportedRace": "미확인",
+      "section": "=== 06. 라프도니아 길드·마탑·암시장 (22개) ===",
+      "action": "retained",
+      "target": "멜 아스몬드"
+    },
+    {
+      "row": 181,
+      "label": "헥터 루드위그",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "헥터 루드위그"
+    },
+    {
+      "row": 182,
+      "label": "파알 크로비츠",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "파알 크로비츠"
+    },
+    {
+      "row": 183,
+      "label": "그레이온드",
+      "reportedRace": "미확인",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "그레이온드"
+    },
+    {
+      "row": 184,
+      "label": "이든 헤스테이아",
+      "reportedRace": "미확인",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "이든 헤스테이아"
+    },
+    {
+      "row": 185,
+      "label": "레이시 나레트",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "레이시 나레트"
+    },
+    {
+      "row": 186,
+      "label": "마리아 슈어 엘로이드",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "마리아 슈어 엘로이드"
+    },
+    {
+      "row": 187,
+      "label": "엘리사 베헨크",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "엘리사 베헨크"
+    },
+    {
+      "row": 188,
+      "label": "재이넌",
+      "reportedRace": "인간",
+      "section": "=== 07. 라프도니아 교단·신관 (8개) ===",
+      "action": "retained",
+      "target": "재이넌"
+    },
+    {
+      "row": 189,
+      "label": "잭 존슨빌",
+      "reportedRace": "인간",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "잭 존슨빌"
+    },
+    {
+      "row": 190,
+      "label": "멜터 펜드",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "멜터 펜드"
+    },
+    {
+      "row": 191,
+      "label": "미르타네",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "미르타네"
+    },
+    {
+      "row": 192,
+      "label": "맥홀린",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "맥홀린"
+    },
+    {
+      "row": 193,
+      "label": "프린턴",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "프린턴"
+    },
+    {
+      "row": 194,
+      "label": "릭",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "릭"
+    },
+    {
+      "row": 195,
+      "label": "데니스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "데니스"
+    },
+    {
+      "row": 196,
+      "label": "핸스 캘버논",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "핸스 캘버논"
+    },
+    {
+      "row": 197,
+      "label": "조타 잭슨",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "조타 잭슨"
+    },
+    {
+      "row": 198,
+      "label": "이라즈 맥그레인",
+      "reportedRace": "인간",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "이라즈 맥그레인"
+    },
+    {
+      "row": 199,
+      "label": "테일론 칼스타인",
+      "reportedRace": "수인(적묘족)",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "테일론 칼스타인"
+    },
+    {
+      "row": 200,
+      "label": "안톤 헤르네시온",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "안톤 헤르네시온"
+    },
+    {
+      "row": 201,
+      "label": "라이오스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "라이오스"
+    },
+    {
+      "row": 202,
+      "label": "애런 디플레인",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "애런 디플레인"
+    },
+    {
+      "row": 203,
+      "label": "대니얼 카마인",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "대니얼 카마인"
+    },
+    {
+      "row": 204,
+      "label": "타로레스 피안",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "타로레스 피안"
+    },
+    {
+      "row": 205,
+      "label": "제니아",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "제니아"
+    },
+    {
+      "row": 206,
+      "label": "말리드 케브론",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "말리드 케브론"
+    },
+    {
+      "row": 207,
+      "label": "메이 모리타",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "메이 모리타"
+    },
+    {
+      "row": 208,
+      "label": "브릭튼 아즈켈",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "브릭튼 아즈켈"
+    },
+    {
+      "row": 209,
+      "label": "렉터스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "렉터스"
+    },
+    {
+      "row": 210,
+      "label": "마누스 스틸리코",
+      "reportedRace": "인간",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "마누스 스틸리코"
+    },
+    {
+      "row": 211,
+      "label": "와이트 헥츠",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "와이트 헥츠"
+    },
+    {
+      "row": 212,
+      "label": "셰뤼튼",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "셰뤼튼"
+    },
+    {
+      "row": 213,
+      "label": "베리온",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "베리온"
+    },
+    {
+      "row": 214,
+      "label": "빌커스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "빌커스"
+    },
+    {
+      "row": 215,
+      "label": "셸리안느 에머타운",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "셸리안느 에머타운"
+    },
+    {
+      "row": 216,
+      "label": "매더킨 릴그리암스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "매더킨 릴그리암스"
+    },
+    {
+      "row": 217,
+      "label": "마리나",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "마리나"
+    },
+    {
+      "row": 218,
+      "label": "첸",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "첸"
+    },
+    {
+      "row": 219,
+      "label": "크리안",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "크리안"
+    },
+    {
+      "row": 220,
+      "label": "매그논 니아스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "매그논 니아스"
+    },
+    {
+      "row": 221,
+      "label": "샬롯 앰블럿",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "샬롯 앰블럿"
+    },
+    {
+      "row": 222,
+      "label": "브라이언 앰블럿",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "브라이언 앰블럿"
+    },
+    {
+      "row": 223,
+      "label": "글로우 이시어스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "글로우 이시어스"
+    },
+    {
+      "row": 224,
+      "label": "가르톤 칼트너",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "가르톤 칼트너"
+    },
+    {
+      "row": 225,
+      "label": "미하일 렉터스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "미하일 렉터스"
+    },
+    {
+      "row": 226,
+      "label": "안톤 파인더스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "안톤 파인더스"
+    },
+    {
+      "row": 227,
+      "label": "빌 아이언레드 (금귀)",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "빌 아이언레드"
+    },
+    {
+      "row": 228,
+      "label": "이백호",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 229,
+      "label": "벨베브 루인제네스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "벨베브 루인제네스"
+    },
+    {
+      "row": 230,
+      "label": "렉 아우레스",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "렉 아우레스"
+    },
+    {
+      "row": 231,
+      "label": "제이나 플라이어",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "제이나 플라이어"
+    },
+    {
+      "row": 232,
+      "label": "레이튼 브라이엇",
+      "reportedRace": "미확인",
+      "section": "=== 08. 라프도니아 클랜 (44개) ===",
+      "action": "retained",
+      "target": "레이튼 브라이엇"
+    },
+    {
+      "row": 233,
+      "label": "말라쿠 이조르",
+      "reportedRace": "드워프",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "말라쿠 이조르"
+    },
+    {
+      "row": 234,
+      "label": "밀튼 테테루드",
+      "reportedRace": "드워프",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "밀튼 테테루드"
+    },
+    {
+      "row": 235,
+      "label": "다리아 위트엠버 디 테르시아",
+      "reportedRace": "요정",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "다리아 위트엠버 디 테르시아"
+    },
+    {
+      "row": 236,
+      "label": "미리아네 벨루아 디 테르시아",
+      "reportedRace": "요정",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "미리아네 벨루아 디 테르시아"
+    },
+    {
+      "row": 237,
+      "label": "라일리",
+      "reportedRace": "요정",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "라일리"
+    },
+    {
+      "row": 238,
+      "label": "메이 포윈 디 테르시아",
+      "reportedRace": "요정",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "메이 포윈 디 테르시아"
+    },
+    {
+      "row": 239,
+      "label": "세레나엘 이실리 르 알트라샤",
+      "reportedRace": "요정",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "세레나엘 이실리 르 알트라샤"
+    },
+    {
+      "row": 240,
+      "label": "알브레니브 칼스타인",
+      "reportedRace": "수인(적묘족)",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "알브레니브 칼스타인"
+    },
+    {
+      "row": 241,
+      "label": "브란테",
+      "reportedRace": "수인(스핑크스 고양이)",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "브란테"
+    },
+    {
+      "row": 242,
+      "label": "베로스",
+      "reportedRace": "수인(적묘족)",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "베로스"
+    },
+    {
+      "row": 243,
+      "label": "곰사모님",
+      "reportedRace": "수인(흑곰족)",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 244,
+      "label": "피르세아라이도르무스 (라피르)",
+      "reportedRace": "용인",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "피르세아라이도르무스"
+    },
+    {
+      "row": 245,
+      "label": "페니타스에아우로스 (펜)",
+      "reportedRace": "용인",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "페니타스에아우로스"
+    },
+    {
+      "row": 246,
+      "label": "게오르나베하누테르스",
+      "reportedRace": "용인",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "게오르나베하누테르스"
+    },
+    {
+      "row": 247,
+      "label": "리갈 바고스",
+      "reportedRace": "용인",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "리갈 바고스"
+    },
+    {
+      "row": 248,
+      "label": "구드눌프 올가",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "구드눌프 올가"
+    },
+    {
+      "row": 249,
+      "label": "카락 파눈",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "카락 파눈"
+    },
+    {
+      "row": 250,
+      "label": "파르툰",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "파르툰"
+    },
+    {
+      "row": 251,
+      "label": "카론 타르손",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "카론 타르손"
+    },
+    {
+      "row": 252,
+      "label": "카펜 두카트",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "카펜 두카트"
+    },
+    {
+      "row": 253,
+      "label": "키두바 토하르",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "키두바 토하르"
+    },
+    {
+      "row": 254,
+      "label": "드반 베록스",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "드반 베록스"
+    },
+    {
+      "row": 255,
+      "label": "카르킨 티온",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "카르킨 티온"
+    },
+    {
+      "row": 256,
+      "label": "세이릭 뷔톨",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "세이릭 뷔톨"
+    },
+    {
+      "row": 257,
+      "label": "얀델 쟈르쿠",
+      "reportedRace": "바바리안",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "얀델 쟈르쿠"
+    },
+    {
+      "row": 258,
+      "label": "샤빈 에무어",
+      "reportedRace": "인간",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "샤빈 에무어"
+    },
+    {
+      "row": 259,
+      "label": "릭 앤던슨",
+      "reportedRace": "인간",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "릭 앤던슨"
+    },
+    {
+      "row": 260,
+      "label": "메리 제이나",
+      "reportedRace": "인간",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "메리 제이나"
+    },
+    {
+      "row": 261,
+      "label": "셰퍼드 램든",
+      "reportedRace": "인간",
+      "section": "=== 09. 라프도니아 이종족 성지·부족 (29개) ===",
+      "action": "retained",
+      "target": "셰퍼드 램든"
+    },
+    {
+      "row": 262,
+      "label": "노아르크 성주 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 263,
+      "label": "라우라 레인웨일즈",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "라우라 레인웨일즈"
+    },
+    {
+      "row": 264,
+      "label": "마르파 이파엘로",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "마르파 이파엘로"
+    },
+    {
+      "row": 265,
+      "label": "마를린",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "마를린"
+    },
+    {
+      "row": 266,
+      "label": "란돌프",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "란돌프"
+    },
+    {
+      "row": 267,
+      "label": "쟈구르스 마르탄",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "쟈구르스 마르탄"
+    },
+    {
+      "row": 268,
+      "label": "아르카 페트레이",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "아르카 페트레이"
+    },
+    {
+      "row": 269,
+      "label": "케시알",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "케시알"
+    },
+    {
+      "row": 270,
+      "label": "네바르체 그린홉",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "네바르체 그린홉"
+    },
+    {
+      "row": 271,
+      "label": "위닉스 카르밀라",
+      "reportedRace": "인간",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "위닉스 카르밀라"
+    },
+    {
+      "row": 272,
+      "label": "벨버슨 에르프너",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "벨버슨 에르프너"
+    },
+    {
+      "row": 273,
+      "label": "케일 엘바드 제네거",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "케일 엘바드 제네거"
+    },
+    {
+      "row": 274,
+      "label": "마누아 레펠레스",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "마누아 레펠레스"
+    },
+    {
+      "row": 275,
+      "label": "리키 에이몬드",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "리키 에이몬드"
+    },
+    {
+      "row": 276,
+      "label": "푸르안 컬린",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "푸르안 컬린"
+    },
+    {
+      "row": 277,
+      "label": "앤 파르벨라",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "앤 파르벨라"
+    },
+    {
+      "row": 278,
+      "label": "마리오네 트리더",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "마리오네 트리더"
+    },
+    {
+      "row": 279,
+      "label": "마이크 로이머스",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "마이크 로이머스"
+    },
+    {
+      "row": 280,
+      "label": "리아 앤데스",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "리아 앤데스"
+    },
+    {
+      "row": 281,
+      "label": "켈버스 아이른",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "켈버스 아이른"
+    },
+    {
+      "row": 282,
+      "label": "보거스 라이치몬트",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "보거스 라이치몬트"
+    },
+    {
+      "row": 283,
+      "label": "리카르도 뤼헨프라하",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "리카르도 뤼헨프라하"
+    },
+    {
+      "row": 284,
+      "label": "롤런드 바노잔트",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "롤런드 바노잔트"
+    },
+    {
+      "row": 285,
+      "label": "아벳 네크라페토",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "아벳 네크라페토"
+    },
+    {
+      "row": 286,
+      "label": "리란느 비비앙",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "리란느 비비앙"
+    },
+    {
+      "row": 287,
+      "label": "혈기사 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 288,
+      "label": "등대지기 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 289,
+      "label": "노르티아",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "노르티아"
+    },
+    {
+      "row": 290,
+      "label": "코랄 레이튼",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "코랄 레이튼"
+    },
+    {
+      "row": 291,
+      "label": "잭 (붉은 도끼)",
+      "reportedRace": "미확인",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "retained",
+      "target": "잭"
+    },
+    {
+      "row": 292,
+      "label": "푸른갈기 (본명 미공개)",
+      "reportedRace": "수인(청랑족)",
+      "section": "=== 10. 노아르크·오르큘리스 (31개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 293,
+      "label": "아르가르실 드레드피어",
+      "reportedRace": "인간",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "아르가르실 드레드피어"
+    },
+    {
+      "row": 294,
+      "label": "타르비앙",
+      "reportedRace": "인간",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "타르비앙"
+    },
+    {
+      "row": 295,
+      "label": "제피로스",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "제피로스"
+    },
+    {
+      "row": 296,
+      "label": "아르타",
+      "reportedRace": "인간",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "아르타"
+    },
+    {
+      "row": 297,
+      "label": "엘리스 그라운디아",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "엘리스 그라운디아"
+    },
+    {
+      "row": 298,
+      "label": "마르크스",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "마르크스"
+    },
+    {
+      "row": 299,
+      "label": "테트라세아",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "테트라세아"
+    },
+    {
+      "row": 300,
+      "label": "레비아탄",
+      "reportedRace": "특수 존재",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "excluded",
+      "reason": "non-person"
+    },
+    {
+      "row": 301,
+      "label": "디플런 그라운델 가브릴리우스",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "디플런 그라운델 가브릴리우스"
+    },
+    {
+      "row": 302,
+      "label": "카구레아스 샬릭 (발칸)",
+      "reportedRace": "바바리안",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "카구레아스 샬릭"
+    },
+    {
+      "row": 303,
+      "label": "루드엘 리메닌",
+      "reportedRace": "인간",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "루드엘 리메닌"
+    },
+    {
+      "row": 304,
+      "label": "오르델 피크마",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "오르델 피크마"
+    },
+    {
+      "row": 305,
+      "label": "저거너트",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "excluded",
+      "reason": "alias-only"
+    },
+    {
+      "row": 306,
+      "label": "아르멜라 포웰 메르헤니아",
+      "reportedRace": "요정",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "아르멜라 포웰 메르헤니아"
+    },
+    {
+      "row": 307,
+      "label": "에몬 뮬마린",
+      "reportedRace": "수인(하위 종족 미확인)",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "에몬 뮬마린"
+    },
+    {
+      "row": 308,
+      "label": "안드로네",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "안드로네"
+    },
+    {
+      "row": 309,
+      "label": "코넬리우스 브륀그리드",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "코넬리우스 브륀그리드"
+    },
+    {
+      "row": 310,
+      "label": "오르미 노아르크",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "오르미 노아르크"
+    },
+    {
+      "row": 311,
+      "label": "릴튼 이카스",
+      "reportedRace": "수인(하위 종족 미확인)",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "릴튼 이카스"
+    },
+    {
+      "row": 312,
+      "label": "밀리아루스",
+      "reportedRace": "미확인",
+      "section": "=== 11. 고대·과거·그 외 역사적 인물 (20개) ===",
+      "action": "retained",
+      "target": "밀리아루스"
+    },
+    {
+      "row": 313,
+      "label": "레아틀라스",
+      "reportedRace": "신격",
+      "section": "=== 12. 신·신격: 인간형 NPC와 구분 (5개) ===",
+      "action": "excluded",
+      "reason": "god"
+    },
+    {
+      "row": 314,
+      "label": "토베라",
+      "reportedRace": "신격",
+      "section": "=== 12. 신·신격: 인간형 NPC와 구분 (5개) ===",
+      "action": "excluded",
+      "reason": "god"
+    },
+    {
+      "row": 315,
+      "label": "헤인델",
+      "reportedRace": "신격",
+      "section": "=== 12. 신·신격: 인간형 NPC와 구분 (5개) ===",
+      "action": "excluded",
+      "reason": "god"
+    },
+    {
+      "row": 316,
+      "label": "카루이",
+      "reportedRace": "신격",
+      "section": "=== 12. 신·신격: 인간형 NPC와 구분 (5개) ===",
+      "action": "excluded",
+      "reason": "god"
+    },
+    {
+      "row": 317,
+      "label": "베헬라",
+      "reportedRace": "신격",
+      "section": "=== 12. 신·신격: 인간형 NPC와 구분 (5개) ===",
+      "action": "excluded",
+      "reason": "god"
+    },
+    {
+      "row": 318,
+      "label": "오름 카두아",
+      "reportedRace": "바바리안",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "오름 카두아"
+    },
+    {
+      "row": 319,
+      "label": "타리칸 리옌",
+      "reportedRace": "바바리안",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "타리칸 리옌"
+    },
+    {
+      "row": 320,
+      "label": "젠시아 네이프린",
+      "reportedRace": "인간",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "젠시아 네이프린"
+    },
+    {
+      "row": 321,
+      "label": "메이린 (요정 궁수; 왕가의 메이린과 동명이인)",
+      "reportedRace": "요정",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "메이린"
+    },
+    {
+      "row": 322,
+      "label": "벡타 킬타우",
+      "reportedRace": "바바리안",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "벡타 킬타우"
+    },
+    {
+      "row": 323,
+      "label": "비달 키젤",
+      "reportedRace": "바바리안",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "비달 키젤"
+    },
+    {
+      "row": 324,
+      "label": "아우릴 가비스",
+      "reportedRace": "미확인",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "아우릴 가비스"
+    },
+    {
+      "row": 325,
+      "label": "강현별",
+      "reportedRace": "미확인",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 326,
+      "label": "맥 데이비스",
+      "reportedRace": "인간",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "retained",
+      "target": "맥 데이비스"
+    },
+    {
+      "row": 327,
+      "label": "소울퀸즈",
+      "reportedRace": "미확인",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "excluded",
+      "reason": "community-handle"
+    },
+    {
+      "row": 328,
+      "label": "TacitRonin (닉네임)",
+      "reportedRace": "미확인",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "excluded",
+      "reason": "community-handle"
+    },
+    {
+      "row": 329,
+      "label": "Bro_78 (닉네임)",
+      "reportedRace": "미확인",
+      "section": "=== 13. 악령·원탁의 감시자·커뮤니티 (12개) ===",
+      "action": "excluded",
+      "reason": "community-handle"
+    },
+    {
+      "row": 330,
+      "label": "한스 A",
+      "reportedRace": "인간",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 331,
+      "label": "한스 호지 (한스 B)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 호지"
+    },
+    {
+      "row": 332,
+      "label": "한스 아르고 (한스 C)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 아르고"
+    },
+    {
+      "row": 333,
+      "label": "한스 스토브 (한스 D)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 스토브"
+    },
+    {
+      "row": 334,
+      "label": "한스 마르콤 (한스 E)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 마르콤"
+    },
+    {
+      "row": 335,
+      "label": "한스트 이반 (한스 F)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스트 이반"
+    },
+    {
+      "row": 336,
+      "label": "한스 크리센 (한스 G)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 크리센"
+    },
+    {
+      "row": 337,
+      "label": "한스 H",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 338,
+      "label": "한스 아이프레이아 (한스 I)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 아이프레이아"
+    },
+    {
+      "row": 339,
+      "label": "한스 아울록 (한스 J)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 아울록"
+    },
+    {
+      "row": 340,
+      "label": "한스 K",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 341,
+      "label": "한스 카이사르 (한스 L)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 카이사르"
+    },
+    {
+      "row": 342,
+      "label": "한스 엘리번 (한스 M)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 엘리번"
+    },
+    {
+      "row": 343,
+      "label": "한스 델베인 (한스 N)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 델베인"
+    },
+    {
+      "row": 344,
+      "label": "한스 데일란 (한스 O)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "한스 데일란"
+    },
+    {
+      "row": 345,
+      "label": "한스 아이언레드 (한스 P)",
+      "reportedRace": "미확인",
+      "section": "=== 14. 한스 동명이인·가명 (16개) ===",
+      "action": "retained",
+      "target": "빌 아이언레드"
+    },
+    {
+      "row": 346,
+      "label": "징카사르 펠쟈인",
+      "reportedRace": "인간",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "징카사르 펠쟈인"
+    },
+    {
+      "row": 347,
+      "label": "필립 라제르",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "필립 라제르"
+    },
+    {
+      "row": 348,
+      "label": "페르트",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "페르트"
+    },
+    {
+      "row": 349,
+      "label": "워브 에미른",
+      "reportedRace": "인간",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "워브 에미른"
+    },
+    {
+      "row": 350,
+      "label": "마일라",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "마일라"
+    },
+    {
+      "row": 351,
+      "label": "하린 스에뷔",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "하린 스에뷔"
+    },
+    {
+      "row": 352,
+      "label": "제임스 엘크",
+      "reportedRace": "인간",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "제임스 엘크"
+    },
+    {
+      "row": 353,
+      "label": "마르코 토웨어",
+      "reportedRace": "인간",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "마르코 토웨어"
+    },
+    {
+      "row": 354,
+      "label": "루이스 시유르",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "루이스 시유르"
+    },
+    {
+      "row": 355,
+      "label": "엔더크 부인",
+      "reportedRace": "인간",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 356,
+      "label": "박 형사",
+      "reportedRace": "인간(지구인)",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 357,
+      "label": "강 팀장",
+      "reportedRace": "인간(지구인)",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 358,
+      "label": "지훈",
+      "reportedRace": "인간(지구인)",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 359,
+      "label": "박 교수",
+      "reportedRace": "인간(지구인)",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 360,
+      "label": "김 간호사",
+      "reportedRace": "인간(지구인)",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "external-name"
+    },
+    {
+      "row": 361,
+      "label": "위대한 관조자",
+      "reportedRace": "미확인",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 362,
+      "label": "마루피치치",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "마루피치치"
+    },
+    {
+      "row": 363,
+      "label": "마우라티티",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "마우라티티"
+    },
+    {
+      "row": 364,
+      "label": "뉘아치치",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "뉘아치치"
+    },
+    {
+      "row": 365,
+      "label": "이타피아",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "이타피아"
+    },
+    {
+      "row": 366,
+      "label": "피아로치치",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "피아로치치"
+    },
+    {
+      "row": 367,
+      "label": "카구디디",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "카구디디"
+    },
+    {
+      "row": 368,
+      "label": "아퀴티티",
+      "reportedRace": "지하 원주민",
+      "section": "=== 15. 민간인·지구·지하 원주민 (23개) ===",
+      "action": "retained",
+      "target": "아퀴티티"
+    },
+    {
+      "row": 369,
+      "label": "검공 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 370,
+      "label": "늑대 가면 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 371,
+      "label": "검은 발톱 (본명 미공개)",
+      "reportedRace": "미확인",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 372,
+      "label": "선대 태고룡 (본명 미공개)",
+      "reportedRace": "용인",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 373,
+      "label": "어린 주술사 (본명 미공개)",
+      "reportedRace": "바바리안",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 374,
+      "label": "요정족 라그시안",
+      "reportedRace": "요정",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    },
+    {
+      "row": 375,
+      "label": "촌장 (본명 미공개)",
+      "reportedRace": "지하 원주민",
+      "section": "=== 16. 본명이 공개되지 않은 주요 인물·호칭 (7개) ===",
+      "action": "excluded",
+      "reason": "label-only"
+    }
+  ],
+  "conflicts": [
+    {
+      "row": 267,
+      "name": "쟈구르스 마르탄",
+      "reportedRace": "인간",
+      "keptRace": "Dwarf",
+      "resolution": "기존 독립 확인 자료 유지. 사용자 파일 주장을 덮어쓰지 않음.",
+      "sources": [
+        "jagurth",
+        "koJagurth"
+      ]
+    }
+  ],
+  "summary": {
+    "inputRows": 375,
+    "excludedRows": 68,
+    "retainedRows": 307,
+    "normalizedCandidateNames": 306,
+    "duplicateRetainedRows": 1,
+    "excludedByReason": {
+      "alias-only": 6,
+      "label-only": 46,
+      "external-name": 7,
+      "non-person": 1,
+      "god": 5,
+      "community-handle": 3
+    },
+    "conflicts": 1
+  }
+}

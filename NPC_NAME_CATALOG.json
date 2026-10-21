@@ -1,0 +1,6275 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-10-21",
+  "scope": "직업·소속·시대·생사에 관계없는 인명 조사 자료. 런타임 이름 후보 35개와 별개이며 자동 배정되지 않는다.",
+  "policy": {
+    "occupationFilter": false,
+    "allowInventedNames": false,
+    "runtimeAssignmentChanged": false,
+    "aliasesCountAsPeople": false,
+    "bodyVerifiedMeaning": "novelSources는 열람한 회차 본문 또는 검색 도구가 제공한 본문 발췌에서 인명/동일인 호칭을 대조한 장면. 해당 인물의 모든 설정을 본문으로 확정했다는 뜻은 아님. source.access=search-index는 검색 발췌 확인.",
+    "raceEvidence": {
+      "inherited": "기존 프로젝트 조사값 승계",
+      "explicit": "자료가 종족 또는 해당 종족 절을 명시",
+      "inferred": "능력·직무 등 간접 단서에 의한 추정",
+      "unconfirmed": "종족을 확정하지 못함",
+      "user-supplied": "사용자 제공 목록의 종족 주장. 원작 대조 미완료."
+    },
+    "spelling": {
+      "korean-reference": "한국어 인명 자료 또는 기존 조사와 대조",
+      "provisional": "영문을 한글로 임시 음역. 한국어 원문 표기 미대조",
+      "user-supplied": "사용자 제공 목록의 한글 표기. 독립 대조 미완료."
+    }
+  },
+  "sources": {
+    "legacy": {
+      "kind": "local-audit",
+      "path": "NPC_NAMING.md",
+      "note": "기존 35개 후보의 조사 기록을 승계. 이번에 전부 본문 재검증한 것은 아님."
+    },
+    "koIndex": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/게임%20속%20바바리안으로%20살아남기/등장인물",
+      "locator": "인명 항목 및 이종족 절"
+    },
+    "humanIndex": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Category%3AHumans",
+      "access": "search-index"
+    },
+    "barbarianIndex": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Barbarians",
+      "access": "search-index"
+    },
+    "beastIndex": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Beastmen",
+      "access": "search-index"
+    },
+    "humanRule": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Humans",
+      "access": "search-index",
+      "note": "능력·직무만으로 종족을 단정하지 않는다. 필요 시 추정 상태로 보관."
+    },
+    "prior-newWarriors": {
+      "url": "https://novelnuku.com/surviving-the-game-as-a-barbarian-en-chapter-454/",
+      "pageTitle": "Chapter 454 / Barbarian Revolution (4)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-whiteTemple": {
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-298",
+      "pageTitle": "Chapter 298 / Evil Spirit (2)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-captains": {
+      "url": "https://novelnuku.com/surviving-the-game-as-a-barbarian-en-chapter-391/",
+      "pageTitle": "Chapter 391 / Captain Barbarian (2)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-partsran": {
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-266",
+      "pageTitle": "Chapter 266 / Bug (5)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-monarch": {
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-220",
+      "pageTitle": "Chapter 220 / Monarch (4)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-expedition": {
+      "url": "https://novelnuku.com/surviving-the-game-as-a-barbarian-en-chapter-395/",
+      "pageTitle": "Chapter 395 / Expedition (1)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-defense": {
+      "url": "https://novelnuku.com/surviving-the-game-as-a-barbarian-en-chapter-273/",
+      "pageTitle": "Chapter 273 / Defense (4)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-administration": {
+      "url": "https://novelnuku.com/surviving-the-game-as-a-barbarian-en-chapter-453/",
+      "pageTitle": "Chapter 453 / Barbarian Revolution (3)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "prior-administrationIntro": {
+      "url": "https://slashrealm.com/novel/stabmtl/chapter-453/",
+      "pageTitle": "C453 / Barbarian Revolution (2)",
+      "language": "en",
+      "kind": "novel-body"
+    },
+    "koHuman-0": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%95%84%EB%A9%9C%EB%A6%AC%EC%95%84%20%EB%A0%88%EC%9D%B8%EC%9B%A8%EC%9D%BC%EC%A6%88",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-1": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%95%84%EC%8A%A4%ED%83%80%EB%A1%AF%ED%83%80%20%EB%B2%A0%EB%A3%AC",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-2": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%95%84%EC%9A%B0%EC%98%8C%20%EB%A1%9D%EB%A1%9C%EB%B8%8C",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-3": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%B2%A8%EB%B2%A0%EB%B8%8C%20%EB%A3%A8%EC%9D%B8%EC%A0%9C%EB%84%A4%EC%8A%A4",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-11": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%ED%95%9C%EC%8A%A4%20%ED%81%AC%EB%A6%AC%EC%84%BC",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-15": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%ED%95%98%EB%A6%B0%20%EC%8A%A4%EC%97%90%EB%B7%94",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-17": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%9D%B4%EB%9D%BC%EC%A6%88%20%EB%A7%A5%EA%B7%B8%EB%A0%88%EC%9D%B8",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-19": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%A0%9C%EC%9D%B4%EB%82%98%20%ED%94%8C%EB%9D%BC%EC%9D%B4%EC%96%B4",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-20": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%A0%A0%EC%8B%9C%EC%95%84%20%EB%84%A4%EC%9D%B4%ED%94%84%EB%A6%B0",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-21": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%A0%9C%EB%A1%AC%20%EC%84%B8%EC%9D%B8%ED%8A%B8%EB%A0%88%EB%93%9C",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-24": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A0%89%20%EC%95%84%EC%9A%B0%EB%A0%88%EC%8A%A4",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-25": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A0%88%EC%9D%B4%ED%8A%BC%20%EB%B8%8C%EB%9D%BC%EC%9D%B4%EC%97%87",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-26": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A6%AC%EB%A6%AC%EC%8A%A4%20%EB%A7%88%EB%A1%9C%EB%84%A4",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-28": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A9%9C%EB%9E%80%EB%93%9C%20%EC%B9%B4%EC%9D%B4%EC%8A%AC%EB%9E%80",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-29": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%AE%90%20%EC%95%84%EB%A5%B4%EB%AF%BC",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-33": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%9D%BC%EA%B7%B8%EB%82%98%20%EB%A6%AC%ED%83%80%EB%8B%88%EC%98%90%20%ED%8E%98%ED%94%84%EB%A1%9C%ED%81%AC",
+      "locator": "인명 표제/인물 소개"
+    },
+    "koHuman-35": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A1%A4%EB%9F%B0%EB%93%9C%20%EB%B0%94%EB%85%B8%EC%9E%94%ED%8A%B8",
+      "locator": "인명 표제/인물 소개"
+    },
+    "ricardo": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A6%AC%EC%B9%B4%EB%A5%B4%EB%8F%84%20%EB%A4%BC%ED%97%A8%ED%94%84%EB%9D%BC%ED%95%98",
+      "locator": "인명 표제/인물 소개"
+    },
+    "yurven": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%9C%A0%EB%A5%B4%EB%B2%A4%20%ED%95%98%EB%B2%A8%EB%A6%AC%EC%98%A8",
+      "locator": "인명 표제/인물 소개"
+    },
+    "ageni": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EC%95%84%EA%B2%8C%EB%8B%88%20%EB%A1%9C%ED%8A%BC%20%ED%85%8C%EB%A5%B4%EC%84%B8%EB%A6%AC%EC%98%A8",
+      "locator": "인명 표제/인물 소개"
+    },
+    "vivian": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/%EB%A6%AC%EB%9E%80%EB%8A%90%20%EB%B9%84%EB%B9%84%EC%95%99",
+      "locator": "인명 표제/인물 소개"
+    },
+    "bjorn": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Bjorn_Yandel",
+      "access": "search-index",
+      "locator": "이름 및 종족"
+    },
+    "gudnuff": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/구드눌프%20올가",
+      "access": "web",
+      "locator": "이름 및 종족"
+    },
+    "yandel": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Yandel_Jarku",
+      "access": "search-index",
+      "locator": "이름 및 종족"
+    },
+    "jagurth": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Jagurth_Martin",
+      "access": "search-index",
+      "locator": "이름 및 종족"
+    },
+    "albrenive": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Albrenive_Karlstein",
+      "access": "search-index",
+      "locator": "이름 및 종족"
+    },
+    "lapir": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/피르세아라이도르무스",
+      "access": "web",
+      "locator": "이름 및 종족"
+    },
+    "ravien": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/라비예니아스토로우스",
+      "access": "web",
+      "locator": "이름 및 종족"
+    },
+    "regal": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/리갈%20바고스",
+      "access": "web",
+      "locator": "이름 및 종족"
+    },
+    "body182": {
+      "kind": "novel-body",
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-182",
+      "pageTitle": "Chapter 182 / Jinx (2)",
+      "language": "en"
+    },
+    "body181": {
+      "kind": "novel-body",
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-181",
+      "pageTitle": "Chapter 181 / Jinx (1)",
+      "language": "en"
+    },
+    "koJagurth": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/쟈구르스%20마르탄",
+      "locator": "종족·이름 표"
+    },
+    "body16": {
+      "kind": "novel-body",
+      "url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-16",
+      "pageTitle": "Chapter 16 / Return (3)",
+      "language": "en"
+    },
+    "body640": {
+      "kind": "novel-body",
+      "url": "https://deltrittennovels.com/novel/504482/23185.html",
+      "pageTitle": "Chapter 640 / Strategy (4)",
+      "language": "en",
+      "access": "search-index",
+      "note": "검색 도구가 제공한 해당 회차 본문 일부를 확인. 직접 페이지 열기는 실패."
+    },
+    "niall": {
+      "kind": "secondary",
+      "url": "https://surviving-the-game-as-a-barbarian.fandom.com/wiki/Niall_Urbans",
+      "access": "search-index",
+      "locator": "한글 표기 및 종족"
+    },
+    "supplied": {
+      "kind": "user-supplied",
+      "path": "NPC_NAME_IMPORT_AUDIT.json",
+      "note": "사용자 제공 파일의 이름·종족 주장 스냅샷 및 처리 내역. 독립적인 원작 검증이 아님."
+    },
+    "abed": {
+      "kind": "secondary",
+      "url": "https://namu.moe/w/아벳%20네크라페토",
+      "locator": "종족 명시"
+    }
+  },
+  "records": [
+    {
+      "id": "person-001",
+      "name": "아이나르 프넬린",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        5
+      ]
+    },
+    {
+      "id": "person-002",
+      "name": "카락 파눈",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "body16"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        249
+      ]
+    },
+    {
+      "id": "person-003",
+      "name": "카론 타르손",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        251
+      ]
+    },
+    {
+      "id": "person-004",
+      "name": "히쿠로드 무라드",
+      "race": "Dwarf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        7
+      ]
+    },
+    {
+      "id": "person-005",
+      "name": "밀튼 테테루드",
+      "race": "Dwarf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        234
+      ]
+    },
+    {
+      "id": "person-006",
+      "name": "티타나 아쿠라바",
+      "race": "Dwarf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        14
+      ]
+    },
+    {
+      "id": "person-007",
+      "name": "에르웬 포르나치 디 테르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        2
+      ]
+    },
+    {
+      "id": "person-008",
+      "name": "다리아 위트엠버 디 테르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        235
+      ]
+    },
+    {
+      "id": "person-009",
+      "name": "벨레그 슈시아 디 테르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        22
+      ]
+    },
+    {
+      "id": "person-010",
+      "name": "미샤 칼스타인",
+      "race": "Beastman",
+      "tribe": "RedCat",
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "tribeEvidence": "inherited",
+      "suppliedRows": [
+        3
+      ]
+    },
+    {
+      "id": "person-011",
+      "name": "아브만 우리크프리트",
+      "race": "Beastman",
+      "tribe": "BlackBear",
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "tribeEvidence": "inherited",
+      "suppliedRows": [
+        10
+      ]
+    },
+    {
+      "id": "person-012",
+      "name": "브라운 로트밀러",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        9
+      ]
+    },
+    {
+      "id": "person-013",
+      "name": "리올 워브 드왈키",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        8
+      ]
+    },
+    {
+      "id": "person-014",
+      "name": "아루아 레이븐",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        6
+      ]
+    },
+    {
+      "id": "person-015",
+      "name": "베르실 고울랜드",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        12
+      ]
+    },
+    {
+      "id": "person-016",
+      "name": "샤빈 에무어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        258
+      ]
+    },
+    {
+      "id": "person-017",
+      "name": "콜도 비르만",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        160
+      ]
+    },
+    {
+      "id": "person-018",
+      "name": "제임스 엘크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        352
+      ]
+    },
+    {
+      "id": "person-019",
+      "name": "마르코 토웨어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        353
+      ]
+    },
+    {
+      "id": "person-020",
+      "name": "페리톤 에리아보스티",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        109
+      ]
+    },
+    {
+      "id": "person-021",
+      "name": "스벤 파라브",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        15
+      ]
+    },
+    {
+      "id": "person-022",
+      "name": "파알 크로비츠",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        182
+      ]
+    },
+    {
+      "id": "person-023",
+      "name": "벡타 킬타우",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [
+        "벡터 킬타우"
+      ],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-newWarriors"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        322
+      ]
+    },
+    {
+      "id": "person-024",
+      "name": "에임버른 베르타 가르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-whiteTemple"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        149
+      ]
+    },
+    {
+      "id": "person-025",
+      "name": "제임스 칼라",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-captains"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        13
+      ]
+    },
+    {
+      "id": "person-026",
+      "name": "말멀른 파츠란",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-partsran"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        118
+      ]
+    },
+    {
+      "id": "person-027",
+      "name": "멜터 펜드",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-monarch"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        190
+      ]
+    },
+    {
+      "id": "person-028",
+      "name": "리어드 애쉬드",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-expedition"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        93
+      ]
+    },
+    {
+      "id": "person-029",
+      "name": "한스 아울록",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-defense"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        339
+      ]
+    },
+    {
+      "id": "person-030",
+      "name": "카일 페브로스크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-monarch"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        41
+      ]
+    },
+    {
+      "id": "person-031",
+      "name": "릭 앤던슨",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-administration",
+        "prior-administrationIntro"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        259
+      ]
+    },
+    {
+      "id": "person-032",
+      "name": "메리 제이나",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-administration",
+        "prior-administrationIntro"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        260
+      ]
+    },
+    {
+      "id": "person-033",
+      "name": "셰퍼드 램든",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-administration",
+        "prior-administrationIntro"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        261
+      ]
+    },
+    {
+      "id": "person-034",
+      "name": "라이린 에르시나",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-defense"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        120
+      ]
+    },
+    {
+      "id": "person-035",
+      "name": "준",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "inherited",
+      "spelling": "korean-reference",
+      "aliases": [
+        "준 아르셴"
+      ],
+      "sources": [
+        "legacy",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-captains"
+      ],
+      "notes": [
+        "과거 성명을 합쳐도 한 인물로 집계."
+      ],
+      "suppliedRows": [
+        17
+      ]
+    },
+    {
+      "id": "person-036",
+      "name": "아멜리아 레인웨일즈",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "에밀리"
+      ],
+      "sources": [
+        "koHuman-0",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        4
+      ]
+    },
+    {
+      "id": "person-037",
+      "name": "아스타롯타 베룬",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-1",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        32
+      ]
+    },
+    {
+      "id": "person-038",
+      "name": "아우옌 록로브",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-2",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        11
+      ]
+    },
+    {
+      "id": "person-039",
+      "name": "벨베브 루인제네스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-3",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        229
+      ]
+    },
+    {
+      "id": "person-040",
+      "name": "칼슨 엔더크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        125
+      ]
+    },
+    {
+      "id": "person-041",
+      "name": "세드릭 발렌하임",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "humanIndex"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Cedric Vallenheim"
+    },
+    {
+      "id": "person-042",
+      "name": "데이안 트베히리온",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        165
+      ]
+    },
+    {
+      "id": "person-043",
+      "name": "엘리사 베헨크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        187
+      ]
+    },
+    {
+      "id": "person-044",
+      "name": "에프린 벨로",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "humanIndex"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Ephrine Vello"
+    },
+    {
+      "id": "person-045",
+      "name": "펠릭 바커",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex"
+      ],
+      "novelSources": [],
+      "notes": []
+    },
+    {
+      "id": "person-046",
+      "name": "가드위버 드로우스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        117
+      ]
+    },
+    {
+      "id": "person-047",
+      "name": "한스 크리센",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-11",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [
+        "body182",
+        "body181"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        336
+      ]
+    },
+    {
+      "id": "person-048",
+      "name": "헥터 루드위그",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        181
+      ]
+    },
+    {
+      "id": "person-049",
+      "name": "헤이나",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        119
+      ]
+    },
+    {
+      "id": "person-050",
+      "name": "헤인켈",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "humanIndex"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Heinkel"
+    },
+    {
+      "id": "person-051",
+      "name": "하린 스에뷔",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-15",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        351
+      ]
+    },
+    {
+      "id": "person-052",
+      "name": "일리야 아드누스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [
+        "이리야 아드너스"
+      ],
+      "sources": [
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Illya Adnus",
+      "suppliedRows": [
+        159
+      ]
+    },
+    {
+      "id": "person-053",
+      "name": "이라즈 맥그레인",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-17",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        198
+      ]
+    },
+    {
+      "id": "person-054",
+      "name": "잭 존슨빌",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        189
+      ]
+    },
+    {
+      "id": "person-055",
+      "name": "제이나 플라이어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-19",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        231
+      ]
+    },
+    {
+      "id": "person-056",
+      "name": "젠시아 네이프린",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-20",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        320
+      ]
+    },
+    {
+      "id": "person-057",
+      "name": "제롬 세인트레드",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-21",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        33
+      ]
+    },
+    {
+      "id": "person-058",
+      "name": "카르알 라르베거",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        130
+      ]
+    },
+    {
+      "id": "person-059",
+      "name": "라우라 레인웨일즈",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        263
+      ]
+    },
+    {
+      "id": "person-060",
+      "name": "렉 아우레스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-24",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        230
+      ]
+    },
+    {
+      "id": "person-061",
+      "name": "레이튼 브라이엇",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-25",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        232
+      ]
+    },
+    {
+      "id": "person-062",
+      "name": "리리스 마로네",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-26",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        18
+      ]
+    },
+    {
+      "id": "person-063",
+      "name": "마르파 이파엘로",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        264
+      ]
+    },
+    {
+      "id": "person-064",
+      "name": "멜란드 카이슬란",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-28",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        16
+      ]
+    },
+    {
+      "id": "person-065",
+      "name": "뮐 아르민",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-29",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        19
+      ]
+    },
+    {
+      "id": "person-066",
+      "name": "네바르체 그린홉",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        270
+      ]
+    },
+    {
+      "id": "person-067",
+      "name": "멜타슨 넬보",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        131
+      ]
+    },
+    {
+      "id": "person-068",
+      "name": "나일 어반스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "humanIndex",
+        "niall",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Niall Urbans",
+      "suppliedRows": [
+        162
+      ]
+    },
+    {
+      "id": "person-069",
+      "name": "라그나 리타니옐 페프로크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-33",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        28
+      ]
+    },
+    {
+      "id": "person-070",
+      "name": "릭 오마누스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "humanIndex"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "romanizedName": "Rick Omanus"
+    },
+    {
+      "id": "person-071",
+      "name": "롤런드 바노잔트",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koHuman-35",
+        "humanIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        284
+      ]
+    },
+    {
+      "id": "person-072",
+      "name": "리카르도 뤼헨프라하",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "반역자"
+      ],
+      "sources": [
+        "ricardo",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        283
+      ]
+    },
+    {
+      "id": "person-073",
+      "name": "유르벤 하벨리온",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "고스트 마스터"
+      ],
+      "sources": [
+        "yurven",
+        "humanRule",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        23
+      ]
+    },
+    {
+      "id": "person-074",
+      "name": "아게니 로튼 테르세리온",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "ageni",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        29
+      ]
+    },
+    {
+      "id": "person-075",
+      "name": "리란느 비비앙",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [
+        "절규의 마녀"
+      ],
+      "sources": [
+        "vivian",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        286
+      ]
+    },
+    {
+      "id": "person-076",
+      "name": "비요른 얀델",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "리헨 슈이츠",
+        "철가면"
+      ],
+      "sources": [
+        "bjorn",
+        "supplied"
+      ],
+      "novelSources": [
+        "body16"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        1
+      ]
+    },
+    {
+      "id": "person-077",
+      "name": "구드눌프 올가",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "gudnuff",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        248
+      ]
+    },
+    {
+      "id": "person-078",
+      "name": "키두바 토하르",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        253
+      ]
+    },
+    {
+      "id": "person-079",
+      "name": "오름 카두아",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        318
+      ]
+    },
+    {
+      "id": "person-080",
+      "name": "타리칸 리옌",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        319
+      ]
+    },
+    {
+      "id": "person-081",
+      "name": "파르툰",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        250
+      ]
+    },
+    {
+      "id": "person-082",
+      "name": "카펜 두카트",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        252
+      ]
+    },
+    {
+      "id": "person-083",
+      "name": "드반 베록스",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        254
+      ]
+    },
+    {
+      "id": "person-084",
+      "name": "카르킨 티온",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        255
+      ]
+    },
+    {
+      "id": "person-085",
+      "name": "세이릭 뷔톨",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        256
+      ]
+    },
+    {
+      "id": "person-086",
+      "name": "얀델 쟈르쿠",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "yandel",
+        "supplied"
+      ],
+      "novelSources": [
+        "prior-whiteTemple"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        257
+      ]
+    },
+    {
+      "id": "person-087",
+      "name": "말라쿠 이조르",
+      "race": "Dwarf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [
+        "body640"
+      ],
+      "notes": [
+        "기존 탐험가 직업 필터에서는 놓치던 인물도 수집."
+      ],
+      "suppliedRows": [
+        233
+      ]
+    },
+    {
+      "id": "person-088",
+      "name": "쟈구르스 마르탄",
+      "race": "Dwarf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "jagurth",
+        "koJagurth",
+        "supplied"
+      ],
+      "novelSources": [
+        "body182"
+      ],
+      "notes": [
+        "소설 화자의 가명 의심은 확정된 본명과 구분. 번역 표기 차이를 별도 인물로 세지 않음."
+      ],
+      "suppliedRows": [
+        267
+      ]
+    },
+    {
+      "id": "person-089",
+      "name": "미리아네 벨루아 디 테르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        236
+      ]
+    },
+    {
+      "id": "person-090",
+      "name": "메이 포윈 디 테르시아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        238
+      ]
+    },
+    {
+      "id": "person-091",
+      "name": "세레나엘 이실리 르 알트라샤",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        239
+      ]
+    },
+    {
+      "id": "person-092",
+      "name": "라일리",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        237
+      ]
+    },
+    {
+      "id": "person-093",
+      "name": "메이린",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [
+        "body182"
+      ],
+      "notes": [],
+      "suppliedRows": [
+        321
+      ]
+    },
+    {
+      "id": "person-094",
+      "name": "알브레니브 칼스타인",
+      "race": "Beastman",
+      "tribe": "RedCat",
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "albrenive",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "tribeEvidence": "explicit",
+      "suppliedRows": [
+        240
+      ]
+    },
+    {
+      "id": "person-095",
+      "name": "테일론 칼스타인",
+      "race": "Beastman",
+      "tribe": "RedCat",
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "beastIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "tribeEvidence": "explicit",
+      "suppliedRows": [
+        199
+      ]
+    },
+    {
+      "id": "person-096",
+      "name": "베로스",
+      "race": "Beastman",
+      "tribe": "RedCat",
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "beastIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "tribeEvidence": "explicit",
+      "suppliedRows": [
+        242
+      ]
+    },
+    {
+      "id": "person-097",
+      "name": "브란테",
+      "race": "Beastman",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "beastIndex",
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [
+        "수인 종족은 확인. 적묘 성지 소속과 혈통 부족은 구분하여 부족값 보류."
+      ],
+      "tribeEvidence": "unconfirmed",
+      "suppliedRows": [
+        241
+      ]
+    },
+    {
+      "id": "person-098",
+      "name": "푸른갈기",
+      "race": "Beastman",
+      "tribe": "BlueWolf",
+      "nameKind": "alias-only",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "beastIndex"
+      ],
+      "novelSources": [],
+      "notes": [
+        "본명 미확인. 수집하되 일반 개인 이름으로 세지 않음."
+      ],
+      "tribeEvidence": "explicit"
+    },
+    {
+      "id": "person-099",
+      "name": "피르세아라이도르무스",
+      "race": "Draconian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "라피르"
+      ],
+      "sources": [
+        "lapir",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        244
+      ]
+    },
+    {
+      "id": "person-100",
+      "name": "라비예니아스토로우스",
+      "race": "Draconian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "라비옌",
+        "라비"
+      ],
+      "sources": [
+        "ravien",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        21
+      ]
+    },
+    {
+      "id": "person-101",
+      "name": "리갈 바고스",
+      "race": "Draconian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "용살자"
+      ],
+      "sources": [
+        "regal",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        247
+      ]
+    },
+    {
+      "id": "person-102",
+      "name": "게오르나베하누테르스",
+      "race": "Draconian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        246
+      ]
+    },
+    {
+      "id": "person-103",
+      "name": "그올드 알디디",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        92
+      ]
+    },
+    {
+      "id": "person-104",
+      "name": "마이트 밀리언",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        94
+      ]
+    },
+    {
+      "id": "person-105",
+      "name": "밀번 나리아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        95
+      ]
+    },
+    {
+      "id": "person-106",
+      "name": "푸타 리커번",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        96
+      ]
+    },
+    {
+      "id": "person-107",
+      "name": "맥켈리 레이아더스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        97
+      ]
+    },
+    {
+      "id": "person-108",
+      "name": "로안 벨리아로",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        98
+      ]
+    },
+    {
+      "id": "person-109",
+      "name": "릭 저거스타",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        99
+      ]
+    },
+    {
+      "id": "person-110",
+      "name": "파이크 넬다인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        100
+      ]
+    },
+    {
+      "id": "person-111",
+      "name": "피오나 에이머스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        101
+      ]
+    },
+    {
+      "id": "person-112",
+      "name": "벤티스 게로드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        102
+      ]
+    },
+    {
+      "id": "person-113",
+      "name": "벤자민 오르먼",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        103
+      ]
+    },
+    {
+      "id": "person-114",
+      "name": "니아로 캠벌",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        104
+      ]
+    },
+    {
+      "id": "person-115",
+      "name": "맷 하이브리함",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        105
+      ]
+    },
+    {
+      "id": "person-116",
+      "name": "로이타 매맨더",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        106
+      ]
+    },
+    {
+      "id": "person-117",
+      "name": "타켈란 아르베논",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        135
+      ]
+    },
+    {
+      "id": "person-118",
+      "name": "카이옌",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        136
+      ]
+    },
+    {
+      "id": "person-119",
+      "name": "레나",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        137
+      ]
+    },
+    {
+      "id": "person-120",
+      "name": "펠 아카버드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        138
+      ]
+    },
+    {
+      "id": "person-121",
+      "name": "다베르스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        139
+      ]
+    },
+    {
+      "id": "person-122",
+      "name": "험블 엘버틴",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        140
+      ]
+    },
+    {
+      "id": "person-123",
+      "name": "알렉산드로 벨",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        141
+      ]
+    },
+    {
+      "id": "person-124",
+      "name": "실리안 네르프",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        142
+      ]
+    },
+    {
+      "id": "person-125",
+      "name": "닐 페이메즈",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        143
+      ]
+    },
+    {
+      "id": "person-126",
+      "name": "바울 아그머스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        144
+      ]
+    },
+    {
+      "id": "person-127",
+      "name": "가르펜 굴런",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        145
+      ]
+    },
+    {
+      "id": "person-128",
+      "name": "맷 엘반즈",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        146
+      ]
+    },
+    {
+      "id": "person-129",
+      "name": "레프리 시아베루스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        147
+      ]
+    },
+    {
+      "id": "person-130",
+      "name": "미하일 렉스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        133
+      ]
+    },
+    {
+      "id": "person-131",
+      "name": "한센 켈더스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        134
+      ]
+    },
+    {
+      "id": "person-132",
+      "name": "칼톤 드렉",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        148
+      ]
+    },
+    {
+      "id": "person-133",
+      "name": "멜리버 엘테인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        150
+      ]
+    },
+    {
+      "id": "person-134",
+      "name": "메이즈 라이너",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        151
+      ]
+    },
+    {
+      "id": "person-135",
+      "name": "크리드 앨런",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        152
+      ]
+    },
+    {
+      "id": "person-136",
+      "name": "이벨라 리아넬린",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        157
+      ]
+    },
+    {
+      "id": "person-137",
+      "name": "존 테한",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        158
+      ]
+    },
+    {
+      "id": "person-138",
+      "name": "샬롯 앰블럿",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        221
+      ]
+    },
+    {
+      "id": "person-139",
+      "name": "브라이언 앰블럿",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        222
+      ]
+    },
+    {
+      "id": "person-140",
+      "name": "글로우 이시어스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        223
+      ]
+    },
+    {
+      "id": "person-141",
+      "name": "가르톤 칼트너",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        224
+      ]
+    },
+    {
+      "id": "person-142",
+      "name": "미하일 렉터스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        225
+      ]
+    },
+    {
+      "id": "person-143",
+      "name": "파르만 네룬",
+      "romanizedName": "Parman, son of Nerun",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "barbarianIndex"
+      ],
+      "novelSources": [
+        "body16"
+      ],
+      "notes": [
+        "본문에서 개인 이름과 부모 이름을 확인했으나 한글 표기는 임시 음역."
+      ]
+    },
+    {
+      "id": "person-144",
+      "name": "세룸 케니크",
+      "romanizedName": "Serum, fourth son of Kennick",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "provisional",
+      "aliases": [],
+      "sources": [
+        "barbarianIndex"
+      ],
+      "novelSources": [
+        "body16"
+      ],
+      "notes": [
+        "본문에서 개인 이름과 부모 이름을 확인했으나 한글 표기는 임시 음역."
+      ]
+    },
+    {
+      "id": "person-145",
+      "name": "레벤 아르페건",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        167
+      ]
+    },
+    {
+      "id": "person-146",
+      "name": "루이스 시유르",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        354
+      ]
+    },
+    {
+      "id": "person-147",
+      "name": "위벨슨 귈른",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        168
+      ]
+    },
+    {
+      "id": "person-148",
+      "name": "엘베인 카터",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        179
+      ]
+    },
+    {
+      "id": "person-149",
+      "name": "안톤 헤르네시온",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        200
+      ]
+    },
+    {
+      "id": "person-150",
+      "name": "카일먼 파르테이안",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        166
+      ]
+    },
+    {
+      "id": "person-151",
+      "name": "마누아 레펠레스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        274
+      ]
+    },
+    {
+      "id": "person-152",
+      "name": "리키 에이몬드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        275
+      ]
+    },
+    {
+      "id": "person-153",
+      "name": "푸르안 컬린",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        276
+      ]
+    },
+    {
+      "id": "person-154",
+      "name": "앤 파르벨라",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        277
+      ]
+    },
+    {
+      "id": "person-155",
+      "name": "마리오네 트리더",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        278
+      ]
+    },
+    {
+      "id": "person-156",
+      "name": "마이크 로이머스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        279
+      ]
+    },
+    {
+      "id": "person-157",
+      "name": "리아 앤데스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        280
+      ]
+    },
+    {
+      "id": "person-158",
+      "name": "켈버스 아이른",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        281
+      ]
+    },
+    {
+      "id": "person-159",
+      "name": "보거스 라이치몬트",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        282
+      ]
+    },
+    {
+      "id": "person-160",
+      "name": "아르카 페트레이",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        268
+      ]
+    },
+    {
+      "id": "person-161",
+      "name": "케시알",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        269
+      ]
+    },
+    {
+      "id": "person-162",
+      "name": "란돌프",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        266
+      ]
+    },
+    {
+      "id": "person-163",
+      "name": "마누스 스틸리코",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [],
+      "sources": [
+        "koIndex",
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        210
+      ]
+    },
+    {
+      "id": "person-164",
+      "name": "마로앙 리리비아",
+      "race": "Beastman",
+      "tribe": "WhiteRabbit",
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        20
+      ],
+      "tribeEvidence": "user-supplied"
+    },
+    {
+      "id": "person-165",
+      "name": "라비기온 컴멜비 라프도니아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        24
+      ]
+    },
+    {
+      "id": "person-166",
+      "name": "카르논",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        25
+      ]
+    },
+    {
+      "id": "person-167",
+      "name": "마르타눅스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        26
+      ]
+    },
+    {
+      "id": "person-168",
+      "name": "메이린 휘엔베니아 라프도니아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        27
+      ]
+    },
+    {
+      "id": "person-169",
+      "name": "엘토라 테르세리온",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        30
+      ]
+    },
+    {
+      "id": "person-170",
+      "name": "미아 아르벨토",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        31
+      ]
+    },
+    {
+      "id": "person-171",
+      "name": "모건 카리투무어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        34
+      ]
+    },
+    {
+      "id": "person-172",
+      "name": "마르코 옐번",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        35
+      ]
+    },
+    {
+      "id": "person-173",
+      "name": "슈리메이어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        36
+      ]
+    },
+    {
+      "id": "person-174",
+      "name": "질런 에보스트",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        37
+      ]
+    },
+    {
+      "id": "person-175",
+      "name": "레이먼 케플로",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        38
+      ]
+    },
+    {
+      "id": "person-176",
+      "name": "사울 앤드레야코",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        39
+      ]
+    },
+    {
+      "id": "person-177",
+      "name": "제퍼슨",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        40
+      ]
+    },
+    {
+      "id": "person-178",
+      "name": "알렉스 헤일로",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        42
+      ]
+    },
+    {
+      "id": "person-179",
+      "name": "라이몬드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        43
+      ]
+    },
+    {
+      "id": "person-180",
+      "name": "가휜 베실러스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        44
+      ]
+    },
+    {
+      "id": "person-181",
+      "name": "아라벨라 페르데힐트",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        53
+      ]
+    },
+    {
+      "id": "person-182",
+      "name": "카리오트 쿠도",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        54
+      ]
+    },
+    {
+      "id": "person-183",
+      "name": "타쿠오 웰베어트",
+      "race": "Beastman",
+      "tribe": "BlackBear",
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        75
+      ],
+      "tribeEvidence": "user-supplied"
+    },
+    {
+      "id": "person-184",
+      "name": "크리스티나 베알론",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        82
+      ]
+    },
+    {
+      "id": "person-185",
+      "name": "엘메라스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        83
+      ]
+    },
+    {
+      "id": "person-186",
+      "name": "실베니아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        84
+      ]
+    },
+    {
+      "id": "person-187",
+      "name": "콰트레안",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        85
+      ]
+    },
+    {
+      "id": "person-188",
+      "name": "알바트로스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        86
+      ]
+    },
+    {
+      "id": "person-189",
+      "name": "칼스 에리모어",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        87
+      ]
+    },
+    {
+      "id": "person-190",
+      "name": "가르피젤",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        88
+      ]
+    },
+    {
+      "id": "person-191",
+      "name": "에르고스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        89
+      ]
+    },
+    {
+      "id": "person-192",
+      "name": "코르탄",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        90
+      ]
+    },
+    {
+      "id": "person-193",
+      "name": "겔튼",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        91
+      ]
+    },
+    {
+      "id": "person-194",
+      "name": "파시블 에릭 콜슨",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        107
+      ]
+    },
+    {
+      "id": "person-195",
+      "name": "필립 아인트로피",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        108
+      ]
+    },
+    {
+      "id": "person-196",
+      "name": "츠온 이리번",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        110
+      ]
+    },
+    {
+      "id": "person-197",
+      "name": "페르시",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        111
+      ]
+    },
+    {
+      "id": "person-198",
+      "name": "일리스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        112
+      ]
+    },
+    {
+      "id": "person-199",
+      "name": "타르진",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        113
+      ]
+    },
+    {
+      "id": "person-200",
+      "name": "다르반",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        114
+      ]
+    },
+    {
+      "id": "person-201",
+      "name": "라모드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        115
+      ]
+    },
+    {
+      "id": "person-202",
+      "name": "하츠 영",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        116
+      ]
+    },
+    {
+      "id": "person-203",
+      "name": "이리타 테이슨",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        121
+      ]
+    },
+    {
+      "id": "person-204",
+      "name": "데이비스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        122
+      ]
+    },
+    {
+      "id": "person-205",
+      "name": "아누만 베이트",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        123
+      ]
+    },
+    {
+      "id": "person-206",
+      "name": "레브론",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        124
+      ]
+    },
+    {
+      "id": "person-207",
+      "name": "브리올",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        126
+      ]
+    },
+    {
+      "id": "person-208",
+      "name": "로이스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        127
+      ]
+    },
+    {
+      "id": "person-209",
+      "name": "빅터",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        128
+      ]
+    },
+    {
+      "id": "person-210",
+      "name": "사르만",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        129
+      ]
+    },
+    {
+      "id": "person-211",
+      "name": "페르페 데르베스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        132
+      ]
+    },
+    {
+      "id": "person-212",
+      "name": "콥슨 엔더크",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        153
+      ]
+    },
+    {
+      "id": "person-213",
+      "name": "에이미",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        154
+      ]
+    },
+    {
+      "id": "person-214",
+      "name": "마르크",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        155
+      ]
+    },
+    {
+      "id": "person-215",
+      "name": "알렌드 다렌",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        156
+      ]
+    },
+    {
+      "id": "person-216",
+      "name": "페타",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        161
+      ]
+    },
+    {
+      "id": "person-217",
+      "name": "줄리안 어반스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        163
+      ]
+    },
+    {
+      "id": "person-218",
+      "name": "테슐런 렝만 케알루너스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        164
+      ]
+    },
+    {
+      "id": "person-219",
+      "name": "르윈 패스톨름",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        169
+      ]
+    },
+    {
+      "id": "person-220",
+      "name": "루렌델 룽고네르드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        170
+      ]
+    },
+    {
+      "id": "person-221",
+      "name": "오드윅 베르테프",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        171
+      ]
+    },
+    {
+      "id": "person-222",
+      "name": "엘레넬 드와이나인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        172
+      ]
+    },
+    {
+      "id": "person-223",
+      "name": "톨스 엘린",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        173
+      ]
+    },
+    {
+      "id": "person-224",
+      "name": "우클라 트라지그",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        174
+      ]
+    },
+    {
+      "id": "person-225",
+      "name": "엑스텔린 플라코",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        175
+      ]
+    },
+    {
+      "id": "person-226",
+      "name": "모힐로 오스트퀸",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        176
+      ]
+    },
+    {
+      "id": "person-227",
+      "name": "쿠올 매맨돌리크",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        177
+      ]
+    },
+    {
+      "id": "person-228",
+      "name": "루렌델 갈린배럿",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        178
+      ]
+    },
+    {
+      "id": "person-229",
+      "name": "멜 아스몬드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        180
+      ]
+    },
+    {
+      "id": "person-230",
+      "name": "그레이온드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        183
+      ]
+    },
+    {
+      "id": "person-231",
+      "name": "이든 헤스테이아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        184
+      ]
+    },
+    {
+      "id": "person-232",
+      "name": "레이시 나레트",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        185
+      ]
+    },
+    {
+      "id": "person-233",
+      "name": "마리아 슈어 엘로이드",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        186
+      ]
+    },
+    {
+      "id": "person-234",
+      "name": "재이넌",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        188
+      ]
+    },
+    {
+      "id": "person-235",
+      "name": "미르타네",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        191
+      ]
+    },
+    {
+      "id": "person-236",
+      "name": "맥홀린",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        192
+      ]
+    },
+    {
+      "id": "person-237",
+      "name": "프린턴",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        193
+      ]
+    },
+    {
+      "id": "person-238",
+      "name": "릭",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        194
+      ]
+    },
+    {
+      "id": "person-239",
+      "name": "데니스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        195
+      ]
+    },
+    {
+      "id": "person-240",
+      "name": "핸스 캘버논",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        196
+      ]
+    },
+    {
+      "id": "person-241",
+      "name": "조타 잭슨",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        197
+      ]
+    },
+    {
+      "id": "person-242",
+      "name": "라이오스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        201
+      ]
+    },
+    {
+      "id": "person-243",
+      "name": "애런 디플레인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        202
+      ]
+    },
+    {
+      "id": "person-244",
+      "name": "대니얼 카마인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        203
+      ]
+    },
+    {
+      "id": "person-245",
+      "name": "타로레스 피안",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        204
+      ]
+    },
+    {
+      "id": "person-246",
+      "name": "제니아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        205
+      ]
+    },
+    {
+      "id": "person-247",
+      "name": "말리드 케브론",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        206
+      ]
+    },
+    {
+      "id": "person-248",
+      "name": "메이 모리타",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        207
+      ]
+    },
+    {
+      "id": "person-249",
+      "name": "브릭튼 아즈켈",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        208
+      ]
+    },
+    {
+      "id": "person-250",
+      "name": "렉터스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        209
+      ]
+    },
+    {
+      "id": "person-251",
+      "name": "와이트 헥츠",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        211
+      ]
+    },
+    {
+      "id": "person-252",
+      "name": "셰뤼튼",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        212
+      ]
+    },
+    {
+      "id": "person-253",
+      "name": "베리온",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        213
+      ]
+    },
+    {
+      "id": "person-254",
+      "name": "빌커스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        214
+      ]
+    },
+    {
+      "id": "person-255",
+      "name": "셸리안느 에머타운",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        215
+      ]
+    },
+    {
+      "id": "person-256",
+      "name": "매더킨 릴그리암스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        216
+      ]
+    },
+    {
+      "id": "person-257",
+      "name": "마리나",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        217
+      ]
+    },
+    {
+      "id": "person-258",
+      "name": "첸",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        218
+      ]
+    },
+    {
+      "id": "person-259",
+      "name": "크리안",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        219
+      ]
+    },
+    {
+      "id": "person-260",
+      "name": "매그논 니아스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        220
+      ]
+    },
+    {
+      "id": "person-261",
+      "name": "안톤 파인더스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        226
+      ]
+    },
+    {
+      "id": "person-262",
+      "name": "빌 아이언레드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [
+        "한스 아이언레드",
+        "금귀"
+      ],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        227,
+        345
+      ]
+    },
+    {
+      "id": "person-263",
+      "name": "페니타스에아우로스",
+      "race": "Draconian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [
+        "펜"
+      ],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        245
+      ]
+    },
+    {
+      "id": "person-264",
+      "name": "마를린",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        265
+      ]
+    },
+    {
+      "id": "person-265",
+      "name": "위닉스 카르밀라",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        271
+      ]
+    },
+    {
+      "id": "person-266",
+      "name": "벨버슨 에르프너",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        272
+      ]
+    },
+    {
+      "id": "person-267",
+      "name": "케일 엘바드 제네거",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        273
+      ]
+    },
+    {
+      "id": "person-268",
+      "name": "아벳 네크라페토",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "explicit",
+      "spelling": "korean-reference",
+      "aliases": [
+        "시체수집가"
+      ],
+      "sources": [
+        "supplied",
+        "abed"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        285
+      ]
+    },
+    {
+      "id": "person-269",
+      "name": "노르티아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        289
+      ]
+    },
+    {
+      "id": "person-270",
+      "name": "코랄 레이튼",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        290
+      ]
+    },
+    {
+      "id": "person-271",
+      "name": "잭",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [
+        "붉은 도끼"
+      ],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        291
+      ]
+    },
+    {
+      "id": "person-272",
+      "name": "아르가르실 드레드피어",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        293
+      ]
+    },
+    {
+      "id": "person-273",
+      "name": "타르비앙",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        294
+      ]
+    },
+    {
+      "id": "person-274",
+      "name": "제피로스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        295
+      ]
+    },
+    {
+      "id": "person-275",
+      "name": "아르타",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        296
+      ]
+    },
+    {
+      "id": "person-276",
+      "name": "엘리스 그라운디아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        297
+      ]
+    },
+    {
+      "id": "person-277",
+      "name": "마르크스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        298
+      ]
+    },
+    {
+      "id": "person-278",
+      "name": "테트라세아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        299
+      ]
+    },
+    {
+      "id": "person-279",
+      "name": "디플런 그라운델 가브릴리우스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        301
+      ]
+    },
+    {
+      "id": "person-280",
+      "name": "카구레아스 샬릭",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [
+        "발칸"
+      ],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        302
+      ]
+    },
+    {
+      "id": "person-281",
+      "name": "루드엘 리메닌",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        303
+      ]
+    },
+    {
+      "id": "person-282",
+      "name": "오르델 피크마",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        304
+      ]
+    },
+    {
+      "id": "person-283",
+      "name": "아르멜라 포웰 메르헤니아",
+      "race": "Elf",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        306
+      ]
+    },
+    {
+      "id": "person-284",
+      "name": "에몬 뮬마린",
+      "race": "Beastman",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        307
+      ],
+      "tribeEvidence": "unconfirmed"
+    },
+    {
+      "id": "person-285",
+      "name": "안드로네",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        308
+      ]
+    },
+    {
+      "id": "person-286",
+      "name": "코넬리우스 브륀그리드",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        309
+      ]
+    },
+    {
+      "id": "person-287",
+      "name": "오르미 노아르크",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        310
+      ]
+    },
+    {
+      "id": "person-288",
+      "name": "릴튼 이카스",
+      "race": "Beastman",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        311
+      ],
+      "tribeEvidence": "unconfirmed"
+    },
+    {
+      "id": "person-289",
+      "name": "밀리아루스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        312
+      ]
+    },
+    {
+      "id": "person-290",
+      "name": "비달 키젤",
+      "race": "Barbarian",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        323
+      ]
+    },
+    {
+      "id": "person-291",
+      "name": "아우릴 가비스",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        324
+      ]
+    },
+    {
+      "id": "person-292",
+      "name": "맥 데이비스",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        326
+      ]
+    },
+    {
+      "id": "person-293",
+      "name": "한스 호지",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        331
+      ]
+    },
+    {
+      "id": "person-294",
+      "name": "한스 아르고",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        332
+      ]
+    },
+    {
+      "id": "person-295",
+      "name": "한스 스토브",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        333
+      ]
+    },
+    {
+      "id": "person-296",
+      "name": "한스 마르콤",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        334
+      ]
+    },
+    {
+      "id": "person-297",
+      "name": "한스트 이반",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        335
+      ]
+    },
+    {
+      "id": "person-298",
+      "name": "한스 아이프레이아",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        338
+      ]
+    },
+    {
+      "id": "person-299",
+      "name": "한스 카이사르",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        341
+      ]
+    },
+    {
+      "id": "person-300",
+      "name": "한스 엘리번",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        342
+      ]
+    },
+    {
+      "id": "person-301",
+      "name": "한스 델베인",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        343
+      ]
+    },
+    {
+      "id": "person-302",
+      "name": "한스 데일란",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        344
+      ]
+    },
+    {
+      "id": "person-303",
+      "name": "징카사르 펠쟈인",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        346
+      ]
+    },
+    {
+      "id": "person-304",
+      "name": "필립 라제르",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        347
+      ]
+    },
+    {
+      "id": "person-305",
+      "name": "페르트",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        348
+      ]
+    },
+    {
+      "id": "person-306",
+      "name": "워브 에미른",
+      "race": "Human",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        349
+      ]
+    },
+    {
+      "id": "person-307",
+      "name": "마일라",
+      "race": "Unknown",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "unconfirmed",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        350
+      ]
+    },
+    {
+      "id": "person-308",
+      "name": "마루피치치",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        362
+      ]
+    },
+    {
+      "id": "person-309",
+      "name": "마우라티티",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        363
+      ]
+    },
+    {
+      "id": "person-310",
+      "name": "뉘아치치",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        364
+      ]
+    },
+    {
+      "id": "person-311",
+      "name": "이타피아",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        365
+      ]
+    },
+    {
+      "id": "person-312",
+      "name": "피아로치치",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        366
+      ]
+    },
+    {
+      "id": "person-313",
+      "name": "카구디디",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        367
+      ]
+    },
+    {
+      "id": "person-314",
+      "name": "아퀴티티",
+      "race": "UndergroundNative",
+      "tribe": null,
+      "nameKind": "personal",
+      "raceEvidence": "user-supplied",
+      "spelling": "user-supplied",
+      "aliases": [],
+      "sources": [
+        "supplied"
+      ],
+      "novelSources": [],
+      "notes": [],
+      "suppliedRows": [
+        368
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "label": "이한수 등 빙의 전 이름",
+      "reason": "빙의된 현지 몸의 이름과 별개 현지 NPC로 중복 집계하지 않음."
+    },
+    {
+      "label": "곰사모님·주술사·선대 태고룡 등",
+      "reason": "본명을 확보하지 못한 직함/관계 호칭. 개인 이름 수에 넣지 않음."
+    },
+    {
+      "label": "신·소환수·작중 다른 소설의 인물",
+      "reason": "종족별 현지 인명 수집과 구분. 빈 종족을 채우기 위한 창작은 하지 않음."
+    }
+  ],
+  "summary": {
+    "records": 314,
+    "personalNames": 313,
+    "aliasOnly": 1,
+    "raceClassified": 104,
+    "raceReportedOnly": 38,
+    "racePending": 172,
+    "koreanSpellingPending": 7,
+    "suppliedSpellingOnly": 150,
+    "bodyCrosschecked": 22,
+    "runtimeReferences": 35
+  }
+}
