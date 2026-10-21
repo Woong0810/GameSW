@@ -37,10 +37,40 @@ assert.equal(jobRegisters.get('Merchant'), 'Trade');
 assert.equal(jobRegisters.get('Explorer'), 'Martial');
 const references = [...data.matchAll(/\{L"([^"]+)", NpcRace::(\w+), (true|false), NpcOccupation::(\w+)(?:, BeastTribe::(\w+))?\}/g)]
     .map(m => ({ name: m[1], race: m[2], female: m[3] === 'true', job: m[4], tribe: m[5] ?? 'RedCat' }));
-assert.equal(references.length, 22);
+const research = JSON.parse(fs.readFileSync(path.join(root, 'NPC_NOVEL_NAME_SOURCES.json'), 'utf8'));
+assert.equal(research.baselineReferenceCount, 22);
+assert.equal(research.additions.length, 13);
+assert.equal(references.length, research.baselineReferenceCount + research.additions.length);
 const reserved = new Set(references.map(x => x.name));
 assert.equal(reserved.size, references.length);
 assert.ok(!reserved.has('비요른 얀델') && !reserved.has('마르파 이파엘로')); // Protagonist/Noark not ambient locals.
+for (const reference of references) assert.match(reference.name, /^[가-힣]+(?: [가-힣]+)*$/, 'Display names must be Korean');
+assert.equal(new Set(research.additions.map(x => x.name)).size, research.additions.length);
+const evidenceNames = new Set();
+const translatedAliases = new Set();
+for (const entry of research.additions) {
+    const reference = references.find(x => x.name === entry.name);
+    assert.ok(reference, `Research record not wired into game: ${entry.name}`);
+    assert.equal(reference.race, entry.race);
+    assert.equal(reference.female, entry.female);
+    assert.equal(reference.job, entry.occupation);
+    assert.ok(entry.evidence && entry.novelSources.length > 0);
+    assert.ok(entry.aliases.length > 0);
+    for (const alias of entry.aliases) {
+        assert.ok(!translatedAliases.has(alias), `Translation alias counted as multiple people: ${alias}`);
+        translatedAliases.add(alias);
+    }
+    for (const id of entry.novelSources) {
+        const source = research.sources[id];
+        assert.ok(source && source.kind === 'novel-body' && source.pageTitle && source.language === 'en');
+        assert.match(source.url, /^https:\/\//);
+    }
+    evidenceNames.add(entry.name);
+}
+for (const reference of references.slice(research.baselineReferenceCount))
+    assert.ok(evidenceNames.has(reference.name), `New reference lacks novel-body research: ${reference.name}`);
+assert.ok(reserved.has('준') && !reserved.has('준 아르셴')); // Renounced surname, not two people.
+for (const wrong of ['릭 앤더슨', '메리 제인', '푸른갈기', '네바르체 그린홉']) assert.ok(!reserved.has(wrong));
 const races = ['Human', 'Barbarian', 'Dwarf', 'Elf'];
 const tribes = ['RedCat', 'BlackBear', 'BlueWolf', 'WhiteRabbit'];
 const group = p => p.race === 'Beastman' ? 4 + tribes.indexOf(p.tribe) : races.indexOf(p.race);
@@ -103,7 +133,7 @@ for (let slot = 0; slot < 1100; ++slot) {
     compound += name.name.includes('-');
 }
 assert.ok(compound > 0);
-assert.equal(registry.cache.size, 3682);
+assert.equal(registry.cache.size, references.length + 3660);
 assert.equal(registry.used.size, registry.cache.size);
 for (let g = 0; g < 8; ++g) for (const isFemale of [false, true]) {
     const p = { race: g < 4 ? races[g] : 'Beastman', tribe: g < 4 ? 'RedCat' : tribes[g - 4], female: isFemale, job: 'Explorer' };
@@ -124,4 +154,4 @@ assert.ok(header.includes('NpcNameRegistry *names = nullptr'));
 for (const file of ['PrototypeNpcs.cpp', 'PrototypeMonitor.cpp'])
     assert.ok(fs.readFileSync(path.join(root, 'SimpleGame', file), 'utf8').includes('&m_npcNames'));
 assert.ok(!fs.readFileSync(path.join(root, 'SimpleGame/PrototypeActors.cpp'), 'utf8').includes('m_npcNames.clear'));
-console.log(`NPC name vocabulary/contract audit passed: 22 references, 8 ancestry groups, 3682 unique fixture names; C++ not executed.`);
+console.log(`NPC name vocabulary/contract audit passed: ${references.length} references (${research.additions.length} new novel-body records), 8 ancestry groups, ${registry.cache.size} unique fixture names; C++ not executed.`);

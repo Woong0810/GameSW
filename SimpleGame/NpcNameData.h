@@ -2,7 +2,8 @@
 #include "NpcSimulation.h"
 
 // Reference spellings/eligibility and invented vocabulary are deliberately separate.
-// Sources, exclusions and adaptation limits: NPC_NAMING.md. No biography/abilities are implied.
+// Sources, exclusions and adaptation limits: NPC_NAMING.md / NPC_NOVEL_NAME_SOURCES.json.
+// No biography/abilities are implied. Research metadata is offline, not loaded by the game.
 namespace NpcNameData
 {
 struct Reference
@@ -36,6 +37,20 @@ inline constexpr Reference References[] = {
     {L"페리톤 에리아보스티", NpcRace::Human, true, NpcOccupation::Priest},
     {L"스벤 파라브", NpcRace::Human, false, NpcOccupation::Paladin},
     {L"파알 크로비츠", NpcRace::Human, false, NpcOccupation::Paladin},
+    // Novel-body additions: Korean spellings cross-checked separately; do not split aliases.
+    {L"벡타 킬타우", NpcRace::Barbarian, false, NpcOccupation::Explorer},
+    {L"에임버른 베르타 가르시아", NpcRace::Elf, false, NpcOccupation::Explorer},
+    {L"제임스 칼라", NpcRace::Human, false, NpcOccupation::Explorer},
+    {L"말멀른 파츠란", NpcRace::Human, false, NpcOccupation::Explorer},
+    {L"멜터 펜드", NpcRace::Human, false, NpcOccupation::Explorer},
+    {L"리어드 애쉬드", NpcRace::Human, false, NpcOccupation::Mage},
+    {L"한스 아울록", NpcRace::Human, false, NpcOccupation::Mage},
+    {L"카일 페브로스크", NpcRace::Human, false, NpcOccupation::Mage},
+    {L"릭 앤던슨", NpcRace::Human, false, NpcOccupation::Administrator},
+    {L"메리 제이나", NpcRace::Human, true, NpcOccupation::Administrator},
+    {L"셰퍼드 램든", NpcRace::Human, false, NpcOccupation::Administrator},
+    {L"라이린 에르시나", NpcRace::Human, true, NpcOccupation::Priest},
+    {L"준", NpcRace::Human, false, NpcOccupation::Paladin}, // Renounced surname: Arshen.
 };
 
 // All vocabulary below is authored for this game, not an extracted original-world name list.
