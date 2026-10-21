@@ -711,7 +711,9 @@ bool ReservedName(const std::wstring &name)
 {
     for (const auto &entry : NpcNameData::References)
         if (name == entry.name) return true;
-    return name == L"비요른 얀델"; // Player/protagonist is never borrowed for a background NPC.
+    for (const auto entry : NpcNameData::UserAssignedHumanNames)
+        if (name == entry) return true;
+    return false;
 }
 }
 
@@ -736,6 +738,22 @@ void NpcNameRegistry::Assign(NpcState &npc)
             npc.referenceName = true;
             break;
         }
+    // These names have a user-assigned game race, not verified canonical profiles.
+    // Keep the NPC's sex, occupation, appearance, behavior and identity unchanged.
+    if (npc.name.empty() && npc.race == NpcRace::Human)
+    {
+        constexpr unsigned count = static_cast<unsigned>(sizeof(NpcNameData::UserAssignedHumanNames) /
+                                                         sizeof(NpcNameData::UserAssignedHumanNames[0]));
+        const unsigned start = NameSeed(npc) % count;
+        for (unsigned offset = 0; offset < count; ++offset)
+        {
+            const auto name = NpcNameData::UserAssignedHumanNames[(start + offset) % count];
+            if (m_owners.find(name) != m_owners.end()) continue;
+            npc.name = name;
+            npc.referenceName = true;
+            break;
+        }
+    }
     if (npc.name.empty())
     {
         const unsigned capacity = GivenCount(npc) * 32;

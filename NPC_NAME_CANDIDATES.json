@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewedOn": "2026-10-21",
   "sourceCatalog": "NPC_NAME_CATALOG.json",
-  "scope": "원작 인명 조사와 별개인 일반 NPC 이름 차용 검토 목록. 게임 배정 코드는 변경하지 않음.",
+  "scope": "일반 NPC 이름 차용 후보와 사용자 지정 게임 종족. 직전 미확인 92개만 인간 이름 풀로 게임에 연결함. 원작 연구 종족은 원본 카탈로그에 보존.",
   "policy": {
     "royaltyExcluded": true,
     "suspectedRoyaltyHeld": true,
@@ -21,7 +21,9 @@
     "allowanceMeaning": "비요른과 동료라는 이유만으로 제외하지 않음. 왕족·이름 단어 수·지저인·현재/과거/보고된 노아르크 소속 필터는 우선 유지.",
     "coreMeaning": "세계관 핵심 예약 이름은 명시 목록(현재 아우릴 가비스)으로 관리. 비요른과 동료는 핵심 인물이라는 이유로 제외하지 않음. 고대·역사 인물은 보수적 별도 보류이며 모두 세계관 핵심이라고 확정한 것은 아님.",
     "unverifiedNamesAutoAssignable": false,
-    "runtimeAssignmentChanged": false
+    "userAssignedHumansAssignable": true,
+    "runtimeAssignmentChanged": true,
+    "runtimeAssignmentManifest": "NPC_NAME_GAME_ASSIGNMENTS.json"
   },
   "sources": {
     "import": "NPC_NAME_IMPORT_AUDIT.json",
@@ -3227,298 +3229,335 @@
     {
       "id": "person-103",
       "name": "그올드 알디디",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-104",
       "name": "마이트 밀리언",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-105",
       "name": "밀번 나리아",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-106",
       "name": "푸타 리커번",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-107",
       "name": "맥켈리 레이아더스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-108",
       "name": "로안 벨리아로",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-109",
       "name": "릭 저거스타",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-110",
       "name": "파이크 넬다인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-111",
       "name": "피오나 에이머스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-112",
       "name": "벤티스 게로드",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-113",
       "name": "벤자민 오르먼",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-114",
       "name": "니아로 캠벌",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-115",
       "name": "맷 하이브리함",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-116",
       "name": "로이타 매맨더",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-117",
       "name": "타켈란 아르베논",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-120",
       "name": "펠 아카버드",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-122",
       "name": "험블 엘버틴",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-123",
       "name": "알렉산드로 벨",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-124",
       "name": "실리안 네르프",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-125",
       "name": "닐 페이메즈",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-126",
       "name": "바울 아그머스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-127",
       "name": "가르펜 굴런",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-128",
       "name": "맷 엘반즈",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-129",
       "name": "레프리 시아베루스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-130",
       "name": "미하일 렉스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-131",
       "name": "한센 켈더스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-132",
       "name": "칼톤 드렉",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-133",
       "name": "멜리버 엘테인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-134",
       "name": "메이즈 라이너",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-135",
       "name": "크리드 앨런",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-136",
       "name": "이벨라 리아넬린",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-137",
       "name": "존 테한",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-138",
       "name": "샬롯 앰블럿",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-139",
       "name": "브라이언 앰블럿",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-140",
       "name": "글로우 이시어스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-141",
       "name": "가르톤 칼트너",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-142",
       "name": "미하일 렉터스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-143",
@@ -3539,50 +3578,56 @@
     {
       "id": "person-145",
       "name": "레벤 아르페건",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-146",
       "name": "루이스 시유르",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-147",
       "name": "위벨슨 귈른",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-148",
       "name": "엘베인 카터",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-149",
       "name": "안톤 헤르네시온",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-150",
       "name": "카일먼 파르테이안",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "korean-reference"
+      "raceEvidence": "user-assigned",
+      "spelling": "korean-reference",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-163",
@@ -3611,10 +3656,11 @@
     {
       "id": "person-170",
       "name": "미아 아르벨토",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-171",
@@ -3659,10 +3705,11 @@
     {
       "id": "person-178",
       "name": "알렉스 헤일로",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-180",
@@ -3675,10 +3722,11 @@
     {
       "id": "person-181",
       "name": "아라벨라 페르데힐트",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-182",
@@ -3699,66 +3747,74 @@
     {
       "id": "person-184",
       "name": "크리스티나 베알론",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-189",
       "name": "칼스 에리모어",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-195",
       "name": "필립 아인트로피",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-196",
       "name": "츠온 이리번",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-202",
       "name": "하츠 영",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-203",
       "name": "이리타 테이슨",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-205",
       "name": "아누만 베이트",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-211",
       "name": "페르페 데르베스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-212",
@@ -3771,114 +3827,128 @@
     {
       "id": "person-215",
       "name": "알렌드 다렌",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-217",
       "name": "줄리안 어반스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-219",
       "name": "르윈 패스톨름",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-220",
       "name": "루렌델 룽고네르드",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-221",
       "name": "오드윅 베르테프",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-222",
       "name": "엘레넬 드와이나인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-223",
       "name": "톨스 엘린",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-224",
       "name": "우클라 트라지그",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-225",
       "name": "엑스텔린 플라코",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-226",
       "name": "모힐로 오스트퀸",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-227",
       "name": "쿠올 매맨돌리크",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-228",
       "name": "루렌델 갈린배럿",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-229",
       "name": "멜 아스몬드",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-231",
       "name": "이든 헤스테이아",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-232",
@@ -3891,114 +3961,128 @@
     {
       "id": "person-240",
       "name": "핸스 캘버논",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-241",
       "name": "조타 잭슨",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-243",
       "name": "애런 디플레인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-244",
       "name": "대니얼 카마인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-245",
       "name": "타로레스 피안",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-247",
       "name": "말리드 케브론",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-248",
       "name": "메이 모리타",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-249",
       "name": "브릭튼 아즈켈",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-251",
       "name": "와이트 헥츠",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-255",
       "name": "셸리안느 에머타운",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-256",
       "name": "매더킨 릴그리암스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-260",
       "name": "매그논 니아스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-261",
       "name": "안톤 파인더스",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-262",
       "name": "빌 아이언레드",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-290",
@@ -4019,74 +4103,83 @@
     {
       "id": "person-293",
       "name": "한스 호지",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-294",
       "name": "한스 아르고",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-295",
       "name": "한스 스토브",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-296",
       "name": "한스 마르콤",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-297",
       "name": "한스트 이반",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-298",
       "name": "한스 아이프레이아",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-299",
       "name": "한스 카이사르",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-300",
       "name": "한스 엘리번",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-301",
       "name": "한스 델베인",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-303",
@@ -4099,10 +4192,11 @@
     {
       "id": "person-304",
       "name": "필립 라제르",
-      "race": "Unknown",
+      "race": "Human",
       "tribe": null,
-      "raceEvidence": "unconfirmed",
-      "spelling": "user-supplied"
+      "raceEvidence": "user-assigned",
+      "spelling": "user-supplied",
+      "researchRace": "Unknown"
     },
     {
       "id": "person-306",
@@ -5089,6 +5183,7 @@
     "excludedRecords": 134,
     "raceClassified": 72,
     "raceReportedOnly": 16,
-    "racePending": 92
+    "racePending": 0,
+    "raceUserAssigned": 92
   }
 }

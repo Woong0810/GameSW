@@ -38,11 +38,26 @@ assert.equal(jobRegisters.get('Explorer'), 'Martial');
 const references = [...data.matchAll(/\{L"([^"]+)", NpcRace::(\w+), (true|false), NpcOccupation::(\w+)(?:, BeastTribe::(\w+))?\}/g)]
     .map(m => ({ name: m[1], race: m[2], female: m[3] === 'true', job: m[4], tribe: m[5] ?? 'RedCat' }));
 const research = JSON.parse(fs.readFileSync(path.join(root, 'NPC_NOVEL_NAME_SOURCES.json'), 'utf8'));
+const assignments = JSON.parse(fs.readFileSync(path.join(root, 'NPC_NAME_GAME_ASSIGNMENTS.json'), 'utf8'));
+const filter = JSON.parse(fs.readFileSync(path.join(root, 'NPC_NAME_CANDIDATES.json'), 'utf8'));
+const removed = new Set(assignments.runtime.existingReferencesRemoved);
+const poolBody = data.match(/UserAssignedHumanNames\[\] = \{([\s\S]*?)\n\};/)?.[1];
+assert.ok(poolBody);
+const humanPool = [...poolBody.matchAll(/L"([^"]+)"/g)].map(x => x[1]);
+assert.equal(humanPool.length, 92);
+assert.equal(new Set(humanPool).size, 92);
+assert.deepEqual(humanPool, assignments.assignments.map(x => x.name));
+for (const entry of assignments.assignments) {
+    assert.equal(entry.race, 'Human');
+    assert.equal(entry.researchRace, 'Unknown');
+    assert.equal(entry.evidence, 'user-assigned');
+}
 assert.equal(research.baselineReferenceCount, 22);
 assert.equal(research.additions.length, 13);
-assert.equal(references.length, research.baselineReferenceCount + research.additions.length);
-const reserved = new Set(references.map(x => x.name));
-assert.equal(reserved.size, references.length);
+assert.equal(references.length, research.baselineReferenceCount + research.additions.length - removed.size);
+const reserved = new Set([...references.map(x => x.name), ...humanPool]);
+assert.equal(reserved.size, references.length + humanPool.length);
+for (const entry of filter.exclusions) assert.ok(!reserved.has(entry.name), 'Filtered name leaked into game: ' + entry.name);
 assert.ok(!reserved.has('비요른 얀델') && !reserved.has('마르파 이파엘로')); // Protagonist/Noark not ambient locals.
 for (const reference of references) assert.match(reference.name, /^[가-힣]+(?: [가-힣]+)*$/, 'Display names must be Korean');
 assert.equal(new Set(research.additions.map(x => x.name)).size, research.additions.length);
@@ -50,6 +65,7 @@ const evidenceNames = new Set();
 const translatedAliases = new Set();
 for (const entry of research.additions) {
     const reference = references.find(x => x.name === entry.name);
+    if (removed.has(entry.name)) { assert.ok(!reference); continue; }
     assert.ok(reference, `Research record not wired into game: ${entry.name}`);
     assert.equal(reference.race, entry.race);
     assert.equal(reference.female, entry.female);
@@ -69,7 +85,7 @@ for (const entry of research.additions) {
 }
 for (const reference of references.slice(research.baselineReferenceCount))
     assert.ok(evidenceNames.has(reference.name), `New reference lacks novel-body research: ${reference.name}`);
-assert.ok(reserved.has('준') && !reserved.has('준 아르셴')); // Renounced surname, not two people.
+assert.ok(!reserved.has('준') && !reserved.has('준 아르셴')); // One-/three-word policy now excludes both.
 for (const wrong of ['릭 앤더슨', '메리 제인', '푸른갈기', '네바르체 그린홉']) assert.ok(!reserved.has(wrong));
 const races = ['Human', 'Barbarian', 'Dwarf', 'Elf'];
 const tribes = ['RedCat', 'BlackBear', 'BlueWolf', 'WhiteRabbit'];
@@ -106,6 +122,14 @@ class Registry {
         const reference = references.find(r => r.race === p.race && r.female === p.female && r.job === p.job &&
             (p.race !== 'Beastman' || r.tribe === p.tribe) && !this.used.has(r.name));
         let name = reference?.name;
+        let borrowed = !!reference;
+        if (!name && p.race === 'Human') {
+            const start = seed(p, id) % humanPool.length;
+            for (let offset = 0; offset < humanPool.length; ++offset) {
+                const choice = humanPool[(start + offset) % humanPool.length];
+                if (!this.used.has(choice)) { name = choice; borrowed = true; break; }
+            }
+        }
         if (!name) {
             const count = vocabulary(p).given.length;
             for (let probe = 0; probe < count * count * 32; ++probe) {
@@ -114,16 +138,30 @@ class Registry {
             }
         }
         assert.ok(name, 'Fixture unexpectedly exhausted even compound names');
-        const result = { name, reference: !!reference };
+        const result = { name, reference: borrowed };
         this.cache.set(id, result); this.used.add(name); return result;
     }
 }
 const registry = new Registry();
 references.forEach((p, slot) => assert.deepEqual(registry.assign(p, identity(7, 1, slot)), { name: p.name, reference: true }));
+const poolRegistry = new Registry();
+for (let slot = 0; slot < humanPool.length; ++slot) {
+    const id = identity(7, 2, slot);
+    const p = { race: 'Human', female: !!(slot % 2), job: 'Cook' };
+    const result = poolRegistry.assign(p, id);
+    assert.ok(humanPool.includes(result.name));
+    assert.equal(result.reference, true);
+    assert.strictEqual(poolRegistry.assign(p, id), result);
+}
+assert.equal(poolRegistry.used.size, humanPool.length);
+const exhausted = poolRegistry.assign({ race: 'Human', female: false, job: 'Cook' }, identity(5, 2, 0));
+assert.equal(exhausted.reference, false);
+assert.ok(!humanPool.includes(exhausted.name));
 for (const district of [5, 7]) for (let g = 0; g < 8; ++g) for (let slot = 0; slot < 160; ++slot) {
     const p = { race: g < 4 ? races[g] : 'Beastman', tribe: g < 4 ? 'RedCat' : tribes[g - 4], female: !!(slot % 2), job: 'Explorer' };
     const id = identity(district, g + 3, slot), value = registry.assign(p, id);
     assert.strictEqual(registry.assign(p, id), value); // Reload never consumes a second name.
+    if (p.race !== 'Human') assert.ok(!humanPool.includes(value.name), 'Human override leaked to another race');
     if (g >= 6) assert.equal(value.reference, false);
 }
 let compound = 0;
@@ -149,9 +187,12 @@ for (let g = 0; g < 8; ++g) for (const isFemale of [false, true]) {
 // Keep the fixture arithmetic/model explicitly tied to production policy and integration.
 for (const constant of ['0x9e3779b9u', '0x85ebca6bu', '0xc2b2ae35u', '0x7feb352du', '0x846ca68bu']) assert.ok(cpp.includes(constant));
 assert.ok(cpp.includes('npc.tribe == entry.tribe') && cpp.includes('npc.occupation == entry.occupation'));
+assert.ok(cpp.includes('npc.name.empty() && npc.race == NpcRace::Human'));
+assert.ok(cpp.includes('UserAssignedHumanNames[(start + offset) % count]'));
+assert.ok(cpp.includes('m_owners.find(name) != m_owners.end()'));
 assert.ok(cpp.includes('m_assigned.find(npc.identity)') && cpp.includes('m_owners.find(candidate)'));
 assert.ok(header.includes('NpcNameRegistry *names = nullptr'));
 for (const file of ['PrototypeNpcs.cpp', 'PrototypeMonitor.cpp'])
     assert.ok(fs.readFileSync(path.join(root, 'SimpleGame', file), 'utf8').includes('&m_npcNames'));
 assert.ok(!fs.readFileSync(path.join(root, 'SimpleGame/PrototypeActors.cpp'), 'utf8').includes('m_npcNames.clear'));
-console.log(`NPC name vocabulary/contract audit passed: ${references.length} references (${research.additions.length} new novel-body records), 8 ancestry groups, ${registry.cache.size} unique fixture names; C++ not executed.`);
+console.log(`NPC name vocabulary/contract audit passed: ${references.length} profiled + ${humanPool.length} user-assigned human names, 8 ancestry groups, ${registry.cache.size} unique fixture names; pool coverage/reload/exhaustion tested; C++ not executed.`);

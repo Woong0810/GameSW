@@ -8,8 +8,11 @@ const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const catalog = read('NPC_NAME_CATALOG.json');
 const audit = read('NPC_NAME_IMPORT_AUDIT.json');
 const filter = read('NPC_NAME_CANDIDATES.json');
+const assignments = read('NPC_NAME_GAME_ASSIGNMENTS.json');
+const assigned = new Map(assignments.assignments.map(x => [x.id, x]));
 assert.equal(filter.schemaVersion, 1);
-assert.equal(filter.policy.runtimeAssignmentChanged, false);
+assert.equal(filter.policy.runtimeAssignmentChanged, true);
+assert.equal(assigned.size, 92);
 assert.equal(filter.policy.protagonistAndCompanionsAllowed, true);
 assert.deepEqual(filter.policy.excludedWordCounts, [1, 3]);
 assert.deepEqual(filter.policy.reservedCoreNames, ['아우릴 가비스']);
@@ -47,7 +50,16 @@ for (const entry of catalog.records) {
     } else {
         const candidate = candidates.get(entry.id);
         assert.ok(candidate, entry.name);
-        for (const field of ['name', 'race', 'tribe', 'raceEvidence', 'spelling'])
+        const override = assigned.get(entry.id);
+        if (override) {
+            assert.equal(entry.race, 'Unknown');
+            assert.equal(candidate.race, 'Human');
+            assert.equal(candidate.raceEvidence, 'user-assigned');
+            assert.equal(candidate.researchRace, entry.race);
+            assert.equal(override.name, entry.name);
+            assert.equal(override.evidence, 'user-assigned');
+        }
+        for (const field of override ? ['name', 'tribe', 'spelling'] : ['name', 'race', 'tribe', 'raceEvidence', 'spelling'])
             assert.equal(candidate[field], entry[field]);
     }
 }
@@ -65,13 +77,17 @@ const actual = {
     excludedRecords: excluded.size,
     raceClassified: filter.candidates.filter(x => ['inherited', 'explicit'].includes(x.raceEvidence)).length,
     raceReportedOnly: filter.candidates.filter(x => x.raceEvidence === 'user-supplied').length,
-    racePending: filter.candidates.filter(x => x.race === 'Unknown').length
+    racePending: filter.candidates.filter(x => x.race === 'Unknown').length,
+    raceUserAssigned: filter.candidates.filter(x => x.raceEvidence === 'user-assigned').length
 };
 assert.deepEqual(filter.summary, actual);
 assert.equal(actual.candidates, 180);
-assert.equal(actual.raceClassified + actual.raceReportedOnly + actual.racePending, actual.candidates);
-assert.equal(actual.racePending, 92);
+assert.equal(actual.raceClassified + actual.raceReportedOnly + actual.racePending + actual.raceUserAssigned, actual.candidates);
+assert.equal(actual.racePending, 0);
+assert.equal(actual.raceUserAssigned, 92);
 assert.equal(actual.raceReportedOnly, 16);
 const header = fs.readFileSync(path.join(root, 'SimpleGame/NpcNameData.h'), 'utf8');
-assert.equal([...header.matchAll(/\{L"[^"]+", NpcRace::/g)].length, 35);
-console.log('NPC name candidate policy audit passed: 180 candidates, 134 excluded/held; 92 unknown + 16 reported-only; runtime 35 unchanged.');
+assert.equal([...header.matchAll(/\{L"[^"]+", NpcRace::/g)].length, 32);
+assert.equal(assignments.runtime.profileReferences, 32);
+assert.equal(assignments.runtime.totalBorrowedNames, 124);
+console.log('NPC name candidate policy audit passed: 180 candidates; 92 user-assigned humans (research unchanged), 16 reported-only; runtime 32 + 92.');

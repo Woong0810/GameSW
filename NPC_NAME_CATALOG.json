@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-10-21",
-  "scope": "직업·소속·시대·생사에 관계없는 인명 조사 자료. 런타임 이름 후보 35개와 별개이며 자동 배정되지 않는다.",
+  "scope": "직업·소속·시대·생사에 관계없는 원작 인명 조사 자료. 사용자 지정 게임 종족/배정은 NPC_NAME_GAME_ASSIGNMENTS.json에 분리하며 조사 종족을 덮어쓰지 않는다. summary.runtimeReferences는 조사 당시 35개 스냅샷이다.",
   "policy": {
     "occupationFilter": false,
     "allowInventedNames": false,

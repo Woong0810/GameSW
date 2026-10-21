@@ -76,11 +76,12 @@ const summary = {
     koreanSpellingPending: records.filter(x => x.spelling === 'provisional').length,
     suppliedSpellingOnly: records.filter(x => x.spelling === 'user-supplied').length,
     bodyCrosschecked: records.filter(x => x.novelSources.length).length,
-    runtimeReferences: refs.length
+    runtimeReferences: 35 // Historical research snapshot, not the current game registry.
 };
 assert.deepEqual(catalog.summary, summary);
 assert.equal(summary.records, 314);
 assert.equal(summary.runtimeReferences, 35);
+assert.equal(refs.length, 32); // Three filtered names removed; 92 overrides are in a separate pool.
 assert.equal(summary.raceClassified + summary.raceReportedOnly + summary.racePending, summary.records);
 const retained = audit.rows.filter(x => x.action === 'retained');
 const excluded = audit.rows.filter(x => x.action === 'excluded');
@@ -122,4 +123,4 @@ assert.equal(audit.conflicts.length, 1);
 assert.equal(audit.conflicts[0].name, '쟈구르스 마르탄');
 assert.equal(byName(audit.conflicts[0].name).race, audit.conflicts[0].keptRace);
 assert.equal(byName('마로앙 리리비아').raceEvidence, 'user-supplied');
-console.log(`NPC research catalog audit passed: ${summary.personalNames} personal-name candidates + ${summary.aliasOnly} alias-only; import ${audit.rows.length} rows -> ${normalizedCount} candidates; runtime unchanged (${refs.length}).`);
+console.log(`NPC research catalog audit passed: ${summary.personalNames} personal-name candidates + ${summary.aliasOnly} alias-only; research race evidence preserved; ${refs.length} current profiled references.`);

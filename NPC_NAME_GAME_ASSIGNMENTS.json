@@ -1,0 +1,849 @@
+{
+  "schemaVersion": 1,
+  "assignedOn": "2026-10-21",
+  "sourceCandidates": "NPC_NAME_CANDIDATES.json",
+  "sourceCatalog": "NPC_NAME_CATALOG.json",
+  "basis": "user-request",
+  "note": "직전 종족 미확인 92개를 사용자 지시로 게임에서만 인간 이름으로 배정. 원작 종족/성별/직업 검증이 아님. 기존 NPC 프로필은 바꾸지 않음.",
+  "runtime": {
+    "profileReferences": 32,
+    "userAssignedHumanNames": 92,
+    "totalBorrowedNames": 124,
+    "existingReferencesRemoved": [
+      "리올 워브 드왈키",
+      "에임버른 베르타 가르시아",
+      "준"
+    ],
+    "removalReason": "이미 요청한 정확히 한 단어/세 단어 제외 규칙을 기존 게임 목록에도 적용"
+  },
+  "assignments": [
+    {
+      "id": "person-103",
+      "name": "그올드 알디디",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-104",
+      "name": "마이트 밀리언",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-105",
+      "name": "밀번 나리아",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-106",
+      "name": "푸타 리커번",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-107",
+      "name": "맥켈리 레이아더스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-108",
+      "name": "로안 벨리아로",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-109",
+      "name": "릭 저거스타",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-110",
+      "name": "파이크 넬다인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-111",
+      "name": "피오나 에이머스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-112",
+      "name": "벤티스 게로드",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-113",
+      "name": "벤자민 오르먼",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-114",
+      "name": "니아로 캠벌",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-115",
+      "name": "맷 하이브리함",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-116",
+      "name": "로이타 매맨더",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-117",
+      "name": "타켈란 아르베논",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-120",
+      "name": "펠 아카버드",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-122",
+      "name": "험블 엘버틴",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-123",
+      "name": "알렉산드로 벨",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-124",
+      "name": "실리안 네르프",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-125",
+      "name": "닐 페이메즈",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-126",
+      "name": "바울 아그머스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-127",
+      "name": "가르펜 굴런",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-128",
+      "name": "맷 엘반즈",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-129",
+      "name": "레프리 시아베루스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-130",
+      "name": "미하일 렉스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-131",
+      "name": "한센 켈더스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-132",
+      "name": "칼톤 드렉",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-133",
+      "name": "멜리버 엘테인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-134",
+      "name": "메이즈 라이너",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-135",
+      "name": "크리드 앨런",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-136",
+      "name": "이벨라 리아넬린",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-137",
+      "name": "존 테한",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-138",
+      "name": "샬롯 앰블럿",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-139",
+      "name": "브라이언 앰블럿",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-140",
+      "name": "글로우 이시어스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-141",
+      "name": "가르톤 칼트너",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-142",
+      "name": "미하일 렉터스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-145",
+      "name": "레벤 아르페건",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-146",
+      "name": "루이스 시유르",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-147",
+      "name": "위벨슨 귈른",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-148",
+      "name": "엘베인 카터",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-149",
+      "name": "안톤 헤르네시온",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-150",
+      "name": "카일먼 파르테이안",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-170",
+      "name": "미아 아르벨토",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-178",
+      "name": "알렉스 헤일로",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-181",
+      "name": "아라벨라 페르데힐트",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-184",
+      "name": "크리스티나 베알론",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-189",
+      "name": "칼스 에리모어",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-195",
+      "name": "필립 아인트로피",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-196",
+      "name": "츠온 이리번",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-202",
+      "name": "하츠 영",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-203",
+      "name": "이리타 테이슨",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-205",
+      "name": "아누만 베이트",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-211",
+      "name": "페르페 데르베스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-215",
+      "name": "알렌드 다렌",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-217",
+      "name": "줄리안 어반스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-219",
+      "name": "르윈 패스톨름",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-220",
+      "name": "루렌델 룽고네르드",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-221",
+      "name": "오드윅 베르테프",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-222",
+      "name": "엘레넬 드와이나인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-223",
+      "name": "톨스 엘린",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-224",
+      "name": "우클라 트라지그",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-225",
+      "name": "엑스텔린 플라코",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-226",
+      "name": "모힐로 오스트퀸",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-227",
+      "name": "쿠올 매맨돌리크",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-228",
+      "name": "루렌델 갈린배럿",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-229",
+      "name": "멜 아스몬드",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-231",
+      "name": "이든 헤스테이아",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-240",
+      "name": "핸스 캘버논",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-241",
+      "name": "조타 잭슨",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-243",
+      "name": "애런 디플레인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-244",
+      "name": "대니얼 카마인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-245",
+      "name": "타로레스 피안",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-247",
+      "name": "말리드 케브론",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-248",
+      "name": "메이 모리타",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-249",
+      "name": "브릭튼 아즈켈",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-251",
+      "name": "와이트 헥츠",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-255",
+      "name": "셸리안느 에머타운",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-256",
+      "name": "매더킨 릴그리암스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-260",
+      "name": "매그논 니아스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-261",
+      "name": "안톤 파인더스",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-262",
+      "name": "빌 아이언레드",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-293",
+      "name": "한스 호지",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-294",
+      "name": "한스 아르고",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-295",
+      "name": "한스 스토브",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-296",
+      "name": "한스 마르콤",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-297",
+      "name": "한스트 이반",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-298",
+      "name": "한스 아이프레이아",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-299",
+      "name": "한스 카이사르",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-300",
+      "name": "한스 엘리번",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-301",
+      "name": "한스 델베인",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    },
+    {
+      "id": "person-304",
+      "name": "필립 라제르",
+      "race": "Human",
+      "evidence": "user-assigned",
+      "researchRace": "Unknown",
+      "genderEligibility": "any",
+      "occupationEligibility": "any-human-profile"
+    }
+  ]
+}
