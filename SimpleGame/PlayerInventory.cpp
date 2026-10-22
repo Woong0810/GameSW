@@ -59,6 +59,14 @@ unsigned PlayerInventory::GoodCount(TownGoods::Id id) const
     return item ? m_goods[static_cast<size_t>(id)] : 0;
 }
 
+bool PlayerInventory::Credit(StoneAmount amount)
+{
+    if (amount <= 0 || m_stones > (std::numeric_limits<StoneAmount>::max)() - amount)
+        return false;
+    m_stones += amount;
+    return true;
+}
+
 TradeStatus PlayerInventory::BuyGood(TownGoods::Id id)
 {
     const auto *item = TownGoods::Find(id);

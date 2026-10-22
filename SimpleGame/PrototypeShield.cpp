@@ -44,51 +44,33 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
     // Same one-contact immunity for blocks/hits; no extra wear during immunity.
 }
 
-void PrototypeWorld::CycleTestEquipment(bool material)
+void PrototypeWorld::EquipInventoryItem(bool remove)
 {
     using namespace PlayerStatus;
-    if (m_exchangeOpen || (m_crystalCave && m_cavePlayerHp <= 0))
+    if (!m_inventoryOpen || m_exchangeOpen || !m_inventoryGearOpen ||
+        (m_crystalCave && m_cavePlayerHp <= 0))
         return;
-    const auto *shield = m_playerStats.Equipped(OffHandSlot);
-    if (material && !m_playerStats.ShieldEquipped())
+    const auto *owned = m_playerStats.FindEquipment(m_selectedEquipment);
+    const auto *item = owned ? GearDefinition(owned->id) : nullptr;
+    if (!item)
     {
-        m_systemMessages.Push(L"[테스트 장비] 먼저 방패 조합을 선택하세요.");
+        m_systemMessages.Push(L"소지 장비를 먼저 선택하세요.");
+        return;
+    }
+    const int slot = item->kind == EquipmentKind::Shield ? OffHandSlot : MainHandSlot;
+    if (remove && m_playerStats.EquippedInstance(slot) != m_selectedEquipment)
+    {
+        m_systemMessages.Push(L"선택한 장비는 현재 착용 중이 아닙니다.");
+        return;
+    }
+    if (!m_playerStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment))
+    {
+        m_systemMessages.Push(L"방패는 단독 또는 메이스·망치와만 사용합니다. 반대 손의 장비를 먼저 해제하세요.");
         return;
     }
     CancelPlayerAttack();
     m_shieldResponseTime = 0;
-    if (material)
-    {
-        const size_t next = (static_cast<size_t>(shield->material) + 1) % TestShields.size();
-        m_playerStats.Equip(OffHandSlot, &TestShields[next]);
-    }
-    else
-    {
-        const auto kind = m_playerStats.WeaponKind();
-        const size_t selectedMaterial = shield ? static_cast<size_t>(shield->material)
-                                              : static_cast<size_t>(ShieldDefense::Material::Steel);
-        // Explicit test loadouts; general Equip() still rejects illegal combinations.
-        m_playerStats.Equip(MainHandSlot, nullptr);
-        m_playerStats.Equip(OffHandSlot, nullptr);
-        if (kind == EquipmentKind::Hammer)
-            m_playerStats.Equip(MainHandSlot, &TestSword);
-        else if (kind == EquipmentKind::Sword)
-            m_playerStats.Equip(MainHandSlot, &TestSpear);
-        else if (kind == EquipmentKind::Spear)
-            m_playerStats.Equip(MainHandSlot, &StartingAxe);
-        else
-        {
-            m_playerStats.Equip(OffHandSlot, &TestShields[selectedMaterial]);
-            if (kind == EquipmentKind::None)
-                m_playerStats.Equip(MainHandSlot, &TestMace);
-            else if (kind == EquipmentKind::Mace)
-                m_playerStats.Equip(MainHandSlot, &TestHammer);
-        }
-    }
-    const auto *main = m_playerStats.Equipped(MainHandSlot);
-    shield = m_playerStats.Equipped(OffHandSlot);
-    m_systemMessages.Push(std::wstring(L"[테스트 장비] ") + (main ? main->name : L"주무기 없음") +
-                         L" / " + (shield ? shield->name : L"방패 없음") + L" · 기존 내구도 유지.");
+    m_systemMessages.Push(std::wstring(item->name) + (remove ? L" 착용 해제 · 소지품에 보관" : L" 착용 · 기존 내구도 유지"));
 }
 
 void PrototypeWorld::DrawShieldDefenseRange()

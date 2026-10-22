@@ -1,4 +1,5 @@
 #pragma once
+#include "ShopKind.h"
 #include "Actor.h"
 #include <array>
 #include <cstddef>
@@ -180,6 +181,7 @@ struct NpcState
     bool referenceName = false; // Borrowed original name only; not a canonical character/biography implementation.
     std::array<NpcRumorKnowledge, 4> rumors{};
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
+    ShopKind shop = ShopKind::None;
     size_t block = 0, node = 0, routeCursor = 0;
 
     NpcRole role = NpcRole::Explorer;

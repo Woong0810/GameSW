@@ -117,6 +117,7 @@ struct BuildingPlacement
     std::array<BuildingVector, 4> servicePlaza{};
     bool hasServicePlaza = false;
     NpcOccupation serviceOccupation = NpcOccupation::Count; // Count: infer from facility use.
+    ShopKind shop = ShopKind::None;
 };
 
 struct BuildingInstance

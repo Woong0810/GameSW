@@ -8,6 +8,9 @@
 #include <cmath>
 #include <cstddef>
 #include <optional>
+#include <vector>
+#include <cstdint>
+#include <limits>
 
 // Prototype rules, not a complete canonical stat table. See PLAYER_STATS_AND_INVENTORY.md.
 namespace PlayerStatus
@@ -186,6 +189,23 @@ inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
     {L"강철 방패", 32.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
 }};
 
+enum class GearId { Axe, Mace, Hammer, IronShield, SteelShield, Sword, Spear, Count };
+inline constexpr std::array<EquipmentDefinition, static_cast<size_t>(GearId::Count)> GearCatalog{{
+    StartingAxe, TestMace, TestHammer, TestShields[0], TestShields[1], TestSword, TestSpear
+}};
+inline const EquipmentDefinition *GearDefinition(GearId id)
+{
+    const size_t index = static_cast<size_t>(id);
+    return index < GearCatalog.size() ? &GearCatalog[index] : nullptr;
+}
+struct EquipmentInstance
+{
+    std::uint64_t instance = 0;
+    GearId id = GearId::Count;
+    float durability = 0;
+};
+inline constexpr size_t GearCapacity = 64; // Per-instance equipment, separate from consumable stacks.
+
 class Stats
 {
 public:
@@ -201,10 +221,9 @@ public:
             m_values[static_cast<size_t>(Source::Base)][static_cast<size_t>(definition.id)] = definition.initial;
 
         m_equipment = {};
-        m_equipment[MainHandSlot] = StartingAxe;
-        m_durability = {StartingAxe.maxDurability, TestMace.maxDurability, TestHammer.maxDurability,
-                        TestShields[0].maxDurability, TestShields[1].maxDurability,
-                        TestSword.maxDurability, TestSpear.maxDurability};
+        m_ownedEquipment.clear();
+        m_nextEquipment = 1;
+        m_equipment[MainHandSlot] = AddEquipment(GearId::Axe);
     }
 
     float Contribution(Stat stat, Source source) const
@@ -293,14 +312,70 @@ public:
 
     const EquipmentDefinition *Equipped(int slot) const
     {
-        return slot >= 0 && slot < EquipmentSlotCount && m_equipment[slot] ? &*m_equipment[slot] : nullptr;
+        const auto *item = FindEquipment(EquippedInstance(slot));
+        return item ? GearDefinition(item->id) : nullptr;
     }
 
-    // Store values so scene snapshots do not depend on catalog object lifetimes.
+    const std::vector<EquipmentInstance> &OwnedEquipment() const { return m_ownedEquipment; }
+    const EquipmentInstance *FindEquipment(std::uint64_t instance) const
+    {
+        const auto found = std::find_if(m_ownedEquipment.begin(), m_ownedEquipment.end(),
+            [instance](const EquipmentInstance &item) { return item.instance == instance; });
+        return found == m_ownedEquipment.end() ? nullptr : &*found;
+    }
+    std::uint64_t EquippedInstance(int slot) const
+    {
+        return slot >= 0 && slot < EquipmentSlotCount ? m_equipment[slot] : 0;
+    }
+    bool IsEquipped(std::uint64_t instance) const
+    {
+        return instance && std::find(m_equipment.begin(), m_equipment.end(), instance) != m_equipment.end();
+    }
+    std::uint64_t AddEquipment(GearId id)
+    {
+        const auto *definition = GearDefinition(id);
+        if (!definition || m_ownedEquipment.size() >= GearCapacity ||
+            m_nextEquipment == (std::numeric_limits<std::uint64_t>::max)())
+            return 0;
+        const auto instance = m_nextEquipment++;
+        m_ownedEquipment.push_back({instance, id, definition->maxDurability});
+        return instance;
+    }
+    bool RemoveEquipment(std::uint64_t instance)
+    {
+        const auto found = std::find_if(m_ownedEquipment.begin(), m_ownedEquipment.end(),
+            [instance](const EquipmentInstance &item) { return item.instance == instance; });
+        if (found == m_ownedEquipment.end())
+            return false;
+        for (auto &equipped : m_equipment)
+            if (equipped == instance)
+                equipped = 0;
+        m_ownedEquipment.erase(found);
+        return true;
+    }
+
+    // Compatibility API selects an already-owned instance. Never creates free equipment.
     bool Equip(int slot, const EquipmentDefinition *item)
+    {
+        if (!item)
+            return EquipInstance(slot, 0);
+        for (const auto &owned : m_ownedEquipment)
+        {
+            const auto *definition = GearDefinition(owned.id);
+            if (definition && definition->kind == item->kind && definition->material == item->material)
+                return EquipInstance(slot, owned.instance);
+        }
+        return false;
+    }
+
+    bool EquipInstance(int slot, std::uint64_t instance)
     {
         if (slot < 0 || slot >= EquipmentSlotCount)
             return false;
+        const auto *owned = FindEquipment(instance);
+        if (instance && !owned)
+            return false;
+        const auto *item = owned ? GearDefinition(owned->id) : nullptr;
         if (item)
         {
             if (item->kind == EquipmentKind::Shield && static_cast<size_t>(item->material) >= TestShields.size())
@@ -315,7 +390,7 @@ public:
             if (shield && main && main->kind != EquipmentKind::Mace && main->kind != EquipmentKind::Hammer)
                 return false; // Reject atomically; never silently drop another item.
         }
-        m_equipment[slot] = item ? std::optional<EquipmentDefinition>(*item) : std::nullopt;
+        m_equipment[slot] = instance;
         return true;
     }
 
@@ -334,8 +409,8 @@ public:
 
     float Durability(int slot) const
     {
-        const auto *item = Equipped(slot);
-        return item ? m_durability[DurabilityIndex(*item)] : 0.f;
+        const auto *item = FindEquipment(EquippedInstance(slot));
+        return item ? item->durability : 0.f;
     }
 
     bool Wear(int slot, float amount)
@@ -343,7 +418,10 @@ public:
         const auto *item = Equipped(slot);
         if (!item || !std::isfinite(amount) || amount <= 0)
             return false;
-        auto &remaining = m_durability[DurabilityIndex(*item)];
+        auto *owned = FindMutableEquipment(EquippedInstance(slot));
+        if (!owned)
+            return false;
+        auto &remaining = owned->durability;
         const float before = remaining;
         remaining = (std::max)(0.f, before - amount);
         return before > 0 && remaining == 0; // Emit depletion once, retain the item.
@@ -356,15 +434,18 @@ public:
             Durability(slot) >= item->maxDurability)
             return false;
 
-        m_durability[DurabilityIndex(*item)] = item->maxDurability;
+        auto *owned = FindMutableEquipment(EquippedInstance(slot));
+        if (!owned)
+            return false;
+        owned->durability = item->maxDurability;
         return true;
     }
 
     float ItemLevel() const
     {
         float result = 0;
-        for (const auto &item : m_equipment)
-            if (item)
+        for (int slot = 0; slot < EquipmentSlotCount; ++slot)
+            if (const auto *item = Equipped(slot))
                 result += item->itemLevel;
         return result;
     }
@@ -376,18 +457,17 @@ public:
     }
 
 private:
-    static size_t DurabilityIndex(const EquipmentDefinition &item)
+    EquipmentInstance *FindMutableEquipment(std::uint64_t instance)
     {
-        return item.kind == EquipmentKind::Shield ? 3 + static_cast<size_t>(item.material)
-             : item.kind == EquipmentKind::Sword ? 5 : item.kind == EquipmentKind::Spear ? 6
-             : item.kind == EquipmentKind::Mace ? 1 : item.kind == EquipmentKind::Hammer ? 2 : 0;
+        const auto found = std::find_if(m_ownedEquipment.begin(), m_ownedEquipment.end(),
+            [instance](const EquipmentInstance &item) { return item.instance == instance; });
+        return found == m_ownedEquipment.end() ? nullptr : &*found;
     }
 
-    // Prototype owns one of each weapon and one shield of each material.
-    // Wear belongs to these instances, not to the equipped slot: swapping never repairs.
-    std::array<float, 5 + TestShields.size()> m_durability{};
+    std::vector<EquipmentInstance> m_ownedEquipment;
+    std::uint64_t m_nextEquipment = 1;
     std::array<std::array<float, static_cast<size_t>(Stat::Count)>, static_cast<size_t>(Source::Count)> m_values{};
 
-    std::array<std::optional<EquipmentDefinition>, EquipmentSlotCount> m_equipment{};
+    std::array<std::uint64_t, EquipmentSlotCount> m_equipment{};
 };
 }

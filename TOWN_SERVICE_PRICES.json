@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "reviewedOn": "2026-10-22",
+  "reviewedOn": "2026-10-23",
   "unit": "스톤",
-  "scope": "상점 식량·포션 및 초기 장비 수리. 원작 번역 본문 참고가, 사용자 지정가, 임시값을 분리. 장비 매매는 미구현.",
+  "scope": "잡화점 식량·마법 상점 포션·무기점/방어구점 장비 구매/판매·대장간 수리. 원작 번역 본문 참고가, 사용자 지정가, 임시값을 분리.",
   "evidenceLevel": "공개 영문 소설 번역 본문에서 금액과 맥락 대조. 공식 한국어 연재 원문/공식 설정집 검증 아님. 회차는 열람 사이트 번호.",
   "sources": {
     "satiety6": {"url": "https://freewebnovel.com/novel/surviving-the-game-as-a-barbarian/chapter-6", "finding": "던전 앤 스톤 게임의 포만감은 미궁에서만 활성화되며 식사로 충족. 현실화된 세계에서는 갈증도 별도로 묘사. 감소율·낮음/0의 수치 공식은 이 장면에서 확인하지 못함."},
@@ -27,7 +27,7 @@
     "reason": "사용자가 내구도 0에서 완전 수리 시 원래 가격의 절반으로 확정. 원작 부식 수리 사례 12.5%를 일반화한 공식이 아님.",
     "reference": "repair72",
     "replacementValues": {"Axe": 300000, "Mace": 250000, "Hammer": 300000, "Sword": 300000, "Spear": 250000, "IronShield": 10000, "SteelShield": 300000},
-    "replacementValueMeaning": "사용자 지정: 강철 검·도끼 30만, 창·메이스 25만. 기존 강철 망치·방패 30만 유지. 철 방패 옵션 기준가 1만은 기존 임시값. 실제 장비 매매 품목/원작 확정가/레벨 비례 공식이 아님."
+    "replacementValueMeaning": "전문점 구매가와 수리 기준가에 공통 사용. 사용자 지정: 강철 검·도끼 30만, 창·메이스 25만. 강철 망치·방패 30만 유지. 철 방패 1만은 기존 임시값. 원작 확정가/레벨 비례 공식이 아님."
   },
   "satiety": {
     "maximum": 100, "mealThreshold": 30, "gameMinutesPerMeal": 480, "lossPerMeal": 70,
@@ -37,5 +37,14 @@
     "starvingDamageIntervalStatus": "user-defined-one-game-minute",
     "scope": "미궁 생존 플레이만 감소/피해/감속. 도시·관찰·지도 일시정지 중 감소/피해 없음. 도시 왕복/미궁 재입장으로 충전되지 않음."
   },
-  "limits": {"stackPerGood": 99, "shopSupply": "unlimited-prototype", "diskSave": false, "equipmentTrade": false, "magicStoneSale": "exchange-only", "instantHealing": "prototype-not-novel-mechanics"}
+  "equipmentTrade": {
+    "shops": {"Weapons": ["Axe", "Mace", "Hammer", "Sword", "Spear"], "Armor": ["IronShield", "SteelShield"], "General": ["RockBread", "Jerky"], "Potions": ["MinorPotion", "StandardPotion"]},
+    "buyPriceReference": "repair.replacementValues",
+    "resaleStatus": "estimated", "resalePercent": 40,
+    "resaleFormula": "max(1, floor(구매 기준가 * 0.40 * 현재 내구도 / 최대 내구도))",
+    "resaleReason": "원작의 정률 매입 공식 미확인. 기존 소모품 40% 임시 매입률을 확장하고 내구도에 비례. 수리로 얻는 매입가 상승보다 수리비가 높아 차익 없음.",
+    "capacity": 64, "duplicates": "distinct-stable-instance-ids-and-durability", "equippedSale": "unequip-sold-instance-only",
+    "starter": "one-steel-axe-only", "freeEquipmentCycle": false, "armorScope": "shields-only-no-new-body-armor"
+  },
+  "limits": {"stackPerGood": 99, "shopSupply": "unlimited-prototype", "diskSave": false, "equipmentTrade": true, "magicStoneSale": "exchange-only", "instantHealing": "prototype-not-novel-mechanics"}
 }

@@ -401,7 +401,7 @@ private:
     bool m_playerKnockbackThisFrame = false;
     float m_playerKnockbackScale = 1.f, m_shieldResponseTime = 0;
     void ReceiveMonsterAttack(const CaveMonster &monster);
-    void CycleTestEquipment(bool material);
+    void EquipInventoryItem(bool remove);
     void DrawShieldDefenseRange();
     void DrawShieldHud();
     void StartPlayerHitResponse(const CaveMonster &monster, int damage);
@@ -552,13 +552,28 @@ private:
     std::wstring m_dialogueRole, m_dialogueText;
     enum class TownService { None, Shop, Repair };
     TownService m_townService = TownService::None;
+    ShopKind m_serviceShop = ShopKind::None;
     int m_serviceSelection = 0;
+    int m_servicePage = 0;
+    std::uint64_t m_serviceInstance = 0;
     bool m_serviceSelling = false;
     std::wstring m_serviceResult;
     bool TownServiceAvailable() const;
     void ConfirmTownService();
     void DrawTownService();
     void UseInventoryGood(TownGoods::Id id);
+    struct ServiceOffer
+    {
+        TownGoods::Id good = TownGoods::Id::Count;
+        PlayerStatus::GearId gear = PlayerStatus::GearId::Count;
+        std::uint64_t instance = 0;
+    };
+    std::vector<ServiceOffer> TownServiceOffers() const;
+    void SelectServiceRow(int row);
+    void ChangeServicePage(int direction);
+    bool m_inventoryGearOpen = false;
+    int m_gearPage = 0;
+    std::uint64_t m_selectedEquipment = 0;
     float m_playerSpeedMultiplier = 1.f;
 
     struct TransportStop

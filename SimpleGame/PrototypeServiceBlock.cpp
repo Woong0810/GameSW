@@ -51,6 +51,9 @@ void PrototypeWorld::BuildServiceBlock()
                        symbol == Sign::Mug ? BuildingUse::Inn : BuildingUse::Shop);
         if (symbol == Sign::Flask)
             m_buildingInstances.back().placement.serviceOccupation = NpcOccupation::Alchemist;
+        m_buildingInstances.back().placement.shop = symbol == Sign::Sword ? ShopKind::Weapons :
+            symbol == Sign::Shield ? ShopKind::Armor : symbol == Sign::Crystal ? ShopKind::Potions :
+            symbol == Sign::Goods ? ShopKind::General : ShopKind::None;
         const float faceX = p.x - side * 4.25f;
         const auto panel = [&](float u, float y, float width, float height, Color color, float lift = 0.f) {
             const float x = faceX - side * lift;

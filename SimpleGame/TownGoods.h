@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include "ShopKind.h"
 
 // Game estimates/user-defined prices, NOT canonical shop prices. See TOWN_SERVICES.md.
 namespace TownGoods
@@ -32,8 +33,15 @@ inline const Definition *Find(Id id)
     return index < Catalog.size() ? &Catalog[index] : nullptr;
 }
 
+inline bool SoldAt(Id id, ShopKind shop)
+{
+    const auto *item = Find(id);
+    return item && ((shop == ShopKind::General && item->satiety > 0) ||
+                    (shop == ShopKind::Potions && item->healing > 0));
+}
+
 // User-defined steel starter values; optional iron shield retains its prototype estimate.
-// These are repair bases, not actual gear-sale offers.
+// Shared by specialized shop purchase prices and repair bases.
 inline constexpr std::int64_t AxeValue = 300000, MaceValue = 250000, HammerValue = 300000;
 inline constexpr std::int64_t SwordValue = 300000, SpearValue = 250000;
 inline constexpr std::int64_t IronShieldValue = 10000, SteelShieldValue = 300000;

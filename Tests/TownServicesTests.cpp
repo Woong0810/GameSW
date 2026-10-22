@@ -52,6 +52,9 @@ int main()
 
     // Distinct instances: new weapon swaps must not alias the axe's durability.
     using namespace PlayerStatus;
+    assert(stats.AddEquipment(GearId::Sword));
+    assert(stats.AddEquipment(GearId::Spear));
+    assert(stats.AddEquipment(GearId::SteelShield));
     assert(stats.Equip(MainHandSlot, &TestSword));
     stats.Wear(MainHandSlot, 10);
     assert(stats.Equip(MainHandSlot, &TestSpear));

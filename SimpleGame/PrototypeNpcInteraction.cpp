@@ -183,10 +183,15 @@ void PrototypeWorld::InteractNpc()
         m_dialogueNpc = target;
         m_dialoguePage = 0;
         m_dialogueRole = Profile(*found);
+        if (found->shop != ShopKind::None)
+            m_dialogueRole += std::wstring(L" · ") + ShopName(found->shop);
         m_dialogueText = Greeting(*found);
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
                         : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair : TownService::None;
         m_serviceSelection = 0;
+        m_serviceShop = found->shop;
+        m_servicePage = 0;
+        m_serviceInstance = 0;
         m_serviceSelling = false;
         m_serviceResult.clear();
         CancelPlayerAttack();
@@ -206,7 +211,10 @@ void PrototypeWorld::CloseNpcDialogue()
     m_dialogueRole.clear();
     m_dialogueText.clear();
     m_townService = TownService::None;
+    m_serviceShop = ShopKind::None;
     m_serviceSelection = 0;
+    m_servicePage = 0;
+    m_serviceInstance = 0;
     m_serviceSelling = false;
     m_serviceResult.clear();
 }
@@ -250,9 +258,10 @@ void PrototypeWorld::DrawInteractionHud()
         const auto screen = Project({position.x, position.y, position.z});
         const auto npc = std::find_if(m_npcs.begin(), m_npcs.end(),
                                      [&](const NpcState &entry) { return entry.actor == m_nearbyNpc; });
-        const wchar_t *prompt = npc != m_npcs.end() && npc->occupation == NpcOccupation::Merchant ? L"F 상점 거래"
+        const std::wstring prompt = npc != m_npcs.end() && npc->occupation == NpcOccupation::Merchant
+                                   ? std::wstring(L"F ") + ShopName(npc->shop) + L" 거래"
                                : npc != m_npcs.end() && npc->occupation == NpcOccupation::Blacksmith ? L"F 장비 수리"
                                : L"F 말 걸기";
-        m_renderer.Text(screen.x - 45 * u, screen.y, prompt, {1, .85f, .4f, 1}, 17 * u, 160 * u);
+        m_renderer.Text(screen.x - 45 * u, screen.y, prompt, {1, .85f, .4f, 1}, 17 * u, 260 * u);
     }
 }

@@ -92,7 +92,8 @@ for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrys
     assert.ok(!code.includes('m_survival = {}')); // no hunger refill on rebuild/expedition
 }
 const stats = read('SimpleGame/PlayerStats.h');
-assert.ok(stats.includes('EquipmentKind::Sword ? 5 : item.kind == EquipmentKind::Spear ? 6'));
+assert.ok(stats.includes('std::vector<EquipmentInstance> m_ownedEquipment'));
+assert.ok(stats.includes('FindMutableEquipment(EquippedInstance(slot))'));
 assert.ok(stats.includes('main->kind != EquipmentKind::Mace && main->kind != EquipmentKind::Hammer'));
 const mesh = read('SimpleGame/PrototypeGearModel.h');
 const renderer = read('SimpleGame/PrototypeRenderer.h');

@@ -107,8 +107,8 @@ void PrototypeWorld::DrawInventoryStatus()
                      StatNumber(shield ? shield->maxDurability : 0.f), gold, 12, 304);
     if (!m_exchangeOpen)
     {
-        button(Layout::EquipmentButton(0), L"테스트: 조합 변경", false);
-        button(Layout::EquipmentButton(1), L"테스트: 방패 소재", false);
+        button(Layout::EquipmentButton(0), L"소지장비 목록", m_inventoryGearOpen && m_statusGroup < 0);
+        button(Layout::EquipmentButton(1), L"식량 / 포션", !m_inventoryGearOpen && m_statusGroup < 0);
     }
 
     text(374, 59, L"상태", gold, 18, 220);
@@ -247,10 +247,40 @@ void PrototypeWorld::DrawInventoryStatus()
                  muted, 12);
         }
     }
+    else if (m_inventoryGearOpen)
+    {
+        text(658, 62, L"소지장비 · " + std::to_wstring(m_playerStats.OwnedEquipment().size()) + L" / 64", gold, 20);
+        button(Layout::Category(false), L"식량 / 포션", false);
+        button(Layout::Category(true), L"소지장비", true);
+        const auto &owned = m_playerStats.OwnedEquipment();
+        const int last = owned.empty() ? 0 : static_cast<int>((owned.size() - 1) / 4);
+        m_gearPage = (std::clamp)(m_gearPage, 0, last);
+        for (int i = 0; i < 4; ++i)
+        {
+            const size_t at = static_cast<size_t>(m_gearPage * 4 + i);
+            if (at >= owned.size()) break;
+            const auto &gear = owned[at];
+            const auto *definition = GearDefinition(gear.id);
+            const auto row = Layout::GearRow(i);
+            frame(row, gear.instance == m_selectedEquipment ? Color{.26f,.23f,.19f,1} : dark);
+            text(row.x + 8, row.y + 4, std::wstring(definition->name) + L" #" + std::to_wstring(gear.instance) +
+                (m_playerStats.IsEquipped(gear.instance) ? L" [착용]" : L""), white, 14, 494);
+            text(row.x + 8, row.y + 26, L"내구도 " + StatNumber(gear.durability) + L"/" + StatNumber(definition->maxDurability) +
+                L" · Lv " + StatNumber(definition->itemLevel), muted, 12, 494);
+        }
+        if (owned.empty()) text(658, 164, L"장비가 없습니다. 무기점·방어구점에서 구매하세요.", muted, 14);
+        button(Layout::GearEquip(), L"선택 장비 착용", false);
+        button(Layout::GearRemove(), L"선택 장비 해제", false);
+        button(Layout::GearPrevious(), L"이전", false);
+        button(Layout::GearNext(), L"다음", false);
+        text(840, 470, std::to_wstring(m_gearPage + 1) + L" / " + std::to_wstring(last + 1) + L" · 휠로 이동", muted, 13, 300);
+        text(658, 498, L"방패는 단독 / 메이스 / 망치만 허용 · 교체 시 내구도 유지", muted, 12);
+    }
     else
     {
         text(658, 62, L"소지품 · 식량 / 회복 포션", gold, 20);
-        text(658, 109, L"육체·정신·이능 옆 + 버튼을 누르세요.", white, 16);
+        button(Layout::Category(false), L"식량 / 포션", true);
+        button(Layout::Category(true), L"소지장비", false);
         text(658, 145, L"1 / 2 / 3으로도 각 목록을 펼칠 수 있습니다.", muted, 14);
         text(658, 220, L"미궁에서 사용 · 식량: 포만감 / 포션: HP 회복", white, 15);
         text(658, 252, L"해당 수치가 가득 차거나 사망한 상태에서는 소모하지 않습니다.", muted, 13);

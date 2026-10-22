@@ -542,6 +542,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         else
             npc.occupation = AmbientNpcOccupation(i - population.mages - population.facilities, population);
 
+        if (facility && npc.occupation == NpcOccupation::Merchant)
+        {
+            const auto &building = m_buildingInstances[services[serviceOrdinal].building.instance].placement;
+            npc.shop = building.shop == ShopKind::None ? ShopKind::General : building.shop;
+        }
+
         if (!facility && component.empty())
             continue;
         const bool templeProfession = facility &&

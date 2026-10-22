@@ -96,5 +96,11 @@ struct Layout
     {
         return {648, 306.f + item * 48, 510, 42};
     }
+    static Rect Category(bool gear) { return {648.f + (gear ? 180.f : 0.f), 100, 168, 32}; }
+    static Rect GearRow(int row) { return {648, 150.f + row * 58, 510, 48}; }
+    static Rect GearEquip() { return {648, 410, 238, 40}; }
+    static Rect GearRemove() { return {898, 410, 260, 40}; }
+    static Rect GearPrevious() { return {648, 464, 80, 28}; }
+    static Rect GearNext() { return {740, 464, 80, 28}; }
 };
 }

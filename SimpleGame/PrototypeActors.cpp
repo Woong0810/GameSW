@@ -46,6 +46,9 @@ void PrototypeWorld::ResetActors()
     m_selectedStoneGrade = 9;
     m_exchangePolicy = {};
     m_inventoryOpen = m_exchangeOpen = false;
+    m_inventoryGearOpen = false;
+    m_gearPage = 0;
+    m_selectedEquipment = 0;
     m_exchangeGrade = 0;
     m_exchangeActor = 0;
     m_exchangeResult.clear();

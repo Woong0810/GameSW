@@ -38,7 +38,8 @@ for (const name of ['StartingAxe', 'TestMace', 'TestHammer', 'TestSword', 'TestS
     const definition = stats.match(new RegExp(`${name}\\{([^}]+)\\}`));
     assert.ok(definition && definition[1].includes('ShieldDefense::Material::Steel'), name);
 }
-assert.match(read('SimpleGame/PrototypeShield.cpp'), /selectedMaterial = shield[\s\S]*?: static_cast<size_t>\(ShieldDefense::Material::Steel\)/);
+assert.ok(read('SimpleGame/PrototypeShield.cpp').includes('m_playerStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment)'));
+assert.ok(!read('SimpleGame/PrototypeShield.cpp').includes('AddEquipment('));
 assert.ok(inventory.includes('{9, 18 + i % 5}'));
 assert.ok(inventory.includes('{8, 95}') && inventory.includes('{8, 105}'));
 const drops = read('SimpleGame/PrototypeCrystalCave.cpp');
@@ -133,7 +134,7 @@ for (const text of ['m_goods = {}', 'TownGoods::Find(id)', 'count >= TownGoods::
     'max)() - item->sellPrice', 'hp <= 0', 'hp >= maximumHp', '(std::min)(maximumHp - hp, item->healing)'])
     assert.ok(inventory.includes(text), text);
 assert.ok(inventory.indexOf('m_stones < item->buyPrice') < inventory.indexOf('m_stones -= item->buyPrice'));
-assert.ok(stats.includes('m_durability[DurabilityIndex(*item)] = item->maxDurability'));
+assert.ok(stats.includes('owned->durability = item->maxDurability'));
 for (const text of ['!TownServiceAvailable()', 'CanTalkTo(*npc)', 'NpcOccupation::Merchant',
     'NpcOccupation::Blacksmith', 'auto repaired = m_playerStats;', '!m_inventory.Spend(*quote)',
     'm_playerStats = repaired', 'm_inventory.BuyGood(item.id)', 'm_inventory.SellGood(item.id)',

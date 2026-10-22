@@ -50,6 +50,7 @@ public:
     size_t Count(int grade = 0) const;
     bool AddMagicStone(MagicStoneItem item);
     bool Spend(StoneAmount amount);
+    bool Credit(StoneAmount amount);
     unsigned GoodCount(TownGoods::Id id) const;
     TradeStatus BuyGood(TownGoods::Id id);
     TradeStatus SellGood(TownGoods::Id id);
