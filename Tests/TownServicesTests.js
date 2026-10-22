@@ -29,8 +29,20 @@ for (const [i, item] of catalog.entries()) {
     assert.equal(item.sell * 100n, item.buy * BigInt(prices.resale.percent));
     assert.ok(prices.sources[evidence.reference]);
 }
-assert.equal(prices.repair.status, 'estimated');
-assert.equal(prices.repair.fullRepairPercent, 20);
+assert.equal(prices.repair.status, 'user-defined');
+const repairPercent = +goods.match(/FullRepairPercent = (\d+)/)[1];
+assert.equal(repairPercent, 50);
+assert.equal(prices.repair.fullRepairPercent, repairPercent);
+for (const name of ['StartingAxe', 'TestMace', 'TestHammer']) {
+    const definition = stats.match(new RegExp(`${name}\\{([^}]+)\\}`));
+    assert.ok(definition && definition[1].includes('ShieldDefense::Material::Steel'), name);
+}
+assert.match(read('SimpleGame/PrototypeShield.cpp'), /selectedMaterial = shield[\s\S]*?: static_cast<size_t>\(ShieldDefense::Material::Steel\)/);
+assert.ok(inventory.includes('{9, 18 + i % 5}'));
+assert.ok(inventory.includes('{8, 95}') && inventory.includes('{8, 105}'));
+const drops = read('SimpleGame/PrototypeCrystalCave.cpp');
+assert.match(drops, /if \(monster.spawn.grade != 9\)\s*return;/);
+assert.ok(drops.includes('18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)'));
 const stackLimit = +goods.match(/StackLimit = (\d+)/)[1];
 assert.equal(stackLimit, prices.limits.stackPerGood);
 const maximum = (1n << 63n) - 1n;
@@ -89,12 +101,12 @@ for (let i = 0; i < 5000; ++i) {
 function repairPrice(replacement, current, max) {
     if (replacement <= 0 || replacement > 1e9 || !Number.isFinite(current) || !Number.isFinite(max) ||
         max <= 0 || current < 0 || current > max) return null;
-    return current === max ? 0 : Math.max(1, Math.ceil(replacement * .01 * 20 * ((max - current) / max)));
+    return current === max ? 0 : Math.max(1, Math.ceil(replacement * .01 * repairPercent * ((max - current) / max)));
 }
 for (const [kind, value] of Object.entries(prices.repair.replacementValues)) {
     assert.ok(goods.includes(`${kind}Value = ${value}`));
-    assert.equal(repairPrice(value, 0, 100), value / 5);
-    assert.equal(repairPrice(value, 50, 100), value / 10);
+    assert.equal(repairPrice(value, 0, 100), value / 2);
+    assert.equal(repairPrice(value, 50, 100), value / 4);
     assert.equal(repairPrice(value, 100, 100), 0);
     let previous = Infinity;
     for (let i = 0; i <= 1000; ++i) {
@@ -106,14 +118,14 @@ for (const [current, max] of [[-1, 100], [101, 100], [NaN, 100], [0, NaN], [0, 0
     assert.equal(repairPrice(8000, current, max), null);
 // Insufficient repair funds and a stale/repeated full-health quote cannot spend currency.
 function repair(wallet, current) {
-    const cost = repairPrice(8000, current, 100);
+    const cost = repairPrice(prices.repair.replacementValues.Axe, current, 100);
     if (cost === null || cost === 0 || BigInt(cost) > wallet) return { wallet, current };
     return { wallet: wallet - BigInt(cost), current: 100 };
 }
-assert.deepEqual(repair(799n, 50), { wallet: 799n, current: 50 });
-assert.deepEqual(repair(800n, 50), { wallet: 0n, current: 100 });
-assert.deepEqual(repair(800n, 100), { wallet: 800n, current: 100 });
-assert.deepEqual(repair(1600n, 0), { wallet: 0n, current: 100 });
+assert.deepEqual(repair(62499n, 50), { wallet: 62499n, current: 50 });
+assert.deepEqual(repair(62500n, 50), { wallet: 0n, current: 100 });
+assert.deepEqual(repair(62500n, 100), { wallet: 62500n, current: 100 });
+assert.deepEqual(repair(125000n, 0), { wallet: 0n, current: 100 });
 // Production contract checks; a model alone must not be presented as executing the C++ implementation.
 for (const text of ['m_goods = {}', 'TownGoods::Find(id)', 'count >= TownGoods::StackLimit',
     'm_stones < item->buyPrice', 'm_stones -= item->buyPrice', 'm_stones += item->sellPrice',

@@ -391,14 +391,14 @@ void PrototypeWorld::DrawTownService()
                                     : std::nullopt;
             const auto label = std::to_wstring(i + 1) + L" · " + (item ? item->name : L"착용 장비 없음") +
                 (item ? L" / 내구도 " + DurabilityText(m_playerStats.Durability(slot)) + L"/" + DurabilityText(item->maxDurability) : L"") +
-                (quote ? L" / " + std::to_wstring(*quote) + L"스톤 [임시 견적]" : L"");
+                (quote ? L" / " + std::to_wstring(*quote) + L"스톤 [수리비]" : L"");
             button(TownServiceUi::Row(i), label, m_serviceSelection == i);
         }
         text(110, 319, L"선택한 장비만 최대 내구도로 수리 · 정상 장비는 비용/변화 없음 · 내구도 0도 수리 가능", muted, 14);
         button(TownServiceUi::Confirm(), L"F 선택 장비 수리", true);
     }
     text(110, 426, m_serviceResult, gold, 16);
-    text(110, 475, L"가격·회복량·수리 공식은 임시 게임 수치입니다. 원작 확정 가격표가 아닙니다.", muted, 14);
+    text(110, 475, L"포션 가격·회복량은 임시값이며, 완전 수리비는 장비 기준가의 50%입니다.", muted, 14);
     text(110, 503, L"1 / 2 또는 행 클릭 → F / 확인 버튼 · 포션 종류별 최대 99개 · 상점 공급 제한 없음(임시)", muted, 13);
 }
 

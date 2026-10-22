@@ -65,7 +65,8 @@ void PrototypeWorld::CycleTestEquipment(bool material)
     else
     {
         const auto kind = m_playerStats.WeaponKind();
-        const size_t selectedMaterial = shield ? static_cast<size_t>(shield->material) : 0;
+        const size_t selectedMaterial = shield ? static_cast<size_t>(shield->material)
+                                              : static_cast<size_t>(ShieldDefense::Material::Steel);
         // Explicit test loadouts; general Equip() still rejects illegal combinations.
         m_playerStats.Equip(MainHandSlot, nullptr);
         m_playerStats.Equip(OffHandSlot, nullptr);

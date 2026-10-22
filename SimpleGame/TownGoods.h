@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <optional>
 
-// Game estimates, NOT canonical shop prices. Evidence and limitations: TOWN_SERVICES.md.
+// Game estimates/user-defined prices, NOT canonical shop prices. See TOWN_SERVICES.md.
 namespace TownGoods
 {
 enum class Id { MinorPotion, StandardPotion, Count };
@@ -30,10 +30,11 @@ inline const Definition *Find(Id id)
     return index < Catalog.size() ? &Catalog[index] : nullptr;
 }
 
-// Estimated replacement values for the existing prototype equipment, not actual gear-sale offers.
-inline constexpr std::int64_t AxeValue = 8000, MaceValue = 10000, HammerValue = 12000;
-inline constexpr std::int64_t IronShieldValue = 10000, SteelShieldValue = 18000;
-inline constexpr int FullRepairPercent = 20;
+// User-defined steel starter values; optional iron shield retains its prototype estimate.
+// These are repair bases, not actual gear-sale offers.
+inline constexpr std::int64_t AxeValue = 250000, MaceValue = 250000, HammerValue = 300000;
+inline constexpr std::int64_t IronShieldValue = 10000, SteelShieldValue = 300000;
+inline constexpr int FullRepairPercent = 50;
 
 inline std::optional<std::int64_t> RepairPrice(std::int64_t replacement, float current, float maximum)
 {

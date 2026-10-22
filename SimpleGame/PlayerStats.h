@@ -171,9 +171,12 @@ struct EquipmentDefinition
     float maxDurability = 100.f;
 };
 
-inline constexpr EquipmentDefinition StartingAxe{L"바바리안 초기 도끼", BarbarianStartingItemLevel, 10.f};
-inline constexpr EquipmentDefinition TestMace{L"테스트 메이스", 24.f, 10.f, EquipmentKind::Mace};
-inline constexpr EquipmentDefinition TestHammer{L"테스트 망치", 24.f, 10.f, EquipmentKind::Hammer};
+inline constexpr EquipmentDefinition StartingAxe{L"바바리안 강철 도끼", BarbarianStartingItemLevel, 10.f,
+                                                EquipmentKind::Axe, ShieldDefense::Material::Steel};
+inline constexpr EquipmentDefinition TestMace{L"바바리안 강철 메이스", 24.f, 10.f, EquipmentKind::Mace,
+                                             ShieldDefense::Material::Steel};
+inline constexpr EquipmentDefinition TestHammer{L"바바리안 강철 망치", 24.f, 10.f, EquipmentKind::Hammer,
+                                               ShieldDefense::Material::Steel};
 inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
     {L"철 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
     {L"강철 방패", 32.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}

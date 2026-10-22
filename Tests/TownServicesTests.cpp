@@ -28,11 +28,16 @@ int main()
     assert(inventory.GoodCount(Id::Count) == 0);
 
     PlayerStatus::Stats stats;
+    assert(PlayerStatus::StartingAxe.material == ShieldDefense::Material::Steel);
+    assert(PlayerStatus::TestMace.material == ShieldDefense::Material::Steel);
+    assert(PlayerStatus::TestHammer.material == ShieldDefense::Material::Steel);
+    assert(PlayerStatus::StartingAxe.itemLevel == 24 && PlayerStatus::TestMace.itemLevel == 24 &&
+           PlayerStatus::TestHammer.itemLevel == 24 && PlayerStatus::TestShields[1].itemLevel == 32);
     const int slot = PlayerStatus::MainHandSlot;
     assert(!stats.Repair(slot));
     stats.Wear(slot, 50);
     const auto price = TownGoods::RepairPrice(TownGoods::AxeValue, stats.Durability(slot), 100);
-    assert(price && *price == 800);
+    assert(price && *price == 62500);
     assert(stats.Repair(slot) && stats.Durability(slot) == 100);
     stats.Wear(slot, 10000);
     assert(stats.Durability(slot) == 0);

@@ -16,13 +16,13 @@
   ],
   "resale": {"percent": 40, "status": "estimated", "reason": "확인된 고정 매입률 없음. 되팔기 차익 방지를 위한 임시 상점 매입 비율."},
   "repair": {
-    "status": "estimated",
-    "fullRepairPercent": 20,
-    "formula": "손실률 = (최대 내구도 - 현재 내구도) / 최대 내구도; 견적 = ceil(추정 교체가 * 0.20 * 손실률). 손상 장비 최소 1, 정상 장비 0.",
-    "reason": "특수 부식 수리 사례로 손상과 장비 가치가 비용에 관여함을 참고. 해당 사례 12.5%를 공식으로 일반화하지 않고 완전 소모 복구율 20%를 임시 게임 규칙으로 별도 설정.",
+    "status": "user-defined",
+    "fullRepairPercent": 50,
+    "formula": "손실률 = (최대 내구도 - 현재 내구도) / 최대 내구도; 견적 = ceil(장비 기준가 * 0.50 * 손실률). 손상 장비 최소 1, 정상 장비 0.",
+    "reason": "사용자가 내구도 0에서 완전 수리 시 원래 가격의 절반으로 확정. 원작 부식 수리 사례 12.5%를 일반화한 공식이 아님.",
     "reference": "repair72",
-    "replacementValues": {"Axe": 8000, "Mace": 10000, "Hammer": 12000, "IronShield": 10000, "SteelShield": 18000},
-    "replacementValueMeaning": "현재 저레벨 프로토타입 장비를 위한 추정 기준가이며 실제 상점 판매 품목/원작 확정가가 아님. 아이템 레벨당 가격 공식을 주장하지 않음."
+    "replacementValues": {"Axe": 250000, "Mace": 250000, "Hammer": 300000, "IronShield": 10000, "SteelShield": 300000},
+    "replacementValueMeaning": "강철 도끼·메이스·망치·강철 방패는 사용자 요청 범위 25~30만 스톤으로 배정. 별도 철 방패 옵션의 기준가 1만은 기존 임시값 유지. 실제 장비 판매 품목/원작 확정가 또는 아이템 레벨 비례 공식이 아님."
   },
   "limits": {"stackPerGood": 99, "shopSupply": "unlimited-prototype", "diskSave": false, "equipmentTrade": false, "magicStoneSale": "exchange-only", "instantHealing": "prototype-not-novel-mechanics"}
 }
