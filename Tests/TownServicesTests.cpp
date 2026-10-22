@@ -75,12 +75,14 @@ int main()
     assert(hunger.Satiety() == 100 && hp == 100);
     hunger.Advance(100 * 480. / 70, true, hp, 100);
     assert(hunger.Satiety() < 1e-7 && hp == 100); // no damage before time actually spent empty
-    hunger.Advance(10, true, hp, 100);
+    hunger.Advance(.9, true, hp, 100);
+    assert(hp == 100);
+    hunger.Advance(.1, true, hp, 100);
     assert(hp == 99);
     assert(hunger.Eat(35) && hunger.Satiety() == 35);
     hunger.Advance(100000, true, hp, 100);
     assert(hp == 0);
-    hunger.Advance(10, true, hp, 100);
+    hunger.Advance(1, true, hp, 100);
     assert(hp == 0);
 
     inventory.ResetPrototype();

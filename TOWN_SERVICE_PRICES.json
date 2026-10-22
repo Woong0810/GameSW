@@ -33,7 +33,8 @@
     "maximum": 100, "mealThreshold": 30, "gameMinutesPerMeal": 480, "lossPerMeal": 70,
     "rateStatus": "user-defined-three-meals-per-game-day", "reference": "satiety6",
     "penaltyStatus": "estimated-not-verified-in-novel", "hungryMovementScale": 0.9,
-    "starvingMovementScale": 0.75, "starvingDamageFraction": 0.01, "starvingDamageIntervalGameMinutes": 10,
+    "starvingMovementScale": 0.75, "starvingDamageFraction": 0.01, "starvingDamageIntervalGameMinutes": 1,
+    "starvingDamageIntervalStatus": "user-defined-one-game-minute",
     "scope": "미궁 생존 플레이만 감소/피해/감속. 도시·관찰·지도 일시정지 중 감소/피해 없음. 도시 왕복/미궁 재입장으로 충전되지 않음."
   },
   "limits": {"stackPerGood": 99, "shopSupply": "unlimited-prototype", "diskSave": false, "equipmentTrade": false, "magicStoneSale": "exchange-only", "instantHealing": "prototype-not-novel-mechanics"}

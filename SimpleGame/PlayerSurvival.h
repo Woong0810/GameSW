@@ -9,7 +9,7 @@ namespace PlayerSurvival
 // Three meals per game day: 100 -> 30 over 8 game hours, independent of real-time day length.
 inline constexpr double Maximum = 100, LowThreshold = 30;
 inline constexpr double GameMinutesPerMeal = 1440. / 3., LossPerMeal = Maximum - LowThreshold;
-inline constexpr double DamageInterval = 10, DamageFraction = .01; // game minutes, not wall seconds
+inline constexpr double DamageInterval = 1, DamageFraction = .01; // user-defined game-minute interval
 enum class Hunger { Fed, Hungry, Starving };
 
 class State

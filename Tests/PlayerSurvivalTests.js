@@ -20,7 +20,9 @@ assert.equal(rules.lossPerMeal, 70);
 assert.ok(header.includes('GameMinutesPerMeal = 1440. / 3.'));
 assert.ok(header.includes('LossPerMeal / GameMinutesPerMeal'));
 assert.ok(header.includes('Maximum = 100, LowThreshold = 30'));
-assert.ok(header.includes('DamageInterval = 10, DamageFraction = .01'));
+assert.equal(rules.starvingDamageIntervalGameMinutes, 1);
+assert.equal(rules.starvingDamageIntervalStatus, 'user-defined-one-game-minute');
+assert.ok(header.includes('DamageInterval = 1, DamageFraction = .01'));
 class Survival {
     constructor() { this.satiety = rules.maximum; this.emptyMinutes = 0; this.hp = 100; }
     advance(minutes, active = true, maxHp = 100) {
@@ -58,16 +60,17 @@ for (const realSecondsPerDay of [600, 720, 1440, 3600]) {
 for (const invalid of [-1, 0, NaN, Infinity]) hunger.advance(invalid);
 hunger.advance(1440, false); close(hunger.satiety, 100);
 const toEmpty = 100*480/70;
-hunger.advance(toEmpty+9); assert.equal(hunger.hp, 100);
-hunger.advance(1); assert.equal(hunger.hp, 99);
+hunger.advance(toEmpty+.9); assert.equal(hunger.hp, 100);
+hunger.advance(.1); assert.equal(hunger.hp, 99);
+hunger.advance(.6); assert.equal(hunger.hp, 99);
 hunger.eat(35); close(hunger.satiety, 35);
-hunger.advance(35*480/70+9); assert.equal(hunger.hp, 99); // eating cleared old fractional timer
-hunger.advance(1); assert.equal(hunger.hp, 98);
+hunger.advance(35*480/70+.9); assert.equal(hunger.hp, 99); // eating cleared old fractional timer
+hunger.advance(.1); assert.equal(hunger.hp, 98);
 hunger.advance(1e6); assert.equal(hunger.hp, 0);
 hunger.advance(480); assert.equal(hunger.hp, 0);
 for (const fps of [10, 30, 60, 144]) {
     const sliced = new Survival(), whole = new Survival();
-    const seconds = 600, minutesPerSecond = 2;
+    const seconds = 350, minutesPerSecond = 2; // empty but still alive, so timing differences cannot hide at HP 0
     whole.advance(seconds*minutesPerSecond);
     for (let i = 0; i < seconds*fps; ++i) sliced.advance(minutesPerSecond/fps);
     close(sliced.satiety, whole.satiety); assert.equal(sliced.hp, whole.hp);
