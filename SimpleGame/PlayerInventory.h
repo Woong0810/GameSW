@@ -1,6 +1,7 @@
 #pragma once
 
 #include "TownGoods.h"
+#include "PlayerSurvival.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -53,6 +54,9 @@ public:
     TradeStatus BuyGood(TownGoods::Id id);
     TradeStatus SellGood(TownGoods::Id id);
     bool UseGood(TownGoods::Id id, int &hp, int maximumHp);
+    bool EatGood(TownGoods::Id id);
+    const PlayerSurvival::State &Survival() const { return m_survival; }
+    void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp);
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 
@@ -60,4 +64,5 @@ private:
     StoneAmount m_stones = 0;
     std::vector<MagicStoneItem> m_magicStones;
     std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
+    PlayerSurvival::State m_survival;
 };

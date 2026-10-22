@@ -85,6 +85,9 @@ void PrototypeWorld::DrawInventoryStatus()
                     {.67f, .69f, .72f, 1});
             else if (kind == EquipmentKind::Mace)
                 m_renderer.Ellipse(point(sx + 18, sy + 8), 8 * u, 8 * u, {.67f,.69f,.72f,1});
+            else if (kind == EquipmentKind::Sword || kind == EquipmentKind::Spear)
+                m_renderer.Polygon({point(sx + 10, sy + 2), point(sx + 12, sy + 16),
+                    point(sx + 23, sy + 21), point(sx + 20, sy + 9)}, {.73f,.77f,.82f,1});
             else
                 rect({sx + 7, sy + 3, 23, 12}, {.67f,.69f,.72f,1});
         }
@@ -120,7 +123,9 @@ void PrototypeWorld::DrawInventoryStatus()
     }
     const int hp = m_crystalCave ? m_cavePlayerHp : m_playerStats.MaxHp();
     text(374, 211, L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()), green, 15, 234);
-    text(374, 235, L"기력 최대 " + std::to_wstring(m_playerStats.MaxStamina()) + L" · 소모 미구현", muted, 12, 234);
+    text(374, 235, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
+        L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),
+        m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Fed ? muted : gold, 12, 234);
     text(374, 253, L"영혼력 " + StatNumber(m_playerStats.Value(Stat::Soul)) + L" · 소비 미구현", muted, 12, 234);
     text(374, 269, L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개", white, 16, 234);
     text(374, 292, L"소유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤", gold, 15, 234);
@@ -144,14 +149,21 @@ void PrototypeWorld::DrawInventoryStatus()
         const auto cell = Layout::Item(used++);
         const auto count = m_inventory.GoodCount(item.id);
         frame(cell, m_statusGroup < 0 ? Color{.19f, .23f, .22f, 1} : dark);
-        rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
-        rect({cell.x + 18, cell.y + 6, 8, 8}, border);
-        text(cell.x + 2, cell.y + 1, item.id == TownGoods::Id::MinorPotion ? L"하" : L"중", white, 10, 16);
+        if (item.satiety > 0)
+            rect({cell.x + 10, cell.y + 12, 25, 18}, count ? Color{.62f,.39f,.19f,1} : Color{.25f,.21f,.18f,1});
+        else
+        {
+            rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
+            rect({cell.x + 18, cell.y + 6, 8, 8}, border);
+        }
+        const wchar_t *shortName = item.id == TownGoods::Id::MinorPotion ? L"하" :
+            item.id == TownGoods::Id::StandardPotion ? L"중" : item.id == TownGoods::Id::RockBread ? L"빵" : L"육";
+        text(cell.x + 2, cell.y + 1, shortName, white, 10, 16);
         text(cell.x + 20, cell.y + 29, std::to_wstring(count), white, 10, 24);
     }
     for (int slot = used; slot < 20; ++slot)
         frame(Layout::Item(slot), dark);
-    text(374, 518, L"마석: 선택 / 포션: 사용 메뉴 열기", muted, 12, 234);
+    text(374, 518, L"마석: 선택 / 식량·포션: 사용 메뉴", muted, 12, 234);
 
     if (m_exchangeOpen)
     {
@@ -237,17 +249,18 @@ void PrototypeWorld::DrawInventoryStatus()
     }
     else
     {
-        text(658, 62, L"소지품 · 회복 포션", gold, 20);
+        text(658, 62, L"소지품 · 식량 / 회복 포션", gold, 20);
         text(658, 109, L"육체·정신·이능 옆 + 버튼을 누르세요.", white, 16);
         text(658, 145, L"1 / 2 / 3으로도 각 목록을 펼칠 수 있습니다.", muted, 14);
-        text(658, 220, L"미궁에서 HP가 줄었을 때 아래 버튼으로 사용합니다.", white, 15);
-        text(658, 252, L"최대 HP를 넘기지 않으며 정상 HP/사망 시 소모하지 않습니다.", muted, 13);
-        text(658, 284, L"회복량은 임시 게임 수치 · 사용은 즉시 적용됩니다.", muted, 13);
+        text(658, 220, L"미궁에서 사용 · 식량: 포만감 / 포션: HP 회복", white, 15);
+        text(658, 252, L"해당 수치가 가득 차거나 사망한 상태에서는 소모하지 않습니다.", muted, 13);
+        text(658, 284, L"포만감 30 이하: 감속 / 0: 감속 + 지속 HP 손실 (임시)", muted, 13);
         for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
         {
             const auto &item = TownGoods::Catalog[i];
-            button(Layout::GoodUse(static_cast<int>(i)), std::wstring(item.name) + L" 1개 사용 · HP +" +
-                   std::to_wstring(item.healing) + L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)), false);
+            button(Layout::GoodUse(static_cast<int>(i)), std::wstring(item.name) + L" 1개 사용 · " +
+                   (item.satiety > 0 ? L"포만감 +" + std::to_wstring(item.satiety) : L"HP +" + std::to_wstring(item.healing)) +
+                   L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)), false);
         }
     }
 
@@ -270,6 +283,6 @@ void PrototypeWorld::DrawInventoryStatus()
     text(8, 556,
          std::to_wstring(grade) + L"등급 마석 " + std::to_wstring(m_inventory.Count(grade)) + L"개 · 개별 감정가 " +
              std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) +
-             L"스톤 / 포션 아이콘: 사용 메뉴 · 인벤토리는 일시정지가 아닙니다",
+             L"스톤 / 식량·포션 아이콘: 사용 메뉴 · 인벤토리는 일시정지가 아닙니다",
          muted, 13, 1184);
 }

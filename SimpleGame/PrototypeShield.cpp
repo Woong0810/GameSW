@@ -71,6 +71,10 @@ void PrototypeWorld::CycleTestEquipment(bool material)
         m_playerStats.Equip(MainHandSlot, nullptr);
         m_playerStats.Equip(OffHandSlot, nullptr);
         if (kind == EquipmentKind::Hammer)
+            m_playerStats.Equip(MainHandSlot, &TestSword);
+        else if (kind == EquipmentKind::Sword)
+            m_playerStats.Equip(MainHandSlot, &TestSpear);
+        else if (kind == EquipmentKind::Spear)
             m_playerStats.Equip(MainHandSlot, &StartingAxe);
         else
         {

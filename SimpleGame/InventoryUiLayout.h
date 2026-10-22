@@ -94,7 +94,7 @@ struct Layout
 
     static Rect GoodUse(int item)
     {
-        return {648, 386.f + item * 54, 510, 46};
+        return {648, 306.f + item * 48, 510, 42};
     }
 };
 }

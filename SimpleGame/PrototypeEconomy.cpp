@@ -19,6 +19,8 @@ StoneAmount RepairValue(const PlayerStatus::EquipmentDefinition *item)
     case EquipmentKind::Axe: return TownGoods::AxeValue;
     case EquipmentKind::Mace: return TownGoods::MaceValue;
     case EquipmentKind::Hammer: return TownGoods::HammerValue;
+    case EquipmentKind::Sword: return TownGoods::SwordValue;
+    case EquipmentKind::Spear: return TownGoods::SpearValue;
     case EquipmentKind::Shield:
         return item->material == ShieldDefense::Material::Steel ? TownGoods::SteelShieldValue
                                                                : TownGoods::IronShieldValue;
@@ -69,7 +71,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         if (key == 27 || key == 'i')
             CloseNpcDialogue();
-        else if (key == '1' || key == '2')
+        else if (key >= '1' && key <= (m_townService == TownService::Shop ? '4' : '2'))
         {
             m_serviceSelection = key - '1';
             m_serviceResult.clear();
@@ -164,7 +166,8 @@ bool PrototypeWorld::EconomyClick(int x, int y)
             ConfirmTownService();
         else
         {
-            for (int i = 0; i < 2; ++i)
+            const int rows = m_townService == TownService::Shop ? static_cast<int>(TownGoods::Catalog.size()) : 2;
+            for (int i = 0; i < rows; ++i)
                 if (TownServiceUi::Row(i).Contains(px, py))
                 {
                     m_serviceSelection = i;
@@ -248,7 +251,7 @@ bool PrototypeWorld::EconomyClick(int x, int y)
 
     for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
         if (hit(InventoryUi::Layout::Item(slot++)) && !m_exchangeOpen)
-            m_statusGroup = -1; // Potion icons open the consumable details, not a stat row.
+            m_statusGroup = -1; // Consumable icons open their details, not a stat row.
 
     return true;
 }
@@ -283,7 +286,8 @@ void PrototypeWorld::ConfirmTownService()
         CloseNpcDialogue();
         return;
     }
-    if (m_serviceSelection < 0 || m_serviceSelection >= 2)
+    const int rows = m_townService == TownService::Shop ? static_cast<int>(TownGoods::Catalog.size()) : 2;
+    if (m_serviceSelection < 0 || m_serviceSelection >= rows)
         return;
 
     if (m_townService == TownService::Shop)
@@ -300,7 +304,7 @@ void PrototypeWorld::ConfirmTownService()
         else
             m_serviceResult = result == TradeStatus::InsufficientFunds ? L"스톤이 부족합니다."
                               : result == TradeStatus::StackFull ? L"종류별 소지 한도 99개입니다."
-                              : result == TradeStatus::Empty ? L"판매할 포션이 없습니다."
+                              : result == TradeStatus::Empty ? L"판매할 물품이 없습니다."
                               : L"거래할 수 없습니다. 금액과 상품을 확인하세요.";
         return;
     }
@@ -329,9 +333,26 @@ void PrototypeWorld::ConfirmTownService()
 
 void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
 {
-    if (!m_inventoryOpen || m_exchangeOpen || !m_crystalCave || m_observing || !ActorActive(m_playerActor))
+    const auto *item = TownGoods::Find(id);
+    if (!item)
+        return;
+    if (!m_inventoryOpen || m_exchangeOpen || !m_crystalCave || m_observing || !ActorActive(m_playerActor) ||
+        m_cavePlayerHp <= 0)
     {
-        m_systemMessages.Push(L"포션은 미궁에서 부상당했을 때 사용할 수 있습니다.");
+        m_systemMessages.Push(L"식량과 포션은 미궁에서 생존 중일 때만 사용할 수 있습니다.");
+        return;
+    }
+    if (item->satiety > 0)
+    {
+        const double beforeSatiety = m_inventory.Survival().Satiety();
+        if (!m_inventory.EatGood(id))
+        {
+            m_systemMessages.Push(L"식량이 없거나 포만감이 가득 찼습니다.");
+            return;
+        }
+        m_systemMessages.Push(std::wstring(item->name) + L" 섭취 · 포만감 +" +
+            std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety() - beforeSatiety))),
+            SystemMessageKind::Gain);
         return;
     }
     const int before = m_cavePlayerHp;
@@ -360,7 +381,7 @@ void PrototypeWorld::DrawTownService()
     m_renderer.Rect(0, 0, static_cast<float>(m_renderer.Width()), static_cast<float>(m_renderer.Height()),
                     {.015f, .02f, .025f, .7f});
     m_renderer.Rect(layout.X(90), layout.Y(0), 1020 * layout.scale, 540 * layout.scale, dark);
-    text(110, 18, m_townService == TownService::Shop ? L"상점 · 공통 포션 거래 (1차 구현)" : L"대장간 · 착용 장비 수리", gold, 23, 790);
+    text(110, 18, m_townService == TownService::Shop ? L"상점 · 식량 / 포션 거래" : L"대장간 · 착용 장비 수리", gold, 23, 790);
     button(TownServiceUi::Close(), L"ESC / I 닫기", false);
     text(110, 58, m_dialogueRole, muted, 13);
     text(680, 98, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 19, 410);
@@ -373,12 +394,14 @@ void PrototypeWorld::DrawTownService()
         {
             const auto &item = TownGoods::Catalog[i];
             button(TownServiceUi::Row(static_cast<int>(i)), std::to_wstring(i + 1) + L" · " + item.name +
-                   L" / HP +" + std::to_wstring(item.healing) + L" / " +
-                   std::to_wstring(m_serviceSelling ? item.sellPrice : item.buyPrice) + L"스톤 [임시 가격]" +
+                   (item.satiety > 0 ? L" / 포만감 +" + std::to_wstring(item.satiety)
+                                     : L" / HP +" + std::to_wstring(item.healing)) + L" / " +
+                   std::to_wstring(m_serviceSelling ? item.sellPrice : item.buyPrice) +
+                   (item.id == TownGoods::Id::RockBread && !m_serviceSelling ? L"스톤 [본문 참고]" : L"스톤 [임시 가격]") +
                    L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)), m_serviceSelection == static_cast<int>(i));
         }
-        text(110, 319, L"한 번에 1개 거래 · 구매 후 I 인벤토리에서 포션 선택/사용 · 마석은 환전소 이용", muted, 14);
-        button(TownServiceUi::Confirm(), m_serviceSelling ? L"F 선택한 포션 1개 판매" : L"F 선택한 포션 1개 구매", true);
+        text(110, 384, L"한 번에 1개 거래 · I 인벤토리에서 사용 · 식량은 HP를 회복하지 않음 · 마석은 환전소", muted, 14);
+        button(TownServiceUi::Confirm(), m_serviceSelling ? L"F 선택 물품 1개 판매" : L"F 선택 물품 1개 구매", true);
     }
     else
     {
@@ -394,12 +417,12 @@ void PrototypeWorld::DrawTownService()
                 (quote ? L" / " + std::to_wstring(*quote) + L"스톤 [수리비]" : L"");
             button(TownServiceUi::Row(i), label, m_serviceSelection == i);
         }
-        text(110, 319, L"선택한 장비만 최대 내구도로 수리 · 정상 장비는 비용/변화 없음 · 내구도 0도 수리 가능", muted, 14);
+        text(110, 384, L"선택한 장비만 최대 내구도로 수리 · 정상 장비는 비용/변화 없음 · 내구도 0도 수리 가능", muted, 14);
         button(TownServiceUi::Confirm(), L"F 선택 장비 수리", true);
     }
-    text(110, 426, m_serviceResult, gold, 16);
-    text(110, 475, L"포션 가격·회복량은 임시값이며, 완전 수리비는 장비 기준가의 50%입니다.", muted, 14);
-    text(110, 503, L"1 / 2 또는 행 클릭 → F / 확인 버튼 · 포션 종류별 최대 99개 · 상점 공급 제한 없음(임시)", muted, 13);
+    text(110, 464, m_serviceResult, gold, 16);
+    text(110, 497, L"돌빵 구매가만 본문 참고 · 육포 단가/회복량은 임시 · 완전 수리비는 기준가의 50%", muted, 14);
+    text(110, 521, L"숫자 또는 행 클릭 → F / 확인 · 물품별 최대 99개 · 공급 제한 없음(임시) · 장비 매매 미구현", muted, 13);
 }
 
 void PrototypeWorld::ConfirmExchange()

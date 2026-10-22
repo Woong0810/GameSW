@@ -31,13 +31,15 @@ int main()
     assert(PlayerStatus::StartingAxe.material == ShieldDefense::Material::Steel);
     assert(PlayerStatus::TestMace.material == ShieldDefense::Material::Steel);
     assert(PlayerStatus::TestHammer.material == ShieldDefense::Material::Steel);
+    assert(PlayerStatus::TestSword.material == ShieldDefense::Material::Steel);
+    assert(PlayerStatus::TestSpear.material == ShieldDefense::Material::Steel);
     assert(PlayerStatus::StartingAxe.itemLevel == 24 && PlayerStatus::TestMace.itemLevel == 24 &&
            PlayerStatus::TestHammer.itemLevel == 24 && PlayerStatus::TestShields[1].itemLevel == 32);
     const int slot = PlayerStatus::MainHandSlot;
     assert(!stats.Repair(slot));
     stats.Wear(slot, 50);
     const auto price = TownGoods::RepairPrice(TownGoods::AxeValue, stats.Durability(slot), 100);
-    assert(price && *price == 62500);
+    assert(price && *price == 75000);
     assert(stats.Repair(slot) && stats.Durability(slot) == 100);
     stats.Wear(slot, 10000);
     assert(stats.Durability(slot) == 0);
@@ -47,4 +49,49 @@ int main()
     assert(!TownGoods::RepairPrice(8000, 10, 0));
     assert(!TownGoods::RepairPrice(8000, std::numeric_limits<float>::quiet_NaN(), 100));
     assert(TownGoods::RepairPrice(8000, 100, 100) == 0);
+
+    // Distinct instances: new weapon swaps must not alias the axe's durability.
+    using namespace PlayerStatus;
+    assert(stats.Equip(MainHandSlot, &TestSword));
+    stats.Wear(MainHandSlot, 10);
+    assert(stats.Equip(MainHandSlot, &TestSpear));
+    assert(stats.Durability(MainHandSlot) == 100);
+    stats.Wear(MainHandSlot, 20);
+    assert(stats.Equip(MainHandSlot, &TestSword));
+    assert(stats.Durability(MainHandSlot) == 90);
+    assert(!stats.Equip(OffHandSlot, &TestShields[1]));
+    assert(stats.WeaponKind() == EquipmentKind::Sword);
+    assert(stats.Equip(MainHandSlot, nullptr));
+    assert(stats.Equip(OffHandSlot, &TestShields[1]));
+    assert(!stats.Equip(MainHandSlot, &TestSpear));
+    assert(!stats.Equip(MainHandSlot, &TestSword));
+
+    PlayerSurvival::State hunger;
+    hp = 100;
+    hunger.Advance(480, true, hp, 100);
+    assert(std::abs(hunger.Satiety() - 30) < 1e-7 && hp == 100);
+    assert(hunger.Eat(70) && hunger.Satiety() == 100);
+    hunger.Advance(1440, false, hp, 100); // city/observer guard
+    assert(hunger.Satiety() == 100 && hp == 100);
+    hunger.Advance(100 * 480. / 70, true, hp, 100);
+    assert(hunger.Satiety() < 1e-7 && hp == 100); // no damage before time actually spent empty
+    hunger.Advance(10, true, hp, 100);
+    assert(hp == 99);
+    assert(hunger.Eat(35) && hunger.Satiety() == 35);
+    hunger.Advance(100000, true, hp, 100);
+    assert(hp == 0);
+    hunger.Advance(10, true, hp, 100);
+    assert(hp == 0);
+
+    inventory.ResetPrototype();
+    assert(inventory.BuyGood(Id::RockBread) == TradeStatus::Ready);
+    assert(!inventory.EatGood(Id::RockBread)); // full: no waste
+    hp = 100;
+    inventory.AdvanceSurvival(480, true, hp, 100);
+    hp = 50;
+    assert(!inventory.UseGood(Id::RockBread, hp, 100)); // food never heals HP
+    assert(inventory.EatGood(Id::RockBread) && hp == 50);
+    assert(std::abs(inventory.Survival().Satiety() - 65) < 1e-7);
+    auto snapshot = inventory;
+    assert(snapshot.Survival().Satiety() == inventory.Survival().Satiety());
 }

@@ -8,19 +8,21 @@
 // Game estimates/user-defined prices, NOT canonical shop prices. See TOWN_SERVICES.md.
 namespace TownGoods
 {
-enum class Id { MinorPotion, StandardPotion, Count };
+enum class Id { MinorPotion, StandardPotion, RockBread, Jerky, Count };
 
 struct Definition
 {
     Id id;
     const wchar_t *name;
     std::int64_t buyPrice, sellPrice;
-    int healing;
+    int healing, satiety;
 };
 
-inline constexpr std::array<Definition, 2> Catalog{{
-    {Id::MinorPotion, L"하급 회복 포션", 3000, 1200, 25},
-    {Id::StandardPotion, L"중급 회복 포션", 18000, 7200, 60}
+inline constexpr std::array<Definition, 4> Catalog{{
+    {Id::MinorPotion, L"하급 회복 포션", 3000, 1200, 25, 0},
+    {Id::StandardPotion, L"중급 회복 포션", 18000, 7200, 60, 0},
+    {Id::RockBread, L"돌빵", 20, 8, 0, 35},
+    {Id::Jerky, L"육포", 100, 40, 0, 70}
 }};
 inline constexpr unsigned StackLimit = 99;
 
@@ -32,7 +34,8 @@ inline const Definition *Find(Id id)
 
 // User-defined steel starter values; optional iron shield retains its prototype estimate.
 // These are repair bases, not actual gear-sale offers.
-inline constexpr std::int64_t AxeValue = 250000, MaceValue = 250000, HammerValue = 300000;
+inline constexpr std::int64_t AxeValue = 300000, MaceValue = 250000, HammerValue = 300000;
+inline constexpr std::int64_t SwordValue = 300000, SpearValue = 250000;
 inline constexpr std::int64_t IronShieldValue = 10000, SteelShieldValue = 300000;
 inline constexpr int FullRepairPercent = 50;
 

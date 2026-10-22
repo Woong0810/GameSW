@@ -13,9 +13,9 @@ const interaction = read('SimpleGame/PrototypeNpcInteraction.cpp');
 const input = read('SimpleGame/SimpleGame.cpp');
 const ui = read('SimpleGame/PrototypeInventoryHud.cpp');
 const prices = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
-const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+)\}/g)]
-    .map(m => ({ id: m[1], name: m[2], buy: BigInt(m[3]), sell: BigInt(m[4]), healing: +m[5] }));
-assert.equal(catalog.length, 2);
+const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+), (\d+)\}/g)]
+    .map(m => ({ id: m[1], name: m[2], buy: BigInt(m[3]), sell: BigInt(m[4]), healing: +m[5], satiety: +m[6] }));
+assert.equal(catalog.length, 4);
 assert.equal(prices.goods.length, catalog.length);
 for (const [i, item] of catalog.entries()) {
     const evidence = prices.goods[i];
@@ -24,7 +24,8 @@ for (const [i, item] of catalog.entries()) {
     assert.equal(BigInt(evidence.buyPrice), item.buy);
     assert.equal(BigInt(evidence.sellPrice), item.sell);
     assert.equal(evidence.healing, item.healing);
-    assert.equal(evidence.status, 'estimated');
+    assert.equal(evidence.satiety, item.satiety);
+    assert.equal(evidence.status, item.id === 'RockBread' ? 'translated-text-reference' : 'estimated');
     assert.ok(item.buy > item.sell && item.sell > 0n);
     assert.equal(item.sell * 100n, item.buy * BigInt(prices.resale.percent));
     assert.ok(prices.sources[evidence.reference]);
@@ -33,7 +34,7 @@ assert.equal(prices.repair.status, 'user-defined');
 const repairPercent = +goods.match(/FullRepairPercent = (\d+)/)[1];
 assert.equal(repairPercent, 50);
 assert.equal(prices.repair.fullRepairPercent, repairPercent);
-for (const name of ['StartingAxe', 'TestMace', 'TestHammer']) {
+for (const name of ['StartingAxe', 'TestMace', 'TestHammer', 'TestSword', 'TestSpear']) {
     const definition = stats.match(new RegExp(`${name}\\{([^}]+)\\}`));
     assert.ok(definition && definition[1].includes('ShieldDefense::Material::Steel'), name);
 }
@@ -64,7 +65,7 @@ class Bag {
     }
     use(id, hp, max) {
         const item = catalog[id];
-        if (!item || hp <= 0 || max <= 0 || hp >= max || !this.counts[id]) return { ok: false, hp };
+        if (!item || !item.healing || hp <= 0 || max <= 0 || hp >= max || !this.counts[id]) return { ok: false, hp };
         --this.counts[id]; return { ok: true, hp: hp + Math.min(max - hp, item.healing) };
     }
 }
@@ -72,7 +73,7 @@ const snapshot = bag => JSON.stringify({ wallet: bag.wallet.toString(), counts: 
 const bag = new Bag();
 assert.equal(bag.buy(1), 'funds'); assert.equal(bag.wallet, 10000n);
 assert.equal(bag.sell(0), 'empty');
-assert.equal(bag.buy(-1), 'invalid'); assert.equal(bag.buy(2), 'invalid');
+assert.equal(bag.buy(-1), 'invalid'); assert.equal(bag.buy(4), 'invalid');
 assert.equal(bag.buy(0), 'ready'); assert.equal(bag.wallet, 7000n);
 for (const hp of [0, -1, 100, 101]) {
     const before = snapshot(bag);
@@ -122,10 +123,10 @@ function repair(wallet, current) {
     if (cost === null || cost === 0 || BigInt(cost) > wallet) return { wallet, current };
     return { wallet: wallet - BigInt(cost), current: 100 };
 }
-assert.deepEqual(repair(62499n, 50), { wallet: 62499n, current: 50 });
-assert.deepEqual(repair(62500n, 50), { wallet: 0n, current: 100 });
-assert.deepEqual(repair(62500n, 100), { wallet: 62500n, current: 100 });
-assert.deepEqual(repair(125000n, 0), { wallet: 0n, current: 100 });
+assert.deepEqual(repair(74999n, 50), { wallet: 74999n, current: 50 });
+assert.deepEqual(repair(75000n, 50), { wallet: 0n, current: 100 });
+assert.deepEqual(repair(75000n, 100), { wallet: 75000n, current: 100 });
+assert.deepEqual(repair(150000n, 0), { wallet: 0n, current: 100 });
 // Production contract checks; a model alone must not be presented as executing the C++ implementation.
 for (const text of ['m_goods = {}', 'TownGoods::Find(id)', 'count >= TownGoods::StackLimit',
     'm_stones < item->buyPrice', 'm_stones -= item->buyPrice', 'm_stones += item->sellPrice',
@@ -151,16 +152,16 @@ for (const file of ['SimpleGame/PrototypeRavigion.cpp', 'SimpleGame/PrototypeCry
     assert.ok(code.includes('const auto stats = m_playerStats') && code.includes('m_playerStats = stats'));
 }
 for (const file of ['SimpleGame/SimpleGame.vcxproj', 'SimpleGame/SimpleGame.vcxproj.filters'])
-    for (const header of ['TownGoods.h', 'TownServiceUi.h']) assert.ok(read(file).includes(header));
+    for (const header of ['TownGoods.h', 'TownServiceUi.h', 'PlayerSurvival.h']) assert.ok(read(file).includes(header));
 // Modal buttons never overlap and share the same scaled coordinate conversion as their rendering.
-const rects = [[110,150,980,68], [110,228,980,68], [110,90,180,38], [300,90,180,38],
-    [110,360,340,46], [930,18,160,36]];
+const rects = [[110,150,980,48], [110,208,980,48], [110,266,980,48], [110,324,980,48],
+    [110,90,180,38], [300,90,180,38], [110,410,340,44], [930,18,160,36]];
 const overlaps = (a,b) => a[0] < b[0]+b[2] && a[0]+a[2] > b[0] && a[1] < b[1]+b[3] && a[1]+a[3] > b[1];
 for (const [i, rect] of rects.entries()) {
     assert.ok(rect[0] >= 90 && rect[1] >= 0 && rect[0]+rect[2] <= 1110 && rect[1]+rect[3] <= 540);
     for (const next of rects.slice(i+1)) assert.ok(!overlaps(rect, next));
 }
-assert.ok(read('SimpleGame/TownServiceUi.h').includes('150.f + row * 78'));
-assert.ok(read('SimpleGame/InventoryUiLayout.h').includes('386.f + item * 54'));
+assert.ok(read('SimpleGame/TownServiceUi.h').includes('150.f + row * 58'));
+assert.ok(read('SimpleGame/InventoryUiLayout.h').includes('306.f + item * 48'));
 assert.ok(economy.includes('layout.LocalX(x)') && economy.includes('layout.LocalY(y)'));
 console.log('Town service audit passed: buy/sell/caps/overflow/healing/repair arithmetic + modal/persistence/source contracts. C++ and game not executed.');

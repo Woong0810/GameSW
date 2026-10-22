@@ -439,6 +439,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const float playerAttackDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
+    const double gameMinutesBefore = m_gameMinutes;
     if (m_crystalCave)
     {
         if (!m_npcPaused)
@@ -446,6 +447,22 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
     UpdateTransport();
     UpdateEconomy(dt);
+
+    const auto hungerBefore = m_inventory.Survival().Stage();
+    const int hpBeforeHunger = m_cavePlayerHp;
+    m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,
+                               m_crystalCave && !m_observing && ActorActive(m_playerActor),
+                               m_cavePlayerHp, m_playerStats.MaxHp());
+    const auto hungerNow = m_inventory.Survival().Stage();
+    if (hungerNow != hungerBefore)
+        m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
+            ? L"[기아] 포만감 0 · 이동속도 감소, 게임 시간 10분마다 HP 손실. 식량을 드세요."
+            : L"[허기] 포만감 30 이하 · 이동속도 10% 감소. 식량을 준비하세요.", SystemMessageKind::Status);
+    if (m_crystalCave && hpBeforeHunger > 0 && m_cavePlayerHp <= 0)
+    {
+        CancelPlayerAttack();
+        m_systemMessages.Push(L"[사망] 굶주림으로 쓰러졌습니다. R로 도시 복귀.", SystemMessageKind::Loss);
+    }
 
     if (m_dialogueNpc)
         UpdateNpcInteraction();
@@ -465,7 +482,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const float movementDt = previousAttackTime > 0 ? playerAttackDt : dt;
     const float attackSpeed = PlayerAttack::MovementScale((previousAttackTime + m_playerAttackTime) * .5f);
     const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom :
-        walkSpeed * m_playerSpeedMultiplier * movementDt * attackSpeed;
+        walkSpeed * m_playerSpeedMultiplier * movementDt * attackSpeed *
+            (m_crystalCave ? m_inventory.Survival().MovementScale() : 1.f);
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
     const float poseBlend = 1.f - std::exp(-12.f * movementDt);

@@ -201,10 +201,15 @@ PlayerAttack::Blade PrototypeRenderer::PlayerBlade(float elapsed, float x, float
         const float t = static_cast<float>(i) / (blade.size() - 1);
         const float width = shield ? .40f : kind == PlayerStatus::EquipmentKind::Hammer ? .27f : .19f;
         const float edgeY = kind == PlayerStatus::EquipmentKind::Hammer ? .51f + .28f * t : .55f + .20f * t;
+        const float swordY = .15f + 1.03f * t;
+        const float swordX = swordY < 1.02f ? .085f : swordY < 1.12f ? .055f : .025f;
         // Axe and blunt tools strike on local +X. Shield uses its upper/front
         // rim, not a strip through the centre of the plate or weapon head.
         const PlayerAttack::Vec p = kind == PlayerStatus::EquipmentKind::Axe ? m_equipmentBlade[i] :
-            shield ? PlayerAttack::Vec{-width + 2 * width * t, .50f, .28f} : PlayerAttack::Vec{width, edgeY, 0};
+            shield ? PlayerAttack::Vec{-width + 2 * width * t, .50f, .28f} :
+            kind == PlayerStatus::EquipmentKind::Sword ? PlayerAttack::Vec{swordX, swordY, 0} :
+            kind == PlayerStatus::EquipmentKind::Spear ? PlayerAttack::Vec{-.025f + .05f * t, 1.65f, 0} :
+            PlayerAttack::Vec{width, edgeY, 0};
         const float lx = (transform[0] * p.x + transform[4] * p.y + transform[8] * p.z + transform[12]) * scale;
         const float ly = (transform[1] * p.x + transform[5] * p.y + transform[9] * p.z + transform[13]) * scale;
         const float lz = (transform[2] * p.x + transform[6] * p.y + transform[10] * p.z + transform[14]) * scale;
@@ -224,7 +229,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
     const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
-    const size_t model = kind == PlayerStatus::EquipmentKind::Mace ? 0 : kind == PlayerStatus::EquipmentKind::Hammer ? 1 : 2;
+    const size_t model = PrototypeGearModel::ModelIndex(kind);
     if (axe ? !PreparePlayerEquipment() : !PrepareTestEquipment(model))
         return;
 

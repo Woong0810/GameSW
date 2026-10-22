@@ -2,9 +2,16 @@
 
 #include "BoxPlayerModel.h"
 #include "PlayerAnimation.h"
+#include "PlayerStats.h"
 
 namespace PrototypeGearModel
 {
+inline size_t ModelIndex(PlayerStatus::EquipmentKind kind)
+{
+    using PlayerStatus::EquipmentKind;
+    return kind == EquipmentKind::Mace ? 0 : kind == EquipmentKind::Hammer ? 1 :
+           kind == EquipmentKind::Sword ? 3 : kind == EquipmentKind::Spear ? 4 : 2;
+}
 // Same +Y shaft / +X striking-head axes as axe.mesh. +Y points forward and
 // 35 degrees above the ground in the palm, rather than straight up the arm.
 inline PlayerAnimation::Matrix ToolRotation()
@@ -32,6 +39,24 @@ inline std::vector<float> Vertices(size_t model)
             {-.25f,.53f,-.11f,.25f,.77f,.11f,.53f,.56f,.59f,0},
             {-.27f,.51f,-.13f,-.21f,.79f,.13f,.68f,.70f,.73f,0},
             {.21f,.51f,-.13f,.27f,.79f,.13f,.68f,.70f,.73f,0}
+        };
+    else if (model == 3) // Steel sword, 1.45m overall, rigid grip and crossguard.
+        parts = {
+            {-.04f,-.22f,-.04f,.04f,.10f,.04f,.29f,.17f,.10f,0},
+            {-.065f,-.27f,-.05f,.065f,-.20f,.05f,.55f,.59f,.64f,0},
+            {-.22f,.08f,-.045f,.22f,.15f,.045f,.55f,.59f,.64f,0},
+            {-.085f,.15f,-.028f,.085f,1.02f,.028f,.68f,.73f,.80f,0},
+            {-.055f,1.02f,-.022f,.055f,1.12f,.022f,.76f,.80f,.86f,0},
+            {-.025f,1.12f,-.016f,.025f,1.18f,.016f,.76f,.80f,.86f,0}
+        };
+    else if (model == 4) // 2.4m spear: wooden shaft, steel socket and pointed head.
+        parts = {
+            {-.035f,-.75f,-.035f,.035f,1.25f,.035f,.34f,.22f,.13f,0},
+            {-.048f,-.10f,-.048f,.048f,.10f,.048f,.24f,.15f,.09f,0},
+            {-.05f,1.18f,-.05f,.05f,1.30f,.05f,.52f,.57f,.63f,0},
+            {-.10f,1.30f,-.028f,.10f,1.45f,.028f,.68f,.73f,.80f,0},
+            {-.065f,1.45f,-.023f,.065f,1.56f,.023f,.76f,.80f,.86f,0},
+            {-.025f,1.56f,-.016f,.025f,1.65f,.016f,.76f,.80f,.86f,0}
         };
     else // Shield, 84 triangles, 80cm wide / 100cm high. Palm is behind the plate.
         parts = {

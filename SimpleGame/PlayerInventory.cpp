@@ -8,6 +8,7 @@ void PlayerInventory::ResetPrototype()
     m_stones = 10000;
     m_magicStones.clear();
     m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
+    m_survival = {}; // Only explicit prototype resets refill satiety, not city/cave transitions.
 
     // Test appraisals, not canonical grade-wide fixed exchange rates.
     for (int i = 0; i < 10; ++i)
@@ -95,12 +96,26 @@ TradeStatus PlayerInventory::SellGood(TownGoods::Id id)
 bool PlayerInventory::UseGood(TownGoods::Id id, int &hp, int maximumHp)
 {
     const auto *item = TownGoods::Find(id);
-    if (!item || hp <= 0 || maximumHp <= 0 || hp >= maximumHp || !GoodCount(id))
+    if (!item || item->healing <= 0 || hp <= 0 || maximumHp <= 0 || hp >= maximumHp || !GoodCount(id))
         return false; // Never resurrect or waste a bottle at full HP.
 
     hp += (std::min)(maximumHp - hp, item->healing);
     --m_goods[static_cast<size_t>(id)];
     return true;
+}
+
+bool PlayerInventory::EatGood(TownGoods::Id id)
+{
+    const auto *item = TownGoods::Find(id);
+    if (!item || !GoodCount(id) || !m_survival.Eat(item->satiety))
+        return false;
+    --m_goods[static_cast<size_t>(id)];
+    return true;
+}
+
+void PlayerInventory::AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp)
+{
+    m_survival.Advance(gameMinutes, active, hp, maximumHp);
 }
 
 ExchangeQuote PlayerInventory::Quote(int grade, const ExchangePolicy &policy) const

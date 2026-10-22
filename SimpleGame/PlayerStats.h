@@ -159,7 +159,7 @@ inline constexpr int EquipmentSlotCount = 12;
 inline constexpr int MainHandSlot = 3;
 inline constexpr int OffHandSlot = 5;
 
-enum class EquipmentKind { None, Axe, Mace, Hammer, Shield };
+enum class EquipmentKind { None, Axe, Mace, Hammer, Shield, Sword, Spear };
 
 struct EquipmentDefinition
 {
@@ -177,6 +177,10 @@ inline constexpr EquipmentDefinition TestMace{L"바바리안 강철 메이스", 
                                              ShieldDefense::Material::Steel};
 inline constexpr EquipmentDefinition TestHammer{L"바바리안 강철 망치", 24.f, 10.f, EquipmentKind::Hammer,
                                                ShieldDefense::Material::Steel};
+inline constexpr EquipmentDefinition TestSword{L"바바리안 강철 검", 24.f, 10.f, EquipmentKind::Sword,
+                                              ShieldDefense::Material::Steel};
+inline constexpr EquipmentDefinition TestSpear{L"바바리안 강철 창", 24.f, 10.f, EquipmentKind::Spear,
+                                              ShieldDefense::Material::Steel};
 inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
     {L"철 방패", 24.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Iron, 120.f},
     {L"강철 방패", 32.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
@@ -199,7 +203,8 @@ public:
         m_equipment = {};
         m_equipment[MainHandSlot] = StartingAxe;
         m_durability = {StartingAxe.maxDurability, TestMace.maxDurability, TestHammer.maxDurability,
-                        TestShields[0].maxDurability, TestShields[1].maxDurability};
+                        TestShields[0].maxDurability, TestShields[1].maxDurability,
+                        TestSword.maxDurability, TestSpear.maxDurability};
     }
 
     float Contribution(Stat stat, Source source) const
@@ -374,12 +379,13 @@ private:
     static size_t DurabilityIndex(const EquipmentDefinition &item)
     {
         return item.kind == EquipmentKind::Shield ? 3 + static_cast<size_t>(item.material)
+             : item.kind == EquipmentKind::Sword ? 5 : item.kind == EquipmentKind::Spear ? 6
              : item.kind == EquipmentKind::Mace ? 1 : item.kind == EquipmentKind::Hammer ? 2 : 0;
     }
 
-    // Prototype owns one axe/mace/hammer and one shield of each material.
+    // Prototype owns one of each weapon and one shield of each material.
     // Wear belongs to these instances, not to the equipped slot: swapping never repairs.
-    std::array<float, 3 + TestShields.size()> m_durability{};
+    std::array<float, 5 + TestShields.size()> m_durability{};
     std::array<std::array<float, static_cast<size_t>(Stat::Count)>, static_cast<size_t>(Source::Count)> m_values{};
 
     std::array<std::optional<EquipmentDefinition>, EquipmentSlotCount> m_equipment{};

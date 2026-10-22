@@ -45,6 +45,13 @@ inline constexpr std::array<Key, 6> StrikeKeys{{
     {.38f, -.95f, .95f}, {.48f, -.35f, .80f}, {.90f, -.85f, .85f}
 }};
 
+// Procedural spear thrust: rotate connected joints, never stretch limb vertices.
+// The live model and cached damage ribbon use this same pose and strike window.
+inline constexpr std::array<Key, 6> SpearKeys{{
+    {0.f, 0.f, 0.f}, {.10f, .20f, .41f}, {.28f, .20f, .41f},
+    {.38f, -.55f, 1.16f}, {.48f, .20f, .41f}, {.90f, 0.f, 0.f}
+}};
+
 inline PlayerAnimation::Matrix RotateX(float angle, float x, float y, float z)
 {
     const float c = std::cos(angle), s = std::sin(angle);
@@ -57,14 +64,30 @@ inline PlayerAnimation::Matrix RotateX(float angle, float x, float y, float z)
 
 inline float BaseAttackElapsed(float elapsed, PlayerStatus::EquipmentKind attackKind)
 {
-    // A shield strike must not simultaneously play the main-hand axe swing.
-    return attackKind == PlayerStatus::EquipmentKind::Shield ? -1.f : elapsed;
+    // Shield/spear strikes use their own joints, not the baked axe upper-body swing.
+    return attackKind == PlayerStatus::EquipmentKind::Shield || attackKind == PlayerStatus::EquipmentKind::Spear
+        ? -1.f : elapsed;
 }
 
 inline PlayerAnimation::Pose Apply(PlayerAnimation::Pose pose, bool equipped, float remaining,
                                   float elapsed = -1, PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe)
 {
-    if (elapsed >= 0 && attackKind != PlayerStatus::EquipmentKind::Shield && attackKind != PlayerStatus::EquipmentKind::None)
+    if (elapsed >= 0 && attackKind == PlayerStatus::EquipmentKind::Spear)
+    {
+        for (size_t i = 1; i < SpearKeys.size(); ++i)
+            if (elapsed <= SpearKeys[i].time)
+            {
+                const auto &a = SpearKeys[i - 1], &b = SpearKeys[i];
+                float t = (std::clamp)((elapsed - a.time) / (b.time - a.time), 0.f, 1.f);
+                t = t * t * (3.f - 2.f * t);
+                pose[7] = PlayerHitReaction::Multiply(pose[0], RotateX(a.shoulder + (b.shoulder - a.shoulder) * t,
+                                                                       -.19f, .625f, 0));
+                pose[MainHandBone] = PlayerHitReaction::Multiply(pose[7], RotateX(a.elbow + (b.elbow - a.elbow) * t,
+                                                                               -.265f, .475f, .015f));
+                break;
+            }
+    }
+    else if (elapsed >= 0 && attackKind != PlayerStatus::EquipmentKind::Shield && attackKind != PlayerStatus::EquipmentKind::None)
         pose = RightHandedAttack(pose);
 
     if (!equipped)

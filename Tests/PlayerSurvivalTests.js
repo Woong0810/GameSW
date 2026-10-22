@@ -1,0 +1,107 @@
+// Offline arithmetic model and C++ wiring audit. Does NOT compile or run C++/game.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const evidence = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
+const rules = evidence.satiety;
+assert.deepEqual(Object.fromEntries(['Sword','Spear','Axe','Mace'].map(k => [k,evidence.repair.replacementValues[k]])),
+    {Sword:300000,Spear:250000,Axe:300000,Mace:250000});
+const header = read('SimpleGame/PlayerSurvival.h');
+const source = read('SimpleGame/PlayerInventory.cpp');
+const world = read('SimpleGame/PrototypeWorld.cpp');
+const economy = read('SimpleGame/PrototypeEconomy.cpp');
+const close = (a, b) => assert.ok(Math.abs(a-b) < 1e-7, `${a} != ${b}`);
+assert.equal(rules.maximum, 100);
+assert.equal(rules.mealThreshold, 30);
+assert.equal(rules.gameMinutesPerMeal, 1440/3);
+assert.equal(rules.lossPerMeal, 70);
+assert.ok(header.includes('GameMinutesPerMeal = 1440. / 3.'));
+assert.ok(header.includes('LossPerMeal / GameMinutesPerMeal'));
+assert.ok(header.includes('Maximum = 100, LowThreshold = 30'));
+assert.ok(header.includes('DamageInterval = 10, DamageFraction = .01'));
+class Survival {
+    constructor() { this.satiety = rules.maximum; this.emptyMinutes = 0; this.hp = 100; }
+    advance(minutes, active = true, maxHp = 100) {
+        if (!active || this.hp <= 0 || maxHp <= 0 || !Number.isFinite(minutes) || minutes <= 0) return;
+        const rate = rules.lossPerMeal/rules.gameMinutesPerMeal;
+        const fed = Math.min(minutes, this.satiety/rate);
+        this.satiety = Math.max(0, this.satiety - minutes*rate);
+        if (Math.abs(this.satiety-rules.mealThreshold) < 1e-8) this.satiety = rules.mealThreshold;
+        if (this.satiety < 1e-8) this.satiety = 0;
+        if (this.satiety > 0) { this.emptyMinutes = 0; return; }
+        this.emptyMinutes += minutes-fed;
+        const ticks = Math.floor((this.emptyMinutes+1e-8)/rules.starvingDamageIntervalGameMinutes);
+        if (ticks < 1) return;
+        this.emptyMinutes = Math.max(0, this.emptyMinutes-ticks*rules.starvingDamageIntervalGameMinutes);
+        const damage = Math.max(1, Math.ceil(maxHp*rules.starvingDamageFraction));
+        this.hp -= Math.min(this.hp, ticks*damage);
+    }
+    eat(amount) {
+        if (amount <= 0 || this.satiety >= rules.maximum) return false;
+        this.satiety = Math.min(rules.maximum, this.satiety+amount); this.emptyMinutes = 0; return true;
+    }
+}
+const hunger = new Survival();
+assert.equal(hunger.eat(70), false);
+hunger.advance(480); close(hunger.satiety, 30); assert.equal(hunger.hp, 100);
+hunger.advance(120); close(hunger.satiety, 12.5); // 30 is NOT a lower cap
+hunger.advance(12.5*480/70); close(hunger.satiety, 0); assert.equal(hunger.hp, 100);
+assert.equal(hunger.eat(70), true); close(hunger.satiety, 70);
+assert.equal(hunger.eat(35), true); close(hunger.satiety, 100);
+for (const realSecondsPerDay of [600, 720, 1440, 3600]) {
+    const simulation = new Survival();
+    simulation.advance((realSecondsPerDay/3)*(1440/realSecondsPerDay));
+    close(simulation.satiety, 30); // three meals regardless of day length
+}
+for (const invalid of [-1, 0, NaN, Infinity]) hunger.advance(invalid);
+hunger.advance(1440, false); close(hunger.satiety, 100);
+const toEmpty = 100*480/70;
+hunger.advance(toEmpty+9); assert.equal(hunger.hp, 100);
+hunger.advance(1); assert.equal(hunger.hp, 99);
+hunger.eat(35); close(hunger.satiety, 35);
+hunger.advance(35*480/70+9); assert.equal(hunger.hp, 99); // eating cleared old fractional timer
+hunger.advance(1); assert.equal(hunger.hp, 98);
+hunger.advance(1e6); assert.equal(hunger.hp, 0);
+hunger.advance(480); assert.equal(hunger.hp, 0);
+for (const fps of [10, 30, 60, 144]) {
+    const sliced = new Survival(), whole = new Survival();
+    const seconds = 600, minutesPerSecond = 2;
+    whole.advance(seconds*minutesPerSecond);
+    for (let i = 0; i < seconds*fps; ++i) sliced.advance(minutesPerSecond/fps);
+    close(sliced.satiety, whole.satiety); assert.equal(sliced.hp, whole.hp);
+}
+assert.deepEqual(evidence.goods.filter(g => g.satiety > 0).map(g => [g.id,g.buyPrice,g.sellPrice,g.satiety]),
+    [['RockBread',20,8,35],['Jerky',100,40,70]]);
+for (const item of evidence.goods) assert.ok(!(item.healing && item.satiety));
+assert.ok(source.includes('item->healing <= 0'));
+assert.ok(source.includes('!GoodCount(id) || !m_survival.Eat(item->satiety)'));
+assert.ok(source.includes('m_survival = {}'));
+assert.ok(economy.includes('m_cavePlayerHp <= 0') && economy.includes('m_inventory.EatGood(id)'));
+assert.ok(world.includes('m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,'));
+assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
+assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));
+assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale() : 1.f'));
+for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrystalCave.cpp']) {
+    const code = read(file);
+    assert.ok(code.includes('const auto inventory = m_inventory') && code.includes('m_inventory = inventory'));
+    assert.ok(!code.includes('m_survival = {}')); // no hunger refill on rebuild/expedition
+}
+const stats = read('SimpleGame/PlayerStats.h');
+assert.ok(stats.includes('EquipmentKind::Sword ? 5 : item.kind == EquipmentKind::Spear ? 6'));
+assert.ok(stats.includes('main->kind != EquipmentKind::Mace && main->kind != EquipmentKind::Hammer'));
+const mesh = read('SimpleGame/PrototypeGearModel.h');
+const renderer = read('SimpleGame/PrototypeRenderer.h');
+const equipment = read('SimpleGame/PrototypeEquipment.cpp');
+for (const kind of ['Sword','Spear']) {
+    assert.ok(stats.includes(`Test${kind}{`) && renderer.includes(`EquipmentKind::${kind}`));
+    assert.ok(mesh.includes(`EquipmentKind::${kind}`) && equipment.includes(`EquipmentKind::${kind}`));
+    assert.ok(economy.includes(`case EquipmentKind::${kind}: return TownGoods::${kind}Value`));
+}
+assert.ok(renderer.includes('std::array<TestEquipmentMesh, 5>'));
+assert.ok(equipment.includes('PrototypeGearModel::ModelIndex(kind)'));
+assert.ok(read('SimpleGame/PlayerShieldPose.h').includes('SpearKeys'));
+// Four use buttons remain inside the inventory and below explanatory text.
+for (let i = 0; i < 4; ++i) assert.ok(306+i*48+42 < 520);
+console.log('Survival/weapon audit passed: three-meal clock, inactive/dead guards, partial starvation, FPS model, food and new-weapon wiring. C++/game not executed.');

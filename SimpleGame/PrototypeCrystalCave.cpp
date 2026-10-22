@@ -1976,7 +1976,10 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Text(36, 60,
                     L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · 공격력 " +
                         std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime > 0 ? m_playerAttackKind :
-                                                                  PlayerStatus::EquipmentKind::None)) + L" · G 권역 순환" +
+                                                                  PlayerStatus::EquipmentKind::None)) +
+                        L" · 포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
+                        L"/100" + (m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Starving ? L" [기아]"
+                            : m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Hungry ? L" [허기]" : L"") + L" · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
                                                 : L""),

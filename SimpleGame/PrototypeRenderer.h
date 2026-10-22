@@ -122,7 +122,8 @@ public:
     {
         return (kind == PlayerStatus::EquipmentKind::Axe ? PreparePlayerEquipment() && m_equipmentBladeReady
                 : PreparePlayerModel() && (kind == PlayerStatus::EquipmentKind::Mace || kind == PlayerStatus::EquipmentKind::Hammer ||
-                                          kind == PlayerStatus::EquipmentKind::Shield)) &&
+                                          kind == PlayerStatus::EquipmentKind::Shield || kind == PlayerStatus::EquipmentKind::Sword ||
+                                          kind == PlayerStatus::EquipmentKind::Spear)) &&
                m_playerSkinned && m_playerAttackAnimation.Ready();
     }
 
@@ -201,7 +202,7 @@ private:
         PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
 
     struct TestEquipmentMesh { GLuint vao = 0, vbo = 0; GLsizei count = 0; };
-    std::array<TestEquipmentMesh, 3> m_testEquipment{};
+    std::array<TestEquipmentMesh, 5> m_testEquipment{};
     bool PrepareTestEquipment(size_t model);
 
     struct BuildingVertex
