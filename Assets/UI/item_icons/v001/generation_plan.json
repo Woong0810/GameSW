@@ -1,0 +1,343 @@
+{
+  "date": "2026-10-27",
+  "mode": "built-in image_gen",
+  "style": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. ",
+  "assets": [
+    {
+      "folder": "items",
+      "filename": "item_potion_minor.png",
+      "name_ko": "하급 회복 포션",
+      "binding": "TownGoods::Id::MinorPotion",
+      "status": "active",
+      "subject": "A small plain narrow cylindrical clear glass vial containing muted crimson-red healing liquid, simple cork and one plain tan leather neck tie. Lowest tier, compact unmistakable vial silhouette."
+    },
+    {
+      "folder": "items",
+      "filename": "item_potion_standard.png",
+      "name_ko": "중급 회복 포션",
+      "binding": "TownGoods::Id::StandardPotion",
+      "status": "active",
+      "subject": "A medium broad round-shouldered glass flask containing crimson-red healing liquid, a squat neck with a cork, one modest dark iron neck band. Middle tier, round flask silhouette distinct from narrow minor vial."
+    },
+    {
+      "folder": "items",
+      "filename": "item_potion_high.png",
+      "name_ko": "상급 회복 포션",
+      "binding": "TownGoods::Id::HighPotion",
+      "status": "active",
+      "subject": "A substantial faceted hexagonal glass potion bottle containing deep rich crimson-red healing liquid, short neck and secure stopper with a restrained aged brass collar. Highest healing tier, distinctive angular flask, no extravagant decoration."
+    },
+    {
+      "folder": "items",
+      "filename": "item_rock_bread.png",
+      "name_ko": "돌빵",
+      "binding": "TownGoods::Id::RockBread",
+      "status": "active",
+      "subject": "One small dense hard coarse dark tan round bread ration, rough cracked crust with simple angular scoring, dry and utilitarian, unmistakably bread rather than rock. No plate, no butter."
+    },
+    {
+      "folder": "items",
+      "filename": "item_jerky.png",
+      "name_ko": "육포",
+      "binding": "TownGoods::Id::Jerky",
+      "status": "active",
+      "subject": "Three thick dried reddish-brown meat jerky strips tied together by one rough thin twine loop; angular leathery meat texture, compact ration bundle. No tray."
+    },
+    {
+      "folder": "items",
+      "filename": "item_herb.png",
+      "name_ko": "약초",
+      "binding": "TownGoods::Id::Herb",
+      "status": "active",
+      "subject": "One small bundle of fresh medicinal green pointed leaves with short pale stems bound by plain twine. Distinct pointed leaf silhouette, practical antidote herb; no potion or bandage."
+    },
+    {
+      "folder": "items",
+      "filename": "item_bandage.png",
+      "name_ko": "붕대",
+      "binding": "TownGoods::Id::Bandage",
+      "status": "active",
+      "subject": "One thick rolled ivory linen bandage with visible central hollow and a short unrolled fabric tail curling down to the right. Clean but coarse woven cloth, no blood, no red cross, no herb."
+    },
+    {
+      "folder": "items",
+      "filename": "item_magic_torch_lit.png",
+      "name_ko": "마법 횃불 (켜짐)",
+      "binding": "TownGoods::Id::MagicTorch / lit",
+      "status": "active",
+      "subject": "A short robust dark wooden magic torch, leather-wrapped lower handle, simple iron cage head holding a warm pale golden magical flame. Flameless heatless magical light portrayed as a compact bright flame-shaped luminous wisp within cage; no smoke, minimal glow contained close to the head. Diagonal from bottom left to top right."
+    },
+    {
+      "folder": "items",
+      "filename": "item_compass.png",
+      "name_ko": "나침반",
+      "binding": "TownGoods::Id::Compass",
+      "status": "active",
+      "subject": "A rugged small round aged brass exploration compass shown three-quarter face-on, ivory compass rose face with a bold red and dark needle, simple hanging loop. Lid absent so face is clear. No letters or numbers; cardinal directions are only four simple triangular tick marks."
+    },
+    {
+      "folder": "items",
+      "filename": "item_pocket_watch.png",
+      "name_ko": "회중시계",
+      "binding": "TownGoods::Id::PocketWatch",
+      "status": "active",
+      "subject": "An aged brass round pocket watch, open face in three-quarter view, ivory dial with two dark hands and only unlettered simple hour tick marks; crown and a short three-link chain at top. Clearly a timepiece, no compass rose, no numerals."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_axe.png",
+      "name_ko": "바바리안 강철 도끼",
+      "binding": "PlayerStatus::GearId::Axe",
+      "status": "active",
+      "subject": "A barbarian's practical single-bladed broad bearded steel axe. Long straight brown wooden haft with dark leather grip and small iron end cap, one dark steel head with convex broad crescent cutting edge and modest rear poll, plain collar. Reference axe's functional silhouette, no double head. Diagonal lower left grip to upper right head."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_mace.png",
+      "name_ko": "바바리안 강철 메이스",
+      "binding": "PlayerStatus::GearId::Mace",
+      "status": "active",
+      "subject": "A barbarian's hefty single-handed steel flanged mace: compact round radial six-flange steel head, straight wooden haft with dark leather grip and plain steel pommel. Must read as mace, not hammer, no chain, no spikes. Diagonal lower left handle to upper right head."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_hammer.png",
+      "name_ko": "바바리안 강철 망치",
+      "binding": "PlayerStatus::GearId::Hammer",
+      "status": "active",
+      "subject": "A barbarian's hefty steel war hammer: broad solid rectangular double-faced hammer head, straight brown wooden haft with dark leather grip and small iron end cap. Clean functional block head, no axe blade, no spikes. Diagonal lower left handle to upper right head."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_sword.png",
+      "name_ko": "바바리안 강철 검",
+      "binding": "PlayerStatus::GearId::Sword",
+      "status": "active",
+      "subject": "A barbarian's broad practical straight double-edged steel arming sword, triangular tip, understated central fuller, simple straight steel crossguard, dark leather grip and plain disk pommel. Entire blade and pommel visible. Diagonal lower left pommel to upper right tip."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_spear.png",
+      "name_ko": "바바리안 강철 창",
+      "binding": "PlayerStatus::GearId::Spear",
+      "status": "active",
+      "subject": "A practical long straight brown ash-wood spear with a broad leaf-shaped steel spearhead, plain socket and small dark butt cap. Minimal leather binding below head. Entire shaft and both ends visible; emphasize readable wide head without breaking shaft proportions. Diagonal bottom left butt to top right tip."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_iron_shield.png",
+      "name_ko": "철제 방패",
+      "binding": "PlayerStatus::GearId::IronShield",
+      "status": "active",
+      "subject": "A heavy simple iron shield, tall broad rectangular body with subtly clipped upper corners and tapered lower corners, gently curved face, small round central boss, dark dull charcoal-gray iron plates with several plain rivets. No heraldry. Three-quarter front view. Iron: dark rough matte finish."
+    },
+    {
+      "folder": "equipment",
+      "filename": "gear_steel_shield.png",
+      "name_ko": "강철 방패",
+      "binding": "PlayerStatus::GearId::SteelShield",
+      "status": "active",
+      "subject": "A heavy simple steel shield, tall broad rectangular body with subtly clipped upper corners and tapered lower corners, gently curved face, small round central boss, several plain rivets. No heraldry. Three-quarter front view. Steel: clean cool slate silver, bright narrow beveled edge, clearly lighter than dark iron but still utilitarian."
+    },
+    {
+      "folder": "items",
+      "filename": "item_magic_torch_unlit.png",
+      "name_ko": "마법 횃불 (꺼짐)",
+      "binding": "TownGoods::Id::MagicTorch / unlit",
+      "status": "active",
+      "subject": "A short robust dark wooden magic torch, leather-wrapped lower handle, simple iron cage head containing an inactive pale golden magic core. Unlit, absolutely no light or glow or flame or smoke. Diagonal bottom left to top right. Same functional plain iron-caged torch design as lit variant."
+    },
+    {
+      "folder": "currency",
+      "filename": "currency_magic_stone.png",
+      "name_ko": "마석 (등급 공통)",
+      "binding": "MagicStoneItem / grades 1–9 shared",
+      "status": "active",
+      "subject": "One rough elongated irregular faceted blood-red magic stone crystal, pointed ends, chunky asymmetrical prism with broad dark crimson and vermilion facets, restrained small lighter red edge highlights. Color matches existing game RGB 0.85,0.12,0.10. No other crystals or ores; no aura or stand."
+    },
+    {
+      "folder": "currency",
+      "filename": "currency_stone_wallet.png",
+      "name_ko": "스톤 (화폐)",
+      "binding": "PlayerInventory::Stones",
+      "status": "active",
+      "subject": "A small worn brown leather coin pouch with tied neck, resting beside three overlapping plain aged brass coins with simple abstract geometric stamped marks. No writing, no numeric denomination, no modern currency symbols, no royal crest. Modest practical city money, not a treasure hoard."
+    },
+    {
+      "folder": "reserved",
+      "filename": "reserve_waterskin.png",
+      "name_ko": "수통",
+      "binding": "not registered",
+      "status": "reserved",
+      "subject": "One medieval brown leather waterskin with a broad rounded triangular soft body, short wooden stopper at top, simple stitched seam and a short leather carrying loop. No metal modern flask."
+    },
+    {
+      "folder": "reserved",
+      "filename": "reserve_backpack.png",
+      "name_ko": "배낭",
+      "binding": "not registered",
+      "status": "reserved",
+      "subject": "One compact rugged brown leather explorer backpack, folded top flap with one simple buckle, two side straps and one modest exterior pouch. Worn practical rectangular pack, no attached weapon or bedroll, no modern zipper."
+    },
+    {
+      "folder": "reserved",
+      "filename": "reserve_blanket.png",
+      "name_ko": "담요",
+      "binding": "not registered",
+      "status": "reserved",
+      "subject": "One tightly rolled coarse muted olive-gray wool blanket tied by two plain brown leather straps. Clearly a fabric bedroll with spiral end visible, no bag or pillow."
+    },
+    {
+      "folder": "reserved",
+      "filename": "reserve_rope.png",
+      "name_ko": "밧줄",
+      "binding": "not registered",
+      "status": "reserved",
+      "subject": "One compact coil of thick rough tan hemp rope secured by a simple binding, short free end with a plain knot. Readable broad coil silhouette, no hook, no climbing gear."
+    },
+    {
+      "folder": "reserved",
+      "filename": "reserve_antiseptic.png",
+      "name_ko": "소독약",
+      "binding": "not registered",
+      "status": "reserved",
+      "subject": "One squat brown amber glass antiseptic bottle, plain cork stopper, unmarked small beige paper label with no text or symbol, dark amber liquid. Distinct brown medicine bottle, not a red healing potion. No modern packaging."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_head.png",
+      "name_ko": "투구 빈 슬롯",
+      "binding": "equipment slot 0",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: plain front-facing rounded medieval helmet with nasal guard, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_body.png",
+      "name_ko": "갑옷 빈 슬롯",
+      "binding": "equipment slot 1",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: front-facing sleeveless chest armor cuirass, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_hands.png",
+      "name_ko": "장갑 빈 슬롯",
+      "binding": "equipment slot 2",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: one sturdy medieval glove with thumb pointing left, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no arm, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_main_hand.png",
+      "name_ko": "주무기 빈 슬롯",
+      "binding": "equipment slot 3",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: one plain arming sword diagonally from lower left pommel to upper right blade tip, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_feet.png",
+      "name_ko": "신발 빈 슬롯",
+      "binding": "equipment slot 4",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: one sturdy medieval short boot in side view, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no leg, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_off_hand.png",
+      "name_ko": "보조 빈 슬롯",
+      "binding": "equipment slot 5",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: plain broad shield with tapered lower end, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_necklace.png",
+      "name_ko": "목걸이 빈 슬롯",
+      "binding": "equipment slot 6",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: circular necklace loop with a plain diamond-shaped pendant at bottom, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_ring.png",
+      "name_ko": "반지 빈 슬롯 (두 슬롯 공용)",
+      "binding": "equipment slots 7,8",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: one plain finger ring in three-quarter view with a small raised round setting, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+    },
+    {
+      "folder": "slots",
+      "filename": "slot_accessory.png",
+      "name_ko": "장신구 빈 슬롯 (세 슬롯 공용)",
+      "binding": "equipment slots 9,10,11",
+      "status": "ui",
+      "subject": "A simple empty-equipment-slot emblem: small round talisman medallion with a short tied cord loop, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no text or runes or item color, no frame."
+    },
+    {
+      "folder": "status",
+      "filename": "status_bleeding.png",
+      "name_ko": "출혈",
+      "binding": "PlayerAilments::Kind::Bleeding",
+      "status": "ui",
+      "subject": "A bold simple status emblem consisting of one dark crimson blood droplet with two small short diagonal incision marks inside its upper portion. Non-graphic symbolic bleeding warning, no body parts. Bold dark outline, two flat red tones."
+    },
+    {
+      "folder": "status",
+      "filename": "status_paralytic_poison.png",
+      "name_ko": "마비독",
+      "binding": "PlayerAilments::Kind::ParalyticPoison",
+      "status": "ui",
+      "subject": "A bold simple status emblem consisting of one green venom droplet with a small dark stylized lightning zigzag cutout inside indicating paralysis. Two flat muted green tones and a bold dark outline, no bottle, no skull."
+    },
+    {
+      "folder": "status",
+      "filename": "status_hunger.png",
+      "name_ko": "허기",
+      "binding": "PlayerSurvival::Hunger",
+      "status": "ui",
+      "subject": "A bold simple status emblem of an empty shallow wooden food bowl seen from slightly above with one small ochre downward-pointing chevron below it indicating hunger. Earthy brown and muted amber, dark outlines, no text, no food."
+    },
+    {
+      "folder": "status",
+      "filename": "status_broken_equipment.png",
+      "name_ko": "장비 내구도 0",
+      "binding": "equipment durability zero",
+      "status": "ui",
+      "subject": "A bold simple status emblem of a broken short steel sword blade split by one obvious jagged break across its middle, two separated pieces aligned diagonally with a small gap. Cool dull silver with muted rust-orange fracture accents. Dark outline, no text."
+    },
+    {
+      "folder": "shops",
+      "filename": "shop_food.png",
+      "name_ko": "식료품점",
+      "binding": "ShopKind::Food",
+      "status": "ui",
+      "subject": "A compact medieval shop category emblem: one round coarse bread loaf in front of a small upright tied wheat bundle, earthy tan and muted ochre, no signboard, no lettering."
+    },
+    {
+      "folder": "shops",
+      "filename": "shop_supplies.png",
+      "name_ko": "잡화점",
+      "binding": "ShopKind::Supplies",
+      "status": "ui",
+      "subject": "A compact medieval shop category emblem: one plain brown leather utility satchel with an ivory bandage roll peeking from its open top. Muted earth tones, no weapons, no shop building or signboard or lettering."
+    },
+    {
+      "folder": "shops",
+      "filename": "shop_magic.png",
+      "name_ko": "마법 상점",
+      "binding": "ShopKind::Magic",
+      "status": "ui",
+      "subject": "A compact medieval magic shop category emblem: one closed dark indigo book with simple brass corner guards, one small pale golden crystal-shaped clasp at its center. Subtle restrained magic accent, no text, no symbols or runes, no building."
+    },
+    {
+      "folder": "shops",
+      "filename": "shop_equipment.png",
+      "name_ko": "장비 상점",
+      "binding": "ShopKind::Equipment",
+      "status": "ui",
+      "subject": "A compact medieval equipment shop category emblem: a plain cool steel shield with one short broad sword behind it at a diagonal. Dark leather sword grip, simple functional shapes, no heraldry, no building or signboard or lettering."
+    }
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "version": 1,
+  "created_date": "2026-10-27",
+  "asset_scope": "image assets only; no runtime integration",
+  "format": "PNG RGBA, straight alpha; preserve original alpha",
+  "source_dimensions": {
+    "width": 1254,
+    "height": 1254
+  },
+  "count": 42,
+  "design_basis": [
+    "Existing SimpleGame/Assets/UI/barbarian_portrait.png",
+    "Existing Assets/Equipment/axe/v002/preview_side.png",
+    "Local original-webtoon reference review and EXPLORATION_GOODS.md / PlayerStats.h / TownGoods.h"
+  ],
+  "canonicality": "New game icon designs inspired by project materials; not verified canonical item appearances. Coin appearance, potion bottle tiers and magic torch core are visual adaptations.",
+  "integration_notes": [
+    "Generate runtime-sized 128px or 256px derivatives or an atlas in the separate integration task; these are archival generated masters.",
+    "Use currency_magic_stone for all grades 1–9 and overlay grade/count in UI; current game uses one shared red material. Only grade 9 drops currently, grade 8 exists as a prototype starting fixture; no invented upper-grade color rules.",
+    "item_magic_torch_lit and item_magic_torch_unlit map to the same item, display according to state. Unused tradable stock is represented by the unlit version.",
+    "slot_ring is shared by two ring slots; slot_accessory by three accessory slots. Slot placeholders are not purchasable equipment.",
+    "reserved assets are not registered goods; their generation does not add or authorize gameplay features.",
+    "Quantities, prices, grade numerals, rarity frames and disabled/selected tints are UI overlays and are intentionally absent from PNGs.",
+    "All source PNGs are 1254 square with transparent margins. At outermost image edges some generated files contain alpha=1 pixels (1/255); validation records this without modifying original alpha.",
+    "Game build, game execution and UI integration were not performed."
+  ],
+  "assets": [
+    {
+      "id": "item_potion_minor",
+      "name_ko": "하급 회복 포션",
+      "file": "items/item_potion_minor.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::MinorPotion",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-88b68230-a738-47c3-98e3-fc13c2b47616.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A small plain narrow cylindrical clear glass vial containing muted crimson-red healing liquid, simple cork and one plain tan leather neck tie. Lowest tier, compact unmistakable vial silhouette."
+      }
+    },
+    {
+      "id": "item_potion_standard",
+      "name_ko": "중급 회복 포션",
+      "file": "items/item_potion_standard.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::StandardPotion",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-8a7d5073-69bf-4355-973d-ebf54178934c.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A medium broad round-shouldered glass flask containing crimson-red healing liquid, a squat neck with a cork, one modest dark iron neck band. Middle tier, round flask silhouette distinct from narrow minor vial."
+      }
+    },
+    {
+      "id": "item_potion_high",
+      "name_ko": "상급 회복 포션",
+      "file": "items/item_potion_high.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::HighPotion",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-73ca9ffd-4c2d-4a84-96fc-2fcdbadf7557.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A substantial faceted hexagonal glass potion bottle containing deep rich crimson-red healing liquid, short neck and secure stopper with a restrained aged brass collar. Highest healing tier, distinctive angular flask, no extravagant decoration."
+      }
+    },
+    {
+      "id": "item_rock_bread",
+      "name_ko": "돌빵",
+      "file": "items/item_rock_bread.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::RockBread",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-e5c93980-e813-443b-b1cd-7213d7e5d750.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One small dense hard coarse dark tan round bread ration, rough cracked crust with simple angular scoring, dry and utilitarian, unmistakably bread rather than rock. No plate, no butter."
+      }
+    },
+    {
+      "id": "item_jerky",
+      "name_ko": "육포",
+      "file": "items/item_jerky.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::Jerky",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-543aaf49-5a76-4545-994c-d580e635ba44.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: Three thick dried reddish-brown meat jerky strips tied together by one rough thin twine loop; angular leathery meat texture, compact ration bundle. No tray."
+      }
+    },
+    {
+      "id": "item_herb",
+      "name_ko": "약초",
+      "file": "items/item_herb.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::Herb",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-faba878e-63df-4db5-9ee9-d12c87e32b1c.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One small bundle of fresh medicinal green pointed leaves with short pale stems bound by plain twine. Distinct pointed leaf silhouette, practical antidote herb; no potion or bandage."
+      }
+    },
+    {
+      "id": "item_bandage",
+      "name_ko": "붕대",
+      "file": "items/item_bandage.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::Bandage",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-d6bec6a4-a9c6-40f1-b4a2-cb79f1e810c2.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One thick rolled ivory linen bandage with visible central hollow and a short unrolled fabric tail curling down to the right. Clean but coarse woven cloth, no blood, no red cross, no herb."
+      }
+    },
+    {
+      "id": "item_magic_torch_lit",
+      "name_ko": "마법 횃불 (켜짐)",
+      "file": "items/item_magic_torch_lit.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::MagicTorch / lit",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-dee2eaf9-3ada-4c2b-a738-b4ffb2d0f5a2.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A short robust dark wooden magic torch, leather-wrapped lower handle, simple iron cage head holding a warm pale golden magical flame. Flameless heatless magical light portrayed as a compact bright flame-shaped luminous wisp within cage; no smoke, minimal glow contained close to the head. Diagonal from bottom left to top right."
+      }
+    },
+    {
+      "id": "item_compass",
+      "name_ko": "나침반",
+      "file": "items/item_compass.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::Compass",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-8686e25c-fc99-46c0-890d-2c2e0476401b.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A rugged small round aged brass exploration compass shown three-quarter face-on, ivory compass rose face with a bold red and dark needle, simple hanging loop. Lid absent so face is clear. No letters or numbers; cardinal directions are only four simple triangular tick marks."
+      }
+    },
+    {
+      "id": "item_pocket_watch",
+      "name_ko": "회중시계",
+      "file": "items/item_pocket_watch.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::PocketWatch",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-c447838b-e880-4377-900a-06173c4877d1.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: An aged brass round pocket watch, open face in three-quarter view, ivory dial with two dark hands and only unlettered simple hour tick marks; crown and a short three-link chain at top. Clearly a timepiece, no compass rose, no numerals."
+      }
+    },
+    {
+      "id": "gear_steel_axe",
+      "name_ko": "바바리안 강철 도끼",
+      "file": "equipment/gear_steel_axe.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::Axe",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-3438618f-adfa-4b75-9df5-f47c5852c4eb.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A barbarian's practical single-bladed broad bearded steel axe. Long straight brown wooden haft with dark leather grip and small iron end cap, one dark steel head with convex broad crescent cutting edge and modest rear poll, plain collar. Reference axe's functional silhouette, no double head. Diagonal lower left grip to upper right head."
+      }
+    },
+    {
+      "id": "gear_steel_mace",
+      "name_ko": "바바리안 강철 메이스",
+      "file": "equipment/gear_steel_mace.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::Mace",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-2ce3c661-f9d0-42d4-8cf5-84f4b2ea354f.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A barbarian's hefty single-handed steel flanged mace: compact round radial six-flange steel head, straight wooden haft with dark leather grip and plain steel pommel. Must read as mace, not hammer, no chain, no spikes. Diagonal lower left handle to upper right head."
+      }
+    },
+    {
+      "id": "gear_steel_hammer",
+      "name_ko": "바바리안 강철 망치",
+      "file": "equipment/gear_steel_hammer.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::Hammer",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-688b72b9-755f-43ca-a7fb-a3f7fb4289aa.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A barbarian's hefty steel war hammer: broad solid rectangular double-faced hammer head, straight brown wooden haft with dark leather grip and small iron end cap. Clean functional block head, no axe blade, no spikes. Diagonal lower left handle to upper right head."
+      }
+    },
+    {
+      "id": "gear_steel_sword",
+      "name_ko": "바바리안 강철 검",
+      "file": "equipment/gear_steel_sword.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::Sword",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-79b7e007-2978-4010-a302-0046cf463f1d.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A barbarian's broad practical straight double-edged steel arming sword, triangular tip, understated central fuller, simple straight steel crossguard, dark leather grip and plain disk pommel. Entire blade and pommel visible. Diagonal lower left pommel to upper right tip."
+      }
+    },
+    {
+      "id": "gear_steel_spear",
+      "name_ko": "바바리안 강철 창",
+      "file": "equipment/gear_steel_spear.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::Spear",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-394d920f-21aa-407f-89ef-d39c837d5f81.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A practical long straight brown ash-wood spear with a broad leaf-shaped steel spearhead, plain socket and small dark butt cap. Minimal leather binding below head. Entire shaft and both ends visible; emphasize readable wide head without breaking shaft proportions. Diagonal bottom left butt to top right tip."
+      }
+    },
+    {
+      "id": "gear_iron_shield",
+      "name_ko": "철제 방패",
+      "file": "equipment/gear_iron_shield.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::IronShield",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-81216332-e294-4902-a36d-47d16418634b.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A heavy simple iron shield, tall broad rectangular body with subtly clipped upper corners and tapered lower corners, gently curved face, small round central boss, dark dull charcoal-gray iron plates with several plain rivets. No heraldry. Three-quarter front view. Iron: dark rough matte finish."
+      }
+    },
+    {
+      "id": "gear_steel_shield",
+      "name_ko": "강철 방패",
+      "file": "equipment/gear_steel_shield.png",
+      "category": "equipment",
+      "availability": "active",
+      "binding": "PlayerStatus::GearId::SteelShield",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-0d15ba04-4087-43a3-9666-be5682bcb108.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A heavy simple steel shield, tall broad rectangular body with subtly clipped upper corners and tapered lower corners, gently curved face, small round central boss, several plain rivets. No heraldry. Three-quarter front view. Steel: clean cool slate silver, bright narrow beveled edge, clearly lighter than dark iron but still utilitarian."
+      }
+    },
+    {
+      "id": "item_magic_torch_unlit",
+      "name_ko": "마법 횃불 (꺼짐)",
+      "file": "items/item_magic_torch_unlit.png",
+      "category": "items",
+      "availability": "active",
+      "binding": "TownGoods::Id::MagicTorch / unlit",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-72f2e27d-8316-4811-917b-6ca7bc30c06b.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided lit magic torch icon. Change ONLY the lit golden flame to an inactive small dull pale golden core inside the iron cage. Remove all flame, glow, light spill and smoke. Keep exactly the same torch, metal cage shape, wooden handle, leather wrap, pose, scale, framing, linework, colors and square canvas. The background remains genuinely transparent alpha. No text, no border, no cast shadow. Output ONE unlit torch icon.",
+        "edit_reference": "items/item_magic_torch_lit.png"
+      }
+    },
+    {
+      "id": "currency_magic_stone",
+      "name_ko": "마석 (등급 공통)",
+      "file": "currency/currency_magic_stone.png",
+      "category": "currency",
+      "availability": "active",
+      "binding": "MagicStoneItem / grades 1–9 shared",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-fe81f0c1-c281-4e7f-80ee-77dd986e7c5e.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One rough elongated irregular faceted blood-red magic stone crystal, pointed ends, chunky asymmetrical prism with broad dark crimson and vermilion facets, restrained small lighter red edge highlights. Color matches existing game RGB 0.85,0.12,0.10. No other crystals or ores; no aura or stand."
+      }
+    },
+    {
+      "id": "currency_stone_wallet",
+      "name_ko": "스톤 (화폐)",
+      "file": "currency/currency_stone_wallet.png",
+      "category": "currency",
+      "availability": "active",
+      "binding": "PlayerInventory::Stones",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-58573bda-cca9-4152-a0a2-efe40eba5dad.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A small worn brown leather coin pouch with tied neck, resting beside three overlapping plain aged brass coins with simple abstract geometric stamped marks. No writing, no numeric denomination, no modern currency symbols, no royal crest. Modest practical city money, not a treasure hoard."
+      }
+    },
+    {
+      "id": "reserve_waterskin",
+      "name_ko": "수통",
+      "file": "reserved/reserve_waterskin.png",
+      "category": "reserved",
+      "availability": "reserved",
+      "binding": "not registered",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-0a560a5f-680b-4a1b-ab80-137b3eb161f3.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One medieval brown leather waterskin with a broad rounded triangular soft body, short wooden stopper at top, simple stitched seam and a short leather carrying loop. No metal modern flask."
+      }
+    },
+    {
+      "id": "reserve_backpack",
+      "name_ko": "배낭",
+      "file": "reserved/reserve_backpack.png",
+      "category": "reserved",
+      "availability": "reserved",
+      "binding": "not registered",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-081091ce-4a84-4c10-958d-5d81b19f4f65.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One compact rugged brown leather explorer backpack, folded top flap with one simple buckle, two side straps and one modest exterior pouch. Worn practical rectangular pack, no attached weapon or bedroll, no modern zipper."
+      }
+    },
+    {
+      "id": "reserve_blanket",
+      "name_ko": "담요",
+      "file": "reserved/reserve_blanket.png",
+      "category": "reserved",
+      "availability": "reserved",
+      "binding": "not registered",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-ff3050d2-00df-48fe-acae-1b04afcac5c5.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One tightly rolled coarse muted olive-gray wool blanket tied by two plain brown leather straps. Clearly a fabric bedroll with spiral end visible, no bag or pillow."
+      }
+    },
+    {
+      "id": "reserve_rope",
+      "name_ko": "밧줄",
+      "file": "reserved/reserve_rope.png",
+      "category": "reserved",
+      "availability": "reserved",
+      "binding": "not registered",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-a74e250f-500d-4730-9e89-60b6e07f95cf.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One compact coil of thick rough tan hemp rope secured by a simple binding, short free end with a plain knot. Readable broad coil silhouette, no hook, no climbing gear."
+      }
+    },
+    {
+      "id": "reserve_antiseptic",
+      "name_ko": "소독약",
+      "file": "reserved/reserve_antiseptic.png",
+      "category": "reserved",
+      "availability": "reserved",
+      "binding": "not registered",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-cb67569e-3b40-43e0-b7f6-d3501be29996.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: One squat brown amber glass antiseptic bottle, plain cork stopper, unmarked small beige paper label with no text or symbol, dark amber liquid. Distinct brown medicine bottle, not a red healing potion. No modern packaging."
+      }
+    },
+    {
+      "id": "slot_head",
+      "name_ko": "투구 빈 슬롯",
+      "file": "slots/slot_head.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 0",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-02162219-5334-4d83-b9c1-29df3776bdd3.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: plain front-facing rounded medieval helmet with nasal guard, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_body",
+      "name_ko": "갑옷 빈 슬롯",
+      "file": "slots/slot_body.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 1",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-a3055f68-2352-4849-9bb2-f9f5c27b754f.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: front-facing sleeveless chest armor cuirass, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_hands",
+      "name_ko": "장갑 빈 슬롯",
+      "file": "slots/slot_hands.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 2",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-10b683e6-e1b9-4cf8-9564-81997e7db5c7.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: one sturdy medieval glove with thumb pointing left, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no arm, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_main_hand",
+      "name_ko": "주무기 빈 슬롯",
+      "file": "slots/slot_main_hand.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 3",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-9a6b32c6-6aed-4167-8967-9c5e40eb9816.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: one plain arming sword diagonally from lower left pommel to upper right blade tip, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_feet",
+      "name_ko": "신발 빈 슬롯",
+      "file": "slots/slot_feet.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 4",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-6586bbff-fb91-4e10-90cd-c2d49c913424.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: one sturdy medieval short boot in side view, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no leg, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_off_hand",
+      "name_ko": "보조 빈 슬롯",
+      "file": "slots/slot_off_hand.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 5",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-14b5f1ae-05d0-41e7-8240-33b86dd75ab4.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: plain broad shield with tapered lower end, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_necklace",
+      "name_ko": "목걸이 빈 슬롯",
+      "file": "slots/slot_necklace.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slot 6",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-030d5ef8-c4e2-405b-8b28-c98a4ae47bd2.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: circular necklace loop with a plain diamond-shaped pendant at bottom, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_ring",
+      "name_ko": "반지 빈 슬롯 (두 슬롯 공용)",
+      "file": "slots/slot_ring.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slots 7,8",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-f62c326e-6e46-43b8-a4ca-76604fa764f9.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: one plain finger ring in three-quarter view with a small raised round setting, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no item color, no frame."
+      }
+    },
+    {
+      "id": "slot_accessory",
+      "name_ko": "장신구 빈 슬롯 (세 슬롯 공용)",
+      "file": "slots/slot_accessory.png",
+      "category": "slots",
+      "availability": "ui",
+      "binding": "equipment slots 9,10,11",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-91766685-72fa-463f-96fc-30caefa25a18.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG empty equipment slot icon for a rugged medieval Korean action-fantasy webtoon dungeon RPG. This is a subdued UI placeholder, not a physical loot object. Flat warm desaturated medium gray silhouette, bold clean outline and at most one pale gray interior line tone. Absolutely no surface textures, scratches, shiny highlights, gradients, realism or photorealism. Simple weighty readable shape at 44 pixels. One centered emblem entirely visible with broad transparent padding. Genuine transparent alpha background. No letters, text, numbers, labels, frame, border, tile, scenery, shadow or checkerboard artwork. Subject: A simple empty-equipment-slot emblem: small round talisman medallion with a short tied cord loop, rendered as flat desaturated warm gray silhouette with restrained pale gray internal cut lines, no text or runes or item color, no frame."
+      }
+    },
+    {
+      "id": "status_bleeding",
+      "name_ko": "출혈",
+      "file": "status/status_bleeding.png",
+      "category": "status",
+      "availability": "ui",
+      "binding": "PlayerAilments::Kind::Bleeding",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-7bad9ae1-f6ad-4c93-8733-dc54a47c910e.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG status icon for a rugged medieval dungeon survival RPG with Korean action webtoon art direction. Bold dark ink contour, very simple strong graphic silhouette, two or three flat cel-color tones, readable at 24–44 pixels, serious practical design. No realistic textures or detailed rendering, no gradients, no glossy 3D. One centered symbol entirely inside central 78 percent with transparent padding. Genuine transparent alpha background. No lettering, number, label, frame, tile, UI card, glow, scenery, floor shadow or checkerboard artwork. Subject: A bold simple status emblem consisting of one dark crimson blood droplet with two small short diagonal incision marks inside its upper portion. Non-graphic symbolic bleeding warning, no body parts. Bold dark outline, two flat red tones."
+      }
+    },
+    {
+      "id": "status_paralytic_poison",
+      "name_ko": "마비독",
+      "file": "status/status_paralytic_poison.png",
+      "category": "status",
+      "availability": "ui",
+      "binding": "PlayerAilments::Kind::ParalyticPoison",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-a038f91a-03bc-401e-87b3-64b4a36ff726.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG status icon for a rugged medieval dungeon survival RPG with Korean action webtoon art direction. Bold dark ink contour, very simple strong graphic silhouette, two or three flat cel-color tones, readable at 24–44 pixels, serious practical design. No realistic textures or detailed rendering, no gradients, no glossy 3D. One centered symbol entirely inside central 78 percent with transparent padding. Genuine transparent alpha background. No lettering, number, label, frame, tile, UI card, glow, scenery, floor shadow or checkerboard artwork. Subject: A bold simple status emblem consisting of one green venom droplet with a small dark stylized lightning zigzag cutout inside indicating paralysis. Two flat muted green tones and a bold dark outline, no bottle, no skull."
+      }
+    },
+    {
+      "id": "status_hunger",
+      "name_ko": "허기",
+      "file": "status/status_hunger.png",
+      "category": "status",
+      "availability": "ui",
+      "binding": "PlayerSurvival::Hunger",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-494b730d-369d-4e04-a239-e18ed051f516.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG status icon for a rugged medieval dungeon survival RPG with Korean action webtoon art direction. Bold dark ink contour, very simple strong graphic silhouette, two or three flat cel-color tones, readable at 24–44 pixels, serious practical design. No realistic textures or detailed rendering, no gradients, no glossy 3D. One centered symbol entirely inside central 78 percent with transparent padding. Genuine transparent alpha background. No lettering, number, label, frame, tile, UI card, glow, scenery, floor shadow or checkerboard artwork. Subject: A bold simple status emblem of an empty shallow wooden food bowl seen from slightly above with one small ochre downward-pointing chevron below it indicating hunger. Earthy brown and muted amber, dark outlines, no text, no food."
+      }
+    },
+    {
+      "id": "status_broken_equipment",
+      "name_ko": "장비 내구도 0",
+      "file": "status/status_broken_equipment.png",
+      "category": "status",
+      "availability": "ui",
+      "binding": "equipment durability zero",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-a6b0f42d-3c8a-4e6e-a4af-030c244a09a2.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG status icon for a rugged medieval dungeon survival RPG with Korean action webtoon art direction. Bold dark ink contour, very simple strong graphic silhouette, two or three flat cel-color tones, readable at 24–44 pixels, serious practical design. No realistic textures or detailed rendering, no gradients, no glossy 3D. One centered symbol entirely inside central 78 percent with transparent padding. Genuine transparent alpha background. No lettering, number, label, frame, tile, UI card, glow, scenery, floor shadow or checkerboard artwork. Subject: A bold simple status emblem of a broken short steel sword blade split by one obvious jagged break across its middle, two separated pieces aligned diagonally with a small gap. Cool dull silver with muted rust-orange fracture accents. Dark outline, no text."
+      }
+    },
+    {
+      "id": "shop_food",
+      "name_ko": "식료품점",
+      "file": "shops/shop_food.png",
+      "category": "shops",
+      "availability": "ui",
+      "binding": "ShopKind::Food",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-f27f23db-daae-44f2-8bec-30a37fc44281.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A compact medieval shop category emblem: one round coarse bread loaf in front of a small upright tied wheat bundle, earthy tan and muted ochre, no signboard, no lettering."
+      }
+    },
+    {
+      "id": "shop_supplies",
+      "name_ko": "잡화점",
+      "file": "shops/shop_supplies.png",
+      "category": "shops",
+      "availability": "ui",
+      "binding": "ShopKind::Supplies",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-777d17b8-fa7f-45d1-b9d5-e9ae6056aae0.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A compact medieval shop category emblem: one plain brown leather utility satchel with an ivory bandage roll peeking from its open top. Muted earth tones, no weapons, no shop building or signboard or lettering."
+      }
+    },
+    {
+      "id": "shop_magic",
+      "name_ko": "마법 상점",
+      "file": "shops/shop_magic.png",
+      "category": "shops",
+      "availability": "ui",
+      "binding": "ShopKind::Magic",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-7147c4c7-f12c-4434-beef-f60a6dbf547f.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A compact medieval magic shop category emblem: one closed dark indigo book with simple brass corner guards, one small pale golden crystal-shaped clasp at its center. Subtle restrained magic accent, no text, no symbols or runes, no building."
+      }
+    },
+    {
+      "id": "shop_equipment",
+      "name_ko": "장비 상점",
+      "file": "shops/shop_equipment.png",
+      "category": "shops",
+      "availability": "ui",
+      "binding": "ShopKind::Equipment",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-fe2b5ff6-ebc4-4f2e-a6ae-1a4ea857c37e.png",
+        "prompt": "Use case: stylized-concept. Asset type: ONE individual square transparent PNG icon for a medieval dungeon survival RPG inventory, matching the existing Korean action-fantasy webtoon-style barbarian portrait. Art direction: bold clean dark ink contour, simple broad flat material colors, only two or three crisp cel-shadow tones, practical worn equipment, readable strong silhouette at 44 pixels. Muted steel/slate, brown leather, aged brass, cream linen; restrained accents. Not photorealistic, not painterly, not a 3D render, not chibi or cute, not ornate high fantasy. Composition: one isolated centered object (or explicitly described compact emblem), entire object visible, square canvas, object contained in central 78–84 percent with generous transparent padding, three-quarter view unless specified, upper-left illumination. Background: genuine transparent alpha. No floor, no ground or cast shadow, no vignette, no scenery, no tile or border, no UI card, no lettering, no numbers, no labels, no watermark, no checkerboard artwork. Subject: A compact medieval equipment shop category emblem: a plain cool steel shield with one short broad sword behind it at a diagonal. Dark leather sword grip, simple functional shapes, no heraldry, no building or signboard or lettering."
+      }
+    }
+  ]
+}
