@@ -39,7 +39,7 @@ void PrototypeWorld::BuildServiceBlock()
     enum class Sign
     {
         Sword,
-        Shield,
+        Bread,
         Goods,
         Mug,
         Crystal,
@@ -51,9 +51,9 @@ void PrototypeWorld::BuildServiceBlock()
                        symbol == Sign::Mug ? BuildingUse::Inn : BuildingUse::Shop);
         if (symbol == Sign::Flask)
             m_buildingInstances.back().placement.serviceOccupation = NpcOccupation::Alchemist;
-        m_buildingInstances.back().placement.shop = (symbol == Sign::Sword || symbol == Sign::Shield) ? ShopKind::Equipment :
-            symbol == Sign::Crystal ? ShopKind::Potions :
-            symbol == Sign::Goods ? ShopKind::General : ShopKind::None;
+        m_buildingInstances.back().placement.shop = symbol == Sign::Sword ? ShopKind::Equipment :
+            symbol == Sign::Bread ? ShopKind::Food : symbol == Sign::Crystal ? ShopKind::Magic :
+            symbol == Sign::Goods ? ShopKind::Supplies : ShopKind::None;
         const float faceX = p.x - side * 4.25f;
         const auto panel = [&](float u, float y, float width, float height, Color color, float lift = 0.f) {
             const float x = faceX - side * lift;
@@ -67,12 +67,11 @@ void PrototypeWorld::BuildServiceBlock()
             panel(0, 3.96f, .13f, .85f, ink, .015f);
             panel(0, 4.22f, .75f, .12f, ink, .016f);
         }
-        else if (symbol == Sign::Shield)
+        else if (symbol == Sign::Bread)
         {
-            const float x = faceX - side * .015f;
-            Quad({x, 4.78f, p.z - .4f}, {x, 4.78f, p.z + .4f}, {x, 4.25f, p.z + .35f}, {x, 4.25f, p.z - .35f}, ink,
-                 false);
-            Tri({x, 4.25f, p.z - .35f}, {x, 4.25f, p.z + .35f}, {x, 3.99f, p.z}, ink, false);
+            panel(0, 4.15f, 1.2f, .56f, {.78f, .53f, .26f, 1}, .015f);
+            for (float u : {-.35f, 0.f, .35f})
+                panel(u, 4.46f, .10f, .20f, wood, .025f);
         }
         else if (symbol == Sign::Crystal)
         {
@@ -103,9 +102,9 @@ void PrototypeWorld::BuildServiceBlock()
     };
 
     // Shop fronts face the 8 m service street; rear lanes serve upper-floor homes.
-    // Preserve both existing buildings, with the same unified equipment-store catalog.
+    // Reuse the duplicate equipment frontage for food; positions and NPC count stay unchanged.
     shop({48, 0, -17}, -1, 0, L"장비 상점", Sign::Sword);
-    shop({48, 0, -4}, -1, 1, L"장비 상점", Sign::Shield);
+    shop({48, 0, -4}, -1, 1, L"식료품점", Sign::Bread);
     shop({48, 0, 9}, -1, 0, L"잡화점", Sign::Goods);
     shop({48, 0, 32}, -1, 0, L"주점", Sign::Mug);
     shop({76, 0, -17}, 1, 1, L"마법 상점", Sign::Crystal);

@@ -545,7 +545,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         if (facility && npc.occupation == NpcOccupation::Merchant)
         {
             const auto &building = m_buildingInstances[services[serviceOrdinal].building.instance].placement;
-            npc.shop = building.shop == ShopKind::None ? ShopKind::General : building.shop;
+            npc.shop = building.shop == ShopKind::None ? ShopKind::Food : building.shop;
         }
 
         if (!facility && component.empty())

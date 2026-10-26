@@ -9,6 +9,8 @@ void PlayerInventory::ResetPrototype()
     m_magicStones.clear();
     m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
     m_survival = {}; // Only explicit prototype resets refill satiety, not city/cave transitions.
+    m_torchMinutes = 0;
+    m_torchOn = false;
 
     // Test appraisals, not canonical grade-wide fixed exchange rates.
     for (int i = 0; i < 10; ++i)
@@ -123,7 +125,32 @@ bool PlayerInventory::EatGood(TownGoods::Id id)
 
 void PlayerInventory::AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp)
 {
+    if (active && hp > 0 && TorchLit() && std::isfinite(gameMinutes) && gameMinutes > 0)
+    {
+        m_torchMinutes = (std::max)(0.0, m_torchMinutes - gameMinutes);
+        if (m_torchMinutes == 0)
+            m_torchOn = false;
+    }
     m_survival.Advance(gameMinutes, active, hp, maximumHp);
+}
+
+bool PlayerInventory::ToggleTorch()
+{
+    if (TorchLit())
+    {
+        m_torchOn = false;
+        return true;
+    }
+    if (m_torchMinutes <= 0)
+    {
+        auto &count = m_goods[static_cast<size_t>(TownGoods::Id::MagicTorch)];
+        if (!count)
+            return false;
+        --count;
+        m_torchMinutes = TownGoods::TorchMinutes;
+    }
+    m_torchOn = true;
+    return true;
 }
 
 ExchangeQuote PlayerInventory::Quote(int grade, const ExchangePolicy &policy) const

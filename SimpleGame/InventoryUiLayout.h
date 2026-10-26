@@ -94,7 +94,7 @@ struct Layout
 
     static Rect GoodUse(int item)
     {
-        return {648, 306.f + item * 48, 510, 42};
+        return {648, 160.f + item * 64, 510, 56};
     }
     static Rect Category(bool gear) { return {648.f + (gear ? 180.f : 0.f), 100, 168, 32}; }
     static Rect GearRow(int row) { return {648, 150.f + row * 58, 510, 48}; }

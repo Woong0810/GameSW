@@ -14,8 +14,9 @@ assert.equal(policy.resalePercent, 40);
 assert.equal(policy.capacity, 64);
 assert.deepEqual(policy.shops.Equipment, canonical);
 assert.ok(!('Weapons' in policy.shops) && !('Armor' in policy.shops));
-assert.deepEqual(policy.shops.General, ['RockBread','Jerky']);
-assert.deepEqual(policy.shops.Potions, ['MinorPotion','StandardPotion']);
+assert.deepEqual(policy.shops.Food, ['RockBread','Jerky']);
+assert.deepEqual(policy.shops.Supplies, ['MinorPotion','StandardPotion','FirstAid','HighPotion','Compass','PocketWatch']);
+assert.deepEqual(policy.shops.Magic, ['MagicTorch']);
 const maxDurability = id => id === 'IronShield' ? 120 : id === 'SteelShield' ? 180 : 100;
 const allowed = (shop,id) => policy.shops[shop]?.includes(id) || false;
 const resale = item => BigInt(Math.max(1, Math.floor(prices[item.id]*.4*item.durability/maxDurability(item.id))));
@@ -60,7 +61,7 @@ assert.equal(poor.buy('Equipment','Sword'),'funds'); assert.equal(snapshot(poor)
 assert.equal(poor.equip('main',999),false); assert.equal(snapshot(poor),poorBefore);
 const state=new State(3000000n);
 for (const id of canonical) {
-    const wrong='General';
+    const wrong='Food';
     const before=snapshot(state); assert.equal(state.buy(wrong,id),'wrong'); assert.equal(snapshot(state),before);
 }
 // Every gear type can be bought and sold at the same store; no weapon/shield split remains.
@@ -70,14 +71,14 @@ for (const id of canonical) {
     assert.equal(typeof bought,'number');
     assert.equal(store.sell('Equipment',bought),BigInt(Math.floor(prices[id]*.4)));
     assert.equal(store.sell('Equipment',bought),'missing');
-    assert.ok(!allowed('Potions',id) && !allowed('General',id));
+    assert.ok(['Food','Supplies','Magic'].every(shop=>!allowed(shop,id)));
 }
 const a=state.buy('Equipment','Sword'), b=state.buy('Equipment','Sword');
 assert.notEqual(a,b); assert.ok(state.equip('main',a));
 state.items.find(i=>i.instance===a).durability=50;
 assert.ok(state.equip('main',b)); assert.equal(state.items.find(i=>i.instance===b).durability,100);
 assert.ok(state.equip('main',a)); assert.equal(state.items.find(i=>i.instance===a).durability,50);
-const wrongBefore=snapshot(state); assert.equal(state.sell('General',a),'wrong'); assert.equal(snapshot(state),wrongBefore);
+const wrongBefore=snapshot(state); assert.equal(state.sell('Supplies',a),'wrong'); assert.equal(snapshot(state),wrongBefore);
 assert.equal(state.sell('Equipment',a),60000n); assert.equal(state.main,0);
 const after=snapshot(state); assert.equal(state.sell('Equipment',a),'missing'); assert.equal(snapshot(state),after);
 assert.equal(state.equip('main',a),false); assert.ok(state.items.some(i=>i.instance===b));
@@ -121,12 +122,13 @@ for (const token of ['SoldAt(id, shop)', 'SoldAt(owned->id, shop)', 'auto nextSt
 for (const token of ['TownEquipment::Buy(', 'TownEquipment::Sell(', 'TownGoods::SoldAt(item.id, m_serviceShop)',
     'npc->shop == m_serviceShop', 'offer.instance != m_serviceInstance', 'm_serviceSelection = -1', 'SelectServiceRow', 'ChangeServicePage'])
     assert.ok(economy.includes(token),token);
-for (const shop of ['Equipment','Potions','General']) assert.ok(placement.includes(`ShopKind::${shop}`));
+for (const shop of ['Equipment','Magic','Food','Supplies']) assert.ok(placement.includes(`ShopKind::${shop}`));
 assert.ok(trade.includes('return item && shop == ShopKind::Equipment'));
 assert.ok(!/ShopKind::(?:Weapons|Armor)/.test(trade+placement+read('SimpleGame/ShopKind.h')));
 assert.ok(read('SimpleGame/ShopKind.h').includes('ShopKind::Equipment: return L"장비 상점"'));
-assert.equal((placement.match(/L"장비 상점", Sign::(?:Sword|Shield)/g)||[]).length,2);
-assert.ok(npc.includes('npc.shop = building.shop == ShopKind::None ? ShopKind::General : building.shop'));
+assert.equal((placement.match(/L"장비 상점", Sign::Sword/g)||[]).length,1);
+assert.ok(placement.includes('L"식료품점", Sign::Bread'));
+assert.ok(npc.includes('npc.shop = building.shop == ShopKind::None ? ShopKind::Food : building.shop'));
 assert.ok(read('SimpleGame/PrototypeBuildingLibrary.h').includes('ShopKind shop = ShopKind::None'));
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('ShopKind shop = ShopKind::None'));
 assert.ok(read('SimpleGame/PrototypeInventoryHud.cpp').includes('m_playerStats.OwnedEquipment()'));

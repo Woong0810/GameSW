@@ -23,7 +23,7 @@ int main()
     assert(stats.EquipInstance(MainHandSlot, second.instance) && stats.Durability(MainHandSlot) == 100);
     assert(stats.EquipInstance(MainHandSlot, first.instance) && stats.Durability(MainHandSlot) == 50);
     const auto before = bag.Stones();
-    assert(TownEquipment::Sell(stats, bag, ShopKind::General, first.instance).status == Status::WrongShop);
+    assert(TownEquipment::Sell(stats, bag, ShopKind::Food, first.instance).status == Status::WrongShop);
     assert(bag.Stones() == before && stats.IsEquipped(first.instance));
     const auto sold = TownEquipment::Sell(stats, bag, ShopKind::Equipment, first.instance);
     assert(sold.status == Status::Ready && sold.price == 60000);
@@ -32,7 +32,7 @@ int main()
     assert(bag.Stones() == before + sold.price);
     assert(TownEquipment::Sell(stats, bag, ShopKind::Equipment, first.instance).status == Status::Missing);
     assert(!stats.EquipInstance(MainHandSlot, first.instance));
-    assert(TownEquipment::Buy(stats, bag, ShopKind::General, GearId::Spear).status == Status::WrongShop);
+    assert(TownEquipment::Buy(stats, bag, ShopKind::Supplies, GearId::Spear).status == Status::WrongShop);
     const auto shield = TownEquipment::Buy(stats, bag, ShopKind::Equipment, GearId::SteelShield);
     assert(shield.status == Status::Ready && stats.EquipInstance(OffHandSlot, shield.instance));
     assert(!stats.EquipInstance(MainHandSlot, second.instance)); // forbidden sword + shield
@@ -51,15 +51,15 @@ int main()
     assert(TownEquipment::Buy(stats, bag, ShopKind::Equipment, GearId::Mace).status == Status::Full);
     assert(bag.Stones() == fullWallet && stats.OwnedEquipment().size() == GearCapacity);
     assert(!TownGoods::SoldAt(TownGoods::Id::RockBread, ShopKind::Equipment));
-    assert(TownGoods::SoldAt(TownGoods::Id::RockBread, ShopKind::General));
-    assert(TownGoods::SoldAt(TownGoods::Id::Jerky, ShopKind::General));
-    assert(!TownGoods::SoldAt(TownGoods::Id::MinorPotion, ShopKind::General));
-    assert(TownGoods::SoldAt(TownGoods::Id::MinorPotion, ShopKind::Potions));
+    assert(TownGoods::SoldAt(TownGoods::Id::RockBread, ShopKind::Food));
+    assert(TownGoods::SoldAt(TownGoods::Id::Jerky, ShopKind::Food));
+    assert(!TownGoods::SoldAt(TownGoods::Id::MinorPotion, ShopKind::Food));
+    assert(TownGoods::SoldAt(TownGoods::Id::MinorPotion, ShopKind::Supplies));
     for (size_t i = 0; i < GearCatalog.size(); ++i)
     {
         const auto id = static_cast<GearId>(i);
         assert(TownEquipment::SoldAt(id, ShopKind::Equipment));
-        assert(!TownEquipment::SoldAt(id, ShopKind::General));
-        assert(!TownEquipment::SoldAt(id, ShopKind::Potions));
+        assert(!TownEquipment::SoldAt(id, ShopKind::Food));
+        assert(!TownEquipment::SoldAt(id, ShopKind::Magic));
     }
 }

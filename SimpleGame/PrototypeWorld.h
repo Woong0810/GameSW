@@ -573,6 +573,7 @@ private:
     void ChangeServicePage(int direction);
     bool m_inventoryGearOpen = false;
     int m_gearPage = 0;
+    int m_goodPage = 0;
     std::uint64_t m_selectedEquipment = 0;
     float m_playerSpeedMultiplier = 1.f;
 

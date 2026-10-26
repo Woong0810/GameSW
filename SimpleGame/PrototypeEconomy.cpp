@@ -163,6 +163,9 @@ bool PrototypeWorld::EconomyScroll(int direction)
         m_gearPage = (std::clamp)(m_gearPage - direction, 0, last);
         m_selectedEquipment = 0;
     }
+    else if (!m_exchangeOpen && m_statusGroup < 0)
+        m_goodPage = (std::clamp)(m_goodPage - direction, 0,
+            static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize));
 
     return true; // Never zoom the world through an open inventory.
 }
@@ -242,9 +245,18 @@ bool PrototypeWorld::EconomyClick(int x, int y)
             if (hit(InventoryUi::Layout::Category(true))) m_inventoryGearOpen = true;
         }
         if (m_statusGroup < 0 && !m_inventoryGearOpen)
-            for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
-                if (hit(InventoryUi::Layout::GoodUse(static_cast<int>(i))))
-                    UseInventoryGood(TownGoods::Catalog[i].id);
+        {
+            const int last = static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize);
+            m_goodPage = (std::clamp)(m_goodPage, 0, last);
+            for (int row = 0; row < TownServiceUi::PageSize; ++row)
+            {
+                const size_t at = static_cast<size_t>(m_goodPage * TownServiceUi::PageSize + row);
+                if (at < TownGoods::Catalog.size() && hit(InventoryUi::Layout::GoodUse(row)))
+                    UseInventoryGood(TownGoods::Catalog[at].id);
+            }
+            if (hit(InventoryUi::Layout::GearPrevious()) || hit(InventoryUi::Layout::GearNext()))
+                m_goodPage = (std::clamp)(m_goodPage + (hit(InventoryUi::Layout::GearNext()) ? 1 : -1), 0, last);
+        }
         if (m_statusGroup < 0 && m_inventoryGearOpen)
         {
             const auto &owned = m_playerStats.OwnedEquipment();
@@ -297,6 +309,7 @@ bool PrototypeWorld::EconomyClick(int x, int y)
         {
             m_statusGroup = -1;
             m_inventoryGearOpen = false;
+            m_goodPage = static_cast<int>(i / TownServiceUi::PageSize);
         }
 
     return true;
@@ -469,10 +482,43 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     const auto *item = TownGoods::Find(id);
     if (!item)
         return;
-    if (!m_inventoryOpen || m_exchangeOpen || !m_crystalCave || m_observing || !ActorActive(m_playerActor) ||
-        m_cavePlayerHp <= 0)
+    if (!m_inventoryOpen || m_exchangeOpen || m_observing || !ActorActive(m_playerActor) ||
+        (m_crystalCave && m_cavePlayerHp <= 0))
+        return;
+    if (item->use == TownGoods::Use::Direction || item->use == TownGoods::Use::Time)
     {
-        m_systemMessages.Push(L"식량과 포션은 미궁에서 생존 중일 때만 사용할 수 있습니다.");
+        if (!m_inventory.GoodCount(id))
+        {
+            m_systemMessages.Push(L"해당 도구를 소지하고 있지 않습니다.");
+            return;
+        }
+        if (item->use == TownGoods::Use::Direction)
+        {
+            constexpr float turn = 6.28318530718f;
+            const wchar_t *directions[] = {L"남", L"남동", L"동", L"북동", L"북", L"북서", L"서", L"남서"};
+            const int facing = static_cast<int>(std::floor(std::fmod(m_facing + turn, turn) * 8 / turn + .5f)) & 7;
+            m_systemMessages.Push(std::wstring(L"[나침반] 바라보는 방향: ") + directions[facing] + L" · 소모 없음");
+        }
+        else
+        {
+            const int minute = static_cast<int>(std::fmod(m_gameMinutes, 1440.0));
+            m_systemMessages.Push(L"[회중시계] " + std::to_wstring(minute / 60) + L":" +
+                (minute % 60 < 10 ? L"0" : L"") + std::to_wstring(minute % 60) + L" · 소모 없음");
+        }
+        return;
+    }
+    if (!m_crystalCave)
+    {
+        m_systemMessages.Push(L"식량·회복품·횃불은 미궁에서 생존 중일 때만 사용할 수 있습니다.");
+        return;
+    }
+    if (item->use == TownGoods::Use::Torch)
+    {
+        if (!m_inventory.ToggleTorch())
+            m_systemMessages.Push(L"사용할 마법 횃불이 없습니다.");
+        else
+            m_systemMessages.Push(std::wstring(L"[마법 횃불] ") + (m_inventory.TorchLit() ? L"켬" : L"끔") +
+                L" · 잔여 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분");
         return;
     }
     if (item->satiety > 0)
@@ -491,7 +537,7 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     const int before = m_cavePlayerHp;
     if (!m_inventory.UseGood(id, m_cavePlayerHp, m_playerStats.MaxHp()))
     {
-        m_systemMessages.Push(L"포션이 없거나 HP가 가득 찼습니다. 사망 상태에서는 사용할 수 없습니다.");
+        m_systemMessages.Push(L"회복품이 없거나 HP가 가득 찼습니다. 사망 상태에서는 사용할 수 없습니다.");
         return;
     }
     m_systemMessages.Push(std::wstring(TownGoods::Find(id)->name) + L" 사용 · HP +" +
@@ -547,8 +593,12 @@ void PrototypeWorld::DrawTownService()
             }
             button(TownServiceUi::Row(i), label, m_serviceSelection == static_cast<int>(at));
         }
-        if (offers.empty()) text(130, 165, L"이 상점에 판매할 소지 장비가 없습니다.", muted, 17);
-        text(110, 384, L"한 번에 1개 거래 · 장비는 I → 소지장비에서 착용 · 착용 중 장비를 판매하면 자동 해제", muted, 14);
+        if (offers.empty()) text(130, 165, m_serviceSelling ? L"이 상점에 판매할 소지 장비가 없습니다." : L"판매 중인 상품이 없습니다.", muted, 17);
+        const auto *selectedGood = m_serviceSelection >= 0 && static_cast<size_t>(m_serviceSelection) < offers.size() ?
+            TownGoods::Find(offers[m_serviceSelection].good) : nullptr;
+        text(110, 384, selectedGood ? selectedGood->description : m_serviceShop == ShopKind::Equipment ?
+            L"장비는 I → 소지장비에서 착용 · 착용 중 장비를 판매하면 자동 해제" :
+            L"한 번에 1개 거래 · I → 소모품 / 도구에서 사용 · 가격/효과 근거는 상품 설명 참고", muted, 14);
         button(TownServiceUi::Confirm(), m_serviceSelling ? L"F 선택 물품 1개 판매" : L"F 선택 물품 1개 구매", true);
         button(TownServiceUi::Previous(), L"[ 이전", false);
         button(TownServiceUi::Next(), L"] 다음", false);
@@ -573,8 +623,10 @@ void PrototypeWorld::DrawTownService()
         button(TownServiceUi::Confirm(), L"F 선택 장비 수리", true);
     }
     text(110, 464, m_serviceResult, gold, 16);
-    text(110, 497, L"장비 매입: 기준가 40% × 내구도 비율(임시, 최소 1스톤) · 완전 수리비: 기준가 50%", muted, 14);
-    text(110, 521, L"1~4 또는 행 클릭 → F / 확인 · 장비 64개 / 소모품별 99개 · 돌빵 20, 육포 임시 100스톤", muted, 13);
+    text(110, 497, m_townService == TownService::Repair || m_serviceShop == ShopKind::Equipment ?
+        L"장비 매입: 기준가 40% × 내구도 비율(임시, 최소 1스톤) · 완전 수리비: 기준가 50%" :
+        L"물품 매입가: 구매가 40%(임시) · 해당 상점에서 취급하는 소지품을 판매 · 마석은 환전소 전용", muted, 14);
+    text(110, 521, L"1~4 또는 행 클릭 → F / 확인 · 장비 64개 / 물품별 99개 · 일부 가격과 효과는 임시 설정", muted, 13);
 }
 
 void PrototypeWorld::ConfirmExchange()

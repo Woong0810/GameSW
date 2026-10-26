@@ -99,4 +99,23 @@ int main()
     assert(std::abs(inventory.Survival().Satiety() - 65) < 1e-7);
     auto snapshot = inventory;
     assert(snapshot.Survival().Satiety() == inventory.Survival().Satiety());
+
+    PlayerInventory torch;
+    torch.ResetPrototype();
+    assert(torch.BuyGood(Id::MagicTorch) == TradeStatus::Ready);
+    assert(torch.ToggleTorch() && torch.TorchLit());
+    assert(torch.GoodCount(Id::MagicTorch) == 0 && torch.TorchFuelMinutes() == 4320);
+    hp = 100;
+    torch.AdvanceSurvival(60, true, hp, 100);
+    assert(torch.TorchFuelMinutes() == 4260);
+    assert(torch.ToggleTorch() && !torch.TorchLit());
+    torch.AdvanceSurvival(60, true, hp, 100);
+    assert(torch.TorchFuelMinutes() == 4260);
+    assert(torch.ToggleTorch() && torch.TorchFuelMinutes() == 4260);
+    torch.AdvanceSurvival(60, false, hp, 100);
+    assert(torch.TorchFuelMinutes() == 4260);
+    auto torchSnapshot = torch;
+    assert(torchSnapshot.TorchLit() && torchSnapshot.TorchFuelMinutes() == 4260);
+    torch.AdvanceSurvival(4260, true, hp, 100);
+    assert(!torch.TorchLit() && torch.TorchFuelMinutes() == 0 && !torch.ToggleTorch());
 }

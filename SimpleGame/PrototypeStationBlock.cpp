@@ -210,6 +210,8 @@ void PrototypeWorld::BuildStationBlock()
                                     : i == 0                                               ? BuildingUse::Inn
                                                                                            : BuildingUse::Shop;
             StreetBuilding({x, 0, z}, 1, i % 3, z < 0 ? -Pi / 2 : Pi / 2, {1, .94f + .03f * i, 1}, use);
+            if (use == BuildingUse::Shop)
+                m_buildingInstances.back().placement.shop = ShopKind::Supplies;
 
             if (use == BuildingUse::GuildBranch)
                 GuildBranchSign({x, 0, z}, Pi / 2);

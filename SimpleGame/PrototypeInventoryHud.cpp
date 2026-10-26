@@ -108,7 +108,7 @@ void PrototypeWorld::DrawInventoryStatus()
     if (!m_exchangeOpen)
     {
         button(Layout::EquipmentButton(0), L"소지장비 목록", m_inventoryGearOpen && m_statusGroup < 0);
-        button(Layout::EquipmentButton(1), L"식량 / 포션", !m_inventoryGearOpen && m_statusGroup < 0);
+        button(Layout::EquipmentButton(1), L"소모품 / 도구", !m_inventoryGearOpen && m_statusGroup < 0);
     }
 
     text(374, 59, L"상태", gold, 18, 220);
@@ -151,19 +151,20 @@ void PrototypeWorld::DrawInventoryStatus()
         frame(cell, m_statusGroup < 0 ? Color{.19f, .23f, .22f, 1} : dark);
         if (item.satiety > 0)
             rect({cell.x + 10, cell.y + 12, 25, 18}, count ? Color{.62f,.39f,.19f,1} : Color{.25f,.21f,.18f,1});
-        else
+        else if (item.use == TownGoods::Use::Heal)
         {
             rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
             rect({cell.x + 18, cell.y + 6, 8, 8}, border);
         }
-        const wchar_t *shortName = item.id == TownGoods::Id::MinorPotion ? L"하" :
-            item.id == TownGoods::Id::StandardPotion ? L"중" : item.id == TownGoods::Id::RockBread ? L"빵" : L"육";
-        text(cell.x + 2, cell.y + 1, shortName, white, 10, 16);
+        else
+            rect({cell.x + 12, cell.y + 12, 20, 20}, count || (item.id == TownGoods::Id::MagicTorch && m_inventory.TorchLit()) ?
+                Color{.63f, .52f, .27f, 1} : Color{.24f, .23f, .20f, 1});
+        text(cell.x + 2, cell.y + 1, item.shortName, white, 10, 16);
         text(cell.x + 20, cell.y + 29, std::to_wstring(count), white, 10, 24);
     }
     for (int slot = used; slot < 20; ++slot)
         frame(Layout::Item(slot), dark);
-    text(374, 518, L"마석: 선택 / 식량·포션: 사용 메뉴", muted, 12, 234);
+    text(374, 518, L"마석: 선택 / 물품: 해당 페이지 열기", muted, 12, 234);
 
     if (m_exchangeOpen)
     {
@@ -250,7 +251,7 @@ void PrototypeWorld::DrawInventoryStatus()
     else if (m_inventoryGearOpen)
     {
         text(658, 62, L"소지장비 · " + std::to_wstring(m_playerStats.OwnedEquipment().size()) + L" / 64", gold, 20);
-        button(Layout::Category(false), L"식량 / 포션", false);
+        button(Layout::Category(false), L"소모품 / 도구", false);
         button(Layout::Category(true), L"소지장비", true);
         const auto &owned = m_playerStats.OwnedEquipment();
         const int last = owned.empty() ? 0 : static_cast<int>((owned.size() - 1) / 4);
@@ -278,20 +279,29 @@ void PrototypeWorld::DrawInventoryStatus()
     }
     else
     {
-        text(658, 62, L"소지품 · 식량 / 회복 포션", gold, 20);
-        button(Layout::Category(false), L"식량 / 포션", true);
+        text(658, 62, L"소지품 · 소모품 / 도구", gold, 20);
+        button(Layout::Category(false), L"소모품 / 도구", true);
         button(Layout::Category(true), L"소지장비", false);
-        text(658, 145, L"1 / 2 / 3으로도 각 목록을 펼칠 수 있습니다.", muted, 14);
-        text(658, 220, L"미궁에서 사용 · 식량: 포만감 / 포션: HP 회복", white, 15);
-        text(658, 252, L"해당 수치가 가득 차거나 사망한 상태에서는 소모하지 않습니다.", muted, 13);
-        text(658, 284, L"포만감 30 이하: 감속 / 0: 감속 + 지속 HP 손실 (임시)", muted, 13);
-        for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
+        text(658, 140, L"행 클릭: 사용 / 도구 확인 · 휠 또는 아래 버튼으로 페이지 이동", muted, 13);
+        const int last = static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize);
+        m_goodPage = (std::clamp)(m_goodPage, 0, last);
+        for (int row = 0; row < TownServiceUi::PageSize; ++row)
         {
-            const auto &item = TownGoods::Catalog[i];
-            button(Layout::GoodUse(static_cast<int>(i)), std::wstring(item.name) + L" 1개 사용 · " +
-                   (item.satiety > 0 ? L"포만감 +" + std::to_wstring(item.satiety) : L"HP +" + std::to_wstring(item.healing)) +
-                   L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)), false);
+            const size_t at = static_cast<size_t>(m_goodPage * TownServiceUi::PageSize + row);
+            if (at >= TownGoods::Catalog.size()) break;
+            const auto &item = TownGoods::Catalog[at];
+            const auto cell = Layout::GoodUse(row);
+            frame(cell, dark);
+            text(cell.x + 8, cell.y + 4, std::wstring(item.name) + L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)),
+                 white, 14, cell.w - 16);
+            text(cell.x + 8, cell.y + 29, item.description, muted, 11, cell.w - 16);
         }
+        text(658, 428, L"식량·회복품·횃불: 미궁에서 사용 / 나침반·시계: 도시에서도 확인", muted, 12);
+        button(Layout::GearPrevious(), L"이전", false);
+        button(Layout::GearNext(), L"다음", false);
+        text(840, 470, std::to_wstring(m_goodPage + 1) + L" / " + std::to_wstring(last + 1), muted, 13, 300);
+        text(658, 498, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔") + L" · 남은 " +
+            std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분 (3일=4,320분)", muted, 12);
     }
 
     if (!m_exchangeOpen)
@@ -313,6 +323,6 @@ void PrototypeWorld::DrawInventoryStatus()
     text(8, 556,
          std::to_wstring(grade) + L"등급 마석 " + std::to_wstring(m_inventory.Count(grade)) + L"개 · 개별 감정가 " +
              std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) +
-             L"스톤 / 식량·포션 아이콘: 사용 메뉴 · 인벤토리는 일시정지가 아닙니다",
+             L"스톤 / 물품 아이콘: 해당 페이지 · 인벤토리는 일시정지가 아닙니다",
          muted, 13, 1184);
 }

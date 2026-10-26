@@ -56,6 +56,9 @@ public:
     TradeStatus SellGood(TownGoods::Id id);
     bool UseGood(TownGoods::Id id, int &hp, int maximumHp);
     bool EatGood(TownGoods::Id id);
+    bool ToggleTorch();
+    bool TorchLit() const { return m_torchOn && m_torchMinutes > 0; }
+    double TorchFuelMinutes() const { return m_torchMinutes; }
     const PlayerSurvival::State &Survival() const { return m_survival; }
     void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp);
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
@@ -66,4 +69,6 @@ private:
     std::vector<MagicStoneItem> m_magicStones;
     std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
     PlayerSurvival::State m_survival;
+    double m_torchMinutes = 0;
+    bool m_torchOn = false;
 };

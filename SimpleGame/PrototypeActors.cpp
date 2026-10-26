@@ -48,6 +48,7 @@ void PrototypeWorld::ResetActors()
     m_inventoryOpen = m_exchangeOpen = false;
     m_inventoryGearOpen = false;
     m_gearPage = 0;
+    m_goodPage = 0;
     m_selectedEquipment = 0;
     m_exchangeGrade = 0;
     m_exchangeActor = 0;

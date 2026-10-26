@@ -13,9 +13,9 @@ const interaction = read('SimpleGame/PrototypeNpcInteraction.cpp');
 const input = read('SimpleGame/SimpleGame.cpp');
 const ui = read('SimpleGame/PrototypeInventoryHud.cpp');
 const prices = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
-const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+), (\d+)\}/g)]
+const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+), (\d+), ShopKind::\w+, Use::\w+,/g)]
     .map(m => ({ id: m[1], name: m[2], buy: BigInt(m[3]), sell: BigInt(m[4]), healing: +m[5], satiety: +m[6] }));
-assert.equal(catalog.length, 4);
+assert.equal(catalog.length, 9);
 assert.equal(prices.goods.length, catalog.length);
 for (const [i, item] of catalog.entries()) {
     const evidence = prices.goods[i];
@@ -25,7 +25,7 @@ for (const [i, item] of catalog.entries()) {
     assert.equal(BigInt(evidence.sellPrice), item.sell);
     assert.equal(evidence.healing, item.healing);
     assert.equal(evidence.satiety, item.satiety);
-    assert.equal(evidence.status, item.id === 'RockBread' ? 'translated-text-reference' : 'estimated');
+    assert.equal(evidence.status, ['RockBread','HighPotion','MagicTorch'].includes(item.id) ? 'translated-text-reference' : 'estimated');
     assert.ok(item.buy > item.sell && item.sell > 0n);
     assert.equal(item.sell * 100n, item.buy * BigInt(prices.resale.percent));
     assert.ok(prices.sources[evidence.reference]);
@@ -74,7 +74,7 @@ const snapshot = bag => JSON.stringify({ wallet: bag.wallet.toString(), counts: 
 const bag = new Bag();
 assert.equal(bag.buy(1), 'funds'); assert.equal(bag.wallet, 10000n);
 assert.equal(bag.sell(0), 'empty');
-assert.equal(bag.buy(-1), 'invalid'); assert.equal(bag.buy(4), 'invalid');
+assert.equal(bag.buy(-1), 'invalid'); assert.equal(bag.buy(catalog.length), 'invalid');
 assert.equal(bag.buy(0), 'ready'); assert.equal(bag.wallet, 7000n);
 for (const hp of [0, -1, 100, 101]) {
     const before = snapshot(bag);
@@ -163,6 +163,6 @@ for (const [i, rect] of rects.entries()) {
     for (const next of rects.slice(i+1)) assert.ok(!overlaps(rect, next));
 }
 assert.ok(read('SimpleGame/TownServiceUi.h').includes('150.f + row * 58'));
-assert.ok(read('SimpleGame/InventoryUiLayout.h').includes('306.f + item * 48'));
+assert.ok(read('SimpleGame/InventoryUiLayout.h').includes('160.f + item * 64'));
 assert.ok(economy.includes('layout.LocalX(x)') && economy.includes('layout.LocalY(y)'));
 console.log('Town service audit passed: buy/sell/caps/overflow/healing/repair arithmetic + modal/persistence/source contracts. C++ and game not executed.');

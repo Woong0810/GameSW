@@ -46,6 +46,7 @@ void PrototypeWorld::BuildRavigionPlaza()
     FinishBuildingAttachments();
     AddLandmark({{-22, 4, -20}, L"차원광장 탐험가 길드 일반 지부"});
     StreetBuilding({22, 0, -27}, 1, 0, -1.57079632679f, {1, 1, 1}, BuildingUse::Shop);
+    m_buildingInstances.back().placement.shop = ShopKind::Supplies;
     AddLandmark({{22, 4, -20}, L"원정 보급 잡화점"});
 
     for (float x : {-29.f, 29.f})

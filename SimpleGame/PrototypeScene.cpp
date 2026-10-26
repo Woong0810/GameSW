@@ -448,6 +448,8 @@ void PrototypeWorld::Render()
     m_renderer.SetDepthEnabled(true);
     const float scale = Scale();
     const size_t cityFaces = m_faces.size();
+    const bool torchLight = m_crystalCave && !m_observing && m_cavePlayerHp > 0 &&
+        ActorActive(m_playerActor) && m_inventory.TorchLit();
 
     if (m_crystalCave && m_showCaveVision)
         BuildCaveVision();
@@ -548,6 +550,21 @@ void PrototypeWorld::Render()
         if ((std::max)({p[0].x, p[1].x, p[2].x}) < 0 || (std::min)({p[0].x, p[1].x, p[2].x}) > w ||
             (std::max)({p[0].y, p[1].y, p[2].y}) < 0 || (std::min)({p[0].y, p[1].y, p[2].y}) > h)
             continue;
+
+        if (torchLight)
+        {
+            // Reuse the visible CPU face pass; no mesh rebuild, shadow map or per-NPC light search.
+            const auto &v = m_faces[i].vertices;
+            const float dx = (v[0].x + v[1].x + v[2].x) / 3.f - m_player.x;
+            const float dz = (v[0].z + v[1].z + v[2].z) / 3.f - m_player.z;
+            const float light = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
+                (TownGoods::TorchRadius * TownGoods::TorchRadius));
+            const float brightness = (std::max)({projected.color.r, projected.color.g, projected.color.b, .03f});
+            const float gain = (std::min)(8 * light * light, (std::max)(0.f, .8f / brightness - 1));
+            projected.color.r *= 1 + gain;
+            projected.color.g *= 1 + .8f * gain;
+            projected.color.b *= 1 + .6f * gain;
+        }
 
         if (projected.color.a < .999f)
             m_transparentFaces.push_back(projected);
