@@ -12,7 +12,7 @@ const scene = read('SimpleGame/PrototypeScene.cpp');
 const ledger = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
 const goods = [...header.matchAll(/\{Id::(\w+), L"[^"]+", (\d+), (\d+), (\d+), (\d+), ShopKind::(\w+), Use::(\w+),/g)]
     .map(m => ({ id:m[1], buy:+m[2], sell:+m[3], heal:+m[4], food:+m[5], shop:m[6], use:m[7] }));
-assert.equal(goods.length, 9);
+assert.equal(goods.length, 10);
 for (const shop of ['Food','Supplies','Magic','Equipment']) {
     const expected = goods.filter(g => g.shop === shop).map(g => g.id);
     assert.deepEqual(expected, shop === 'Equipment' ? [] : ledger.equipmentTrade.shops[shop]);
@@ -21,7 +21,7 @@ assert.equal(goods.find(g=>g.id==='HighPotion').buy, 200000);
 assert.equal(goods.find(g=>g.id==='MagicTorch').buy, 10000);
 assert.ok(header.includes('shop != ShopKind::None && item->shop == shop'));
 assert.ok(!/ShopKind::(?:General|Potions)\b/.test(header + read('SimpleGame/ShopKind.h')));
-for (const id of ['FirstAid','HighPotion']) {
+for (const id of ['MinorPotion','StandardPotion','HighPotion']) {
     const item = goods.find(g=>g.id===id);
     assert.equal(item.use,'Heal'); assert.ok(item.heal>0 && !item.food);
     // Existing healing guards/clamping apply to new medical goods as well.

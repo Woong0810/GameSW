@@ -60,6 +60,7 @@
     <ClInclude Include="ShopKind.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownEquipment.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerSurvival.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="PlayerAilments.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownServiceUi.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcCollision.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="NpcSocial.h"><Filter>헤더 파일</Filter></ClInclude>

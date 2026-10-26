@@ -157,6 +157,9 @@ void PrototypeWorld::DrawInventoryStatus()
             rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
             rect({cell.x + 18, cell.y + 6, 8, 8}, border);
         }
+        else if (item.use == TownGoods::Use::CurePoison || item.use == TownGoods::Use::CureBleed)
+            rect({cell.x + 12, cell.y + 12, 20, 20}, !count ? Color{.23f,.24f,.22f,1} :
+                item.use == TownGoods::Use::CurePoison ? Color{.28f,.58f,.30f,1} : Color{.82f,.79f,.68f,1});
         else
             rect({cell.x + 12, cell.y + 12, 20, 20}, count || (item.id == TownGoods::Id::MagicTorch && m_inventory.TorchLit()) ?
                 Color{.63f, .52f, .27f, 1} : Color{.24f, .23f, .20f, 1});
@@ -297,7 +300,9 @@ void PrototypeWorld::DrawInventoryStatus()
                  white, 14, cell.w - 16);
             text(cell.x + 8, cell.y + 29, item.description, muted, 11, cell.w - 16);
         }
-        text(658, 428, L"식량·회복품·횃불: 미궁에서 사용 / 나침반·시계: 도시에서도 확인", muted, 12);
+        const auto &ailments = m_inventory.Ailments();
+        text(658, 428, L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초 / 마비독 " +
+            std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초 · 약초/붕대는 HP 회복 없음", muted, 12);
         button(Layout::GearPrevious(), L"이전", false);
         button(Layout::GearNext(), L"다음", false);
         text(840, 470, std::to_wstring(m_goodPage + 1) + L" / " + std::to_wstring(last + 1), muted, 13, 300);

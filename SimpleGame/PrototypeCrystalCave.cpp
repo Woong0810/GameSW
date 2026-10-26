@@ -9,6 +9,10 @@
 namespace
 {
 constexpr int ChunkCells = 16;
+uint64_t TrapCell(int x, int z)
+{
+    return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
+}
 constexpr float LootPickupRadius = 2.f;
 constexpr float LootRevealDelay = .3f;
 constexpr float LootVisualScale = 2.f;
@@ -173,7 +177,8 @@ void PrototypeWorld::EnterCrystalCave()
         }
         begin = end;
     }
-    std::printf("[CAVE] monsters=%zu group-size=1..4\n", m_caveMonsters.size());
+    CreateCaveTraps();
+    std::printf("[CAVE] monsters=%zu traps=%zu group-size=1..4\n", m_caveMonsters.size(), m_caveTraps.size());
 
     static std::mt19937 entryRandom(std::random_device{}());
     const auto &entries = m_caveLayout.Entries();
@@ -1320,6 +1325,108 @@ void PrototypeWorld::CollectCaveLoot()
                           SystemMessageKind::Gain);
 }
 
+float PrototypeWorld::TorchIllumination(float x, float z) const
+{
+    if (!m_crystalCave || m_observing || m_cavePlayerHp <= 0 || !ActorActive(m_playerActor) || !m_inventory.TorchLit())
+        return 0;
+    const float dx = x - m_player.x, dz = z - m_player.z;
+    const float falloff = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
+        (TownGoods::TorchRadius * TownGoods::TorchRadius));
+    return .32f * falloff * falloff;
+}
+
+void PrototypeWorld::CreateCaveTraps()
+{
+    m_caveTraps.clear();
+    m_caveTrapGrid.clear();
+    for (size_t owner = 0; owner < m_caveMonsters.size(); ++owner)
+    {
+        const auto &monster = m_caveMonsters[owner];
+        if (monster.spawn.monster != CrystalCaveLayout::Monster::Goblin) continue;
+        V position = monster.position; // Guaranteed walkable fallback: every goblin gets a trap.
+        for (int trial = 0; trial < 16; ++trial)
+        {
+            const float angle = monster.spawn.id * 2.399963f + trial * .392699f;
+            const float radius = trial < 8 ? 2.f : 1.2f;
+            const V candidate{monster.position.x + std::cos(angle) * radius, .04f,
+                              monster.position.z + std::sin(angle) * radius};
+            if (m_caveLayout.Walkable(candidate.x, candidate.z, .55f) &&
+                m_caveLayout.ClearWalk({monster.position.x, monster.position.z}, {candidate.x, candidate.z}, .55f))
+            {
+                position = candidate;
+                break;
+            }
+        }
+        m_caveTraps.push_back({owner, position});
+        const int x = static_cast<int>(std::floor(position.x / 16.f)), z = static_cast<int>(std::floor(position.z / 16.f));
+        m_caveTrapGrid[TrapCell(x, z)].push_back(m_caveTraps.size() - 1);
+    }
+}
+
+void PrototypeWorld::UpdateCaveTraps(V from, V to)
+{
+    // Foot contact ignores facing, shields and shield-created hit immunity. No equipment wear.
+    constexpr float radius = .65f;
+    const int x0 = static_cast<int>(std::floor(((std::min)(from.x, to.x) - radius) / 16.f));
+    const int x1 = static_cast<int>(std::floor(((std::max)(from.x, to.x) + radius) / 16.f));
+    const int z0 = static_cast<int>(std::floor(((std::min)(from.z, to.z) - radius) / 16.f));
+    const int z1 = static_cast<int>(std::floor(((std::max)(from.z, to.z) + radius) / 16.f));
+    const float dx = to.x - from.x, dz = to.z - from.z, length2 = dx * dx + dz * dz;
+    for (int z = z0; z <= z1; ++z)
+        for (int x = x0; x <= x1; ++x)
+        {
+            const auto cell = m_caveTrapGrid.find(TrapCell(x, z));
+            if (cell == m_caveTrapGrid.end()) continue;
+            for (const size_t index : cell->second)
+            {
+                auto &trap = m_caveTraps[index];
+                if (trap.triggered || m_cavePlayerHp <= 0) continue;
+                const float t = length2 > .000001f ? (std::clamp)(
+                    ((trap.position.x - from.x) * dx + (trap.position.z - from.z) * dz) / length2, 0.f, 1.f) : 0.f;
+                const float px = from.x + dx * t - trap.position.x, pz = from.z + dz * t - trap.position.z;
+                if (px * px + pz * pz > radius * radius || !m_caveLayout.ClearSight(
+                    {from.x + dx * t, from.z + dz * t}, {trap.position.x, trap.position.z})) continue;
+                trap.triggered = true;
+                const auto &owner = m_caveMonsters[trap.owner];
+                const int damage = (std::min)(m_cavePlayerHp, CombatStats::PhysicalDamage(owner.stats, m_playerStats.Combat()));
+                m_cavePlayerHp -= damage;
+                StartPlayerHitResponse(owner, damage);
+                m_playerKnockbackTime = 0;
+                ApplyPlayerAilments(owner);
+                m_systemMessages.Push(L"[고블린 덫] " + std::to_wstring(damage) + L" 피해 · 발밑 덫이 작동했습니다.", SystemMessageKind::Loss);
+            }
+        }
+}
+
+void PrototypeWorld::BuildCaveTraps()
+{
+    const ActorId previousActor = m_currentActor;
+    const bool previousCapture = m_capturingPlayer;
+    m_capturingPlayer = true; // Transient boxes must not allocate/capture Actor geometry every frame.
+    m_currentActor = m_playerActor;
+    for (const auto &trap : m_caveTraps)
+    {
+        const V p = trap.position;
+        if (std::abs(p.x - m_cameraX) > 110.f || std::abs(p.z - m_cameraZ) > 110.f) continue;
+        const Point screen = Project(p);
+        const float margin = Scale();
+        if (screen.x < -margin || screen.x > m_renderer.Width() + margin ||
+            screen.y < -margin || screen.y > m_renderer.Height() + margin) continue;
+        const float brightness = (std::min)(1.f, .08f + m_caveLayout.Illumination(p.x, p.z) + TorchIllumination(p.x, p.z));
+        const Color metal{.60f * brightness, .49f * brightness, .35f * brightness, 1};
+        const float jaw = trap.triggered ? .22f : .03f;
+        Box({p.x, .045f, p.z}, .9f, .75f, .06f, metal);
+        for (int side : {-1, 1})
+        {
+            Box({p.x + side * .34f, .08f, p.z}, .10f, .72f, jaw + .08f, metal);
+            for (int tooth = -1; tooth <= 1; ++tooth)
+                Box({p.x + side * .24f, jaw + .08f, p.z + tooth * .22f}, .16f, .09f, .09f, metal);
+        }
+    }
+    m_currentActor = previousActor;
+    m_capturingPlayer = previousCapture;
+}
+
 void PrototypeWorld::BuildCaveLoot()
 {
     // A shared eight-triangle shape; no drop Actors, physics or per-drop mesh allocations.
@@ -1490,6 +1597,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             }
         }
         m_caveNoiseRadius = !m_observing && moved > .001f && moved <= 12.f ? (moved / stepTime > 3.f ? 14.f : 7.f) : 0;
+        if (moved <= 12.f && !m_observing && m_cavePlayerHp > 0 && m_caveProtection <= 0)
+            UpdateCaveTraps(m_caveHasPlayerSample ? m_caveLastPlayer : m_player, m_player);
         m_caveLastPlayer = m_player;
         m_caveHasPlayerSample = true;
         for (auto &scent : m_caveScents)
@@ -1675,7 +1784,8 @@ void PrototypeWorld::BuildCaveMonsters()
                 Cylinder({0, height, .06f}, .30f, .23f, cloth, 6, .05f);
         }
         const auto &transform = m_sceneGraph.Find(monster.actor)->WorldTransform();
-        const float light = m_caveLayout.Illumination(monster.position.x, monster.position.z);
+        const float light = (std::max)(m_caveLayout.Illumination(monster.position.x, monster.position.z),
+            TorchIllumination(monster.position.x, monster.position.z));
         const float brightness =
             (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
         const float recoil = HitFeedback::Recoil(monster.hitTime);
@@ -1845,6 +1955,9 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
+    m_caveTraps.clear();
+    m_caveTrapGrid.clear();
+    if (m_cavePlayerHp <= 0) m_inventory.ClearAilments();
     const size_t abandoned = static_cast<size_t>(std::count_if(m_caveLoot.begin(), m_caveLoot.end(),
         [](const CaveLoot &loot) { return loot.dropped && !loot.collected; }));
     m_caveMonsters.clear();
@@ -1986,7 +2099,7 @@ void PrototypeWorld::DrawCaveHud()
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
-        m_renderer.Text(36, 117, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+        m_renderer.Text(36, 182, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,

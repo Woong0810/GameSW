@@ -9,8 +9,8 @@
 // Game estimates/user-defined prices, NOT canonical shop prices. See TOWN_SERVICES.md.
 namespace TownGoods
 {
-enum class Id { MinorPotion, StandardPotion, RockBread, Jerky, FirstAid, HighPotion, MagicTorch, Compass, PocketWatch, Count };
-enum class Use { Heal, Eat, Torch, Direction, Time };
+enum class Id { MinorPotion, StandardPotion, RockBread, Jerky, Herb, HighPotion, MagicTorch, Compass, PocketWatch, Bandage, Count };
+enum class Use { Heal, Eat, Torch, Direction, Time, CureBleed, CurePoison };
 
 struct Definition
 {
@@ -28,11 +28,12 @@ inline constexpr std::array<Definition, static_cast<size_t>(Id::Count)> Catalog{
     {Id::StandardPotion, L"중급 회복 포션", 18000, 7200, 60, 0, ShopKind::Supplies, Use::Heal, L"중", L"HP +60 · 회복량/가격 임시"},
     {Id::RockBread, L"돌빵", 20, 8, 0, 35, ShopKind::Food, Use::Eat, L"빵", L"포만감 +35 · 구매가 원작 참고"},
     {Id::Jerky, L"육포", 100, 40, 0, 70, ShopKind::Food, Use::Eat, L"육", L"포만감 +70 · 가격 임시"},
-    {Id::FirstAid, L"약초·붕대 세트", 500, 200, 12, 0, ShopKind::Supplies, Use::Heal, L"약", L"HP +12 · 응급처치 회복량/묶음/가격 임시"},
+    {Id::Herb, L"약초", 300, 120, 0, 0, ShopKind::Supplies, Use::CurePoison, L"약", L"마비독만 해제 · HP 회복 없음 · 가격 임시"},
     {Id::HighPotion, L"상급 회복 포션", 200000, 80000, 120, 0, ShopKind::Supplies, Use::Heal, L"상", L"HP +120 · 구매가 원작 참고 / 회복량 임시"},
     {Id::MagicTorch, L"마법 횃불", 10000, 4000, 0, 0, ShopKind::Magic, Use::Torch, L"불", L"켜기/끄기 · 3일 · 최초 점화 시 1개 소모 · 구매가 원작 참고"},
     {Id::Compass, L"나침반", 2000, 800, 0, 0, ShopKind::Supplies, Use::Direction, L"침", L"바라보는 방위 확인 · 재사용 · 가격 임시"},
-    {Id::PocketWatch, L"회중시계", 5000, 2000, 0, 0, ShopKind::Supplies, Use::Time, L"시", L"게임 시간 확인 · 재사용 · 가격 임시"}
+    {Id::PocketWatch, L"회중시계", 5000, 2000, 0, 0, ShopKind::Supplies, Use::Time, L"시", L"게임 시간 확인 · 재사용 · 가격 임시"},
+    {Id::Bandage, L"붕대", 200, 80, 0, 0, ShopKind::Supplies, Use::CureBleed, L"붕", L"출혈만 해제 · HP 회복 없음 · 가격 임시"}
 }};
 inline constexpr unsigned StackLimit = 99;
 inline constexpr double TorchMinutes = 3 * 24 * 60;

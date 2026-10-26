@@ -11,6 +11,7 @@ void PlayerInventory::ResetPrototype()
     m_survival = {}; // Only explicit prototype resets refill satiety, not city/cave transitions.
     m_torchMinutes = 0;
     m_torchOn = false;
+    m_ailments = {};
 
     // Test appraisals, not canonical grade-wide fixed exchange rates.
     for (int i = 0; i < 10; ++i)
@@ -119,6 +120,19 @@ bool PlayerInventory::EatGood(TownGoods::Id id)
     const auto *item = TownGoods::Find(id);
     if (!item || !GoodCount(id) || !m_survival.Eat(item->satiety))
         return false;
+    --m_goods[static_cast<size_t>(id)];
+    return true;
+}
+
+bool PlayerInventory::CureGood(TownGoods::Id id)
+{
+    const auto *item = TownGoods::Find(id);
+    if (!item || !GoodCount(id) ||
+        (item->use != TownGoods::Use::CureBleed && item->use != TownGoods::Use::CurePoison))
+        return false;
+    const auto kind = item->use == TownGoods::Use::CureBleed ?
+        PlayerAilments::Kind::Bleeding : PlayerAilments::Kind::ParalyticPoison;
+    if (!m_ailments.Cure(kind)) return false;
     --m_goods[static_cast<size_t>(id)];
     return true;
 }

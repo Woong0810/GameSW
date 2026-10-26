@@ -436,7 +436,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         CancelPlayerAttack();
     if (m_playerAttackPathReady)
         m_playerPreviousAttackPath = m_playerAttackPath;
-    const float playerAttackDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
+    const float attackMotionDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
+    const float playerAttackDt = attackMotionDt * (m_crystalCave ? m_inventory.Ailments().AttackScale() : 1.f);
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
     const double gameMinutesBefore = m_gameMinutes;
@@ -464,6 +465,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_systemMessages.Push(L"[사망] 굶주림으로 쓰러졌습니다. R로 도시 복귀.", SystemMessageKind::Loss);
     }
 
+    UpdatePlayerAilments(dt);
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
@@ -479,11 +481,11 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12 * (fast ? 1.8f : 1.f);
     // Hit-stop freezes movement and the lower clip as well as the strike clock.
-    const float movementDt = previousAttackTime > 0 ? playerAttackDt : dt;
+    const float movementDt = previousAttackTime > 0 ? attackMotionDt : dt;
     const float attackSpeed = PlayerAttack::MovementScale((previousAttackTime + m_playerAttackTime) * .5f);
     const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom :
         walkSpeed * m_playerSpeedMultiplier * movementDt * attackSpeed *
-            (m_crystalCave ? m_inventory.Survival().MovementScale() : 1.f);
+            (m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f);
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
     const float poseBlend = 1.f - std::exp(-12.f * movementDt);
@@ -910,7 +912,7 @@ void PrototypeWorld::BuildPlayer()
     {
         // Rebuilt each frame: sample the same light field as the cave without
         // accumulating tint or changing the player's city appearance.
-        const float light = m_caveLayout.Illumination(m_player.x, m_player.z);
+        const float light = (std::max)(m_caveLayout.Illumination(m_player.x, m_player.z), TorchIllumination(m_player.x, m_player.z));
         const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
         const float brightness = (.055f * ambient + .85f * light) * 3.96f;
 

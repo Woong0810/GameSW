@@ -521,6 +521,15 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
                 L" · 잔여 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분");
         return;
     }
+    if (item->use == TownGoods::Use::CureBleed || item->use == TownGoods::Use::CurePoison)
+    {
+        if (!m_inventory.CureGood(id))
+            m_systemMessages.Push(L"치료할 상태이상이 없거나 물품이 없습니다. 소모하지 않았습니다.");
+        else
+            m_systemMessages.Push(std::wstring(item->name) + L" 사용 · " +
+                (item->use == TownGoods::Use::CureBleed ? L"출혈 해제" : L"마비독 해제"), SystemMessageKind::Gain);
+        return;
+    }
     if (item->satiety > 0)
     {
         const double beforeSatiety = m_inventory.Survival().Satiety();

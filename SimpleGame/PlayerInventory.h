@@ -2,6 +2,7 @@
 
 #include "TownGoods.h"
 #include "PlayerSurvival.h"
+#include "PlayerAilments.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -56,6 +57,13 @@ public:
     TradeStatus SellGood(TownGoods::Id id);
     bool UseGood(TownGoods::Id id, int &hp, int maximumHp);
     bool EatGood(TownGoods::Id id);
+    bool CureGood(TownGoods::Id id);
+    const PlayerAilments::State &Ailments() const { return m_ailments; }
+    bool InflictAilment(PlayerAilments::Kind kind, const PlayerAilments::Resistance &resistance, float roll)
+    { return m_ailments.Inflict(kind, resistance, roll); }
+    void AdvanceAilments(double seconds, bool active, int &hp, int maximumHp)
+    { m_ailments.Advance(seconds, active, hp, maximumHp); }
+    void ClearAilments() { m_ailments = {}; }
     bool ToggleTorch();
     bool TorchLit() const { return m_torchOn && m_torchMinutes > 0; }
     double TorchFuelMinutes() const { return m_torchMinutes; }
@@ -69,6 +77,7 @@ private:
     std::vector<MagicStoneItem> m_magicStones;
     std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
     PlayerSurvival::State m_survival;
+    PlayerAilments::State m_ailments;
     double m_torchMinutes = 0;
     bool m_torchOn = false;
 };

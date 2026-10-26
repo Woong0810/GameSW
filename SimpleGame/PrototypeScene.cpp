@@ -457,6 +457,7 @@ void PrototypeWorld::Render()
     {
         BuildCaveMonsters();
         BuildCaveLoot();
+        BuildCaveTraps();
     }
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();
@@ -559,11 +560,19 @@ void PrototypeWorld::Render()
             const float dz = (v[0].z + v[1].z + v[2].z) / 3.f - m_player.z;
             const float light = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
                 (TownGoods::TorchRadius * TownGoods::TorchRadius));
-            const float brightness = (std::max)({projected.color.r, projected.color.g, projected.color.b, .03f});
-            const float gain = (std::min)(8 * light * light, (std::max)(0.f, .8f / brightness - 1));
-            projected.color.r *= 1 + gain;
-            projected.color.g *= 1 + .8f * gain;
-            projected.color.b *= 1 + .6f * gain;
+            if (light > 0)
+            {
+                // Add light to baked black terrain: multiplication cannot illuminate zero channels.
+                const V a{v[1].x-v[0].x, v[1].y-v[0].y, v[1].z-v[0].z};
+                const V b{v[2].x-v[0].x, v[2].y-v[0].y, v[2].z-v[0].z};
+                const V n{a.y*b.z-a.z*b.y, a.z*b.x-a.x*b.z, a.x*b.y-a.y*b.x};
+                const float normalLength = (std::max)(.001f, std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z));
+                const float shade = .35f + .65f * std::abs(n.y) / normalLength;
+                const float gain = light * light * shade;
+                projected.color.r += .42f * gain;
+                projected.color.g += .32f * gain;
+                projected.color.b += .20f * gain;
+            }
         }
 
         if (projected.color.a < .999f)
@@ -583,7 +592,7 @@ void PrototypeWorld::Render()
         Color tint = {1, 1, 1, 1};
         if (m_crystalCave)
         {
-            const float light = m_caveLayout.Illumination(m_player.x, m_player.z);
+            const float light = (std::max)(m_caveLayout.Illumination(m_player.x, m_player.z), TorchIllumination(m_player.x, m_player.z));
             const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
             const float brightness = (.055f * ambient + .85f * light) * 3.96f;
             tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, 1};

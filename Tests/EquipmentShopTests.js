@@ -15,7 +15,7 @@ assert.equal(policy.capacity, 64);
 assert.deepEqual(policy.shops.Equipment, canonical);
 assert.ok(!('Weapons' in policy.shops) && !('Armor' in policy.shops));
 assert.deepEqual(policy.shops.Food, ['RockBread','Jerky']);
-assert.deepEqual(policy.shops.Supplies, ['MinorPotion','StandardPotion','FirstAid','HighPotion','Compass','PocketWatch']);
+assert.deepEqual(policy.shops.Supplies, ['MinorPotion','StandardPotion','Herb','HighPotion','Compass','PocketWatch','Bandage']);
 assert.deepEqual(policy.shops.Magic, ['MagicTorch']);
 const maxDurability = id => id === 'IronShield' ? 120 : id === 'SteelShield' ? 180 : 100;
 const allowed = (shop,id) => policy.shops[shop]?.includes(id) || false;

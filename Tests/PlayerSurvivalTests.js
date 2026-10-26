@@ -85,7 +85,7 @@ assert.ok(economy.includes('m_cavePlayerHp <= 0') && economy.includes('m_invento
 assert.ok(world.includes('m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,'));
 assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));
-assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale() : 1.f'));
+assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f'));
 for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrystalCave.cpp']) {
     const code = read(file);
     assert.ok(code.includes('const auto inventory = m_inventory') && code.includes('m_inventory = inventory'));

@@ -37,6 +37,7 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
         m_cavePlayerHp -= damage;
         StartPlayerHitResponse(monster, damage);
         m_playerKnockbackScale = knockback;
+        ApplyPlayerAilments(monster); // Only damage reaching the body can inflict an ailment.
         m_systemMessages.Push(L"피격: " + std::to_wstring(damage) + L" 피해.", SystemMessageKind::Loss);
     }
     else

@@ -2,6 +2,48 @@
 #include "PrototypeWorld.h"
 #include <algorithm>
 #include <cmath>
+#include <random>
+
+void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
+{
+    using Kind = PlayerAilments::Kind;
+    using Stat = PlayerStatus::Stat;
+    const auto type = monster.spawn.monster;
+    if (m_cavePlayerHp <= 0 || (type != CrystalCaveLayout::Monster::Goblin && type != CrystalCaveLayout::Monster::BladeWolf))
+        return;
+    const PlayerAilments::Resistance resistance{m_playerStats.Value(Stat::PhysicalResistance),
+        m_playerStats.Value(Stat::NaturalRecovery), m_playerStats.Value(Stat::PoisonResistance)};
+    static std::mt19937 random(std::random_device{}());
+    std::uniform_real_distribution<float> roll(0.f, 1.f);
+    for (const auto kind : {Kind::Bleeding, Kind::ParalyticPoison})
+    {
+        if (kind == Kind::ParalyticPoison && type != CrystalCaveLayout::Monster::Goblin) continue;
+        const bool wasActive = m_inventory.Ailments().Active(kind);
+        if (m_inventory.InflictAilment(kind, resistance, roll(random)) && !wasActive)
+            m_systemMessages.Push(kind == Kind::Bleeding ? L"[출혈] 지속 피해 · 붕대로 지혈하세요." :
+                L"[마비독] 이동·공격 속도 감소 · 약초로 치료하세요.", SystemMessageKind::Status);
+    }
+}
+
+void PrototypeWorld::UpdatePlayerAilments(float dt)
+{
+    const int before = m_cavePlayerHp;
+    m_inventory.AdvanceAilments(dt, m_crystalCave && !m_observing && !m_npcPaused && ActorActive(m_playerActor),
+        m_cavePlayerHp, m_playerStats.MaxHp());
+    if (m_cavePlayerHp < before)
+    {
+        m_playerLastDamage = before - m_cavePlayerHp;
+        m_playerDamageNumberTime = PlayerHitReaction::NumberDuration;
+        m_playerDamagePosition = {m_player.x, m_player.y + CharacterDimensions::PlayerHeight + .3f, m_player.z};
+    }
+    if (before > 0 && m_cavePlayerHp <= 0)
+    {
+        CancelPlayerAttack();
+        m_inventoryOpen = m_caveMapOpen = false;
+        m_playerWalkBlend = m_playerRunBlend = 0;
+        m_systemMessages.Push(L"[사망] 출혈로 쓰러졌습니다. R로 도시 복귀.", SystemMessageKind::Status);
+    }
+}
 
 void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int damage)
 {
@@ -103,6 +145,23 @@ void PrototypeWorld::DrawPlayerHitHud()
         m_renderer.Rect(36, 97, width, 10, {.08f, .06f, .06f, .95f});
         m_renderer.Rect(36, 97, width * recent, 10, {.68f, .43f, .16f, .9f});
         m_renderer.Rect(36, 97, width * current, 10, {.68f, .15f, .12f, 1});
+        const float satiety = static_cast<float>(m_inventory.Survival().Satiety());
+        const bool hungry = satiety <= 30;
+        m_renderer.Text(36 + width + 10, 91, L"HP " + std::to_wstring(m_cavePlayerHp) + L"/" +
+            std::to_wstring(m_playerStats.MaxHp()), {.9f,.8f,.8f,1}, 13, 160);
+        m_renderer.Rect(36, 119, width, 10, {.08f,.07f,.04f,.95f});
+        m_renderer.Rect(36, 119, width * satiety / 100.f, 10,
+            hungry ? Color{.85f,.36f,.1f,1} : Color{.70f,.59f,.21f,1});
+        m_renderer.Text(36 + width + 10, 113, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
+            L"/100", {.9f,.8f,.55f,1}, 13, 180);
+        const auto &ailments = m_inventory.Ailments();
+        std::wstring status;
+        if (ailments.bleeding > 0) status += L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초  ";
+        if (ailments.poison > 0) status += L"마비독 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초";
+        if (!status.empty()) m_renderer.Text(36, 160, status, {1,.52f,.42f,1}, 15, 600);
+        m_renderer.Text(36, 204, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · I에서 켜기") +
+            L" · 잔여 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분",
+            {.85f,.76f,.49f,1}, 13, 650);
     }
     if (m_playerDamageNumberTime > 0)
     {

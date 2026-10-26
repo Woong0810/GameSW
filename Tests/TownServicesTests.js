@@ -15,7 +15,7 @@ const ui = read('SimpleGame/PrototypeInventoryHud.cpp');
 const prices = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
 const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+), (\d+), ShopKind::\w+, Use::\w+,/g)]
     .map(m => ({ id: m[1], name: m[2], buy: BigInt(m[3]), sell: BigInt(m[4]), healing: +m[5], satiety: +m[6] }));
-assert.equal(catalog.length, 9);
+assert.equal(catalog.length, 10);
 assert.equal(prices.goods.length, catalog.length);
 for (const [i, item] of catalog.entries()) {
     const evidence = prices.goods[i];

@@ -401,6 +401,15 @@ private:
     bool m_playerKnockbackThisFrame = false;
     float m_playerKnockbackScale = 1.f, m_shieldResponseTime = 0;
     void ReceiveMonsterAttack(const CaveMonster &monster);
+    void ApplyPlayerAilments(const CaveMonster &monster);
+    void UpdatePlayerAilments(float dt);
+    struct CaveTrap { size_t owner; V position; bool triggered = false; };
+    std::vector<CaveTrap> m_caveTraps;
+    std::unordered_map<uint64_t, std::vector<size_t>> m_caveTrapGrid;
+    void CreateCaveTraps();
+    void UpdateCaveTraps(V from, V to);
+    void BuildCaveTraps();
+    float TorchIllumination(float x, float z) const;
     void EquipInventoryItem(bool remove);
     void DrawShieldDefenseRange();
     void DrawShieldHud();
