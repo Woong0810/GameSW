@@ -467,6 +467,28 @@ int main()
         });
     assert(std::hypot(playerBlocked.position.x - .32f, playerBlocked.position.z - 1) >= .64f - .0001f);
 
+    // Player on the centerline with a wall on the preferred side: keep the same goal and pass left.
+    NpcState narrowPass;
+    narrowPass.actor = 200;
+    narrowPass.autonomous = true;
+    narrowPass.activity = NpcActivity::Travelling;
+    narrowPass.route = {0,1};
+    narrowPass.routeCursor = 1;
+    narrowPass.goalNode = 1;
+    narrowPass.position = {.32f,0,0};
+    narrowPass.laneOffset = .32f;
+    const std::vector<NpcCollisionBody> narrowPlayer = {{999,{0,0,1.5f},.4f,2.1f}};
+    const auto narrowClear = [&](ActorVector a, ActorVector b) {
+        return (std::min)(a.x,b.x) >= -.9f && (std::max)(a.x,b.x) <= .48f &&
+            !NpcCollision::Blocker(narrowPass.actor,a,b,NpcCollision::Radius,2.1f,narrowPlayer);
+    };
+    for(int frame=0; frame<600; ++frame)
+    {
+        narrowPass.avoidanceTarget = .8f;
+        NpcSimulation::AdvanceStreet(narrowPass,corridor,1.f/60,narrowClear);
+    }
+    assert(narrowPass.position.z>5 && narrowPass.goalNode==1 && narrowPass.route.size()==2);
+
     NpcState passingA, passingB;
     passingA.actor = 40;
     passingB.actor = 41;

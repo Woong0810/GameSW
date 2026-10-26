@@ -25,6 +25,8 @@ std::wstring Profile(const NpcState &npc)
 
 std::wstring Greeting(const NpcState &npc)
 {
+    if (npc.occupation == NpcOccupation::Alchemist)
+        return NpcOccupationDetails(npc.occupation).information;
     if (npc.waiting)
         return L"잠깐 돌아갈 길을 살펴보고 있습니다.";
 

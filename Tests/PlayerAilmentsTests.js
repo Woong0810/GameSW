@@ -94,9 +94,11 @@ assert.ok(!/ShieldDefense|ReceiveMonsterAttack|m_caveInvulnerability|\.Wear\(/.t
 assert.ok(cave.includes('m_caveTraps.push_back({owner, position})') && cave.includes('CreateCaveTraps();'));
 assert.ok(cave.includes('moved <= 12.f') && cave.includes('m_caveProtection <= 0'));
 // Additive lighting must produce visible color starting from exact black, then fade to zero.
-const illuminate=d=>.42*Math.max(0,1-d*d/(8*8))**2;
-assert.ok(illuminate(0)>.4); assert.ok(illuminate(4)>0); assert.equal(illuminate(8),0); assert.equal(illuminate(20),0);
-assert.ok(scene.includes('projected.color.r += .42f * gain') && scene.includes('if (light > 0)'));
+const torchRadius=+read('SimpleGame/TownGoods.h').match(/TorchRadius = ([\d.]+)f/)[1];
+const illuminate=d=>1.6*Math.max(0,1-d*d/(torchRadius*torchRadius))**2;
+assert.equal(torchRadius,12); assert.ok(illuminate(0)>1.5); assert.ok(illuminate(6)>.8);
+assert.equal(illuminate(torchRadius),0); assert.equal(illuminate(20),0);
+assert.ok(scene.includes('projected.color.r += 1.6f * gain') && scene.includes('if (light > 0)'));
 for(const code of [scene,world,cave]) assert.ok(code.includes('TorchIllumination('));
 assert.ok(hit.includes('m_renderer.Rect(36, 119, width * satiety / 100.f'));
 for(const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxproj.filters']) assert.ok(read(file).includes('PlayerAilments.h'));

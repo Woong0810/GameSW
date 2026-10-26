@@ -37,7 +37,7 @@ inline constexpr std::array<Definition, static_cast<size_t>(Id::Count)> Catalog{
 }};
 inline constexpr unsigned StackLimit = 99;
 inline constexpr double TorchMinutes = 3 * 24 * 60;
-inline constexpr float TorchRadius = 8.f; // Prototype lighting radius, not a canonical specification.
+inline constexpr float TorchRadius = 12.f; // Prototype lighting radius, not a canonical specification.
 
 inline const Definition *Find(Id id)
 {

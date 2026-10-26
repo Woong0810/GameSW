@@ -289,6 +289,30 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
                     if (walkable)
                     {
+                        // Samples alone can miss a thin post between two nodes.
+                        // Validate the entire edge with the same analytic box sweep used during motion.
+                        const float margin = NpcCollision::NavigationRadius + .05f;
+                        for (size_t o = 0; o < obstacles.size(); ++o)
+                        {
+                            const auto &obstacle = obstacles[o];
+                            if (!obstacle.enabled || p.y >= obstacle.base.y + obstacle.height || p.y + 2.1f <= obstacle.base.y)
+                                continue;
+                            const auto axes = obstacleAxes[o];
+                            const auto local = [&](ActorVector v) {
+                                const float dx = v.x - obstacle.base.x, dz = v.z - obstacle.base.z;
+                                return ActorVector{dx * axes.first + dz * axes.second, 0,
+                                                   -dx * axes.second + dz * axes.first};
+                            };
+                            if (!NpcCollision::BoxClear(local(p), local(q), obstacle.width * .5f + margin,
+                                                        obstacle.depth * .5f + margin))
+                            {
+                                walkable = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (walkable)
+                    {
                         graph[i].neighbors.push_back(j);
                         graph[j].neighbors.push_back(i);
                     }

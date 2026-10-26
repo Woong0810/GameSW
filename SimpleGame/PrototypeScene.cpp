@@ -569,9 +569,9 @@ void PrototypeWorld::Render()
                 const float normalLength = (std::max)(.001f, std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z));
                 const float shade = .35f + .65f * std::abs(n.y) / normalLength;
                 const float gain = light * light * shade;
-                projected.color.r += .42f * gain;
-                projected.color.g += .32f * gain;
-                projected.color.b += .20f * gain;
+                projected.color.r += 1.6f * gain;
+                projected.color.g += 1.35f * gain;
+                projected.color.b += 1.05f * gain;
             }
         }
 

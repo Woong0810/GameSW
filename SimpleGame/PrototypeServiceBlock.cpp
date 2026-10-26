@@ -106,8 +106,9 @@ void PrototypeWorld::BuildServiceBlock()
     shop({48, 0, -17}, -1, 0, L"장비 상점", Sign::Sword);
     shop({48, 0, -4}, -1, 1, L"식료품점", Sign::Bread);
     shop({48, 0, 9}, -1, 0, L"잡화점", Sign::Goods);
-    shop({48, 0, 32}, -1, 0, L"주점", Sign::Mug);
-    shop({76, 0, -17}, 1, 1, L"마법 상점", Sign::Crystal);
+    // Put the magic storefront on the near end instead of behind the workshop roof.
+    shop({48, 0, 32}, -1, 0, L"마법 상점", Sign::Crystal);
+    shop({76, 0, -17}, 1, 1, L"주점", Sign::Mug);
     shop({76, 0, -4}, 1, 1, L"연금술·마법 공방", Sign::Flask);
     StreetBuilding({76, 0, 9}, 1, 2, 0, {1, 1, 1}, BuildingUse::Residence);
     StreetBuilding({76, 0, 32}, 1, 2, 0, {1, 1, 1}, BuildingUse::Residence);

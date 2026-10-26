@@ -209,6 +209,8 @@ struct NpcState
     float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
     float avoidance = 0, avoidanceTarget = 0, avoidanceAfter = 0;
     float avoidanceRecovery = 0; // Briefly prefer the existing route's center after a static obstruction.
+    float avoidanceSlide = 0; // Remember a safe side while passing a static prop/player, never a new route.
+    float avoidancePassOffset = 0, avoidanceProbeAfter = 0;
     std::array<ActorId, NpcCrowd::AvoidanceNeighbors> avoidanceNeighbors{};
     size_t avoidanceCount = 0;
     bool passingChat = false;

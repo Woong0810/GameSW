@@ -23,7 +23,7 @@ constexpr NpcOccupationInfo Occupations[] = {
     {L"대장장이", NpcRole::Worker, NpcWorkplace::Workshop, {0, 0, 0}, L"장비 손질",
      L"무기와 방어구는 돌아올 때마다 상태를 살펴야 합니다. 작은 손상도 그냥 넘기지 마세요.", NpcRaceAccess::DwarfOnly},
     {L"연금술사", NpcRole::Worker, NpcWorkplace::Workshop, {0, 0, 0}, L"재료 점검",
-     L"마석은 탐험가의 수입이면서 연금술에 쓰이는 중요한 재료이기도 합니다.", NpcRaceAccess::HumanOnly},
+     L"물약과 연금 재료를 연구하는 공방입니다. 조제·제작·재료 거래는 아직 준비 중입니다. 회복 포션과 치료품은 잡화점에서 구매하세요.", NpcRaceAccess::HumanOnly},
     {L"감정사", NpcRole::Worker, NpcWorkplace::Shop, {0, 0, 0}, L"물품 감정 준비",
      L"겉모습만 보고 물건의 가치를 판단하면 곤란합니다. 특히 미궁에서 가져온 물건은요.", NpcRaceAccess::HumanOnly},
     {L"여관 운영자", NpcRole::Merchant, NpcWorkplace::Inn, {0, 0, 0}, L"숙박 준비",
@@ -277,6 +277,8 @@ bool NpcSimulation::PlanNode(NpcState &npc, const std::vector<NpcNavNode> &graph
 
     npc.route.clear();
     npc.routeCursor = 0;
+    npc.avoidanceSlide = 0;
+    npc.avoidanceProbeAfter = 0;
 
     for (size_t node = target; node != npc.node; node = parent[node])
         npc.route.push_back(node);
@@ -360,6 +362,8 @@ void NpcSimulation::AdvanceStreet(NpcState &npc, const std::vector<NpcNavNode> &
     const ActorVector right = {forward.z, 0, -forward.x};
     const float limit = NpcCrowd::SidestepSpeed * seconds;
     npc.avoidanceRecovery = (std::max)(0.f, npc.avoidanceRecovery - seconds);
+    npc.avoidanceProbeAfter = (std::max)(0.f, npc.avoidanceProbeAfter - seconds);
+    if (npc.avoidanceRecovery <= 0) npc.avoidanceSlide = 0;
     const auto restore = [&]() {
         npc.position = before;
         npc.node = node;
@@ -383,10 +387,13 @@ void NpcSimulation::AdvanceStreet(NpcState &npc, const std::vector<NpcNavNode> &
             });
         return !blocked;
     };
-    const float target = npc.avoidanceRecovery > 0 ? -npc.laneOffset : npc.avoidanceTarget;
+    const float target = npc.avoidanceRecovery > 0 ?
+        (npc.avoidanceSlide != 0 ? npc.avoidancePassOffset : -npc.laneOffset) : npc.avoidanceTarget;
     const float step = (std::clamp)(target - oldOffset, -limit, limit);
     if (attempt(step, oldOffset + step, true))
         return;
+    if (npc.avoidanceSlide != 0 && std::abs(step) > .00001f && attempt(step, oldOffset + step, false))
+        return; // Keep progressing toward the already-checked passing side before turning forward.
 
     // A zero/reversed delta can still aim at the SAME obstructed offset forever.
     // Recover toward the *actual* centerline, including the personal lane offset.
@@ -406,11 +413,46 @@ void NpcSimulation::AdvanceStreet(NpcState &npc, const std::vector<NpcNavNode> &
                                      -NpcCrowd::AvoidanceLimit, NpcCrowd::AvoidanceLimit);
     if (attempt(inward, offset, true))
         return;
+    // A tiny sidestep can lead into a cul-de-sac between a player and a wall.
+    // Check a complete lateral/forward passing corridor before committing to that side.
+    const float preferred = target < oldOffset ? -1.f : 1.f;
+    const float maxSide = npc.laneOffset + NpcCrowd::AvoidanceLimit;
+    npc.avoidanceSlide = 0;
+    if (npc.avoidanceProbeAfter <= 0)
+    {
+        npc.avoidanceProbeAfter = .25f; // At most four bounded local probe batches per second per stuck walker.
+        for (float direction : {preferred, -preferred})
+        {
+            for (float reach : {.4f, .8f, 1.2f})
+                {
+                    if (std::abs(sideDistance + direction * reach) > maxSide + .0001f) continue;
+                    const ActorVector side{before.x + right.x * direction * reach, before.y,
+                                           before.z + right.z * direction * reach};
+                    const ActorVector ahead{side.x + forward.x * .9f, side.y, side.z + forward.z * .9f};
+                    if (clear && (!clear(before, side) || !clear(side, ahead))) continue;
+                    const float sideways = direction * limit;
+                    const float slideOffset = sideDistance + sideways - npc.laneOffset;
+                    if (attempt(sideways, slideOffset, true) || attempt(sideways, slideOffset, false))
+                    {
+                        npc.avoidanceSlide = direction;
+                        npc.avoidancePassOffset = sideDistance + direction * reach - npc.laneOffset;
+                        npc.avoidanceRecovery = 2.f;
+                        return;
+                    }
+                }
+        }
+    }
     // The forward leg may be blocked until the body has moved inward for several ticks.
     // Keep that safe lateral progress instead of rolling it back along with the forward leg.
     if (std::abs(inward) > .00001f && attempt(inward, offset, false))
         return;
-    restore(); // Truly impassable static geometry/player: never tunnel, teleport, or change goals.
+    restore();
+    // Old frames may already be wedged into the wrong side. Back out locally
+    // until a checked side becomes available; preserve every route node and the final destination.
+    const float backLimit = (std::max)(0.f, (before.x - origin.x) * forward.x + (before.z - origin.z) * forward.z);
+    const float backStep = (std::min)({limit, npc.speed * seconds, backLimit});
+    const ActorVector back{before.x - forward.x * backStep, before.y, before.z - forward.z * backStep};
+    if (clear && clear(before, back)) npc.position = back;
 }
 
 std::uint32_t NpcSimulation::Random(NpcState &npc)

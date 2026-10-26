@@ -309,6 +309,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
             }
             const float distance = std::hypot(npc.position.x - before.x, npc.position.z - before.z);
             npc.moving = distance > .0001f;
+            npc.blockedFor = npc.moving || npc.activity != NpcActivity::Travelling ? 0 : npc.blockedFor + seconds;
             npc.stride += distance * 5;
         }
 

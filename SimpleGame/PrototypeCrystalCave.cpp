@@ -1332,7 +1332,7 @@ float PrototypeWorld::TorchIllumination(float x, float z) const
     const float dx = x - m_player.x, dz = z - m_player.z;
     const float falloff = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
         (TownGoods::TorchRadius * TownGoods::TorchRadius));
-    return .32f * falloff * falloff;
+    return .65f * falloff * falloff;
 }
 
 void PrototypeWorld::CreateCaveTraps()
@@ -1714,7 +1714,8 @@ void PrototypeWorld::BuildCaveMonsters()
             continue;
         if (monster.hp <= 0 && monster.hitTime <= 0)
             continue;
-        if (monster.state == CaveMonster::State::Hidden && monster.hitTime <= 0)
+        if (monster.state == CaveMonster::State::Hidden && monster.hitTime <= 0 &&
+            TorchIllumination(monster.position.x, monster.position.z) < .06f)
             continue;
         m_currentActor = monster.actor;
         const size_t begin = m_faces.size();
@@ -2044,9 +2045,10 @@ void PrototypeWorld::DrawCaveHud()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     for (const auto &monster : m_caveMonsters)
     {
-        if (monster.hp <= 0 || !monster.active || monster.state == CaveMonster::State::Hidden ||
+        const bool torchRevealed = TorchIllumination(monster.position.x, monster.position.z) >= .06f;
+        if (monster.hp <= 0 || !monster.active || (monster.state == CaveMonster::State::Hidden && !torchRevealed) ||
             std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > 24.f ||
-            m_caveLayout.Darkness(monster.position.x, monster.position.z) > .9f)
+            (m_caveLayout.Darkness(monster.position.x, monster.position.z) > .9f && !torchRevealed))
             continue;
         const Point p = Project({monster.position.x, 2.4f, monster.position.z});
         if (p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 180)

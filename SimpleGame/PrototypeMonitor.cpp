@@ -270,6 +270,8 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
             << Quote(!active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
+            << ",\"blockedSeconds\":" << Finite(npc.blockedFor)
+            << ",\"routeCursor\":" << npc.routeCursor << ",\"routeLength\":" << npc.route.size()
             << ",\"position\":{\"x\":" << Finite(p.x) << ",\"y\":" << Finite(p.y) << ",\"z\":" << Finite(p.z)
             << "},\"destination\":" << Quote(NpcVisitName(npc.visiting)) << ",\"goal\":";
         if (npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
