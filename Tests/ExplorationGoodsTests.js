@@ -68,18 +68,8 @@ assert.ok(tools.includes('GoodCount(id)') && !/BuyGood|SellGood|UseGood|EatGood|
 assert.ok(scene.includes('const bool torchLight = m_crystalCave && !m_observing && m_cavePlayerHp > 0'));
 assert.ok(scene.includes('if (torchLight)') && scene.includes('TownGoods::TorchRadius'));
 assert.ok(!scene.slice(scene.indexOf('if (torchLight)'),scene.indexOf('if (projected.color.a < .999f)')).includes('ClearSight'));
-// All catalog rows reachable exactly once; both draw and hit test use page*4+row.
-const visited=[];
-for(let page=0;page<Math.ceil(goods.length/4);++page)
-    for(let row=0;row<4;++row) { const at=page*4+row; if(at<goods.length) visited.push(at); }
-assert.deepEqual(visited,goods.map((_,i)=>i));
-assert.ok(9+goods.length<=20,'item grid requires pagination if all nine stone grades plus goods exceed 20');
-for(const source of [economy,hud]) assert.ok(source.includes('m_goodPage * TownServiceUi::PageSize + row'));
-const rectangles=Array.from({length:4},(_,i)=>[648,160+i*64,510,56]);
-rectangles.push([648,464,80,28],[740,464,80,28]);
-const overlap=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
-for(const [i,r] of rectangles.entries()) {
-    assert.ok(r[0]>=640 && r[0]+r[2]<=1200 && r[1]>=132 && r[1]+r[3]<=520);
-    for(const next of rectangles.slice(i+1)) assert.ok(!overlap(r,next));
-}
+// Owned goods/tools use the shared icon inventory; icon reachability is audited in InventoryUiTests.js.
+assert.ok(economy.includes('m_inventory.GoodCount(good.id)'));
+assert.ok(economy.includes('m_inventory.TorchFuelMinutes() > 0'));
+assert.ok(economy.includes('UseInventoryGood(item.good)'));
 console.log('Exploration goods audit passed: shop/price evidence, medical clamping, torch time/stock/pause models, reusable tools and paginated UI contracts. C++/game not executed.');

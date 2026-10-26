@@ -2,6 +2,7 @@
 #include "PrototypeWorld.h"
 #include "InventoryUiLayout.h"
 #include "TownServiceUi.h"
+#include "TownEquipment.h"
 #include <iomanip>
 #include <sstream>
 
@@ -13,322 +14,364 @@ std::wstring StatNumber(float value)
     text << std::fixed << std::setprecision(std::abs(value - std::round(value)) < .001f ? 0 : 2) << value;
     return text.str();
 }
+
+const wchar_t *GearMark(PlayerStatus::EquipmentKind kind)
+{
+    using PlayerStatus::EquipmentKind;
+    switch (kind)
+    {
+    case EquipmentKind::Axe: return L"도끼";
+    case EquipmentKind::Mace: return L"메";
+    case EquipmentKind::Hammer: return L"망";
+    case EquipmentKind::Shield: return L"방";
+    case EquipmentKind::Sword: return L"검";
+    case EquipmentKind::Spear: return L"창";
+    default: return L"";
+    }
+}
+}
+
+void PrototypeWorld::DrawInventoryItem(const InventoryUi::Layout &layout, InventoryUi::Rect cell,
+                                       const UiItem &item, bool stock)
+{
+    const float u = layout.scale, icon = (std::min)(cell.w / 44.f, cell.h / 44.f);
+    const bool hovered = m_pointerValid && cell.Contains(layout.LocalX(m_pointerX), layout.LocalY(m_pointerY));
+    const Color gold{.94f,.77f,.48f,1}, white{.91f,.9f,.85f,1}, border{.48f,.38f,.28f,1};
+    const auto rect = [&](float x, float y, float w, float h, Color color) {
+        m_renderer.Rect(layout.X(cell.x + x * icon), layout.Y(cell.y + y * icon), w * icon * u, h * icon * u, color);
+    };
+    const auto point = [&](float x, float y) {
+        return Point{layout.X(cell.x + x * icon), layout.Y(cell.y + y * icon)};
+    };
+    const auto label = [&](float x, float y, const std::wstring &value, float size, float width) {
+        m_renderer.Text(layout.X(cell.x + x), layout.Y(cell.y + y), value, white, size * u, width * u);
+    };
+    m_renderer.Rect(layout.X(cell.x), layout.Y(cell.y), cell.w * u, cell.h * u, hovered ? gold : border);
+    m_renderer.Rect(layout.X(cell.x + 1), layout.Y(cell.y + 1), (cell.w - 2) * u, (cell.h - 2) * u,
+                    hovered ? Color{.23f,.23f,.20f,1} : Color{.07f,.075f,.09f,1});
+    if (item.stoneGrade)
+    {
+        m_renderer.Polygon({point(21,8), point(30,21), point(21,34), point(12,21)}, MagicStoneColor);
+        label(3, 2, std::to_wstring(item.stoneGrade), 10, cell.w - 6);
+        label(3, cell.h - 14, std::to_wstring(m_inventory.Count(item.stoneGrade)), 10, cell.w - 6);
+    }
+    else if (const auto *good = TownGoods::Find(item.good))
+    {
+        const auto count = m_inventory.GoodCount(good->id);
+        if (good->satiety > 0)
+            rect(10,12,25,18,{.62f,.39f,.19f,1});
+        else if (good->use == TownGoods::Use::Heal)
+        {
+            rect(14,12,16,20,{.65f,.24f,.32f,1});
+            rect(18,6,8,8,border);
+        }
+        else if (good->use == TownGoods::Use::CurePoison || good->use == TownGoods::Use::CureBleed)
+            rect(12,12,20,20, good->use == TownGoods::Use::CurePoison ? Color{.28f,.58f,.30f,1}
+                                                                                    : Color{.82f,.79f,.68f,1});
+        else
+            rect(12,12,20,20,{.63f,.52f,.27f,1});
+        label(2,1,good->shortName,10,cell.w - 4);
+        if (!stock)
+            label(3,cell.h - 14,std::to_wstring(count),10,cell.w - 6);
+    }
+    else if (const auto *gear = PlayerStatus::GearDefinition(item.gear))
+    {
+        if (gear->kind == PlayerStatus::EquipmentKind::Shield)
+            m_renderer.Polygon({point(14,6),point(36,6),point(33,27),point(25,33),point(17,27)}, {.58f,.64f,.68f,1});
+        else
+        {
+            m_renderer.Line(point(18,8),point(35,29),3 * u * icon,border);
+            if (gear->kind == PlayerStatus::EquipmentKind::Axe)
+                m_renderer.Polygon({point(12,4),point(29,6),point(31,18),point(18,14)}, {.67f,.69f,.72f,1});
+            else if (gear->kind == PlayerStatus::EquipmentKind::Mace)
+                m_renderer.Ellipse(point(18,8),8 * u * icon,8 * u * icon,{.67f,.69f,.72f,1});
+            else if (gear->kind == PlayerStatus::EquipmentKind::Sword || gear->kind == PlayerStatus::EquipmentKind::Spear)
+                m_renderer.Polygon({point(10,2),point(12,16),point(23,21),point(20,9)}, {.73f,.77f,.82f,1});
+            else
+                rect(7,3,23,12,{.67f,.69f,.72f,1});
+        }
+        label(2,1,GearMark(gear->kind),10,cell.w - 4);
+        if (item.instance && m_playerStats.IsEquipped(item.instance))
+            label(3,cell.h - 14,L"착용",10,cell.w - 6);
+    }
 }
 
 void PrototypeWorld::DrawInventoryStatus()
 {
     using namespace PlayerStatus;
     using InventoryUi::Layout;
-    const Layout layout(m_renderer.Width(), m_renderer.Height());
+    const Layout layout(m_renderer.Width(), m_renderer.Height(), m_townService != TownService::None || m_exchangeOpen);
     const float u = layout.scale;
-    const Color panel{.12f, .13f, .15f, .98f}, dark{.07f, .075f, .09f, 1};
-    const Color border{.48f, .38f, .28f, 1}, white{.91f, .9f, .85f, 1};
-    const Color gold{.94f, .77f, .48f, 1}, muted{.66f, .68f, .69f, 1}, green{.57f, .83f, .7f, 1};
-
+    const Color panel{.12f,.13f,.15f,.98f}, dark{.07f,.075f,.09f,1}, border{.48f,.38f,.28f,1};
+    const Color white{.91f,.9f,.85f,1}, gold{.94f,.77f,.48f,1}, muted{.66f,.68f,.69f,1}, green{.57f,.83f,.7f,1};
     const auto rect = [&](InventoryUi::Rect r, Color color) {
-        m_renderer.Rect(layout.X(r.x), layout.Y(r.y), r.w * u, r.h * u, color);
+        m_renderer.Rect(layout.X(r.x),layout.Y(r.y),r.w * u,r.h * u,color);
     };
     const auto frame = [&](InventoryUi::Rect r, Color fill) {
-        rect(r, border);
-        rect({r.x + 1, r.y + 1, r.w - 2, r.h - 2}, fill);
+        rect(r,border);
+        rect({r.x + 1,r.y + 1,r.w - 2,r.h - 2},fill);
     };
-    const auto text = [&](float x, float y, const std::wstring &value, Color color = Color{.91f, .9f, .85f, 1},
-                          float size = 15, float width = 510) {
-        m_renderer.Text(layout.X(x), layout.Y(y), value, color, size * u, width * u);
+    const auto text = [&](float x, float y, const std::wstring &value, Color color, float size = 15.f,
+                          float width = 304.f) {
+        m_renderer.Text(layout.X(x),layout.Y(y),value,color,size * u,width * u);
     };
-    const auto point = [&](float x, float y) { return Point{layout.X(x), layout.Y(y)}; };
-    const auto diamond = [&](float x, float y, float radius, Color color) {
-        m_renderer.Polygon(
-            {point(x, y - radius), point(x + radius * .68f, y), point(x, y + radius), point(x - radius * .68f, y)},
-            color);
-    };
-    const auto button = [&](InventoryUi::Rect r, const std::wstring &label, bool selected) {
-        frame(r, selected ? Color{.26f, .23f, .19f, 1} : dark);
-        const float padding = r.w < 35 ? 4.f : 8.f;
-        text(r.x + padding, r.y + 6, label, selected ? gold : white, 15, r.w - padding * 2);
-    };
-
-    // UI is drawn after world post-processing so cave lighting does not tint the portrait.
-    m_renderer.Rect(0, 0, static_cast<float>(m_renderer.Width()), static_cast<float>(m_renderer.Height()),
-                    {.015f, .02f, .025f, .55f});
-    frame({0, 0, Layout::Width, 42}, panel);
-    text(18, 10, L"바바리안 · 장비 / 인벤토리 / 상태", gold, 21, 1050);
-    button(Layout::Close(), L"Tab", false);
-    frame({0, 48, 340, 502}, panel);
-    frame({354, 48, 274, 502}, panel);
-    frame({640, 48, 560, 502}, panel);
-
-    text(18, 64, L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()), white, 18, 304);
-    text(18, 94, StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
-                     StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1", muted, 14, 304);
-    text(18, 120,
-         L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +
-             StatNumber(m_playerStats.BattleIndex()),
-         gold, 14, 304);
-
-    if (!m_renderer.UiImage(L"Assets/UI/barbarian_portrait.png", layout.X(78), layout.Y(150), 184 * u, 302 * u))
-        text(87, 295, L"일러스트 파일 없음", muted, 13, 166);
-
-    constexpr const wchar_t *slots[] = {L"투구",   L"갑옷",   L"장갑",   L"주무기", L"신발",   L"보조",
-                                        L"목걸이", L"반지 1", L"반지 2", L"장신구", L"장신구", L"장신구"};
-    for (int slot = 0; slot < EquipmentSlotCount; ++slot)
+    m_renderer.Rect(0,0,static_cast<float>(m_renderer.Width()),static_cast<float>(m_renderer.Height()),
+                    {.015f,.02f,.025f,.55f});
+    frame({0,0,Layout::Width,42},panel);
+    text(18,10,L"바바리안 · 장비 / 인벤토리 / 상태",gold,19,536);
+    frame(Layout::Close(),dark);
+    text(581,16,L"Tab",white,13,32);
+    frame({0,48,340,502},panel);
+    frame({354,48,274,502},panel);
+    text(18,64,L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()),white,18);
+    text(18,94,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
+        StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1",muted,14);
+    text(18,120,L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +
+        StatNumber(m_playerStats.BattleIndex()),gold,14);
+    if (m_statusGroup < 0)
     {
-        const float sx = slot < 6 ? 18.f : 270.f, sy = 155.f + (slot % 6) * 48;
-        frame({sx, sy, 52, 44}, dark);
-        text(sx + 4, sy + 28, slots[slot], muted, 10, 44);
-        if (slot == MainHandSlot && m_playerStats.Equipped(slot))
+        if (!m_renderer.UiImage(L"Assets/UI/barbarian_portrait.png",layout.X(78),layout.Y(150),184 * u,302 * u))
+            text(87,295,L"일러스트 파일 없음",muted,13,166);
+        constexpr const wchar_t *slots[] = {L"투구",L"갑옷",L"장갑",L"주무기",L"신발",L"보조",
+                                            L"목걸이",L"반지 1",L"반지 2",L"장신구",L"장신구",L"장신구"};
+        for (int slot = 0; slot < EquipmentSlotCount; ++slot)
         {
-            m_renderer.Line(point(sx + 18, sy + 7), point(sx + 35, sy + 26), 3 * u, border);
-            const auto kind = m_playerStats.WeaponKind();
-            if (kind == EquipmentKind::Axe)
-                m_renderer.Polygon(
-                    {point(sx + 12, sy + 3), point(sx + 29, sy + 5), point(sx + 31, sy + 17), point(sx + 18, sy + 13)},
-                    {.67f, .69f, .72f, 1});
-            else if (kind == EquipmentKind::Mace)
-                m_renderer.Ellipse(point(sx + 18, sy + 8), 8 * u, 8 * u, {.67f,.69f,.72f,1});
-            else if (kind == EquipmentKind::Sword || kind == EquipmentKind::Spear)
-                m_renderer.Polygon({point(sx + 10, sy + 2), point(sx + 12, sy + 16),
-                    point(sx + 23, sy + 21), point(sx + 20, sy + 9)}, {.73f,.77f,.82f,1});
+            const auto cell = Layout::EquipmentSlot(slot);
+            frame(cell,dark);
+            const auto instance = m_playerStats.EquippedInstance(slot);
+            if (const auto *owned = m_playerStats.FindEquipment(instance))
+                DrawInventoryItem(layout,cell,{TownGoods::Id::Count,owned->id,instance});
             else
-                rect({sx + 7, sy + 3, 23, 12}, {.67f,.69f,.72f,1});
+                text(cell.x + 4,cell.y + 27,slots[slot],muted,10,44);
         }
-        if (slot == OffHandSlot && m_playerStats.ShieldEquipped())
-            m_renderer.Polygon({point(sx + 14, sy + 4), point(sx + 38, sy + 4),
-                                point(sx + 34, sy + 23), point(sx + 26, sy + 27), point(sx + 18, sy + 23)},
-                               m_playerStats.Durability(slot) > 0 ? Color{.58f,.64f,.68f,1} : Color{.3f,.3f,.3f,1});
-    }
-    const auto *weapon = m_playerStats.Equipped(MainHandSlot);
-    text(18, 463, std::wstring(L"주무기(오른손): ") + (weapon ? weapon->name : L"없음"), muted, 13, 304);
-    const auto *shield = m_playerStats.Equipped(OffHandSlot);
-    text(18, 482, std::wstring(L"보조(왼손): ") + (shield ? shield->name : L"없음") +
-                    (shield ? L" · Lv " + StatNumber(shield->itemLevel) : L""), muted, 13, 304);
-    text(18, 501, L"무기 " + StatNumber(m_playerStats.Durability(MainHandSlot)) + L"/" +
-                     StatNumber(weapon ? weapon->maxDurability : 0.f) + L" · 방패 " +
-                     StatNumber(m_playerStats.Durability(OffHandSlot)) + L"/" +
-                     StatNumber(shield ? shield->maxDurability : 0.f), gold, 12, 304);
-    if (!m_exchangeOpen)
-    {
-        button(Layout::EquipmentButton(0), L"소지장비 목록", m_inventoryGearOpen && m_statusGroup < 0);
-        button(Layout::EquipmentButton(1), L"소모품 / 도구", !m_inventoryGearOpen && m_statusGroup < 0);
+        const auto *weapon = m_playerStats.Equipped(MainHandSlot);
+        const auto *shield = m_playerStats.Equipped(OffHandSlot);
+        text(18,463,std::wstring(L"오른손: ") + (weapon ? weapon->name : L"없음"),muted,13);
+        text(18,482,std::wstring(L"왼손: ") + (shield ? shield->name : L"없음"),muted,13);
+        text(18,506,L"공격 " + std::to_wstring(m_playerStats.PhysicalAttack()) + L" · 소지 한도 " +
+             StatNumber(m_playerStats.CarryCapacity()) + L"kg [미적용]",white,12);
+        text(18,528,L"착용 슬롯 클릭: 장비 해제 · 호버: 정보",muted,11);
     }
 
-    text(374, 59, L"상태", gold, 18, 220);
+    text(374,59,L"상태",gold,18,220);
     for (int group = 0; group < 3; ++group)
     {
         const auto id = static_cast<Group>(group);
         const float y = 86.f + group * 41;
-        text(374, y, GroupName(id), white, 17, 100);
-        text(474, y, StatNumber(m_playerStats.Total(id)), gold, 17, 100);
-        if (!m_exchangeOpen)
-            button(Layout::GroupButton(group), m_statusGroup == group ? L"-" : L"+", m_statusGroup == group);
+        text(374,y,GroupName(id),white,17,100);
+        text(474,y,StatNumber(m_playerStats.Total(id)),gold,17,100);
+        frame(Layout::GroupButton(group),dark);
+        text(588,86.f + group * 41,m_statusGroup == group ? L"-" : L"+",gold,17,22);
     }
     const int hp = m_crystalCave ? m_cavePlayerHp : m_playerStats.MaxHp();
-    text(374, 211, L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()), green, 15, 234);
-    text(374, 235, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
-        L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),
-        m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Fed ? muted : gold, 12, 234);
-    text(374, 253, L"영혼력 " + StatNumber(m_playerStats.Value(Stat::Soul)) + L" · 소비 미구현", muted, 12, 234);
-    text(374, 269, L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개", white, 16, 234);
-    text(374, 292, L"소유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤", gold, 15, 234);
+    text(374,211,L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()),green,15,234);
+    text(374,235,L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
+        L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),muted,12,234);
+    const auto &ailments = m_inventory.Ailments();
+    text(374,253,L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) +
+         L"초 · 마비독 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초",muted,12,234);
+    text(374,269,L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개",white,16,234);
+    text(374,292,L"소유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤",gold,15,234);
 
-    int used = 0;
-    for (int grade = 9; grade >= 1; --grade)
+    const auto items = InventoryItems();
+    const int last = items.empty() ? 0 : static_cast<int>((items.size() - 1) / Layout::PageSize);
+    m_inventoryPage = (std::clamp)(m_inventoryPage,0,last);
+    for (int slot = 0; slot < Layout::PageSize; ++slot)
     {
-        const size_t count = m_inventory.Count(grade);
-        if (!count)
-            continue;
-
-        const auto cell = Layout::Item(used++);
-        frame(cell, m_selectedStoneGrade == grade ? Color{.26f, .2f, .19f, 1} : dark);
-        const Color stone = count ? MagicStoneColor : Tint(MagicStoneColor, .4f);
-        diamond(cell.x + 21, cell.y + 21, 13, stone);
-        text(cell.x + 3, cell.y + 2, std::to_wstring(grade), white, 10, 36);
-        text(cell.x + 18, cell.y + 29, std::to_wstring(count), white, 10, 24);
-    }
-    for (const auto &item : TownGoods::Catalog)
-    {
-        const auto cell = Layout::Item(used++);
-        const auto count = m_inventory.GoodCount(item.id);
-        frame(cell, m_statusGroup < 0 ? Color{.19f, .23f, .22f, 1} : dark);
-        if (item.satiety > 0)
-            rect({cell.x + 10, cell.y + 12, 25, 18}, count ? Color{.62f,.39f,.19f,1} : Color{.25f,.21f,.18f,1});
-        else if (item.use == TownGoods::Use::Heal)
-        {
-            rect({cell.x + 14, cell.y + 12, 16, 20}, count ? Color{.65f, .24f, .32f, 1} : Color{.25f, .21f, .23f, 1});
-            rect({cell.x + 18, cell.y + 6, 8, 8}, border);
-        }
-        else if (item.use == TownGoods::Use::CurePoison || item.use == TownGoods::Use::CureBleed)
-            rect({cell.x + 12, cell.y + 12, 20, 20}, !count ? Color{.23f,.24f,.22f,1} :
-                item.use == TownGoods::Use::CurePoison ? Color{.28f,.58f,.30f,1} : Color{.82f,.79f,.68f,1});
+        const size_t at = static_cast<size_t>(m_inventoryPage * Layout::PageSize + slot);
+        if (at < items.size())
+            DrawInventoryItem(layout,Layout::Item(slot),items[at]);
         else
-            rect({cell.x + 12, cell.y + 12, 20, 20}, count || (item.id == TownGoods::Id::MagicTorch && m_inventory.TorchLit()) ?
-                Color{.63f, .52f, .27f, 1} : Color{.24f, .23f, .20f, 1});
-        text(cell.x + 2, cell.y + 1, item.shortName, white, 10, 16);
-        text(cell.x + 20, cell.y + 29, std::to_wstring(count), white, 10, 24);
+            frame(Layout::Item(slot),dark);
     }
-    for (int slot = used; slot < 20; ++slot)
-        frame(Layout::Item(slot), dark);
-    text(374, 518, L"마석: 선택 / 물품: 해당 페이지 열기", muted, 12, 234);
+    text(374,508,L"클릭: 사용/착용 · 호버: 정보",muted,11,234);
+    text(374,530,L"휠: 페이지 " + std::to_wstring(m_inventoryPage + 1) + L" / " + std::to_wstring(last + 1),
+         muted,11,234);
 
-    if (m_exchangeOpen)
+    // Expanding stats reuses portrait space; the removed item-list panel never returns.
+    if (m_statusGroup >= 0)
     {
-        text(658, 59, L"환전소 · 개별 마석 가치 측정", gold, 19);
-        for (int i = 0; i < 3; ++i)
-        {
-            const int grade = i == 0 ? 9 : i == 1 ? 8 : 0;
-            button(Layout::ExchangeGrade(i),
-                   i == 0   ? L"1: 9등급"
-                   : i == 1 ? L"2: 8등급"
-                            : L"3: 전체",
-                   m_exchangeGrade == grade);
-        }
-        const auto quote = m_inventory.Quote(m_exchangeGrade, m_exchangePolicy);
-        text(658, 147, L"선택 수량  " + std::to_wstring(quote.count) + L"개", white, 18);
-        text(658, 193, L"감정 총액  " + std::to_wstring(quote.gross) + L"스톤", white, 18);
-        text(658, 239,
-             m_exchangePolicy.noviceExemption                  ? L"수수료  0스톤 · 초년 탐험가 면제"
-             : quote.status == ExchangeStatus::UnconfiguredFee ? L"수수료  미설정 (환전 불가)"
-                                                               : L"수수료  " + std::to_wstring(quote.fee) + L"스톤",
-             muted, 16);
-        text(658, 283, L"최종 지급액  " + std::to_wstring(quote.net) + L"스톤", gold, 22);
-        button(Layout::ExchangeConfirm(), quote.status == ExchangeStatus::Ready ? L"F 환전하기" : L"환전 불가",
-               quote.status == ExchangeStatus::Ready);
-        text(658, 391, m_exchangeResult, gold, 14);
-        text(658, 422, L"버튼 클릭 또는 1~3 선택 → F 확정 / Tab 닫기", muted, 14);
-        text(658, 448, L"선택한 마석만 차감하고 스톤을 지급합니다.", muted, 14);
-    }
-    else if (m_statusGroup >= 0)
-    {
-        const auto group = static_cast<Group>(m_statusGroup);
-        text(658, 59, std::wstring(GroupName(group)) + L" · 세부 능력치", gold, 19);
-        text(994, 63, L"휠: 스크롤 / 행: 설명", muted, 12, 186);
+        frame(Layout::Details(),panel);
+        text(18,158,std::wstring(GroupName(static_cast<Group>(m_statusGroup))) + L" · 세부 능력치",gold,17);
         int row = 0, count = 0;
-        for (size_t i = 0; i < Definitions.size(); ++i)
+        for (const auto &definition : Definitions)
         {
-            const auto &definition = Definitions[i];
-            if (definition.group != group)
-                continue;
+            if (static_cast<int>(definition.group) != m_statusGroup) continue;
             ++count;
             const int visible = row++ - m_statusScroll;
-            if (visible < 0 || visible >= Layout::VisibleRows)
-                continue;
+            if (visible < 0 || visible >= Layout::VisibleRows) continue;
             const auto cell = Layout::DetailRow(visible);
-            rect(cell, m_selectedStat == static_cast<int>(i) ? Color{.22f, .23f, .25f, 1}
-                       : visible % 2                         ? Color{.14f, .15f, .17f, 1}
-                                                             : panel);
-            text(cell.x + 10, cell.y + 4, definition.name, white, 14, 180);
-            text(cell.x + 204, cell.y + 4, StatNumber(m_playerStats.Value(definition.id)) + definition.unit, gold, 14, 90);
-            text(cell.x + 306, cell.y + 4,
-                 definition.weight == 0 ? L"상태 정보 · 점수 제외" : L"계수 " + StatNumber(definition.weight),
-                 definition.referencedWeight ? green : muted, 12, 170);
+            rect(cell,visible % 2 ? Color{.14f,.15f,.17f,1} : panel);
+            text(cell.x + 5,cell.y + 3,definition.name,white,13,190);
+            text(cell.x + 200,cell.y + 3,StatNumber(m_playerStats.Value(definition.id)) + definition.unit,gold,13,99);
         }
-        button(Layout::ScrollUp(), L"↑", false);
-        button(Layout::ScrollDown(), L"↓", false);
-        text(658, 351,
-             std::to_wstring(m_statusScroll + 1) + L"~" +
-                 std::to_wstring((std::min)(count, m_statusScroll + Layout::VisibleRows)) + L" / " +
-                 std::to_wstring(count) + L"항목 · +는 펼치기 (능력치 투자 아님)",
-             muted, 12);
-
-        if (m_selectedStat >= 0 && static_cast<size_t>(m_selectedStat) < Definitions.size())
-        {
-            const auto &definition = Definitions[static_cast<size_t>(m_selectedStat)];
-            const auto value = [&](Source source) {
-                return StatNumber(m_playerStats.Contribution(definition.id, source));
-            };
-            text(658, 381, definition.name, gold, 17);
-            text(658, 408, definition.description, white, 13);
-            text(658, 435,
-                 L"기초 " + value(Source::Base) + L" / 정수 " + value(Source::Essence) + L" / 장비 " +
-                     value(Source::Equipment),
-                 muted, 13);
-            text(658, 461,
-                 L"영구 " + value(Source::Permanent) + L" / 일시 " + value(Source::Temporary) + L" / 보정 전 " +
-                     StatNumber(m_playerStats.Raw(definition.id)),
-                 muted, 13);
-            text(658, 486,
-                 std::wstring(L"분류: ") + (definition.referencedGroup ? L"참고자료 근거" : L"자체 설계") +
-                     L" / 계수: " + (definition.referencedWeight ? L"참고자료 근거" : L"자체 설계"),
-                 muted, 12);
-        }
+        text(18,456,L"휠: 스크롤 · 항목 호버: 설명/계수",muted,12);
+        text(18,483,std::to_wstring(m_statusScroll + 1) + L"~" +
+            std::to_wstring((std::min)(count,m_statusScroll + Layout::VisibleRows)) + L" / " +
+            std::to_wstring(count) + L"항목",muted,12);
+        text(18,515,L"같은 +/- 버튼으로 닫기 · 능력치 투자 아님",muted,12);
     }
-    else if (m_inventoryGearOpen)
+}
+
+void PrototypeWorld::DrawUiTooltip(const std::vector<std::wstring> &lines)
+{
+    if (!m_pointerValid || lines.empty())
+        return;
+    const InventoryUi::Layout layout(m_renderer.Width(),m_renderer.Height());
+    const float u = layout.scale;
+    std::vector<std::wstring> wrapped;
+    // Bound work and texture-cache pressure; no tooltip text rasterization when nothing is hovered.
+    for (const auto &line : lines)
     {
-        text(658, 62, L"소지장비 · " + std::to_wstring(m_playerStats.OwnedEquipment().size()) + L" / 64", gold, 20);
-        button(Layout::Category(false), L"소모품 / 도구", false);
-        button(Layout::Category(true), L"소지장비", true);
-        const auto &owned = m_playerStats.OwnedEquipment();
-        const int last = owned.empty() ? 0 : static_cast<int>((owned.size() - 1) / 4);
-        m_gearPage = (std::clamp)(m_gearPage, 0, last);
-        for (int i = 0; i < 4; ++i)
+        size_t start = 0;
+        while (start < line.size() && wrapped.size() < 18)
         {
-            const size_t at = static_cast<size_t>(m_gearPage * 4 + i);
-            if (at >= owned.size()) break;
-            const auto &gear = owned[at];
-            const auto *definition = GearDefinition(gear.id);
-            const auto row = Layout::GearRow(i);
-            frame(row, gear.instance == m_selectedEquipment ? Color{.26f,.23f,.19f,1} : dark);
-            text(row.x + 8, row.y + 4, std::wstring(definition->name) + L" #" + std::to_wstring(gear.instance) +
-                (m_playerStats.IsEquipped(gear.instance) ? L" [착용]" : L""), white, 14, 494);
-            text(row.x + 8, row.y + 26, L"내구도 " + StatNumber(gear.durability) + L"/" + StatNumber(definition->maxDurability) +
-                L" · Lv " + StatNumber(definition->itemLevel), muted, 12, 494);
+            size_t end = start, units = 0;
+            while (end < line.size() && units + (line[end] < 128 ? 1 : 2) <= 48)
+                units += line[end++] < 128 ? 1 : 2;
+            wrapped.push_back(line.substr(start,end - start));
+            start = end;
         }
-        if (owned.empty()) text(658, 164, L"장비가 없습니다. 장비 상점에서 구매하세요.", muted, 14);
-        button(Layout::GearEquip(), L"선택 장비 착용", false);
-        button(Layout::GearRemove(), L"선택 장비 해제", false);
-        button(Layout::GearPrevious(), L"이전", false);
-        button(Layout::GearNext(), L"다음", false);
-        text(840, 470, std::to_wstring(m_gearPage + 1) + L" / " + std::to_wstring(last + 1) + L" · 휠로 이동", muted, 13, 300);
-        text(658, 498, L"방패는 단독 / 메이스 / 망치만 허용 · 교체 시 내구도 유지", muted, 12);
     }
-    else
+    if (wrapped.empty()) return;
+    const float width = 360 * u, height = (24 + 20 * wrapped.size()) * u;
+    const float x = (std::clamp)(m_pointerX + 16 * u,8 * u,
+                                (std::max)(8 * u,m_renderer.Width() - width - 8 * u));
+    const float y = (std::clamp)(m_pointerY + 18 * u,8 * u,
+                                (std::max)(8 * u,m_renderer.Height() - height - 8 * u));
+    m_renderer.Rect(x,y,width,height,{.57f,.46f,.30f,1});
+    m_renderer.Rect(x + u,y + u,width - 2 * u,height - 2 * u,{.055f,.06f,.075f,.99f});
+    for (size_t i = 0; i < wrapped.size(); ++i)
+        m_renderer.Text(x + 12 * u,y + (10 + 20 * i) * u,wrapped[i],
+                        i == 0 ? Color{.95f,.79f,.46f,1} : Color{.88f,.88f,.84f,1},
+                        (i == 0 ? 15 : 13) * u,width - 24 * u);
+}
+
+void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &action)
+{
+    using namespace PlayerStatus;
+    std::vector<std::wstring> lines;
+    if (item.stoneGrade)
     {
-        text(658, 62, L"소지품 · 소모품 / 도구", gold, 20);
-        button(Layout::Category(false), L"소모품 / 도구", true);
-        button(Layout::Category(true), L"소지장비", false);
-        text(658, 140, L"행 클릭: 사용 / 도구 확인 · 휠 또는 아래 버튼으로 페이지 이동", muted, 13);
-        const int last = static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize);
-        m_goodPage = (std::clamp)(m_goodPage, 0, last);
-        for (int row = 0; row < TownServiceUi::PageSize; ++row)
-        {
-            const size_t at = static_cast<size_t>(m_goodPage * TownServiceUi::PageSize + row);
-            if (at >= TownGoods::Catalog.size()) break;
-            const auto &item = TownGoods::Catalog[at];
-            const auto cell = Layout::GoodUse(row);
-            frame(cell, dark);
-            text(cell.x + 8, cell.y + 4, std::wstring(item.name) + L" / 소지 " + std::to_wstring(m_inventory.GoodCount(item.id)),
-                 white, 14, cell.w - 16);
-            text(cell.x + 8, cell.y + 29, item.description, muted, 11, cell.w - 16);
-        }
-        const auto &ailments = m_inventory.Ailments();
-        text(658, 428, L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초 / 마비독 " +
-            std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초 · 약초/붕대는 HP 회복 없음", muted, 12);
-        button(Layout::GearPrevious(), L"이전", false);
-        button(Layout::GearNext(), L"다음", false);
-        text(840, 470, std::to_wstring(m_goodPage + 1) + L" / " + std::to_wstring(last + 1), muted, 13, 300);
-        text(658, 498, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔") + L" · 남은 " +
-            std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분 (3일=4,320분)", muted, 12);
+        StoneAmount minimum = 0, maximum = 0;
+        for (const auto &stone : m_inventory.MagicStones())
+            if (stone.grade == item.stoneGrade)
+            {
+                minimum = minimum ? (std::min)(minimum,stone.assessedValue) : stone.assessedValue;
+                maximum = (std::max)(maximum,stone.assessedValue);
+            }
+        lines = {std::to_wstring(item.stoneGrade) + L"등급 마석",
+                 L"소지 " + std::to_wstring(m_inventory.Count(item.stoneGrade)) + L"개",
+                 L"개별 감정가 " + std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) + L"스톤",
+                 L"등급이 같아도 개별 감정가가 다릅니다."};
     }
-
-    if (!m_exchangeOpen)
-        text(658, 520,
-             L"공격 " + std::to_wstring(m_playerStats.PhysicalAttack()) + L" [적용] / 소지 한도 " +
-                 StatNumber(m_playerStats.CarryCapacity()) + L"kg [미적용]",
-             white, 14);
-
-    // Selection information does not assume a fixed rate for equal-grade stones.
-    const int grade = m_selectedStoneGrade;
-    StoneAmount minimum = 0, maximum = 0;
-    for (const auto &item : m_inventory.MagicStones())
-        if (item.grade == grade)
+    else if (const auto *good = TownGoods::Find(item.good))
+    {
+        lines = {good->name,good->description,
+                 L"소지 " + std::to_wstring(m_inventory.GoodCount(good->id)) + L"개",
+                 L"구매 " + std::to_wstring(good->buyPrice) + L" / 매입 " + std::to_wstring(good->sellPrice) + L"스톤"};
+        if (good->id == TownGoods::Id::MagicTorch)
+            lines.push_back(std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔") + L" · 남은 " +
+                std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분");
+    }
+    else if (const auto *gear = GearDefinition(item.gear))
+    {
+        const auto *owned = m_playerStats.FindEquipment(item.instance);
+        lines = {gear->name,
+                 std::wstring(L"소재: ") + (gear->material == ShieldDefense::Material::Steel ? L"강철" : L"철"),
+                 L"아이템 레벨 " + StatNumber(gear->itemLevel),
+                 L"내구도 " + StatNumber(owned ? owned->durability : gear->maxDurability) + L"/" + StatNumber(gear->maxDurability),
+                 gear->kind == EquipmentKind::Shield ? L"방패 타격: 캐릭터 능력치로 결정"
+                                                    : L"무기 공격 보정 " + StatNumber(gear->attack),
+                 L"구매가 " + std::to_wstring(TownEquipment::BasePrice(item.gear)) + L"스톤"};
+        if (owned)
         {
-            minimum = minimum ? (std::min)(minimum, item.assessedValue) : item.assessedValue;
-            maximum = (std::max)(maximum, item.assessedValue);
+            lines.push_back(L"개체 #" + std::to_wstring(owned->instance) +
+                (m_playerStats.IsEquipped(owned->instance) ? L" · 착용 중" : L""));
+            lines.push_back(L"매입가 " + std::to_wstring(TownEquipment::SellPrice(*owned).value_or(0)) + L"스톤");
         }
-    // Keep the existing bottom system-message region unobstructed.
-    text(8, 556,
-         std::to_wstring(grade) + L"등급 마석 " + std::to_wstring(m_inventory.Count(grade)) + L"개 · 개별 감정가 " +
-             std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) +
-             L"스톤 / 물품 아이콘: 해당 페이지 · 인벤토리는 일시정지가 아닙니다",
-         muted, 13, 1184);
+        if (gear->kind == EquipmentKind::Shield)
+            lines.push_back(L"단독 또는 메이스·망치와 함께 착용");
+    }
+    if (!action.empty()) lines.push_back(action);
+    DrawUiTooltip(lines);
+}
+
+void PrototypeWorld::DrawInventoryTooltip()
+{
+    using namespace PlayerStatus;
+    using InventoryUi::Layout;
+    if (!m_pointerValid) return;
+    const Layout layout(m_renderer.Width(),m_renderer.Height(),m_townService != TownService::None || m_exchangeOpen);
+    const float x = layout.LocalX(m_pointerX), y = layout.LocalY(m_pointerY);
+    if (m_statusGroup >= 0 && Layout::Details().Contains(x,y))
+    {
+        int row = 0;
+        for (const auto &definition : Definitions)
+        {
+            if (static_cast<int>(definition.group) != m_statusGroup) continue;
+            const int visible = row++ - m_statusScroll;
+            if (visible < 0 || visible >= Layout::VisibleRows || !Layout::DetailRow(visible).Contains(x,y)) continue;
+            const auto part = [&](Source source) { return StatNumber(m_playerStats.Contribution(definition.id,source)); };
+            DrawUiTooltip({definition.name,definition.description,
+                L"현재 " + StatNumber(m_playerStats.Value(definition.id)) + definition.unit +
+                (definition.weight == 0 ? L" · 점수 제외" : L" · 계수 " + StatNumber(definition.weight)),
+                L"기초 " + part(Source::Base) + L" / 정수 " + part(Source::Essence) + L" / 장비 " + part(Source::Equipment),
+                L"영구 " + part(Source::Permanent) + L" / 일시 " + part(Source::Temporary) +
+                L" / 보정 전 " + StatNumber(m_playerStats.Raw(definition.id)),
+                std::wstring(L"분류: ") + (definition.referencedGroup ? L"참고자료 근거" : L"자체 설계") +
+                L" / 계수: " + (definition.referencedWeight ? L"참고자료 근거" : L"자체 설계")});
+            return;
+        }
+        return; // Portrait/equipment underneath the open details is not interactive.
+    }
+    if (m_statusGroup < 0)
+        for (int slot = 0; slot < EquipmentSlotCount; ++slot)
+            if (Layout::EquipmentSlot(slot).Contains(x,y))
+            {
+                if (const auto *owned = m_playerStats.FindEquipment(m_playerStats.EquippedInstance(slot)))
+                    DrawItemTooltip({TownGoods::Id::Count,owned->id,owned->instance},
+                                    m_exchangeOpen ? L"환전 중에는 장비를 변경할 수 없습니다." : L"클릭: 착용 해제");
+                return;
+            }
+    const auto items = InventoryItems();
+    for (int slot = 0; slot < Layout::PageSize; ++slot)
+    {
+        const size_t at = static_cast<size_t>(m_inventoryPage * Layout::PageSize + slot);
+        if (at >= items.size()) break;
+        if (!Layout::Item(slot).Contains(x,y)) continue;
+        const auto &item = items[at];
+        DrawItemTooltip(item,item.stoneGrade ? (m_exchangeOpen ? L"클릭: 이 등급 환전 선택" : L"마석은 환전소에서 환전합니다.")
+            : m_exchangeOpen ? L"환전 중에는 물품을 사용할 수 없습니다."
+            : item.instance ? L"클릭: 장비 착용" : L"클릭: 물품 사용 / 도구 확인");
+        return;
+    }
+    if (m_townService == TownService::Shop)
+    {
+        const auto offers = TownServiceOffers();
+        for (int i = 0; i < TownServiceUi::PageSize; ++i)
+        {
+            const size_t at = static_cast<size_t>(m_servicePage * TownServiceUi::PageSize + i);
+            if (at >= offers.size()) break;
+            if (TownServiceUi::Item(i).Contains(x,y))
+            {
+                DrawItemTooltip(offers[at],m_serviceSelling ? L"클릭: 1개 판매 (착용 중이면 해제)" : L"클릭: 1개 구매");
+                return;
+            }
+        }
+    }
+    else if (m_townService == TownService::Repair)
+        for (int i = 0; i < 2; ++i)
+        {
+            if (!TownServiceUi::Item(i).Contains(x,y)) continue;
+            const int slot = i == 0 ? MainHandSlot : OffHandSlot;
+            const auto *owned = m_playerStats.FindEquipment(m_playerStats.EquippedInstance(slot));
+            if (!owned) return;
+            const auto *gear = GearDefinition(owned->id);
+            if (!gear) return;
+            const auto quote = TownGoods::RepairPrice(TownEquipment::BasePrice(owned->id),owned->durability,gear->maxDurability);
+            DrawItemTooltip({TownGoods::Id::Count,owned->id,owned->instance},
+                quote ? L"클릭: 완전 수리 · " + std::to_wstring(*quote) + L"스톤" : L"수리할 수 없는 장비입니다.");
+            return;
+        }
 }

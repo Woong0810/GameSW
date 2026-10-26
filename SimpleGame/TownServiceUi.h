@@ -4,31 +4,35 @@
 // Shared draw/hit-test coordinates, scaled by InventoryUi::Layout.
 namespace TownServiceUi
 {
-inline constexpr int PageSize = 4;
-inline InventoryUi::Rect Row(int row)
+inline constexpr int PageSize = 20;
+inline InventoryUi::Rect Panel()
 {
-    return {110, 150.f + row * 58, 980, 48};
+    return {InventoryUi::Layout::Width + InventoryUi::Layout::Gap, 0, InventoryUi::Layout::ServiceWidth,
+            InventoryUi::Layout::Height};
+}
+
+inline InventoryUi::Rect Item(int slot)
+{
+    return {Panel().x + 20 + (slot % 5) * 96, 150.f + (slot / 5) * 76, 80, 64};
 }
 
 inline InventoryUi::Rect Buy()
 {
-    return {110, 90, 180, 38};
+    return {Panel().x + 20, 85, 104, 34};
 }
 
 inline InventoryUi::Rect Sell()
 {
-    return {300, 90, 180, 38};
+    return {Panel().x + 136, 85, 104, 34};
 }
 
 inline InventoryUi::Rect Confirm()
 {
-    return {110, 410, 340, 44};
+    return {Panel().x + 20, 324, 476, 44};
 }
 
-inline InventoryUi::Rect Close()
+inline InventoryUi::Rect AllStones()
 {
-    return {930, 18, 160, 36};
+    return {Panel().x + 20, 88, 152, 34};
 }
-inline InventoryUi::Rect Previous() { return {700, 410, 80, 34}; }
-inline InventoryUi::Rect Next() { return {790, 410, 80, 34}; }
 }

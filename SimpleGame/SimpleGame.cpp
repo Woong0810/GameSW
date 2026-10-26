@@ -326,8 +326,10 @@ void SpecialKey(int key, int, int)
     }
 }
 
-void Wheel(int, int direction, int, int)
+void Wheel(int, int direction, int x, int y)
 {
+    if (world)
+        world->Pointer(x, y);
     if (world && !world->EconomyScroll(direction))
         world->Zoom(direction);
 }

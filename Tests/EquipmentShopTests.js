@@ -120,7 +120,7 @@ for (const token of ['SoldAt(id, shop)', 'SoldAt(owned->id, shop)', 'auto nextSt
     'nextStats.RemoveEquipment(instance)', 'stats = std::move(nextStats)', 'inventory = std::move(nextInventory)'])
     assert.ok(trade.includes(token),token);
 for (const token of ['TownEquipment::Buy(', 'TownEquipment::Sell(', 'TownGoods::SoldAt(item.id, m_serviceShop)',
-    'npc->shop == m_serviceShop', 'offer.instance != m_serviceInstance', 'm_serviceSelection = -1', 'SelectServiceRow', 'ChangeServicePage'])
+    'npc->shop == m_serviceShop', 'offer.instance != m_serviceInstance', 'm_serviceSelection = -1', 'SelectServiceItem', 'ChangeServicePage'])
     assert.ok(economy.includes(token),token);
 for (const shop of ['Equipment','Magic','Food','Supplies']) assert.ok(placement.includes(`ShopKind::${shop}`));
 assert.ok(trade.includes('return item && shop == ShopKind::Equipment'));
@@ -131,20 +131,10 @@ assert.ok(placement.includes('L"식료품점", Sign::Bread'));
 assert.ok(npc.includes('npc.shop = building.shop == ShopKind::None ? ShopKind::Food : building.shop'));
 assert.ok(read('SimpleGame/PrototypeBuildingLibrary.h').includes('ShopKind shop = ShopKind::None'));
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('ShopKind shop = ShopKind::None'));
-assert.ok(read('SimpleGame/PrototypeInventoryHud.cpp').includes('m_playerStats.OwnedEquipment()'));
+assert.ok(economy.includes('m_playerStats.OwnedEquipment()'));
 for (const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxproj.filters'])
     for (const header of ['ShopKind.h','TownEquipment.h']) assert.ok(read(file).includes(header));
-// Geometry of list/navigation/action controls must stay in their panel, without overlap.
-const overlaps=(a,b)=>a[0]<b[0]+b[2] && a[0]+a[2]>b[0] && a[1]<b[1]+b[3] && a[1]+a[3]>b[1];
-const buttons=[[648,100,168,32],[828,100,168,32],...Array.from({length:4},(_,i)=>[648,150+i*58,510,48]),
-    [648,410,238,40],[898,410,260,40],[648,464,80,28],[740,464,80,28]];
-for (const [i,r] of buttons.entries()) {
-    assert.ok(r[0]>=640 && r[0]+r[2]<=1200 && r[1]>=48 && r[1]+r[3]<=550);
-    for (const next of buttons.slice(i+1)) assert.ok(!overlaps(r,next));
-}
-for (let count=0;count<=64;++count)
-    for (let page=0;page<Math.max(1,Math.ceil(count/4));++page)
-        for (let row=0;row<4;++row) { const at=page*4+row; if(at<count) assert.ok(at>=0 && at<count); }
+// Unified icon pagination/layout lives in InventoryUiTests.js; removed list controls are intentionally absent.
 // Lexical balance is an additional edit sanity check, not a C++ compiler substitute.
 for (const file of ['PlayerStats.h','TownEquipment.h','ShopKind.h','PrototypeEconomy.cpp',
     'PrototypeShield.cpp','PrototypeInventoryHud.cpp','PrototypeNpcInteraction.cpp','PrototypeNpcs.cpp']) {

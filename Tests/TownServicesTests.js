@@ -138,13 +138,13 @@ assert.ok(stats.includes('owned->durability = item->maxDurability'));
 for (const text of ['!TownServiceAvailable()', 'CanTalkTo(*npc)', 'NpcOccupation::Merchant',
     'NpcOccupation::Blacksmith', 'auto repaired = m_playerStats;', '!m_inventory.Spend(*quote)',
     'm_playerStats = repaired', 'm_inventory.BuyGood(item.id)', 'm_inventory.SellGood(item.id)',
-    '!m_crystalCave', 'TownServiceUi::Confirm()', 'TownServiceUi::Row(i)', 'UseInventoryGood'])
+    '!m_crystalCave', 'TownServiceUi::Confirm()', 'TownServiceUi::Item(i)', 'UseInventoryGood'])
     assert.ok(economy.includes(text), text);
 assert.ok(economy.indexOf('!m_inventory.Spend(*quote)') < economy.indexOf('m_playerStats = repaired'));
 assert.ok(interaction.includes('TownService::Shop') && interaction.includes('TownService::Repair'));
 assert.ok(interaction.includes('m_townService = TownService::None'));
 assert.ok(input.indexOf('world->EconomyKey(key)') < input.indexOf('glutLeaveMainLoop()'));
-assert.ok(ui.includes('Layout::GoodUse') && ui.includes('m_inventory.GoodCount'));
+assert.ok(ui.includes('DrawInventoryItem') && ui.includes('m_inventory.GoodCount'));
 assert.ok(read('SimpleGame/PrototypeScene.cpp').includes('m_inventoryOpen || m_townService != TownService::None'));
 assert.ok(read('SimpleGame/PrototypeWorld.cpp').includes('m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen'));
 for (const file of ['SimpleGame/PrototypeRavigion.cpp', 'SimpleGame/PrototypeCrystalCave.cpp']) {
@@ -154,15 +154,6 @@ for (const file of ['SimpleGame/PrototypeRavigion.cpp', 'SimpleGame/PrototypeCry
 }
 for (const file of ['SimpleGame/SimpleGame.vcxproj', 'SimpleGame/SimpleGame.vcxproj.filters'])
     for (const header of ['TownGoods.h', 'TownServiceUi.h', 'PlayerSurvival.h']) assert.ok(read(file).includes(header));
-// Modal buttons never overlap and share the same scaled coordinate conversion as their rendering.
-const rects = [[110,150,980,48], [110,208,980,48], [110,266,980,48], [110,324,980,48],
-    [110,90,180,38], [300,90,180,38], [110,410,340,44], [930,18,160,36]];
-const overlaps = (a,b) => a[0] < b[0]+b[2] && a[0]+a[2] > b[0] && a[1] < b[1]+b[3] && a[1]+a[3] > b[1];
-for (const [i, rect] of rects.entries()) {
-    assert.ok(rect[0] >= 90 && rect[1] >= 0 && rect[0]+rect[2] <= 1110 && rect[1]+rect[3] <= 540);
-    for (const next of rects.slice(i+1)) assert.ok(!overlaps(rect, next));
-}
-assert.ok(read('SimpleGame/TownServiceUi.h').includes('150.f + row * 58'));
-assert.ok(read('SimpleGame/InventoryUiLayout.h').includes('160.f + item * 64'));
+// Icon geometry, paired panels and cursor-specific paging are audited in InventoryUiTests.js.
 assert.ok(economy.includes('layout.LocalX(x)') && economy.includes('layout.LocalY(y)'));
 console.log('Town service audit passed: buy/sell/caps/overflow/healing/repair arithmetic + modal/persistence/source contracts. C++ and game not executed.');

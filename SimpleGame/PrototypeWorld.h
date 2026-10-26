@@ -13,6 +13,7 @@
 #include "NpcSocial.h"
 #include "MonitorExport.h"
 #include "PlayerInventory.h"
+#include "InventoryUiLayout.h"
 #include "PlayerStats.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
@@ -562,7 +563,7 @@ private:
     enum class TownService { None, Shop, Repair };
     TownService m_townService = TownService::None;
     ShopKind m_serviceShop = ShopKind::None;
-    int m_serviceSelection = 0;
+    int m_serviceSelection = -1;
     int m_servicePage = 0;
     std::uint64_t m_serviceInstance = 0;
     bool m_serviceSelling = false;
@@ -571,18 +572,18 @@ private:
     void ConfirmTownService();
     void DrawTownService();
     void UseInventoryGood(TownGoods::Id id);
-    struct ServiceOffer
+    struct UiItem
     {
         TownGoods::Id good = TownGoods::Id::Count;
         PlayerStatus::GearId gear = PlayerStatus::GearId::Count;
         std::uint64_t instance = 0;
+        int stoneGrade = 0;
     };
-    std::vector<ServiceOffer> TownServiceOffers() const;
-    void SelectServiceRow(int row);
+    std::vector<UiItem> TownServiceOffers() const;
+    std::vector<UiItem> InventoryItems() const;
+    void SelectServiceItem(int index);
     void ChangeServicePage(int direction);
-    bool m_inventoryGearOpen = false;
-    int m_gearPage = 0;
-    int m_goodPage = 0;
+    int m_inventoryPage = 0;
     std::uint64_t m_selectedEquipment = 0;
     float m_playerSpeedMultiplier = 1.f;
 
@@ -610,8 +611,7 @@ private:
     SystemMessageLog m_systemMessages;
     bool m_inventoryOpen = false, m_exchangeOpen = false;
     int m_exchangeGrade = 0;
-    int m_statusGroup = 0, m_statusScroll = 0, m_selectedStat = 0;
-    int m_selectedStoneGrade = 9;
+    int m_statusGroup = -1, m_statusScroll = 0;
     ActorId m_exchangeActor = 0;
     V m_exchangeApproach{};
     std::wstring m_exchangeResult;
@@ -621,6 +621,11 @@ private:
     void ConfirmExchange();
     void DrawEconomyHud();
     void DrawInventoryStatus();
+    void DrawInventoryTooltip();
+    void DrawInventoryItem(const InventoryUi::Layout &layout, InventoryUi::Rect cell, const UiItem &item,
+                           bool stock = false);
+    void DrawItemTooltip(const UiItem &item, const std::wstring &action);
+    void DrawUiTooltip(const std::vector<std::wstring> &lines);
     void SelectStatusGroup(int group);
     void DrawSystemMessages();
 

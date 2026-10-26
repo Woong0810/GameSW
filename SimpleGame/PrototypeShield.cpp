@@ -48,7 +48,7 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
 void PrototypeWorld::EquipInventoryItem(bool remove)
 {
     using namespace PlayerStatus;
-    if (!m_inventoryOpen || m_exchangeOpen || !m_inventoryGearOpen ||
+    if ((!m_inventoryOpen && m_townService == TownService::None) || m_exchangeOpen ||
         (m_crystalCave && m_cavePlayerHp <= 0))
         return;
     const auto *owned = m_playerStats.FindEquipment(m_selectedEquipment);

@@ -683,11 +683,11 @@ void PrototypeWorld::Render()
     // Do not rasterize obscured world labels behind a modal inventory (bounded text-cache budget).
     if (m_inventoryOpen || m_townService != TownService::None)
     {
-        if (m_townService != TownService::None)
+        DrawInventoryStatus();
+        if (m_townService != TownService::None || m_exchangeOpen)
             DrawTownService();
-        else
-            DrawEconomyHud();
         DrawSystemMessages();
+        DrawInventoryTooltip();
         m_renderer.Flush(false);
         return;
     }

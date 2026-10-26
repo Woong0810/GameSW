@@ -106,6 +106,4 @@ for (const kind of ['Sword','Spear']) {
 assert.ok(renderer.includes('std::array<TestEquipmentMesh, 5>'));
 assert.ok(equipment.includes('PrototypeGearModel::ModelIndex(kind)'));
 assert.ok(read('SimpleGame/PlayerShieldPose.h').includes('SpearKeys'));
-// Four use buttons remain inside the inventory and below explanatory text.
-for (let i = 0; i < 4; ++i) assert.ok(306+i*48+42 < 520);
 console.log('Survival/weapon audit passed: three-meal clock, inactive/dead guards, partial starvation, FPS model, food and new-weapon wiring. C++/game not executed.');

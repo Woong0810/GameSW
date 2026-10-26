@@ -72,21 +72,17 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         if (key == 27 || key == '\t')
             CloseNpcDialogue();
-        else if (key >= '1' && key <= '4')
-            SelectServiceRow(key - '1');
         else if (m_townService == TownService::Shop && (key == 'b' || key == 's'))
         {
             m_serviceSelling = key == 's';
             m_servicePage = 0;
-            m_serviceSelection = m_serviceSelling ? -1 : 0;
+            m_serviceSelection = -1;
             m_serviceInstance = 0;
             m_serviceResult.clear();
         }
         else if (key == '[' || key == ']')
             ChangeServicePage(key == '[' ? -1 : 1);
-        else if (key == 'f')
-            ConfirmTownService();
-        return true; // Never propagate movement/scene/debug keys through a service menu.
+        return true; // Modal UI consumes movement, attacks and scene shortcuts.
     }
 
     if (key == 27 && m_inventoryOpen)
@@ -105,10 +101,8 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
         m_transportMenu = m_transportDestination = -1;
         return true;
     }
-
     if (!m_inventoryOpen)
         return false;
-
     if (m_exchangeOpen && key >= '1' && key <= '3')
     {
         m_exchangeGrade = key == '1' ? 9 : key == '2' ? 8 : 0;
@@ -116,203 +110,149 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     }
     else if (m_exchangeOpen && key == 'f')
         ConfirmExchange();
-    else if (!m_exchangeOpen && key >= '1' && key <= '3')
+    else if (key >= '1' && key <= '3')
         SelectStatusGroup(key - '1');
-
-    return true; // Modal UI owns number keys and scene shortcuts until closed.
+    return true;
 }
 
 void PrototypeWorld::SelectStatusGroup(int group)
 {
     m_statusGroup = m_statusGroup == group ? -1 : group;
     m_statusScroll = 0;
-    m_selectedStat = -1;
+}
 
-    for (size_t i = 0; i < PlayerStatus::Definitions.size(); ++i)
-        if (static_cast<int>(PlayerStatus::Definitions[i].group) == m_statusGroup)
-        {
-            m_selectedStat = static_cast<int>(i);
-            break;
-        }
+std::vector<PrototypeWorld::UiItem> PrototypeWorld::InventoryItems() const
+{
+    std::vector<UiItem> items;
+    items.reserve(9 + TownGoods::Catalog.size() + m_playerStats.OwnedEquipment().size());
+    for (int grade = 9; grade >= 1; --grade)
+        if (m_inventory.Count(grade))
+            items.push_back({TownGoods::Id::Count, PlayerStatus::GearId::Count, 0, grade});
+    for (const auto &good : TownGoods::Catalog)
+        if (m_inventory.GoodCount(good.id) ||
+            (good.id == TownGoods::Id::MagicTorch && m_inventory.TorchFuelMinutes() > 0))
+            items.push_back({good.id});
+    for (const auto &owned : m_playerStats.OwnedEquipment())
+        if (!m_playerStats.IsEquipped(owned.instance))
+            items.push_back({TownGoods::Id::Count, owned.id, owned.instance});
+    return items;
 }
 
 bool PrototypeWorld::EconomyScroll(int direction)
 {
-    if (m_townService != TownService::None)
-    {
-        ChangeServicePage(-direction);
-        return true;
-    }
-    if (!m_inventoryOpen)
+    if (!m_inventoryOpen && m_townService == TownService::None)
         return false;
-
-    if (!m_exchangeOpen && m_statusGroup >= 0)
+    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(),
+                                    m_townService != TownService::None || m_exchangeOpen);
+    const float x = layout.LocalX(m_pointerX), y = layout.LocalY(m_pointerY);
+    if (m_pointerValid && m_statusGroup >= 0 && InventoryUi::Layout::Details().Contains(x, y))
     {
         int count = 0;
         for (const auto &definition : PlayerStatus::Definitions)
             if (static_cast<int>(definition.group) == m_statusGroup)
                 ++count;
-
-        m_statusScroll =
-            (std::clamp)(m_statusScroll - direction, 0, (std::max)(0, count - InventoryUi::Layout::VisibleRows));
+        m_statusScroll = (std::clamp)(m_statusScroll - direction, 0,
+                            (std::max)(0, count - InventoryUi::Layout::VisibleRows));
     }
-    else if (!m_exchangeOpen && m_inventoryGearOpen)
+    else if (m_pointerValid && InventoryUi::Layout::Bag().Contains(x, y))
     {
-        const int last = m_playerStats.OwnedEquipment().empty() ? 0 :
-            static_cast<int>((m_playerStats.OwnedEquipment().size() - 1) / TownServiceUi::PageSize);
-        m_gearPage = (std::clamp)(m_gearPage - direction, 0, last);
-        m_selectedEquipment = 0;
+        const auto items = InventoryItems();
+        const int last = items.empty() ? 0 : static_cast<int>((items.size() - 1) / InventoryUi::Layout::PageSize);
+        m_inventoryPage = (std::clamp)(m_inventoryPage - direction, 0, last);
     }
-    else if (!m_exchangeOpen && m_statusGroup < 0)
-        m_goodPage = (std::clamp)(m_goodPage - direction, 0,
-            static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize));
-
-    return true; // Never zoom the world through an open inventory.
+    else if (m_pointerValid && TownServiceUi::Panel().Contains(x, y))
+        ChangeServicePage(-direction);
+    return true; // No camera zoom through either open panel.
 }
 
 bool PrototypeWorld::EconomyClick(int x, int y)
 {
-    if (m_townService != TownService::None)
-    {
-        const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height());
-        const float px = layout.LocalX(x), py = layout.LocalY(y);
-        if (TownServiceUi::Close().Contains(px, py))
-            CloseNpcDialogue();
-        else if (TownServiceUi::Confirm().Contains(px, py))
-            ConfirmTownService();
-        else if (TownServiceUi::Previous().Contains(px, py))
-            ChangeServicePage(-1);
-        else if (TownServiceUi::Next().Contains(px, py))
-            ChangeServicePage(1);
-        else
-        {
-            for (int i = 0; i < TownServiceUi::PageSize; ++i)
-                if (TownServiceUi::Row(i).Contains(px, py))
-                    SelectServiceRow(i);
-            if (m_townService == TownService::Shop &&
-                (TownServiceUi::Buy().Contains(px, py) || TownServiceUi::Sell().Contains(px, py)))
-            {
-                m_serviceSelling = TownServiceUi::Sell().Contains(px, py);
-                m_servicePage = 0;
-                m_serviceSelection = m_serviceSelling ? -1 : 0;
-                m_serviceInstance = 0;
-                m_serviceResult.clear();
-            }
-        }
-        return true; // Including a closing click: never attack through this event.
-    }
-    if (!m_inventoryOpen)
+    if (!m_inventoryOpen && m_townService == TownService::None)
         return false;
-
-    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height());
+    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(),
+                                    m_townService != TownService::None || m_exchangeOpen);
     const float px = layout.LocalX(x), py = layout.LocalY(y);
     const auto hit = [&](InventoryUi::Rect rect) { return rect.Contains(px, py); };
-
     if (hit(InventoryUi::Layout::Close()))
     {
-        EconomyKey('i');
+        EconomyKey('\t');
+        return true; // A closing click never becomes an attack.
+    }
+    for (int i = 0; i < 3; ++i)
+        if (hit(InventoryUi::Layout::GroupButton(i)))
+        {
+            SelectStatusGroup(i);
+            return true;
+        }
+
+    if (m_statusGroup < 0)
+        for (int slot = 0; slot < PlayerStatus::EquipmentSlotCount; ++slot)
+            if (hit(InventoryUi::Layout::EquipmentSlot(slot)))
+            {
+                m_selectedEquipment = m_playerStats.EquippedInstance(slot);
+                if (m_selectedEquipment)
+                    EquipInventoryItem(true);
+                return true;
+            }
+
+    const auto items = InventoryItems();
+    const int last = items.empty() ? 0 : static_cast<int>((items.size() - 1) / InventoryUi::Layout::PageSize);
+    m_inventoryPage = (std::clamp)(m_inventoryPage, 0, last);
+    for (int slot = 0; slot < InventoryUi::Layout::PageSize; ++slot)
+    {
+        const size_t at = static_cast<size_t>(m_inventoryPage * InventoryUi::Layout::PageSize + slot);
+        if (at >= items.size())
+            break;
+        if (!hit(InventoryUi::Layout::Item(slot)))
+            continue;
+        const auto item = items[at]; // Do not keep references across consumption/equip.
+        if (item.stoneGrade)
+        {
+            if (m_exchangeOpen)
+            {
+                m_exchangeGrade = item.stoneGrade;
+                m_exchangeResult.clear();
+            }
+        }
+        else if (item.instance)
+        {
+            m_selectedEquipment = item.instance;
+            EquipInventoryItem(false);
+        }
+        else if (!m_exchangeOpen)
+            UseInventoryGood(item.good);
         return true;
     }
 
     if (m_exchangeOpen)
     {
-        for (int i = 0; i < 3; ++i)
-            if (hit(InventoryUi::Layout::ExchangeGrade(i)))
-            {
-                m_exchangeGrade = i == 0 ? 9 : i == 1 ? 8 : 0;
-                m_exchangeResult.clear();
-            }
-
-        if (hit(InventoryUi::Layout::ExchangeConfirm()))
+        if (hit(TownServiceUi::AllStones()))
+        {
+            m_exchangeGrade = 0;
+            m_exchangeResult.clear();
+        }
+        if (hit(TownServiceUi::Confirm()))
             ConfirmExchange();
     }
-    else
+    else if (m_townService != TownService::None)
     {
-        for (int i = 0; i < 2; ++i)
-            if (hit(InventoryUi::Layout::EquipmentButton(i)))
-            {
-                m_statusGroup = -1;
-                m_inventoryGearOpen = i == 0;
-            }
-
-        for (int i = 0; i < 3; ++i)
-            if (hit(InventoryUi::Layout::GroupButton(i)))
-                SelectStatusGroup(i);
-
-        if (m_statusGroup < 0)
+        if (m_townService == TownService::Shop &&
+            (hit(TownServiceUi::Buy()) || hit(TownServiceUi::Sell())))
         {
-            if (hit(InventoryUi::Layout::Category(false))) m_inventoryGearOpen = false;
-            if (hit(InventoryUi::Layout::Category(true))) m_inventoryGearOpen = true;
+            EconomyKey(hit(TownServiceUi::Sell()) ? 's' : 'b');
+            return true;
         }
-        if (m_statusGroup < 0 && !m_inventoryGearOpen)
-        {
-            const int last = static_cast<int>((TownGoods::Catalog.size() - 1) / TownServiceUi::PageSize);
-            m_goodPage = (std::clamp)(m_goodPage, 0, last);
-            for (int row = 0; row < TownServiceUi::PageSize; ++row)
+        for (int i = 0; i < TownServiceUi::PageSize; ++i)
+            if (hit(TownServiceUi::Item(i)))
             {
-                const size_t at = static_cast<size_t>(m_goodPage * TownServiceUi::PageSize + row);
-                if (at < TownGoods::Catalog.size() && hit(InventoryUi::Layout::GoodUse(row)))
-                    UseInventoryGood(TownGoods::Catalog[at].id);
+                m_serviceSelection = -1;
+                m_serviceInstance = 0;
+                SelectServiceItem(i);
+                ConfirmTownService(); // Exactly one transaction per icon click.
+                return true;
             }
-            if (hit(InventoryUi::Layout::GearPrevious()) || hit(InventoryUi::Layout::GearNext()))
-                m_goodPage = (std::clamp)(m_goodPage + (hit(InventoryUi::Layout::GearNext()) ? 1 : -1), 0, last);
-        }
-        if (m_statusGroup < 0 && m_inventoryGearOpen)
-        {
-            const auto &owned = m_playerStats.OwnedEquipment();
-            const int last = owned.empty() ? 0 : static_cast<int>((owned.size() - 1) / TownServiceUi::PageSize);
-            m_gearPage = (std::clamp)(m_gearPage, 0, last);
-            for (int i = 0; i < TownServiceUi::PageSize; ++i)
-            {
-                const size_t at = static_cast<size_t>(m_gearPage * TownServiceUi::PageSize + i);
-                if (at < owned.size() && hit(InventoryUi::Layout::GearRow(i)))
-                    m_selectedEquipment = owned[at].instance;
-            }
-            if (hit(InventoryUi::Layout::GearEquip())) EquipInventoryItem(false);
-            if (hit(InventoryUi::Layout::GearRemove())) EquipInventoryItem(true);
-            if (hit(InventoryUi::Layout::GearPrevious()) || hit(InventoryUi::Layout::GearNext()))
-            {
-                m_gearPage = (std::clamp)(m_gearPage + (hit(InventoryUi::Layout::GearNext()) ? 1 : -1), 0, last);
-                m_selectedEquipment = 0;
-            }
-        }
-
-        if (hit(InventoryUi::Layout::ScrollUp()))
-            EconomyScroll(1);
-        if (hit(InventoryUi::Layout::ScrollDown()))
-            EconomyScroll(-1);
-
-        int row = 0;
-        for (size_t i = 0; i < PlayerStatus::Definitions.size(); ++i)
-        {
-            if (static_cast<int>(PlayerStatus::Definitions[i].group) != m_statusGroup)
-                continue;
-
-            const int visible = row++ - m_statusScroll;
-            if (visible >= 0 && visible < InventoryUi::Layout::VisibleRows &&
-                hit(InventoryUi::Layout::DetailRow(visible)))
-                m_selectedStat = static_cast<int>(i);
-        }
     }
-
-    int slot = 0;
-    for (int grade = 9; grade >= 1; --grade)
-        if (m_inventory.Count(grade))
-        {
-            if (hit(InventoryUi::Layout::Item(slot)))
-                m_selectedStoneGrade = grade;
-            ++slot;
-        }
-
-    for (size_t i = 0; i < TownGoods::Catalog.size(); ++i)
-        if (hit(InventoryUi::Layout::Item(slot++)) && !m_exchangeOpen)
-        {
-            m_statusGroup = -1;
-            m_inventoryGearOpen = false;
-            m_goodPage = static_cast<int>(i / TownServiceUi::PageSize);
-        }
-
-    return true;
+    return true; // Empty space and non-actionable details never attack through the UI.
 }
 
 bool PrototypeWorld::InteractExchange()
@@ -339,13 +279,13 @@ bool PrototypeWorld::TownServiceAvailable() const
                                              : npc->occupation == NpcOccupation::Blacksmith;
 }
 
-std::vector<PrototypeWorld::ServiceOffer> PrototypeWorld::TownServiceOffers() const
+std::vector<PrototypeWorld::UiItem> PrototypeWorld::TownServiceOffers() const
 {
-    std::vector<ServiceOffer> offers;
+    std::vector<UiItem> offers;
     if (m_townService != TownService::Shop)
         return offers;
     for (const auto &good : TownGoods::Catalog)
-        if (TownGoods::SoldAt(good.id, m_serviceShop))
+        if (TownGoods::SoldAt(good.id, m_serviceShop) && (!m_serviceSelling || m_inventory.GoodCount(good.id)))
             offers.push_back({good.id});
     if (m_serviceSelling)
     {
@@ -363,7 +303,7 @@ std::vector<PrototypeWorld::ServiceOffer> PrototypeWorld::TownServiceOffers() co
     return offers;
 }
 
-void PrototypeWorld::SelectServiceRow(int row)
+void PrototypeWorld::SelectServiceItem(int row)
 {
     const int at = m_servicePage * TownServiceUi::PageSize + row;
     const auto offers = TownServiceOffers();
@@ -424,7 +364,7 @@ void PrototypeWorld::ConfirmTownService()
                 m_serviceSelection = -1; // Require a fresh selection before another expensive gear transaction.
                 if (m_serviceSelling)
                 {
-                    // Held F must never sell the next item after a row disappears.
+                    // The next icon click selects a fresh instance on the remaining page.
                     const auto remaining = TownServiceOffers().size();
                     m_servicePage = (std::min)(m_servicePage, remaining ? static_cast<int>((remaining - 1) / TownServiceUi::PageSize) : 0);
                 }
@@ -482,7 +422,7 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     const auto *item = TownGoods::Find(id);
     if (!item)
         return;
-    if (!m_inventoryOpen || m_exchangeOpen || m_observing || !ActorActive(m_playerActor) ||
+    if ((!m_inventoryOpen && m_townService == TownService::None) || m_exchangeOpen || m_observing || !ActorActive(m_playerActor) ||
         (m_crystalCave && m_cavePlayerHp <= 0))
         return;
     if (item->use == TownGoods::Use::Direction || item->use == TownGoods::Use::Time)
@@ -555,87 +495,87 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
 
 void PrototypeWorld::DrawTownService()
 {
-    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height());
-    const Color dark{.06f, .07f, .085f, .98f}, gold{.95f, .79f, .46f, 1}, white{.9f, .9f, .86f, 1};
+    const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(), true);
+    const auto panel = TownServiceUi::Panel();
+    const float u = layout.scale;
+    const Color dark{.09f, .10f, .12f, .98f}, gold{.95f, .79f, .46f, 1}, white{.9f, .9f, .86f, 1};
     const Color muted{.64f, .69f, .72f, 1};
-    const auto text = [&](float x, float y, const std::wstring &value, Color color, float size = 17.f, float width = 980.f) {
-        m_renderer.Text(layout.X(x), layout.Y(y), value, color, size * layout.scale, width * layout.scale);
+    const auto text = [&](float x, float y, const std::wstring &value, Color color, float size = 15.f,
+                          float width = 476.f) {
+        m_renderer.Text(layout.X(panel.x + x), layout.Y(y), value, color, size * u, width * u);
     };
     const auto button = [&](InventoryUi::Rect rect, const std::wstring &value, bool selected) {
-        m_renderer.Rect(layout.X(rect.x), layout.Y(rect.y), rect.w * layout.scale, rect.h * layout.scale,
+        m_renderer.Rect(layout.X(rect.x), layout.Y(rect.y), rect.w * u, rect.h * u,
                         selected ? Color{.26f, .23f, .18f, 1} : Color{.12f, .14f, .17f, 1});
-        text(rect.x + 10, rect.y + 10, value, selected ? gold : white, 16, rect.w - 20);
+        text(rect.x - panel.x + 10, rect.y + 8, value, selected ? gold : white, 15, rect.w - 20);
     };
-    m_renderer.Rect(0, 0, static_cast<float>(m_renderer.Width()), static_cast<float>(m_renderer.Height()),
-                    {.015f, .02f, .025f, .7f});
-    m_renderer.Rect(layout.X(90), layout.Y(0), 1020 * layout.scale, 540 * layout.scale, dark);
-    text(110, 18, m_townService == TownService::Shop ? std::wstring(ShopName(m_serviceShop)) + L" · 구매 / 판매"
-                                                   : L"대장간 · 착용 장비 수리", gold, 23, 790);
-    button(TownServiceUi::Close(), L"ESC / Tab 닫기", false);
-    text(110, 58, m_dialogueRole, muted, 13);
-    text(680, 98, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 19, 410);
+    m_renderer.Rect(layout.X(panel.x), layout.Y(panel.y), panel.w * u, panel.h * u, dark);
 
+    if (m_exchangeOpen)
+    {
+        text(20, 14, L"환전소 · 개별 마석 가치 측정", gold, 22);
+        text(20, 52, L"왼쪽 마석 아이콘으로 환전할 등급을 선택하세요.", muted, 13);
+        button(TownServiceUi::AllStones(), L"전체 마석 선택", m_exchangeGrade == 0);
+        text(190, 98, m_exchangeGrade ? std::to_wstring(m_exchangeGrade) + L"등급 선택 중" : L"전체 선택 중",
+             muted, 14, 306);
+        const auto quote = m_inventory.Quote(m_exchangeGrade, m_exchangePolicy);
+        text(20, 147, L"선택 수량  " + std::to_wstring(quote.count) + L"개", white, 18);
+        text(20, 193, L"감정 총액  " + std::to_wstring(quote.gross) + L"스톤", white, 18);
+        text(20, 239, m_exchangePolicy.noviceExemption ? L"수수료  0스톤 · 초년 탐험가 면제"
+            : quote.status == ExchangeStatus::UnconfiguredFee ? L"수수료  미설정 (환전 불가)"
+            : L"수수료  " + std::to_wstring(quote.fee) + L"스톤", muted, 16);
+        text(20, 283, L"최종 지급액  " + std::to_wstring(quote.net) + L"스톤", gold, 22);
+        button(TownServiceUi::Confirm(), quote.status == ExchangeStatus::Ready ? L"F 환전하기" : L"환전 불가",
+               quote.status == ExchangeStatus::Ready);
+        text(20, 391, m_exchangeResult.substr(0, 36), gold, 14);
+        text(20, 414, m_exchangeResult.substr((std::min)(size_t{36}, m_exchangeResult.size())), gold, 14);
+        text(20, 472, L"왼쪽 마석 아이콘으로도 등급을 선택할 수 있습니다.", muted, 13);
+        text(20, 500, L"선택한 마석만 차감하고 스톤을 지급합니다.", muted, 13);
+        return;
+    }
+
+    text(20, 14, m_townService == TownService::Shop ? std::wstring(ShopName(m_serviceShop))
+                                                   : L"대장간 · 착용 장비 수리", gold, 22);
+    text(20, 50, m_dialogueRole, muted, 12);
     if (m_townService == TownService::Shop)
     {
-        button(TownServiceUi::Buy(), L"B 구매", !m_serviceSelling);
-        button(TownServiceUi::Sell(), L"S 판매", m_serviceSelling);
+        button(TownServiceUi::Buy(), L"구매", !m_serviceSelling);
+        button(TownServiceUi::Sell(), L"판매", m_serviceSelling);
+        text(260, 94, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 14, 236);
+        text(20, 130, m_serviceSelling ? L"아이콘 클릭: 1개 판매 · 호버: 상세 정보"
+                                     : L"아이콘 클릭: 1개 구매 · 호버: 상세 정보", muted, 13);
         const auto offers = TownServiceOffers();
+        const int last = offers.empty() ? 0 : static_cast<int>((offers.size() - 1) / TownServiceUi::PageSize);
+        m_servicePage = (std::clamp)(m_servicePage, 0, last);
         for (int i = 0; i < TownServiceUi::PageSize; ++i)
         {
             const size_t at = static_cast<size_t>(m_servicePage * TownServiceUi::PageSize + i);
             if (at >= offers.size()) break;
-            const auto &offer = offers[at];
-            std::wstring label = std::to_wstring(i + 1) + L" · ";
-            if (const auto *good = TownGoods::Find(offer.good))
-                label += std::wstring(good->name) + L" / " +
-                    std::to_wstring(m_serviceSelling ? good->sellPrice : good->buyPrice) + L"스톤 / " +
-                    (good->satiety > 0 ? L"포만감 +" + std::to_wstring(good->satiety) : L"HP +" + std::to_wstring(good->healing)) +
-                    L" / 소지 " + std::to_wstring(m_inventory.GoodCount(good->id));
-            else if (const auto *gear = PlayerStatus::GearDefinition(offer.gear))
-            {
-                const auto *owned = m_playerStats.FindEquipment(offer.instance);
-                const auto price = owned ? TownEquipment::SellPrice(*owned).value_or(0) : TownEquipment::BasePrice(offer.gear);
-                label += std::wstring(gear->name) + (owned ? L" #" + std::to_wstring(owned->instance) : L" [신품]") +
-                    (owned && m_playerStats.IsEquipped(owned->instance) ? L" [착용]" : L"") +
-                    L" / " + std::to_wstring(price) + L"스톤 / 내구 " +
-                    DurabilityText(owned ? owned->durability : gear->maxDurability) + L"/" + DurabilityText(gear->maxDurability);
-            }
-            button(TownServiceUi::Row(i), label, m_serviceSelection == static_cast<int>(at));
+            DrawInventoryItem(layout, TownServiceUi::Item(i), offers[at], !m_serviceSelling);
         }
-        if (offers.empty()) text(130, 165, m_serviceSelling ? L"이 상점에 판매할 소지 장비가 없습니다." : L"판매 중인 상품이 없습니다.", muted, 17);
-        const auto *selectedGood = m_serviceSelection >= 0 && static_cast<size_t>(m_serviceSelection) < offers.size() ?
-            TownGoods::Find(offers[m_serviceSelection].good) : nullptr;
-        text(110, 384, selectedGood ? selectedGood->description : m_serviceShop == ShopKind::Equipment ?
-            L"장비는 I → 소지장비에서 착용 · 착용 중 장비를 판매하면 자동 해제" :
-            L"한 번에 1개 거래 · I → 소모품 / 도구에서 사용 · 가격/효과 근거는 상품 설명 참고", muted, 14);
-        button(TownServiceUi::Confirm(), m_serviceSelling ? L"F 선택 물품 1개 판매" : L"F 선택 물품 1개 구매", true);
-        button(TownServiceUi::Previous(), L"[ 이전", false);
-        button(TownServiceUi::Next(), L"] 다음", false);
-        text(890, 418, std::to_wstring(m_servicePage + 1) + L" / " +
-            std::to_wstring((std::max)(1, static_cast<int>((offers.size() + 3) / 4))), muted, 14, 170);
+        if (offers.empty())
+            text(20, 180, m_serviceSelling ? L"이 상점에 판매할 소지품이 없습니다." : L"판매 중인 상품이 없습니다.",
+                 muted, 15);
+        text(20, 448, L"휠 / [ ] 페이지 " + std::to_wstring(m_servicePage + 1) + L" / " + std::to_wstring(last + 1),
+             muted, 12);
     }
     else
     {
-        text(110, 98, L"1 주무기 / 2 방패 선택", white, 17, 500);
+        text(20, 94, L"아이콘 클릭: 최대 내구도로 수리 · 호버: 수리비", muted, 13);
         for (int i = 0; i < 2; ++i)
         {
             const int slot = i == 0 ? PlayerStatus::MainHandSlot : PlayerStatus::OffHandSlot;
-            const auto *item = m_playerStats.Equipped(slot);
-            const auto quote = item ? TownGoods::RepairPrice(RepairValue(item), m_playerStats.Durability(slot), item->maxDurability)
-                                    : std::nullopt;
-            const auto label = std::to_wstring(i + 1) + L" · " + (item ? item->name : L"착용 장비 없음") +
-                (item ? L" / 내구도 " + DurabilityText(m_playerStats.Durability(slot)) + L"/" + DurabilityText(item->maxDurability) : L"") +
-                (quote ? L" / " + std::to_wstring(*quote) + L"스톤 [수리비]" : L"");
-            button(TownServiceUi::Row(i), label, m_serviceSelection == i);
+            const auto instance = m_playerStats.EquippedInstance(slot);
+            if (const auto *owned = m_playerStats.FindEquipment(instance))
+                DrawInventoryItem(layout, TownServiceUi::Item(i), {TownGoods::Id::Count, owned->id, instance});
         }
-        text(110, 384, L"선택한 장비만 최대 내구도로 수리 · 정상 장비는 비용/변화 없음 · 내구도 0도 수리 가능", muted, 14);
-        button(TownServiceUi::Confirm(), L"F 선택 장비 수리", true);
+        text(20, 244, L"왼쪽에서 착용한 주무기와 방패가 표시됩니다.", muted, 14);
+        text(20, 275, L"정상 장비는 비용 없음 · 내구도 0도 수리 가능", muted, 14);
     }
-    text(110, 464, m_serviceResult, gold, 16);
-    text(110, 497, m_townService == TownService::Repair || m_serviceShop == ShopKind::Equipment ?
-        L"장비 매입: 기준가 40% × 내구도 비율(임시, 최소 1스톤) · 완전 수리비: 기준가 50%" :
-        L"물품 매입가: 구매가 40%(임시) · 해당 상점에서 취급하는 소지품을 판매 · 마석은 환전소 전용", muted, 14);
-    text(110, 521, L"1~4 또는 행 클릭 → F / 확인 · 장비 64개 / 물품별 99개 · 일부 가격과 효과는 임시 설정", muted, 13);
+    text(20, 471, m_serviceResult.substr(0, 36), gold, 13);
+    text(20, 491, m_serviceResult.substr((std::min)(size_t{36}, m_serviceResult.size())), gold, 13);
+    text(20, 525, m_townService == TownService::Repair ? L"완전 수리비: 기준가 50%"
+            : L"매입가: 기준가 40% · 장비는 내구도 반영 (일부 가격 임시)", muted, 12);
 }
 
 void PrototypeWorld::ConfirmExchange()

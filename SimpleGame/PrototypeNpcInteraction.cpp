@@ -190,12 +190,19 @@ void PrototypeWorld::InteractNpc()
         m_dialogueText = Greeting(*found);
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
                         : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair : TownService::None;
-        m_serviceSelection = 0;
+        m_serviceSelection = -1;
         m_serviceShop = found->shop;
         m_servicePage = 0;
         m_serviceInstance = 0;
         m_serviceSelling = false;
         m_serviceResult.clear();
+        if (m_townService != TownService::None)
+        {
+            m_inventoryOpen = m_exchangeOpen = false;
+            m_statusGroup = -1;
+            m_statusScroll = 0;
+            m_inventoryPage = 0;
+        }
         CancelPlayerAttack();
         found->moving = false;
         m_moving = false;
@@ -214,7 +221,7 @@ void PrototypeWorld::CloseNpcDialogue()
     m_dialogueText.clear();
     m_townService = TownService::None;
     m_serviceShop = ShopKind::None;
-    m_serviceSelection = 0;
+    m_serviceSelection = -1;
     m_servicePage = 0;
     m_serviceInstance = 0;
     m_serviceSelling = false;

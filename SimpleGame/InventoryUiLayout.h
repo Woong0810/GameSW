@@ -17,13 +17,15 @@ struct Rect
 
 struct Layout
 {
-    static constexpr float Width = 1200, Height = 550;
+    static constexpr float Width = 628, Height = 550, ServiceWidth = 516, Gap = 16;
     static constexpr int VisibleRows = 10;
+    static constexpr int PageSize = 20;
     float scale, left, top;
 
-    Layout(int width, int height)
-        : scale((std::max)(.01f, (std::min)(width / 1280.f, height / 800.f))), left((width - Width * scale) * .5f),
-          top((height - 800 * scale) * .5f + 100 * scale)
+    Layout(int width, int height, bool paired = false)
+        : scale((std::max)(.01f, (std::min)(width / 1280.f, height / 800.f))),
+          left((width - (paired ? Width + Gap + ServiceWidth : Width) * scale) * .5f),
+          top((height - (Height + 140) * scale) * .5f)
     {
     }
 
@@ -49,7 +51,7 @@ struct Layout
 
     static Rect Close()
     {
-        return {1140, 10, 44, 28};
+        return {574, 10, 44, 28};
     }
 
     static Rect GroupButton(int group)
@@ -62,45 +64,24 @@ struct Layout
         return {374.f + (slot % 5) * 48, 312.f + (slot / 5) * 48, 44, 44};
     }
 
+    static Rect EquipmentSlot(int slot)
+    {
+        return {slot < 6 ? 18.f : 270.f, 155.f + (slot % 6) * 48, 52, 44};
+    }
+
+    static Rect Bag()
+    {
+        return {354, 269, 274, 281};
+    }
+
+    static Rect Details()
+    {
+        return {8, 150, 324, 398};
+    }
+
     static Rect DetailRow(int row)
     {
-        return {648, 86.f + row * 26, 510, 26};
+        return {18, 184.f + row * 26, 304, 24};
     }
-
-    static Rect ScrollUp()
-    {
-        return {1162, 86, 22, 26};
-    }
-
-    static Rect ScrollDown()
-    {
-        return {1162, 320, 22, 26};
-    }
-
-    static Rect ExchangeGrade(int button)
-    {
-        return {648.f + button * 170, 88, 164, 34};
-    }
-
-    static Rect ExchangeConfirm()
-    {
-        return {648, 324, 250, 44};
-    }
-
-    static Rect EquipmentButton(int button)
-    {
-        return {18.f + button * 152, 519, 144, 26};
-    }
-
-    static Rect GoodUse(int item)
-    {
-        return {648, 160.f + item * 64, 510, 56};
-    }
-    static Rect Category(bool gear) { return {648.f + (gear ? 180.f : 0.f), 100, 168, 32}; }
-    static Rect GearRow(int row) { return {648, 150.f + row * 58, 510, 48}; }
-    static Rect GearEquip() { return {648, 410, 238, 40}; }
-    static Rect GearRemove() { return {898, 410, 260, 40}; }
-    static Rect GearPrevious() { return {648, 464, 80, 28}; }
-    static Rect GearNext() { return {740, 464, 80, 28}; }
 };
 }
