@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "InventoryUiLayout.h"
+#include "TownServiceUi.h"
 #include <iomanip>
 #include <sstream>
 
