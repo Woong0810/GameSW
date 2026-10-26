@@ -1,0 +1,222 @@
+{
+  "date": "2026-10-27",
+  "mode": "built-in image_gen",
+  "plan_status": "Initial subjects; final files and exact final prompts are in manifest.json.",
+  "user_revisions": [
+    "Prioritize original work and story atmosphere rather than matching existing item icons.",
+    "Replace vivid resource fills with faded matte worn HP, stamina, satiety and durability fills; select bars/*_worn.png.",
+    "Keep superseded images only in drafts/ and exclude them from game integration."
+  ],
+  "style": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. ",
+  "user_direction": "Original story-world atmosphere takes precedence; do not match existing item icon set.",
+  "assets": [
+    {
+      "category": "panels",
+      "id": "ui_inventory_window",
+      "name_ko": "인벤토리 창 바탕",
+      "binding": "InventoryUi::Layout / 1200×550",
+      "intended_display_size": "1200x550",
+      "subject": "A wide landscape blank INVENTORY WINDOW BACKPLATE, outer aspect ratio about 24:11. One understated continuous dark iron rectangular outer frame. A narrow blank full-width title strip occupies the upper 8 percent. Below it, three EMPTY dark charcoal reading panels separated by narrow straight iron dividers: left panel 28 percent of content width for a portrait, middle panel 23 percent for status and belongings, right panel 47 percent for item details. All interiors smooth and empty. No character silhouette, no slots, no buttons or bars, no icons. The dividers are only structural decoration; leave a generous safe inset inside each region. Request wide landscape canvas rather than square."
+    },
+    {
+      "category": "panels",
+      "id": "ui_shop_window",
+      "name_ko": "상점·수리 창 바탕",
+      "binding": "DrawTownService / 1020×540",
+      "intended_display_size": "1020x540",
+      "subject": "A wide landscape blank SHOP AND BLACKSMITH WINDOW BACKPLATE, outer aspect ratio about 17:9. One understated dark iron rectangle with a narrow blank title strip at top (10 percent height), large smooth EMPTY near-black leather/charcoal central reading field and a narrow separated empty footer band (15 percent height) for game-drawn actions. Tiny brass bracket fittings only at corners. No rows, merchandise, portrait, coin, tabs or buttons baked in. Wide landscape canvas."
+    },
+    {
+      "category": "panels",
+      "id": "ui_tooltip_panel",
+      "name_ko": "아이템 설명·확인 팝업 바탕",
+      "binding": "item detail / tooltip / confirmation reusable",
+      "intended_display_size": "400x240",
+      "subject": "A medium landscape rectangular tooltip/confirmation backplate, aspect 5:3. Thin worn iron edge with tiny muted brass corner pins, smooth opaque blue-charcoal center for text, a subtle narrow blank header band. No pointer triangle and no content. Plain inset border suitable for scaling."
+    },
+    {
+      "category": "panels",
+      "id": "ui_dialogue_panel",
+      "name_ko": "NPC 대화창 바탕",
+      "binding": "NPC dialogue panel / reusable",
+      "intended_display_size": "980x180",
+      "subject": "A very wide short horizontal NPC DIALOGUE PANEL, aspect about 5.4:1. Straight dark iron edge, two modest dark brown leather corner straps and plain brass rivets, opaque smooth charcoal text field. Small empty nameplate along upper-left edge, main reading field fully blank. No portrait cavity, faces, buttons or dialogue text. Very wide landscape canvas."
+    },
+    {
+      "category": "panels",
+      "id": "ui_hud_status_panel",
+      "name_ko": "플레이어 HUD 바탕",
+      "binding": "HP / satiety / optional stamina HUD",
+      "intended_display_size": "360x160",
+      "subject": "A compact wide rectangular PLAYER HUD BACKPLATE, aspect 9:4. Thin straight worn iron frame with one tiny muted brass accent on the upper left, smooth near-black blue-charcoal EMPTY interior. Reserve generous empty space for a name and three bars drawn later. No embedded bars, portrait, circles, text, logos or symbols."
+    },
+    {
+      "category": "panels",
+      "id": "ui_message_log_panel",
+      "name_ko": "시스템 메시지창 바탕",
+      "binding": "system message history",
+      "intended_display_size": "480x180",
+      "subject": "A low wide rectangular SYSTEM MESSAGE LOG BACKPLATE, aspect 8:3, thin iron outline, smooth dark charcoal EMPTY center, a slim blank header separator, no tabs or rows or scrollbar baked in. Low visual weight, readable empty center. Wide landscape canvas."
+    },
+    {
+      "category": "panels",
+      "id": "ui_map_frame",
+      "name_ko": "지도 테두리",
+      "binding": "DrawCaveMap / map viewport",
+      "intended_display_size": "760x760",
+      "subject": "ONE SQUARE MAP VIEWPORT FRAME only. A restrained broad straight dark iron rim with small worn brass corner brackets, subtle dark brown leather binding. The very large central square aperture (about 88 percent of frame width) MUST be genuinely fully transparent so the live map can show through it. Outside the frame also fully transparent. Do not draw any map, paper, terrain, grid, compass, text or center fill. Square canvas."
+    },
+    {
+      "category": "panels",
+      "id": "ui_notification_banner",
+      "name_ko": "획득·경고 알림 바탕",
+      "binding": "system message / gain / warning banner",
+      "intended_display_size": "620x90",
+      "subject": "ONE very wide narrow notification ribbon backplate, aspect about 7:1, mostly straight dark charcoal iron panel with very slightly clipped corners and one thin muted brass line at top. Smooth opaque dark empty center for game-drawn notification text. No hanging fabric, ornate curls, icon or symbol. Very wide landscape."
+    },
+    {
+      "category": "controls",
+      "id": "ui_button_normal",
+      "name_ko": "공용 버튼 기본",
+      "binding": "buy / sell / use / equip / repair / close",
+      "intended_display_size": "240x48",
+      "subject": "ONE blank horizontal rectangular button in NORMAL state, about 5:1 aspect. Straight iron chamfer edge, quiet dark blue charcoal recessed center, sparse brass corner pins. Very subtle raised bevel, absolutely blank central label region. No icon. Landscape canvas."
+    },
+    {
+      "category": "controls",
+      "id": "ui_button_hover",
+      "name_ko": "공용 버튼 마우스 오버",
+      "binding": "common button hover",
+      "intended_display_size": "240x48",
+      "subject": "ONE blank horizontal rectangular button in HOVER state, about 5:1 aspect. Same restrained straight iron button construction as normal; central charcoal plane slightly lighter, thin muted warm brass perimeter highlight, no glow halo. Entire blank label region readable."
+    },
+    {
+      "category": "controls",
+      "id": "ui_button_pressed",
+      "name_ko": "공용 버튼 누름",
+      "binding": "common button pressed",
+      "intended_display_size": "240x48",
+      "subject": "ONE blank horizontal rectangular button in PRESSED state, about 5:1 aspect. Same straight iron button construction, inset dark leather center and reversed compressed bevel, subtle bronze edge. Clear physically depressed state, no text or icon."
+    },
+    {
+      "category": "controls",
+      "id": "ui_button_disabled",
+      "name_ko": "공용 버튼 비활성",
+      "binding": "insufficient funds / no stock / unusable",
+      "intended_display_size": "240x48",
+      "subject": "ONE blank horizontal rectangular button in DISABLED state, about 5:1 aspect. Same straight iron button construction, dull desaturated charcoal-gray center and faded gray border; no warm highlight, no lock or other symbol. Quiet inactive appearance."
+    },
+    {
+      "category": "controls",
+      "id": "ui_tab_inactive",
+      "name_ko": "탭 비선택",
+      "binding": "buy/sell / goods/equipment category",
+      "intended_display_size": "180x36",
+      "subject": "ONE blank inactive TAB header plate, wide short aspect 5:1, plain dark iron border with subtly clipped top two corners and flat bottom edge. Smooth deep charcoal label field. No text or symbol."
+    },
+    {
+      "category": "controls",
+      "id": "ui_tab_active",
+      "name_ko": "탭 선택",
+      "binding": "selected category tab",
+      "intended_display_size": "180x36",
+      "subject": "ONE blank ACTIVE TAB header plate, wide short aspect 5:1. Same dark iron tab with clipped top corners and flat bottom edge; lighter oxblood-brown center, narrow muted brass TOP edge and subtle brass side accents. No text, no symbol, no glowing halo."
+    },
+    {
+      "category": "controls",
+      "id": "ui_item_slot",
+      "name_ko": "아이템·장비 슬롯 기본",
+      "binding": "44×44 belongings / 52×44 equipment frame",
+      "intended_display_size": "44x44",
+      "subject": "ONE SQUARE empty inventory item slot. Simple compact inset dark forged-iron square rim, very dark smooth EMPTY charcoal center, restrained tiny bevel. No item, silhouette, glyph, quantity, rarity decoration or background grid. Center is opaque so an item PNG can be overlaid. Square canvas."
+    },
+    {
+      "category": "controls",
+      "id": "ui_item_slot_selected",
+      "name_ko": "아이템·장비 슬롯 선택",
+      "binding": "selected item / selected equipment",
+      "intended_display_size": "44x44",
+      "subject": "ONE SQUARE SELECTED empty inventory item slot, same simple inset iron square rim as normal, slightly warmer dark center, clearly visible restrained muted brass selection border about 4 percent of width. No glow, item, silhouette, glyph, number or grid. Center opaque. Square canvas."
+    },
+    {
+      "category": "controls",
+      "id": "ui_list_row",
+      "name_ko": "상점·장비 목록 행 기본",
+      "binding": "TownServiceUi::Row / GearRow / GoodUse",
+      "intended_display_size": "980x48",
+      "subject": "ONE extra-wide very shallow blank LIST ROW backplate, aspect around 16:1. Plain straight fine dark iron boundary, smooth almost-black charcoal center, tiny brass notch at far left only. No dividers, icon boxes, letters or merchandise. Wide landscape canvas."
+    },
+    {
+      "category": "controls",
+      "id": "ui_list_row_selected",
+      "name_ko": "상점·장비 목록 행 선택",
+      "binding": "selected offer / selected gear",
+      "intended_display_size": "980x48",
+      "subject": "ONE extra-wide very shallow SELECTED LIST ROW backplate, aspect around 16:1. Same straight fine iron boundary and dark center as normal row, warmer deep brown-charcoal center with a restrained narrow muted brass line on its left edge and thin brass bottom edge. No content or glow."
+    },
+    {
+      "category": "controls",
+      "id": "ui_scroll_track",
+      "name_ko": "스크롤 트랙",
+      "binding": "scrollable details / lists",
+      "intended_display_size": "16x240",
+      "subject": "ONE slender VERTICAL SCROLLBAR TRACK component, aspect 1:12. Straight dark iron outer channel with almost-black recessed trough, tiny square end caps. No thumb, arrows, ruler marks, text or decorations. Tall portrait canvas with the full track isolated."
+    },
+    {
+      "category": "controls",
+      "id": "ui_scroll_thumb",
+      "name_ko": "스크롤 손잡이",
+      "binding": "scrollbar thumb",
+      "intended_display_size": "16x48",
+      "subject": "ONE small VERTICAL SCROLLBAR THUMB component, aspect 1:3. Compact aged iron grip with muted brass bevel and two tiny horizontal grip grooves. Whole part isolated, no track, arrows or text. Tall portrait canvas."
+    },
+    {
+      "category": "bars",
+      "id": "ui_resource_bar_frame",
+      "name_ko": "자원 바 공용 테두리",
+      "binding": "HP / stamina / satiety / durability / monster HP",
+      "intended_display_size": "320x28",
+      "subject": "ONE empty horizontal RESOURCE BAR FRAME, about 11.4:1 aspect, straight dark iron rectangular rim with tiny clipped corners, minimal muted brass endcap details. The long rectangular inner opening (about 94 percent width and 56 percent height) MUST be genuinely fully transparent to allow a separately drawn fill and dark trough beneath it. Outside frame also transparent. No filled bar, text, heart, jewels, markers or emblem. Wide landscape canvas."
+    },
+    {
+      "category": "bars",
+      "id": "ui_bar_fill_hp",
+      "name_ko": "HP 바 채움",
+      "binding": "player / monster HP ratio clipping",
+      "intended_display_size": "300x16",
+      "subject": "ONE isolated plain long thin RECTANGULAR HP BAR FILL STRIP, aspect about 18:1. Deep muted blood-crimson red with a restrained narrow lighter cel-shaded top edge and dark bottom edge. Smooth uniform horizontal color so cropping at any ratio works. Square vertical ends, no border, no endcaps, no emblem, no text, no ticks, no glow. Genuinely transparent exterior. Do not draw a complete framed bar."
+    },
+    {
+      "category": "bars",
+      "id": "ui_bar_fill_stamina",
+      "name_ko": "기력 바 채움",
+      "binding": "MaxStamina display; consumption not implemented",
+      "intended_display_size": "300x16",
+      "subject": "ONE isolated plain long thin RECTANGULAR STAMINA BAR FILL STRIP, aspect about 18:1. Muted amber-ochre with restrained narrow lighter cel-shaded top edge and dark bottom edge. Uniform horizontally for arbitrary clipping. Square ends, no rim, endcaps, emblem, text, ticks or glow. Transparent exterior. This is only a fill strip."
+    },
+    {
+      "category": "bars",
+      "id": "ui_bar_fill_satiety",
+      "name_ko": "포만감 바 채움",
+      "binding": "PlayerSurvival::Satiety ratio clipping",
+      "intended_display_size": "300x16",
+      "subject": "ONE isolated plain long thin RECTANGULAR SATIETY BAR FILL STRIP, aspect about 18:1. Muted olive green with restrained narrow lighter cel-shaded top edge and dark bottom edge. Uniform horizontally so the game can clip it at any ratio. Square ends, no border, endcaps, emblem, text, ticks or glow. Transparent exterior. Only the fill strip."
+    },
+    {
+      "category": "bars",
+      "id": "ui_bar_fill_durability",
+      "name_ko": "내구도 바 채움",
+      "binding": "equipment current/max durability",
+      "intended_display_size": "300x16",
+      "subject": "ONE isolated plain long thin RECTANGULAR DURABILITY BAR FILL STRIP, aspect about 18:1. Desaturated cool slate-silver blue with restrained lighter cel-shaded top edge and dark bottom edge. Horizontally uniform, square ends for ratio clipping. No rim, endcaps, emblem, text, ticks or glow. Transparent exterior. Only the fill strip."
+    },
+    {
+      "category": "controls",
+      "id": "ui_interaction_keycap",
+      "name_ko": "상호작용 키 표시 바탕",
+      "binding": "F / Tab / M and other runtime-drawn key labels",
+      "intended_display_size": "40x40",
+      "subject": "ONE SQUARE blank KEYCAP BACKPLATE for an in-world interaction prompt, a sturdy simple dark iron square with very slightly rounded bevel and subtle leather inset face. One tiny muted brass edge highlight, empty center so the game draws the active key. No letter, symbol, hand, key icon or text. Square canvas."
+    }
+  ]
+}

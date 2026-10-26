@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-27",
+  "purpose": "Continuously updated source asset catalog; not an automatically consumed runtime database.",
+  "design_priority": "Original work and story background; existing icon matching is not a requirement.",
+  "selected_asset_count": 68,
+  "excluded_draft_count": 5,
+  "packs": [
+    {
+      "id": "item_icons",
+      "version": "v001",
+      "root": "v001",
+      "readme": "v001/README.md",
+      "manifest": "v001/manifest.json",
+      "selected_count": 42
+    },
+    {
+      "id": "ui_skin",
+      "version": "v001",
+      "root": "ui_skin/v001",
+      "readme": "ui_skin/v001/README.md",
+      "manifest": "ui_skin/v001/manifest.json",
+      "selected_count": 26
+    }
+  ],
+  "update_rule": "Update this catalog, root README, affected pack README, manifest and validation when adding or revising assets. Integration tasks compare selected file paths/hashes against last integrated assets. Exclude drafts and unimplemented reserved goods."
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ui_bar_fill_hp",
+    "measurements": [
+      {
+        "file": "drafts/bright/ui_bar_fill_hp.png",
+        "mean_hsl_saturation": 0.8609,
+        "samples": 100
+      },
+      {
+        "file": "bars/ui_bar_fill_hp_worn.png",
+        "mean_hsl_saturation": 0.2802,
+        "samples": 100
+      }
+    ],
+    "worn_less_saturated": true
+  },
+  {
+    "id": "ui_bar_fill_stamina",
+    "measurements": [
+      {
+        "file": "drafts/bright/ui_bar_fill_stamina.png",
+        "mean_hsl_saturation": 0.8569,
+        "samples": 100
+      },
+      {
+        "file": "bars/ui_bar_fill_stamina_worn.png",
+        "mean_hsl_saturation": 0.2624,
+        "samples": 100
+      }
+    ],
+    "worn_less_saturated": true
+  },
+  {
+    "id": "ui_bar_fill_satiety",
+    "measurements": [
+      {
+        "file": "drafts/bright/ui_bar_fill_satiety.png",
+        "mean_hsl_saturation": 0.485,
+        "samples": 100
+      },
+      {
+        "file": "bars/ui_bar_fill_satiety_worn.png",
+        "mean_hsl_saturation": 0.1063,
+        "samples": 100
+      }
+    ],
+    "worn_less_saturated": true
+  },
+  {
+    "id": "ui_bar_fill_durability",
+    "measurements": [
+      {
+        "file": "drafts/bright/ui_bar_fill_durability.png",
+        "mean_hsl_saturation": 0.4312,
+        "samples": 100
+      },
+      {
+        "file": "bars/ui_bar_fill_durability_worn.png",
+        "mean_hsl_saturation": 0.0725,
+        "samples": 100
+      }
+    ],
+    "worn_less_saturated": true
+  }
+]
