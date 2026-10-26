@@ -12,8 +12,8 @@ const canonical = ['Axe','Mace','Hammer','IronShield','SteelShield','Sword','Spe
 assert.equal(ledger.limits.equipmentTrade, true);
 assert.equal(policy.resalePercent, 40);
 assert.equal(policy.capacity, 64);
-assert.deepEqual(policy.shops.Weapons, ['Axe','Mace','Hammer','Sword','Spear']);
-assert.deepEqual(policy.shops.Armor, ['IronShield','SteelShield']);
+assert.deepEqual(policy.shops.Equipment, canonical);
+assert.ok(!('Weapons' in policy.shops) && !('Armor' in policy.shops));
 assert.deepEqual(policy.shops.General, ['RockBread','Jerky']);
 assert.deepEqual(policy.shops.Potions, ['MinorPotion','StandardPotion']);
 const maxDurability = id => id === 'IronShield' ? 120 : id === 'SteelShield' ? 180 : 100;
@@ -56,30 +56,39 @@ class State {
 }
 const snapshot=s=>JSON.stringify(s,(_,v)=>typeof v==='bigint' ? v.toString():v);
 const poor=new State(), poorBefore=snapshot(poor);
-assert.equal(poor.buy('Weapons','Sword'),'funds'); assert.equal(snapshot(poor),poorBefore);
+assert.equal(poor.buy('Equipment','Sword'),'funds'); assert.equal(snapshot(poor),poorBefore);
 assert.equal(poor.equip('main',999),false); assert.equal(snapshot(poor),poorBefore);
 const state=new State(3000000n);
 for (const id of canonical) {
-    const wrong=id.includes('Shield')?'Weapons':'Armor';
+    const wrong='General';
     const before=snapshot(state); assert.equal(state.buy(wrong,id),'wrong'); assert.equal(snapshot(state),before);
 }
-const a=state.buy('Weapons','Sword'), b=state.buy('Weapons','Sword');
+// Every gear type can be bought and sold at the same store; no weapon/shield split remains.
+for (const id of canonical) {
+    const store=new State(1000000n);
+    const bought=store.buy('Equipment',id);
+    assert.equal(typeof bought,'number');
+    assert.equal(store.sell('Equipment',bought),BigInt(Math.floor(prices[id]*.4)));
+    assert.equal(store.sell('Equipment',bought),'missing');
+    assert.ok(!allowed('Potions',id) && !allowed('General',id));
+}
+const a=state.buy('Equipment','Sword'), b=state.buy('Equipment','Sword');
 assert.notEqual(a,b); assert.ok(state.equip('main',a));
 state.items.find(i=>i.instance===a).durability=50;
 assert.ok(state.equip('main',b)); assert.equal(state.items.find(i=>i.instance===b).durability,100);
 assert.ok(state.equip('main',a)); assert.equal(state.items.find(i=>i.instance===a).durability,50);
-const wrongBefore=snapshot(state); assert.equal(state.sell('Armor',a),'wrong'); assert.equal(snapshot(state),wrongBefore);
-assert.equal(state.sell('Weapons',a),60000n); assert.equal(state.main,0);
-const after=snapshot(state); assert.equal(state.sell('Weapons',a),'missing'); assert.equal(snapshot(state),after);
+const wrongBefore=snapshot(state); assert.equal(state.sell('General',a),'wrong'); assert.equal(snapshot(state),wrongBefore);
+assert.equal(state.sell('Equipment',a),60000n); assert.equal(state.main,0);
+const after=snapshot(state); assert.equal(state.sell('Equipment',a),'missing'); assert.equal(snapshot(state),after);
 assert.equal(state.equip('main',a),false); assert.ok(state.items.some(i=>i.instance===b));
-const shield=state.buy('Armor','SteelShield');
+const shield=state.buy('Equipment','SteelShield');
 assert.ok(state.equip('off',shield)); assert.equal(state.equip('main',b),false);
 assert.ok(state.equip('off',0)); assert.ok(state.equip('main',b));
 state.wallet=maxMoney; const fullMoney=snapshot(state);
-assert.equal(state.sell('Weapons',b),'overflow'); assert.equal(snapshot(state),fullMoney);
+assert.equal(state.sell('Equipment',b),'overflow'); assert.equal(snapshot(state),fullMoney);
 state.wallet=100000000n;
-while (state.items.length<64) assert.equal(typeof state.buy('Weapons','Mace'),'number');
-const fullBag=snapshot(state); assert.equal(state.buy('Weapons','Sword'),'full'); assert.equal(snapshot(state),fullBag);
+while (state.items.length<64) assert.equal(typeof state.buy('Equipment','Mace'),'number');
+const fullBag=snapshot(state); assert.equal(state.buy('Equipment','Sword'),'full'); assert.equal(snapshot(state),fullBag);
 for (const id of canonical) {
     for (let condition=0;condition<=100;++condition) {
         const used={id,durability:maxDurability(id)*condition/100};
@@ -112,7 +121,11 @@ for (const token of ['SoldAt(id, shop)', 'SoldAt(owned->id, shop)', 'auto nextSt
 for (const token of ['TownEquipment::Buy(', 'TownEquipment::Sell(', 'TownGoods::SoldAt(item.id, m_serviceShop)',
     'npc->shop == m_serviceShop', 'offer.instance != m_serviceInstance', 'm_serviceSelection = -1', 'SelectServiceRow', 'ChangeServicePage'])
     assert.ok(economy.includes(token),token);
-for (const shop of ['Weapons','Armor','Potions','General']) assert.ok(placement.includes(`ShopKind::${shop}`));
+for (const shop of ['Equipment','Potions','General']) assert.ok(placement.includes(`ShopKind::${shop}`));
+assert.ok(trade.includes('return item && shop == ShopKind::Equipment'));
+assert.ok(!/ShopKind::(?:Weapons|Armor)/.test(trade+placement+read('SimpleGame/ShopKind.h')));
+assert.ok(read('SimpleGame/ShopKind.h').includes('ShopKind::Equipment: return L"장비 상점"'));
+assert.equal((placement.match(/L"장비 상점", Sign::(?:Sword|Shield)/g)||[]).length,2);
 assert.ok(npc.includes('npc.shop = building.shop == ShopKind::None ? ShopKind::General : building.shop'));
 assert.ok(read('SimpleGame/PrototypeBuildingLibrary.h').includes('ShopKind shop = ShopKind::None'));
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('ShopKind shop = ShopKind::None'));

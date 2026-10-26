@@ -268,7 +268,7 @@ void PrototypeWorld::DrawInventoryStatus()
             text(row.x + 8, row.y + 26, L"내구도 " + StatNumber(gear.durability) + L"/" + StatNumber(definition->maxDurability) +
                 L" · Lv " + StatNumber(definition->itemLevel), muted, 12, 494);
         }
-        if (owned.empty()) text(658, 164, L"장비가 없습니다. 무기점·방어구점에서 구매하세요.", muted, 14);
+        if (owned.empty()) text(658, 164, L"장비가 없습니다. 장비 상점에서 구매하세요.", muted, 14);
         button(Layout::GearEquip(), L"선택 장비 착용", false);
         button(Layout::GearRemove(), L"선택 장비 해제", false);
         button(Layout::GearPrevious(), L"이전", false);

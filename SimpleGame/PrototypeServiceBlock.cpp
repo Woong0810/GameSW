@@ -51,8 +51,8 @@ void PrototypeWorld::BuildServiceBlock()
                        symbol == Sign::Mug ? BuildingUse::Inn : BuildingUse::Shop);
         if (symbol == Sign::Flask)
             m_buildingInstances.back().placement.serviceOccupation = NpcOccupation::Alchemist;
-        m_buildingInstances.back().placement.shop = symbol == Sign::Sword ? ShopKind::Weapons :
-            symbol == Sign::Shield ? ShopKind::Armor : symbol == Sign::Crystal ? ShopKind::Potions :
+        m_buildingInstances.back().placement.shop = (symbol == Sign::Sword || symbol == Sign::Shield) ? ShopKind::Equipment :
+            symbol == Sign::Crystal ? ShopKind::Potions :
             symbol == Sign::Goods ? ShopKind::General : ShopKind::None;
         const float faceX = p.x - side * 4.25f;
         const auto panel = [&](float u, float y, float width, float height, Color color, float lift = 0.f) {
@@ -103,8 +103,9 @@ void PrototypeWorld::BuildServiceBlock()
     };
 
     // Shop fronts face the 8 m service street; rear lanes serve upper-floor homes.
-    shop({48, 0, -17}, -1, 0, L"무기점", Sign::Sword);
-    shop({48, 0, -4}, -1, 1, L"방어구점", Sign::Shield);
+    // Preserve both existing buildings, with the same unified equipment-store catalog.
+    shop({48, 0, -17}, -1, 0, L"장비 상점", Sign::Sword);
+    shop({48, 0, -4}, -1, 1, L"장비 상점", Sign::Shield);
     shop({48, 0, 9}, -1, 0, L"잡화점", Sign::Goods);
     shop({48, 0, 32}, -1, 0, L"주점", Sign::Mug);
     shop({76, 0, -17}, 1, 1, L"마법 상점", Sign::Crystal);

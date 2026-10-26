@@ -9,8 +9,7 @@ inline constexpr int ResalePercent = 40; // Temporary game rule, not a canonical
 inline bool SoldAt(PlayerStatus::GearId id, ShopKind shop)
 {
     const auto *item = PlayerStatus::GearDefinition(id);
-    return item && (item->kind == PlayerStatus::EquipmentKind::Shield ? shop == ShopKind::Armor
-                                                                  : shop == ShopKind::Weapons);
+    return item && shop == ShopKind::Equipment; // One store buys/sells both weapons and defensive equipment.
 }
 inline StoneAmount BasePrice(PlayerStatus::GearId id)
 {
