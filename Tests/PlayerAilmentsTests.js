@@ -12,6 +12,8 @@ const world=read('SimpleGame/PrototypeWorld.cpp');
 const economy=read('SimpleGame/PrototypeEconomy.cpp');
 const chance=(kind,physical=1,poison=0)=>Math.min(.95,Math.max(.05,.5-(kind==='bleed'?.015*(physical-1):.02*poison)));
 assert.equal(rules.baseChance,.5); assert.equal(rules.attackerDexterityModifier,false);
+assert.equal(rules.poisonMovementScale,.5); assert.equal(rules.poisonAttackScale,.5);
+assert.ok(source.includes('PoisonMovementScale = .5f, PoisonAttackScale = .5f'));
 assert.equal(rules.shieldBlocksTraps,false);
 assert.equal(chance('bleed'),.5); assert.equal(chance('poison'),.5);
 for(const kind of ['bleed','poison']) {

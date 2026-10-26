@@ -8,7 +8,7 @@ namespace PlayerAilments
 enum class Kind { Bleeding, ParalyticPoison };
 inline constexpr float BaseChance = .5f;
 inline constexpr float BleedSeconds = 20.f, PoisonSeconds = 8.f, BleedInterval = 2.f;
-inline constexpr float PoisonMovementScale = .75f, PoisonAttackScale = .75f;
+inline constexpr float PoisonMovementScale = .5f, PoisonAttackScale = .5f;
 
 struct Resistance
 {
