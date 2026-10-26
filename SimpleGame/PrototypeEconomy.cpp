@@ -70,7 +70,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
 {
     if (m_townService != TownService::None)
     {
-        if (key == 27 || key == 'i')
+        if (key == 27 || key == '\t')
             CloseNpcDialogue();
         else if (key >= '1' && key <= '4')
             SelectServiceRow(key - '1');
@@ -94,7 +94,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
         m_inventoryOpen = m_exchangeOpen = false;
         return true;
     }
-    if (key == 'i')
+    if (key == '\t')
     {
         m_inventoryOpen = !m_inventoryOpen;
         if (m_inventoryOpen)
@@ -418,7 +418,7 @@ void PrototypeWorld::ConfirmTownService()
                 CancelPlayerAttack();
                 m_shieldResponseTime = 0;
                 m_serviceResult = name + (m_serviceSelling ? L" 판매 · +" : L" 구매 · -") +
-                    std::to_wstring(result.price) + L"스톤" + (m_serviceSelling ? L" · 착용 시 자동 해제" : L" · I 소지장비에서 착용");
+                    std::to_wstring(result.price) + L"스톤" + (m_serviceSelling ? L" · 착용 시 자동 해제" : L" · Tab 소지장비에서 착용");
                 m_systemMessages.Push(m_serviceResult, m_serviceSelling ? SystemMessageKind::Gain : SystemMessageKind::Loss);
                 m_serviceInstance = 0;
                 m_serviceSelection = -1; // Require a fresh selection before another expensive gear transaction.
@@ -571,7 +571,7 @@ void PrototypeWorld::DrawTownService()
     m_renderer.Rect(layout.X(90), layout.Y(0), 1020 * layout.scale, 540 * layout.scale, dark);
     text(110, 18, m_townService == TownService::Shop ? std::wstring(ShopName(m_serviceShop)) + L" · 구매 / 판매"
                                                    : L"대장간 · 착용 장비 수리", gold, 23, 790);
-    button(TownServiceUi::Close(), L"ESC / I 닫기", false);
+    button(TownServiceUi::Close(), L"ESC / Tab 닫기", false);
     text(110, 58, m_dialogueRole, muted, 13);
     text(680, 98, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 19, 410);
 

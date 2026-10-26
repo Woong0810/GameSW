@@ -53,7 +53,7 @@ void PrototypeWorld::DrawInventoryStatus()
                     {.015f, .02f, .025f, .55f});
     frame({0, 0, Layout::Width, 42}, panel);
     text(18, 10, L"바바리안 · 장비 / 인벤토리 / 상태", gold, 21, 1050);
-    button(Layout::Close(), L"I", false);
+    button(Layout::Close(), L"Tab", false);
     frame({0, 48, 340, 502}, panel);
     frame({354, 48, 274, 502}, panel);
     frame({640, 48, 560, 502}, panel);
@@ -194,7 +194,7 @@ void PrototypeWorld::DrawInventoryStatus()
         button(Layout::ExchangeConfirm(), quote.status == ExchangeStatus::Ready ? L"F 환전하기" : L"환전 불가",
                quote.status == ExchangeStatus::Ready);
         text(658, 391, m_exchangeResult, gold, 14);
-        text(658, 422, L"버튼 클릭 또는 1~3 선택 → F 확정 / I 닫기", muted, 14);
+        text(658, 422, L"버튼 클릭 또는 1~3 선택 → F 확정 / Tab 닫기", muted, 14);
         text(658, 448, L"선택한 마석만 차감하고 스톤을 지급합니다.", muted, 14);
     }
     else if (m_statusGroup >= 0)

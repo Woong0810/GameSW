@@ -168,10 +168,20 @@ void KeyDown(unsigned char key, int, int)
         return;
     }
 
-    if (lower == '\t' && world->LabyrinthKey(lower))
+    const bool skipNpcTime = lower == 'm' && (glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0;
+    if (lower == 'm' && !skipNpcTime && world->LabyrinthKey(lower))
         return;
 
-    if (world->EconomyKey(lower) || world->TransportKey(lower) || world->LabyrinthKey(lower))
+    if (world->EconomyKey(lower) || world->TransportKey(lower))
+        return;
+
+    if (skipNpcTime)
+    {
+        world->SkipNpcTime();
+        return;
+    }
+
+    if (world->LabyrinthKey(lower))
         return;
 
     if (lower == 'q')
@@ -239,9 +249,6 @@ void KeyDown(unsigned char key, int, int)
 
     if (lower == 'l')
         world->ToggleLayoutRoads();
-
-    if (lower == 'm')
-        world->SkipNpcTime();
 
     if (lower == 'x')
         world->ToggleNpcTime();

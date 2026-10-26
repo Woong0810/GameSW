@@ -55,7 +55,7 @@ void PrototypeWorld::ResetActors()
     m_exchangeResult.clear();
     m_systemMessages.Clear();
     m_systemMessages.Push(L"[테스트 지급] 10,000스톤을 획득했습니다.", SystemMessageKind::Gain);
-    m_systemMessages.Push(L"[테스트 지급] 9등급 마석 10개, 8등급 마석 2개를 획득했습니다. I로 인벤토리 확인.",
+    m_systemMessages.Push(L"[테스트 지급] 9등급 마석 10개, 8등급 마석 2개를 획득했습니다. Tab으로 인벤토리 확인.",
                           SystemMessageKind::Gain);
 
     for (auto &stop : m_transportStops)

@@ -1985,7 +1985,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
 {
     if (!m_crystalCave)
         return false;
-    if (key == '\t')
+    if (key == 'm')
     {
         m_caveMapOpen = !m_caveMapOpen;
         if (m_caveMapOpen)
@@ -2105,7 +2105,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · I 소지품 · Tab 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))
@@ -2158,7 +2158,7 @@ void PrototypeWorld::DrawCaveMap()
     };
     m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
     m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
-    m_renderer.Text(25, 48, L"Tab 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 모든 몬스터 9등급",
+    m_renderer.Text(25, 48, L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 모든 몬스터 9등급",
                     {.65f, .75f, .86f, 1}, 14, w - 50);
     m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
     const Color regionColors[] = {{.72f, .60f, .77f, 1},
