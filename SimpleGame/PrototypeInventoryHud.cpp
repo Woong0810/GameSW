@@ -3,6 +3,7 @@
 #include "InventoryUiLayout.h"
 #include "TownServiceUi.h"
 #include "TownEquipment.h"
+#include "UiAssets.h"
 #include <iomanip>
 #include <sstream>
 
@@ -46,6 +47,44 @@ void PrototypeWorld::DrawInventoryItem(const InventoryUi::Layout &layout, Invent
     const auto label = [&](float x, float y, const std::wstring &value, float size, float width) {
         m_renderer.Text(layout.X(cell.x + x), layout.Y(cell.y + y), value, white, size * u, width * u);
     };
+    using UiAssets::Asset;
+    const bool serviceCell = cell.x >= TownServiceUi::Panel().x;
+    const Asset normal = serviceCell ? Asset::ui_shop_slot_normal :
+        cell.w == 52 ? Asset::ui_equipment_slot_normal : Asset::ui_bag_slot_normal;
+    const Asset hover = serviceCell ? Asset::ui_shop_slot_hover :
+        cell.w == 52 ? Asset::ui_equipment_slot_hover : Asset::ui_bag_slot_hover;
+    const bool skinned = UiAssets::Draw(m_renderer, hovered ? hover : normal,
+        layout.X(cell.x), layout.Y(cell.y), cell.w*u, cell.h*u, u,
+        m_pointerLeftDown && hovered ? Color{.85f,.85f,.85f,1} : Color{1,1,1,1});
+    const wchar_t *path = InventoryItemImage(item, serviceCell);
+    if (skinned && *path && m_renderer.UiImage(path, layout.X(cell.x+4), layout.Y(cell.y+4),
+                                              (cell.w-8)*u, (cell.h-8)*u))
+    {
+        if (item.stoneGrade)
+        {
+            label(3, 2, std::to_wstring(item.stoneGrade), 10, cell.w-6);
+            label(3, cell.h-14, std::to_wstring(m_inventory.Count(item.stoneGrade)), 10, cell.w-6);
+        }
+        else if (const auto *good = TownGoods::Find(item.good))
+        {
+            if (!stock)
+                label(3, cell.h-14, std::to_wstring(m_inventory.GoodCount(good->id)), 10, cell.w-6);
+        }
+        else if (const auto *owned = m_playerStats.FindEquipment(item.instance))
+        {
+            const auto *gear = PlayerStatus::GearDefinition(owned->id);
+            if (m_playerStats.IsEquipped(owned->instance))
+                label(3, cell.h-17, L"착용", 9, cell.w-6);
+            if (gear)
+                UiAssets::Bar(m_renderer, Asset::ui_bar_fill_durability,
+                    layout.X(cell.x+3), layout.Y(cell.y+cell.h-5), (cell.w-6)*u, 4*u,
+                    owned->durability/gear->maxDurability, u*.5f);
+            if (owned->durability <= 0)
+                UiAssets::Draw(m_renderer, Asset::status_broken_equipment,
+                    layout.X(cell.x+cell.w-16), layout.Y(cell.y+2), 14*u, 14*u, u);
+        }
+        return;
+    }
     m_renderer.Rect(layout.X(cell.x), layout.Y(cell.y), cell.w * u, cell.h * u, hovered ? gold : border);
     m_renderer.Rect(layout.X(cell.x + 1), layout.Y(cell.y + 1), (cell.w - 2) * u, (cell.h - 2) * u,
                     hovered ? Color{.23f,.23f,.20f,1} : Color{.07f,.075f,.09f,1});
@@ -117,12 +156,20 @@ void PrototypeWorld::DrawInventoryStatus()
     };
     m_renderer.Rect(0,0,static_cast<float>(m_renderer.Width()),static_cast<float>(m_renderer.Height()),
                     {.015f,.02f,.025f,.55f});
-    frame({0,0,Layout::Width,42},panel);
+    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_inventory_window,layout.X(0),layout.Y(0),
+                        Layout::Width*u,Layout::Height*u,u))
+    {
+        frame({0,0,Layout::Width,42},panel);
+        frame({0,48,340,502},panel);
+        frame({354,48,274,502},panel);
+    }
     text(18,10,L"바바리안 · 장비 / 인벤토리 / 상태",gold,19,536);
-    frame(Layout::Close(),dark);
+    const auto close = Layout::Close();
+    const bool closeHover = m_pointerValid && close.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
+    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_close_tab_button,layout.X(close.x),layout.Y(close.y),
+                        close.w*u,close.h*u,u,closeHover ? (m_pointerLeftDown ? Color{.8f,.8f,.8f,1} : Color{1.15f,1.15f,1.15f,1}) : Color{1,1,1,1}))
+        frame(close,dark);
     text(581,16,L"Tab",white,13,32);
-    frame({0,48,340,502},panel);
-    frame({354,48,274,502},panel);
     text(18,64,L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()),white,18);
     text(18,94,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
         StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1",muted,14);
@@ -137,12 +184,19 @@ void PrototypeWorld::DrawInventoryStatus()
         for (int slot = 0; slot < EquipmentSlotCount; ++slot)
         {
             const auto cell = Layout::EquipmentSlot(slot);
-            frame(cell,dark);
             const auto instance = m_playerStats.EquippedInstance(slot);
             if (const auto *owned = m_playerStats.FindEquipment(instance))
                 DrawInventoryItem(layout,cell,{TownGoods::Id::Count,owned->id,instance});
             else
-                text(cell.x + 4,cell.y + 27,slots[slot],muted,10,44);
+            {
+                const bool over = m_pointerValid && cell.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
+                if (!UiAssets::Draw(m_renderer,over ? UiAssets::Asset::ui_equipment_slot_hover : UiAssets::Asset::ui_equipment_slot_normal,
+                                    layout.X(cell.x),layout.Y(cell.y),cell.w*u,cell.h*u,u))
+                    frame(cell,dark);
+                if (!UiAssets::Draw(m_renderer,UiAssets::EmptySlot(slot),layout.X(cell.x+7),layout.Y(cell.y+4),
+                                    (cell.w-14)*u,(cell.h-8)*u,u))
+                    text(cell.x + 4,cell.y + 27,slots[slot],muted,10,44);
+            }
         }
         const auto *weapon = m_playerStats.Equipped(MainHandSlot);
         const auto *shield = m_playerStats.Equipped(OffHandSlot);
@@ -160,18 +214,26 @@ void PrototypeWorld::DrawInventoryStatus()
         const float y = 86.f + group * 41;
         text(374,y,GroupName(id),white,17,100);
         text(474,y,StatNumber(m_playerStats.Total(id)),gold,17,100);
-        frame(Layout::GroupButton(group),dark);
+        const auto toggle = Layout::GroupButton(group);
+        const bool over = m_pointerValid && toggle.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
+        if (!UiAssets::Draw(m_renderer,over ? UiAssets::Asset::ui_stat_toggle_hover : UiAssets::Asset::ui_stat_toggle_normal,
+                            layout.X(toggle.x),layout.Y(toggle.y),toggle.w*u,toggle.h*u,u,
+                            m_pointerLeftDown && over ? Color{.85f,.85f,.85f,1} : Color{1,1,1,1}))
+            frame(toggle,dark);
         text(588,86.f + group * 41,m_statusGroup == group ? L"-" : L"+",gold,17,22);
     }
     const int hp = m_crystalCave ? m_cavePlayerHp : m_playerStats.MaxHp();
+    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,layout.X(374),layout.Y(210),234*u,18*u,
+                  static_cast<float>(hp)/m_playerStats.MaxHp(),u);
     text(374,211,L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()),green,15,234);
+    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,layout.X(374),layout.Y(233),234*u,16*u,
+                  static_cast<float>(m_inventory.Survival().Satiety()/100.0),u);
     text(374,235,L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
         L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),muted,12,234);
-    const auto &ailments = m_inventory.Ailments();
-    text(374,253,L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) +
-         L"초 · 마비독 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초",muted,12,234);
+    DrawUiStatusIcons(layout.X(374),layout.Y(250),16*u);
     text(374,269,L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개",white,16,234);
-    text(374,292,L"소유 " + std::to_wstring(m_inventory.Stones()) + L" 스톤",gold,15,234);
+    UiAssets::Draw(m_renderer,UiAssets::Asset::currency_stone_wallet,layout.X(374),layout.Y(289),20*u,20*u,u);
+    text(400,292,std::to_wstring(m_inventory.Stones()) + L" 스톤",gold,15,208);
 
     const auto items = InventoryItems();
     const int last = items.empty() ? 0 : static_cast<int>((items.size() - 1) / Layout::PageSize);
@@ -182,7 +244,13 @@ void PrototypeWorld::DrawInventoryStatus()
         if (at < items.size())
             DrawInventoryItem(layout,Layout::Item(slot),items[at]);
         else
-            frame(Layout::Item(slot),dark);
+        {
+            const auto cell = Layout::Item(slot);
+            const bool over = m_pointerValid && cell.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
+            if (!UiAssets::Draw(m_renderer,over ? UiAssets::Asset::ui_bag_slot_hover : UiAssets::Asset::ui_bag_slot_normal,
+                                layout.X(cell.x),layout.Y(cell.y),cell.w*u,cell.h*u,u))
+                frame(cell,dark);
+        }
     }
     text(374,508,L"클릭: 사용/착용 · 호버: 정보",muted,11,234);
     text(374,530,L"휠: 페이지 " + std::to_wstring(m_inventoryPage + 1) + L" / " + std::to_wstring(last + 1),
@@ -191,7 +259,10 @@ void PrototypeWorld::DrawInventoryStatus()
     // Expanding stats reuses portrait space; the removed item-list panel never returns.
     if (m_statusGroup >= 0)
     {
-        frame(Layout::Details(),panel);
+        const auto details = Layout::Details();
+        if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_stats_detail_overlay,layout.X(details.x),layout.Y(details.y),
+                            details.w*u,details.h*u,u))
+            frame(details,panel);
         text(18,158,std::wstring(GroupName(static_cast<Group>(m_statusGroup))) + L" · 세부 능력치",gold,17);
         int row = 0, count = 0;
         for (const auto &definition : Definitions)
@@ -213,7 +284,7 @@ void PrototypeWorld::DrawInventoryStatus()
     }
 }
 
-void PrototypeWorld::DrawUiTooltip(const std::vector<std::wstring> &lines)
+void PrototypeWorld::DrawUiTooltip(const std::vector<std::wstring> &lines, const wchar_t *icon)
 {
     if (!m_pointerValid || lines.empty())
         return;
@@ -239,12 +310,17 @@ void PrototypeWorld::DrawUiTooltip(const std::vector<std::wstring> &lines)
                                 (std::max)(8 * u,m_renderer.Width() - width - 8 * u));
     const float y = (std::clamp)(m_pointerY + 18 * u,8 * u,
                                 (std::max)(8 * u,m_renderer.Height() - height - 8 * u));
-    m_renderer.Rect(x,y,width,height,{.57f,.46f,.30f,1});
-    m_renderer.Rect(x + u,y + u,width - 2 * u,height - 2 * u,{.055f,.06f,.075f,.99f});
+    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_hover_tooltip,x,y,width,height,u))
+    {
+        m_renderer.Rect(x,y,width,height,{.57f,.46f,.30f,1});
+        m_renderer.Rect(x + u,y + u,width - 2 * u,height - 2 * u,{.055f,.06f,.075f,.99f});
+    }
+    if (icon && *icon)
+        m_renderer.UiImage(icon,x+12*u,y+8*u,18*u,18*u);
     for (size_t i = 0; i < wrapped.size(); ++i)
-        m_renderer.Text(x + 12 * u,y + (10 + 20 * i) * u,wrapped[i],
+        m_renderer.Text(x + (i == 0 && icon ? 36 : 12) * u,y + (10 + 20 * i) * u,wrapped[i],
                         i == 0 ? Color{.95f,.79f,.46f,1} : Color{.88f,.88f,.84f,1},
-                        (i == 0 ? 15 : 13) * u,width - 24 * u);
+                        (i == 0 ? 15 : 13) * u,width - (i == 0 && icon ? 48 : 24) * u);
 }
 
 void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &action)
@@ -294,7 +370,9 @@ void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &act
             lines.push_back(L"단독 또는 메이스·망치와 함께 착용");
     }
     if (!action.empty()) lines.push_back(action);
-    DrawUiTooltip(lines);
+    const bool stock = m_townService == TownService::Shop &&
+        InventoryUi::Layout(m_renderer.Width(),m_renderer.Height(),true).LocalX(m_pointerX) >= TownServiceUi::Panel().x;
+    DrawUiTooltip(lines,InventoryItemImage(item,stock));
 }
 
 void PrototypeWorld::DrawInventoryTooltip()
@@ -304,6 +382,13 @@ void PrototypeWorld::DrawInventoryTooltip()
     if (!m_pointerValid) return;
     const Layout layout(m_renderer.Width(),m_renderer.Height(),m_townService != TownService::None || m_exchangeOpen);
     const float x = layout.LocalX(m_pointerX), y = layout.LocalY(m_pointerY);
+    const auto states = UiStatusIcons();
+    for (size_t i = 0; i < states.size(); ++i)
+        if (InventoryUi::Rect{374.f+32.f*static_cast<float>(i),250,24,18}.Contains(x,y))
+        {
+            DrawUiTooltip({states[i].description},states[i].path);
+            return;
+        }
     if (m_statusGroup >= 0 && Layout::Details().Contains(x,y))
     {
         int row = 0;
@@ -374,4 +459,49 @@ void PrototypeWorld::DrawInventoryTooltip()
                 quote ? L"클릭: 완전 수리 · " + std::to_wstring(*quote) + L"스톤" : L"수리할 수 없는 장비입니다.");
             return;
         }
+}
+const wchar_t *PrototypeWorld::InventoryItemImage(const UiItem &item, bool stock) const
+{
+    using UiAssets::Asset;
+    const Asset asset = item.stoneGrade ? Asset::currency_magic_stone :
+        item.gear != PlayerStatus::GearId::Count ? UiAssets::GearIcon(item.gear) :
+        UiAssets::GoodIcon(item.good,!stock && m_inventory.TorchLit());
+    return UiAssets::Get(asset).path;
+}
+
+std::vector<PrototypeWorld::UiStatusIcon> PrototypeWorld::UiStatusIcons() const
+{
+    using UiAssets::Asset;
+    std::vector<UiStatusIcon> icons;
+    const auto &ailments = m_inventory.Ailments();
+    if (ailments.bleeding > 0)
+        icons.push_back({UiAssets::Get(Asset::status_bleeding).path,
+            std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))),
+            L"출혈: " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초 남음"});
+    if (ailments.poison > 0)
+        icons.push_back({UiAssets::Get(Asset::status_paralytic_poison).path,
+            std::to_wstring(static_cast<int>(std::ceil(ailments.poison))),
+            L"마비독: 이동·공격 속도 50% 감소 · " +
+                std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초 남음"});
+    if (m_inventory.Survival().Satiety() <= 30)
+        icons.push_back({UiAssets::Get(Asset::status_hunger).path,L"!",
+            m_inventory.Survival().Satiety() <= 0 ? L"기아: 포만감 0" : L"허기: 포만감 30 이하"});
+    bool broken = false;
+    for (int slot : {PlayerStatus::MainHandSlot,PlayerStatus::OffHandSlot})
+        broken |= m_playerStats.Equipped(slot) && m_playerStats.Durability(slot) <= 0;
+    if (broken)
+        icons.push_back({UiAssets::Get(Asset::status_broken_equipment).path,L"0",
+                        L"내구도 0 장비: 파괴되지 않으며 무기 공격 보정/방패 방어 기능을 잃습니다."});
+    return icons;
+}
+
+void PrototypeWorld::DrawUiStatusIcons(float x, float y, float size)
+{
+    const auto icons = UiStatusIcons();
+    for (size_t i = 0; i < icons.size(); ++i)
+    {
+        const float left = x + static_cast<float>(i)*size*2;
+        m_renderer.UiImage(icons[i].path,left,y,size,size);
+        m_renderer.Text(left+size*.55f,y+size*.45f,icons[i].label,{1,.91f,.75f,1},size*.5f,size);
+    }
 }

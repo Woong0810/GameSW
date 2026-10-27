@@ -3,6 +3,7 @@
 #include "InventoryUiLayout.h"
 #include "TownServiceUi.h"
 #include "TownEquipment.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -505,11 +506,25 @@ void PrototypeWorld::DrawTownService()
         m_renderer.Text(layout.X(panel.x + x), layout.Y(y), value, color, size * u, width * u);
     };
     const auto button = [&](InventoryUi::Rect rect, const std::wstring &value, bool selected) {
-        m_renderer.Rect(layout.X(rect.x), layout.Y(rect.y), rect.w * u, rect.h * u,
-                        selected ? Color{.26f, .23f, .18f, 1} : Color{.12f, .14f, .17f, 1});
-        text(rect.x - panel.x + 10, rect.y + 8, value, selected ? gold : white, 15, rect.w - 20);
+        using UiAssets::Asset;
+        const bool hovered = m_pointerValid && rect.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
+        const bool disabled = m_exchangeOpen && rect.y == TownServiceUi::Confirm().y &&
+            m_inventory.Quote(m_exchangeGrade,m_exchangePolicy).status != ExchangeStatus::Ready;
+        const auto image = m_townService == TownService::Shop ?
+            (selected ? Asset::ui_trade_tab_active : Asset::ui_trade_tab_inactive) :
+            disabled ? Asset::ui_button_disabled : hovered && m_pointerLeftDown ? Asset::ui_button_pressed :
+            hovered ? Asset::ui_button_hover : Asset::ui_button_normal;
+        if (!UiAssets::Draw(m_renderer,image,layout.X(rect.x),layout.Y(rect.y),rect.w*u,rect.h*u,u,
+                            m_townService == TownService::Shop && hovered && m_pointerLeftDown ?
+                                Color{.85f,.85f,.85f,1} : Color{1,1,1,1}))
+            m_renderer.Rect(layout.X(rect.x),layout.Y(rect.y),rect.w*u,rect.h*u,
+                            selected ? Color{.26f,.23f,.18f,1} : Color{.12f,.14f,.17f,1});
+        text(rect.x - panel.x + 10, rect.y + 8, value, disabled ? muted : selected ? gold : white, 15, rect.w - 20);
     };
-    m_renderer.Rect(layout.X(panel.x), layout.Y(panel.y), panel.w * u, panel.h * u, dark);
+    const auto panelSkin = m_exchangeOpen ? UiAssets::Asset::ui_exchange_window :
+        m_townService == TownService::Repair ? UiAssets::Asset::ui_repair_window : UiAssets::Asset::ui_shop_window;
+    if (!UiAssets::Draw(m_renderer,panelSkin,layout.X(panel.x),layout.Y(panel.y),panel.w*u,panel.h*u,u))
+        m_renderer.Rect(layout.X(panel.x),layout.Y(panel.y),panel.w*u,panel.h*u,dark);
 
     if (m_exchangeOpen)
     {
@@ -534,14 +549,17 @@ void PrototypeWorld::DrawTownService()
         return;
     }
 
-    text(20, 14, m_townService == TownService::Shop ? std::wstring(ShopName(m_serviceShop))
+    if (m_townService == TownService::Shop)
+        UiAssets::Draw(m_renderer,UiAssets::ShopIcon(m_serviceShop),layout.X(panel.x+18),layout.Y(10),30*u,30*u,u);
+    text(m_townService == TownService::Shop ? 54.f : 20.f, 14, m_townService == TownService::Shop ? std::wstring(ShopName(m_serviceShop))
                                                    : L"대장간 · 착용 장비 수리", gold, 22);
     text(20, 50, m_dialogueRole, muted, 12);
     if (m_townService == TownService::Shop)
     {
         button(TownServiceUi::Buy(), L"구매", !m_serviceSelling);
         button(TownServiceUi::Sell(), L"판매", m_serviceSelling);
-        text(260, 94, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 14, 236);
+        UiAssets::Draw(m_renderer,UiAssets::Asset::currency_stone_wallet,layout.X(panel.x+260),layout.Y(91),20*u,20*u,u);
+        text(286, 94, std::to_wstring(m_inventory.Stones()) + L"스톤", gold, 14, 210);
         text(20, 130, m_serviceSelling ? L"아이콘 클릭: 1개 판매 · 호버: 상세 정보"
                                      : L"아이콘 클릭: 1개 구매 · 호버: 상세 정보", muted, 13);
         const auto offers = TownServiceOffers();
@@ -636,7 +654,8 @@ void PrototypeWorld::DrawSystemMessages()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
     const float x = 20 * u, y = h - 126 * u;
-    m_renderer.Rect(x, y, w - 40 * u, 110 * u, {.035f, .045f, .06f, .91f});
+    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_message_log_panel,x,y,w-40*u,110*u,u))
+        m_renderer.Rect(x,y,w-40*u,110*u,{.035f,.045f,.06f,.91f});
     m_renderer.Text(x + 12 * u, y + 5 * u, L"시스템 메시지", {.65f, .72f, .73f, 1}, 12 * u, 160 * u);
     size_t row = 0;
 
@@ -651,6 +670,9 @@ void PrototypeWorld::DrawSystemMessages()
         else if (message.kind == SystemMessageKind::Status)
             color = {1, .47f, .44f, alpha};
 
+        if (row == 0 && (message.kind == SystemMessageKind::Gain || message.kind == SystemMessageKind::Status))
+            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,x+8*u,y+25*u,w-56*u,16*u,u,
+                           {1,1,1,alpha*.6f});
         m_renderer.Text(x + 12 * u, y + (25 + row * 16) * u, message.text, color, 13 * u, w - 64 * u);
         ++row;
     }

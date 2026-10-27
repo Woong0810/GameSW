@@ -193,6 +193,8 @@
     <ClInclude Include="PlayerSurvival.h" />
     <ClInclude Include="PlayerAilments.h" />
     <ClInclude Include="TownServiceUi.h" />
+    <ClInclude Include="UiAssets.h" />
+    <ClInclude Include="UiAssets.generated.h" />
     <ClInclude Include="SystemMessageLog.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
@@ -278,6 +280,8 @@
     <None Include="Shaders\PostComposite.fs" />
     <None Include="Assets\Environment\README.txt" />
     <None Include="Assets\UI\barbarian_portrait.png" />
+    <None Include="Assets\UI\runtime\*.png" />
+    <None Include="Assets\UI\runtime\manifest.json" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
@@ -294,6 +298,7 @@
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
+      <PrototypeUiRuntime Include="$(ProjectDir)Assets\UI\runtime\*.png;$(ProjectDir)Assets\UI\runtime\manifest.json" />
       <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
       <PrototypeMonitorWeb Include="$(ProjectDir)..\Tools\NpcMonitor\dist\index.html;$(ProjectDir)..\Tools\NpcMonitor\dist\app.js;$(ProjectDir)..\Tools\NpcMonitor\dist\style.css" />
     </ItemGroup>
@@ -303,6 +308,8 @@
     <Copy SourceFiles="@(PrototypeMonitorWeb)" DestinationFolder="$(OutDir)NpcMonitor\dist" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\UI" />
     <Copy SourceFiles="@(PrototypeUi)" DestinationFolder="$(OutDir)Assets\UI" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\UI\runtime" />
+    <Copy SourceFiles="@(PrototypeUiRuntime)" DestinationFolder="$(OutDir)Assets\UI\runtime" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />
     <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Equipment" />

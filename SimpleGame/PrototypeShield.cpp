@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
 
@@ -104,8 +105,12 @@ void PrototypeWorld::DrawShieldHud()
         return;
     const auto *shield = m_playerStats.Equipped(PlayerStatus::OffHandSlot);
     if (m_playerStats.ShieldEquipped())
-        m_renderer.Text(36, 140, std::wstring(shield->name) + L" · 내구도 " +
+    {
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_durability,36,140,140,12,
+                      m_playerStats.Durability(PlayerStatus::OffHandSlot)/shield->maxDurability);
+        m_renderer.Text(188, 140, std::wstring(shield->name) + L" · 내구도 " +
                         std::to_wstring(static_cast<int>(std::ceil(m_playerStats.Durability(PlayerStatus::OffHandSlot)))) +
                         (m_playerStats.Durability(PlayerStatus::OffHandSlot) > 0 ? L" · 전방 자동 방어" : L" · 방어 불가"),
                         {.56f, .82f, .92f, 1}, 14, 650);
+    }
 }

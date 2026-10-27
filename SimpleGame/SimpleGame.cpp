@@ -129,7 +129,10 @@ void Tick(float dt)
     const bool focused = GetForegroundWindow() == GetActiveWindow();
 
     if (!focused)
+    {
         keys.fill(false);
+        world->PointerOutside();
+    }
     const float horizontal = (keys['d'] ? 1.f : 0.f) - (keys['a'] ? 1.f : 0.f);
     const float vertical = (keys['s'] ? 1.f : 0.f) - (keys['w'] ? 1.f : 0.f);
     const bool running = focused && (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
@@ -336,10 +339,14 @@ void Wheel(int, int direction, int x, int y)
 
 void Mouse(int button, int state, int x, int y)
 {
-    if (!world || state != GLUT_DOWN)
+    if (!world)
         return;
 
     world->Pointer(x, y); // Click coordinates are authoritative even without a motion event.
+    if (button == GLUT_LEFT_BUTTON)
+        world->PointerButton(state == GLUT_DOWN);
+    if (state != GLUT_DOWN)
+        return;
 
     // Consume the whole inventory click, including its close button. Never
     // attack through UI that was just closed by the same mouse event.

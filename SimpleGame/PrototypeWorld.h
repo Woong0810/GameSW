@@ -37,6 +37,7 @@ public:
     void StartPlayerAttack(bool shieldAttack = false);
     void Pointer(int x, int y);
     void PointerOutside();
+    void PointerButton(bool down) { m_pointerLeftDown = down; }
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);
@@ -625,7 +626,11 @@ private:
     void DrawInventoryItem(const InventoryUi::Layout &layout, InventoryUi::Rect cell, const UiItem &item,
                            bool stock = false);
     void DrawItemTooltip(const UiItem &item, const std::wstring &action);
-    void DrawUiTooltip(const std::vector<std::wstring> &lines);
+    const wchar_t *InventoryItemImage(const UiItem &item, bool stock = false) const;
+    void DrawUiTooltip(const std::vector<std::wstring> &lines, const wchar_t *icon = nullptr);
+    struct UiStatusIcon { const wchar_t *path; std::wstring label, description; };
+    std::vector<UiStatusIcon> UiStatusIcons() const;
+    void DrawUiStatusIcons(float x, float y, float size);
     void SelectStatusGroup(int group);
     void DrawSystemMessages();
 
@@ -749,6 +754,7 @@ private:
     float m_playerMoveX = 0, m_playerMoveZ = 1, m_playerMoveAngle = 0;
     int m_pointerX = 0, m_pointerY = 0;
     bool m_pointerValid = false;
+    bool m_pointerLeftDown = false;
 
     float m_time = 0, m_zoom = 1, m_yaw = .12f, m_pitch = .65f;
     float m_cameraX = 0, m_cameraZ = 5, m_cameraHeight = 12;

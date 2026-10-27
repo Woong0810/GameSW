@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -142,24 +143,20 @@ void PrototypeWorld::DrawPlayerHitHud()
         const float current = (std::clamp)(m_cavePlayerHp / maximum, 0.f, 1.f);
         const float recent = m_playerDamageNumberTime > 0 ?
             (std::clamp)((m_cavePlayerHp + m_playerLastDamage) / maximum, current, 1.f) : current;
-        m_renderer.Rect(36, 97, width, 10, {.08f, .06f, .06f, .95f});
-        m_renderer.Rect(36, 97, width * recent, 10, {.68f, .43f, .16f, .9f});
-        m_renderer.Rect(36, 97, width * current, 10, {.68f, .15f, .12f, 1});
+        UiAssets::Draw(m_renderer,UiAssets::Asset::ui_hud_status_panel,24,88,(std::min)(520.f,w-48.f),90);
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,36,97,width,14,current,1,{1,1,1,1},recent);
         const float satiety = static_cast<float>(m_inventory.Survival().Satiety());
         const bool hungry = satiety <= 30;
         m_renderer.Text(36 + width + 10, 91, L"HP " + std::to_wstring(m_cavePlayerHp) + L"/" +
             std::to_wstring(m_playerStats.MaxHp()), {.9f,.8f,.8f,1}, 13, 160);
-        m_renderer.Rect(36, 119, width, 10, {.08f,.07f,.04f,.95f});
-        m_renderer.Rect(36, 119, width * satiety / 100.f, 10,
-            hungry ? Color{.85f,.36f,.1f,1} : Color{.70f,.59f,.21f,1});
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,36,119,width,14,satiety/100.f,
+                      1,hungry ? Color{1,.84f,.7f,1} : Color{1,1,1,1});
         m_renderer.Text(36 + width + 10, 113, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
             L"/100", {.9f,.8f,.55f,1}, 13, 180);
-        const auto &ailments = m_inventory.Ailments();
-        std::wstring status;
-        if (ailments.bleeding > 0) status += L"출혈 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초  ";
-        if (ailments.poison > 0) status += L"마비독 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초";
-        if (!status.empty()) m_renderer.Text(36, 160, status, {1,.52f,.42f,1}, 15, 600);
-        m_renderer.Text(36, 204, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · I에서 켜기") +
+        DrawUiStatusIcons(36,160,18);
+        UiAssets::Draw(m_renderer,UiAssets::GoodIcon(TownGoods::Id::MagicTorch,m_inventory.TorchLit()),
+                       36,199,20,20);
+        m_renderer.Text(62, 204, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · Tab에서 켜기") +
             L" · 잔여 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분",
             {.85f,.76f,.49f,1}, 13, 650);
     }

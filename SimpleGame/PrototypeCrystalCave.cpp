@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -2160,6 +2161,7 @@ void PrototypeWorld::DrawCaveMap()
     m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
     m_renderer.Text(25, 48, L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 모든 몬스터 9등급",
                     {.65f, .75f, .86f, 1}, 14, w - 50);
+    UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-8,top-8,side+16,side+16,side/760.f);
     m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
     const Color regionColors[] = {{.72f, .60f, .77f, 1},
                                   {.38f, .65f, .42f, 1},

@@ -101,7 +101,10 @@ public:
     void Text(float x, float y, const std::wstring &text, Color color, float pixelHeight = 20.f, float maxWidth = 0.f);
 
     // Cached PNG, fitted inside the target without stretching. Path is relative to the executable.
-    bool UiImage(const std::wstring &path, float x, float y, float width, float height);
+    bool UiImage(const std::wstring &path, float x, float y, float width, float height,
+                 Color tint = {1, 1, 1, 1}, float portion = 1.f, bool stretch = false);
+    bool UiNineSlice(const std::wstring &path, float x, float y, float width, float height,
+                     float border, float sourceBorder, Color tint = {1, 1, 1, 1});
 
     size_t TriangleCount() const
     {
@@ -252,6 +255,7 @@ private:
     };
 
     ImageTexture LoadUiImage(const std::wstring &path);
+    const ImageTexture &CachedUiImage(const std::wstring &path);
 
     TextTexture RasterizeText(const std::wstring &text);
     void Triangle(Point a, Point b, Point c, Color ca, Color cb, Color cc);

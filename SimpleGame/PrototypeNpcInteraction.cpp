@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -246,7 +247,8 @@ void PrototypeWorld::DrawInteractionHud()
     if (m_dialogueNpc)
     {
         const float y = h - 310 * u;
-        m_renderer.Rect(24 * u, y, w - 48 * u, 142 * u, {.035f, .045f, .06f, .97f});
+        if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_dialogue_panel,24*u,y,w-48*u,142*u,u))
+            m_renderer.Rect(24*u,y,w-48*u,142*u,{.035f,.045f,.06f,.97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
@@ -255,7 +257,9 @@ void PrototypeWorld::DrawInteractionHud()
     else if (CanEnterDimensionPortal())
     {
         m_renderer.Rect(24 * u, h - 220 * u, w - 48 * u, 40 * u, {.035f, .07f, .11f, .96f});
-        m_renderer.Text(40 * u, h - 213 * u, L"F 수정동굴 진입", {.55f, .82f, 1, 1}, 18 * u, w - 80 * u);
+        UiAssets::Draw(m_renderer,UiAssets::Asset::ui_interaction_keycap,24*u,h-220*u,40*u,40*u,u);
+        m_renderer.Text(38*u,h-213*u,L"F",{.9f,.9f,.85f,1},18*u,20*u);
+        m_renderer.Text(72 * u, h - 213 * u, L"수정동굴 진입", {.55f, .82f, 1, 1}, 18 * u, w - 104 * u);
     }
     else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0 && !NearExchange() && !m_inventoryOpen)
     {

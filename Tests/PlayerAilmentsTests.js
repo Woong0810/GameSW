@@ -100,7 +100,8 @@ assert.equal(torchRadius,12); assert.ok(illuminate(0)>1.5); assert.ok(illuminate
 assert.equal(illuminate(torchRadius),0); assert.equal(illuminate(20),0);
 assert.ok(scene.includes('projected.color.r += 1.6f * gain') && scene.includes('if (light > 0)'));
 for(const code of [scene,world,cave]) assert.ok(code.includes('TorchIllumination('));
-assert.ok(hit.includes('m_renderer.Rect(36, 119, width * satiety / 100.f'));
+assert.ok(hit.includes('UiAssets::Asset::ui_bar_fill_satiety,36,119,width,14,satiety/100.f'));
+assert.ok(hit.includes('DrawUiStatusIcons(36,160,18)'));
 for(const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxproj.filters']) assert.ok(read(file).includes('PlayerAilments.h'));
 for(const name of ['PlayerAilments.h','PlayerInventory.h','PlayerInventory.cpp','PrototypeWorld.h',
     'PrototypePlayerHit.cpp','PrototypeCrystalCave.cpp','PrototypeWorld.cpp','PrototypeScene.cpp','PrototypeEconomy.cpp']) {

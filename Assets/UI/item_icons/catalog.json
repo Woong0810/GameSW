@@ -32,6 +32,13 @@
     "count": 15,
     "role": "Retained common assets referenced by ui_skin/v002; obsolete layout PNGs deleted."
   },
+  "runtime_integration": {
+    "project_relative_generator": "Tools/UiAssets/prepare.py",
+    "project_relative_config": "Tools/UiAssets/integration.json",
+    "project_relative_manifest": "SimpleGame/Assets/UI/runtime/manifest.json",
+    "active_and_ui_only": true,
+    "preserve_source_images": true
+  },
   "legacy_ui_cleanup": {
     "record": "ui_skin/cleanup_record.json",
     "deleted_image_count": 16,

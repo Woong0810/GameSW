@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "source_root": "Assets/UI/item_icons",
+  "runtime_root": "SimpleGame/Assets/UI/runtime",
+  "generated_header": "SimpleGame/UiAssets.generated.h",
+  "alpha_threshold": 8,
+  "icon_size": 128,
+  "icon_padding": 6,
+  "skin_scale": 2,
+  "size_overrides": {
+    "ui_hover_tooltip": [720, 768],
+    "ui_map_frame": [1024, 1024]
+  },
+  "nine_slice_borders": {
+    "ui_hover_tooltip": 10,
+    "ui_dialogue_panel": 12,
+    "ui_hud_status_panel": 10,
+    "ui_message_log_panel": 10,
+    "ui_map_frame": 14,
+    "ui_notification_banner": 10,
+    "ui_button_normal": 7,
+    "ui_button_hover": 7,
+    "ui_button_pressed": 7,
+    "ui_button_disabled": 7,
+    "ui_interaction_keycap": 5,
+    "ui_resource_bar_frame": 3
+  },
+  "normalized_state_groups": [
+    ["ui_bag_slot_normal", "ui_bag_slot_hover"],
+    ["ui_shop_slot_normal", "ui_shop_slot_hover"],
+    ["ui_equipment_slot_normal", "ui_equipment_slot_hover"],
+    ["ui_stat_toggle_normal", "ui_stat_toggle_hover"],
+    ["ui_trade_tab_inactive", "ui_trade_tab_active"],
+    ["ui_button_normal", "ui_button_hover", "ui_button_pressed", "ui_button_disabled"]
+  ],
+  "integration_sources": [
+    "INVENTORY_UI.md",
+    "SimpleGame/InventoryUiLayout.h",
+    "SimpleGame/TownServiceUi.h",
+    "SimpleGame/PrototypeInventoryHud.cpp",
+    "SimpleGame/PrototypeEconomy.cpp",
+    "SimpleGame/UiAssets.h",
+    "SimpleGame/PrototypeUiImage.cpp",
+    "SimpleGame/PrototypeRenderer.h",
+    "SimpleGame/PrototypePlayerHit.cpp",
+    "SimpleGame/PrototypeShield.cpp",
+    "SimpleGame/PrototypeCrystalCave.cpp",
+    "SimpleGame/PrototypeNpcInteraction.cpp",
+    "SimpleGame/SimpleGame.cpp",
+    "SimpleGame/SimpleGame.vcxproj"
+  ],
+  "deferred": {
+    "ui_bar_fill_stamina": "Asset prepared and registered; current stamina expenditure/recovery is unimplemented. Do not display a fabricated current-stamina ratio."
+  }
+}

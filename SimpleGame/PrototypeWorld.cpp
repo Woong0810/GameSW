@@ -223,6 +223,7 @@ void PrototypeWorld::Pointer(int x, int y)
 void PrototypeWorld::PointerOutside()
 {
     m_pointerValid = false;
+    m_pointerLeftDown = false;
 }
 
 void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)

@@ -1,0 +1,57 @@
+// Renderer geometry expression/source-contract audit; no OpenGL or C++ execution.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = name => fs.readFileSync(`SimpleGame/${name}`, 'utf8');
+const image = read('PrototypeUiImage.cpp');
+const hud = read('PrototypeInventoryHud.cpp');
+const economy = read('PrototypeEconomy.cpp');
+const renderHeader = read('PrototypeRenderer.h');
+const widget = read('UiAssets.h');
+const input = read('SimpleGame.cpp');
+const single = image.slice(image.indexOf('bool PrototypeRenderer::UiImage('),image.indexOf('bool PrototypeRenderer::UiNineSlice('));
+const rhs = single.match(/const float right = ([^;]+);/)[1];
+for(const portion of [0,.001,.1,.25,.5,.9,1])
+    for(const w of [1,10,280,320,1920]) {
+        const x=17.25;
+        const right=Function('x','w','portion',`return ${rhs};`)(x,w,portion);
+        assert.ok(Math.abs(right-x-w*portion) < 1e-9);
+    }
+assert.ok(single.includes('vertex(right, y, portion, 0)'));
+assert.ok(single.includes('vertex(right, y + h, portion, 1)'));
+assert.ok(single.includes('if (portion == 0)') && single.includes('!std::isfinite(portion)'));
+assert.ok(image.includes('const auto &texture = CachedUiImage(path)'));
+assert.equal((image.match(/LoadUiImage\(path\)/g)||[]).length,1,'one shared load/cache entry path');
+assert.ok(image.includes('m_uiImages.emplace(path, texture)'), 'failed loads are negatively cached');
+assert.ok(image.includes('glGenerateMipmap(GL_TEXTURE_2D)'));
+const nine = image.slice(image.indexOf('bool PrototypeRenderer::UiNineSlice('));
+for(const width of [1,2,20,44,360,1920])
+    for(const height of [1,2,14,28,44,384,1080]) {
+        const border=10, sourceBorder=20, texture={width:720,height:768}, x=3,y=7;
+        const evaluate = expr => Function('border','sourceBorder','width','height','texture','x','y','bx','by','su','sv',
+            `return ${expr.replace(/\(std::min\)/g,'Math.min').replace(/(\d+(?:\.\d*)?)f\b/g,'$1')};`);
+        const dimensions = nine.match(/const float bx = ([^,]+\([^;]+?\)), by = ([^;]+);/);
+        assert.ok(dimensions);
+        const bx=evaluate(dimensions[1])(border,sourceBorder,width,height,texture,x,y);
+        const by=evaluate(dimensions[2])(border,sourceBorder,width,height,texture,x,y);
+        const arrays=nine.match(/const float xs\[\] = \{([^}]+)\};\s*const float ys\[\] = \{([^}]+)\};/);
+        const xs=evaluate(`[${arrays[1]}]`)(border,sourceBorder,width,height,texture,x,y,bx,by);
+        const ys=evaluate(`[${arrays[2]}]`)(border,sourceBorder,width,height,texture,x,y,bx,by);
+        for(const axis of [xs,ys]) for(let i=1;i<4;++i) assert.ok(axis[i]>=axis[i-1]);
+        assert.equal(xs.at(-1)-xs[0],width);assert.equal(ys.at(-1)-ys[0],height);
+        assert.ok(xs[1]-xs[0] <= border && ys[1]-ys[0] <= border);
+    }
+for(const asset of ['ui_inventory_window','ui_stats_detail_overlay','ui_hover_tooltip',
+    'ui_bag_slot_normal','ui_bag_slot_hover','ui_equipment_slot_normal','ui_equipment_slot_hover',
+    'ui_shop_slot_normal','ui_shop_slot_hover','ui_close_tab_button','ui_stat_toggle_normal','ui_stat_toggle_hover'])
+    assert.ok(hud.includes(`Asset::${asset}`),asset);
+for(const asset of ['ui_shop_window','ui_repair_window','ui_exchange_window','ui_message_log_panel',
+    'ui_trade_tab_active','ui_trade_tab_inactive','ui_button_normal','ui_button_hover','ui_button_pressed','ui_button_disabled'])
+    assert.ok(economy.includes(`Asset::${asset}`),asset);
+assert.ok(widget.includes('ratio = std::isfinite(ratio)'));
+assert.ok(widget.includes('tint, ratio, true'));
+assert.ok(input.includes('world->PointerButton(state == GLUT_DOWN)'));
+assert.ok(read('PrototypeWorld.cpp').includes('m_pointerLeftDown = false'));
+assert.ok(renderHeader.includes('Color tint = {1, 1, 1, 1}, float portion = 1.f, bool stretch = false'));
+assert.ok(!read('PrototypePlayerHit.cpp').includes('ui_bar_fill_stamina'), 'no fabricated stamina resource');
+assert.ok(read('SimpleGame.vcxproj').includes('$(ProjectDir)Assets\\UI\\runtime\\*.png'));
+console.log('UI asset render audit passed: clipped-fill expressions, bounded nine-slice geometry, cached image paths, states and build-copy contracts. C++/OpenGL/game not executed.');

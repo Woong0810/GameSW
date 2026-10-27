@@ -1,0 +1,1671 @@
+{
+  "schema_version": 1,
+  "source_catalog": "Assets/UI/item_icons/catalog.json",
+  "assets": [
+    {
+      "id": "item_potion_minor",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_potion_minor.png",
+      "source_sha256": "e69c5cbb02e8d5da8ec27d8649f9ed6e35d7237f89216978f99a2b7b23625fb6",
+      "binding": "TownGoods::Id::MinorPotion",
+      "category": "items",
+      "crop_box": [
+        306,
+        110,
+        981,
+        1101
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_potion_minor.png",
+      "sha256": "a2fdfac726e15745e8742b9b4a47fdca784324fe5cf99cd7c184a472aa1be6c6"
+    },
+    {
+      "id": "item_potion_standard",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_potion_standard.png",
+      "source_sha256": "4a84b9effc1d170c8d64b66f687c8f6591131cf99703e3df6abf99179bead1a9",
+      "binding": "TownGoods::Id::StandardPotion",
+      "category": "items",
+      "crop_box": [
+        228,
+        67,
+        1027,
+        1188
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_potion_standard.png",
+      "sha256": "fdc0772748716e80414dc905b71a6e2f73b3f1d3db60b4ddf499d82523f0bca9"
+    },
+    {
+      "id": "item_potion_high",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_potion_high.png",
+      "source_sha256": "06acee4647f70a4d19b7b7f9c8de13c02b01386a283c36d65f9977e5b661e5c0",
+      "binding": "TownGoods::Id::HighPotion",
+      "category": "items",
+      "crop_box": [
+        161,
+        48,
+        1092,
+        1186
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_potion_high.png",
+      "sha256": "66a253e155800379e02c92c9b1fc75dbdbf48bf0d6877c50119acd117ce41621"
+    },
+    {
+      "id": "item_rock_bread",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_rock_bread.png",
+      "source_sha256": "15bccef7a15a9ccc08f10c643e9f849285bab3a4c9f588b1b1ff186e00e2a436",
+      "binding": "TownGoods::Id::RockBread",
+      "category": "items",
+      "crop_box": [
+        65,
+        136,
+        1202,
+        1127
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_rock_bread.png",
+      "sha256": "a29a528a99d39645dedfc9aa417d8c4c807c5683e9d98e97a97158f62b28d25b"
+    },
+    {
+      "id": "item_jerky",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_jerky.png",
+      "source_sha256": "90e32d01241c358cfb06921c811f481fbae78568f53c522baa7b40493333406e",
+      "binding": "TownGoods::Id::Jerky",
+      "category": "items",
+      "crop_box": [
+        166,
+        59,
+        1117,
+        1193
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_jerky.png",
+      "sha256": "a95c97cbcf17a284e7a42993db5d0f71e4d9f8e5cca902e3264d33966ead1ed8"
+    },
+    {
+      "id": "item_herb",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_herb.png",
+      "source_sha256": "695091956d567dd6c45ed96a5dd9fc3404462bcdfb9814863b21cccf09d61485",
+      "binding": "TownGoods::Id::Herb",
+      "category": "items",
+      "crop_box": [
+        205,
+        34,
+        1209,
+        1191
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_herb.png",
+      "sha256": "eb450f9217b8d3b3c56ea96631c28b405c724b0b096bedcd4ba36fe03e9a8b1c"
+    },
+    {
+      "id": "item_bandage",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_bandage.png",
+      "source_sha256": "870a88ebb05dba1b1287e1fbdf168d69f9eb4f80635f126a78db33a9278fa18e",
+      "binding": "TownGoods::Id::Bandage",
+      "category": "items",
+      "crop_box": [
+        79,
+        127,
+        1221,
+        1182
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_bandage.png",
+      "sha256": "1f1b641243dda92c246be847caaf0169abcf49b63e30729f0afeccdae589242a"
+    },
+    {
+      "id": "item_magic_torch_lit",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_magic_torch_lit.png",
+      "source_sha256": "066e76a41363f8c71c03d5e869c7de72a4bb9ec283f5cb07566826de47a0d6e0",
+      "binding": "TownGoods::Id::MagicTorch / lit",
+      "category": "items",
+      "crop_box": [
+        88,
+        52,
+        1217,
+        1198
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_magic_torch_lit.png",
+      "sha256": "1007d38a93e77904db127bc650995335c8fc9ad48f6017a56d122403411313fd"
+    },
+    {
+      "id": "item_compass",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_compass.png",
+      "source_sha256": "239ebb455cba48a5d7197c46e41267bf965510fbdf7d5ad54ec42fe7a8a6122b",
+      "binding": "TownGoods::Id::Compass",
+      "category": "items",
+      "crop_box": [
+        149,
+        58,
+        1136,
+        1175
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_compass.png",
+      "sha256": "b6e64146627043b118c5e6d0ec4b0f9073511a42fa235c5ec5109a38fd1a583c"
+    },
+    {
+      "id": "item_pocket_watch",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_pocket_watch.png",
+      "source_sha256": "d204477811fafc3c5239db58c53791d6284f20df3cb9aa2993eddfce64ac7202",
+      "binding": "TownGoods::Id::PocketWatch",
+      "category": "items",
+      "crop_box": [
+        48,
+        24,
+        1223,
+        1217
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_pocket_watch.png",
+      "sha256": "32f71d8da45f7a242fc1f5bfcb0fb9a08379f66f5d56aaae8b9100e01a65f28a"
+    },
+    {
+      "id": "gear_steel_axe",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_axe.png",
+      "source_sha256": "1c37fe72a3082a4ce6b70cdbe968b708ffefa3affed28fc8240e6dd454f33c65",
+      "binding": "PlayerStatus::GearId::Axe",
+      "category": "equipment",
+      "crop_box": [
+        37,
+        59,
+        1238,
+        1206
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_axe.png",
+      "sha256": "b29b2ee1c9bf0fba32ac0b9cc67ce847c9798a5000123b5ff2dc9d0c227f8488"
+    },
+    {
+      "id": "gear_steel_mace",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_mace.png",
+      "source_sha256": "dfcc39c4bd2740ec1e12b96a6ecec157bf5b25052c4345d7c756187f39b667b1",
+      "binding": "PlayerStatus::GearId::Mace",
+      "category": "equipment",
+      "crop_box": [
+        81,
+        66,
+        1222,
+        1185
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_mace.png",
+      "sha256": "59fd013d4f4dafa8bd2b43e5c72e8b81da0fa9a869c48c43c5d1d51c3624c65a"
+    },
+    {
+      "id": "gear_steel_hammer",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_hammer.png",
+      "source_sha256": "9d6dd77d98b715fc01b8a004bc0afa8fed25eb7a38342193dc98d52eba430b29",
+      "binding": "PlayerStatus::GearId::Hammer",
+      "category": "equipment",
+      "crop_box": [
+        103,
+        56,
+        1201,
+        1202
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_hammer.png",
+      "sha256": "3e5a3c51a33f2de31351461df1e78853073bd9732fc0d11daac929471ba68111"
+    },
+    {
+      "id": "gear_steel_sword",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_sword.png",
+      "source_sha256": "a90807c0091d9571fa09353f5d1931ff291237668cff42f77c4a1283963c3a14",
+      "binding": "PlayerStatus::GearId::Sword",
+      "category": "equipment",
+      "crop_box": [
+        67,
+        49,
+        1220,
+        1205
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_sword.png",
+      "sha256": "747741495204e160c9c9a69cd2adae7ad229c2e07fa2c413cc0d3ad17037407f"
+    },
+    {
+      "id": "gear_steel_spear",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_spear.png",
+      "source_sha256": "eaf6c5026233b292b20fb75d9e487d4fa25b3fd5a8497bce3591d79100f12749",
+      "binding": "PlayerStatus::GearId::Spear",
+      "category": "equipment",
+      "crop_box": [
+        34,
+        22,
+        1233,
+        1233
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_spear.png",
+      "sha256": "fb87a1b83cb3818cab80f139640df0aa3c1a8cd7441e4a2fb56472ff0ae4a91e"
+    },
+    {
+      "id": "gear_iron_shield",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_iron_shield.png",
+      "source_sha256": "899f6d48e7ad2722204dad15d70a1b28732653e023231bb4ffd0cf6376be4d89",
+      "binding": "PlayerStatus::GearId::IronShield",
+      "category": "equipment",
+      "crop_box": [
+        275,
+        33,
+        993,
+        1194
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_iron_shield.png",
+      "sha256": "0657a1899c56cf93ae0af741fba67127a5ebf65a49d05391d92d9d823ddc90f0"
+    },
+    {
+      "id": "gear_steel_shield",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/equipment/gear_steel_shield.png",
+      "source_sha256": "812b0a0c8d31f23efa996ad910b527a3ce4cdaa2f198f08c7ca036fef9622df4",
+      "binding": "PlayerStatus::GearId::SteelShield",
+      "category": "equipment",
+      "crop_box": [
+        295,
+        29,
+        995,
+        1227
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "gear_steel_shield.png",
+      "sha256": "d8da6bc64b7dd6aa529d336560fcd45655c7598fa04d8efbf788ea2cdbdacb30"
+    },
+    {
+      "id": "item_magic_torch_unlit",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/items/item_magic_torch_unlit.png",
+      "source_sha256": "228460fd5d9b2a7f7b26de7913a35facb456dcfbe15e72d1232de252ec44ddcf",
+      "binding": "TownGoods::Id::MagicTorch / unlit",
+      "category": "items",
+      "crop_box": [
+        88,
+        108,
+        1219,
+        1198
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "item_magic_torch_unlit.png",
+      "sha256": "0f3f49491cc4f580887a4adac89b5dfeb2d6fa690fb7f3c4ea443271819ec169"
+    },
+    {
+      "id": "currency_magic_stone",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/currency/currency_magic_stone.png",
+      "source_sha256": "b7549e9ed2618c4e75716678935031d14596ef1aaf1e16e52e867886794080a3",
+      "binding": "MagicStoneItem / grades 1–9 shared",
+      "category": "currency",
+      "crop_box": [
+        264,
+        68,
+        1075,
+        1199
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "currency_magic_stone.png",
+      "sha256": "3a662163e5e08fca800775630057c4fc5a8cebebd9912a25dc60c0703d36e500"
+    },
+    {
+      "id": "currency_stone_wallet",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/currency/currency_stone_wallet.png",
+      "source_sha256": "80d957431cec99a1fd9bc012010fa1e9c0b9530d5e155e551a649ca046acedca",
+      "binding": "PlayerInventory::Stones",
+      "category": "currency",
+      "crop_box": [
+        79,
+        89,
+        1181,
+        1130
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "currency_stone_wallet.png",
+      "sha256": "3b0fa8e8ad2b99a71042bb93a5c61011e5744dfe4365abaa201c998995028ac3"
+    },
+    {
+      "id": "slot_head",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_head.png",
+      "source_sha256": "2a26be528899192426470b39e208d6bbd8ac7278e638cf8e987d0d467dad693c",
+      "binding": "equipment slot 0",
+      "category": "slots",
+      "crop_box": [
+        288,
+        239,
+        967,
+        985
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_head.png",
+      "sha256": "6ff18629bd4442049eed50390764f48c718127e92e2129b3cc4d55214d225924"
+    },
+    {
+      "id": "slot_body",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_body.png",
+      "source_sha256": "41f7b9263d706d53362871b9ae3d8a030586eba3249942d49b083098db4e417b",
+      "binding": "equipment slot 1",
+      "category": "slots",
+      "crop_box": [
+        259,
+        207,
+        995,
+        1041
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_body.png",
+      "sha256": "d945b9ff9f2a4c0e72d6b15569b18f053c9be61ee9606453bd4cf4e65c7e39f1"
+    },
+    {
+      "id": "slot_hands",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_hands.png",
+      "source_sha256": "33476e8b16b7e183d23b62b8cfeaf1b43fad83937ee1360d12d5e286a3e285b8",
+      "binding": "equipment slot 2",
+      "category": "slots",
+      "crop_box": [
+        293,
+        168,
+        936,
+        1069
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_hands.png",
+      "sha256": "56bcf5fb6f6bf13a7fb0d757a04782ee6c306f59762790b4af4cab2ed74b0a68"
+    },
+    {
+      "id": "slot_main_hand",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_main_hand.png",
+      "source_sha256": "6e84081dfe51fc01513ffaf4c17220dd3f8eb06aea6378bde2fa1541fb8aeda8",
+      "binding": "equipment slot 3",
+      "category": "slots",
+      "crop_box": [
+        96,
+        88,
+        1181,
+        1175
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_main_hand.png",
+      "sha256": "72bdb187cf8b940d67afb1fae4b658380eb4f30ebace9808c0cfa46ad7e66dbd"
+    },
+    {
+      "id": "slot_feet",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_feet.png",
+      "source_sha256": "c1d0e28a53c64c33a698371f9154ee095acab09767384f7257da0d86e154bcdc",
+      "binding": "equipment slot 4",
+      "category": "slots",
+      "crop_box": [
+        314,
+        296,
+        997,
+        975
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_feet.png",
+      "sha256": "6e227366895c93c2e25319695654d6c558ee0673f807b1652e0d776186e61fef"
+    },
+    {
+      "id": "slot_off_hand",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_off_hand.png",
+      "source_sha256": "b5af8e71086b74d5ca61bdf65f625a2610e2800a2f4c9f6e0206318db8c7c8e1",
+      "binding": "equipment slot 5",
+      "category": "slots",
+      "crop_box": [
+        280,
+        207,
+        976,
+        1048
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_off_hand.png",
+      "sha256": "1ff5b2e9f0870cc0556da904cffe10ae5ee73fe11fb938224fadacc0fb9e24a1"
+    },
+    {
+      "id": "slot_necklace",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_necklace.png",
+      "source_sha256": "85512635a3f6f6a8c6e2a51880963d280cdcf32aad2e17dd8205699e3b368fc4",
+      "binding": "equipment slot 6",
+      "category": "slots",
+      "crop_box": [
+        234,
+        125,
+        1019,
+        1129
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_necklace.png",
+      "sha256": "5a163beb6acd32dfd903c6529a4fe030b07b853fbe18564fab6bf0186eda92ea"
+    },
+    {
+      "id": "slot_ring",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_ring.png",
+      "source_sha256": "e2d074ae9ea7d5c8491984c5cac2f15674f347c40e77fab377f874cf1f8f38f1",
+      "binding": "equipment slots 7,8",
+      "category": "slots",
+      "crop_box": [
+        334,
+        310,
+        939,
+        965
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_ring.png",
+      "sha256": "a1042a6382887ca52fef511bf299614a65f34cb20cea17388df4f85169c1cdcd"
+    },
+    {
+      "id": "slot_accessory",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/slots/slot_accessory.png",
+      "source_sha256": "3465daf5e7982b3c5bb01c92c26834135d1705c247c2dd2d79908edd8b558975",
+      "binding": "equipment slots 9,10,11",
+      "category": "slots",
+      "crop_box": [
+        397,
+        194,
+        994,
+        1063
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "slot_accessory.png",
+      "sha256": "64c34bc9d966f22792c79e2d0eb945d835c30a6a517a0135c0b196ba9666f14b"
+    },
+    {
+      "id": "status_bleeding",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/status/status_bleeding.png",
+      "source_sha256": "e8def333cae2e371b6e702a63738bc91aa14ab0175cb6147a814cf6198b61dfe",
+      "binding": "PlayerAilments::Kind::Bleeding",
+      "category": "status",
+      "crop_box": [
+        298,
+        132,
+        952,
+        1080
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "status_bleeding.png",
+      "sha256": "f27246652c65a023e5fd7794e9ded0259e2245c220cf80c5124154bdc3ba8859"
+    },
+    {
+      "id": "status_paralytic_poison",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/status/status_paralytic_poison.png",
+      "source_sha256": "61328d25bf1cca191be94933f74dc60e086f4ff21a98e20d986c3052e6963b57",
+      "binding": "PlayerAilments::Kind::ParalyticPoison",
+      "category": "status",
+      "crop_box": [
+        288,
+        124,
+        983,
+        1108
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "status_paralytic_poison.png",
+      "sha256": "31a1ffe7c76463c4227d1c03b89cd4527f1e3e68594ede69d4e679d36d091935"
+    },
+    {
+      "id": "status_hunger",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/status/status_hunger.png",
+      "source_sha256": "2d235807f847da1718a3f398fb19d49d87dcde81365fe077379ad2a047f9544e",
+      "binding": "PlayerSurvival::Hunger",
+      "category": "status",
+      "crop_box": [
+        173,
+        268,
+        1081,
+        1057
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "status_hunger.png",
+      "sha256": "87f8ed0107db674e4b07f51776b361d9639db70e9073de5c11e838b3aef26859"
+    },
+    {
+      "id": "status_broken_equipment",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/status/status_broken_equipment.png",
+      "source_sha256": "a874ff2931a0fc65c44b4b29a4cf9be5506ba6413f0e080a1c110f1cad79b5a4",
+      "binding": "equipment durability zero",
+      "category": "status",
+      "crop_box": [
+        104,
+        89,
+        1141,
+        1168
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "status_broken_equipment.png",
+      "sha256": "99267e339e3cb0468e14fed03040b5a1e02d524b06d2b7fafa40cb0ffb8915e8"
+    },
+    {
+      "id": "shop_food",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/shops/shop_food.png",
+      "source_sha256": "f0021cb6760780cb32bb2032d2c1ad4d5cc94d62a3350754569b33e85fa47c01",
+      "binding": "ShopKind::Food",
+      "category": "shops",
+      "crop_box": [
+        94,
+        35,
+        1204,
+        1187
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "shop_food.png",
+      "sha256": "d3f9559cdef08efc2341371412355d671147a821b475953c079bce9eede0663e"
+    },
+    {
+      "id": "shop_supplies",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/shops/shop_supplies.png",
+      "source_sha256": "45fbc49de5761d58b252a02fd285c66cda61a172dfe535ea0b1f3369f1c425c4",
+      "binding": "ShopKind::Supplies",
+      "category": "shops",
+      "crop_box": [
+        59,
+        134,
+        1218,
+        1158
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "shop_supplies.png",
+      "sha256": "d4916f3d7ef218576bb5549de0ce162bcf5a84c55a0b8f407bb4d35fac7c6714"
+    },
+    {
+      "id": "shop_magic",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/shops/shop_magic.png",
+      "source_sha256": "3ff0de1749ab80ca021f701da46661f5c030a57918cf540c7c4771a78e25e401",
+      "binding": "ShopKind::Magic",
+      "category": "shops",
+      "crop_box": [
+        126,
+        71,
+        1187,
+        1189
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "shop_magic.png",
+      "sha256": "e3b9d3239f7d2779db28230950d03472ec7dd6da87172327b33b6273bf5ba398"
+    },
+    {
+      "id": "shop_equipment",
+      "pack": "item_icons",
+      "version": "v001",
+      "source": "Assets/UI/item_icons/v001/shops/shop_equipment.png",
+      "source_sha256": "3d8b5f59139617553ca980013b93606789cd90213c9ec8414d25df4e1ecdb0e1",
+      "binding": "ShopKind::Equipment",
+      "category": "shops",
+      "crop_box": [
+        39,
+        58,
+        1235,
+        1197
+      ],
+      "runtime_size": [
+        128,
+        128
+      ],
+      "file": "shop_equipment.png",
+      "sha256": "7faa61c46a7767c3c5eb4d4d9e31dc8e8ff7530a9e21e2daf84c2509cf9763e5"
+    },
+    {
+      "id": "ui_inventory_window",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_inventory_window.png",
+      "source_sha256": "d525d3e82f8183b6bc858bb8e3e8e29eb2bada0c7e06c3097ecdc01646b0f9ce",
+      "binding": "InventoryUi::Layout::Width/Height; single centered or paired left",
+      "category": "panels",
+      "crop_box": [
+        43,
+        83,
+        1298,
+        1057
+      ],
+      "runtime_size": [
+        1256,
+        1100
+      ],
+      "file": "ui_inventory_window.png",
+      "sha256": "c776e8c4c1ebcc1863037f81e95ad3d10010f076b99a34fa60c42a18d3ae447f",
+      "logical_size": [
+        628,
+        550
+      ],
+      "layout_alignment": {
+        "source_x": [
+          0,
+          729,
+          739,
+          1255
+        ],
+        "source_y": [
+          0,
+          98,
+          104,
+          974
+        ],
+        "target_x": [
+          0,
+          680,
+          708,
+          1256
+        ],
+        "target_y": [
+          0,
+          84,
+          96,
+          1100
+        ]
+      }
+    },
+    {
+      "id": "ui_stats_detail_overlay",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_stats_detail_overlay.png",
+      "source_sha256": "42f309b191604a316698e3f4c013480c9b21cecc0e9ebe60472253fcd493455f",
+      "binding": "InventoryUi::Layout::Details at x8 y150; max 10 text rows",
+      "category": "panels",
+      "crop_box": [
+        82,
+        64,
+        1050,
+        1324
+      ],
+      "runtime_size": [
+        648,
+        796
+      ],
+      "file": "ui_stats_detail_overlay.png",
+      "sha256": "df9e95b931303d79fb9889723c1d67d3f6f9712fd7eb1c8f05cfd6d69784288e",
+      "logical_size": [
+        324,
+        398
+      ]
+    },
+    {
+      "id": "ui_shop_window",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_shop_window.png",
+      "source_sha256": "3ebca4d1c301be410c204677d4e9aae826620fcd67a002cc9247e83eea9c6b24",
+      "binding": "TownServiceUi::Panel; buys/sells through 20 icon cells, no confirm",
+      "category": "panels",
+      "crop_box": [
+        58,
+        24,
+        1157,
+        1270
+      ],
+      "runtime_size": [
+        1032,
+        1100
+      ],
+      "file": "ui_shop_window.png",
+      "sha256": "291c6cbf7ee27553704f4bdfc8c669d0003ebafd8d0f4b706fd28084df25d232",
+      "logical_size": [
+        516,
+        550
+      ]
+    },
+    {
+      "id": "ui_repair_window",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_repair_window.png",
+      "source_sha256": "eb737e1bb559f869edcc9cac9a1a255f8f7f525b3e73460a1af323e2f24187e7",
+      "binding": "DrawTownService repair; two equipped item icons only, direct click",
+      "category": "panels",
+      "crop_box": [
+        65,
+        51,
+        1152,
+        1240
+      ],
+      "runtime_size": [
+        1032,
+        1100
+      ],
+      "file": "ui_repair_window.png",
+      "sha256": "0f9f8361e304b7828b93e2d5aba4cd2601d2e30cc339a11ce7515e76db46c7f4",
+      "logical_size": [
+        516,
+        550
+      ]
+    },
+    {
+      "id": "ui_exchange_window",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_exchange_window.png",
+      "source_sha256": "3f461b9e40a1f3854785addacc3d5e67bcade235c16d9513db34e646126bb53f",
+      "binding": "DrawTownService exchange; AllStones at y88 and Confirm at y324",
+      "category": "panels",
+      "crop_box": [
+        29,
+        26,
+        1185,
+        1256
+      ],
+      "runtime_size": [
+        1032,
+        1100
+      ],
+      "file": "ui_exchange_window.png",
+      "sha256": "c85c13cd26801bd00ba7e70bfb498d223fcd5c7e702793ff6f63498b4cc5f9d0",
+      "logical_size": [
+        516,
+        550
+      ]
+    },
+    {
+      "id": "ui_hover_tooltip",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/panels/ui_hover_tooltip.png",
+      "source_sha256": "b72e1f2b4f535c96453cf88935f67420ac82ded2bb82cc990077adb7b7a91704",
+      "binding": "DrawUiTooltip: width360; height24+20*wrappedRows; max18 rows",
+      "category": "panels",
+      "crop_box": [
+        97,
+        78,
+        1116,
+        1220
+      ],
+      "runtime_size": [
+        720,
+        768
+      ],
+      "file": "ui_hover_tooltip.png",
+      "sha256": "76357cbdbb1082c751ff8d2657d85ea9e8ced7b738ccdaa1aa8f34bde5d99455",
+      "logical_size": [
+        360,
+        384
+      ]
+    },
+    {
+      "id": "ui_bag_slot_normal",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_bag_slot_normal.png",
+      "source_sha256": "93369499ba0227ff315d8b2e8f63b5150c9b65b1ff6ba1f930621c3e9426c0c5",
+      "binding": "InventoryUi::Layout::Item; 5 columns × 4 rows",
+      "category": "controls",
+      "crop_box": [
+        246,
+        246,
+        1006,
+        1005
+      ],
+      "runtime_size": [
+        88,
+        88
+      ],
+      "file": "ui_bag_slot_normal.png",
+      "sha256": "0f51c04b696a220330d3af3921552853cc5175506a1b4040710ef263aa754577",
+      "logical_size": [
+        44,
+        44
+      ]
+    },
+    {
+      "id": "ui_bag_slot_hover",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_bag_slot_hover.png",
+      "source_sha256": "40a6b874c96fce1c27b856254ea4ef94d3fa76327aaa70ff28f692d5aac89a6b",
+      "binding": "DrawInventoryItem hovered; immediate use/equip, not row selection",
+      "category": "controls",
+      "crop_box": [
+        245,
+        245,
+        1006,
+        1004
+      ],
+      "runtime_size": [
+        88,
+        88
+      ],
+      "file": "ui_bag_slot_hover.png",
+      "sha256": "d17607c374331eb943bfa3289369b3040f557a0737c4c1ac9b8e5be44d669011",
+      "logical_size": [
+        44,
+        44
+      ]
+    },
+    {
+      "id": "ui_shop_slot_normal",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_shop_slot_normal.png",
+      "source_sha256": "ac46dade91f05629f80083d315a5123b1ce90f7741ff064207c5378364f19f23",
+      "binding": "TownServiceUi::Item; 20 shop cells or first 2 repair cells",
+      "category": "controls",
+      "crop_box": [
+        51,
+        121,
+        1351,
+        996
+      ],
+      "runtime_size": [
+        160,
+        128
+      ],
+      "file": "ui_shop_slot_normal.png",
+      "sha256": "df60c6bde44b38844864eb39996ca6c6b536a64b0c1a7e11f23c7e1ca57ca85c",
+      "logical_size": [
+        80,
+        64
+      ]
+    },
+    {
+      "id": "ui_shop_slot_hover",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_shop_slot_hover.png",
+      "source_sha256": "05b140d81cd9edd30889dda3b469d20c91927f6bb8b90ccc18701de1ceb0d877",
+      "binding": "DrawInventoryItem hovered stock/repair, click performs action",
+      "category": "controls",
+      "crop_box": [
+        52,
+        121,
+        1351,
+        997
+      ],
+      "runtime_size": [
+        160,
+        128
+      ],
+      "file": "ui_shop_slot_hover.png",
+      "sha256": "1973f2e6308eb85d9a49de9277b8d23782aba2d30a16169fd9c07d194ff1e6ce",
+      "logical_size": [
+        80,
+        64
+      ]
+    },
+    {
+      "id": "ui_equipment_slot_normal",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_equipment_slot_normal.png",
+      "source_sha256": "52f8c1785b0b471a70d1fcc674c67fa410d78e0eda8c9ffa63bcd875aae01df8",
+      "binding": "InventoryUi::Layout::EquipmentSlot; 12 portrait-side cells",
+      "category": "controls",
+      "crop_box": [
+        47,
+        147,
+        1318,
+        974
+      ],
+      "runtime_size": [
+        104,
+        88
+      ],
+      "file": "ui_equipment_slot_normal.png",
+      "sha256": "a2c5480844fb4410d01ebf4542aa3d0c926ef587932451cf7db534b114585929",
+      "logical_size": [
+        52,
+        44
+      ]
+    },
+    {
+      "id": "ui_equipment_slot_hover",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_equipment_slot_hover.png",
+      "source_sha256": "265a7a708a6ddf755b81cbab57d92164f01b708e2edb9b53efcc747cc1e68364",
+      "binding": "EquipmentSlot hovered; click unequips, tooltip details",
+      "category": "controls",
+      "crop_box": [
+        47,
+        144,
+        1318,
+        975
+      ],
+      "runtime_size": [
+        104,
+        88
+      ],
+      "file": "ui_equipment_slot_hover.png",
+      "sha256": "2350cc6b9a29d889b4e7db132986e5a3d970c14da34d5d94c5e874fe0fea3593",
+      "logical_size": [
+        52,
+        44
+      ]
+    },
+    {
+      "id": "ui_trade_tab_inactive",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_trade_tab_inactive.png",
+      "source_sha256": "b06ec5d6e0664a541d64a482300e13381957dc786822f820acf7203050c44ed0",
+      "binding": "TownServiceUi::Buy/Sell at local x20/136 y85",
+      "category": "controls",
+      "crop_box": [
+        74,
+        146,
+        2118,
+        534
+      ],
+      "runtime_size": [
+        208,
+        68
+      ],
+      "file": "ui_trade_tab_inactive.png",
+      "sha256": "852b06d3157e874eccab96d2c88c2248eb42ddc5d2afd3a40ce8f0e00f8c36bc",
+      "logical_size": [
+        104,
+        34
+      ]
+    },
+    {
+      "id": "ui_trade_tab_active",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_trade_tab_active.png",
+      "source_sha256": "32b29f3c85dc10c8d735febfd896cb21161924dff84dc77236e06d49c58a4f1c",
+      "binding": "one selected buy/sell mode; selection not trade confirmation",
+      "category": "controls",
+      "crop_box": [
+        74,
+        150,
+        2098,
+        536
+      ],
+      "runtime_size": [
+        208,
+        68
+      ],
+      "file": "ui_trade_tab_active.png",
+      "sha256": "37eb047ad14a26edea34f03998b5c6e85cc49c97068b320748a9ffaf5550ad55",
+      "logical_size": [
+        104,
+        34
+      ]
+    },
+    {
+      "id": "ui_stat_toggle_normal",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_stat_toggle_normal.png",
+      "source_sha256": "426dec9f88ae55f9fc180978924d8804cd6ce8565f865e79f7bc7e1e6ceb42cc",
+      "binding": "InventoryUi::Layout::GroupButton; runtime +/-; no stat investment",
+      "category": "controls",
+      "crop_box": [
+        194,
+        212,
+        1101,
+        998
+      ],
+      "runtime_size": [
+        64,
+        60
+      ],
+      "file": "ui_stat_toggle_normal.png",
+      "sha256": "0cc26a900e8d830e971c3183e3d5dc1a6f700d6442fd4fcac2677d76a4da4804",
+      "logical_size": [
+        32,
+        30
+      ]
+    },
+    {
+      "id": "ui_stat_toggle_hover",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_stat_toggle_hover.png",
+      "source_sha256": "6de01d59ee994b73e2de4a37aedd905b88ce497601242b7ba91196435bfbff78",
+      "binding": "GroupButton hovered; +/- same data-driven control",
+      "category": "controls",
+      "crop_box": [
+        193,
+        210,
+        1100,
+        997
+      ],
+      "runtime_size": [
+        64,
+        60
+      ],
+      "file": "ui_stat_toggle_hover.png",
+      "sha256": "8186872a87c9c8c8668c4ddb705eb1aa443eb5fa59c86b2ce2e00158b70b68c4",
+      "logical_size": [
+        32,
+        30
+      ]
+    },
+    {
+      "id": "ui_close_tab_button",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v002/controls/ui_close_tab_button.png",
+      "source_sha256": "4be15fd2fd8f79a5f0dea8a7f4347eba8b1134b3c8d5ec1a50fa5a442c3726b9",
+      "binding": "Layout::Close x574 y10; closes information and paired service",
+      "category": "controls",
+      "crop_box": [
+        103,
+        229,
+        1464,
+        775
+      ],
+      "runtime_size": [
+        88,
+        56
+      ],
+      "file": "ui_close_tab_button.png",
+      "sha256": "542e95293516cfa38e58752b7ec37389260794583de1fba511132c713f619adf",
+      "logical_size": [
+        44,
+        28
+      ]
+    },
+    {
+      "id": "ui_dialogue_panel",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/panels/ui_dialogue_panel.png",
+      "source_sha256": "9a215b8dd57c87359a3d23c04a2f40836b2933453ff8baa5cbdc630c9049c7a5",
+      "binding": "NPC dialogue panel / reusable",
+      "category": "panels",
+      "crop_box": [
+        16,
+        122,
+        2046,
+        607
+      ],
+      "runtime_size": [
+        1960,
+        360
+      ],
+      "file": "ui_dialogue_panel.png",
+      "sha256": "8014bca756b14918f39e63278fe72340ed77f88c2174d343b5d4769e609004ce",
+      "logical_size": [
+        980,
+        180
+      ]
+    },
+    {
+      "id": "ui_hud_status_panel",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/panels/ui_hud_status_panel.png",
+      "source_sha256": "dbd742beedbc0e3fccfebea62c0221eaa9629fc245d423dddb51e89acfb49489",
+      "binding": "HP / satiety / optional stamina HUD",
+      "category": "panels",
+      "crop_box": [
+        70,
+        162,
+        1813,
+        653
+      ],
+      "runtime_size": [
+        720,
+        320
+      ],
+      "file": "ui_hud_status_panel.png",
+      "sha256": "14a27dbb9734ae0a61e1f78202ea347995820bcd3f944d98d709067421d58d5b",
+      "logical_size": [
+        360,
+        160
+      ]
+    },
+    {
+      "id": "ui_message_log_panel",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/panels/ui_message_log_panel_clean.png",
+      "source_sha256": "fb6d15c57eb77d6c93c161acb99de18688ca7ec648a6deca329ab541c6afc346",
+      "binding": "system message history",
+      "category": "panels",
+      "crop_box": [
+        17,
+        176,
+        2031,
+        578
+      ],
+      "runtime_size": [
+        960,
+        360
+      ],
+      "file": "ui_message_log_panel.png",
+      "sha256": "2ffc2b89c5fe3f8bb1e2b00f4ccafb2d500648f1756a7f9f4982cc6de669d301",
+      "logical_size": [
+        480,
+        180
+      ]
+    },
+    {
+      "id": "ui_map_frame",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/panels/ui_map_frame.png",
+      "source_sha256": "2a7428034b6e365e3e8410b5c762326fc50ab910892963fd72e4d6429e488f02",
+      "binding": "DrawCaveMap / map viewport",
+      "category": "panels",
+      "crop_box": [
+        44,
+        48,
+        1210,
+        1194
+      ],
+      "runtime_size": [
+        1024,
+        1024
+      ],
+      "file": "ui_map_frame.png",
+      "sha256": "6cac56ccda0d12617186e26ed23bf8682dcbc46ba1d503b131871647601bf2a8",
+      "logical_size": [
+        760,
+        760
+      ]
+    },
+    {
+      "id": "ui_notification_banner",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/panels/ui_notification_banner.png",
+      "source_sha256": "076cf2696cbf88e24550ba00cfbced1fc21b42b605081ecb078ae4a621d0abfd",
+      "binding": "system message / gain / warning banner",
+      "category": "panels",
+      "crop_box": [
+        26,
+        222,
+        2137,
+        485
+      ],
+      "runtime_size": [
+        1240,
+        180
+      ],
+      "file": "ui_notification_banner.png",
+      "sha256": "e632cf5477f38afd60910eb101b7de5f531b46074b1dbdf5d02c1f28764400b9",
+      "logical_size": [
+        620,
+        90
+      ]
+    },
+    {
+      "id": "ui_button_normal",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/controls/ui_button_normal.png",
+      "source_sha256": "9f2dfdcb247c862eeb190417b835378933356e1449f8c0b573ea9e7dabbc8691",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "category": "controls",
+      "crop_box": [
+        39,
+        137,
+        2136,
+        572
+      ],
+      "runtime_size": [
+        480,
+        96
+      ],
+      "file": "ui_button_normal.png",
+      "sha256": "88e2f27bb62115e5b164b7cb73d6e67880b50f0b6f576958d2263ca615bf8a55",
+      "logical_size": [
+        240,
+        48
+      ]
+    },
+    {
+      "id": "ui_button_hover",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/controls/ui_button_hover.png",
+      "source_sha256": "de5693bfbd132d9afa71ea2a554c68af2017edae92ad04fbd51c604ecbc54e2e",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "category": "controls",
+      "crop_box": [
+        40,
+        134,
+        2134,
+        573
+      ],
+      "runtime_size": [
+        480,
+        96
+      ],
+      "file": "ui_button_hover.png",
+      "sha256": "a4ddc5396f22698dd023ea2a5cf2344951938d486515431640a66e4f1d174cb3",
+      "logical_size": [
+        240,
+        48
+      ]
+    },
+    {
+      "id": "ui_button_pressed",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/controls/ui_button_pressed.png",
+      "source_sha256": "f2ac933152e8d496806c868da6c6996cc1c12ac3ea87dce548dbc40d4c0802da",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "category": "controls",
+      "crop_box": [
+        38,
+        133,
+        2136,
+        573
+      ],
+      "runtime_size": [
+        480,
+        96
+      ],
+      "file": "ui_button_pressed.png",
+      "sha256": "ee468d4419668459bc6915020728f47448399abf8c10f25e6a328d8341404a16",
+      "logical_size": [
+        240,
+        48
+      ]
+    },
+    {
+      "id": "ui_button_disabled",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/controls/ui_button_disabled.png",
+      "source_sha256": "988fa2e24ebbfdcd18225281b419cde15fb6307eaf497d0a426d8e48bfef647b",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "category": "controls",
+      "crop_box": [
+        40,
+        135,
+        2135,
+        574
+      ],
+      "runtime_size": [
+        480,
+        96
+      ],
+      "file": "ui_button_disabled.png",
+      "sha256": "99e5d45c72a36d3420489816ea15204c526f4214a6618e940c6973ccec8af394",
+      "logical_size": [
+        240,
+        48
+      ]
+    },
+    {
+      "id": "ui_interaction_keycap",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/controls/ui_interaction_keycap.png",
+      "source_sha256": "763eb5e16d69b02811ddc61db96849b446effe4aaeb2e74894468186838528fb",
+      "binding": "F / Tab / M and other runtime-drawn key labels",
+      "category": "controls",
+      "crop_box": [
+        117,
+        131,
+        1138,
+        1110
+      ],
+      "runtime_size": [
+        80,
+        80
+      ],
+      "file": "ui_interaction_keycap.png",
+      "sha256": "80d6cc529406002ea207d48726f7fff6f0b231611ee0e19796049430368de974",
+      "logical_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "ui_resource_bar_frame",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/bars/ui_resource_bar_frame.png",
+      "source_sha256": "47fca63568f4408f99be2eb1194ac70fd6222acec0ee6ead3302ae772026ae41",
+      "binding": "HP / stamina / satiety / durability / monster HP",
+      "category": "bars",
+      "crop_box": [
+        22,
+        490,
+        1317,
+        703
+      ],
+      "runtime_size": [
+        640,
+        56
+      ],
+      "file": "ui_resource_bar_frame.png",
+      "sha256": "c1d0efd39445ce61aa018e6fd36a3d390cb309da4195b75ddcc0dbd31b1d14a5",
+      "logical_size": [
+        320,
+        28
+      ]
+    },
+    {
+      "id": "ui_bar_fill_hp",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/bars/ui_bar_fill_hp_worn.png",
+      "source_sha256": "d88e0726c9772e9f3b7fd22e8e5abbdd15e377e0a4877da748eeba0d0db3964e",
+      "binding": "player / monster HP ratio clipping",
+      "category": "bars",
+      "crop_box": [
+        40,
+        422,
+        1644,
+        507
+      ],
+      "runtime_size": [
+        600,
+        32
+      ],
+      "file": "ui_bar_fill_hp.png",
+      "sha256": "68f0e2351a60c37771f68cf30915ca36a72c6fb27212908ee70a57c2f2fda37a",
+      "logical_size": [
+        300,
+        16
+      ]
+    },
+    {
+      "id": "ui_bar_fill_stamina",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/bars/ui_bar_fill_stamina_worn.png",
+      "source_sha256": "d93d5d4eaec6d82ab27bc68c79d7b58c17fc50d1f5aa433e31158611bc7a7095",
+      "binding": "MaxStamina display; consumption not implemented",
+      "category": "bars",
+      "crop_box": [
+        39,
+        420,
+        1647,
+        508
+      ],
+      "runtime_size": [
+        600,
+        32
+      ],
+      "file": "ui_bar_fill_stamina.png",
+      "sha256": "05fdf22b146321a2b825916655cec65b5a351b5f25ce7988b09340b4f91d54f4",
+      "logical_size": [
+        300,
+        16
+      ]
+    },
+    {
+      "id": "ui_bar_fill_satiety",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/bars/ui_bar_fill_satiety_worn.png",
+      "source_sha256": "5e762b9925fd03bc8cb2a61075b75e99965150a00ba82edbedfcce8122e1a6e0",
+      "binding": "PlayerSurvival::Satiety ratio clipping",
+      "category": "bars",
+      "crop_box": [
+        39,
+        422,
+        1645,
+        507
+      ],
+      "runtime_size": [
+        600,
+        32
+      ],
+      "file": "ui_bar_fill_satiety.png",
+      "sha256": "03334a466808744ff864a3041da63f2be9a33f5f661def63f223bd3c03780457",
+      "logical_size": [
+        300,
+        16
+      ]
+    },
+    {
+      "id": "ui_bar_fill_durability",
+      "pack": "ui_skin",
+      "version": "v002",
+      "source": "Assets/UI/item_icons/ui_skin/v001/bars/ui_bar_fill_durability_worn.png",
+      "source_sha256": "672f5dc567038c219119594ccb566e07937c2ffa2b5ed35e313abeeebd925580",
+      "binding": "equipment current/max durability",
+      "category": "bars",
+      "crop_box": [
+        40,
+        421,
+        1645,
+        508
+      ],
+      "runtime_size": [
+        600,
+        32
+      ],
+      "file": "ui_bar_fill_durability.png",
+      "sha256": "3e9e98d4c0dfb5d861a1b37664b3305e6444b47513d0df977d1cbf1f43ba0152",
+      "logical_size": [
+        300,
+        16
+      ]
+    }
+  ],
+  "excluded_reserved": [
+    "reserve_waterskin",
+    "reserve_backpack",
+    "reserve_blanket",
+    "reserve_rope",
+    "reserve_antiseptic"
+  ],
+  "inputs": {
+    "Tools/UiAssets/integration.json": "bd8a254a7ea4dd6cfd120770cb5df520269e1f192cfb14abd44e5f7dadbc397d",
+    "Tools/UiAssets/prepare.py": "c5de52d250eac5d4fd3404bab378ad23b4f417be6b5293e733dc297c80c7670e",
+    "Assets/UI/item_icons/README.md": "7d66187a92a6d3166ba3334b92cb19ac176166364e1077e654848cfed134f5ad",
+    "Assets/UI/item_icons/catalog.json": "c43e093ec5e01ba8a6f82b33617d7242fcdca13b372aa3cf7799f96c2a274ca2",
+    "Assets/UI/item_icons/ui_skin/v002/layout_contract.json": "cad465d86ca946aaa5a04e078fe830a50c2bc50a04e82a5cf1f45203cb49057b",
+    "Assets/UI/item_icons/ui_skin/v002/layout_source_hashes.json": "6e2a020b90dbf78f8f543a46ccb305c78fbc0de65452845387c34e2e9e31a675",
+    "Assets/UI/item_icons/v001/manifest.json": "09ad9cb9a7de561587e803189fb7f5d8dcde44c3b8e2e0097798072df62b7885",
+    "Assets/UI/item_icons/v001/README.md": "69d974bf59c005e057fbc9f03fd5bc1c7a96a94c0aef68649806f6ef7c5fa541",
+    "Assets/UI/item_icons/ui_skin/v002/manifest.json": "a49b1b5d730ffedba82bb0cd47d25d5d11a758ba09a526924c04ef96869b9968",
+    "Assets/UI/item_icons/ui_skin/v002/README.md": "60919dbe1d240f855642481b26de1a15b8a21f5ba40a0ff058e2ff5d8d9bd890"
+  },
+  "text_hash_mode": "UTF-8, BOM removed, LF line endings; PNG hashes are exact bytes",
+  "integration_sources": {
+    "INVENTORY_UI.md": "d966ac88140fd6a0f06afb7e2ccb4a57aec4fea49669053ee61ff7691a56fe23",
+    "SimpleGame/InventoryUiLayout.h": "dc40fc10b2cdf6b4a5df8d7cd8f373e2d8507d336eaed3ba14077c4679a82609",
+    "SimpleGame/TownServiceUi.h": "fe1f1518f72c3f4d823883dd685728de784b7a38784daba797b622eef8547a81",
+    "SimpleGame/PrototypeInventoryHud.cpp": "de3a305cd4b56ef6a3c9d77e9e592da43259ebf4b6f8e8db91e6ed3dc51d926a",
+    "SimpleGame/PrototypeEconomy.cpp": "73f7b30ea482c21437f0827bb9a9eb3c2d67c0269977e712364937728ba8a57b",
+    "SimpleGame/UiAssets.h": "aba5e44b1d4dd6e6b093bc1d3a6a362b16d21f85c353e9f569e2ce6c60885068",
+    "SimpleGame/PrototypeUiImage.cpp": "3fd1804d9c5b82160aa3c2db035bcd7bfc98a10f980689c0b7f9928494959c7d",
+    "SimpleGame/PrototypeRenderer.h": "ad246c784c0f4707dd840d4347a638f0815667412c37767525aa00b81670c76d",
+    "SimpleGame/PrototypePlayerHit.cpp": "dbfe05770ad861b0189869253974fb45c4abad73d53d2103b18e6c29f96494ef",
+    "SimpleGame/PrototypeShield.cpp": "13cd5fdb9e98b9b1ca491fb2e5e8a24701d730caabc6a3ae1aed61fa76e77934",
+    "SimpleGame/PrototypeCrystalCave.cpp": "cf643bf0d81b9a561834e465217aa4bfce86f76ecab0775fcdb10a4ad2ba14ff",
+    "SimpleGame/PrototypeNpcInteraction.cpp": "cdf03656001906333e5d357204c46bd59f87cd34524b879a28d3d6ad40fe8811",
+    "SimpleGame/SimpleGame.cpp": "c162cfd586891949d2a80b25bdde973e9236c42a17f984093f0f36b47745b94c",
+    "SimpleGame/SimpleGame.vcxproj": "347cc6515c3312534133742e91170a3de2074e25cf3f86e1120fc8cd2e9bfa6b"
+  },
+  "artwork_source_baseline": [
+    {
+      "file": "INVENTORY_UI.md",
+      "sha256": "e93deb29f4d4a4bb5f3c896dc1ce404abb69b901cd00a27ead830b812d3ebcdc"
+    },
+    {
+      "file": "SimpleGame/InventoryUiLayout.h",
+      "sha256": "dc40fc10b2cdf6b4a5df8d7cd8f373e2d8507d336eaed3ba14077c4679a82609"
+    },
+    {
+      "file": "SimpleGame/TownServiceUi.h",
+      "sha256": "fe1f1518f72c3f4d823883dd685728de784b7a38784daba797b622eef8547a81"
+    },
+    {
+      "file": "SimpleGame/PrototypeInventoryHud.cpp",
+      "sha256": "47d2a7769c8ff769c72b5d925331ac09194e35a3089c7f9d85f5c2af63d6a6ef"
+    },
+    {
+      "file": "SimpleGame/PrototypeEconomy.cpp",
+      "sha256": "638f9828ce5bee4934bd3e1efe00497b52e2199e7776a027074a581bdec9fc96"
+    }
+  ],
+  "deferred": {
+    "ui_bar_fill_stamina": "Asset prepared and registered; current stamina expenditure/recovery is unimplemented. Do not display a fabricated current-stamina ratio."
+  },
+  "rgba_bytes": 37738240
+}
