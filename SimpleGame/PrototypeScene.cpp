@@ -738,6 +738,8 @@ void PrototypeWorld::Render()
     DrawSystemMessages();
     DrawPlayerHitHud();
     DrawShieldHud();
+    if (m_crystalCave && m_showHud && !m_caveMapOpen)
+        DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize);
     m_renderer.Flush(false);
 }
 

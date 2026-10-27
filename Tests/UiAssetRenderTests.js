@@ -53,5 +53,29 @@ assert.ok(input.includes('world->PointerButton(state == GLUT_DOWN)'));
 assert.ok(read('PrototypeWorld.cpp').includes('m_pointerLeftDown = false'));
 assert.ok(renderHeader.includes('Color tint = {1, 1, 1, 1}, float portion = 1.f, bool stretch = false'));
 assert.ok(!read('PrototypePlayerHit.cpp').includes('ui_bar_fill_stamina'), 'no fabricated stamina resource');
+// Enlarged status icons: one screen-space rectangle for draw and hover, including paired/modal scaling.
+const worldHeader = read('PrototypeWorld.h'), scene = read('PrototypeScene.cpp');
+const constants = Object.fromEntries([...worldHeader.matchAll(/\b((?:Info|Hud)Status(?:X|Y|Size)) = ([\d.]+)/g)]
+    .map(m => [m[1],Number(m[2])]));
+assert.equal(constants.InfoStatusSize,32); assert.equal(constants.HudStatusSize,36);
+const boundsBody = hud.match(/InventoryUi::Rect PrototypeWorld::UiStatusBounds\([^)]*\)\s*\{\s*return \{([^}]+)\};/)[1];
+const bounds = Function('x','y','size','index',`return [${boundsBody.replace('static_cast<float>(index)','index').replace(/(\d+(?:\.\d*)?)f\b/g,'$1')}];`);
+for (const scale of [.6,.75,1,1.35,2]) for (const origin of [0,100,644]) {
+    const [x,y,size] = [origin+constants.InfoStatusX*scale,constants.InfoStatusY*scale,constants.InfoStatusSize*scale];
+    for(let i=0;i<4;++i) {
+        const r=bounds(x,y,size,i);
+        assert.equal(r[2],32*scale);assert.equal(r[3],32*scale);
+        assert.ok(r[1]+r[3] <= 289*scale, 'icons leave room for wallet and bag');
+        if(i<3) assert.ok(r[0]+r[2] < bounds(x,y,size,i+1)[0]);
+        assert.ok(r[0]+r[2] <= origin+628*scale);
+    }
+}
+assert.ok(hud.includes('const auto rect = UiStatusBounds(x,y,size,i)'));
+assert.ok(hud.includes('UiStatusBounds(x,y,size,i).Contains('));
+assert.ok(hud.includes('DrawUiTooltip(icons[i].description,icons[i].path)'));
+assert.ok(hud.includes('DrawUiStatusTooltip(layout.X(InfoStatusX),layout.Y(InfoStatusY),InfoStatusSize*layout.scale)'));
+assert.ok(scene.indexOf('DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize)') > scene.indexOf('DrawShieldHud();'));
+assert.ok(scene.includes('if (m_crystalCave && m_showHud && !m_caveMapOpen)'));
+assert.ok(hud.includes('survival.MovementScale()') && hud.includes('붕대를 사용하면 출혈 해제') && hud.includes('약초를 사용하면 마비독 해제'));
 assert.ok(read('SimpleGame.vcxproj').includes('$(ProjectDir)Assets\\UI\\runtime\\*.png'));
 console.log('UI asset render audit passed: clipped-fill expressions, bounded nine-slice geometry, cached image paths, states and build-copy contracts. C++/OpenGL/game not executed.');

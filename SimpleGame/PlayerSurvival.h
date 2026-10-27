@@ -10,6 +10,7 @@ namespace PlayerSurvival
 inline constexpr double Maximum = 100, LowThreshold = 30;
 inline constexpr double GameMinutesPerMeal = 1440. / 3., LossPerMeal = Maximum - LowThreshold;
 inline constexpr double DamageInterval = 1, DamageFraction = .01; // user-defined game-minute interval
+inline constexpr float HungryMovementScale = .90f, StarvingMovementScale = .20f; // user-defined endpoints
 enum class Hunger { Fed, Hungry, Starving };
 
 class State
@@ -22,7 +23,10 @@ public:
     }
     float MovementScale() const
     {
-        return Stage() == Hunger::Starving ? .75f : Stage() == Hunger::Hungry ? .90f : 1.f;
+        if (m_satiety > LowThreshold)
+            return 1.f;
+        const float fullness = static_cast<float>((std::clamp)(m_satiety / LowThreshold, 0., 1.));
+        return StarvingMovementScale + (HungryMovementScale - StarvingMovementScale) * fullness;
     }
     bool Eat(int amount)
     {

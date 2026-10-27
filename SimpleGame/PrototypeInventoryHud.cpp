@@ -230,10 +230,10 @@ void PrototypeWorld::DrawInventoryStatus()
                   static_cast<float>(m_inventory.Survival().Satiety()/100.0),u);
     text(374,235,L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
         L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),muted,12,234);
-    DrawUiStatusIcons(layout.X(374),layout.Y(250),16*u);
-    text(374,269,L"소지품 · 마석 " + std::to_wstring(m_inventory.Count()) + L"개",white,16,234);
+    DrawUiStatusIcons(layout.X(InfoStatusX),layout.Y(InfoStatusY),InfoStatusSize*u);
     UiAssets::Draw(m_renderer,UiAssets::Asset::currency_stone_wallet,layout.X(374),layout.Y(289),20*u,20*u,u);
-    text(400,292,std::to_wstring(m_inventory.Stones()) + L" 스톤",gold,15,208);
+    text(400,292,std::to_wstring(m_inventory.Stones()) + L" 스톤 · 마석 " +
+        std::to_wstring(m_inventory.Count()) + L"개",gold,12,208);
 
     const auto items = InventoryItems();
     const int last = items.empty() ? 0 : static_cast<int>((items.size() - 1) / Layout::PageSize);
@@ -382,13 +382,8 @@ void PrototypeWorld::DrawInventoryTooltip()
     if (!m_pointerValid) return;
     const Layout layout(m_renderer.Width(),m_renderer.Height(),m_townService != TownService::None || m_exchangeOpen);
     const float x = layout.LocalX(m_pointerX), y = layout.LocalY(m_pointerY);
-    const auto states = UiStatusIcons();
-    for (size_t i = 0; i < states.size(); ++i)
-        if (InventoryUi::Rect{374.f+32.f*static_cast<float>(i),250,24,18}.Contains(x,y))
-        {
-            DrawUiTooltip({states[i].description},states[i].path);
-            return;
-        }
+    if (DrawUiStatusTooltip(layout.X(InfoStatusX),layout.Y(InfoStatusY),InfoStatusSize*layout.scale))
+        return;
     if (m_statusGroup >= 0 && Layout::Details().Contains(x,y))
     {
         int row = 0;
@@ -477,22 +472,37 @@ std::vector<PrototypeWorld::UiStatusIcon> PrototypeWorld::UiStatusIcons() const
     if (ailments.bleeding > 0)
         icons.push_back({UiAssets::Get(Asset::status_bleeding).path,
             std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))),
-            L"출혈: " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초 남음"});
+            {L"출혈", L"남은 시간 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초",
+             L"2초마다 최대 HP 1% 손실 (올림, 최소 1)", L"붕대를 사용하면 출혈 해제", L"피해와 남은 시간 감소는 미궁에서만 적용"}});
     if (ailments.poison > 0)
         icons.push_back({UiAssets::Get(Asset::status_paralytic_poison).path,
             std::to_wstring(static_cast<int>(std::ceil(ailments.poison))),
-            L"마비독: 이동·공격 속도 50% 감소 · " +
-                std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초 남음"});
+            {L"마비독", L"남은 시간 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초",
+             L"이동·공격 속도 50% 감소", L"약초를 사용하면 마비독 해제", L"감속과 남은 시간 감소는 미궁에서만 적용"}});
     if (m_inventory.Survival().Satiety() <= 30)
+    {
+        const auto &survival = m_inventory.Survival();
+        const int reduction = static_cast<int>(std::lround((1.f-survival.MovementScale())*100.f));
         icons.push_back({UiAssets::Get(Asset::status_hunger).path,L"!",
-            m_inventory.Survival().Satiety() <= 0 ? L"기아: 포만감 0" : L"허기: 포만감 30 이하"});
+            {survival.Satiety() <= 0 ? L"기아" : L"허기",
+             L"포만감 " + StatNumber(static_cast<float>(survival.Satiety())) + L"/100 · 이동속도 " + std::to_wstring(reduction) + L"% 감소",
+             L"포만감 30 → 0: 감속 10% → 80% 선형 증가",
+             L"포만감 0: 게임 시간 1분마다 최대 HP 1% 손실",
+             L"돌빵·육포로 포만감 회복 · 페널티는 미궁에서만 적용"}});
+    }
     bool broken = false;
     for (int slot : {PlayerStatus::MainHandSlot,PlayerStatus::OffHandSlot})
         broken |= m_playerStats.Equipped(slot) && m_playerStats.Durability(slot) <= 0;
     if (broken)
         icons.push_back({UiAssets::Get(Asset::status_broken_equipment).path,L"0",
-                        L"내구도 0 장비: 파괴되지 않으며 무기 공격 보정/방패 방어 기능을 잃습니다."});
+                        {L"내구도 0 장비", L"무기 공격 보정·방패 방어 기능 상실",
+                         L"장비는 파괴되지 않습니다. 대장간에서 수리하세요."}});
     return icons;
+}
+
+InventoryUi::Rect PrototypeWorld::UiStatusBounds(float x, float y, float size, size_t index)
+{
+    return {x + static_cast<float>(index)*size*1.25f, y, size, size};
 }
 
 void PrototypeWorld::DrawUiStatusIcons(float x, float y, float size)
@@ -500,8 +510,21 @@ void PrototypeWorld::DrawUiStatusIcons(float x, float y, float size)
     const auto icons = UiStatusIcons();
     for (size_t i = 0; i < icons.size(); ++i)
     {
-        const float left = x + static_cast<float>(i)*size*2;
-        m_renderer.UiImage(icons[i].path,left,y,size,size);
-        m_renderer.Text(left+size*.55f,y+size*.45f,icons[i].label,{1,.91f,.75f,1},size*.5f,size);
+        const auto rect = UiStatusBounds(x,y,size,i);
+        m_renderer.UiImage(icons[i].path,rect.x,rect.y,rect.w,rect.h);
+        m_renderer.Text(rect.x+size*.1f,rect.y+size*.55f,icons[i].label,{1,.91f,.75f,1},size*.4f,size*.9f);
     }
+}
+
+bool PrototypeWorld::DrawUiStatusTooltip(float x, float y, float size)
+{
+    if (!m_pointerValid) return false;
+    const auto icons = UiStatusIcons();
+    for (size_t i = 0; i < icons.size(); ++i)
+        if (UiStatusBounds(x,y,size,i).Contains(static_cast<float>(m_pointerX),static_cast<float>(m_pointerY)))
+        {
+            DrawUiTooltip(icons[i].description,icons[i].path);
+            return true;
+        }
+    return false;
 }

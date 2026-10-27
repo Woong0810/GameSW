@@ -153,7 +153,7 @@ void PrototypeWorld::DrawPlayerHitHud()
                       1,hungry ? Color{1,.84f,.7f,1} : Color{1,1,1,1});
         m_renderer.Text(36 + width + 10, 113, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
             L"/100", {.9f,.8f,.55f,1}, 13, 180);
-        DrawUiStatusIcons(36,160,18);
+        DrawUiStatusIcons(HudStatusX,HudStatusY,HudStatusSize);
         UiAssets::Draw(m_renderer,UiAssets::GoodIcon(TownGoods::Id::MagicTorch,m_inventory.TorchLit()),
                        36,199,20,20);
         m_renderer.Text(62, 204, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · Tab에서 켜기") +

@@ -458,8 +458,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const auto hungerNow = m_inventory.Survival().Stage();
     if (hungerNow != hungerBefore)
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
-            ? L"[기아] 포만감 0 · 이동속도 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
-            : L"[허기] 포만감 30 이하 · 이동속도 10% 감소. 식량을 준비하세요.", SystemMessageKind::Status);
+            ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
+            : L"[허기] 포만감 30 이하 · 이동속도 10~80% 감소 (포만감이 낮을수록 증가). 식량을 준비하세요.", SystemMessageKind::Status);
     if (m_crystalCave && hpBeforeHunger > 0 && m_cavePlayerHp <= 0)
     {
         CancelPlayerAttack();

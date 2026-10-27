@@ -23,6 +23,27 @@ assert.ok(header.includes('Maximum = 100, LowThreshold = 30'));
 assert.equal(rules.starvingDamageIntervalGameMinutes, 1);
 assert.equal(rules.starvingDamageIntervalStatus, 'user-defined-one-game-minute');
 assert.ok(header.includes('DamageInterval = 1, DamageFraction = .01'));
+// Evaluate the production interpolation expression, checking endpoints, monotonicity and clamps.
+assert.equal(rules.penaltyStatus, 'user-defined-linear-movement-penalty');
+assert.equal(rules.hungryMovementScale,.9); assert.equal(rules.starvingMovementScale,.2);
+const scales = header.match(/HungryMovementScale = ([\d.]+)f, StarvingMovementScale = ([\d.]+)f/);
+assert.ok(scales);
+const HungryMovementScale = Number(scales[1]), StarvingMovementScale = Number(scales[2]);
+const movementBody = header.match(/float MovementScale\(\) const\s*\{([\s\S]*?)\n    \}/)[1];
+assert.ok(movementBody.includes('if (m_satiety > LowThreshold)') && movementBody.includes('return 1.f;'));
+assert.ok(movementBody.includes('(std::clamp)(m_satiety / LowThreshold, 0., 1.)'));
+const movementReturn = movementBody.match(/return (StarvingMovementScale[^;]+);/)[1];
+const interpolate = Function('StarvingMovementScale','HungryMovementScale','fullness',`return ${movementReturn};`);
+const movement = s => s > rules.mealThreshold ? 1 : interpolate(StarvingMovementScale,HungryMovementScale,
+    Math.min(1,Math.max(0,s/rules.mealThreshold)));
+for (const [s,expected] of [[100,1],[31,1],[30,.9],[20,2/3],[15,.55],[10,13/30],[0,.2],[-1,.2]])
+    close(movement(s),expected);
+for (let s=0;s<30;s+=.01) {
+    assert.ok(movement(s) >= .2 && movement(s) <= .9);
+    assert.ok(movement(s+.001) >= movement(s));
+    close(movement(s+.001)-movement(s),.7*.001/30);
+}
+close(movement(0)*.5,.1); // poison remains multiplicative; hunger itself never drops below 20% speed
 class Survival {
     constructor() { this.satiety = rules.maximum; this.emptyMinutes = 0; this.hp = 100; }
     advance(minutes, active = true, maxHp = 100) {
