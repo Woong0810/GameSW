@@ -574,7 +574,8 @@
         "tool": "built-in image_gen",
         "source_filename": "exec-c2754702-f36a-439a-8f45-440767742099.png",
         "prompt": "Use case: background-extraction. Edit target: the provided blank dark iron message log UI panel. Remove ONLY all soft gray exterior halo, glow and cast shadow outside the exact solid iron panel silhouette. Make every pixel outside the solid metal component genuinely transparent alpha, with clean natural antialiasing at the actual metal edge. Keep the panel itself IDENTICAL: same smooth empty charcoal center, narrow header separator, geometry, rivets, iron material, outline, aspect ratio, exact pixel placement and canvas dimensions. Do not brighten, recolor, redesign, add text or change the metal panel. Do not add any replacement background. Output ONE production UI panel cutout on transparent background.",
-        "edit_reference": "../v001/drafts/halo/ui_message_log_panel.png"
+        "deleted_edit_reference": "../v001/drafts/halo/ui_message_log_panel.png",
+        "deleted_edit_reference_note": "Historical generation input deleted at user request; provenance only, not a current file dependency."
       },
       "source_geometry": {
         "canvas_width": 2048,
@@ -848,7 +849,8 @@
         "tool": "built-in image_gen",
         "source_filename": "exec-4761f5cd-f8d5-485a-b508-19d2d4b6b83c.png",
         "prompt": "Use case: precise-object-edit. Edit target: the provided bright red HP fill strip. The user dislikes its vivid, shiny candy-like color. Rework ONLY the material and color to a worn matte survival-game UI finish: heavily desaturated dried-oxblood / reddish-brown pigment, approximate body color #70423F with soft weathered highlight near #95746B, rubbed muted charcoal-brown lower edge. Fine dry scratches, rubbed chalky pigment and subtle aged leather-like grain spread evenly over the strip. The result must look OLD, FADED, DUSTY and MATTE rather than saturated red, glossy, glowing or metallic chrome. Reduce highlight contrast strongly: no white or bright red gleam and no neon rim. Preserve EXACT existing rectangular strip geometry, square ends, pixel placement, dimensions and transparent padding. Keep the body continuous and horizontally even so it can be cropped at any resource ratio; do not add cracks cutting across the strip or holes through its body. No border, endcaps, tick marks, words, icons or new objects. Genuinely transparent alpha outside strip. ONE worn HP fill texture.",
-        "edit_reference": "../v001/drafts/bright/ui_bar_fill_hp.png"
+        "deleted_edit_reference": "../v001/drafts/bright/ui_bar_fill_hp.png",
+        "deleted_edit_reference_note": "Historical generation input deleted at user request; provenance only, not a current file dependency."
       },
       "source_geometry": {
         "canvas_width": 1683,
@@ -987,5 +989,6 @@
     "ui_tab_active": [
       "ui_trade_tab_active"
     ]
-  }
+  },
+  "legacy_cleanup_record": "../cleanup_record.json"
 }

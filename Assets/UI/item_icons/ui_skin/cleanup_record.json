@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-27",
+  "reason": "User requested deleting obsolete UI images rather than retaining them in the asset folder.",
+  "deleted_image_count": 16,
+  "obsolete_layout_images": 11,
+  "superseded_draft_images": 5,
+  "retained_current_ui_images": 32,
+  "retained_v001_shared_images": 15,
+  "deleted_images": [
+    {
+      "id": "ui_inventory_window",
+      "deleted_file": "v001/panels/ui_inventory_window.png",
+      "reason": "superseded_layout",
+      "sha256": "b1cab4b23cf27d839019a49d1d8b40797a5eac7e2efee078069073c2296df7b5"
+    },
+    {
+      "id": "ui_shop_window",
+      "deleted_file": "v001/panels/ui_shop_window.png",
+      "reason": "superseded_layout",
+      "sha256": "d452d21efbeae8b0e905927a62f8386487602f8be22f9e6722c49950f9482aa9"
+    },
+    {
+      "id": "ui_tooltip_panel",
+      "deleted_file": "v001/panels/ui_tooltip_panel.png",
+      "reason": "superseded_layout",
+      "sha256": "8df78c40d371166d25b69696a91003337084189450dd6b2e3b6a36c250bb9fef"
+    },
+    {
+      "id": "ui_tab_inactive",
+      "deleted_file": "v001/controls/ui_tab_inactive.png",
+      "reason": "superseded_layout",
+      "sha256": "9740fa8a7c8b0ad748696919cef3abcc20290f302f2296ac5919998a91045602"
+    },
+    {
+      "id": "ui_tab_active",
+      "deleted_file": "v001/controls/ui_tab_active.png",
+      "reason": "superseded_layout",
+      "sha256": "b1b9512aa0d5b1fa781f861c0b72e4284f2673c7b11133231737ccff22ec05d9"
+    },
+    {
+      "id": "ui_item_slot",
+      "deleted_file": "v001/controls/ui_item_slot.png",
+      "reason": "superseded_layout",
+      "sha256": "a915c3616cbec8853a1ade962510a5b0d70a16a5c35bc31b8ee0199eb9d82f7c"
+    },
+    {
+      "id": "ui_item_slot_selected",
+      "deleted_file": "v001/controls/ui_item_slot_selected.png",
+      "reason": "superseded_layout",
+      "sha256": "5e15a30a811e6a86cdd31b356efe2ee0a1ddb9a16f8441851804203776941ba6"
+    },
+    {
+      "id": "ui_list_row",
+      "deleted_file": "v001/controls/ui_list_row.png",
+      "reason": "superseded_layout",
+      "sha256": "02f82f9f64c62a0fdaceda8a90545ef8dc73a0eae84e13071d5a56cc30b736a7"
+    },
+    {
+      "id": "ui_list_row_selected",
+      "deleted_file": "v001/controls/ui_list_row_selected.png",
+      "reason": "superseded_layout",
+      "sha256": "02625ddc6bd5ba478e904986cf80d476807c8f995f52a7e04c5048e96c34ef84"
+    },
+    {
+      "id": "ui_scroll_track",
+      "deleted_file": "v001/controls/ui_scroll_track.png",
+      "reason": "superseded_layout",
+      "sha256": "14bf9757d83d8c912df73414bdbab11f36a38a8d0d91c7588f3adf5cb699e784"
+    },
+    {
+      "id": "ui_scroll_thumb",
+      "deleted_file": "v001/controls/ui_scroll_thumb.png",
+      "reason": "superseded_layout",
+      "sha256": "2a6ae18f4b084361b3789274b2781f8667ee39d7337deb8ca431243a7572931e"
+    },
+    {
+      "id": "ui_bar_fill_hp",
+      "deleted_file": "v001/drafts/bright/ui_bar_fill_hp.png",
+      "reason": "User requested faded worn matte colors instead of vivid shiny fills.",
+      "sha256": "1ee5f0fdeae8599c16d67d96279b066ee717d018f09589c8f57badd082965b7e"
+    },
+    {
+      "id": "ui_bar_fill_satiety",
+      "deleted_file": "v001/drafts/bright/ui_bar_fill_satiety.png",
+      "reason": "User requested faded worn matte colors instead of vivid shiny fills.",
+      "sha256": "ba08a63ba1e9c784b3a6a7685c2174f22669b32a247f3ee45d5cd28e92049af5"
+    },
+    {
+      "id": "ui_bar_fill_durability",
+      "deleted_file": "v001/drafts/bright/ui_bar_fill_durability.png",
+      "reason": "User requested faded worn matte colors instead of vivid shiny fills.",
+      "sha256": "0d8879123d20fb4fbe00178769b10106b5298c55240897fd53d387a61c2ef715"
+    },
+    {
+      "id": "ui_bar_fill_stamina",
+      "deleted_file": "v001/drafts/bright/ui_bar_fill_stamina.png",
+      "reason": "User requested faded worn matte colors instead of vivid shiny fills.",
+      "sha256": "d07fe5986dfadecdf14e4a9cd969f7134dea7e897e037439699ba47d3a1c2cd6"
+    },
+    {
+      "id": "ui_message_log_panel",
+      "deleted_file": "v001/drafts/halo/ui_message_log_panel.png",
+      "reason": "Use selected clean cutout in main manifest.",
+      "sha256": "92ca6fc2c2bc5b455f51a237ac987d930f13f923a6b5c735d0834bb663009e39"
+    }
+  ],
+  "recovery": "Deleted images and their original metadata remain recoverable from Git history; deleted_file paths are provenance only, never runtime inputs.",
+  "verification": {
+    "result": "PASS",
+    "all_16_obsolete_images_absent": true,
+    "ui_folder_has_only_32_current_images": true,
+    "shared_images_15_unchanged": true,
+    "all_74_selected_asset_hashes_match": true,
+    "current_edit_references_exist": true,
+    "readme_links_valid": true,
+    "cpp_build_run": false,
+    "game_run": false
+  }
+}

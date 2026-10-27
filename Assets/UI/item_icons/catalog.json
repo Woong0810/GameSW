@@ -3,7 +3,7 @@
   "purpose": "Continuously updated source asset catalog; not an automatically consumed runtime database.",
   "design_priority": "Original work and story background; existing icon matching is not a requirement.",
   "selected_asset_count": 74,
-  "excluded_draft_count": 5,
+  "excluded_draft_count": 0,
   "packs": [
     {
       "id": "item_icons",
@@ -26,13 +26,16 @@
     }
   ],
   "update_rule": "Update this catalog, root README, affected pack README, manifest and validation when adding or revising assets. Integration tasks compare selected file paths/hashes against last integrated assets. Exclude drafts and unimplemented reserved goods. Before generating or integrating layout-specific artwork, compare current UI documentation/layout code to the selected version's source hashes; update assets and metadata when functionality changes.",
-  "archived_layout_versions": [
-    {
-      "id": "ui_skin",
-      "version": "v001",
-      "manifest": "ui_skin/v001/manifest.json",
-      "status": "superseded_layout; do not integrate wholesale",
-      "note": "Only 15 unchanged common assets explicitly selected by v002 remain active; old three-column/list panels are obsolete."
-    }
-  ]
+  "shared_ui_assets": {
+    "root": "ui_skin/v001",
+    "manifest": "ui_skin/v001/manifest.json",
+    "count": 15,
+    "role": "Retained common assets referenced by ui_skin/v002; obsolete layout PNGs deleted."
+  },
+  "legacy_ui_cleanup": {
+    "record": "ui_skin/cleanup_record.json",
+    "deleted_image_count": 16,
+    "obsolete_layout_images": 11,
+    "superseded_draft_images": 5
+  }
 }
