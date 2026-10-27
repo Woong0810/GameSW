@@ -223,10 +223,18 @@ void PrototypeWorld::DrawInventoryStatus()
         text(588,86.f + group * 41,m_statusGroup == group ? L"-" : L"+",gold,17,22);
     }
     const int hp = m_crystalCave ? m_cavePlayerHp : m_playerStats.MaxHp();
-    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,layout.X(374),layout.Y(210),234*u,18*u,
+    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,layout.X(374),layout.Y(196),234*u,16*u,
                   static_cast<float>(hp)/m_playerStats.MaxHp(),u);
-    text(374,211,L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()),green,15,234);
-    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,layout.X(374),layout.Y(233),234*u,16*u,
+    text(374,197,L"HP " + std::to_wstring(hp) + L" / " + std::to_wstring(m_playerStats.MaxHp()),green,12,234);
+    const auto &stamina = m_inventory.Stamina();
+    const int staminaMaximum = m_playerStats.MaxStamina();
+    const auto staminaBar = InfoStaminaBar();
+    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_stamina,layout.X(staminaBar.x),layout.Y(staminaBar.y),
+                  staminaBar.w*u,staminaBar.h*u,static_cast<float>(stamina.Ratio(staminaMaximum)),u);
+    text(374,216,L"기력 " + std::to_wstring(static_cast<int>(stamina.Current(staminaMaximum))) + L"/" +
+        std::to_wstring(staminaMaximum) + (m_crystalCave ? (stamina.CanMove(staminaMaximum) ? L"" : L" · 탈진") : L" · 도시: 정지"),
+        stamina.CanMove(staminaMaximum) ? white : gold,12,234);
+    UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,layout.X(374),layout.Y(234),234*u,16*u,
                   static_cast<float>(m_inventory.Survival().Satiety()/100.0),u);
     text(374,235,L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
         L"/100 · " + (m_crystalCave ? L"미궁에서 소모" : L"도시: 정지"),muted,12,234);
@@ -384,6 +392,11 @@ void PrototypeWorld::DrawInventoryTooltip()
     const float x = layout.LocalX(m_pointerX), y = layout.LocalY(m_pointerY);
     if (DrawUiStatusTooltip(layout.X(InfoStatusX),layout.Y(InfoStatusY),InfoStatusSize*layout.scale))
         return;
+    if (InfoStaminaBar().Contains(x,y))
+    {
+        DrawStaminaTooltip();
+        return;
+    }
     if (m_statusGroup >= 0 && Layout::Details().Contains(x,y))
     {
         int row = 0;
@@ -462,6 +475,27 @@ const wchar_t *PrototypeWorld::InventoryItemImage(const UiItem &item, bool stock
         item.gear != PlayerStatus::GearId::Count ? UiAssets::GearIcon(item.gear) :
         UiAssets::GoodIcon(item.good,!stock && m_inventory.TorchLit());
     return UiAssets::Get(asset).path;
+}
+
+void PrototypeWorld::DrawStaminaTooltip()
+{
+    const auto &stamina = m_inventory.Stamina();
+    const int maximum = m_playerStats.MaxStamina();
+    const float endurance = m_playerStats.Value(PlayerStatus::Stat::Endurance);
+    const float recovery = static_cast<float>(PlayerStamina::RecoveryPerMinute(endurance));
+    DrawUiTooltip({L"기력 · 미궁 전용",
+        L"현재 " + StatNumber(static_cast<float>(stamina.Current(maximum))) + L" / " + std::to_wstring(maximum) +
+            L" (" + StatNumber(static_cast<float>(stamina.Ratio(maximum)*100)) + L"%)",
+        m_crystalCave ? (stamina.CanMove(maximum) ? L"이동 가능 · 10% 미만이면 이동 불가" : L"탈진: 10% 미만 · 멈춰서 회복하세요") : L"도시에서는 소모·회복·이동 제한 없음",
+        L"최대 기력: 지구력 ×10 (임시 공식)",
+        L"게임시간당 걷기 " + StatNumber(static_cast<float>(PlayerStamina::WalkCostPerMinute*60)) +
+            L" / 달리기 " + StatNumber(static_cast<float>(PlayerStamina::RunCostPerMinute*60)) + L" 소모 (재생 별도)",
+        L"초기 스탯: 걷기 24시간 / 달리기 12시간에 10%",
+        L"공격 시작 1회당 " + StatNumber(static_cast<float>(PlayerStamina::AttackCost)) + L" 소모 · 방패 타격 포함",
+        L"기본 재생 " + StatNumber(recovery) + L"/게임분 · 지구력 비례",
+        L"이동·공격 없이 10게임분 후 재생 ×10",
+        L"식량·포션·도시 왕복은 기력을 충전하지 않음",
+        L"소모·회복 계수는 게임용 임시 밸런스"});
 }
 
 std::vector<PrototypeWorld::UiStatusIcon> PrototypeWorld::UiStatusIcons() const

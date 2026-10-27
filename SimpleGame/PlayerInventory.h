@@ -2,6 +2,7 @@
 
 #include "TownGoods.h"
 #include "PlayerSurvival.h"
+#include "PlayerStamina.h"
 #include "PlayerAilments.h"
 #include <array>
 #include <cstddef>
@@ -69,6 +70,11 @@ public:
     double TorchFuelMinutes() const { return m_torchMinutes; }
     const PlayerSurvival::State &Survival() const { return m_survival; }
     void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp);
+    const PlayerStamina::State &Stamina() const { return m_stamina; }
+    bool SpendAttackStamina(int maximum) { return m_stamina.TryAttack(maximum); }
+    void AdvanceStamina(double gameMinutes, bool active, int maximum, float endurance,
+                        bool moving, bool running, bool attacking)
+    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running, attacking); }
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 
@@ -77,6 +83,7 @@ private:
     std::vector<MagicStoneItem> m_magicStones;
     std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
     PlayerSurvival::State m_survival;
+    PlayerStamina::State m_stamina;
     PlayerAilments::State m_ailments;
     double m_torchMinutes = 0;
     bool m_torchOn = false;

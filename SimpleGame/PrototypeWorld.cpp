@@ -272,6 +272,14 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
         return;
     }
 
+    // Charge once, only after an actual swing can start. Shield strikes cost the same;
+    // passive automatic shield defense has no additional stamina cost.
+    if (m_crystalCave && !m_npcPaused && !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina()))
+    {
+        m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 이동·공격을 멈추고 회복하세요.", SystemMessageKind::Status);
+        return;
+    }
+
     UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
     m_playerAttackTime = PlayerAttack::Duration;
@@ -471,7 +479,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateNpcInteraction();
 
     if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen ||
-        (m_crystalCave && m_cavePlayerHp <= 0) || m_playerKnockbackThisFrame)
+        (m_crystalCave && (m_cavePlayerHp <= 0 ||
+            (!m_observing && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
 
     if (m_districtWorld)
@@ -489,6 +498,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             (m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f);
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
+    bool staminaMoving = false;
     const float poseBlend = 1.f - std::exp(-12.f * movementDt);
     // Preserve cycle phase while crossing between Walk and Run. Blend stride
     // metadata at the same weight as the rendered poses.
@@ -527,6 +537,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             const V before = m_player;
             MovePlayer(dx, dz);
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
+            staminaMoving = distance > 1.e-6f;
             m_moving = distance > .001f;
             if (m_moving)
             {
@@ -548,6 +559,13 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
+
+    // Use actual collision-resolved locomotion, not a held key against a wall.
+    // Map returns before this point; city, observer, death and the debug clock pause do not advance fatigue.
+    m_inventory.AdvanceStamina(m_gameMinutes - gameMinutesBefore,
+        m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
+        m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
+        staminaMoving, fast, previousAttackTime > 0 || m_playerAttackTime > 0 || m_playerHitTime > 0 || m_shieldResponseTime > 0);
 
     if (!m_observing)
     {

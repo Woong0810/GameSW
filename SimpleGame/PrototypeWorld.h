@@ -628,9 +628,11 @@ private:
     void DrawItemTooltip(const UiItem &item, const std::wstring &action);
     const wchar_t *InventoryItemImage(const UiItem &item, bool stock = false) const;
     void DrawUiTooltip(const std::vector<std::wstring> &lines, const wchar_t *icon = nullptr);
+    void DrawStaminaTooltip();
+    static InventoryUi::Rect InfoStaminaBar() { return {374, 215, 234, 16}; }
     struct UiStatusIcon { const wchar_t *path; std::wstring label; std::vector<std::wstring> description; };
-    static constexpr float InfoStatusX = 374, InfoStatusY = 250, InfoStatusSize = 32;
-    static constexpr float HudStatusX = 36, HudStatusY = 142, HudStatusSize = 36;
+    static constexpr float InfoStatusX = 374, InfoStatusY = 253, InfoStatusSize = 32;
+    static constexpr float HudStatusX = 36, HudStatusY = 187, HudStatusSize = 36;
     static InventoryUi::Rect UiStatusBounds(float x, float y, float size, size_t index);
     std::vector<UiStatusIcon> UiStatusIcons() const;
     void DrawUiStatusIcons(float x, float y, float size);

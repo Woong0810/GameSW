@@ -2102,7 +2102,7 @@ void PrototypeWorld::DrawCaveHud()
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
-        m_renderer.Text(36, 182, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+        m_renderer.Text(36, 270, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,

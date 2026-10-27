@@ -41,6 +41,10 @@
     "SimpleGame/PrototypeWorld.h",
     "SimpleGame/PrototypeScene.cpp",
     "SimpleGame/PlayerSurvival.h",
+    "SimpleGame/PlayerStamina.h",
+    "SimpleGame/PlayerInventory.h",
+    "SimpleGame/PlayerInventory.cpp",
+    "SimpleGame/PlayerStats.h",
     "SimpleGame/PrototypeEconomy.cpp",
     "SimpleGame/UiAssets.h",
     "SimpleGame/PrototypeUiImage.cpp",
@@ -52,7 +56,5 @@
     "SimpleGame/SimpleGame.cpp",
     "SimpleGame/SimpleGame.vcxproj"
   ],
-  "deferred": {
-    "ui_bar_fill_stamina": "Asset prepared and registered; current stamina expenditure/recovery is unimplemented. Do not display a fabricated current-stamina ratio."
-  }
+  "deferred": {}
 }

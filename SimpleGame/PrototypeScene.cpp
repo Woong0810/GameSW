@@ -739,7 +739,12 @@ void PrototypeWorld::Render()
     DrawPlayerHitHud();
     DrawShieldHud();
     if (m_crystalCave && m_showHud && !m_caveMapOpen)
-        DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize);
+    {
+        if (!DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize) && m_pointerValid &&
+            InventoryUi::Rect{36,119,(std::min)(280.f,w-72.f),14}.Contains(
+                static_cast<float>(m_pointerX),static_cast<float>(m_pointerY)))
+            DrawStaminaTooltip();
+    }
     m_renderer.Flush(false);
 }
 

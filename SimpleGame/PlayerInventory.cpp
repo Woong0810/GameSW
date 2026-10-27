@@ -9,6 +9,7 @@ void PlayerInventory::ResetPrototype()
     m_magicStones.clear();
     m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
     m_survival = {}; // Only explicit prototype resets refill satiety, not city/cave transitions.
+    m_stamina = {}; // Preserve expedition fatigue with the existing inventory snapshots.
     m_torchMinutes = 0;
     m_torchOn = false;
     m_ailments = {};

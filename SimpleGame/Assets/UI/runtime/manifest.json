@@ -1614,9 +1614,9 @@
     "reserve_antiseptic"
   ],
   "inputs": {
-    "Tools/UiAssets/integration.json": "76029096f148ca2b9b4e240ed6aa18aebeec8fde5b100b8c5814de6f62c10d8b",
+    "Tools/UiAssets/integration.json": "236ab21130f8d97c77256ea43348ce0ecd0944752193328e5586e0ba79b951c5",
     "Tools/UiAssets/prepare.py": "c5de52d250eac5d4fd3404bab378ad23b4f417be6b5293e733dc297c80c7670e",
-    "Assets/UI/item_icons/README.md": "7d66187a92a6d3166ba3334b92cb19ac176166364e1077e654848cfed134f5ad",
+    "Assets/UI/item_icons/README.md": "4faf6d5abe8ca58a73b505536523cfcf8338dbee5d4ec2b67cea965607555ba4",
     "Assets/UI/item_icons/catalog.json": "c43e093ec5e01ba8a6f82b33617d7242fcdca13b372aa3cf7799f96c2a274ca2",
     "Assets/UI/item_icons/ui_skin/v002/layout_contract.json": "cad465d86ca946aaa5a04e078fe830a50c2bc50a04e82a5cf1f45203cb49057b",
     "Assets/UI/item_icons/ui_skin/v002/layout_source_hashes.json": "6e2a020b90dbf78f8f543a46ccb305c78fbc0de65452845387c34e2e9e31a675",
@@ -1627,23 +1627,27 @@
   },
   "text_hash_mode": "UTF-8, BOM removed, LF line endings; PNG hashes are exact bytes",
   "integration_sources": {
-    "INVENTORY_UI.md": "af4f79de8eb6301d0250abd48e76b46294bd95fcdf52a332f211b4afe9173737",
+    "INVENTORY_UI.md": "6e293a7eb007685b1e0179cf939bfb4f78b0d54f13804d3f0c690e615fa7b9ed",
     "SimpleGame/InventoryUiLayout.h": "dc40fc10b2cdf6b4a5df8d7cd8f373e2d8507d336eaed3ba14077c4679a82609",
     "SimpleGame/TownServiceUi.h": "fe1f1518f72c3f4d823883dd685728de784b7a38784daba797b622eef8547a81",
-    "SimpleGame/PrototypeInventoryHud.cpp": "0e7c71fd6d2de9aa51ba47f76767a033b61e823643ab3fe1618501e683d151b1",
-    "SimpleGame/PrototypeWorld.h": "9f6d2eb474dc952f972c9cb685a766fddedfb76454ab1ba541a2bf26dce559ac",
-    "SimpleGame/PrototypeScene.cpp": "c31639d3b0af7fe7005cf4738df4b87e7755fa480a294b78385daba2f59bef92",
+    "SimpleGame/PrototypeInventoryHud.cpp": "5804c64f18d2630839b75dbbdc68941d6364461a5c5b9cd3f6dfdec32a839ee3",
+    "SimpleGame/PrototypeWorld.h": "4785574898f20a5a7c5f9b228e47eef3d2ae60f29ec99f679e897c0967dd9244",
+    "SimpleGame/PrototypeScene.cpp": "f3dcd99bbc028613e3b298bf67756e8571bea971c58787b2d3ea3b1461c1e627",
     "SimpleGame/PlayerSurvival.h": "852300ea1c14a16fc944afa869f9b926fe0cdda87469a9d4b43151db35712a1e",
+    "SimpleGame/PlayerStamina.h": "00a144a2a6dcc15004c2f7ce3567f426e9f98c8527a72a35e75fff46a3524128",
+    "SimpleGame/PlayerInventory.h": "3882911fe35a79e8ab68ca6ff3afbca1c0e127e498c5245982e4b914cc678135",
+    "SimpleGame/PlayerInventory.cpp": "2ae08bcf0895816eee846c67d602dd0a8df0f551b8e8220efa6f897d5f092222",
+    "SimpleGame/PlayerStats.h": "ea4fb290d536d388fe6301d453f97a75d12e5548dfa64910de32cb9673180c86",
     "SimpleGame/PrototypeEconomy.cpp": "73f7b30ea482c21437f0827bb9a9eb3c2d67c0269977e712364937728ba8a57b",
     "SimpleGame/UiAssets.h": "aba5e44b1d4dd6e6b093bc1d3a6a362b16d21f85c353e9f569e2ce6c60885068",
     "SimpleGame/PrototypeUiImage.cpp": "3fd1804d9c5b82160aa3c2db035bcd7bfc98a10f980689c0b7f9928494959c7d",
     "SimpleGame/PrototypeRenderer.h": "ad246c784c0f4707dd840d4347a638f0815667412c37767525aa00b81670c76d",
-    "SimpleGame/PrototypePlayerHit.cpp": "5d87c29eb157b27bf14d17b28a703d11a420c7edff2b8a2631e3b5a89c8a82b4",
-    "SimpleGame/PrototypeShield.cpp": "13cd5fdb9e98b9b1ca491fb2e5e8a24701d730caabc6a3ae1aed61fa76e77934",
-    "SimpleGame/PrototypeCrystalCave.cpp": "cf643bf0d81b9a561834e465217aa4bfce86f76ecab0775fcdb10a4ad2ba14ff",
+    "SimpleGame/PrototypePlayerHit.cpp": "c05e310bf1e9b1e268b4a9f0f5ab4c5d72a794aff66c113325cc5cbf1752433f",
+    "SimpleGame/PrototypeShield.cpp": "954e658497eaa1805912812e74c8f5977bc2cf333e8ffda1ed47e8bb8d589a06",
+    "SimpleGame/PrototypeCrystalCave.cpp": "86558d771b54c09d5a6f4c31f3db86a39c3d1b2d06ff012c9634450bfbec2904",
     "SimpleGame/PrototypeNpcInteraction.cpp": "cdf03656001906333e5d357204c46bd59f87cd34524b879a28d3d6ad40fe8811",
     "SimpleGame/SimpleGame.cpp": "c162cfd586891949d2a80b25bdde973e9236c42a17f984093f0f36b47745b94c",
-    "SimpleGame/SimpleGame.vcxproj": "347cc6515c3312534133742e91170a3de2074e25cf3f86e1120fc8cd2e9bfa6b"
+    "SimpleGame/SimpleGame.vcxproj": "abfaf28c653f7e153a6149fe6e092c72c89b7f566cf9dba9134f81626a7fa6db"
   },
   "artwork_source_baseline": [
     {
@@ -1667,8 +1671,6 @@
       "sha256": "638f9828ce5bee4934bd3e1efe00497b52e2199e7776a027074a581bdec9fc96"
     }
   ],
-  "deferred": {
-    "ui_bar_fill_stamina": "Asset prepared and registered; current stamina expenditure/recovery is unimplemented. Do not display a fabricated current-stamina ratio."
-  },
+  "deferred": {},
   "rgba_bytes": 37738240
 }

@@ -52,12 +52,27 @@ assert.ok(widget.includes('tint, ratio, true'));
 assert.ok(input.includes('world->PointerButton(state == GLUT_DOWN)'));
 assert.ok(read('PrototypeWorld.cpp').includes('m_pointerLeftDown = false'));
 assert.ok(renderHeader.includes('Color tint = {1, 1, 1, 1}, float portion = 1.f, bool stretch = false'));
-assert.ok(!read('PrototypePlayerHit.cpp').includes('ui_bar_fill_stamina'), 'no fabricated stamina resource');
+for (const code of [hud,read('PrototypePlayerHit.cpp')]) {
+    assert.ok(code.includes('ui_bar_fill_stamina') && code.includes('stamina.Ratio(staminaMaximum)'), 'actual stamina ratio');
+}
 // Enlarged status icons: one screen-space rectangle for draw and hover, including paired/modal scaling.
 const worldHeader = read('PrototypeWorld.h'), scene = read('PrototypeScene.cpp');
 const constants = Object.fromEntries([...worldHeader.matchAll(/\b((?:Info|Hud)Status(?:X|Y|Size)) = ([\d.]+)/g)]
     .map(m => [m[1],Number(m[2])]));
 assert.equal(constants.InfoStatusSize,32); assert.equal(constants.HudStatusSize,36);
+assert.ok(constants.InfoStatusY >= 250 && constants.InfoStatusY+constants.InfoStatusSize < 289);
+assert.ok(constants.HudStatusY >= 175 && constants.HudStatusY+constants.HudStatusSize < 234);
+const infoStamina = worldHeader.match(/InfoStaminaBar\(\) \{ return \{([^}]+)\};/)[1].split(',').map(Number);
+assert.deepEqual(infoStamina,[374,215,234,16]);
+const hitHud = read('PrototypePlayerHit.cpp'),shieldHud = read('PrototypeShield.cpp');
+const resourceRows = [...hitHud.matchAll(/UiAssets::Asset::ui_bar_fill_(?:hp|stamina|satiety),36,(\d+),width,(\d+)/g)]
+    .map(m=>[Number(m[1]),Number(m[2])]);
+const durabilityRow = shieldHud.match(/ui_bar_fill_durability,36,(\d+),140,(\d+)/);
+resourceRows.push([Number(durabilityRow[1]),Number(durabilityRow[2])]);
+assert.equal(resourceRows.length,4);
+for(let i=1;i<resourceRows.length;++i)
+    assert.ok(resourceRows[i-1][0]+resourceRows[i-1][1] < resourceRows[i][0], 'HUD resource rows do not overlap');
+assert.ok(resourceRows.at(-1)[0]+resourceRows.at(-1)[1] < constants.HudStatusY);
 const boundsBody = hud.match(/InventoryUi::Rect PrototypeWorld::UiStatusBounds\([^)]*\)\s*\{\s*return \{([^}]+)\};/)[1];
 const bounds = Function('x','y','size','index',`return [${boundsBody.replace('static_cast<float>(index)','index').replace(/(\d+(?:\.\d*)?)f\b/g,'$1')}];`);
 for (const scale of [.6,.75,1,1.35,2]) for (const origin of [0,100,644]) {

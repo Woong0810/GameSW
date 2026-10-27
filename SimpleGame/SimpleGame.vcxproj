@@ -191,6 +191,7 @@
     <ClInclude Include="ShopKind.h" />
     <ClInclude Include="TownEquipment.h" />
     <ClInclude Include="PlayerSurvival.h" />
+    <ClInclude Include="PlayerStamina.h" />
     <ClInclude Include="PlayerAilments.h" />
     <ClInclude Include="TownServiceUi.h" />
     <ClInclude Include="UiAssets.h" />

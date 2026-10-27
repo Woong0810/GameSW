@@ -99,7 +99,7 @@ inline constexpr std::array<Definition, static_cast<size_t>(Stat::Count)> Defini
       L"물리 피해와 출혈 발생 확률을 줄입니다. 명중한 물리 공격의 최소 피해는 1입니다.", false, false},
      {Stat::BoneStrength, Group::Body, L"골강도", .5f, 4.f, L"뼈의 강도. 방어 계산은 추후 작업입니다.", false, false},
      {Stat::BoneDensity, Group::Body, L"골밀도", .25f, 4.f, L"뼈의 밀도. 3D 체격 변화는 아직 없습니다.", false, false},
-     {Stat::Endurance, Group::Body, L"지구력", .25f, 10.f, L"기력 최대치·회복과 관련됩니다. 기력 소모·회복은 미구현입니다.",
+     {Stat::Endurance, Group::Body, L"지구력", .25f, 10.f, L"미궁에서 최대 기력과 재생 속도를 높입니다. 기력이 10% 미만이면 이동할 수 없습니다.",
       false, false},
      {Stat::NaturalRecovery, Group::Body, L"자연 재생력", 2.f, 0.f, L"출혈 지속 시간을 줄입니다. 자동 HP 회복은 아직 없습니다.",
       false, false},
