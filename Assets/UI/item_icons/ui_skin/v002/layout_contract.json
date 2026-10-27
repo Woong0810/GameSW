@@ -1,0 +1,203 @@
+{
+  "date": "2026-10-27",
+  "source_change_commit": "3ab61b6",
+  "units": "logical UI coordinates; not image source pixels",
+  "source_hashes_file": "layout_source_hashes.json",
+  "information": {
+    "rect": [
+      0,
+      0,
+      628,
+      550
+    ],
+    "header": [
+      0,
+      0,
+      628,
+      42
+    ],
+    "portrait_panel": [
+      0,
+      48,
+      340,
+      502
+    ],
+    "status_and_bag_panel": [
+      354,
+      48,
+      274,
+      502
+    ],
+    "portrait": [
+      78,
+      150,
+      184,
+      302
+    ],
+    "close": [
+      574,
+      10,
+      44,
+      28
+    ],
+    "equipment": {
+      "count": 12,
+      "column_x": [
+        18,
+        270
+      ],
+      "first_y": 155,
+      "row_step": 48,
+      "cell": [
+        52,
+        44
+      ]
+    },
+    "bag": {
+      "panel": [
+        354,
+        269,
+        274,
+        281
+      ],
+      "columns": 5,
+      "rows": 4,
+      "first_cell": [
+        374,
+        312,
+        44,
+        44
+      ],
+      "step": [
+        48,
+        48
+      ],
+      "page_size": 20
+    },
+    "stat_toggles": {
+      "first": [
+        580,
+        80,
+        32,
+        30
+      ],
+      "step_y": 41,
+      "count": 3
+    },
+    "stats_details": {
+      "rect": [
+        8,
+        150,
+        324,
+        398
+      ],
+      "first_row": [
+        18,
+        184,
+        304,
+        24
+      ],
+      "step_y": 26,
+      "visible_rows": 10,
+      "replaces_portrait_and_equipment": true
+    }
+  },
+  "service": {
+    "rect": [
+      644,
+      0,
+      516,
+      550
+    ],
+    "paired_gap": 16,
+    "paired_total_size": [
+      1160,
+      550
+    ],
+    "shared_close": "information.close",
+    "shop": {
+      "buy_local": [
+        20,
+        85,
+        104,
+        34
+      ],
+      "sell_local": [
+        136,
+        85,
+        104,
+        34
+      ],
+      "grid": {
+        "columns": 5,
+        "rows": 4,
+        "first_cell_local": [
+          20,
+          150,
+          80,
+          64
+        ],
+        "step": [
+          96,
+          76
+        ],
+        "page_size": 20
+      },
+      "action": "Click one item -> one purchase/sale; no trade-confirm row or F repeat."
+    },
+    "repair": {
+      "cell_count": 2,
+      "cells_local": [
+        [
+          20,
+          150,
+          80,
+          64
+        ],
+        [
+          116,
+          150,
+          80,
+          64
+        ]
+      ],
+      "action": "Hover for quote; click icon for full repair. No repair confirm button."
+    },
+    "exchange": {
+      "all_stones_local": [
+        20,
+        88,
+        152,
+        34
+      ],
+      "confirm_local": [
+        20,
+        324,
+        476,
+        44
+      ],
+      "action": "Choose stone grade in left bag or all stones, then confirm exchange. Confirm remains here."
+    }
+  },
+  "tooltip": {
+    "width": 360,
+    "height_formula": "24 + 20 * wrapped_rows",
+    "max_rows": 18,
+    "screen_edge_clamped": true,
+    "interaction": "Hover; no persistent item detail column."
+  },
+  "removed": [
+    "third information column",
+    "consumables/equipment list rows and category navigation",
+    "use/equip/unequip confirmation buttons",
+    "shop list rows and purchase/sale confirm button",
+    "separate service-window close button",
+    "visual scrollbar track/handle in current source"
+  ],
+  "scale": "max(0.01, min(screenWidth/1280, screenHeight/800)); information or paired group is centered; exact transform stays in layout header",
+  "notes": [
+    "All artwork is blank; runtime draws characters, cells, text, quantities, prices, +/- and Tab.",
+    "Images require padding trimming/source-UV and scaling calibration before runtime integration; generated boundaries are not guaranteed pixel-exact.",
+    "No game code, C++ build, game execution or screenshot capture performed."
+  ]
+}

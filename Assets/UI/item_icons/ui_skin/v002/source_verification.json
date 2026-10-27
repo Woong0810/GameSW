@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "source_files": [
+    {
+      "file": "INVENTORY_UI.md",
+      "sha256": "e93deb29f4d4a4bb5f3c896dc1ce404abb69b901cd00a27ead830b812d3ebcdc",
+      "matches_baseline": true
+    },
+    {
+      "file": "SimpleGame/InventoryUiLayout.h",
+      "sha256": "dc40fc10b2cdf6b4a5df8d7cd8f373e2d8507d336eaed3ba14077c4679a82609",
+      "matches_baseline": true
+    },
+    {
+      "file": "SimpleGame/TownServiceUi.h",
+      "sha256": "fe1f1518f72c3f4d823883dd685728de784b7a38784daba797b622eef8547a81",
+      "matches_baseline": true
+    },
+    {
+      "file": "SimpleGame/PrototypeInventoryHud.cpp",
+      "sha256": "47d2a7769c8ff769c72b5d925331ac09194e35a3089c7f9d85f5c2af63d6a6ef",
+      "matches_baseline": true
+    },
+    {
+      "file": "SimpleGame/PrototypeEconomy.cpp",
+      "sha256": "638f9828ce5bee4934bd3e1efe00497b52e2199e7776a027074a581bdec9fc96",
+      "matches_baseline": true
+    }
+  ],
+  "source_unchanged_during_generation": true,
+  "selected_assets": 32,
+  "new_images": 17,
+  "reused_unchanged": 15,
+  "root_selected_assets": 74,
+  "all_selected_files_and_edit_references_exist": true,
+  "all_selected_hashes_match": true,
+  "retired_assets_excluded": true,
+  "cpp_build_run": false,
+  "game_run": false
+}

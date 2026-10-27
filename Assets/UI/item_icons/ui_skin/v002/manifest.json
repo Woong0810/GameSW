@@ -1,0 +1,991 @@
+{
+  "version": 2,
+  "date": "2026-10-27",
+  "layout_basis": "Current icon-click/hover UI introduced by 3ab61b6; see layout_contract.json and source hashes.",
+  "count": 32,
+  "new_image_count": 17,
+  "reused_image_count": 15,
+  "design_direction": "Original work/story-world medieval labyrinth survival atmosphere; aged iron, muted brass, charcoal; retain user's faded matte worn resource bars.",
+  "scope": "Image assets and handoff metadata only; no game implementation, C++ build or execution.",
+  "layout_contract": "layout_contract.json",
+  "source_hashes": "layout_source_hashes.json",
+  "retired_v001_ids": [
+    "ui_tooltip_panel",
+    "ui_item_slot",
+    "ui_item_slot_selected",
+    "ui_tab_inactive",
+    "ui_tab_active",
+    "ui_list_row",
+    "ui_list_row_selected",
+    "ui_scroll_track",
+    "ui_scroll_thumb"
+  ],
+  "assets": [
+    {
+      "id": "ui_inventory_window",
+      "name_ko": "정보창 2열 바탕",
+      "file": "panels/ui_inventory_window.png",
+      "category": "panels",
+      "binding": "InventoryUi::Layout::Width/Height; single centered or paired left",
+      "intended_display_size": "628x550",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-6ca02ca8-3c5e-469d-b351-17f81f22ea32.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One near-square INFORMATION WINDOW BACKPLATE. The visible plate aspect ratio must be 628:550 (about 1.142:1), slightly wider than tall. A narrow blank full-width title band occupies the top 42/550 of its height. Beneath it, exactly TWO empty vertical content panels: LEFT about 340/628 of total width, a plain 14/628-wide vertical gutter, RIGHT about 274/628 of total width. Use just a thin straight divider at this split. The left is a smooth blank field for a full-body portrait and equipment drawn later, the right a smooth blank field for statistics at top and bag icons at bottom. NO third column, right-side details pane, baked portrait, item slots, grid, bars or buttons. Keep fields quiet and border very thin. Transparent exterior around the one plate."
+      },
+      "source_geometry": {
+        "canvas_width": 1340,
+        "canvas_height": 1174,
+        "visible_bounds_sampled_px": [
+          48,
+          88,
+          1249,
+          961
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "d525d3e82f8183b6bc858bb8e3e8e29eb2bada0c7e06c3097ecdc01646b0f9ce"
+    },
+    {
+      "id": "ui_stats_detail_overlay",
+      "name_ko": "캐릭터 영역용 세부 능력치 덮개",
+      "file": "panels/ui_stats_detail_overlay.png",
+      "category": "panels",
+      "binding": "InventoryUi::Layout::Details at x8 y150; max 10 text rows",
+      "intended_display_size": "324x398",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-c45b91ae-899f-4d8f-b6e8-aa35b6bc855d.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One TALL PORTRAIT blank STAT DETAILS OVERLAY PANEL, visible aspect 324:398 (about 0.814:1). It overlays the character portrait area inside an information window. Slim dark iron rim, small matte brass corner fasteners, quiet opaque charcoal center, a thin blank header band about 30px of 398px tall. Entire center empty; no character silhouette, table rows, buttons, scrollbar, symbols, numbers or text. Leave generous empty body for ten rows drawn by game. No footer controls baked in."
+      },
+      "source_geometry": {
+        "canvas_width": 1132,
+        "canvas_height": 1390,
+        "visible_bounds_sampled_px": [
+          88,
+          72,
+          961,
+          1249
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "42f309b191604a316698e3f4c013480c9b21cecc0e9ebe60472253fcd493455f"
+    },
+    {
+      "id": "ui_shop_window",
+      "name_ko": "오른쪽 5×4 아이콘 상점 바탕",
+      "file": "panels/ui_shop_window.png",
+      "category": "panels",
+      "binding": "TownServiceUi::Panel; buys/sells through 20 icon cells, no confirm",
+      "intended_display_size": "516x550",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-5d69267d-adc9-4a7c-94cd-77489fd78af0.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One near-square, slightly TALL SHOP WINDOW BACKPLATE, visible plate aspect 516:550 (about 0.938:1). This is the RIGHT half of a two-window interaction. Slim worn iron rim and smooth dark charcoal body, a narrow blank title band at top occupying 42/550 height. Keep a quiet empty controls area from 70 to 130 of 550 height for two mode tabs and wallet labels drawn later. Keep a large uninterrupted EMPTY main field from 145 to 445 of height, for a FIVE-column FOUR-row icon grid drawn separately. Keep empty low-contrast footer below 445 for page/result/rule text. Do NOT draw the grid or any slots, items, rows, purchase-confirm button, action bar, close button or text. One single window only, no second window."
+      },
+      "source_geometry": {
+        "canvas_width": 1214,
+        "canvas_height": 1295,
+        "visible_bounds_sampled_px": [
+          64,
+          32,
+          1089,
+          1233
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "3ebca4d1c301be410c204677d4e9aae826620fcd67a002cc9247e83eea9c6b24"
+    },
+    {
+      "id": "ui_repair_window",
+      "name_ko": "오른쪽 아이콘 클릭 수리창 바탕",
+      "file": "panels/ui_repair_window.png",
+      "category": "panels",
+      "binding": "DrawTownService repair; two equipped item icons only, direct click",
+      "intended_display_size": "516x550",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-31dd14bc-a933-447a-963d-fe4e12cb75d9.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One near-square slightly tall BLACKSMITH REPAIR WINDOW BACKPLATE, visible aspect 516:550. Slim functional dark iron rim with tiny muted aged brass fasteners. Narrow empty top title strip (42/550 height). A completely blank dark charcoal content field; keep broad quiet upper content for instructions and two item icons drawn later, and broad empty middle/lower space for explanations and result text. No grid, no two equipment slots baked in, no hammer emblem, no list, no repair-confirm button, no close button or lettering. One standalone right-hand window, not a complete assembled game interface."
+      },
+      "source_geometry": {
+        "canvas_width": 1215,
+        "canvas_height": 1295,
+        "visible_bounds_sampled_px": [
+          72,
+          56,
+          1073,
+          1177
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "eb737e1bb559f869edcc9cac9a1a255f8f7f525b3e73460a1af323e2f24187e7"
+    },
+    {
+      "id": "ui_exchange_window",
+      "name_ko": "오른쪽 마석 환전창 바탕",
+      "file": "panels/ui_exchange_window.png",
+      "category": "panels",
+      "binding": "DrawTownService exchange; AllStones at y88 and Confirm at y324",
+      "intended_display_size": "516x550",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-455af0bc-1342-4bbb-994f-a4ff4d848fb5.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One near-square slightly tall MONEY EXCHANGE WINDOW BACKPLATE, visible aspect 516:550. Same sober dark iron rim, narrow blank title strip (42/550 height), large smooth empty charcoal reading field. Reserve blank upper content for one selection button and four appraisal summary lines drawn by the game; reserve blank lower content for a wide confirmation button near 60 percent height and result text beneath. No slots, table ruling, coin or crystal imagery, actual button shapes, close button, labels, numerical amounts or symbols baked in. One right-hand window only. Keep decoration at edges."
+      },
+      "source_geometry": {
+        "canvas_width": 1214,
+        "canvas_height": 1295,
+        "visible_bounds_sampled_px": [
+          32,
+          32,
+          1145,
+          1217
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "3f461b9e40a1f3854785addacc3d5e67bcade235c16d9513db34e646126bb53f"
+    },
+    {
+      "id": "ui_hover_tooltip",
+      "name_ko": "호버 정보 툴팁 바탕",
+      "file": "panels/ui_hover_tooltip.png",
+      "category": "panels",
+      "binding": "DrawUiTooltip: width360; height24+20*wrappedRows; max18 rows",
+      "intended_display_size": "360x(variable 44..384)",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-5ea2fc01-3876-4eaf-a77d-eefc9657c41d.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: One plain VERTICAL ITEM HOVER TOOLTIP PANEL, visible aspect about 360:384 (0.9375:1), designed as a scalable blank tooltip surface. Very thin worn iron boundary with one restrained muted brass inner hairline, sharp small corners and very quiet nearly-black charcoal opaque center. NO header separator, pointer triangle, tabs, rows, buttons, icons, scrollbars or text. The game draws title and variable wrapped description lines itself. Keep straight sides and uniform center suitable for nine-slice resizing to shorter tooltips."
+      },
+      "source_geometry": {
+        "canvas_width": 1214,
+        "canvas_height": 1295,
+        "visible_bounds_sampled_px": [
+          104,
+          80,
+          1009,
+          1137
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "b72e1f2b4f535c96453cf88935f67420ac82ded2bb82cc990077adb7b7a91704"
+    },
+    {
+      "id": "ui_bag_slot_normal",
+      "name_ko": "44×44 소지품 슬롯 기본",
+      "file": "controls/ui_bag_slot_normal.png",
+      "category": "controls",
+      "binding": "InventoryUi::Layout::Item; 5 columns × 4 rows",
+      "intended_display_size": "44x44",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-4c6a3b73-55d3-4681-a6ba-53b32fcc372d.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE SQUARE empty BAG ITEM SLOT backplate, visible aspect 1:1. Designed for a tiny 44x44 pixel cell: a VERY THIN dark worn iron rim no more than 4 percent of visible width, a tiny subdued brass corner nick, and a smooth nearly black opaque center occupying at least 88 percent of area. No heavy corner brackets. No item image, silhouette, quantity, grid or text. Keep it visually light at small size."
+      },
+      "source_geometry": {
+        "canvas_width": 1254,
+        "canvas_height": 1254,
+        "visible_bounds_sampled_px": [
+          248,
+          256,
+          753,
+          745
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "93369499ba0227ff315d8b2e8f63b5150c9b65b1ff6ba1f930621c3e9426c0c5"
+    },
+    {
+      "id": "ui_bag_slot_hover",
+      "name_ko": "44×44 소지품 슬롯 호버",
+      "file": "controls/ui_bag_slot_hover.png",
+      "category": "controls",
+      "binding": "DrawInventoryItem hovered; immediate use/equip, not row selection",
+      "intended_display_size": "44x44",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-00b3d74c-4f6a-4720-866e-30bdb132d5fe.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided small square bag slot backplate. Change ONLY to its HOVER state: subtly warmer dark charcoal center and a thin muted aged brass rim highlight. Preserve exactly its thin border geometry, simple corners, silhouette, scale, pixel position, canvas dimensions and transparent padding. Keep the interior blank and opaque. No bright gold, glow, text, glyph, icon, big brackets or added objects.",
+        "edit_reference": "controls/ui_bag_slot_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1254,
+        "canvas_height": 1254,
+        "visible_bounds_sampled_px": [
+          248,
+          248,
+          753,
+          753
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "40a6b874c96fce1c27b856254ea4ef94d3fa76327aaa70ff28f692d5aac89a6b"
+    },
+    {
+      "id": "ui_shop_slot_normal",
+      "name_ko": "80×64 상점·수리 슬롯 기본",
+      "file": "controls/ui_shop_slot_normal.png",
+      "category": "controls",
+      "binding": "TownServiceUi::Item; 20 shop cells or first 2 repair cells",
+      "intended_display_size": "80x64",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-ef87e4f6-ec8d-4c10-9638-60d621555c49.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE EMPTY WIDE RECTANGULAR ITEM CELL BACKPLATE, visible aspect exactly 80:64 (1.25:1), for clickable shop merchandise or two repair equipment icons. Very thin dark worn iron rim, tiny muted brass corner nicks, smooth very dark charcoal opaque center. Large clear item area with room at bottom for game-drawn quantity/status. No actual icon, slot subdivisions, labels, buttons, currency or numbers. One cell only."
+      },
+      "source_geometry": {
+        "canvas_width": 1402,
+        "canvas_height": 1122,
+        "visible_bounds_sampled_px": [
+          56,
+          128,
+          1289,
+          865
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "ac46dade91f05629f80083d315a5123b1ce90f7741ff064207c5378364f19f23"
+    },
+    {
+      "id": "ui_shop_slot_hover",
+      "name_ko": "80×64 상점·수리 슬롯 호버",
+      "file": "controls/ui_shop_slot_hover.png",
+      "category": "controls",
+      "binding": "DrawInventoryItem hovered stock/repair, click performs action",
+      "intended_display_size": "80x64",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-df703888-ec9e-4369-b645-d04e48904862.png",
+        "prompt": "Use case: precise-object-edit. Edit target: provided ui_shop_slot_normal compact rectangular icon-cell backplate. Change only to its HOVER state: a narrow muted aged-brass rim highlight and slightly warmer very dark charcoal center. Preserve exactly the original outer geometry, thin rim, corner fixtures, pixel position, visible proportions, canvas size and transparent margin. Keep center empty and opaque; no glyphs, item art, text, buttons, bright gold shine or outer glow.",
+        "edit_reference": "controls/ui_shop_slot_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1402,
+        "canvas_height": 1122,
+        "visible_bounds_sampled_px": [
+          56,
+          128,
+          1289,
+          865
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "05b140d81cd9edd30889dda3b469d20c91927f6bb8b90ccc18701de1ceb0d877"
+    },
+    {
+      "id": "ui_equipment_slot_normal",
+      "name_ko": "52×44 착용 슬롯 기본",
+      "file": "controls/ui_equipment_slot_normal.png",
+      "category": "controls",
+      "binding": "InventoryUi::Layout::EquipmentSlot; 12 portrait-side cells",
+      "intended_display_size": "52x44",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-4be0ced3-c02b-42d5-bf71-601092a84156.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE EMPTY EQUIPMENT SLOT BACKPLATE, visible aspect exactly 52:44 (about 1.182:1), slightly wider than tall. A very slim dark worn iron rim, tiny muted brass corner nicks, smooth near-black opaque center. Compact enough for twelve cells around a portrait. No equipment silhouette, icon, text or empty-slot glyph baked in."
+      },
+      "source_geometry": {
+        "canvas_width": 1363,
+        "canvas_height": 1154,
+        "visible_bounds_sampled_px": [
+          48,
+          152,
+          1265,
+          817
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "52f8c1785b0b471a70d1fcc674c67fa410d78e0eda8c9ffa63bcd875aae01df8"
+    },
+    {
+      "id": "ui_equipment_slot_hover",
+      "name_ko": "52×44 착용 슬롯 호버",
+      "file": "controls/ui_equipment_slot_hover.png",
+      "category": "controls",
+      "binding": "EquipmentSlot hovered; click unequips, tooltip details",
+      "intended_display_size": "52x44",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-a5e3b8d1-7882-4ddb-b6b8-47e6df270c14.png",
+        "prompt": "Use case: precise-object-edit. Edit target: provided ui_equipment_slot_normal compact rectangular icon-cell backplate. Change only to its HOVER state: a narrow muted aged-brass rim highlight and slightly warmer very dark charcoal center. Preserve exactly the original outer geometry, thin rim, corner fixtures, pixel position, visible proportions, canvas size and transparent margin. Keep center empty and opaque; no glyphs, item art, text, buttons, bright gold shine or outer glow.",
+        "edit_reference": "controls/ui_equipment_slot_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1363,
+        "canvas_height": 1154,
+        "visible_bounds_sampled_px": [
+          48,
+          152,
+          1265,
+          817
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "265a7a708a6ddf755b81cbab57d92164f01b708e2edb9b53efcc747cc1e68364"
+    },
+    {
+      "id": "ui_trade_tab_inactive",
+      "name_ko": "구매·판매 모드 비선택",
+      "file": "controls/ui_trade_tab_inactive.png",
+      "category": "controls",
+      "binding": "TownServiceUi::Buy/Sell at local x20/136 y85",
+      "intended_display_size": "104x34",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-fb1be30d-3ee7-434f-b87d-8a93a1b7bb2f.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE BLANK inactive BUY/SELL MODE TAB, visible aspect exactly 104:34 (about 3.06:1). Short horizontal dark iron tab, slim worn border, modest clipped top corners, flat bottom, smooth deep charcoal label area. No mode name, icon, letter or hotkey. Low contrast inactive material."
+      },
+      "source_geometry": {
+        "canvas_width": 2195,
+        "canvas_height": 716,
+        "visible_bounds_sampled_px": [
+          80,
+          152,
+          2033,
+          377
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "b06ec5d6e0664a541d64a482300e13381957dc786822f820acf7203050c44ed0"
+    },
+    {
+      "id": "ui_trade_tab_active",
+      "name_ko": "구매·판매 모드 선택",
+      "file": "controls/ui_trade_tab_active.png",
+      "category": "controls",
+      "binding": "one selected buy/sell mode; selection not trade confirmation",
+      "intended_display_size": "104x34",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-45c7adc3-4e46-48fd-aa95-4a5d01d0a7fa.png",
+        "prompt": "Use case: precise-object-edit. Edit target: provided inactive purchase/sale mode tab. Change ONLY to active mode: a muted dark oxblood-brown center and narrow matte aged-brass top edge. Preserve exactly the plain thin border, clipped corners, shape, dimensions, position, canvas and alpha margins. Keep label region entirely empty. No text, key symbol, extra hardware, neon or glow.",
+        "edit_reference": "controls/ui_trade_tab_inactive.png"
+      },
+      "source_geometry": {
+        "canvas_width": 2172,
+        "canvas_height": 724,
+        "visible_bounds_sampled_px": [
+          80,
+          152,
+          2017,
+          377
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "32b29f3c85dc10c8d735febfd896cb21161924dff84dc77236e06d49c58a4f1c"
+    },
+    {
+      "id": "ui_stat_toggle_normal",
+      "name_ko": "능력치 펼침 버튼 기본",
+      "file": "controls/ui_stat_toggle_normal.png",
+      "category": "controls",
+      "binding": "InventoryUi::Layout::GroupButton; runtime +/-; no stat investment",
+      "intended_display_size": "32x30",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-600074b3-22a8-4b87-9166-2d1f90fffef0.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE SMALL BLANK almost square STAT EXPANSION BUTTON, visible aspect 32:30 (about 1.067:1). Thin practical dark worn iron bevel around a quiet dark charcoal center. Tiny subdued aged brass accent. No plus sign, minus sign, letters or icons; the game draws + or - itself. No bulky brackets or ornaments. Entire button isolated."
+      },
+      "source_geometry": {
+        "canvas_width": 1295,
+        "canvas_height": 1214,
+        "visible_bounds_sampled_px": [
+          200,
+          216,
+          897,
+          777
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "426dec9f88ae55f9fc180978924d8804cd6ce8565f865e79f7bc7e1e6ceb42cc"
+    },
+    {
+      "id": "ui_stat_toggle_hover",
+      "name_ko": "능력치 펼침 버튼 호버",
+      "file": "controls/ui_stat_toggle_hover.png",
+      "category": "controls",
+      "binding": "GroupButton hovered; +/- same data-driven control",
+      "intended_display_size": "32x30",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-846a73e5-0458-4afc-9394-a31424b0dfc5.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided compact blank stat expansion button. Change ONLY to hover state: add a restrained matte aged brass line at its edge and a slightly warmer dark charcoal center. Keep exactly the same almost-square outline, bevel, geometry, corner shape, pixel position, canvas dimensions and transparent margins. Leave the center blank so game draws plus/minus. No plus or minus sign, symbols, text, bright reflection, glow or new objects.",
+        "edit_reference": "controls/ui_stat_toggle_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1295,
+        "canvas_height": 1215,
+        "visible_bounds_sampled_px": [
+          200,
+          216,
+          897,
+          777
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "6de01d59ee994b73e2de4a37aedd905b88ce497601242b7ba91196435bfbff78"
+    },
+    {
+      "id": "ui_close_tab_button",
+      "name_ko": "공유 Tab 닫기 버튼 바탕",
+      "file": "controls/ui_close_tab_button.png",
+      "category": "controls",
+      "binding": "Layout::Close x574 y10; closes information and paired service",
+      "intended_display_size": "44x28",
+      "source_kind": "new_v002",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-590abba7-8ede-4ea8-ab60-95f0df7ca95c.png",
+        "prompt": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. Subject: ONE SMALL BLANK CLOSE/KEY BUTTON BACKPLATE, visible aspect exactly 44:28 (about 1.571:1). Compact horizontal rectangle, very thin functional worn iron rim and dark muted leather/charcoal center, tiny aged brass edge accent. The game draws Tab label. Do NOT draw Tab, X, key symbol, text, icon or extra hardware. One button only."
+      },
+      "source_geometry": {
+        "canvas_width": 1572,
+        "canvas_height": 1001,
+        "visible_bounds_sampled_px": [
+          112,
+          232,
+          1345,
+          537
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "4be15fd2fd8f79a5f0dea8a7f4347eba8b1134b3c8d5ec1a50fa5a442c3726b9"
+    },
+    {
+      "id": "ui_dialogue_panel",
+      "name_ko": "NPC 대화창 바탕",
+      "file": "../v001/panels/ui_dialogue_panel.png",
+      "category": "panels",
+      "binding": "NPC dialogue panel / reusable",
+      "intended_display_size": "980x180",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-df1d9aaa-9dbf-48af-9556-ee666ab4bbde.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: A very wide short horizontal NPC DIALOGUE PANEL, aspect about 5.4:1. Straight dark iron edge, two modest dark brown leather corner straps and plain brass rivets, opaque smooth charcoal text field. Small empty nameplate along upper-left edge, main reading field fully blank. No portrait cavity, faces, buttons or dialogue text. Very wide landscape canvas."
+      },
+      "source_geometry": {
+        "canvas_width": 2061,
+        "canvas_height": 763,
+        "visible_bounds_sampled_px": [
+          24,
+          128,
+          2017,
+          473
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "9a215b8dd57c87359a3d23c04a2f40836b2933453ff8baa5cbdc630c9049c7a5",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_hud_status_panel",
+      "name_ko": "플레이어 HUD 바탕",
+      "file": "../v001/panels/ui_hud_status_panel.png",
+      "category": "panels",
+      "binding": "HP / satiety / optional stamina HUD",
+      "intended_display_size": "360x160",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-843085f8-28dc-4ea7-b8cc-f8c479a41dc4.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: A compact wide rectangular PLAYER HUD BACKPLATE, aspect 9:4. Thin straight worn iron frame with one tiny muted brass accent on the upper left, smooth near-black blue-charcoal EMPTY interior. Reserve generous empty space for a name and three bars drawn later. No embedded bars, portrait, circles, text, logos or symbols."
+      },
+      "source_geometry": {
+        "canvas_width": 1881,
+        "canvas_height": 836,
+        "visible_bounds_sampled_px": [
+          72,
+          168,
+          1737,
+          481
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "dbd742beedbc0e3fccfebea62c0221eaa9629fc245d423dddb51e89acfb49489",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_message_log_panel",
+      "name_ko": "시스템 메시지창 바탕",
+      "file": "../v001/panels/ui_message_log_panel_clean.png",
+      "category": "panels",
+      "binding": "system message history",
+      "intended_display_size": "480x180",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-c2754702-f36a-439a-8f45-440767742099.png",
+        "prompt": "Use case: background-extraction. Edit target: the provided blank dark iron message log UI panel. Remove ONLY all soft gray exterior halo, glow and cast shadow outside the exact solid iron panel silhouette. Make every pixel outside the solid metal component genuinely transparent alpha, with clean natural antialiasing at the actual metal edge. Keep the panel itself IDENTICAL: same smooth empty charcoal center, narrow header separator, geometry, rivets, iron material, outline, aspect ratio, exact pixel placement and canvas dimensions. Do not brighten, recolor, redesign, add text or change the metal panel. Do not add any replacement background. Output ONE production UI panel cutout on transparent background.",
+        "edit_reference": "../v001/drafts/halo/ui_message_log_panel.png"
+      },
+      "source_geometry": {
+        "canvas_width": 2048,
+        "canvas_height": 768,
+        "visible_bounds_sampled_px": [
+          24,
+          184,
+          2001,
+          393
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "fb6d15c57eb77d6c93c161acb99de18688ca7ec648a6deca329ab541c6afc346",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_map_frame",
+      "name_ko": "지도 테두리",
+      "file": "../v001/panels/ui_map_frame.png",
+      "category": "panels",
+      "binding": "DrawCaveMap / map viewport",
+      "intended_display_size": "760x760",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-fa7736de-08f1-459d-a14b-f0d61c788e96.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: ONE SQUARE MAP VIEWPORT FRAME only. A restrained broad straight dark iron rim with small worn brass corner brackets, subtle dark brown leather binding. The very large central square aperture (about 88 percent of frame width) MUST be genuinely fully transparent so the live map can show through it. Outside the frame also fully transparent. Do not draw any map, paper, terrain, grid, compass, text or center fill. Square canvas."
+      },
+      "source_geometry": {
+        "canvas_width": 1254,
+        "canvas_height": 1254,
+        "visible_bounds_sampled_px": [
+          48,
+          56,
+          1153,
+          1137
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "2a7428034b6e365e3e8410b5c762326fc50ab910892963fd72e4d6429e488f02",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_notification_banner",
+      "name_ko": "획득·경고 알림 바탕",
+      "file": "../v001/panels/ui_notification_banner.png",
+      "category": "panels",
+      "binding": "system message / gain / warning banner",
+      "intended_display_size": "620x90",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-b2795e9b-abac-438a-9765-298d01bda54a.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: ONE very wide narrow notification ribbon backplate, aspect about 7:1, mostly straight dark charcoal iron panel with very slightly clipped corners and one thin muted brass line at top. Smooth opaque dark empty center for game-drawn notification text. No hanging fabric, ornate curls, icon or symbol. Very wide landscape."
+      },
+      "source_geometry": {
+        "canvas_width": 2161,
+        "canvas_height": 728,
+        "visible_bounds_sampled_px": [
+          32,
+          224,
+          2097,
+          257
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "076cf2696cbf88e24550ba00cfbced1fc21b42b605081ecb078ae4a621d0abfd",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_button_normal",
+      "name_ko": "공용 버튼 기본",
+      "file": "../v001/controls/ui_button_normal.png",
+      "category": "controls",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "intended_display_size": "240x48",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-ab7b592a-b5f4-4017-b498-2535e4c13afe.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: ONE blank horizontal rectangular button in NORMAL state, about 5:1 aspect. Straight iron chamfer edge, quiet dark blue charcoal recessed center, sparse brass corner pins. Very subtle raised bevel, absolutely blank central label region. No icon. Landscape canvas."
+      },
+      "source_geometry": {
+        "canvas_width": 2172,
+        "canvas_height": 724,
+        "visible_bounds_sampled_px": [
+          40,
+          144,
+          2089,
+          425
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "9f2dfdcb247c862eeb190417b835378933356e1449f8c0b573ea9e7dabbc8691",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_button_hover",
+      "name_ko": "공용 버튼 마우스 오버",
+      "file": "../v001/controls/ui_button_hover.png",
+      "category": "controls",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "intended_display_size": "240x48",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-e5e07d43-41d4-433a-8e38-2398378d31ff.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided normal blank medieval iron UI button. Produce ONE state variant of exactly this button. ONE blank horizontal rectangular button in HOVER state, about 5:1 aspect. Same restrained straight iron button construction as normal; central charcoal plane slightly lighter, thin muted warm brass perimeter highlight, no glow halo. Entire blank label region readable. Keep the exact existing outer silhouette, geometry, corner hardware, padding, pixel placement, aspect ratio and canvas size unchanged. Preserve the same blank label area and genuine alpha transparency. Only change surface tones and bevel emphasis needed for this state. No words, letters, symbols, extra rivets, glow, background or shadows.",
+        "edit_reference": "../v001/controls/ui_button_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 2172,
+        "canvas_height": 724,
+        "visible_bounds_sampled_px": [
+          48,
+          136,
+          2081,
+          433
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "de5693bfbd132d9afa71ea2a554c68af2017edae92ad04fbd51c604ecbc54e2e",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_button_pressed",
+      "name_ko": "공용 버튼 누름",
+      "file": "../v001/controls/ui_button_pressed.png",
+      "category": "controls",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "intended_display_size": "240x48",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-cf0d9531-614a-44c4-960b-e3e99d282e80.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided normal blank medieval iron UI button. Produce ONE state variant of exactly this button. ONE blank horizontal rectangular button in PRESSED state, about 5:1 aspect. Same straight iron button construction, inset dark leather center and reversed compressed bevel, subtle bronze edge. Clear physically depressed state, no text or icon. Keep the exact existing outer silhouette, geometry, corner hardware, padding, pixel placement, aspect ratio and canvas size unchanged. Preserve the same blank label area and genuine alpha transparency. Only change surface tones and bevel emphasis needed for this state. No words, letters, symbols, extra rivets, glow, background or shadows.",
+        "edit_reference": "../v001/controls/ui_button_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 2172,
+        "canvas_height": 724,
+        "visible_bounds_sampled_px": [
+          40,
+          136,
+          2089,
+          433
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "f2ac933152e8d496806c868da6c6996cc1c12ac3ea87dce548dbc40d4c0802da",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_button_disabled",
+      "name_ko": "공용 버튼 비활성",
+      "file": "../v001/controls/ui_button_disabled.png",
+      "category": "controls",
+      "binding": "Exchange AllStones/Confirm or reusable generic action button; NOT purchase/sale/repair confirmation",
+      "intended_display_size": "240x48",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-14de7a25-eb63-4380-ab60-5cfe34ff416e.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided normal blank medieval iron UI button. Produce ONE state variant of exactly this button. ONE blank horizontal rectangular button in DISABLED state, about 5:1 aspect. Same straight iron button construction, dull desaturated charcoal-gray center and faded gray border; no warm highlight, no lock or other symbol. Quiet inactive appearance. Keep the exact existing outer silhouette, geometry, corner hardware, padding, pixel placement, aspect ratio and canvas size unchanged. Preserve the same blank label area and genuine alpha transparency. Only change surface tones and bevel emphasis needed for this state. No words, letters, symbols, extra rivets, glow, background or shadows.",
+        "edit_reference": "../v001/controls/ui_button_normal.png"
+      },
+      "source_geometry": {
+        "canvas_width": 2172,
+        "canvas_height": 724,
+        "visible_bounds_sampled_px": [
+          48,
+          136,
+          2081,
+          433
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "988fa2e24ebbfdcd18225281b419cde15fb6307eaf497d0a426d8e48bfef647b",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_interaction_keycap",
+      "name_ko": "상호작용 키 표시 바탕",
+      "file": "../v001/controls/ui_interaction_keycap.png",
+      "category": "controls",
+      "binding": "F / Tab / M and other runtime-drawn key labels",
+      "intended_display_size": "40x40",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-56318346-542b-4848-9d97-aa2e47301d38.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: ONE SQUARE blank KEYCAP BACKPLATE for an in-world interaction prompt, a sturdy simple dark iron square with very slightly rounded bevel and subtle leather inset face. One tiny muted brass edge highlight, empty center so the game draws the active key. No letter, symbol, hand, key icon or text. Square canvas."
+      },
+      "source_geometry": {
+        "canvas_width": 1254,
+        "canvas_height": 1254,
+        "visible_bounds_sampled_px": [
+          120,
+          136,
+          1009,
+          969
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "763eb5e16d69b02811ddc61db96849b446effe4aaeb2e74894468186838528fb",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_resource_bar_frame",
+      "name_ko": "자원 바 공용 테두리",
+      "file": "../v001/bars/ui_resource_bar_frame.png",
+      "category": "bars",
+      "binding": "HP / stamina / satiety / durability / monster HP",
+      "intended_display_size": "320x28",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-7b134685-6b78-4f66-8a9b-1ba0ba3e0101.png",
+        "prompt": "Use case: ui-mockup. Deliverable: ONE production game UI skin texture component, NOT a screenshot, NOT a collage. Art direction inspired by the harsh medieval labyrinth survival world of Surviving the Game as a Barbarian and the fortified city of Rafdonia: sober, practical, worn dark forged iron, near-black blue charcoal, small muted aged brass edge inlays, occasional dark oxblood leather, restrained parchment only where explicitly requested. Base the design on this story world, independently of previously generated inventory item icons. Strong clean shapes, subtle hand-inked edges, flat broad cel-shaded material planes with sparse wear confined to borders. Flat front-on orthographic interface artwork, perfectly level, left-right aligned, no perspective. Large quiet smooth blank reading areas for cream Korean text drawn later by the game. Sparse straight geometric corner hardware, no extravagant filigree, no skulls, no dragons, no modern glass panels, no sci-fi, no bright neon, no jewels, no invented heraldry or readable runes. No letters, words, numbers, labels, text, character, item art, icon grid or data baked in. Absolutely no mock content or sample text. Genuine transparent alpha outside the requested component. No scenery, desk, floor, cast shadow or checkerboard artwork. Keep the entire component inside the canvas with a modest transparent margin and no cropping. Subject: ONE empty horizontal RESOURCE BAR FRAME, about 11.4:1 aspect, straight dark iron rectangular rim with tiny clipped corners, minimal muted brass endcap details. The long rectangular inner opening (about 94 percent width and 56 percent height) MUST be genuinely fully transparent to allow a separately drawn fill and dark trough beneath it. Outside frame also transparent. No filled bar, text, heart, jewels, markers or emblem. Wide landscape canvas."
+      },
+      "source_geometry": {
+        "canvas_width": 1338,
+        "canvas_height": 1176,
+        "visible_bounds_sampled_px": [
+          24,
+          496,
+          1289,
+          201
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "47fca63568f4408f99be2eb1194ac70fd6222acec0ee6ead3302ae772026ae41",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_bar_fill_hp",
+      "name_ko": "HP 바 채움",
+      "file": "../v001/bars/ui_bar_fill_hp_worn.png",
+      "category": "bars",
+      "binding": "player / monster HP ratio clipping",
+      "intended_display_size": "300x16",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-4761f5cd-f8d5-485a-b508-19d2d4b6b83c.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided bright red HP fill strip. The user dislikes its vivid, shiny candy-like color. Rework ONLY the material and color to a worn matte survival-game UI finish: heavily desaturated dried-oxblood / reddish-brown pigment, approximate body color #70423F with soft weathered highlight near #95746B, rubbed muted charcoal-brown lower edge. Fine dry scratches, rubbed chalky pigment and subtle aged leather-like grain spread evenly over the strip. The result must look OLD, FADED, DUSTY and MATTE rather than saturated red, glossy, glowing or metallic chrome. Reduce highlight contrast strongly: no white or bright red gleam and no neon rim. Preserve EXACT existing rectangular strip geometry, square ends, pixel placement, dimensions and transparent padding. Keep the body continuous and horizontally even so it can be cropped at any resource ratio; do not add cracks cutting across the strip or holes through its body. No border, endcaps, tick marks, words, icons or new objects. Genuinely transparent alpha outside strip. ONE worn HP fill texture.",
+        "edit_reference": "../v001/drafts/bright/ui_bar_fill_hp.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1683,
+        "canvas_height": 935,
+        "visible_bounds_sampled_px": [
+          48,
+          424,
+          1593,
+          81
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "d88e0726c9772e9f3b7fd22e8e5abbdd15e377e0a4877da748eeba0d0db3964e",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_bar_fill_stamina",
+      "name_ko": "기력 바 채움",
+      "file": "../v001/bars/ui_bar_fill_stamina_worn.png",
+      "category": "bars",
+      "binding": "MaxStamina display; consumption not implemented",
+      "intended_display_size": "300x16",
+      "availability": "display_only_resource_consumption_not_implemented",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-f358583d-d8a2-42ee-adb3-e1ec38ab7676.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided WORN matte reddish-brown HP strip, which defines the aged material. Recolor ONLY the strip to faded dirty ochre-brown, body near #78694B and soft dusty tan worn areas near #99876A. Preserve exactly this old faded dry pigment / worn leather grain, tiny rubbed scratches, low saturation, low contrast, matte shading, rectangular geometry, square ends, position, canvas size and transparent padding. Retain the worn texture without adding gloss. Do not bring back the bright shiny earlier resource colors. No neon, white glints, glowing rim, yellow-gold shine, wet surface or saturated candy color. Keep continuous body and horizontally even material suitable for ratio clipping. ONE unframed resource fill strip, no text, ticks, icons, border or endcaps. Genuine transparent alpha outside the strip.",
+        "edit_reference": "../v001/bars/ui_bar_fill_hp_worn.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1683,
+        "canvas_height": 935,
+        "visible_bounds_sampled_px": [
+          48,
+          424,
+          1593,
+          81
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "d93d5d4eaec6d82ab27bc68c79d7b58c17fc50d1f5aa433e31158611bc7a7095",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_bar_fill_satiety",
+      "name_ko": "포만감 바 채움",
+      "file": "../v001/bars/ui_bar_fill_satiety_worn.png",
+      "category": "bars",
+      "binding": "PlayerSurvival::Satiety ratio clipping",
+      "intended_display_size": "300x16",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-9d68fbaa-705a-446b-8395-09d501279ebd.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided WORN matte reddish-brown HP strip, which defines the aged material. Recolor ONLY the strip to dusty gray-olive green, body near #5F6650 and faded gray-sage worn areas near #858973. Preserve exactly this old faded dry pigment / worn leather grain, tiny rubbed scratches, low saturation, low contrast, matte shading, rectangular geometry, square ends, position, canvas size and transparent padding. Retain the worn texture without adding gloss. Do not bring back the bright shiny earlier resource colors. No neon, white glints, glowing rim, yellow-gold shine, wet surface or saturated candy color. Keep continuous body and horizontally even material suitable for ratio clipping. ONE unframed resource fill strip, no text, ticks, icons, border or endcaps. Genuine transparent alpha outside the strip.",
+        "edit_reference": "../v001/bars/ui_bar_fill_hp_worn.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1683,
+        "canvas_height": 935,
+        "visible_bounds_sampled_px": [
+          48,
+          424,
+          1593,
+          81
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "5e762b9925fd03bc8cb2a61075b75e99965150a00ba82edbedfcce8122e1a6e0",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    },
+    {
+      "id": "ui_bar_fill_durability",
+      "name_ko": "내구도 바 채움",
+      "file": "../v001/bars/ui_bar_fill_durability_worn.png",
+      "category": "bars",
+      "binding": "equipment current/max durability",
+      "intended_display_size": "300x16",
+      "availability": "visual_asset_for_existing_ui_or_reusable_component",
+      "generation": {
+        "tool": "built-in image_gen",
+        "source_filename": "exec-d07dfd2c-7081-4938-bcc3-a6f339db0171.png",
+        "prompt": "Use case: precise-object-edit. Edit target: the provided WORN matte reddish-brown HP strip, which defines the aged material. Recolor ONLY the strip to dull smoky blue-gray, body near #58636B and faded weathered gray worn areas near #7C8589. Preserve exactly this old faded dry pigment / worn leather grain, tiny rubbed scratches, low saturation, low contrast, matte shading, rectangular geometry, square ends, position, canvas size and transparent padding. Retain the worn texture without adding gloss. Do not bring back the bright shiny earlier resource colors. No neon, white glints, glowing rim, yellow-gold shine, wet surface or saturated candy color. Keep continuous body and horizontally even material suitable for ratio clipping. ONE unframed resource fill strip, no text, ticks, icons, border or endcaps. Genuine transparent alpha outside the strip.",
+        "edit_reference": "../v001/bars/ui_bar_fill_hp_worn.png"
+      },
+      "source_geometry": {
+        "canvas_width": 1683,
+        "canvas_height": 935,
+        "visible_bounds_sampled_px": [
+          48,
+          424,
+          1593,
+          81
+        ],
+        "bounds_sampling_step_px": 8,
+        "bounds_alpha_threshold": 128,
+        "bounds_use": "Approximate visual bounds; not final crop/hit rectangles."
+      },
+      "sha256": "672f5dc567038c219119594ccb566e07937c2ffa2b5ed35e313abeeebd925580",
+      "source_kind": "reused_v001_unchanged",
+      "origin_manifest": "../v001/manifest.json"
+    }
+  ],
+  "validation_file": "validation.json",
+  "source_geometry_note": "Visible bounds are sampled at 8px/alpha128; artwork proportions and padding require runtime derivative/UV/layout calibration, not pixel-exact geometry.",
+  "replaced_same_id_assets": [
+    "ui_inventory_window",
+    "ui_shop_window"
+  ],
+  "replacement_map": {
+    "ui_tooltip_panel": [
+      "ui_hover_tooltip"
+    ],
+    "ui_item_slot": [
+      "ui_bag_slot_normal",
+      "ui_shop_slot_normal",
+      "ui_equipment_slot_normal"
+    ],
+    "ui_item_slot_selected": [
+      "ui_bag_slot_hover",
+      "ui_shop_slot_hover",
+      "ui_equipment_slot_hover"
+    ],
+    "ui_tab_inactive": [
+      "ui_trade_tab_inactive"
+    ],
+    "ui_tab_active": [
+      "ui_trade_tab_active"
+    ]
+  }
+}

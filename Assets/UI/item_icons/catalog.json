@@ -2,7 +2,7 @@
   "date": "2026-10-27",
   "purpose": "Continuously updated source asset catalog; not an automatically consumed runtime database.",
   "design_priority": "Original work and story background; existing icon matching is not a requirement.",
-  "selected_asset_count": 68,
+  "selected_asset_count": 74,
   "excluded_draft_count": 5,
   "packs": [
     {
@@ -15,12 +15,24 @@
     },
     {
       "id": "ui_skin",
-      "version": "v001",
-      "root": "ui_skin/v001",
-      "readme": "ui_skin/v001/README.md",
-      "manifest": "ui_skin/v001/manifest.json",
-      "selected_count": 26
+      "version": "v002",
+      "root": "ui_skin/v002",
+      "readme": "ui_skin/v002/README.md",
+      "manifest": "ui_skin/v002/manifest.json",
+      "selected_count": 32,
+      "new_images": 17,
+      "reused_images": 15,
+      "layout_source_hashes": "ui_skin/v002/layout_source_hashes.json"
     }
   ],
-  "update_rule": "Update this catalog, root README, affected pack README, manifest and validation when adding or revising assets. Integration tasks compare selected file paths/hashes against last integrated assets. Exclude drafts and unimplemented reserved goods."
+  "update_rule": "Update this catalog, root README, affected pack README, manifest and validation when adding or revising assets. Integration tasks compare selected file paths/hashes against last integrated assets. Exclude drafts and unimplemented reserved goods. Before generating or integrating layout-specific artwork, compare current UI documentation/layout code to the selected version's source hashes; update assets and metadata when functionality changes.",
+  "archived_layout_versions": [
+    {
+      "id": "ui_skin",
+      "version": "v001",
+      "manifest": "ui_skin/v001/manifest.json",
+      "status": "superseded_layout; do not integrate wholesale",
+      "note": "Only 15 unchanged common assets explicitly selected by v002 remain active; old three-column/list panels are obsolete."
+    }
+  ]
 }

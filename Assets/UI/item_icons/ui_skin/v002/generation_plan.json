@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-27",
+  "change_basis_commit": "3ab61b6",
+  "source_docs": "INVENTORY_UI.md and current layout/render sources; hashes in layout_source_hashes.json",
+  "mode": "built-in image_gen",
+  "style": "Use case: ui-mockup. Create ONE individual production UI texture component, not a mock screenshot or multi-asset sheet. World direction: original medieval labyrinth survival story and Rafdonia from Surviving the Game as a Barbarian. Sober low-saturation weathered forged iron, muted aged brass hairlines, dark blue-charcoal flat reading fields, occasional subdued oxblood leather. Worn matte material with sparse scuffs on edges, no bright shine. This follows the user's story atmosphere and already approved worn resource-bar preference, independently of item icon style. Flat orthographic front view, straight aligned edges, no perspective. Keep frames slim so current compact icon layout remains readable. Opaque blank charcoal center unless otherwise specified. Genuine transparent alpha outside the complete component with a small even margin. No scenery, background, floor, drop shadow, glow, gradient halo, characters, items, symbols, lettering, numbers, placeholder glyphs or watermark. No invented heraldry or runes, no skulls, no extravagant ornament. No baked controls or grid unless subject explicitly asks; dynamic content is drawn by game. Visible component proportions, rather than canvas padding, must follow the specified logical aspect. ",
+  "new_asset_count": 17,
+  "assets": [
+    {
+      "category": "panels",
+      "id": "ui_inventory_window",
+      "name_ko": "정보창 2열 바탕",
+      "logical_size": "628x550",
+      "binding": "InventoryUi::Layout::Width/Height; single centered or paired left",
+      "subject": "One near-square INFORMATION WINDOW BACKPLATE. The visible plate aspect ratio must be 628:550 (about 1.142:1), slightly wider than tall. A narrow blank full-width title band occupies the top 42/550 of its height. Beneath it, exactly TWO empty vertical content panels: LEFT about 340/628 of total width, a plain 14/628-wide vertical gutter, RIGHT about 274/628 of total width. Use just a thin straight divider at this split. The left is a smooth blank field for a full-body portrait and equipment drawn later, the right a smooth blank field for statistics at top and bag icons at bottom. NO third column, right-side details pane, baked portrait, item slots, grid, bars or buttons. Keep fields quiet and border very thin. Transparent exterior around the one plate."
+    },
+    {
+      "category": "panels",
+      "id": "ui_stats_detail_overlay",
+      "name_ko": "캐릭터 영역용 세부 능력치 덮개",
+      "logical_size": "324x398",
+      "binding": "InventoryUi::Layout::Details at x8 y150; max 10 text rows",
+      "subject": "One TALL PORTRAIT blank STAT DETAILS OVERLAY PANEL, visible aspect 324:398 (about 0.814:1). It overlays the character portrait area inside an information window. Slim dark iron rim, small matte brass corner fasteners, quiet opaque charcoal center, a thin blank header band about 30px of 398px tall. Entire center empty; no character silhouette, table rows, buttons, scrollbar, symbols, numbers or text. Leave generous empty body for ten rows drawn by game. No footer controls baked in."
+    },
+    {
+      "category": "panels",
+      "id": "ui_shop_window",
+      "name_ko": "오른쪽 5×4 아이콘 상점 바탕",
+      "logical_size": "516x550",
+      "binding": "TownServiceUi::Panel; buys/sells through 20 icon cells, no confirm",
+      "subject": "One near-square, slightly TALL SHOP WINDOW BACKPLATE, visible plate aspect 516:550 (about 0.938:1). This is the RIGHT half of a two-window interaction. Slim worn iron rim and smooth dark charcoal body, a narrow blank title band at top occupying 42/550 height. Keep a quiet empty controls area from 70 to 130 of 550 height for two mode tabs and wallet labels drawn later. Keep a large uninterrupted EMPTY main field from 145 to 445 of height, for a FIVE-column FOUR-row icon grid drawn separately. Keep empty low-contrast footer below 445 for page/result/rule text. Do NOT draw the grid or any slots, items, rows, purchase-confirm button, action bar, close button or text. One single window only, no second window."
+    },
+    {
+      "category": "panels",
+      "id": "ui_repair_window",
+      "name_ko": "오른쪽 아이콘 클릭 수리창 바탕",
+      "logical_size": "516x550",
+      "binding": "DrawTownService repair; two equipped item icons only, direct click",
+      "subject": "One near-square slightly tall BLACKSMITH REPAIR WINDOW BACKPLATE, visible aspect 516:550. Slim functional dark iron rim with tiny muted aged brass fasteners. Narrow empty top title strip (42/550 height). A completely blank dark charcoal content field; keep broad quiet upper content for instructions and two item icons drawn later, and broad empty middle/lower space for explanations and result text. No grid, no two equipment slots baked in, no hammer emblem, no list, no repair-confirm button, no close button or lettering. One standalone right-hand window, not a complete assembled game interface."
+    },
+    {
+      "category": "panels",
+      "id": "ui_exchange_window",
+      "name_ko": "오른쪽 마석 환전창 바탕",
+      "logical_size": "516x550",
+      "binding": "DrawTownService exchange; AllStones at y88 and Confirm at y324",
+      "subject": "One near-square slightly tall MONEY EXCHANGE WINDOW BACKPLATE, visible aspect 516:550. Same sober dark iron rim, narrow blank title strip (42/550 height), large smooth empty charcoal reading field. Reserve blank upper content for one selection button and four appraisal summary lines drawn by the game; reserve blank lower content for a wide confirmation button near 60 percent height and result text beneath. No slots, table ruling, coin or crystal imagery, actual button shapes, close button, labels, numerical amounts or symbols baked in. One right-hand window only. Keep decoration at edges."
+    },
+    {
+      "category": "panels",
+      "id": "ui_hover_tooltip",
+      "name_ko": "호버 정보 툴팁 바탕",
+      "logical_size": "360x(variable 44..384)",
+      "binding": "DrawUiTooltip: width360; height24+20*wrappedRows; max18 rows",
+      "subject": "One plain VERTICAL ITEM HOVER TOOLTIP PANEL, visible aspect about 360:384 (0.9375:1), designed as a scalable blank tooltip surface. Very thin worn iron boundary with one restrained muted brass inner hairline, sharp small corners and very quiet nearly-black charcoal opaque center. NO header separator, pointer triangle, tabs, rows, buttons, icons, scrollbars or text. The game draws title and variable wrapped description lines itself. Keep straight sides and uniform center suitable for nine-slice resizing to shorter tooltips."
+    },
+    {
+      "category": "controls",
+      "id": "ui_bag_slot_normal",
+      "name_ko": "44×44 소지품 슬롯 기본",
+      "logical_size": "44x44",
+      "binding": "InventoryUi::Layout::Item; 5 columns × 4 rows",
+      "subject": "ONE SQUARE empty BAG ITEM SLOT backplate, visible aspect 1:1. Designed for a tiny 44x44 pixel cell: a VERY THIN dark worn iron rim no more than 4 percent of visible width, a tiny subdued brass corner nick, and a smooth nearly black opaque center occupying at least 88 percent of area. No heavy corner brackets. No item image, silhouette, quantity, grid or text. Keep it visually light at small size."
+    },
+    {
+      "category": "controls",
+      "id": "ui_bag_slot_hover",
+      "name_ko": "44×44 소지품 슬롯 호버",
+      "logical_size": "44x44",
+      "binding": "DrawInventoryItem hovered; immediate use/equip, not row selection",
+      "subject": "ONE SQUARE HOVERED empty BAG ITEM SLOT, visible aspect 1:1. Same very thin iron rim no more than 4 percent width as normal 44px slot, restrained muted brass perimeter highlight, center only slightly warmer charcoal. Interior at least 88 percent area. No thick frame, glow halo, text, icons or objects."
+    },
+    {
+      "category": "controls",
+      "id": "ui_shop_slot_normal",
+      "name_ko": "80×64 상점·수리 슬롯 기본",
+      "logical_size": "80x64",
+      "binding": "TownServiceUi::Item; 20 shop cells or first 2 repair cells",
+      "subject": "ONE EMPTY WIDE RECTANGULAR ITEM CELL BACKPLATE, visible aspect exactly 80:64 (1.25:1), for clickable shop merchandise or two repair equipment icons. Very thin dark worn iron rim, tiny muted brass corner nicks, smooth very dark charcoal opaque center. Large clear item area with room at bottom for game-drawn quantity/status. No actual icon, slot subdivisions, labels, buttons, currency or numbers. One cell only."
+    },
+    {
+      "category": "controls",
+      "id": "ui_shop_slot_hover",
+      "name_ko": "80×64 상점·수리 슬롯 호버",
+      "logical_size": "80x64",
+      "binding": "DrawInventoryItem hovered stock/repair, click performs action",
+      "subject": "ONE EMPTY HOVERED WIDE RECTANGULAR ITEM CELL BACKPLATE, visible aspect exactly 80:64 (1.25:1). Very thin iron rim with restrained muted brass perimeter highlight, very dark slightly warmer charcoal opaque center. Same construction as normal shop cell. No icon, label, currency, quantity, extra confirm button or outer glow."
+    },
+    {
+      "category": "controls",
+      "id": "ui_equipment_slot_normal",
+      "name_ko": "52×44 착용 슬롯 기본",
+      "logical_size": "52x44",
+      "binding": "InventoryUi::Layout::EquipmentSlot; 12 portrait-side cells",
+      "subject": "ONE EMPTY EQUIPMENT SLOT BACKPLATE, visible aspect exactly 52:44 (about 1.182:1), slightly wider than tall. A very slim dark worn iron rim, tiny muted brass corner nicks, smooth near-black opaque center. Compact enough for twelve cells around a portrait. No equipment silhouette, icon, text or empty-slot glyph baked in."
+    },
+    {
+      "category": "controls",
+      "id": "ui_equipment_slot_hover",
+      "name_ko": "52×44 착용 슬롯 호버",
+      "logical_size": "52x44",
+      "binding": "EquipmentSlot hovered; click unequips, tooltip details",
+      "subject": "ONE EMPTY HOVERED EQUIPMENT SLOT BACKPLATE, visible aspect 52:44 (about 1.182:1). Same very slim dark iron rim as normal, restrained muted aged-brass perimeter highlight, barely warmer dark opaque center. No glow halo, item silhouette, glyph, text, hands or extra button."
+    },
+    {
+      "category": "controls",
+      "id": "ui_trade_tab_inactive",
+      "name_ko": "구매·판매 모드 비선택",
+      "logical_size": "104x34",
+      "binding": "TownServiceUi::Buy/Sell at local x20/136 y85",
+      "subject": "ONE BLANK inactive BUY/SELL MODE TAB, visible aspect exactly 104:34 (about 3.06:1). Short horizontal dark iron tab, slim worn border, modest clipped top corners, flat bottom, smooth deep charcoal label area. No mode name, icon, letter or hotkey. Low contrast inactive material."
+    },
+    {
+      "category": "controls",
+      "id": "ui_trade_tab_active",
+      "name_ko": "구매·판매 모드 선택",
+      "logical_size": "104x34",
+      "binding": "one selected buy/sell mode; selection not trade confirmation",
+      "subject": "ONE BLANK ACTIVE BUY/SELL MODE TAB, visible aspect 104:34 (about 3.06:1). Same short iron tab with slim worn border and clipped upper corners, smooth muted dark oxblood-brown center, restrained matte brass top hairline. No neon, glow, text, symbol or hotkey. Active state subtly visible."
+    },
+    {
+      "category": "controls",
+      "id": "ui_stat_toggle_normal",
+      "name_ko": "능력치 펼침 버튼 기본",
+      "logical_size": "32x30",
+      "binding": "InventoryUi::Layout::GroupButton; runtime +/-; no stat investment",
+      "subject": "ONE SMALL BLANK almost square STAT EXPANSION BUTTON, visible aspect 32:30 (about 1.067:1). Thin practical dark worn iron bevel around a quiet dark charcoal center. Tiny subdued aged brass accent. No plus sign, minus sign, letters or icons; the game draws + or - itself. No bulky brackets or ornaments. Entire button isolated."
+    },
+    {
+      "category": "controls",
+      "id": "ui_stat_toggle_hover",
+      "name_ko": "능력치 펼침 버튼 호버",
+      "logical_size": "32x30",
+      "binding": "GroupButton hovered; +/- same data-driven control",
+      "subject": "ONE SMALL BLANK HOVERED almost square STAT EXPANSION BUTTON, visible aspect 32:30. Same slim dark worn iron bevel, slightly warmer charcoal center with restrained matte brass edge emphasis. No plus/minus, words, icon or glow. Designed for tiny 32x30 pixel UI size."
+    },
+    {
+      "category": "controls",
+      "id": "ui_close_tab_button",
+      "name_ko": "공유 Tab 닫기 버튼 바탕",
+      "logical_size": "44x28",
+      "binding": "Layout::Close x574 y10; closes information and paired service",
+      "subject": "ONE SMALL BLANK CLOSE/KEY BUTTON BACKPLATE, visible aspect exactly 44:28 (about 1.571:1). Compact horizontal rectangle, very thin functional worn iron rim and dark muted leather/charcoal center, tiny aged brass edge accent. The game draws Tab label. Do NOT draw Tab, X, key symbol, text, icon or extra hardware. One button only."
+    }
+  ]
+}
