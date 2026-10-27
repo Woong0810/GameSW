@@ -1,0 +1,937 @@
+{
+  "schema_version": 2,
+  "units": "metres",
+  "origin": "ground_center",
+  "axes": "Blender +Z up/-Y front; GLB +Y up/+Z front",
+  "roof_policy": "Ordinary buildings: modeled weathered wood shingles. Temple/tower: special stone.",
+  "assets": [
+    {
+      "index": 1,
+      "key": "HouseNarrow",
+      "label_ko": "중산층 좁은 주택",
+      "object_name": "ENV_BUILDING_HouseNarrow_01",
+      "mesh_name": "ENV_BUILDING_HouseNarrow_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_HouseNarrow_01.glb",
+      "triangles": 2832,
+      "dimensions_m": [
+        5.5,
+        7.025,
+        11.012
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 2,
+      "key": "HouseWorn",
+      "label_ko": "라비기온 낡은 주택",
+      "object_name": "ENV_BUILDING_HouseWorn_01",
+      "mesh_name": "ENV_BUILDING_HouseWorn_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_HouseWorn_01.glb",
+      "triangles": 2400,
+      "dimensions_m": [
+        4.9,
+        5.825,
+        7.978
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 3,
+      "key": "HouseTall",
+      "label_ko": "대로변 4층 주택",
+      "object_name": "ENV_BUILDING_HouseTall_01",
+      "mesh_name": "ENV_BUILDING_HouseTall_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_HouseTall_01.glb",
+      "triangles": 3948,
+      "dimensions_m": [
+        6.11,
+        7.825,
+        14.046
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 4,
+      "key": "Shop",
+      "label_ko": "잡화·장비 점포",
+      "object_name": "ENV_BUILDING_Shop_01",
+      "mesh_name": "ENV_BUILDING_Shop_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Shop_01.glb",
+      "triangles": 3456,
+      "dimensions_m": [
+        6.3,
+        8.09,
+        11.324
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 5,
+      "key": "Inn",
+      "label_ko": "여관 긴 동",
+      "object_name": "ENV_BUILDING_Inn_01",
+      "mesh_name": "ENV_BUILDING_Inn_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Inn_01.glb",
+      "triangles": 4412,
+      "dimensions_m": [
+        8.712,
+        7.36,
+        12.26
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 6,
+      "key": "Smithy",
+      "label_ko": "대장간·공방",
+      "object_name": "ENV_BUILDING_Smithy_01",
+      "mesh_name": "ENV_BUILDING_Smithy_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Smithy_01.glb",
+      "triangles": 3108,
+      "dimensions_m": [
+        6.7,
+        8.09,
+        8.68
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 7,
+      "key": "Tavern",
+      "label_ko": "주점",
+      "object_name": "ENV_BUILDING_Tavern_01",
+      "mesh_name": "ENV_BUILDING_Tavern_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Tavern_01.glb",
+      "triangles": 3452,
+      "dimensions_m": [
+        6.7,
+        7.36,
+        11.48
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 8,
+      "key": "Exchange",
+      "label_ko": "환전소",
+      "object_name": "ENV_BUILDING_Exchange_01",
+      "mesh_name": "ENV_BUILDING_Exchange_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Exchange_01.glb",
+      "triangles": 3012,
+      "dimensions_m": [
+        6.3,
+        7.59,
+        8.524
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 9,
+      "key": "BranchGuild",
+      "label_ko": "길드 일반 지부",
+      "object_name": "ENV_BUILDING_BranchGuild_01",
+      "mesh_name": "ENV_BUILDING_BranchGuild_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_BranchGuild_01.glb",
+      "triangles": 3404,
+      "dimensions_m": [
+        6.11,
+        7.36,
+        11.246
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 10,
+      "key": "GuildHall",
+      "label_ko": "탐험가 길드 본관",
+      "object_name": "ENV_BUILDING_GuildHall_01",
+      "mesh_name": "ENV_BUILDING_GuildHall_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_GuildHall_01.glb",
+      "triangles": 8936,
+      "dimensions_m": [
+        12.713,
+        11.44,
+        16.62
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 11,
+      "key": "Administration",
+      "label_ko": "행정청",
+      "object_name": "ENV_BUILDING_Administration_01",
+      "mesh_name": "ENV_BUILDING_Administration_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Administration_01.glb",
+      "triangles": 6344,
+      "dimensions_m": [
+        10.7,
+        9.44,
+        15.84
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 12,
+      "key": "NobleHouse",
+      "label_ko": "귀족 석조 저택",
+      "object_name": "ENV_BUILDING_NobleHouse_01",
+      "mesh_name": "ENV_BUILDING_NobleHouse_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_NobleHouse_01.glb",
+      "triangles": 6044,
+      "dimensions_m": [
+        10.7,
+        9.44,
+        13.04
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 13,
+      "key": "Warehouse",
+      "label_ko": "도매 창고",
+      "object_name": "ENV_BUILDING_Warehouse_01",
+      "mesh_name": "ENV_BUILDING_Warehouse_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Warehouse_01.glb",
+      "triangles": 4932,
+      "dimensions_m": [
+        9.7,
+        9.025,
+        9.85
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 14,
+      "key": "FarmHouse",
+      "label_ko": "노움트리 농가",
+      "object_name": "ENV_BUILDING_FarmHouse_01",
+      "mesh_name": "ENV_BUILDING_FarmHouse_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_FarmHouse_01.glb",
+      "triangles": 3444,
+      "dimensions_m": [
+        7.7,
+        7.025,
+        9.07
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [
+        "WT_E128_I130",
+        "WT_E128_I131",
+        "WT_E062_I005"
+      ],
+      "reference_status": "facade_material_and_timber_adaptation_mass_is_project_design"
+    },
+    {
+      "index": 15,
+      "key": "Temple",
+      "label_ko": "흰 석조 신전 본당",
+      "object_name": "ENV_BUILDING_Temple_01",
+      "mesh_name": "ENV_BUILDING_Temple_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_Temple_01.glb",
+      "triangles": 1496,
+      "dimensions_m": [
+        25.0,
+        26.65,
+        19.0
+      ],
+      "roof": "special",
+      "reference_ids": [],
+      "reference_status": "preserved_project_temple_no_verified_webtoon_elevation"
+    },
+    {
+      "index": 16,
+      "key": "MageTower",
+      "label_ko": "창문 없는 검은 마탑",
+      "object_name": "ENV_BUILDING_MageTower_01",
+      "mesh_name": "ENV_BUILDING_MageTower_01",
+      "category": "building",
+      "file": "environment/ENV_BUILDING_MageTower_01.glb",
+      "triangles": 7948,
+      "dimensions_m": [
+        28.0,
+        28.0,
+        127.5
+      ],
+      "roof": "special",
+      "reference_ids": [
+        "WT_E103_I173"
+      ],
+      "reference_status": "visible_shaft_adapted_roof_and_128m_height_are_project_design"
+    },
+    {
+      "index": 17,
+      "key": "Wall4m",
+      "label_ko": "석벽 4m",
+      "object_name": "ENV_MODULE_Wall4m_01",
+      "mesh_name": "ENV_MODULE_Wall4m_01",
+      "category": "module",
+      "file": "environment/ENV_MODULE_Wall4m_01.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        4.0,
+        0.35,
+        2.8
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 18,
+      "key": "RoofGable6m",
+      "label_ko": "목재 널 박공지붕 6m",
+      "object_name": "ENV_ROOF_RoofGable6m_01",
+      "mesh_name": "ENV_ROOF_RoofGable6m_01",
+      "category": "roof",
+      "file": "environment/ENV_ROOF_RoofGable6m_01.glb",
+      "triangles": 1748,
+      "dimensions_m": [
+        6.013,
+        6.12,
+        2.515
+      ],
+      "roof": "weathered_wood",
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 19,
+      "key": "Door",
+      "label_ko": "목재 출입문",
+      "object_name": "ENV_MODULE_Door_01",
+      "mesh_name": "ENV_MODULE_Door_01",
+      "category": "module",
+      "file": "environment/ENV_MODULE_Door_01.glb",
+      "triangles": 68,
+      "dimensions_m": [
+        1.25,
+        0.185,
+        2.2
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 20,
+      "key": "Window",
+      "label_ko": "목재 창틀",
+      "object_name": "ENV_MODULE_Window_01",
+      "mesh_name": "ENV_MODULE_Window_01",
+      "category": "module",
+      "file": "environment/ENV_MODULE_Window_01.glb",
+      "triangles": 84,
+      "dimensions_m": [
+        1.02,
+        0.17,
+        1.4
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 21,
+      "key": "Chimney",
+      "label_ko": "석재 굴뚝",
+      "object_name": "ENV_MODULE_Chimney_01",
+      "mesh_name": "ENV_MODULE_Chimney_01",
+      "category": "module",
+      "file": "environment/ENV_MODULE_Chimney_01.glb",
+      "triangles": 44,
+      "dimensions_m": [
+        0.7,
+        0.7,
+        4.0
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 22,
+      "key": "Bench",
+      "label_ko": "목재 벤치",
+      "object_name": "ENV_PROP_Bench_01",
+      "mesh_name": "ENV_PROP_Bench_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Bench_01.glb",
+      "triangles": 112,
+      "dimensions_m": [
+        1.9,
+        0.52,
+        1.16
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 23,
+      "key": "Crate",
+      "label_ko": "화물 상자",
+      "object_name": "ENV_PROP_Crate_01",
+      "mesh_name": "ENV_PROP_Crate_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Crate_01.glb",
+      "triangles": 92,
+      "dimensions_m": [
+        1.05,
+        1.045,
+        1.0
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 24,
+      "key": "Barrel",
+      "label_ko": "나무 통",
+      "object_name": "ENV_PROP_Barrel_01",
+      "mesh_name": "ENV_PROP_Barrel_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Barrel_01.glb",
+      "triangles": 148,
+      "dimensions_m": [
+        0.886,
+        0.932,
+        1.05
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 25,
+      "key": "Well",
+      "label_ko": "공용 우물",
+      "object_name": "ENV_PROP_Well_01",
+      "mesh_name": "ENV_PROP_Well_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Well_01.glb",
+      "triangles": 396,
+      "dimensions_m": [
+        2.263,
+        1.84,
+        3.115
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 26,
+      "key": "Anvil",
+      "label_ko": "모루",
+      "object_name": "ENV_PROP_Anvil_01",
+      "mesh_name": "ENV_PROP_Anvil_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Anvil_01.glb",
+      "triangles": 106,
+      "dimensions_m": [
+        1.85,
+        0.7,
+        1.03
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 27,
+      "key": "Worktable",
+      "label_ko": "작업대",
+      "object_name": "ENV_PROP_Worktable_01",
+      "mesh_name": "ENV_PROP_Worktable_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Worktable_01.glb",
+      "triangles": 92,
+      "dimensions_m": [
+        2.1,
+        0.95,
+        0.985
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 28,
+      "key": "Lantern",
+      "label_ko": "석등",
+      "object_name": "ENV_PROP_Lantern_01",
+      "mesh_name": "ENV_PROP_Lantern_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Lantern_01.glb",
+      "triangles": 160,
+      "dimensions_m": [
+        0.66,
+        0.66,
+        3.49
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 29,
+      "key": "Handcart",
+      "label_ko": "하역 손수레",
+      "object_name": "ENV_PROP_Handcart_01",
+      "mesh_name": "ENV_PROP_Handcart_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Handcart_01.glb",
+      "triangles": 220,
+      "dimensions_m": [
+        2.418,
+        2.89,
+        1.22
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 30,
+      "key": "CityWall",
+      "label_ko": "외성 30m 구간",
+      "object_name": "ENV_MODULE_CityWall_01",
+      "mesh_name": "ENV_MODULE_CityWall_01",
+      "category": "module",
+      "file": "environment/ENV_MODULE_CityWall_01.glb",
+      "triangles": 84,
+      "dimensions_m": [
+        12.6,
+        4.6,
+        30.0
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 31,
+      "key": "Rock01",
+      "label_ko": "다면 바위 1",
+      "object_name": "ENV_NATURE_Rock01_01",
+      "mesh_name": "ENV_NATURE_Rock01_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Rock01_01.glb",
+      "triangles": 80,
+      "dimensions_m": [
+        2.168,
+        1.713,
+        1.394
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 32,
+      "key": "Rock02",
+      "label_ko": "다면 바위 2",
+      "object_name": "ENV_NATURE_Rock02_01",
+      "mesh_name": "ENV_NATURE_Rock02_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Rock02_01.glb",
+      "triangles": 80,
+      "dimensions_m": [
+        2.476,
+        1.986,
+        1.628
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 33,
+      "key": "Rock03",
+      "label_ko": "다면 바위 3",
+      "object_name": "ENV_NATURE_Rock03_01",
+      "mesh_name": "ENV_NATURE_Rock03_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Rock03_01.glb",
+      "triangles": 80,
+      "dimensions_m": [
+        3.077,
+        2.327,
+        2.362
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 34,
+      "key": "GrassClump01",
+      "label_ko": "입체 풀 군락 1",
+      "object_name": "ENV_NATURE_GrassClump01_01",
+      "mesh_name": "ENV_NATURE_GrassClump01_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_GrassClump01_01.glb",
+      "triangles": 72,
+      "dimensions_m": [
+        0.665,
+        0.598,
+        0.586
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 35,
+      "key": "GrassClump02",
+      "label_ko": "입체 풀 군락 2",
+      "object_name": "ENV_NATURE_GrassClump02_01",
+      "mesh_name": "ENV_NATURE_GrassClump02_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_GrassClump02_01.glb",
+      "triangles": 72,
+      "dimensions_m": [
+        0.665,
+        0.598,
+        0.586
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 36,
+      "key": "Shrub01",
+      "label_ko": "관목 1",
+      "object_name": "ENV_NATURE_Shrub01_01",
+      "mesh_name": "ENV_NATURE_Shrub01_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Shrub01_01.glb",
+      "triangles": 320,
+      "dimensions_m": [
+        1.551,
+        1.24,
+        1.25
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 37,
+      "key": "Shrub02",
+      "label_ko": "관목 2",
+      "object_name": "ENV_NATURE_Shrub02_01",
+      "mesh_name": "ENV_NATURE_Shrub02_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Shrub02_01.glb",
+      "triangles": 320,
+      "dimensions_m": [
+        1.551,
+        1.24,
+        1.25
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 38,
+      "key": "TreeBroadleaf",
+      "label_ko": "활엽수",
+      "object_name": "ENV_NATURE_TreeBroadleaf_01",
+      "mesh_name": "ENV_NATURE_TreeBroadleaf_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_TreeBroadleaf_01.glb",
+      "triangles": 384,
+      "dimensions_m": [
+        3.205,
+        2.25,
+        5.118
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 39,
+      "key": "TreePine",
+      "label_ko": "침엽수",
+      "object_name": "ENV_NATURE_TreePine_01",
+      "mesh_name": "ENV_NATURE_TreePine_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_TreePine_01.glb",
+      "triangles": 136,
+      "dimensions_m": [
+        2.632,
+        2.566,
+        5.106
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 40,
+      "key": "TreeBare",
+      "label_ko": "고사목",
+      "object_name": "ENV_NATURE_TreeBare_01",
+      "mesh_name": "ENV_NATURE_TreeBare_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_TreeBare_01.glb",
+      "triangles": 128,
+      "dimensions_m": [
+        1.923,
+        0.525,
+        4.111
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 41,
+      "key": "TreeOrchard",
+      "label_ko": "과수원 나무",
+      "object_name": "ENV_NATURE_TreeOrchard_01",
+      "mesh_name": "ENV_NATURE_TreeOrchard_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_TreeOrchard_01.glb",
+      "triangles": 384,
+      "dimensions_m": [
+        3.205,
+        2.25,
+        4.163
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 42,
+      "key": "TreeTopiary",
+      "label_ko": "신전 정형수",
+      "object_name": "ENV_NATURE_TreeTopiary_01",
+      "mesh_name": "ENV_NATURE_TreeTopiary_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_TreeTopiary_01.glb",
+      "triangles": 144,
+      "dimensions_m": [
+        1.558,
+        1.6,
+        3.958
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 43,
+      "key": "CropPatch",
+      "label_ko": "노움트리 밭 모듈",
+      "object_name": "ENV_NATURE_CropPatch_01",
+      "mesh_name": "ENV_NATURE_CropPatch_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_CropPatch_01.glb",
+      "triangles": 332,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.67
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 44,
+      "key": "Hedge",
+      "label_ko": "정원 생울타리",
+      "object_name": "ENV_NATURE_Hedge_01",
+      "mesh_name": "ENV_NATURE_Hedge_01",
+      "category": "nature",
+      "file": "environment/ENV_NATURE_Hedge_01.glb",
+      "triangles": 44,
+      "dimensions_m": [
+        3.0,
+        1.0,
+        0.7
+      ],
+      "roof": null,
+      "reference_ids": [
+        "WT_E147_I102",
+        "WT_E069_I065"
+      ],
+      "reference_status": "generic_lowpoly_nature_adaptation"
+    },
+    {
+      "index": 45,
+      "key": "Basin",
+      "label_ko": "신전 수반",
+      "object_name": "ENV_PROP_Basin_01",
+      "mesh_name": "ENV_PROP_Basin_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_Basin_01.glb",
+      "triangles": 128,
+      "dimensions_m": [
+        1.008,
+        1.06,
+        0.902
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    },
+    {
+      "index": 46,
+      "key": "OfferingStone",
+      "label_ko": "문장 없는 봉헌석",
+      "object_name": "ENV_PROP_OfferingStone_01",
+      "mesh_name": "ENV_PROP_OfferingStone_01",
+      "category": "prop",
+      "file": "environment/ENV_PROP_OfferingStone_01.glb",
+      "triangles": 112,
+      "dimensions_m": [
+        1.008,
+        1.06,
+        1.6
+      ],
+      "roof": null,
+      "reference_ids": [],
+      "reference_status": "project_asset_no_new_direct_visual_reference"
+    }
+  ]
+}

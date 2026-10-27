@@ -1,0 +1,59 @@
+﻿slot,slot_index,part_index,key,label_ko,object_name,triangles
+head,0,1,Human,인간,NPC_HEAD_001_Human,324
+head,0,2,Barbarian,바바리안,NPC_HEAD_002_Barbarian,376
+head,0,3,Dwarf,드워프,NPC_HEAD_003_Dwarf,444
+head,0,4,Elf,요정,NPC_HEAD_004_Elf,292
+head,0,5,RedCat,적묘족,NPC_HEAD_005_RedCat,294
+head,0,6,BlackBear,흑곰족,NPC_HEAD_006_BlackBear,484
+head,0,7,BlueWolf,청랑족,NPC_HEAD_007_BlueWolf,294
+head,0,8,WhiteRabbit,백토족,NPC_HEAD_008_WhiteRabbit,604
+hair,1,1,Cropped,짧은 머리,NPC_HAIR_001_Cropped,156
+hair,1,2,Swept,넘긴 머리,NPC_HAIR_002_Swept,156
+hair,1,3,Bob,단발,NPC_HAIR_003_Bob,236
+hair,1,4,Braid,땋은 머리,NPC_HAIR_004_Braid,396
+hair,1,5,ShavedCrest,짧은 볏 머리,NPC_HAIR_005_ShavedCrest,80
+hands,4,1,Neutral,공통 손,NPC_HANDS_001_Neutral,160
+lower,3,1,Trousers,기본 바지,NPC_LOWER_001_Trousers,100
+lower,3,2,Padded,누비 바지,NPC_LOWER_002_Padded,172
+lower,3,3,Greaves,금속 정강이,NPC_LOWER_003_Greaves,188
+lower,3,4,RobeUndersuit,로브 안쪽 바지,NPC_LOWER_004_RobeUndersuit,100
+feet,5,1,Boots,가죽 장화,NPC_FEET_001_Boots,232
+feet,5,2,WorkBoots,작업 장화,NPC_FEET_002_WorkBoots,232
+feet,5,3,ArmoredBoots,철제 장화,NPC_FEET_003_ArmoredBoots,232
+upper,2,1,Plain,평상복,NPC_UPPER_001_Plain,368
+upper,2,2,Explorer,탐험가 가죽 상의,NPC_UPPER_002_Explorer,504
+upper,2,3,Merchant,상인 겹옷,NPC_UPPER_003_Merchant,516
+upper,2,4,Smith,대장장이 가죽 앞치마,NPC_UPPER_004_Smith,480
+upper,2,5,Alchemist,연금술사 작업복,NPC_UPPER_005_Alchemist,404
+upper,2,6,Appraiser,감정사 겹옷,NPC_UPPER_006_Appraiser,516
+upper,2,7,Innkeeper,여관 운영자 앞치마,NPC_UPPER_007_Innkeeper,480
+upper,2,8,Cook,요리사 앞치마,NPC_UPPER_008_Cook,480
+upper,2,9,Administrator,행정 사무관 긴 상의,NPC_UPPER_009_Administrator,404
+upper,2,10,GuildClerk,길드 사무원 상의,NPC_UPPER_010_GuildClerk,516
+upper,2,11,Investigator,길드 조사관 외투,NPC_UPPER_011_Investigator,404
+upper,2,12,Judge,법관 법복,NPC_UPPER_012_Judge,428
+upper,2,13,Priest,신관 예복,NPC_UPPER_013_Priest,428
+upper,2,14,Mage,마법사 로브,NPC_UPPER_014_Mage,428
+upper,2,15,Paladin,성기사 갑옷,NPC_UPPER_015_Paladin,500
+upper,2,16,Guard,경비 갑옷,NPC_UPPER_016_Guard,500
+upper,2,17,Coachman,마부 조끼,NPC_UPPER_017_Coachman,516
+upper,2,18,TicketClerk,매표원 조끼,NPC_UPPER_018_TicketClerk,516
+upper,2,19,Exchanger,환전 담당 겹옷,NPC_UPPER_019_Exchanger,516
+accessory,6,1,Satchel,탐험 배낭,NPC_ACCESSORY_001_Satchel,96
+accessory,6,2,CoinPouch,상인 주머니,NPC_ACCESSORY_002_CoinPouch,80
+accessory,6,3,SmithHammer,대장장이 망치,NPC_ACCESSORY_003_SmithHammer,64
+accessory,6,4,Vials,연금 약병,NPC_ACCESSORY_004_Vials,192
+accessory,6,5,Lens,감정 렌즈,NPC_ACCESSORY_005_Lens,88
+accessory,6,6,Keys,여관 열쇠,NPC_ACCESSORY_006_Keys,176
+accessory,6,7,Ladle,요리 국자,NPC_ACCESSORY_007_Ladle,100
+accessory,6,8,Scrolls,행정 두루마리,NPC_ACCESSORY_008_Scrolls,168
+accessory,6,9,Ledger,길드 장부,NPC_ACCESSORY_009_Ledger,100
+accessory,6,10,Casebook,조사관 기록집,NPC_ACCESSORY_010_Casebook,100
+accessory,6,11,LawBook,법전,NPC_ACCESSORY_011_LawBook,100
+accessory,6,12,PrayerBook,신관 예식서,NPC_ACCESSORY_012_PrayerBook,100
+accessory,6,13,ArcaneBook,마법 연구서,NPC_ACCESSORY_013_ArcaneBook,100
+accessory,6,14,TempleShield,성기사 방패,NPC_ACCESSORY_014_TempleShield,28
+accessory,6,15,GuardShield,경비 방패,NPC_ACCESSORY_015_GuardShield,28
+accessory,6,16,Reins,마부 고삐,NPC_ACCESSORY_016_Reins,32
+accessory,6,17,Tickets,매표 표 묶음,NPC_ACCESSORY_017_Tickets,168
+accessory,6,18,Scales,환전 저울,NPC_ACCESSORY_018_Scales,120

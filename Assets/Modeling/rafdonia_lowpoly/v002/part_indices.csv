@@ -1,0 +1,77 @@
+﻿slot,slot_index,part_index,key,label_ko,object_name,reference_status,reference_ids
+head,0,1,Human,인간,NPC_HEAD_001_Human,direct_visual_adaptation,WT_E062_I120
+head,0,2,Barbarian,바바리안,NPC_HEAD_002_Barbarian,direct_visual_adaptation,"WT_E013_I112,WT_E103_I175"
+head,0,3,Dwarf,드워프,NPC_HEAD_003_Dwarf,direct_visual_adaptation,"WT_E037_I145,WT_E039_I133"
+head,0,4,Elf,요정,NPC_HEAD_004_Elf,direct_visual_adaptation,"WT_E014_I155,WT_E023_I027"
+head,0,5,RedCat,적묘족,NPC_HEAD_005_RedCat,direct_visual_adaptation,"WT_E037_I150,WT_E039_I098"
+head,0,6,BlackBear,흑곰족,NPC_HEAD_006_BlackBear,direct_visual_adaptation,"WT_E069_I090,WT_E069_I100"
+head,0,7,BlueWolf,청랑족,NPC_HEAD_007_BlueWolf,direct_visual_adaptation,WT_E147_I100
+head,0,8,WhiteRabbit,백토족,NPC_HEAD_008_WhiteRabbit,provisional_no_direct_reference,
+hair,1,1,Cropped,짧은 층 머리,NPC_HAIR_001_Cropped,direct_visual_adaptation,WT_E013_I112
+hair,1,2,Swept,넘긴 머리,NPC_HAIR_002_Swept,direct_visual_adaptation,WT_E013_I112
+hair,1,3,Bob,단발,NPC_HAIR_003_Bob,direct_visual_adaptation,"WT_E014_I155,WT_E023_I027"
+hair,1,4,Braid,두 줄 땋은 긴 머리,NPC_HAIR_004_Braid,direct_visual_adaptation,WT_E023_I130
+hair,1,5,ShavedCrest,짧은 전사 머리,NPC_HAIR_005_ShavedCrest,direct_visual_adaptation,WT_E013_I112
+hair,1,6,RedCatWaves,적묘족 물결 머리,NPC_HAIR_006_RedCatWaves,direct_visual_adaptation,"WT_E037_I150,WT_E039_I098"
+hair,1,7,BearSwept,흑곰족 뒤로 넘긴 머리,NPC_HAIR_007_BearSwept,direct_visual_adaptation,"WT_E069_I090,WT_E069_I100"
+hair,1,8,WolfMane,청랑족 갈기 머리,NPC_HAIR_008_WolfMane,direct_visual_adaptation,WT_E147_I100
+hair,1,9,RabbitBob,백토족 임시 단발,NPC_HAIR_009_RabbitBob,provisional_no_direct_reference,
+hair,1,10,LongElven,긴 요정 머리,NPC_HAIR_010_LongElven,direct_visual_adaptation,"WT_E014_I155,WT_E023_I027"
+upper,2,1,Plain,평상복,NPC_UPPER_001_Plain,visual_style_adaptation_not_canonical_uniform,"WT_E015_I023,WT_E062_I120"
+upper,2,2,Explorer,탐험가 가죽 상의,NPC_UPPER_002_Explorer,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,3,Merchant,상인 겹옷,NPC_UPPER_003_Merchant,visual_style_adaptation_not_canonical_uniform,"WT_E015_I023,WT_E062_I120"
+upper,2,4,Smith,대장장이 가죽 앞치마,NPC_UPPER_004_Smith,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,5,Alchemist,연금술사 작업복,NPC_UPPER_005_Alchemist,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,6,Appraiser,감정사 겹옷,NPC_UPPER_006_Appraiser,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,7,Innkeeper,여관 운영자 앞치마,NPC_UPPER_007_Innkeeper,visual_style_adaptation_not_canonical_uniform,"WT_E015_I023,WT_E062_I120"
+upper,2,8,Cook,요리사 앞치마,NPC_UPPER_008_Cook,visual_style_adaptation_not_canonical_uniform,"WT_E015_I023,WT_E062_I120"
+upper,2,9,Administrator,행정 사무관 긴 상의,NPC_UPPER_009_Administrator,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,10,GuildClerk,길드 사무원 상의,NPC_UPPER_010_GuildClerk,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,11,Investigator,길드 조사관 외투,NPC_UPPER_011_Investigator,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,12,Judge,법관 법복,NPC_UPPER_012_Judge,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,13,Priest,신관 예복,NPC_UPPER_013_Priest,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,14,Mage,마법사 로브,NPC_UPPER_014_Mage,visual_style_adaptation_not_canonical_uniform,"WT_E039_I100,WT_E023_I100"
+upper,2,15,Paladin,성기사 갑옷,NPC_UPPER_015_Paladin,visual_style_adaptation_not_canonical_uniform,WT_E069_I105
+upper,2,16,Guard,경비 갑옷,NPC_UPPER_016_Guard,visual_style_adaptation_not_canonical_uniform,WT_E069_I105
+upper,2,17,Coachman,마부 조끼,NPC_UPPER_017_Coachman,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,18,TicketClerk,매표원 조끼,NPC_UPPER_018_TicketClerk,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,19,Exchanger,환전 담당 겹옷,NPC_UPPER_019_Exchanger,visual_style_adaptation_not_canonical_uniform,"WT_E037_I140,WT_E067_I134"
+upper,2,20,BarbarianHarness,바바리안 문신·교차 가죽띠,NPC_UPPER_020_BarbarianHarness,direct_visual_adaptation,"WT_E013_I112,WT_E018_I005,WT_E103_I175"
+upper,2,21,ElvenTravel,요정 망토·레이스업 여행복,NPC_UPPER_021_ElvenTravel,direct_visual_adaptation,"WT_E014_I155,WT_E023_I027,WT_E015_I023"
+upper,2,22,LacedLeather,레이스업 가죽 겹옷,NPC_UPPER_022_LacedLeather,direct_visual_adaptation,"WT_E037_I150,WT_E069_I095"
+upper,2,23,BearTravelArmor,가죽·금속 혼합 갑옷과 목도리,NPC_UPPER_023_BearTravelArmor,direct_visual_adaptation,"WT_E069_I090,WT_E069_I100"
+upper,2,24,RoseMageMantle,넓은 소매와 장식이 있는 마법 겹옷,NPC_UPPER_024_RoseMageMantle,direct_visual_adaptation,"WT_E023_I100,WT_E023_I132,WT_E025_I027"
+lower,3,1,Trousers,기본 바지,NPC_LOWER_001_Trousers,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+lower,3,2,Padded,누비 바지,NPC_LOWER_002_Padded,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+lower,3,3,Greaves,금속 정강이,NPC_LOWER_003_Greaves,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+lower,3,4,RobeUndersuit,로브 안쪽 바지,NPC_LOWER_004_RobeUndersuit,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+lower,3,5,BarbarianWrap,허리천·맨다리,NPC_LOWER_005_BarbarianWrap,direct_visual_adaptation,"WT_E013_I112,WT_E003_I022"
+hands,4,1,Neutral,공통 손,NPC_HANDS_001_Neutral,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+feet,5,1,Boots,가죽 장화,NPC_FEET_001_Boots,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+feet,5,2,WorkBoots,작업 장화,NPC_FEET_002_WorkBoots,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+feet,5,3,ArmoredBoots,철제 장화,NPC_FEET_003_ArmoredBoots,broad_visual_style_adaptation,"WT_E013_I112,WT_E069_I100"
+feet,5,4,Sandals,가죽 샌들,NPC_FEET_004_Sandals,direct_visual_adaptation,"WT_E001_I108,WT_E003_I022"
+accessory,6,1,Satchel,탐험 배낭,NPC_ACCESSORY_001_Satchel,retained_functional_part_not_canonical_uniform,
+accessory,6,2,CoinPouch,상인 주머니,NPC_ACCESSORY_002_CoinPouch,retained_functional_part_not_canonical_uniform,
+accessory,6,3,SmithHammer,대장장이 망치,NPC_ACCESSORY_003_SmithHammer,retained_functional_part_not_canonical_uniform,
+accessory,6,4,Vials,연금 약병,NPC_ACCESSORY_004_Vials,retained_functional_part_not_canonical_uniform,
+accessory,6,5,Lens,감정 렌즈,NPC_ACCESSORY_005_Lens,retained_functional_part_not_canonical_uniform,
+accessory,6,6,Keys,여관 열쇠,NPC_ACCESSORY_006_Keys,retained_functional_part_not_canonical_uniform,
+accessory,6,7,Ladle,요리 국자,NPC_ACCESSORY_007_Ladle,retained_functional_part_not_canonical_uniform,
+accessory,6,8,Scrolls,행정 두루마리,NPC_ACCESSORY_008_Scrolls,retained_functional_part_not_canonical_uniform,
+accessory,6,9,Ledger,길드 장부,NPC_ACCESSORY_009_Ledger,retained_functional_part_not_canonical_uniform,WT_E061_I042
+accessory,6,10,Casebook,조사관 기록집,NPC_ACCESSORY_010_Casebook,retained_functional_part_not_canonical_uniform,WT_E061_I042
+accessory,6,11,LawBook,법전,NPC_ACCESSORY_011_LawBook,retained_functional_part_not_canonical_uniform,WT_E061_I042
+accessory,6,12,PrayerBook,신관 예식서,NPC_ACCESSORY_012_PrayerBook,retained_functional_part_not_canonical_uniform,WT_E061_I042
+accessory,6,13,ArcaneBook,마법 연구서,NPC_ACCESSORY_013_ArcaneBook,retained_functional_part_not_canonical_uniform,WT_E061_I042
+accessory,6,14,TempleShield,성기사 방패,NPC_ACCESSORY_014_TempleShield,retained_functional_part_not_canonical_uniform,
+accessory,6,15,GuardShield,경비 방패,NPC_ACCESSORY_015_GuardShield,retained_functional_part_not_canonical_uniform,
+accessory,6,16,Reins,마부 고삐,NPC_ACCESSORY_016_Reins,retained_functional_part_not_canonical_uniform,
+accessory,6,17,Tickets,매표 표 묶음,NPC_ACCESSORY_017_Tickets,retained_functional_part_not_canonical_uniform,
+accessory,6,18,Scales,환전 저울,NPC_ACCESSORY_018_Scales,retained_functional_part_not_canonical_uniform,
+headwear,7,1,DwarfHelm,드워프 둥근 금속 투구,NPC_HEADWEAR_001_DwarfHelm,direct_visual_adaptation,"WT_E037_I145,WT_E039_I095"
+headwear,7,2,OpenHelm,코받침·뺨가리개 투구,NPC_HEADWEAR_002_OpenHelm,direct_visual_adaptation,"WT_E037_I145,WT_E039_I095"
+headwear,7,3,WideMageHat,넓은 챙 마법사 모자,NPC_HEADWEAR_003_WideMageHat,direct_visual_adaptation,"WT_E023_I100,WT_E025_I027"
+headwear,7,4,WorkerCap,천 작업 모자,NPC_HEADWEAR_004_WorkerCap,unverified_generic_workwear,
+headwear,7,5,Spectacles,둥근 안경,NPC_HEADWEAR_005_Spectacles,direct_visual_adaptation,WT_E061_I141
+tail,8,1,CatTail,적묘족 꼬리,NPC_TAIL_001_CatTail,direct_visual_adaptation,WT_E069_I095

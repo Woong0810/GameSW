@@ -1,0 +1,463 @@
+{
+  "status": "passed",
+  "errors": [],
+  "npc_parts": 87,
+  "environment_models": 46,
+  "individual_glbs": 133,
+  "shared_libraries": 2,
+  "body_fit_morph_meshes": 30,
+  "gender_lineup": 16,
+  "sample_npcs": 88,
+  "reference_studies": 8,
+  "checks": [
+    "v002 stable indices and mesh names preserved",
+    "all 8 appearances have male and female recipes",
+    "all existing jobs available for both genders",
+    "garments share one mesh with BodyFit_F morph",
+    "exported morph target names, target index and fixed interfaces",
+    "valid finite indexed triangles, normals, UV0 and no zero-area triangles",
+    "individual GLB mesh membership and catalog triangle counts",
+    "library excludes review geometry",
+    "no images/textures/skins/animations/cameras",
+    "environment assets byte-identical to v002; wooden roofs preserved"
+  ],
+  "runtime_applied": false,
+  "game_build_executed": false,
+  "assets": [
+    {
+      "file": "parts/NPC_HEAD_001_Human.glb",
+      "triangles": 420,
+      "sha256": "3c05eb724f08a81be928f0ef1c72a9657adfbf5ab6d3e35c23ccf5ebb65e9f48"
+    },
+    {
+      "file": "parts/NPC_HEAD_002_Barbarian.glb",
+      "triangles": 420,
+      "sha256": "18333043fe9e601cedc0611adfab8eebe29d5a9a8c50b8692c4f0d4a039f5e53"
+    },
+    {
+      "file": "parts/NPC_HEAD_003_Dwarf.glb",
+      "triangles": 668,
+      "sha256": "dc0dfa8b551d8284bfe6e9473683dc56ee30481d7014b961ad5eb5831ddc0274"
+    },
+    {
+      "file": "parts/NPC_HEAD_004_Elf.glb",
+      "triangles": 388,
+      "sha256": "dfe77fdaf404019519abda10d7ecc8ab706f1b357b1074645bda0836a51210aa"
+    },
+    {
+      "file": "parts/NPC_HEAD_005_RedCat.glb",
+      "triangles": 390,
+      "sha256": "0dae55788f5ab0970d1d7286c179dcaa0ff7aa9e324ae24ee97987e617d21fa4"
+    },
+    {
+      "file": "parts/NPC_HEAD_006_BlackBear.glb",
+      "triangles": 780,
+      "sha256": "e3a01704a43f4fde673e3f9a9703962a143cda217da27b85d215c9d8a31b69a2"
+    },
+    {
+      "file": "parts/NPC_HEAD_007_BlueWolf.glb",
+      "triangles": 390,
+      "sha256": "81e544f5d667c37748312b545a758ab3bd183c6f1fbf2b6eb39ba0346164ef18"
+    },
+    {
+      "file": "parts/NPC_HEAD_008_WhiteRabbit.glb",
+      "triangles": 700,
+      "sha256": "02a169d34107dc9837ae7fd2554856ed96bb6b59929cbd8cb3cae357ddcdf0f2"
+    },
+    {
+      "file": "parts/NPC_HAIR_001_Cropped.glb",
+      "triangles": 252,
+      "sha256": "c80be408c756fd98c851aac3f2284b126b57e38163b2670e2fceca564e6cb7b5"
+    },
+    {
+      "file": "parts/NPC_HAIR_002_Swept.glb",
+      "triangles": 252,
+      "sha256": "6f7b860ccecf8fbd0e4e327a4658f2c9a60a6af9e9f7d93cfdec2efa06deb1a2"
+    },
+    {
+      "file": "parts/NPC_HAIR_003_Bob.glb",
+      "triangles": 492,
+      "sha256": "bf9f4dc20b93d637e7fefa26bb7f056a2ce28326048afbf5ed50a8353149fbe0"
+    },
+    {
+      "file": "parts/NPC_HAIR_004_Braid.glb",
+      "triangles": 1212,
+      "sha256": "b3543db417b7d269cb3310b495b764a2e8e8fd316dfc360023efce337e130f0d"
+    },
+    {
+      "file": "parts/NPC_HAIR_005_ShavedCrest.glb",
+      "triangles": 252,
+      "sha256": "404da664db5deff8c9625af8c822b85d67e4f4ea83de462e188768976eb3c25d"
+    },
+    {
+      "file": "parts/NPC_HAIR_006_RedCatWaves.glb",
+      "triangles": 492,
+      "sha256": "af307cb8ef34880d9c207d92a5650bd5aa56ab5a67874717df3ba76e56a13f03"
+    },
+    {
+      "file": "parts/NPC_HAIR_007_BearSwept.glb",
+      "triangles": 252,
+      "sha256": "661e9ca76cb64574983ac00f691f4d2ce26896fdf6f04cc6eb975d2261046bff"
+    },
+    {
+      "file": "parts/NPC_HAIR_008_WolfMane.glb",
+      "triangles": 492,
+      "sha256": "e67603655e4c7908b0e7f447b7e831199cbcefb285b93320c27a67731f993392"
+    },
+    {
+      "file": "parts/NPC_HAIR_009_RabbitBob.glb",
+      "triangles": 492,
+      "sha256": "c0567e60d5d1a5b2e2781c93555b35a5baf31b012f0cff97d72e61d2ff05de5a"
+    },
+    {
+      "file": "parts/NPC_HAIR_010_LongElven.glb",
+      "triangles": 412,
+      "sha256": "657e99724b3ca180f0de6121718afa8e24f527e78f3ab21c237b14a77fb9383d"
+    },
+    {
+      "file": "parts/NPC_UPPER_001_Plain.glb",
+      "triangles": 360,
+      "sha256": "9fb9d002c067e52cd03cbc94516da3960788e05cdb6871a6f7248ad27d4273c6"
+    },
+    {
+      "file": "parts/NPC_UPPER_002_Explorer.glb",
+      "triangles": 476,
+      "sha256": "985674d9a2ca0e31672950087500e797df45cf759702d0e157cbd551c19e7ebe"
+    },
+    {
+      "file": "parts/NPC_UPPER_003_Merchant.glb",
+      "triangles": 508,
+      "sha256": "d81966761f10e99081b355acee67d17ca9662622dfcc8d899eab7aa935eff613"
+    },
+    {
+      "file": "parts/NPC_UPPER_004_Smith.glb",
+      "triangles": 448,
+      "sha256": "825a155428abe6eed10684282d382a4e19a553bc9f86f2959b57270ee702318e"
+    },
+    {
+      "file": "parts/NPC_UPPER_005_Alchemist.glb",
+      "triangles": 444,
+      "sha256": "d116abc5bc26a8fb84e15432f81d5cd697c1a01603a85f0a0ce0486d95d17557"
+    },
+    {
+      "file": "parts/NPC_UPPER_006_Appraiser.glb",
+      "triangles": 508,
+      "sha256": "d4258c6171e57ced103f583a1c9fe57f8014f36d79782ca3003f968a2e8e6410"
+    },
+    {
+      "file": "parts/NPC_UPPER_007_Innkeeper.glb",
+      "triangles": 448,
+      "sha256": "d25e596633147e5dd4718c7565310a0262308c9a059bb8f4abd5ef9cec19a5ec"
+    },
+    {
+      "file": "parts/NPC_UPPER_008_Cook.glb",
+      "triangles": 448,
+      "sha256": "35853ecc6c3dabbbdf90d426ee7bad22e9c58fab0c6e1dfeb0c1276707eedd0d"
+    },
+    {
+      "file": "parts/NPC_UPPER_009_Administrator.glb",
+      "triangles": 508,
+      "sha256": "2ba25b18ca3629e95345547e5ea6d1cd7e97124242a32fec344cf23a8fb0bd7b"
+    },
+    {
+      "file": "parts/NPC_UPPER_010_GuildClerk.glb",
+      "triangles": 508,
+      "sha256": "8c8c64376f87a4fa91644230e40f08cd25ba928f4d6d80e3b63442776b5c5f5a"
+    },
+    {
+      "file": "parts/NPC_UPPER_011_Investigator.glb",
+      "triangles": 444,
+      "sha256": "cf7c3959929736dc8a04fa803bd6c735a51038c61f4d9ed693be9efb3f166269"
+    },
+    {
+      "file": "parts/NPC_UPPER_012_Judge.glb",
+      "triangles": 456,
+      "sha256": "e3e5586d53b4422b3647b3c3d74051c3ca671eb4e0406c45b479baeb2aa15617"
+    },
+    {
+      "file": "parts/NPC_UPPER_013_Priest.glb",
+      "triangles": 456,
+      "sha256": "adf656a854491974cd03606e60d8c3e6635477cb8520be86f3044dd7c8811dfe"
+    },
+    {
+      "file": "parts/NPC_UPPER_014_Mage.glb",
+      "triangles": 456,
+      "sha256": "c67a1544f53b9aa1661fd19cfa22ed21727ad91bf4c2dfabe131ea3c76c3545e"
+    },
+    {
+      "file": "parts/NPC_UPPER_015_Paladin.glb",
+      "triangles": 764,
+      "sha256": "135746210b2d69ddc6da4fcf75cf39793091833a973519e42feec11a80479705"
+    },
+    {
+      "file": "parts/NPC_UPPER_016_Guard.glb",
+      "triangles": 764,
+      "sha256": "e6f408ad5cdf7199188fd2617b3da674b0576ef0123d09f128aaf7cecc1f0293"
+    },
+    {
+      "file": "parts/NPC_UPPER_017_Coachman.glb",
+      "triangles": 508,
+      "sha256": "cadf284df6e2d193b86b219a38c2a0e0d2f828483f712aac966183da186704cf"
+    },
+    {
+      "file": "parts/NPC_UPPER_018_TicketClerk.glb",
+      "triangles": 508,
+      "sha256": "0afe9c8d3017f419550b88ba17e1a9dce00f9b75e1c071be08b7bd72941ce527"
+    },
+    {
+      "file": "parts/NPC_UPPER_019_Exchanger.glb",
+      "triangles": 508,
+      "sha256": "ef250ced12ab9919cc18f40b34ebb292967abf122a1c797789f25898b96dd7a4"
+    },
+    {
+      "file": "parts/NPC_UPPER_020_BarbarianHarness.glb",
+      "triangles": 1340,
+      "sha256": "b147a10f4cc32b96b7461bf1ce89ddd1ea120fb7d00b23e6d4e3bf63683ef52b"
+    },
+    {
+      "file": "parts/NPC_UPPER_021_ElvenTravel.glb",
+      "triangles": 500,
+      "sha256": "63c174ee98cc9bf387b3d87f9544c55ce4d3b4c91284ad5660c8ff822d816744"
+    },
+    {
+      "file": "parts/NPC_UPPER_022_LacedLeather.glb",
+      "triangles": 568,
+      "sha256": "80ba95be53a431374c5738b8cb2847c20bdb39620e5d7d8be0c0e9162c88f4ff"
+    },
+    {
+      "file": "parts/NPC_UPPER_023_BearTravelArmor.glb",
+      "triangles": 801,
+      "sha256": "bdbfbaed3c1edf35c832eed546185536b72b3eadf769713fa9e67887303fdc64"
+    },
+    {
+      "file": "parts/NPC_UPPER_024_RoseMageMantle.glb",
+      "triangles": 494,
+      "sha256": "b928e22a5fb280e03f701408e8cb82cf0d854164da9c3342444cbbcf43dd72cb"
+    },
+    {
+      "file": "parts/NPC_LOWER_001_Trousers.glb",
+      "triangles": 100,
+      "sha256": "abf21918fdb7d1dcb5da624154fc29938e6d7cad4a9a0993a113393cdc9326a2"
+    },
+    {
+      "file": "parts/NPC_LOWER_002_Padded.glb",
+      "triangles": 172,
+      "sha256": "3d04789aff53e0e8fd583c3aed00ffa2a15ce0a9654b2ff8f35f5a6ca0b88169"
+    },
+    {
+      "file": "parts/NPC_LOWER_003_Greaves.glb",
+      "triangles": 188,
+      "sha256": "d7f92580f9188648ec477f6c5031cfd7212d6d8b3ffc7c5e698a061708a6e599"
+    },
+    {
+      "file": "parts/NPC_LOWER_004_RobeUndersuit.glb",
+      "triangles": 100,
+      "sha256": "29a215db872f8c72fee92182e634b9ebb65c32b16e2fb680120f3a1ff582133d"
+    },
+    {
+      "file": "parts/NPC_LOWER_005_BarbarianWrap.glb",
+      "triangles": 140,
+      "sha256": "c6741b3c519a946c768e1c9e9d1eb4b236279ce6e1a054728951b720766f757b"
+    },
+    {
+      "file": "parts/NPC_HANDS_001_Neutral.glb",
+      "triangles": 160,
+      "sha256": "71e6400791643736f037b3ffd3dbd4a02cde26471014c89cb273da99f80d6dc1"
+    },
+    {
+      "file": "parts/NPC_FEET_001_Boots.glb",
+      "triangles": 232,
+      "sha256": "8e132608d8c3f6a73d7554c9dd008d5dc6478a10a3e713f7b705c1c2404df9ed"
+    },
+    {
+      "file": "parts/NPC_FEET_002_WorkBoots.glb",
+      "triangles": 232,
+      "sha256": "da94de841a35234a27f920b35e3224174e53b560c5be0f8d51c38269a819f614"
+    },
+    {
+      "file": "parts/NPC_FEET_003_ArmoredBoots.glb",
+      "triangles": 232,
+      "sha256": "b1bb0c266f6fb8fb98303bdb9a39ba276b20b6804321a23aa76add53975542cd"
+    },
+    {
+      "file": "parts/NPC_FEET_004_Sandals.glb",
+      "triangles": 120,
+      "sha256": "548e7165b66876156b10fd35ddd19b2dcb0da0fd75eea7c94b4e86df844d06cb"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_001_Satchel.glb",
+      "triangles": 96,
+      "sha256": "416f553a529395ae9d5f16edcfa525e4f20e26d68c5bc2a7caf7d321c6250662"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_002_CoinPouch.glb",
+      "triangles": 80,
+      "sha256": "3cf84b32ff3ae38ba6a0a036563605985f867737fe4bd1bcc4e9f922471be31b"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_003_SmithHammer.glb",
+      "triangles": 64,
+      "sha256": "7546d2e51d9e1fb7e3bd93669ddc7f6b42b4ea03e48369b592941405e51763ca"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_004_Vials.glb",
+      "triangles": 192,
+      "sha256": "444cef5e064fa7e75b164d301c1733bedffee5bf47b9808d59785af25adcdd98"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_005_Lens.glb",
+      "triangles": 88,
+      "sha256": "38f79af11aabcd21a8dd0bf71ecbd24556b96b955bab09412eb0f7e3272084ba"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_006_Keys.glb",
+      "triangles": 176,
+      "sha256": "cd9b4d35646074cd9b378a68cea2f804d9fbba34f5bae8410cf65206bdda821a"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_007_Ladle.glb",
+      "triangles": 100,
+      "sha256": "091db0b626d7811ce4fd0e7f20997a5a3efe8a24e33d0667034005548a8749dd"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_008_Scrolls.glb",
+      "triangles": 168,
+      "sha256": "cdb40edba3323a3e3f946578a42ac2d2a2361b578072183679094983907621f1"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_009_Ledger.glb",
+      "triangles": 100,
+      "sha256": "a342af357ef0c83cd585a85bde34cdd606d26e852e44ed954ecfcb58289f2513"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_010_Casebook.glb",
+      "triangles": 100,
+      "sha256": "c13701582970858819a9aafff6954f2a34ff937409777e7d140967b96eac42a2"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_011_LawBook.glb",
+      "triangles": 100,
+      "sha256": "c2933fd4bd24efd219c24bfe9b2583b254b02f53c6964e424e3e4668ddaf1f20"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_012_PrayerBook.glb",
+      "triangles": 100,
+      "sha256": "146186a59caa13dd9036f77f3b7cbadf2b4974774535630734c2ee0139f60a67"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_013_ArcaneBook.glb",
+      "triangles": 100,
+      "sha256": "3469a1e57f9f609a994f190bff2f615037e6bdc7d05b74eab5e3f6d89623a51f"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_014_TempleShield.glb",
+      "triangles": 28,
+      "sha256": "25faa075ffcc51e30cdf5b94f7912680c679f784471f7bcfba0656ebe0a2d058"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_015_GuardShield.glb",
+      "triangles": 28,
+      "sha256": "89c047fd0d26df436a457c0b22673b44aced5ec10a93a745dfd69aae63d4af8d"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_016_Reins.glb",
+      "triangles": 32,
+      "sha256": "95455bdf2180275adde77df18a199da4ec0b4458016f5af4aefa660d42dba948"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_017_Tickets.glb",
+      "triangles": 168,
+      "sha256": "0513dc2c05f99f84bc650b48835c46bfef4f7a9ae2d07bea481d62c2b21c9101"
+    },
+    {
+      "file": "parts/NPC_ACCESSORY_018_Scales.glb",
+      "triangles": 120,
+      "sha256": "2cb6669ab73814a3280691cc603cf15eec8aa1b97453fe08f88cc7d4b0acac26"
+    },
+    {
+      "file": "parts/NPC_HEADWEAR_001_DwarfHelm.glb",
+      "triangles": 384,
+      "sha256": "81ee22f8a69f4aa97cb185aa5a163bcbc082d392acfddcb699bd6828263fa36d"
+    },
+    {
+      "file": "parts/NPC_HEADWEAR_002_OpenHelm.glb",
+      "triangles": 224,
+      "sha256": "dda9ca83ac2e891dd253c90a645656874b700cf3613ba2a81f8ea3fdf109af1e"
+    },
+    {
+      "file": "parts/NPC_HEADWEAR_003_WideMageHat.glb",
+      "triangles": 160,
+      "sha256": "61661593560a75696d32348093003ea54978ef6093af87701212fe7af692d31c"
+    },
+    {
+      "file": "parts/NPC_HEADWEAR_004_WorkerCap.glb",
+      "triangles": 56,
+      "sha256": "933451221627dfcdea5e0944a662b8d0fd0731c285b1ffafcf6d041aed7300c1"
+    },
+    {
+      "file": "parts/NPC_HEADWEAR_005_Spectacles.glb",
+      "triangles": 300,
+      "sha256": "89c169eea1911b380190a8169226e18f5ef0e2c5c5c141b64754720a4b6e6a5e"
+    },
+    {
+      "file": "parts/NPC_TAIL_001_CatTail.glb",
+      "triangles": 200,
+      "sha256": "cb2ffc2b9320e67957a88969eba2aff0d087a927f93a21d5d21eb3f6711e3fd1"
+    },
+    {
+      "file": "parts/NPC_HEAD_009_HumanFemale.glb",
+      "triangles": 420,
+      "sha256": "e5613b222ed6092a00ed7e3e1b0ea271934297c1346447274ebb917a2d521b6e"
+    },
+    {
+      "file": "parts/NPC_HEAD_010_BarbarianFemale.glb",
+      "triangles": 420,
+      "sha256": "6a1620526b6e9f16899d4900b98dc9f65cc4d1a02804c1d4a71ce9122b27f34c"
+    },
+    {
+      "file": "parts/NPC_HEAD_011_DwarfFemale.glb",
+      "triangles": 420,
+      "sha256": "889a9ae521db58ecbb656c72ca1136c9f5c21b9dc15e611ba9d1763a4744e606"
+    },
+    {
+      "file": "parts/NPC_HEAD_012_ElfFemale.glb",
+      "triangles": 388,
+      "sha256": "bb803e99945fbd90a97cfad57358207f49e275a51df7f58426d4dcb2d145d1d1"
+    },
+    {
+      "file": "parts/NPC_HEAD_013_RedCatFemale.glb",
+      "triangles": 390,
+      "sha256": "f5a94ce424d698938d7352810fd9d3cbaee591cc8d37badb7d26a78932887188"
+    },
+    {
+      "file": "parts/NPC_HEAD_014_BlackBearFemale.glb",
+      "triangles": 700,
+      "sha256": "c16589e7cb5789be410f268bfb929a4bf2b1f417421343a74b4fbee52c6177c3"
+    },
+    {
+      "file": "parts/NPC_HEAD_015_BlueWolfFemale.glb",
+      "triangles": 390,
+      "sha256": "cae1d79576b7280714f96866050259442b7f54f1045a3e34941a7233421bfc78"
+    },
+    {
+      "file": "parts/NPC_HEAD_016_WhiteRabbitFemale.glb",
+      "triangles": 700,
+      "sha256": "e97460cca7c4fa9c387250923bff17ee8276a2cca6871e81d33ca4b14f4caae8"
+    },
+    {
+      "file": "parts/NPC_UPPER_025_LayeredBarbarianHarness.glb",
+      "triangles": 1340,
+      "sha256": "7186c730c4eaeabc7725c614687c89ceb072477c5dd3cce87765365622732312"
+    },
+    {
+      "file": "parts/NPC_HAIR_011_LongHuman.glb",
+      "triangles": 412,
+      "sha256": "5a1f827c47286f4fb37b1b121461e250113b01f92c6c08310952b8842b6ebc77"
+    },
+    {
+      "file": "parts/NPC_HAIR_012_CatCropped.glb",
+      "triangles": 252,
+      "sha256": "668bba591bb10acd98e2d94504ea0d533a53b8ec3383a6da718ff3de66bd1501"
+    }
+  ]
+}

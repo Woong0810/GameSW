@@ -1,0 +1,138 @@
+{
+  "status": "passed",
+  "npc_parts": 87,
+  "gender_lineup": 16,
+  "sample_npcs": 88,
+  "body_fit_morphs": [
+    {
+      "object": "NPC_UPPER_001_Plain",
+      "changed_vertices": 96
+    },
+    {
+      "object": "NPC_UPPER_002_Explorer",
+      "changed_vertices": 160
+    },
+    {
+      "object": "NPC_UPPER_003_Merchant",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_004_Smith",
+      "changed_vertices": 126
+    },
+    {
+      "object": "NPC_UPPER_005_Alchemist",
+      "changed_vertices": 116
+    },
+    {
+      "object": "NPC_UPPER_006_Appraiser",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_007_Innkeeper",
+      "changed_vertices": 126
+    },
+    {
+      "object": "NPC_UPPER_008_Cook",
+      "changed_vertices": 126
+    },
+    {
+      "object": "NPC_UPPER_009_Administrator",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_010_GuildClerk",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_011_Investigator",
+      "changed_vertices": 116
+    },
+    {
+      "object": "NPC_UPPER_012_Judge",
+      "changed_vertices": 116
+    },
+    {
+      "object": "NPC_UPPER_013_Priest",
+      "changed_vertices": 116
+    },
+    {
+      "object": "NPC_UPPER_014_Mage",
+      "changed_vertices": 116
+    },
+    {
+      "object": "NPC_UPPER_015_Paladin",
+      "changed_vertices": 211
+    },
+    {
+      "object": "NPC_UPPER_016_Guard",
+      "changed_vertices": 211
+    },
+    {
+      "object": "NPC_UPPER_017_Coachman",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_018_TicketClerk",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_019_Exchanger",
+      "changed_vertices": 178
+    },
+    {
+      "object": "NPC_UPPER_020_BarbarianHarness",
+      "changed_vertices": 1046
+    },
+    {
+      "object": "NPC_UPPER_021_ElvenTravel",
+      "changed_vertices": 184
+    },
+    {
+      "object": "NPC_UPPER_022_LacedLeather",
+      "changed_vertices": 224
+    },
+    {
+      "object": "NPC_UPPER_023_BearTravelArmor",
+      "changed_vertices": 220
+    },
+    {
+      "object": "NPC_UPPER_024_RoseMageMantle",
+      "changed_vertices": 160
+    },
+    {
+      "object": "NPC_LOWER_001_Trousers",
+      "changed_vertices": 28
+    },
+    {
+      "object": "NPC_LOWER_002_Padded",
+      "changed_vertices": 52
+    },
+    {
+      "object": "NPC_LOWER_003_Greaves",
+      "changed_vertices": 52
+    },
+    {
+      "object": "NPC_LOWER_004_RobeUndersuit",
+      "changed_vertices": 28
+    },
+    {
+      "object": "NPC_LOWER_005_BarbarianWrap",
+      "changed_vertices": 36
+    },
+    {
+      "object": "NPC_UPPER_025_LayeredBarbarianHarness",
+      "changed_vertices": 1046
+    }
+  ],
+  "invariant_interfaces": "neck z>=1.22, waist z=.72, wrists |x|>=.34, ankles unchanged",
+  "runtime_applied": false,
+  "game_build_executed": false,
+  "checks": [
+    "reopened saved blend",
+    "all catalog object and mesh names exist",
+    "16 distinct race/gender roots",
+    "preview body morph weights match recipes",
+    "source morph default weight is zero"
+  ]
+}

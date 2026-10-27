@@ -1,0 +1,873 @@
+{
+  "reference_base": "../../../References/OriginalWebtoon/2026-10-20",
+  "sources": "Official WEBTOON public episodes; source images are reference only.",
+  "male_elf_limit": "WT_E036_I116 confirms ear/hair/profile features only. Male presentation is an art adaptation; identity/sex and complete outfit are not established by this crop.",
+  "unverified_gender_variants": [
+    "Dwarf female",
+    "BlackBear female",
+    "BlueWolf female",
+    "RedCat male",
+    "WhiteRabbit male",
+    "WhiteRabbit female"
+  ],
+  "references": [
+    {
+      "id": "WT_E001_I108",
+      "episode": 1,
+      "image_index": 108,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_266/1698782470017JzAdC_JPEG/16987824699362255_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0108.jpg?type=q90",
+      "local_file": "images/ep001_img108.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "바바리안 가죽 샌들"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "0f48a0d575eb9908ee8ff4d808b673f1001c39d882bbdf84ecc8fe793ad492ce",
+      "crop_box": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "curated_file": "curated/WT_E001_I108.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E013_I112",
+      "episode": 13,
+      "image_index": 112,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_263/1691719971955WioLz_JPEG/16917199718536934_Surviving_the_Game_as_a_Barbarian__Ep__13_0112.jpg?type=q90",
+      "local_file": "images/ep013_img112.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "바바리안 전신 실루엣"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "aa8b8f282cbda6c97ce5d3163136207918f8eb4edf55c367f303b476c5a25c3a",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1250
+      ],
+      "curated_file": "curated/WT_E013_I112.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E014_I155",
+      "episode": 14,
+      "image_index": 155,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_96/1692827322396VbONl_JPEG/16928273223299224__LICO_______0155.jpg?type=q90",
+      "local_file": "images/ep014_img155.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "요정 망토·뾰족귀·긴 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "cf6e5a50b939fccc9c06cef5577fa8c54f1e9c989ce28a2378a50f5f6d96dff5",
+      "crop_box": [
+        0,
+        300,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E014_I155.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E014_I160",
+      "episode": 14,
+      "image_index": 160,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_14/1692827323339EgOYq_JPEG/16928273232956339__LICO_______0160.jpg?type=q90",
+      "local_file": "images/ep014_img160.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "요정 얼굴 변형"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f87214f7c57d783a064bf3f3494c39c643b09f2cc0d6404363d22084696e5b02",
+      "crop_box": [
+        0,
+        0,
+        800,
+        500
+      ],
+      "curated_file": "curated/WT_E014_I160.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E015_I023",
+      "episode": 15,
+      "image_index": 23,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_197/1692254922814bjR4t_JPEG/16922549227673626_Surviving_the_Game_as_a_Barbarian__Ep__15_____0023.jpg?type=q90",
+      "local_file": "images/ep015_img023.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "흰 블라우스·레이스업 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "17921ebcf1d601f8370effdcc212c701fa2e960c0c2364416c58cca69730c7cd",
+      "crop_box": [
+        0,
+        0,
+        800,
+        470
+      ],
+      "curated_file": "curated/WT_E015_I023.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E018_I005",
+      "episode": 18,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_33/1693962302138AcBxG_JPEG/16939623020947411__LICO_______0005.jpg?type=q90",
+      "local_file": "images/ep018_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "바바리안 등 문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "194fe8da83e19beae2f262ccf8116ebe64a6b4c015976d0f90d7fbcdb1f7e012",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1050
+      ],
+      "curated_file": "curated/WT_E018_I005.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E018_I140",
+      "episode": 18,
+      "image_index": 140,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_192/1693962297764c1cmG_JPEG/16939622977427674__LICO_______0140.jpg?type=q90",
+      "local_file": "images/ep018_img140.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "긴 금발·두 가닥 땋은 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e79c3120edff7a60f45143d6cbaeb75855d3cf54714706f0096a96f92f8eec82",
+      "crop_box": [
+        0,
+        400,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E018_I140.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E023_I027",
+      "episode": 23,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_139/1694569987264cvoXG_JPEG/1694569987204310_Surviving_the_Game_as_a_Barbarian__Ep__23_0027.jpg?type=q90",
+      "local_file": "images/ep023_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "요정 귀·옆머리·눈색"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fdd761211c65ac709972d575bfecb0a126ccc7b45f99943b240bba360fec74cb",
+      "crop_box": [
+        0,
+        0,
+        800,
+        750
+      ],
+      "curated_file": "curated/WT_E023_I027.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E023_I100",
+      "episode": 23,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_234/16945699801007E6ro_JPEG/16945699799751501_Surviving_the_Game_as_a_Barbarian__Ep__23_0100.jpg?type=q90",
+      "local_file": "images/ep023_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "넓은 챙 모자·마법 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b2fc54d534ebda1c6decec51cf03db22b72562207926257c4c0258a59649294f",
+      "crop_box": [
+        0,
+        180,
+        800,
+        1030
+      ],
+      "curated_file": "curated/WT_E023_I100.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E023_I130",
+      "episode": 23,
+      "image_index": 130,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_62/1694569985480N8YYr_JPEG/16945699854175946_Surviving_the_Game_as_a_Barbarian__Ep__23_0130.jpg?type=q90",
+      "local_file": "images/ep023_img130.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "땋은 머리·어깨 보호구"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a04c783bff0e7bfa404715518a205377dc47a2e7184ada576c3d17fa73089559",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1050
+      ],
+      "curated_file": "curated/WT_E023_I130.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E023_I132",
+      "episode": 23,
+      "image_index": 132,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_65/1694569985899GjL72_JPEG/16945699858494059_Surviving_the_Game_as_a_Barbarian__Ep__23_0132.jpg?type=q90",
+      "local_file": "images/ep023_img132.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "마법사 모자·장식·옆선"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3c144c7ae88de03cf37f1ed4080d6545f11b5ab68276d0aecb8778c38424313e",
+      "crop_box": [
+        0,
+        0,
+        800,
+        920
+      ],
+      "curated_file": "curated/WT_E023_I132.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E025_I027",
+      "episode": 25,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_96/1696040600268znTff_JPEG/16960406002527981_Surviving_the_Game_as_a_Barbarian__Ep__25_0027.jpg?type=q90",
+      "local_file": "images/ep025_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "챙 모자·금속 테두리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d0edc784c7f41a23f0152bc56a6a7ed7d26a32317ab693ed127b592ac10b74ae",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E025_I027.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E037_I140",
+      "episode": 37,
+      "image_index": 140,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_101/1704360512744qzKuc_JPEG/17043605127199310_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0140.jpg?type=q90",
+      "local_file": "images/ep037_img140.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "탐색꾼 목도리·배낭"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f99d12b5edf9b7074058306bb9ca85907e913b0c61dfd8655bd2e1222f3027dd",
+      "crop_box": [
+        0,
+        650,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E037_I140.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E037_I145",
+      "episode": 37,
+      "image_index": 145,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_195/1704360511990ovjEo_JPEG/17043605119618454_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0145.jpg?type=q90",
+      "local_file": "images/ep037_img145.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "드워프 투구·갑옷·수염"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "00d22f9131119ec87f6aca435ee46bccb2e3d51193aeae3718dc3546ab75bab7",
+      "crop_box": [
+        0,
+        430,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E037_I145.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E037_I150",
+      "episode": 37,
+      "image_index": 150,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_162/1704360512639AEkTn_JPEG/17043605126157486_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0150.jpg?type=q90",
+      "local_file": "images/ep037_img150.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "적묘족 얼굴·머리·가죽 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f77e4effe24f74bc0cab18fbf2590387d9ff7bc9e1d2fcc054857df22af0f807",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E037_I150.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E039_I098",
+      "episode": 39,
+      "image_index": 98,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_65/1704360568188Lc4gK_JPEG/1704360568173654_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0098.jpg?type=q90",
+      "local_file": "images/ep039_img098.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "적묘족 귀·물결 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7a642535d51648679de5a2a3af5d124a624e921fe9de3e834da19a2cc2ef09e7",
+      "crop_box": [
+        0,
+        0,
+        800,
+        940
+      ],
+      "curated_file": "curated/WT_E039_I098.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E039_I100",
+      "episode": 39,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_292/1704360568914uaqxq_JPEG/17043605688789070_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0100.jpg?type=q90",
+      "local_file": "images/ep039_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "남색·금색 마법사 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8fa78dc4b974732c70ebc3d477b92f3ec1d6bfefe76192b5a7976b007bb26c51",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E039_I100.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E039_I133",
+      "episode": 39,
+      "image_index": 133,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_15/170436056454709IXC_JPEG/17043605645321928_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0133.jpg?type=q90",
+      "local_file": "images/ep039_img133.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "드워프 수염·투구 측면"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "03e66de55c76f2b4cd797ecf9bd856e96c3961cbff89e2e612caac96d318a6cf",
+      "crop_box": [
+        0,
+        0,
+        800,
+        610
+      ],
+      "curated_file": "curated/WT_E039_I133.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E057_I005",
+      "episode": 57,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_229/1725470536843maCD1_JPEG/17254705368124738_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0005.jpg?type=q90",
+      "local_file": "images/ep057_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "긴 머리 인간형 얼굴"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "9dc86a8cf3e589de38af8ec7ae23a122160c7deeb174e0660cd6059aef953f94",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E057_I005.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E060_I041",
+      "episode": 60,
+      "image_index": 41,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_165/1725471032189LjgMs_JPEG/17254710321317937_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fi.jpg?type=q90",
+      "local_file": "images/ep060_img041.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "인간형 긴 머리·소매"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2bcf52af8e076fc577716f425acf924274835f5a5537ebbc6e5ff4bdaf62ac8a",
+      "crop_box": [
+        0,
+        720,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E060_I041.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E061_I042",
+      "episode": 61,
+      "image_index": 42,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_212/1725471115868OWhz8_JPEG/17254711158121921_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img042.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "장부·책의 형태"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f89e5432425f1460e688034b829816540aad48e43c79d35af2f75eaa4c02a001",
+      "crop_box": [
+        0,
+        560,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E061_I042.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E061_I141",
+      "episode": 61,
+      "image_index": 141,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_179/1725471120195jrp9J_JPEG/17254711201635913_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img141.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "둥근 안경·남색 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b728433f9e9f63275e6010a308be4f8473f85e5fd2458162fba7a5fc002e1151",
+      "crop_box": [
+        0,
+        330,
+        800,
+        1260
+      ],
+      "curated_file": "curated/WT_E061_I141.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E062_I120",
+      "episode": 62,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_206/1725471175981XCwuf_JPEG/17254711759353376_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "평상복과 긴 머리 변형"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "dc56c7368bd4f48f17c4fa291017bf8d90bec3e7ea8b221067fcbfe97373ab7c",
+      "crop_box": [
+        0,
+        0,
+        800,
+        940
+      ],
+      "curated_file": "curated/WT_E062_I120.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E067_I134",
+      "episode": 67,
+      "image_index": 134,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_82/1727164890945jqE7a_JPEG/17271648909151184_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img134.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "마법 집단의 겹옷·테두리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "613f1a851805aac23e7b5425c254e7e75b013d0ea54ac13bedb0d0bd4b766035",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E067_I134.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E069_I090",
+      "episode": 69,
+      "image_index": 90,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_270/1729129319864gxb8D_JPEG/17291293196734756_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0090.jpg?type=q90",
+      "local_file": "images/ep069_img090.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "흑곰족 갑옷·수염·목도리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2921b134b0bde047fbd1fb67d4d90a654fd515346457967370bd39f2cfcd6ef6",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E069_I090.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E069_I095",
+      "episode": 69,
+      "image_index": 95,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_7/1729129321011u7pq5_JPEG/17291293209079380_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0095.jpg?type=q90",
+      "local_file": "images/ep069_img095.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "적묘족 꼬리·흑곰족 전신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6fd5ef91a89315b0f443e9272252791e636bcc2947d60825d0950b21e95ee402",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E069_I095.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E069_I100",
+      "episode": 69,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_197/1729129317337gYHiy_JPEG/17291293172558118_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0100.jpg?type=q90",
+      "local_file": "images/ep069_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "흑곰족 체형·장비 조합"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "61ac41f728de4e266479017ebae02e99b60cba9f37aa36592e135f351ac4599d",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1250
+      ],
+      "curated_file": "curated/WT_E069_I100.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E069_I105",
+      "episode": 69,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_240/1729129318411APQsG_JPEG/17291293183441418_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0105.jpg?type=q90",
+      "local_file": "images/ep069_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "코받침·뺨가리개 투구"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eb8a09a2735ea910550473ae8a7bc9be5b5b6cdb2400a0be5650b09bbeca3933",
+      "crop_box": [
+        0,
+        200,
+        800,
+        1250
+      ],
+      "curated_file": "curated/WT_E069_I105.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E103_I175",
+      "episode": 103,
+      "image_index": 175,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_265/17484834135267r1kq_JPEG/1748483413452680_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0175.jpg?type=q90",
+      "local_file": "images/ep103_img175.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "문신·가죽 교차띠·근육"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3006a33773a0a926d2a3d97e1267c6cfedb118bea12f0db525fdb7790e2fcd57",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1250
+      ],
+      "curated_file": "curated/WT_E103_I175.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E147_I100",
+      "episode": 147,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_65/1775797870084XkRys_JPEG/1775797870051335_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0100.jpg?type=q90",
+      "local_file": "images/ep147_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "청랑족 푸른 귀·갈기"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4be37fc918692378ff8b824752acaa7d3a198565fc2d1fa708f62e55b14f6082",
+      "crop_box": [
+        0,
+        920,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E147_I100.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E003_I022",
+      "episode": 3,
+      "image_index": 22,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_63/1698863542461ahagR_JPEG/16988635424287647_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0022.jpg?type=q90",
+      "local_file": "images/ep003_img022.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "바바리안 허리천·맨다리·샌들"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "1558a8483766e94182d6b5065c622af0a1062413a6cbf523832a5e627ee42406",
+      "crop_box": [
+        0,
+        0,
+        800,
+        1100
+      ],
+      "curated_file": "curated/WT_E003_I022.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E039_I095",
+      "episode": 39,
+      "image_index": 95,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_20/1704360567853NqYdU_JPEG/170436056783026_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0095.jpg?type=q90",
+      "local_file": "images/ep039_img095.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_selected",
+      "observations": [
+        "코받침·뺨가리개 투구의 정면 구조"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c9d3d9f3eec6c2e237b387252ddc24e5ada14ee2a711fe265888ef8a58cb0c38",
+      "crop_box": [
+        0,
+        550,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E039_I095.jpg",
+      "claim_limit": "Visible design feature only; a named character outfit is not a universal race or profession uniform."
+    },
+    {
+      "id": "WT_E036_I116",
+      "episode": 36,
+      "image_index": 116,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_59/1701827405514O3DQ4_JPEG/17018274054901059_Surviving_the_Game_as_a_Barbarian__Ep__36_0116.jpg?type=q90",
+      "local_file": "images/ep036_img116.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "visually_reviewed_ear_and_hair",
+      "observations": [
+        "뾰족한 귀, 밝은 옆머리, 옆얼굴과 높은 깃",
+        "이 컷만으로 인물 신원·성별·전신 복장을 확정하지 않음"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d43e7b4c3bc74f9f2eaea1c80a0f0a94f64b753b9c7ea014afe26dbc76e4ad60",
+      "crop_box": [
+        0,
+        350,
+        800,
+        1280
+      ],
+      "curated_file": "curated/WT_E036_I116.jpg"
+    }
+  ]
+}

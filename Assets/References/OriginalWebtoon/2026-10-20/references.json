@@ -1,0 +1,3533 @@
+{
+  "purpose": "Private visual study for low-poly modeling. Original art is reference only, never model texture or redistributed episode.",
+  "retrieved_date": "2026-10-20",
+  "references": [
+    {
+      "id": "WT_E001_I031",
+      "episode": 1,
+      "image_index": 31,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_267/1698782461980rmrvL_JPEG/16987824619436821_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0031.jpg?type=q90",
+      "local_file": "images/ep001_img031.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c88685dff2afc0a7d73497a89e21a619a36b7d02fc034163ffdbcdc253ef26b4"
+    },
+    {
+      "id": "WT_E001_I072",
+      "episode": 1,
+      "image_index": 72,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_172/1698782462432aFvdp_JPEG/16987824624117183_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0072.jpg?type=q90",
+      "local_file": "images/ep001_img072.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "19e21509fa0eac41245a984d179af8bbcd13241f10862345f2bb3f9214dcfd62"
+    },
+    {
+      "id": "WT_E001_I113",
+      "episode": 1,
+      "image_index": 113,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_265/16987824710653BJbJ_JPEG/16987824710308613_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0113.jpg?type=q90",
+      "local_file": "images/ep001_img113.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6402be6b161663dae67b28886fc815409ed2aa1a3c37a3838fb9fbc27998c93d"
+    },
+    {
+      "id": "WT_E001_I154",
+      "episode": 1,
+      "image_index": 154,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_169/16987824666552oiA8_JPEG/169878246658667_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0154.jpg?type=q90",
+      "local_file": "images/ep001_img154.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2069ec55634a57a11f781ce0493e3dc8e161c232b19972062e27ce20b0e71f1c"
+    },
+    {
+      "id": "WT_E001_I185",
+      "episode": 1,
+      "image_index": 185,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_166/1698782467902BAqQE_JPEG/16987824678484137_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0185.jpg?type=q90",
+      "local_file": "images/ep001_img185.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "남녀 바바리안·머리 변형"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c7563d9d09978728ed757633d02dabc746aa5f3d876388d4e1120a355fb1fba0"
+    },
+    {
+      "id": "WT_E002_I032",
+      "episode": 2,
+      "image_index": 32,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-2/viewer?title_no=5515&episode_no=2",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_73/1691688158301uMW45_JPEG/16916881582879876__LICO_______0032.jpg?type=q90",
+      "local_file": "images/ep002_img032.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "223b377b70762980984ef4ffe2536ca47be6a4cdcf504cc097be4acd9c6ef6a5"
+    },
+    {
+      "id": "WT_E002_I075",
+      "episode": 2,
+      "image_index": 75,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-2/viewer?title_no=5515&episode_no=2",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_200/1691688158490G0gM5_JPEG/16916881584751848__LICO_______0075.jpg?type=q90",
+      "local_file": "images/ep002_img075.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "15631f2c8a4e07c233e13d8af7d0dc34e136a1df9a739ed594daa0d511e1a67b"
+    },
+    {
+      "id": "WT_E002_I118",
+      "episode": 2,
+      "image_index": 118,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-2/viewer?title_no=5515&episode_no=2",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_63/1691688166383XquYQ_JPEG/16916881663714835__LICO_______0118.jpg?type=q90",
+      "local_file": "images/ep002_img118.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f5a48a5e33da6d1de6d24fc73781520a13a39b370d21e81bcb5fc35b6a2fa53a"
+    },
+    {
+      "id": "WT_E002_I160",
+      "episode": 2,
+      "image_index": 160,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-2/viewer?title_no=5515&episode_no=2",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_27/1691688162259jQYGH_JPEG/16916881622515658__LICO_______0160.jpg?type=q90",
+      "local_file": "images/ep002_img160.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "0e30291025ac480a8596775fa2b2a61dbed0864272c769deebe77db8a4800e68"
+    },
+    {
+      "id": "WT_E002_I192",
+      "episode": 2,
+      "image_index": 192,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-2/viewer?title_no=5515&episode_no=2",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_132/1691688162401rDQOz_JPEG/16916881623865548__LICO_______0192.jpg?type=q90",
+      "local_file": "images/ep002_img192.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "52f3956601140025c3e5d378762fb4ee4997741221ad9bb4c84d8eb4a5fa6900"
+    },
+    {
+      "id": "WT_E012_I023",
+      "episode": 12,
+      "image_index": 23,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_234/169161101934296Ous_JPEG/16916110193251691__LICO_______0023.jpg?type=q90",
+      "local_file": "images/ep012_img023.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "dff30bd24a4b44d0ccc36f54dc90bc5d521ea07b4ccd05945e6587b38baf3030"
+    },
+    {
+      "id": "WT_E012_I054",
+      "episode": 12,
+      "image_index": 54,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_95/16916110171151Tq8s_JPEG/16916110171094788__LICO_______0054.jpg?type=q90",
+      "local_file": "images/ep012_img054.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "요정 여행복 색과 선"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ca747c6033bca27827b7afa132cd8c40ea01b49e3c97cbe7b6088c4452e304e8"
+    },
+    {
+      "id": "WT_E012_I085",
+      "episode": 12,
+      "image_index": 85,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_56/1691611021575VwuqJ_JPEG/16916110215683019__LICO_______0085.jpg?type=q90",
+      "local_file": "images/ep012_img085.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "581a2f4f403c93c7bb3ec4ff23ff3045d61361468d79695c9de41ff8d2674427"
+    },
+    {
+      "id": "WT_E012_I115",
+      "episode": 12,
+      "image_index": 115,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_201/16916110190816zB3L_JPEG/16916110190675508__LICO_______0115.jpg?type=q90",
+      "local_file": "images/ep012_img115.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8b46dc58ae4af8349b946b3792a753119a88226e4efb4dd31c8e22ba387cc277"
+    },
+    {
+      "id": "WT_E012_I138",
+      "episode": 12,
+      "image_index": 138,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_260/1691611016723t5Y5o_JPEG/16916110167144688__LICO_______0138.jpg?type=q90",
+      "local_file": "images/ep012_img138.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4341a41f609b5c84e19500dee85efe7ba5415ac171f4136dfe76975804a30e6e"
+    },
+    {
+      "id": "WT_E015_I023",
+      "episode": 15,
+      "image_index": 23,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_197/1692254922814bjR4t_JPEG/16922549227673626_Surviving_the_Game_as_a_Barbarian__Ep__15_____0023.jpg?type=q90",
+      "local_file": "images/ep015_img023.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "흰 블라우스·레이스업 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "17921ebcf1d601f8370effdcc212c701fa2e960c0c2364416c58cca69730c7cd"
+    },
+    {
+      "id": "WT_E015_I054",
+      "episode": 15,
+      "image_index": 54,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_296/1692254919077tPUgX_JPEG/16922549190524979_Surviving_the_Game_as_a_Barbarian__Ep__15_____0054.jpg?type=q90",
+      "local_file": "images/ep015_img054.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "572d1080feb563c61166a1cc382973a4b9e63d03f1bbdebc979c58b693413a41"
+    },
+    {
+      "id": "WT_E015_I084",
+      "episode": 15,
+      "image_index": 84,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_109/1692254921556F1e6C_JPEG/16922549215285658_Surviving_the_Game_as_a_Barbarian__Ep__15_____0084.jpg?type=q90",
+      "local_file": "images/ep015_img084.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ac74b4148dfe7df72557360673f80e77bb63f69d46912355038a05d6c056e251"
+    },
+    {
+      "id": "WT_E015_I115",
+      "episode": 15,
+      "image_index": 115,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_176/1692254924912EfwvV_JPEG/16922549248557335_Surviving_the_Game_as_a_Barbarian__Ep__15_____0115.jpg?type=q90",
+      "local_file": "images/ep015_img115.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "여관 실내 목재·복장"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b704c7e4f1a0ce82f651b63956a55482a9aeaab2c3eeec1f0d0466a275530a9f"
+    },
+    {
+      "id": "WT_E015_I137",
+      "episode": 15,
+      "image_index": 137,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_230/1692254918360BR8aG_JPEG/16922549183519685_Surviving_the_Game_as_a_Barbarian__Ep__15_____0137.jpg?type=q90",
+      "local_file": "images/ep015_img137.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b21b15f8f8a106ae341e9670425a18f7eba06e531c15a1f37270ff10fa5ebd30"
+    },
+    {
+      "id": "WT_E016_I023",
+      "episode": 16,
+      "image_index": 23,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_14/1692386295862pGr4r_JPEG/16923862958155362_Surviving_the_Game_as_a_Barbarian__Ep__16_____0023.jpg?type=q90",
+      "local_file": "images/ep016_img023.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b85fcefe257da8c2decf96337c4c3b0e912105d5716f6aa82a8b8f083b40bf1a"
+    },
+    {
+      "id": "WT_E016_I053",
+      "episode": 16,
+      "image_index": 53,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_82/169238629612673Wtj_JPEG/16923862961077348_Surviving_the_Game_as_a_Barbarian__Ep__16_____0053.jpg?type=q90",
+      "local_file": "images/ep016_img053.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "758db2d4659bb48d048b808eb6980e096b471b6af615e22c3058d6d73ca59693"
+    },
+    {
+      "id": "WT_E016_I083",
+      "episode": 16,
+      "image_index": 83,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_55/1692386302784euJcp_JPEG/16923863027507084_Surviving_the_Game_as_a_Barbarian__Ep__16_____0083.jpg?type=q90",
+      "local_file": "images/ep016_img083.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8065185f015de14b4a25e747168e682833efe624b0357fd32eaa4267c7105b96"
+    },
+    {
+      "id": "WT_E016_I113",
+      "episode": 16,
+      "image_index": 113,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_279/1692386300230MuHmx_JPEG/16923863002168245_Surviving_the_Game_as_a_Barbarian__Ep__16_____0113.jpg?type=q90",
+      "local_file": "images/ep016_img113.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "09c5c9f1c72868b565b027b4ecf072cf54cd1a85223955d0b174665d0c2b3647"
+    },
+    {
+      "id": "WT_E016_I136",
+      "episode": 16,
+      "image_index": 136,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_257/1692386300283G3exI_JPEG/16923863002663921_Surviving_the_Game_as_a_Barbarian__Ep__16_____0136.jpg?type=q90",
+      "local_file": "images/ep016_img136.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a730ed0bc05076c2d389a8f2b2652e1cad216586448611440b50c40a544243d1"
+    },
+    {
+      "id": "WT_E018_I029",
+      "episode": 18,
+      "image_index": 29,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_36/16939622988833fRxi_JPEG/16939622988654468__LICO_______0029.jpg?type=q90",
+      "local_file": "images/ep018_img029.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7c8b6b6083610816a66b2637ddd9aad3e792a0092fbd4049f65b4be6be85c64a"
+    },
+    {
+      "id": "WT_E018_I066",
+      "episode": 18,
+      "image_index": 66,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_168/1693962294990Y3b1F_JPEG/16939622949716936__LICO_______0066.jpg?type=q90",
+      "local_file": "images/ep018_img066.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "198c683b84522078c449d86f673956cf909e8861f4df2ac9902f3ba8f1ae8389"
+    },
+    {
+      "id": "WT_E018_I103",
+      "episode": 18,
+      "image_index": 103,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_86/1693962302302C7fxs_JPEG/16939623022834565__LICO_______0103.jpg?type=q90",
+      "local_file": "images/ep018_img103.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "845e1480f19eced2c1e377f1cadb40b118a1530dff14ad19e227b71d13918b52"
+    },
+    {
+      "id": "WT_E018_I141",
+      "episode": 18,
+      "image_index": 141,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_100/1693962297923fkYfI_JPEG/16939622979021610__LICO_______0141.jpg?type=q90",
+      "local_file": "images/ep018_img141.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3c0b20bce7cea685bc28a6934a2ad2d1ae5651dd8240071c574cceda2d2a5275"
+    },
+    {
+      "id": "WT_E018_I169",
+      "episode": 18,
+      "image_index": 169,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_205/1693962294382nrDbK_JPEG/16939622943612368__LICO_______0169.jpg?type=q90",
+      "local_file": "images/ep018_img169.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3d7196ecd6142417fac5b814938ab5f951ef20578bcc0109aed74835fcc96a80"
+    },
+    {
+      "id": "WT_E023_I027",
+      "episode": 23,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_139/1694569987264cvoXG_JPEG/1694569987204310_Surviving_the_Game_as_a_Barbarian__Ep__23_0027.jpg?type=q90",
+      "local_file": "images/ep023_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "요정 귀·옆머리·눈색"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fdd761211c65ac709972d575bfecb0a126ccc7b45f99943b240bba360fec74cb"
+    },
+    {
+      "id": "WT_E023_I062",
+      "episode": 23,
+      "image_index": 62,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_110/1694569981521oPQPD_JPEG/16945699814441815_Surviving_the_Game_as_a_Barbarian__Ep__23_0062.jpg?type=q90",
+      "local_file": "images/ep023_img062.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "두꺼운 어깨·팔 문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4ac9f218be64f82d50126441295463a53b9b403033ed51b64010a0dff62753f0"
+    },
+    {
+      "id": "WT_E023_I097",
+      "episode": 23,
+      "image_index": 97,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_71/1694569985568cnaw5_JPEG/16945699855198978_Surviving_the_Game_as_a_Barbarian__Ep__23_0097.jpg?type=q90",
+      "local_file": "images/ep023_img097.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "375dc946da58ce37eaf9d1f386534154f35b706cba25fcaa4b791064ca832ec5"
+    },
+    {
+      "id": "WT_E023_I132",
+      "episode": 23,
+      "image_index": 132,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_65/1694569985899GjL72_JPEG/16945699858494059_Surviving_the_Game_as_a_Barbarian__Ep__23_0132.jpg?type=q90",
+      "local_file": "images/ep023_img132.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "마법사 모자·장식·옆선"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3c144c7ae88de03cf37f1ed4080d6545f11b5ab68276d0aecb8778c38424313e"
+    },
+    {
+      "id": "WT_E023_I158",
+      "episode": 23,
+      "image_index": 158,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_285/16945699809982nfJo_JPEG/16945699809044861_Surviving_the_Game_as_a_Barbarian__Ep__23_0158.jpg?type=q90",
+      "local_file": "images/ep023_img158.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "드워프 수염·금속 견갑"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ea7bae6d37af5aa49fb89150dcae65d8c8a20a7d676895a4874d8184507adc7b"
+    },
+    {
+      "id": "WT_E025_I027",
+      "episode": 25,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_96/1696040600268znTff_JPEG/16960406002527981_Surviving_the_Game_as_a_Barbarian__Ep__25_0027.jpg?type=q90",
+      "local_file": "images/ep025_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "챙 모자·금속 테두리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d0edc784c7f41a23f0152bc56a6a7ed7d26a32317ab693ed127b592ac10b74ae"
+    },
+    {
+      "id": "WT_E025_I062",
+      "episode": 25,
+      "image_index": 62,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_188/1696040596887omwoe_JPEG/16960405968731612_Surviving_the_Game_as_a_Barbarian__Ep__25_0062.jpg?type=q90",
+      "local_file": "images/ep025_img062.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e12852a9349f6d2372d4ab35f6632fa1f6a3dc0a3d747215b4ca36f967d83240"
+    },
+    {
+      "id": "WT_E025_I098",
+      "episode": 25,
+      "image_index": 98,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_228/1696040598964rV15Q_JPEG/16960405989349367_Surviving_the_Game_as_a_Barbarian__Ep__25_0098.jpg?type=q90",
+      "local_file": "images/ep025_img098.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6e91e903331ae13b8081b7cfd9be6abc792726608d474ab7f0480ff84c7f9e48"
+    },
+    {
+      "id": "WT_E025_I133",
+      "episode": 25,
+      "image_index": 133,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_109/169604059989870ARP_JPEG/16960405998857536_Surviving_the_Game_as_a_Barbarian__Ep__25_0133.jpg?type=q90",
+      "local_file": "images/ep025_img133.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "탐험 배낭"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "550694160f2f3a0d317afaaa1f6118e91df819fda93504b9843b8bcf28e6a882"
+    },
+    {
+      "id": "WT_E025_I160",
+      "episode": 25,
+      "image_index": 160,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-25/viewer?title_no=5515&episode_no=25",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230930_62/1696040596284PdNFj_JPEG/16960405962694927_Surviving_the_Game_as_a_Barbarian__Ep__25_0160.jpg?type=q90",
+      "local_file": "images/ep025_img160.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "424de0351b074d849263667aa684c4b4da617c106af923040b0614ad3f23c2f5"
+    },
+    {
+      "id": "WT_E037_I025",
+      "episode": 37,
+      "image_index": 25,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_187/17043605149186TBj1_JPEG/17043605148986042_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0025.jpg?type=q90",
+      "local_file": "images/ep037_img025.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "안경을 쓴 인간형 탐험가"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "68a0c296c7eabe1ae157460686c3829a7efe09daa5427488dfe73918efd13807"
+    },
+    {
+      "id": "WT_E037_I057",
+      "episode": 37,
+      "image_index": 57,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_44/1704360512118ugatH_JPEG/17043605121045415_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0057.jpg?type=q90",
+      "local_file": "images/ep037_img057.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "da8e0c216d8bb4a136b71847f19a76e288ac4fb2d70fc5228f80a7b88468793e"
+    },
+    {
+      "id": "WT_E037_I089",
+      "episode": 37,
+      "image_index": 89,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_144/1704360515085q8Trc_JPEG/17043605150739440_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0089.jpg?type=q90",
+      "local_file": "images/ep037_img089.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "df4bf935d529a169d4cd0d096529cc7ad464e129ac0345c57b427916a3ab3fc4"
+    },
+    {
+      "id": "WT_E037_I121",
+      "episode": 37,
+      "image_index": 121,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_223/1704360512876WlaVC_JPEG/17043605128477724_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0121.jpg?type=q90",
+      "local_file": "images/ep037_img121.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eae3fa21270ef765863c1b9426b8387141bb014167fe80be1c5b840741d0d73e"
+    },
+    {
+      "id": "WT_E037_I145",
+      "episode": 37,
+      "image_index": 145,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_195/1704360511990ovjEo_JPEG/17043605119618454_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0145.jpg?type=q90",
+      "local_file": "images/ep037_img145.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "드워프 투구·갑옷·수염"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "00d22f9131119ec87f6aca435ee46bccb2e3d51193aeae3718dc3546ab75bab7"
+    },
+    {
+      "id": "WT_E039_I027",
+      "episode": 39,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_182/1704360562282JUaB1_JPEG/17043605622628014_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0027.jpg?type=q90",
+      "local_file": "images/ep039_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2ac6e1d80185fc91ac9daa5e17808f3bf9502f66a01c4a1653319667be1b19cc"
+    },
+    {
+      "id": "WT_E039_I062",
+      "episode": 39,
+      "image_index": 62,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_37/1704360562641jR7bC_JPEG/17043605626191540_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0062.jpg?type=q90",
+      "local_file": "images/ep039_img062.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "금속 원형 방패"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6a3039b444b966d52321a5ca644570cc7ce26cd07a5355586da67da0322a32b7"
+    },
+    {
+      "id": "WT_E039_I098",
+      "episode": 39,
+      "image_index": 98,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_65/1704360568188Lc4gK_JPEG/1704360568173654_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0098.jpg?type=q90",
+      "local_file": "images/ep039_img098.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "적묘족 귀·물결 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7a642535d51648679de5a2a3af5d124a624e921fe9de3e834da19a2cc2ef09e7"
+    },
+    {
+      "id": "WT_E039_I133",
+      "episode": 39,
+      "image_index": 133,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_15/170436056454709IXC_JPEG/17043605645321928_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0133.jpg?type=q90",
+      "local_file": "images/ep039_img133.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "드워프 수염·투구 측면"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "03e66de55c76f2b4cd797ecf9bd856e96c3961cbff89e2e612caac96d318a6cf"
+    },
+    {
+      "id": "WT_E039_I160",
+      "episode": 39,
+      "image_index": 160,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_293/1704360562413xFKfE_JPEG/17043605623884098_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0160.jpg?type=q90",
+      "local_file": "images/ep039_img160.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e9b6c88ea377c83325d815c04e382b5e65594090f03a65ae0e0eb9d81a0d7c88"
+    },
+    {
+      "id": "WT_E057_I025",
+      "episode": 57,
+      "image_index": 25,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_226/1725470530999WFOYO_JPEG/17254705309661914_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0025.jpg?type=q90",
+      "local_file": "images/ep057_img025.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "84ed4e88f08503de0d215f419476e12c6790c9629835783510c300d704c18187"
+    },
+    {
+      "id": "WT_E057_I057",
+      "episode": 57,
+      "image_index": 57,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_185/1725470531524XIYcQ_JPEG/1725470531485827_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0057.jpg?type=q90",
+      "local_file": "images/ep057_img057.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "54b119ccd50dcc5203043db41a93e21d152a936e81f29df0301fc08d72ec2081"
+    },
+    {
+      "id": "WT_E057_I089",
+      "episode": 57,
+      "image_index": 89,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_123/172547053812636gy8_JPEG/17254705380836108_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0089.jpg?type=q90",
+      "local_file": "images/ep057_img089.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "탐험가 파티와 석조 통로"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f1ffce6fbc55174bdb7ab56d42963bd4f7ec544f58b9314a8abba0bfe866bcfa"
+    },
+    {
+      "id": "WT_E057_I121",
+      "episode": 57,
+      "image_index": 121,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_154/1725470534555UIkPu_JPEG/17254705345412874_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0121.jpg?type=q90",
+      "local_file": "images/ep057_img121.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a9dff96904963f81bf26cae1b29e4d5341554bee5dd45dffbbd142b0e3d4ace4"
+    },
+    {
+      "id": "WT_E057_I145",
+      "episode": 57,
+      "image_index": 145,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_181/1725470534652L56Xw_JPEG/17254705346398739_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0145.jpg?type=q90",
+      "local_file": "images/ep057_img145.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d1cfe5edaf4793f96e3fb0414bef2896b6b10adea7d4f2df137c18b1661d677e"
+    },
+    {
+      "id": "WT_E069_I026",
+      "episode": 69,
+      "image_index": 26,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_191/1729129322620BvSSA_JPEG/17291293226103801_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0026.jpg?type=q90",
+      "local_file": "images/ep069_img026.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "831859d5a99b3c5f1a7b181a91f291ae72723b2c88856e6f050c4a7738d0882f"
+    },
+    {
+      "id": "WT_E069_I060",
+      "episode": 69,
+      "image_index": 60,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_263/17291293187976MeHY_JPEG/17291293187733639_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0060.jpg?type=q90",
+      "local_file": "images/ep069_img060.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bc94ff14a640eec3bdacf2943551731f19e5fa8a3d1e18dd2c600315f6e3475e"
+    },
+    {
+      "id": "WT_E069_I095",
+      "episode": 69,
+      "image_index": 95,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_7/1729129321011u7pq5_JPEG/17291293209079380_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0095.jpg?type=q90",
+      "local_file": "images/ep069_img095.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "적묘족 꼬리·흑곰족 전신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6fd5ef91a89315b0f443e9272252791e636bcc2947d60825d0950b21e95ee402"
+    },
+    {
+      "id": "WT_E069_I129",
+      "episode": 69,
+      "image_index": 129,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_170/1729129321230LiROK_JPEG/17291293212014825_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0129.jpg?type=q90",
+      "local_file": "images/ep069_img129.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8d06a56b14e04171e0a36390b2f505e9b5a89960186ae1d880308e98e0335556"
+    },
+    {
+      "id": "WT_E069_I154",
+      "episode": 69,
+      "image_index": 154,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_91/1729129317083hkDBw_JPEG/17291293170577881_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0154.jpg?type=q90",
+      "local_file": "images/ep069_img154.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bdd1b54aab1604a98acec49612bc1c84658eccc413d7c3f5ba6fe2621b9f3234"
+    },
+    {
+      "id": "WT_E087_I025",
+      "episode": 87,
+      "image_index": 25,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-87-karlstein/viewer?title_no=5515&episode_no=87",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250205_34/1738733371135xfiTw_JPEG/17387333710926720_Surviving_the_Game_as_a_Barbarian_Ep__87_-_Karlstein_0025.jpg?type=q90",
+      "local_file": "images/ep087_img025.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "9246546743cc035e94dc9d6e0be08e32110751de994c8f8fdd66c8322ebbc694"
+    },
+    {
+      "id": "WT_E087_I057",
+      "episode": 87,
+      "image_index": 57,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-87-karlstein/viewer?title_no=5515&episode_no=87",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250205_256/1738733371340HP5oO_JPEG/17387333712579745_Surviving_the_Game_as_a_Barbarian_Ep__87_-_Karlstein_0057.jpg?type=q90",
+      "local_file": "images/ep087_img057.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "적묘족 꼬리 움직임 형태"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ab7324b00af5e7ac1fb628abce82c50a4841fce62c3269572c7dd44635bd2e75"
+    },
+    {
+      "id": "WT_E087_I090",
+      "episode": 87,
+      "image_index": 90,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-87-karlstein/viewer?title_no=5515&episode_no=87",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250205_100/1738733380400JTeFz_JPEG/1738733380321840_Surviving_the_Game_as_a_Barbarian_Ep__87_-_Karlstein_0090.jpg?type=q90",
+      "local_file": "images/ep087_img090.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 어깨 문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c34c01c26be82c8ff0b36d6cf81fd7f6de78a4089d4390c9ffcc1dd76d528183"
+    },
+    {
+      "id": "WT_E087_I122",
+      "episode": 87,
+      "image_index": 122,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-87-karlstein/viewer?title_no=5515&episode_no=87",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250205_232/1738733375974oNGvX_JPEG/17387333758985400_Surviving_the_Game_as_a_Barbarian_Ep__87_-_Karlstein_0122.jpg?type=q90",
+      "local_file": "images/ep087_img122.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6800eb0e867e9c7757ee601055d36b456a80972e4db4c2b72de60279c53e73c2"
+    },
+    {
+      "id": "WT_E087_I146",
+      "episode": 87,
+      "image_index": 146,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-87-karlstein/viewer?title_no=5515&episode_no=87",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250205_192/1738733370368rM0Jo_JPEG/17387333703249933_Surviving_the_Game_as_a_Barbarian_Ep__87_-_Karlstein_0146.jpg?type=q90",
+      "local_file": "images/ep087_img146.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "적묘족 귀·옆머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "1fd1814af9f45689d283d7708f284e2d7db989c0a8bd62a9215e7c4b408ca3a5"
+    },
+    {
+      "id": "WT_E103_I029",
+      "episode": 103,
+      "image_index": 29,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_208/1748483407433JltQ9_JPEG/17484834073697794_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0029.jpg?type=q90",
+      "local_file": "images/ep103_img029.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2af6a0b7fcb2bd207cb4fab7f788bab24d685a10c409fa79b0e1bc8ec1c49f6c"
+    },
+    {
+      "id": "WT_E103_I068",
+      "episode": 103,
+      "image_index": 68,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_110/1748483408237me9cS_JPEG/17484834081964839_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0068.jpg?type=q90",
+      "local_file": "images/ep103_img068.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "aeadddd9a1b82ae543cf9a237ede2faf47a444db6d2aebeef314b3ec1ca844de"
+    },
+    {
+      "id": "WT_E103_I106",
+      "episode": 103,
+      "image_index": 106,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_147/1748483422158fDr0n_JPEG/17484834221341138_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0106.jpg?type=q90",
+      "local_file": "images/ep103_img106.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4a60e35f3f2cf75785deeda07850af9f7ce96e7a2404618f26616372233faff5"
+    },
+    {
+      "id": "WT_E103_I145",
+      "episode": 103,
+      "image_index": 145,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_139/1748483417066sRw1F_JPEG/17484834169917720_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0145.jpg?type=q90",
+      "local_file": "images/ep103_img145.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7333eb009f3d35b1523cddeeba3da6ee91a3cfdfe5b21791ba33272fb6d41553"
+    },
+    {
+      "id": "WT_E103_I173",
+      "episode": 103,
+      "image_index": 173,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_152/1748483412991m5Rbj_JPEG/17484834129321464_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0173.jpg?type=q90",
+      "local_file": "images/ep103_img173.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "검은 원통형 마탑·반복 아치"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fc84540c4a91fb4b5c64cc553d2b9c8436590e80432607026f3a5528f5301420"
+    },
+    {
+      "id": "WT_E128_I027",
+      "episode": 128,
+      "image_index": 27,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_190/1764551468395AXk3w_JPEG/17645514683083925_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_002.jpg?type=q90",
+      "local_file": "images/ep128_img027.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ece0c53b581cefc66e0293f8b90b4a858752eb7d66a95dbb3859f0d64b734b60"
+    },
+    {
+      "id": "WT_E128_I061",
+      "episode": 128,
+      "image_index": 61,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_90/1764551469434ugl44_JPEG/17645514694157485_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_006.jpg?type=q90",
+      "local_file": "images/ep128_img061.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a3b6f078d05128e92545b8d6d2930b29a97e2d0e08e54a4e30a220f7dac6a3e5"
+    },
+    {
+      "id": "WT_E128_I096",
+      "episode": 128,
+      "image_index": 96,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_280/1764551471487TyzYH_JPEG/17645514714612852_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_009.jpg?type=q90",
+      "local_file": "images/ep128_img096.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7971f9962dee3e28215f4da609fc1b7566ef71d08d97a3360b4b5fda44c6f3d7"
+    },
+    {
+      "id": "WT_E128_I131",
+      "episode": 128,
+      "image_index": 131,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_207/1764551469253VVmbV_JPEG/17645514692113946_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_013.jpg?type=q90",
+      "local_file": "images/ep128_img131.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "밝은 벽·목조 골조"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "efac8198e3dc184902cebfc4ab018970c7ba8cb0a80cb287b08f19c165c07b96"
+    },
+    {
+      "id": "WT_E128_I157",
+      "episode": 128,
+      "image_index": 157,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_235/1764551470151jCIvS_JPEG/17645514700997494_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_015.jpg?type=q90",
+      "local_file": "images/ep128_img157.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "56deb4b102bff9cc41eadf5605a6230d208cc609220b840f37855d327d634cfa"
+    },
+    {
+      "id": "WT_E001_I108",
+      "episode": 1,
+      "image_index": 108,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_266/1698782470017JzAdC_JPEG/16987824699362255_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0108.jpg?type=q90",
+      "local_file": "images/ep001_img108.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 가죽 샌들"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "0f48a0d575eb9908ee8ff4d808b673f1001c39d882bbdf84ecc8fe793ad492ce"
+    },
+    {
+      "id": "WT_E001_I120",
+      "episode": 1,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_296/1698782467665724oe_JPEG/1698782467623640_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0120.jpg?type=q90",
+      "local_file": "images/ep001_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 얼굴·짧은 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "afd8684a27597454024ccfa68fbc6de9bc642a5260c45d99d0e58158b70fef17"
+    },
+    {
+      "id": "WT_E001_I135",
+      "episode": 1,
+      "image_index": 135,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_290/1698782462368sYdDj_JPEG/16987824623139848_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0135.jpg?type=q90",
+      "local_file": "images/ep001_img135.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6fb12680e8dafa0dd807cf53215e5a6b4ff4986c3c4fc3c8a56707f6afe2df1d"
+    },
+    {
+      "id": "WT_E001_I180",
+      "episode": 1,
+      "image_index": 180,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_229/1698782473039CqrAS_JPEG/16987824729856144_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0180.jpg?type=q90",
+      "local_file": "images/ep001_img180.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a9841ca8cc43ab925b71fab0f4d7a4df0c6a9c2e5dbf820567cccf85986a78f3"
+    },
+    {
+      "id": "WT_E001_I190",
+      "episode": 1,
+      "image_index": 190,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-1/viewer?title_no=5515&episode_no=1",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231101_115/1698782469173PJfOq_JPEG/16987824691395031_Surviving_the_Game_as_a_Barbarian__Ep__1__final__0190.jpg?type=q90",
+      "local_file": "images/ep001_img190.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8ec665764b2cb94d21558a01c3b0503dc0a8376e60d6da19d91a8e59ebafa76c"
+    },
+    {
+      "id": "WT_E012_I051",
+      "episode": 12,
+      "image_index": 51,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_57/1691611016673utpgl_JPEG/16916110166551575__LICO_______0051.jpg?type=q90",
+      "local_file": "images/ep012_img051.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "견갑·드러난 팔·문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bede57c4ea0c09f40296289e34f09a61d39abdd38006aefb8497a276d35adae2"
+    },
+    {
+      "id": "WT_E012_I052",
+      "episode": 12,
+      "image_index": 52,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_191/1691611016757LoH6D_JPEG/16916110167419466__LICO_______0052.jpg?type=q90",
+      "local_file": "images/ep012_img052.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "모피 허리 장식·가죽띠"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "de16aa21905eb4a3b73085f10ee8e99bb6cd4f961bd8de05190d98e7c8f15cdf"
+    },
+    {
+      "id": "WT_E012_I053",
+      "episode": 12,
+      "image_index": 53,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-12/viewer?title_no=5515&episode_no=12",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230810_260/16916110169567zSvD_JPEG/16916110169449319__LICO_______0053.jpg?type=q90",
+      "local_file": "images/ep012_img053.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "요정 망토·머리·귀"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "835abade0aa53ce47f55683758a45babdd3694b8b88fb8d21c6e4fb9910ae9d4"
+    },
+    {
+      "id": "WT_E015_I005",
+      "episode": 15,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_19/1692254926909IijSM_JPEG/16922549268256168_Surviving_the_Game_as_a_Barbarian__Ep__15_____0005.jpg?type=q90",
+      "local_file": "images/ep015_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b77424b87ce4ea5c0843cd99547dafab9b2314083ac1a009cd6047acbfa9198c"
+    },
+    {
+      "id": "WT_E015_I010",
+      "episode": 15,
+      "image_index": 10,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_163/1692254925296zT0ue_JPEG/16922549252686155_Surviving_the_Game_as_a_Barbarian__Ep__15_____0010.jpg?type=q90",
+      "local_file": "images/ep015_img010.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "44792512459829f79ad98c1270fc858d1752b73a3f3669f0cc18fc8a692ec026"
+    },
+    {
+      "id": "WT_E015_I015",
+      "episode": 15,
+      "image_index": 15,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_218/1692254926777TnsvT_JPEG/16922549267341883_Surviving_the_Game_as_a_Barbarian__Ep__15_____0015.jpg?type=q90",
+      "local_file": "images/ep015_img015.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "59c689cb70129db1812f17050441592fcb53dccf3a04df926aced7b5631d3a4d"
+    },
+    {
+      "id": "WT_E015_I020",
+      "episode": 15,
+      "image_index": 20,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_242/1692254922055OTsR9_JPEG/16922549220165067_Surviving_the_Game_as_a_Barbarian__Ep__15_____0020.jpg?type=q90",
+      "local_file": "images/ep015_img020.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e294ec33de8d9276d7dce4bbd3c0d41b1225102df68fe76b20fb939f77fb8734"
+    },
+    {
+      "id": "WT_E015_I110",
+      "episode": 15,
+      "image_index": 110,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-15/viewer?title_no=5515&episode_no=15",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230817_147/16922549210031ANgL_JPEG/16922549209748589_Surviving_the_Game_as_a_Barbarian__Ep__15_____0110.jpg?type=q90",
+      "local_file": "images/ep015_img110.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "07a1f574be5843af43b624cea2418b9c86857b5a04b1a9b140639b9bae825e98"
+    },
+    {
+      "id": "WT_E016_I005",
+      "episode": 16,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_278/1692386301563jwLI5_JPEG/16923863015477170_Surviving_the_Game_as_a_Barbarian__Ep__16_____0005.jpg?type=q90",
+      "local_file": "images/ep016_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eb7c84fd2fb020b1fed67c039faa41084ffc450d356f3db649ef3a1d25a51e60"
+    },
+    {
+      "id": "WT_E016_I010",
+      "episode": 16,
+      "image_index": 10,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_252/1692386299427cHd9y_JPEG/16923862994131167_Surviving_the_Game_as_a_Barbarian__Ep__16_____0010.jpg?type=q90",
+      "local_file": "images/ep016_img010.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fed9cb19b1486fad12e38169641c6d6fd8574c1cd4da85dc04dd277091d310eb"
+    },
+    {
+      "id": "WT_E016_I015",
+      "episode": 16,
+      "image_index": 15,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_137/16923863004023BMHv_JPEG/16923863003895927_Surviving_the_Game_as_a_Barbarian__Ep__16_____0015.jpg?type=q90",
+      "local_file": "images/ep016_img015.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "61845e1f1711f349a28f068b60e85f985987e53e10afef3f7fa68c3a5fbe2496"
+    },
+    {
+      "id": "WT_E016_I045",
+      "episode": 16,
+      "image_index": 45,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-16/viewer?title_no=5515&episode_no=16",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_294/16923862989456bXN5_JPEG/16923862989326688_Surviving_the_Game_as_a_Barbarian__Ep__16_____0045.jpg?type=q90",
+      "local_file": "images/ep016_img045.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "da120888e73a715e1fe33c42e67d9edd2781021ccf7578c96d36d7a18763e7bc"
+    },
+    {
+      "id": "WT_E018_I005",
+      "episode": 18,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_33/1693962302138AcBxG_JPEG/16939623020947411__LICO_______0005.jpg?type=q90",
+      "local_file": "images/ep018_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 등 문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "194fe8da83e19beae2f262ccf8116ebe64a6b4c015976d0f90d7fbcdb1f7e012"
+    },
+    {
+      "id": "WT_E018_I010",
+      "episode": 18,
+      "image_index": 10,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_156/1693962303216rtuvM_JPEG/16939623031927317__LICO_______0010.jpg?type=q90",
+      "local_file": "images/ep018_img010.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a86e9a6240df64f526ff0e1301173a6f17e54679db44915933cc462a6c109794"
+    },
+    {
+      "id": "WT_E018_I020",
+      "episode": 18,
+      "image_index": 20,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_84/1693962300490iNTVy_JPEG/16939623004403864__LICO_______0020.jpg?type=q90",
+      "local_file": "images/ep018_img020.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "장로 가죽·모피·금속 조합"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "13d61d1d15f5243e672d7dfd40b7107c3df7bb683c2bfb1c1417f86bd7ca8b98"
+    },
+    {
+      "id": "WT_E018_I140",
+      "episode": 18,
+      "image_index": 140,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-18/viewer?title_no=5515&episode_no=18",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230906_192/1693962297764c1cmG_JPEG/16939622977427674__LICO_______0140.jpg?type=q90",
+      "local_file": "images/ep018_img140.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "긴 금발·두 가닥 땋은 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e79c3120edff7a60f45143d6cbaeb75855d3cf54714706f0096a96f92f8eec82"
+    },
+    {
+      "id": "WT_E023_I063",
+      "episode": 23,
+      "image_index": 63,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_262/1694569981906X0GnE_JPEG/16945699818429680_Surviving_the_Game_as_a_Barbarian__Ep__23_0063.jpg?type=q90",
+      "local_file": "images/ep023_img063.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "드워프 긴 수염·체격"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e3b8deee562dc910acfd5bd8afe6f2323e3802a52daaad8eea7c27fa28125d44"
+    },
+    {
+      "id": "WT_E023_I067",
+      "episode": 23,
+      "image_index": 67,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_243/1694569986356Ec8oI_JPEG/16945699863111929_Surviving_the_Game_as_a_Barbarian__Ep__23_0067.jpg?type=q90",
+      "local_file": "images/ep023_img067.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "0ab9af6ee4b9cfa005603902ae0adecdc01998dbf513d53d1cb1c903b724bef7"
+    },
+    {
+      "id": "WT_E023_I072",
+      "episode": 23,
+      "image_index": 72,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_136/1694569988102VSXD1_JPEG/16945699880921086_Surviving_the_Game_as_a_Barbarian__Ep__23_0072.jpg?type=q90",
+      "local_file": "images/ep023_img072.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b1e83579ff7f8386723dcbea1253be1244d66ab39baa7fa1baf6811b9f520616"
+    },
+    {
+      "id": "WT_E023_I100",
+      "episode": 23,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_234/16945699801007E6ro_JPEG/16945699799751501_Surviving_the_Game_as_a_Barbarian__Ep__23_0100.jpg?type=q90",
+      "local_file": "images/ep023_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "넓은 챙 모자·마법 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b2fc54d534ebda1c6decec51cf03db22b72562207926257c4c0258a59649294f"
+    },
+    {
+      "id": "WT_E023_I105",
+      "episode": 23,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_284/1694569981819oUk9f_JPEG/16945699817694227_Surviving_the_Game_as_a_Barbarian__Ep__23_0105.jpg?type=q90",
+      "local_file": "images/ep023_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "가죽 어깨 장식·근육"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e2ffc6714589f75425c1656d3ecb91bc6d1c873d7f15b376705fd97dc7a97fec"
+    },
+    {
+      "id": "WT_E023_I110",
+      "episode": 23,
+      "image_index": 110,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_37/1694569983077GwkOH_JPEG/16945699829905205_Surviving_the_Game_as_a_Barbarian__Ep__23_0110.jpg?type=q90",
+      "local_file": "images/ep023_img110.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c8e08cc4ed466c93d7d1403a1f5facb120fb0b6a1f047cd4fe34cd31167f6928"
+    },
+    {
+      "id": "WT_E023_I120",
+      "episode": 23,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_210/1694569982648JSELp_JPEG/16945699826218144_Surviving_the_Game_as_a_Barbarian__Ep__23_0120.jpg?type=q90",
+      "local_file": "images/ep023_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e8a1f7d3b015a8f49cc1efdb005b14c4de2aa1eec84e3503d98d0dffded29b92"
+    },
+    {
+      "id": "WT_E023_I130",
+      "episode": 23,
+      "image_index": 130,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-23/viewer?title_no=5515&episode_no=23",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230913_62/1694569985480N8YYr_JPEG/16945699854175946_Surviving_the_Game_as_a_Barbarian__Ep__23_0130.jpg?type=q90",
+      "local_file": "images/ep023_img130.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "땋은 머리·어깨 보호구"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a04c783bff0e7bfa404715518a205377dc47a2e7184ada576c3d17fa73089559"
+    },
+    {
+      "id": "WT_E037_I130",
+      "episode": 37,
+      "image_index": 130,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_47/1704360514097Hg9Ro_JPEG/17043605140804251_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0130.jpg?type=q90",
+      "local_file": "images/ep037_img130.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "151c506b704bb4e0831df94c310492a7b177195070f49db3e3b8c98aa983266d"
+    },
+    {
+      "id": "WT_E037_I135",
+      "episode": 37,
+      "image_index": 135,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_151/1704360511916kTDER_JPEG/17043605119093162_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0135.jpg?type=q90",
+      "local_file": "images/ep037_img135.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "526d6f1cdb011835be029323b3ac0a22c479ec629fcaa383c9780281cbf5e6f0"
+    },
+    {
+      "id": "WT_E037_I140",
+      "episode": 37,
+      "image_index": 140,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_101/1704360512744qzKuc_JPEG/17043605127199310_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0140.jpg?type=q90",
+      "local_file": "images/ep037_img140.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "탐색꾼 목도리·배낭"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f99d12b5edf9b7074058306bb9ca85907e913b0c61dfd8655bd2e1222f3027dd"
+    },
+    {
+      "id": "WT_E037_I150",
+      "episode": 37,
+      "image_index": 150,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_162/1704360512639AEkTn_JPEG/17043605126157486_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0150.jpg?type=q90",
+      "local_file": "images/ep037_img150.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "적묘족 얼굴·머리·가죽 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f77e4effe24f74bc0cab18fbf2590387d9ff7bc9e1d2fcc054857df22af0f807"
+    },
+    {
+      "id": "WT_E037_I155",
+      "episode": 37,
+      "image_index": 155,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-37/viewer?title_no=5515&episode_no=37",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_57/1704360513246HJYRb_JPEG/1704360513228132_Surviving_the_Game_as_a_Barbarian__Ep__37__final__0155.jpg?type=q90",
+      "local_file": "images/ep037_img155.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b01c95256a2e1a83e8037cc986f2aa39812408856a20e3fd5aba3ec603330753"
+    },
+    {
+      "id": "WT_E039_I095",
+      "episode": 39,
+      "image_index": 95,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_20/1704360567853NqYdU_JPEG/170436056783026_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0095.jpg?type=q90",
+      "local_file": "images/ep039_img095.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "코받침·뺨가리개 투구의 정면 구조"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c9d3d9f3eec6c2e237b387252ddc24e5ada14ee2a711fe265888ef8a58cb0c38"
+    },
+    {
+      "id": "WT_E039_I100",
+      "episode": 39,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_292/1704360568914uaqxq_JPEG/17043605688789070_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0100.jpg?type=q90",
+      "local_file": "images/ep039_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "남색·금색 마법사 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8fa78dc4b974732c70ebc3d477b92f3ec1d6bfefe76192b5a7976b007bb26c51"
+    },
+    {
+      "id": "WT_E039_I105",
+      "episode": 39,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-39/viewer?title_no=5515&episode_no=39",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240104_78/1704360565789TJul0_JPEG/17043605657695433_Surviving_the_Game_as_a_Barbarian__Ep__39__final__0105.jpg?type=q90",
+      "local_file": "images/ep039_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b136ad934800ff90398251191cc2deb85042e853a4fe57592b39fb4a65ae31f0"
+    },
+    {
+      "id": "WT_E057_I005",
+      "episode": 57,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_229/1725470536843maCD1_JPEG/17254705368124738_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0005.jpg?type=q90",
+      "local_file": "images/ep057_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "긴 머리 인간형 얼굴"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "9dc86a8cf3e589de38af8ec7ae23a122160c7deeb174e0660cd6059aef953f94"
+    },
+    {
+      "id": "WT_E057_I010",
+      "episode": 57,
+      "image_index": 10,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_60/1725470537917iims6_JPEG/1725470537895197_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0010.jpg?type=q90",
+      "local_file": "images/ep057_img010.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "c09f4d5c4ca37a0f290afab43c134921cc5790c6deab22e57628d584d31debfc"
+    },
+    {
+      "id": "WT_E057_I015",
+      "episode": 57,
+      "image_index": 15,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_219/172547053477614NGp_JPEG/1725470534755630_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0015.jpg?type=q90",
+      "local_file": "images/ep057_img015.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "470b10ae8fd4d801ad072a392597b6a9f543ec5f8bc13acefe543d24ce956141"
+    },
+    {
+      "id": "WT_E057_I020",
+      "episode": 57,
+      "image_index": 20,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_219/1725470535891mvF5R_JPEG/17254705358679251_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0020.jpg?type=q90",
+      "local_file": "images/ep057_img020.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "서류 업무 인물의 겹옷·소매"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "99155b8483f3488605ba858efddbe93e9c2c6e38a50b93d87822cbf4700e4de0"
+    },
+    {
+      "id": "WT_E057_I030",
+      "episode": 57,
+      "image_index": 30,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-57-first-request/viewer?title_no=5515&episode_no=57",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_236/17254705322447cv9G_JPEG/17254705322256640_Surviving_the_Game_as_a_Barbarian_Ep__57_-_First_Request_0030.jpg?type=q90",
+      "local_file": "images/ep057_img030.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2fecb4c7f6f363bd41c2688436f161705ce5f8fa04b7fd22e628f7ac444cef4e"
+    },
+    {
+      "id": "WT_E069_I065",
+      "episode": 69,
+      "image_index": 65,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_62/1729129325674uucUa_JPEG/17291293256014493_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0065.jpg?type=q90",
+      "local_file": "images/ep069_img065.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "겨울 숲·침엽수 실루엣"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d48e5bae5d2f366fde575e565252fc911a50ed7d0fe78c89582087f9fae2fe81"
+    },
+    {
+      "id": "WT_E069_I070",
+      "episode": 69,
+      "image_index": 70,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_175/1729129327087KBzaA_JPEG/17291293269995057_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0070.jpg?type=q90",
+      "local_file": "images/ep069_img070.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fc81b9bf5f983d5afc70d6b5c078283e9ad13d48420c1cbe964cf336e0ec67a4"
+    },
+    {
+      "id": "WT_E069_I075",
+      "episode": 69,
+      "image_index": 75,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_122/1729129328143UF0Df_JPEG/17291293281068371_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0075.jpg?type=q90",
+      "local_file": "images/ep069_img075.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "5835d2e1e47e785c43538b3a99c7593f42972f614df0486a97b3fdf7a25e0f44"
+    },
+    {
+      "id": "WT_E069_I080",
+      "episode": 69,
+      "image_index": 80,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_13/1729129323376vk0tJ_JPEG/17291293233529392_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0080.jpg?type=q90",
+      "local_file": "images/ep069_img080.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "933b92817070898c6c500262a9a93e5a1c65ce4dcf171ab4f8825efa84fc7a47"
+    },
+    {
+      "id": "WT_E069_I085",
+      "episode": 69,
+      "image_index": 85,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_136/1729129325113mVxjC_JPEG/17291293250882008_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0085.jpg?type=q90",
+      "local_file": "images/ep069_img085.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "980dfbc80658764e387459b5054ef0887ae7224e11fe24b4d3c5dfb89ff40fca"
+    },
+    {
+      "id": "WT_E069_I090",
+      "episode": 69,
+      "image_index": 90,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_270/1729129319864gxb8D_JPEG/17291293196734756_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0090.jpg?type=q90",
+      "local_file": "images/ep069_img090.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "흑곰족 갑옷·수염·목도리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2921b134b0bde047fbd1fb67d4d90a654fd515346457967370bd39f2cfcd6ef6"
+    },
+    {
+      "id": "WT_E069_I100",
+      "episode": 69,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_197/1729129317337gYHiy_JPEG/17291293172558118_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0100.jpg?type=q90",
+      "local_file": "images/ep069_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "흑곰족 체형·장비 조합"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "61ac41f728de4e266479017ebae02e99b60cba9f37aa36592e135f351ac4599d"
+    },
+    {
+      "id": "WT_E069_I105",
+      "episode": 69,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_240/1729129318411APQsG_JPEG/17291293183441418_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0105.jpg?type=q90",
+      "local_file": "images/ep069_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "코받침·뺨가리개 투구"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eb8a09a2735ea910550473ae8a7bc9be5b5b6cdb2400a0be5650b09bbeca3933"
+    },
+    {
+      "id": "WT_E069_I110",
+      "episode": 69,
+      "image_index": 110,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-69-mafia/viewer?title_no=5515&episode_no=69",
+      "image_url": "https://webtoon-phinf.pstatic.net/20241017_140/1729129316859zUsWF_JPEG/1729129316809330_Surviving_the_Game_as_a_Barbarian_Ep__69_-_Mafia__final__0110.jpg?type=q90",
+      "local_file": "images/ep069_img110.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8fb9a981fdea24ae52a335be8c1a56e3eee01d3fa81d8cf34aa0d63e93f0acc1"
+    },
+    {
+      "id": "WT_E103_I165",
+      "episode": 103,
+      "image_index": 165,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_290/1748483416178aiCWN_JPEG/17484834161509614_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0165.jpg?type=q90",
+      "local_file": "images/ep103_img165.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d17f7fb38fe91b77396e19570aa61ee9c95026586c87e40ba28f54df101ec206"
+    },
+    {
+      "id": "WT_E103_I170",
+      "episode": 103,
+      "image_index": 170,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_141/17484834123449nstK_JPEG/17484834123069090_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0170.jpg?type=q90",
+      "local_file": "images/ep103_img170.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "5df3624900e22182c9ca4c479685223b6336a5abd6ee14b1cb171c9418544d04"
+    },
+    {
+      "id": "WT_E103_I175",
+      "episode": 103,
+      "image_index": 175,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-103-king/viewer?title_no=5515&episode_no=103",
+      "image_url": "https://webtoon-phinf.pstatic.net/20250529_265/17484834135267r1kq_JPEG/1748483413452680_Surviving_the_Game_as_a_Barbarian_Ep__103_-_King_0175.jpg?type=q90",
+      "local_file": "images/ep103_img175.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "문신·가죽 교차띠·근육"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3006a33773a0a926d2a3d97e1267c6cfedb118bea12f0db525fdb7790e2fcd57"
+    },
+    {
+      "id": "WT_E128_I125",
+      "episode": 128,
+      "image_index": 125,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_50/1764551470297d6XsJ_JPEG/17645514702725041_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_012.jpg?type=q90",
+      "local_file": "images/ep128_img125.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "990198ee9f3c17f802893598388cdf8a04ba6558b21aba54e51a959a3fa408f5"
+    },
+    {
+      "id": "WT_E128_I130",
+      "episode": 128,
+      "image_index": 130,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_27/1764551469053SyEgt_JPEG/17645514690215413_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_013.jpg?type=q90",
+      "local_file": "images/ep128_img130.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "목재 창살·유리창"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2ee480f83746f16c25edfbf42f9e1ed48ba97e7e840d03ecac6cc88373491d39"
+    },
+    {
+      "id": "WT_E128_I135",
+      "episode": 128,
+      "image_index": 135,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-128-behela-alliance/viewer?title_no=5515&episode_no=128",
+      "image_url": "https://webtoon-phinf.pstatic.net/20251201_18/1764551471915AYamV_JPEG/17645514718661923_Surviving_the_Game_as_a_Barbarian_Ep_128_-_Behela_Alliance_013.jpg?type=q90",
+      "local_file": "images/ep128_img135.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e792a936157cb9410f05bd084feba779509f172e09a12c78b50c06e11f691c0b"
+    },
+    {
+      "id": "WT_E013_I014",
+      "episode": 13,
+      "image_index": 14,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_16/1691719979783HkLx9_JPEG/16917199797416752_Surviving_the_Game_as_a_Barbarian__Ep__13_0014.jpg?type=q90",
+      "local_file": "images/ep013_img014.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "0811d0ba39889c1108d5c05e7a76eb8e7dcefa0d62dc998f339330e6dcedad2d"
+    },
+    {
+      "id": "WT_E013_I043",
+      "episode": 13,
+      "image_index": 43,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_206/1691719981535xL1QD_JPEG/16917199814937730_Surviving_the_Game_as_a_Barbarian__Ep__13_0043.jpg?type=q90",
+      "local_file": "images/ep013_img043.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b1476572dca0cdd08c68a7337f31a04d7ff8eff896339e149b93b7e44cbd6819"
+    },
+    {
+      "id": "WT_E013_I077",
+      "episode": 13,
+      "image_index": 77,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_215/1691719978009Hg7us_JPEG/16917199779396049_Surviving_the_Game_as_a_Barbarian__Ep__13_0077.jpg?type=q90",
+      "local_file": "images/ep013_img077.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eb2a47eaee2f2e9d1d38973d5b1d392ac5e792b099c687f13991f9814bb4b292"
+    },
+    {
+      "id": "WT_E013_I112",
+      "episode": 13,
+      "image_index": 112,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_263/1691719971955WioLz_JPEG/16917199718536934_Surviving_the_Game_as_a_Barbarian__Ep__13_0112.jpg?type=q90",
+      "local_file": "images/ep013_img112.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 전신 실루엣"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "aa8b8f282cbda6c97ce5d3163136207918f8eb4edf55c367f303b476c5a25c3a"
+    },
+    {
+      "id": "WT_E013_I146",
+      "episode": 13,
+      "image_index": 146,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-13/viewer?title_no=5515&episode_no=13",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230811_233/1691719972575KjtGr_JPEG/16917199724763463_Surviving_the_Game_as_a_Barbarian__Ep__13_0146.jpg?type=q90",
+      "local_file": "images/ep013_img146.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7a51755460727823e376770ddd479a75157cd11314b335f08e51f3f727d248a1"
+    },
+    {
+      "id": "WT_E014_I014",
+      "episode": 14,
+      "image_index": 14,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_188/1692827322029EBWrV_JPEG/16928273219691258__LICO_______0014.jpg?type=q90",
+      "local_file": "images/ep014_img014.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 군중·공통 문신"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a3c5687ff7e44f41524311dde3bfa500fc1ed72c8063d7de1f00643ae3b491e7"
+    },
+    {
+      "id": "WT_E014_I042",
+      "episode": 14,
+      "image_index": 42,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_65/1692827321104PyQU7_JPEG/16928273210335053__LICO_______0042.jpg?type=q90",
+      "local_file": "images/ep014_img042.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "cef2e85c4ccf223073494ab7be9545f5031e2f02e6c1d807611b4326233c01ce"
+    },
+    {
+      "id": "WT_E014_I076",
+      "episode": 14,
+      "image_index": 76,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_72/1692827317128ps9F0_JPEG/16928273171044185__LICO_______0076.jpg?type=q90",
+      "local_file": "images/ep014_img076.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a813e1fae4dfb6e2a8cf76b6ab706841868a7dc4021dad154228de0cd7c2cd4a"
+    },
+    {
+      "id": "WT_E014_I109",
+      "episode": 14,
+      "image_index": 109,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_98/1692827317597RyoTm_JPEG/16928273175451395__LICO_______0109.jpg?type=q90",
+      "local_file": "images/ep014_img109.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3344cecf9c0d98d561dd5db858a416e099b5e4efbb898b3b4a4f4ee6534ce94d"
+    },
+    {
+      "id": "WT_E014_I142",
+      "episode": 14,
+      "image_index": 142,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_116/1692827321905v3wTG_JPEG/16928273218769852__LICO_______0142.jpg?type=q90",
+      "local_file": "images/ep014_img142.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "64019c6f74f7f371b917126f6108dc0e035d85acc0b6a2116efd6c1af60ef9a6"
+    },
+    {
+      "id": "WT_E036_I015",
+      "episode": 36,
+      "image_index": 15,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_277/1701827411134LgxVP_JPEG/17018274111258423_Surviving_the_Game_as_a_Barbarian__Ep__36_0015.jpg?type=q90",
+      "local_file": "images/ep036_img015.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "9fbc892049e13db06650e7e79cf7140e33a0bfb700f483396bfb92a4f8080c79"
+    },
+    {
+      "id": "WT_E036_I045",
+      "episode": 36,
+      "image_index": 45,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_4/1701827407007REuVa_JPEG/17018274069955847_Surviving_the_Game_as_a_Barbarian__Ep__36_0045.jpg?type=q90",
+      "local_file": "images/ep036_img045.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f57dd48e84ba784801e81f786b9545d476b8bf2dec09c8c356ad9734b6c5b1fd"
+    },
+    {
+      "id": "WT_E036_I081",
+      "episode": 36,
+      "image_index": 81,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_47/1701827409310w0jmz_JPEG/17018274092806250_Surviving_the_Game_as_a_Barbarian__Ep__36_0081.jpg?type=q90",
+      "local_file": "images/ep036_img081.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "5c690224e6527c1ba7cef5cf17b4939a78094658765dbcab67bbbf283c99b437"
+    },
+    {
+      "id": "WT_E036_I116",
+      "episode": 36,
+      "image_index": 116,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_59/1701827405514O3DQ4_JPEG/17018274054901059_Surviving_the_Game_as_a_Barbarian__Ep__36_0116.jpg?type=q90",
+      "local_file": "images/ep036_img116.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d43e7b4c3bc74f9f2eaea1c80a0f0a94f64b753b9c7ea014afe26dbc76e4ad60"
+    },
+    {
+      "id": "WT_E036_I152",
+      "episode": 36,
+      "image_index": 152,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-36/viewer?title_no=5515&episode_no=36",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231206_211/1701827407614CGtWf_JPEG/17018274076017067_Surviving_the_Game_as_a_Barbarian__Ep__36_0152.jpg?type=q90",
+      "local_file": "images/ep036_img152.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fc345dd6f8fb9fa7c543a515216d0a0db003c94188dcf943c76d479ac3a494b7"
+    },
+    {
+      "id": "WT_E058_I013",
+      "episode": 58,
+      "image_index": 13,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-58-reunion/viewer?title_no=5515&episode_no=58",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_221/1725470926906Rtydm_JPEG/17254709268632361_Surviving_the_Game_as_a_Barbarian_Ep__58_-_Reunion__final__001.jpg?type=q90",
+      "local_file": "images/ep058_img013.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "cc990ac4282041b233ea4608d64dc93848e88413bc036f63e1bf1348a13bcd9b"
+    },
+    {
+      "id": "WT_E058_I041",
+      "episode": 58,
+      "image_index": 41,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-58-reunion/viewer?title_no=5515&episode_no=58",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_14/1725470920525QcSkD_JPEG/17254709204864478_Surviving_the_Game_as_a_Barbarian_Ep__58_-_Reunion__final__004.jpg?type=q90",
+      "local_file": "images/ep058_img041.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "5beabf4827aa166f6090746156e8adafbd66676ee9381f59d1c1df103356d151"
+    },
+    {
+      "id": "WT_E058_I073",
+      "episode": 58,
+      "image_index": 73,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-58-reunion/viewer?title_no=5515&episode_no=58",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_117/1725470923035scvHb_JPEG/17254709229965034_Surviving_the_Game_as_a_Barbarian_Ep__58_-_Reunion__final__007.jpg?type=q90",
+      "local_file": "images/ep058_img073.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ec54733b478353e70c97e35112e8880ec6d5636d86dff26df5f853feac00b81a"
+    },
+    {
+      "id": "WT_E058_I105",
+      "episode": 58,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-58-reunion/viewer?title_no=5515&episode_no=58",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_226/1725470919107ujOTX_JPEG/17254709190247825_Surviving_the_Game_as_a_Barbarian_Ep__58_-_Reunion__final__010.jpg?type=q90",
+      "local_file": "images/ep058_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "98abf57b1724704cedcb1ac96d4676ce6395831ba243a91f53a4b2a017d6cd6e"
+    },
+    {
+      "id": "WT_E058_I137",
+      "episode": 58,
+      "image_index": 137,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-58-reunion/viewer?title_no=5515&episode_no=58",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_141/1725470919583415rj_JPEG/17254709195208904_Surviving_the_Game_as_a_Barbarian_Ep__58_-_Reunion__final__013.jpg?type=q90",
+      "local_file": "images/ep058_img137.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6e1c0933d7aabe75b952742a093def29abed5b93462d1f9b269ff1d2db628eaf"
+    },
+    {
+      "id": "WT_E059_I012",
+      "episode": 59,
+      "image_index": 12,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-59-blessing-of-lethe/viewer?title_no=5515&episode_no=59",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_37/1725470982209VYa2O_JPEG/17254709821572705_Surviving_the_Game_as_a_Barbarian_Ep__59_-_Blessing_of_Lethe__.jpg?type=q90",
+      "local_file": "images/ep059_img012.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "목도리·판금 여행복"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bcf69489ca53562556f6a26e11e14722e681dd9e10b92054c88742cc0d8773bc"
+    },
+    {
+      "id": "WT_E059_I036",
+      "episode": 59,
+      "image_index": 36,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-59-blessing-of-lethe/viewer?title_no=5515&episode_no=59",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_198/1725470977464zyV5S_JPEG/17254709774529054_Surviving_the_Game_as_a_Barbarian_Ep__59_-_Blessing_of_Lethe__.jpg?type=q90",
+      "local_file": "images/ep059_img036.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "342444f0f3e0c7b365e446c96efe708b3c1e9a9993fbecbe43b0443b1deefcd9"
+    },
+    {
+      "id": "WT_E059_I064",
+      "episode": 59,
+      "image_index": 64,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-59-blessing-of-lethe/viewer?title_no=5515&episode_no=59",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_143/1725470979359YfUrw_JPEG/17254709793112106_Surviving_the_Game_as_a_Barbarian_Ep__59_-_Blessing_of_Lethe__.jpg?type=q90",
+      "local_file": "images/ep059_img064.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 팔 문신·노출 상체"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "7685d11f7eb8af79c0f9982f9140642eb6770dd924f339a82176310b83b27e6c"
+    },
+    {
+      "id": "WT_E059_I092",
+      "episode": 59,
+      "image_index": 92,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-59-blessing-of-lethe/viewer?title_no=5515&episode_no=59",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_241/17254709763697lUf2_JPEG/17254709763441042_Surviving_the_Game_as_a_Barbarian_Ep__59_-_Blessing_of_Lethe__.jpg?type=q90",
+      "local_file": "images/ep059_img092.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bb7ff8fe43e1b687187af0ea0180bedac962ed9af16c2b0ae107b4e006e6b30e"
+    },
+    {
+      "id": "WT_E059_I120",
+      "episode": 59,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-59-blessing-of-lethe/viewer?title_no=5515&episode_no=59",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_125/1725470979163RiYIn_JPEG/17254709791444811_Surviving_the_Game_as_a_Barbarian_Ep__59_-_Blessing_of_Lethe__.jpg?type=q90",
+      "local_file": "images/ep059_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "82bac13cb7184ed2d8357fcd021be69f0f921acb5a863bd433bf5936d7e2f8d8"
+    },
+    {
+      "id": "WT_E061_I014",
+      "episode": 61,
+      "image_index": 14,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_272/1725471118496n3NG2_JPEG/17254711184448408_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img014.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8057bcdb8ccc6f23c835c8970106f2371555df071db3c34761836558c9769dd4"
+    },
+    {
+      "id": "WT_E061_I042",
+      "episode": 61,
+      "image_index": 42,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_212/1725471115868OWhz8_JPEG/17254711158121921_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img042.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "장부·책의 형태"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f89e5432425f1460e688034b829816540aad48e43c79d35af2f75eaa4c02a001"
+    },
+    {
+      "id": "WT_E061_I075",
+      "episode": 61,
+      "image_index": 75,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_51/1725471114130fiF3d_JPEG/1725471114086556_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobilit.jpg?type=q90",
+      "local_file": "images/ep061_img075.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4b8c13b729b05ae94b371d154a705e913ae52bad4ea25e3cdd99a836bb2d34df"
+    },
+    {
+      "id": "WT_E061_I108",
+      "episode": 61,
+      "image_index": 108,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_57/1725471114657XYdRM_JPEG/17254711146184152_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img108.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e519e55af0dbd48811b00dc6be20f7a32e503a7f2d7b7e728603f7d2c8a7f935"
+    },
+    {
+      "id": "WT_E061_I141",
+      "episode": 61,
+      "image_index": 141,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-61-meeting-with-nobility/viewer?title_no=5515&episode_no=61",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_179/1725471120195jrp9J_JPEG/17254711201635913_Surviving_the_Game_as_a_Barbarian_Ep__61_-_Meeting_with_Nobili.jpg?type=q90",
+      "local_file": "images/ep061_img141.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "둥근 안경·남색 겹옷"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b728433f9e9f63275e6010a308be4f8473f85e5fd2458162fba7a5fc002e1151"
+    },
+    {
+      "id": "WT_E067_I013",
+      "episode": 67,
+      "image_index": 13,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_260/1727164900757hgs7n_JPEG/17271649007228624_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img013.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "df74e9b86cf36751f31409e9551dbdd70eb257869d6f93db3ddf52fbd21cb565"
+    },
+    {
+      "id": "WT_E067_I040",
+      "episode": 67,
+      "image_index": 40,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_172/1727164892979yKAUv_JPEG/17271648929655863_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img040.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "00ac8b2d8b96c831496e9ba75de6e6db907c511af606a944b182b078d26372eb"
+    },
+    {
+      "id": "WT_E067_I071",
+      "episode": 67,
+      "image_index": 71,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_36/1727164895450GkMTy_JPEG/17271648954394042_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img071.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e8570c652716ed44baced8dd8933bb4b3e6168c2eeaa7f4b85b6cb1de2a77968"
+    },
+    {
+      "id": "WT_E067_I103",
+      "episode": 67,
+      "image_index": 103,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_86/1727164890667h9tXb_JPEG/17271648906474595_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img103.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "336d28e9f83dd9c2117ac64cc4231589bc90caa77a2d4797863c7f5200620df4"
+    },
+    {
+      "id": "WT_E067_I134",
+      "episode": 67,
+      "image_index": 134,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-67-evil-spirit-detector/viewer?title_no=5515&episode_no=67",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240924_82/1727164890945jqE7a_JPEG/17271648909151184_Surviving_the_Game_as_a_Barbarian_Ep__67_-_Evil_Spirit_Detecto.jpg?type=q90",
+      "local_file": "images/ep067_img134.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "마법 집단의 겹옷·테두리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "613f1a851805aac23e7b5425c254e7e75b013d0ea54ac13bedb0d0bd4b766035"
+    },
+    {
+      "id": "WT_E147_I013",
+      "episode": 147,
+      "image_index": 13,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_268/17757978738095znYW_JPEG/17757978737622344_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0013.jpg?type=q90",
+      "local_file": "images/ep147_img013.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "금속 갑옷·등판"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "36b2329f9f12c5d550f6ab7850b34d11fbaa4b00ab27409e3bdc79069f1a1224"
+    },
+    {
+      "id": "WT_E147_I041",
+      "episode": 147,
+      "image_index": 41,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_210/1775797871580ye12K_JPEG/17757978715175839_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0041.jpg?type=q90",
+      "local_file": "images/ep147_img041.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "718522312cf1b3231adb6f46b8822eb38700978f834c8d63b393ecd18c86c007"
+    },
+    {
+      "id": "WT_E147_I073",
+      "episode": 147,
+      "image_index": 73,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_84/1775797868231DlTxE_JPEG/17757978682147074_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0073.jpg?type=q90",
+      "local_file": "images/ep147_img073.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fb51441abed3022573b4f90b71c111479073da591e4c01664ecf85e0a6909d42"
+    },
+    {
+      "id": "WT_E147_I105",
+      "episode": 147,
+      "image_index": 105,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_100/1775797872687BKvER_JPEG/17757978726628618_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0105.jpg?type=q90",
+      "local_file": "images/ep147_img105.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "836d2297ec4a6507cbfd31933ff74e0036f1a6fcf80230321a5cf921c3946762"
+    },
+    {
+      "id": "WT_E147_I137",
+      "episode": 147,
+      "image_index": 137,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_88/1775797869554soiug_JPEG/17757978694885569_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0137.jpg?type=q90",
+      "local_file": "images/ep147_img137.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2a9e3cb0a20c84203fd5435c0fd5b8a4e7b0d961003d7d4fa3b3ec91bdb518f2"
+    },
+    {
+      "id": "WT_E148_I014",
+      "episode": 148,
+      "image_index": 14,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-148-if-hell-exists/viewer?title_no=5515&episode_no=148",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260417_28/1776389883415Dt1HT_JPEG/17763898833579788_Surviving_the_Game_as_a_Barbarian_Ep__148_-_If_Hell_Exists_001.jpg?type=q90",
+      "local_file": "images/ep148_img014.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "청랑족 변신 형태: 기본형과 구분"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "da4a8ce274041d3ce6df89e80860e23718df870f441fd6fc8f7a1d7749081c98"
+    },
+    {
+      "id": "WT_E148_I043",
+      "episode": 148,
+      "image_index": 43,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-148-if-hell-exists/viewer?title_no=5515&episode_no=148",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260417_232/1776389884710qtnwy_JPEG/17763898846915139_Surviving_the_Game_as_a_Barbarian_Ep__148_-_If_Hell_Exists_004.jpg?type=q90",
+      "local_file": "images/ep148_img043.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "593c813ecd365cf24fb6cef80954b427f8d0ac586bd56c818dada4c5e8beb2de"
+    },
+    {
+      "id": "WT_E148_I076",
+      "episode": 148,
+      "image_index": 76,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-148-if-hell-exists/viewer?title_no=5515&episode_no=148",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260417_262/1776389884468BJPS7_JPEG/17763898844525190_Surviving_the_Game_as_a_Barbarian_Ep__148_-_If_Hell_Exists_007.jpg?type=q90",
+      "local_file": "images/ep148_img076.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "8587a9f15f0dae8dd7b46d12bccac2954d6433f4a469bafae12dad5a8960e7b7"
+    },
+    {
+      "id": "WT_E148_I110",
+      "episode": 148,
+      "image_index": 110,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-148-if-hell-exists/viewer?title_no=5515&episode_no=148",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260417_252/1776389881327kzu6Q_JPEG/17763898813016342_Surviving_the_Game_as_a_Barbarian_Ep__148_-_If_Hell_Exists_011.jpg?type=q90",
+      "local_file": "images/ep148_img110.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6d109be1c1b1cec9da0d1b828813270c7385a775e9748faeaa203b2da8abf006"
+    },
+    {
+      "id": "WT_E148_I143",
+      "episode": 148,
+      "image_index": 143,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-148-if-hell-exists/viewer?title_no=5515&episode_no=148",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260417_286/1776389880653JtLcY_JPEG/17763898806112702_Surviving_the_Game_as_a_Barbarian_Ep__148_-_If_Hell_Exists_014.jpg?type=q90",
+      "local_file": "images/ep148_img143.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "마법사의 겹친 검은 로브"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "eea36c6ea6f89a9f3902de962eea42b1ea089164a4bf2f4cd446727682fafd93"
+    },
+    {
+      "id": "WT_E147_I080",
+      "episode": 147,
+      "image_index": 80,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_90/1775797869527uaC5P_JPEG/17757978694456524_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0080.jpg?type=q90",
+      "local_file": "images/ep147_img080.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a049594724e2d3526baabd62173a9992276344bdd85bd7e513710ec7ff54b650"
+    },
+    {
+      "id": "WT_E147_I085",
+      "episode": 147,
+      "image_index": 85,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_192/1775797871808Kegr3_JPEG/17757978717764227_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0085.jpg?type=q90",
+      "local_file": "images/ep147_img085.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "어두운 숲·나무 실루엣"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4b5685694e808b1c9a41c27adfd6a22a1fd7a4ef36e98639420c417f6ba54aa9"
+    },
+    {
+      "id": "WT_E147_I090",
+      "episode": 147,
+      "image_index": 90,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_84/1775797871327SnxG2_JPEG/17757978713136942_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0090.jpg?type=q90",
+      "local_file": "images/ep147_img090.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d26de11c1789d91f0a917f465cabc776943a4444ab3d42551df648032ef087da"
+    },
+    {
+      "id": "WT_E147_I095",
+      "episode": 147,
+      "image_index": 95,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_290/1775797868555nJAQv_JPEG/17757978684792364_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0095.jpg?type=q90",
+      "local_file": "images/ep147_img095.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "6e3761cca5881ebcfe2a7d4c7387878776dda360e2f34949fb7389c258daf05c"
+    },
+    {
+      "id": "WT_E147_I100",
+      "episode": 147,
+      "image_index": 100,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_65/1775797870084XkRys_JPEG/1775797870051335_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0100.jpg?type=q90",
+      "local_file": "images/ep147_img100.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "청랑족 푸른 귀·갈기"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "4be37fc918692378ff8b824752acaa7d3a198565fc2d1fa708f62e55b14f6082"
+    },
+    {
+      "id": "WT_E147_I110",
+      "episode": 147,
+      "image_index": 110,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_180/1775797868456a7TBJ_JPEG/17757978684323547_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0110.jpg?type=q90",
+      "local_file": "images/ep147_img110.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "37e1b93d0fef82fb7b4394c542392ed832707e784706bc9f00a6f2b15b7d480b"
+    },
+    {
+      "id": "WT_E147_I115",
+      "episode": 147,
+      "image_index": 115,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_182/1775797873941Qn1Id_JPEG/17757978738965095_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0115.jpg?type=q90",
+      "local_file": "images/ep147_img115.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b3538493978e9ee4c7f5f1be41ad59001f696ea0423b1b57d5311f427e39e4eb"
+    },
+    {
+      "id": "WT_E147_I120",
+      "episode": 147,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_281/17757978723856ECiy_JPEG/17757978723096606_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0120.jpg?type=q90",
+      "local_file": "images/ep147_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d8d9ee8f9e067c352e876b7d3ab7f80c5a577d3f8441728a7874de43157229cf"
+    },
+    {
+      "id": "WT_E014_I145",
+      "episode": 14,
+      "image_index": 145,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_101/1692827322394eeXMC_JPEG/1692827322343306__LICO_______0145.jpg?type=q90",
+      "local_file": "images/ep014_img145.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "be94c630c7ed8eab83a9f4662fa7ffa44914749b13246d309197d3e82b61803b"
+    },
+    {
+      "id": "WT_E014_I150",
+      "episode": 14,
+      "image_index": 150,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_259/1692827321422oeapC_JPEG/16928273213784053__LICO_______0150.jpg?type=q90",
+      "local_file": "images/ep014_img150.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "732a05d51665bf12d8e6a7f53638d1210483ccf9448948920def34f023b8f6e5"
+    },
+    {
+      "id": "WT_E014_I155",
+      "episode": 14,
+      "image_index": 155,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_96/1692827322396VbONl_JPEG/16928273223299224__LICO_______0155.jpg?type=q90",
+      "local_file": "images/ep014_img155.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "요정 망토·뾰족귀·긴 머리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "cf6e5a50b939fccc9c06cef5577fa8c54f1e9c989ce28a2378a50f5f6d96dff5"
+    },
+    {
+      "id": "WT_E014_I160",
+      "episode": 14,
+      "image_index": 160,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-14/viewer?title_no=5515&episode_no=14",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230824_14/1692827323339EgOYq_JPEG/16928273232956339__LICO_______0160.jpg?type=q90",
+      "local_file": "images/ep014_img160.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "요정 얼굴 변형"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "f87214f7c57d783a064bf3f3494c39c643b09f2cc0d6404363d22084696e5b02"
+    },
+    {
+      "id": "WT_E003_I006",
+      "episode": 3,
+      "image_index": 6,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_273/1698863541968YNmM5_JPEG/16988635419514155_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0006.jpg?type=q90",
+      "local_file": "images/ep003_img006.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "36a484bfbfc8930c0e38683be334aa3701874e5c38248cef102eed6791d10566"
+    },
+    {
+      "id": "WT_E003_I022",
+      "episode": 3,
+      "image_index": 22,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_63/1698863542461ahagR_JPEG/16988635424287647_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0022.jpg?type=q90",
+      "local_file": "images/ep003_img022.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "바바리안 허리천·맨다리·샌들"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "1558a8483766e94182d6b5065c622af0a1062413a6cbf523832a5e627ee42406"
+    },
+    {
+      "id": "WT_E003_I045",
+      "episode": 3,
+      "image_index": 45,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_300/1698863542638KESjg_JPEG/16988635426249931_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0045.jpg?type=q90",
+      "local_file": "images/ep003_img045.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e5284238806cd36c7b9402732d0829673fc8a3e6a39a7e6e30df53c8ecaccbd9"
+    },
+    {
+      "id": "WT_E003_I090",
+      "episode": 3,
+      "image_index": 90,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_190/1698863540507cQvzT_JPEG/16988635404865368_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0090.jpg?type=q90",
+      "local_file": "images/ep003_img090.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2342a55e0cfb7ae2d4d781c8f8c365ad9c9b5acb1542404766eda81f385ec5e1"
+    },
+    {
+      "id": "WT_E003_I135",
+      "episode": 3,
+      "image_index": 135,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-3/viewer?title_no=5515&episode_no=3",
+      "image_url": "https://webtoon-phinf.pstatic.net/20231102_45/1698863537591VoASM_JPEG/1698863537555354_Surviving_the_Game_as_a_Barbarian__Ep__3__final__0135.jpg?type=q90",
+      "local_file": "images/ep003_img135.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fef6c0f68de8b5d02228e9c603c7ffbcf31a377b400de1d18940c56b0c45f2d9"
+    },
+    {
+      "id": "WT_E017_I006",
+      "episode": 17,
+      "image_index": 6,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-17/viewer?title_no=5515&episode_no=17",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_39/16923863930306V2tF_JPEG/16923863929822312_Surviving_the_Game_as_a_Barbarian__Ep__17_0006.jpg?type=q90",
+      "local_file": "images/ep017_img006.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3613b0b8606b0a508858e0d803e586bd4037dcfbb7271911746f594bd1c8570f"
+    },
+    {
+      "id": "WT_E017_I022",
+      "episode": 17,
+      "image_index": 22,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-17/viewer?title_no=5515&episode_no=17",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_79/16923863904534YzgP_JPEG/16923863903733796_Surviving_the_Game_as_a_Barbarian__Ep__17_0022.jpg?type=q90",
+      "local_file": "images/ep017_img022.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ce3e6de6db05d47a1c8759dc1511c3a94635c77d4bad47fe1199eb07b8fb3c05"
+    },
+    {
+      "id": "WT_E017_I046",
+      "episode": 17,
+      "image_index": 46,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-17/viewer?title_no=5515&episode_no=17",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_33/1692386384561do7Qi_JPEG/16923863843851566_Surviving_the_Game_as_a_Barbarian__Ep__17_0046.jpg?type=q90",
+      "local_file": "images/ep017_img046.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "80f905ee0831ae5f84d88efbc47f7f6cbb1872775e0510a837268d0ba8535d16"
+    },
+    {
+      "id": "WT_E017_I092",
+      "episode": 17,
+      "image_index": 92,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-17/viewer?title_no=5515&episode_no=17",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_76/1692386390868j8Ra5_JPEG/16923863908164877_Surviving_the_Game_as_a_Barbarian__Ep__17_0092.jpg?type=q90",
+      "local_file": "images/ep017_img092.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "fb01caca10cdf7d37bfb6971304d13fdb35f52ae76f0f4ea4659e71f92d7c10d"
+    },
+    {
+      "id": "WT_E017_I137",
+      "episode": 17,
+      "image_index": 137,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/episode-17/viewer?title_no=5515&episode_no=17",
+      "image_url": "https://webtoon-phinf.pstatic.net/20230819_239/1692386387676D6uz4_JPEG/16923863876163603_Surviving_the_Game_as_a_Barbarian__Ep__17_0137.jpg?type=q90",
+      "local_file": "images/ep017_img137.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "d006ca1ee4b8245998da1e051c2a63de3054a4c7e49480c1f52443ca866a7f85"
+    },
+    {
+      "id": "WT_E060_I005",
+      "episode": 60,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_91/1725471040239BhnFB_JPEG/17254710402183198_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fi.jpg?type=q90",
+      "local_file": "images/ep060_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "a3712241925d5123bc1c3c92743898f43af55b06e99169800a06dc147982a68c"
+    },
+    {
+      "id": "WT_E060_I020",
+      "episode": 60,
+      "image_index": 20,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_56/1725471038965BYTj4_JPEG/172547103893572_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fina.jpg?type=q90",
+      "local_file": "images/ep060_img020.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "cab15334aa1a7dac7f74e93df8e710f0f3a23bf0829ee31fb791f6b92b9c2163"
+    },
+    {
+      "id": "WT_E060_I041",
+      "episode": 60,
+      "image_index": 41,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_165/1725471032189LjgMs_JPEG/17254710321317937_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fi.jpg?type=q90",
+      "local_file": "images/ep060_img041.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "인간형 긴 머리·소매"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "2bcf52af8e076fc577716f425acf924274835f5a5537ebbc6e5ff4bdaf62ac8a"
+    },
+    {
+      "id": "WT_E060_I081",
+      "episode": 60,
+      "image_index": 81,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_110/1725471034736sNtkT_JPEG/17254710346302213_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fi.jpg?type=q90",
+      "local_file": "images/ep060_img081.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e98231cfb7cd8d1b1a8a7aa5f052d2e9d826f304cd02a4b4f7c05a0a649bdb66"
+    },
+    {
+      "id": "WT_E060_I121",
+      "episode": 60,
+      "image_index": 121,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-60-a-wonderful-day/viewer?title_no=5515&episode_no=60",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_61/1725471032207Npx3Y_JPEG/17254710321541227_Surviving_the_Game_as_a_Barbarian_Ep__60_-_A_Wonderful_Day__fi.jpg?type=q90",
+      "local_file": "images/ep060_img121.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "e6c41df751605e5b1a963153dc4f0d1edca4a8981c9aa6bec0c47b1d460daeee"
+    },
+    {
+      "id": "WT_E062_I005",
+      "episode": 62,
+      "image_index": 5,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_276/1725471173942rzP4i_JPEG/17254711738769727_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img005.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "라프도니아 석조 거리"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "396cddfc7b590c8823b37d9d495e4d1a65e18c0989a50834a20ee2668543acca"
+    },
+    {
+      "id": "WT_E062_I020",
+      "episode": 62,
+      "image_index": 20,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_286/1725471172851wFW2s_JPEG/17254711728216190_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img020.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "023a52033a8eb8b287900b5b3c6a8669e69b11699ed815afbbe9edfa8ebfec20"
+    },
+    {
+      "id": "WT_E062_I040",
+      "episode": 62,
+      "image_index": 40,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_260/1725471175749ArBNY_JPEG/17254711756928380_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img040.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "ea32e1da550477a4ba899482457ba6825c55280c3dc73de8b0eff99880920f5b"
+    },
+    {
+      "id": "WT_E062_I080",
+      "episode": 62,
+      "image_index": 80,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_242/1725471177749MS20z_JPEG/17254711777057371_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img080.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "탐험 파티의 견갑·옷·가방"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "3c0c2d8d75dbc86f9e89fb189a1c7f3d48bbf0ed76813a76befe1b2ae778e675"
+    },
+    {
+      "id": "WT_E062_I120",
+      "episode": 62,
+      "image_index": 120,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s2-ep-62-dimensional-collapse/viewer?title_no=5515&episode_no=62",
+      "image_url": "https://webtoon-phinf.pstatic.net/20240905_206/1725471175981XCwuf_JPEG/17254711759353376_Surviving_the_Game_as_a_Barbarian_Ep__62_-_Dimensional_Collaps.jpg?type=q90",
+      "local_file": "images/ep062_img120.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "평상복과 긴 머리 변형"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "dc56c7368bd4f48f17c4fa291017bf8d90bec3e7ea8b221067fcbfe97373ab7c"
+    },
+    {
+      "id": "WT_E147_I101",
+      "episode": 147,
+      "image_index": 101,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_200/1775797870367TBJpR_JPEG/17757978703183186_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0101.jpg?type=q90",
+      "local_file": "images/ep147_img101.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "screened_not_selected_dialogue_or_low_relevance",
+      "observations": [],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "bb0f3bb52459c0cab8b1c41a884b10eba12565446b1b08f06e7fb9915d585dea"
+    },
+    {
+      "id": "WT_E147_I102",
+      "episode": 147,
+      "image_index": 102,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_69/1775797871858CDI9t_JPEG/17757978717707975_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0102.jpg?type=q90",
+      "local_file": "images/ep147_img102.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "미궁 숲·풀 군락·석지"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "b3b1148ae2b1da2badbefe1e2efb55556954648e9cbda47a7e8fbd513bc1768c"
+    },
+    {
+      "id": "WT_E147_I103",
+      "episode": 147,
+      "image_index": 103,
+      "source_page": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/s3-ep-147-acquaintance/viewer?title_no=5515&episode_no=147",
+      "image_url": "https://webtoon-phinf.pstatic.net/20260410_52/1775797872165NRtR4_JPEG/1775797872110305_Surviving_the_Game_as_a_Barbarian_Ep__147_-_Acquaintance_0103.jpg?type=q90",
+      "local_file": "images/ep147_img103.jpg",
+      "source_type": "official_webtoon_public_episode",
+      "review": "selected_visual_reference",
+      "observations": [
+        "후드와 넓은 소매"
+      ],
+      "dimensions": [
+        800,
+        1280
+      ],
+      "sha256": "003d315e65c093ac9b10156ec303f851bb2843ac400b8d8472f403bf7280f5bf"
+    }
+  ],
+  "errors": []
+}

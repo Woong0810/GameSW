@@ -1,0 +1,1849 @@
+{
+  "schema_version": 2,
+  "asset_namespace": "rafdonia_lowpoly_v002",
+  "note": "Art sample IDs, not simulation NPC IDs. 0 means absent. Resolve slot + index via part_catalog, never glTF mesh array positions. All parts share feet-space origin. scale_xyz uses Blender XYZ; glTF XYZ is [x,z,y]. No runtime implementation.",
+  "examples": [
+    {
+      "npc_id": "NPC_SAMPLE_001",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 1,
+        "upper": 2,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_002",
+      "appearance_index": 1,
+      "ancestry": "Barbarian",
+      "label_ko": "바바리안 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 2,
+        "hair": 1,
+        "upper": 20,
+        "lower": 5,
+        "hands": 1,
+        "feet": 4,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.341667,
+        1.341667,
+        1.166667
+      ],
+      "nominal_height_m": 2.1,
+      "engine_race_value": 1,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E103_I175"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_003",
+      "appearance_index": 2,
+      "ancestry": "Dwarf",
+      "label_ko": "드워프 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 3,
+        "hair": 0,
+        "upper": 15,
+        "lower": 3,
+        "hands": 1,
+        "feet": 3,
+        "accessory": 1,
+        "headwear": 1,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        0.956667,
+        0.956667,
+        0.777778
+      ],
+      "nominal_height_m": 1.4,
+      "engine_race_value": 2,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I133"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_004",
+      "appearance_index": 3,
+      "ancestry": "Elf",
+      "label_ko": "요정 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 4,
+        "hair": 10,
+        "upper": 21,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        0.9,
+        0.9,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 3,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_005",
+      "appearance_index": 4,
+      "ancestry": "RedCat",
+      "label_ko": "적묘족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 5,
+        "hair": 6,
+        "upper": 22,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 1
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        0.952778,
+        0.952778,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_006",
+      "appearance_index": 5,
+      "ancestry": "BlackBear",
+      "label_ko": "흑곰족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 6,
+        "hair": 7,
+        "upper": 23,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.288889,
+        1.288889,
+        1.111111
+      ],
+      "nominal_height_m": 2.0,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_007",
+      "appearance_index": 6,
+      "ancestry": "BlueWolf",
+      "label_ko": "청랑족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 7,
+        "hair": 8,
+        "upper": 2,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.068889,
+        1.068889,
+        1.027778
+      ],
+      "nominal_height_m": 1.85,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 2,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_008",
+      "appearance_index": 7,
+      "ancestry": "WhiteRabbit",
+      "label_ko": "백토족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 8,
+        "hair": 9,
+        "upper": 2,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        0.913889,
+        0.913889,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 3,
+      "skin_palette_index": 1,
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_009",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 상인",
+      "occupation_key": "Merchant",
+      "engine_occupation_value": 1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 2,
+        "upper": 3,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 2,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_010",
+      "appearance_index": 2,
+      "ancestry": "Dwarf",
+      "label_ko": "드워프 대장장이",
+      "occupation_key": "Blacksmith",
+      "engine_occupation_value": 2,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 3,
+        "hair": 5,
+        "upper": 4,
+        "lower": 2,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 3,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        0.956667,
+        0.956667,
+        0.777778
+      ],
+      "nominal_height_m": 1.4,
+      "engine_race_value": 2,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I133"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_011",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 연금술사",
+      "occupation_key": "Alchemist",
+      "engine_occupation_value": 3,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 5,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 4,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_012",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 감정사",
+      "occupation_key": "Appraiser",
+      "engine_occupation_value": 4,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 5,
+        "upper": 6,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 5,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_013",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 여관 운영자",
+      "occupation_key": "Innkeeper",
+      "engine_occupation_value": 5,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 1,
+        "upper": 7,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 6,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_014",
+      "appearance_index": 4,
+      "ancestry": "RedCat",
+      "label_ko": "적묘족 여관 운영자",
+      "occupation_key": "Innkeeper",
+      "engine_occupation_value": 5,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 5,
+        "hair": 6,
+        "upper": 7,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 6,
+        "headwear": 0,
+        "tail": 1
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        0.952778,
+        0.952778,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_015",
+      "appearance_index": 5,
+      "ancestry": "BlackBear",
+      "label_ko": "흑곰족 여관 운영자",
+      "occupation_key": "Innkeeper",
+      "engine_occupation_value": 5,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 6,
+        "hair": 7,
+        "upper": 7,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 6,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        1.288889,
+        1.288889,
+        1.111111
+      ],
+      "nominal_height_m": 2.0,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_016",
+      "appearance_index": 6,
+      "ancestry": "BlueWolf",
+      "label_ko": "청랑족 여관 운영자",
+      "occupation_key": "Innkeeper",
+      "engine_occupation_value": 5,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 7,
+        "hair": 8,
+        "upper": 7,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 6,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.068889,
+        1.068889,
+        1.027778
+      ],
+      "nominal_height_m": 1.85,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 2,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_017",
+      "appearance_index": 7,
+      "ancestry": "WhiteRabbit",
+      "label_ko": "백토족 여관 운영자",
+      "occupation_key": "Innkeeper",
+      "engine_occupation_value": 5,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 8,
+        "hair": 9,
+        "upper": 7,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 6,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        0.913889,
+        0.913889,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 3,
+      "skin_palette_index": 1,
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_018",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 요리사",
+      "occupation_key": "Cook",
+      "engine_occupation_value": 6,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 2,
+        "upper": 8,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 7,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_019",
+      "appearance_index": 4,
+      "ancestry": "RedCat",
+      "label_ko": "적묘족 요리사",
+      "occupation_key": "Cook",
+      "engine_occupation_value": 6,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 5,
+        "hair": 6,
+        "upper": 8,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 7,
+        "headwear": 0,
+        "tail": 1
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        0.952778,
+        0.952778,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_020",
+      "appearance_index": 5,
+      "ancestry": "BlackBear",
+      "label_ko": "흑곰족 요리사",
+      "occupation_key": "Cook",
+      "engine_occupation_value": 6,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 6,
+        "hair": 7,
+        "upper": 8,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 7,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.288889,
+        1.288889,
+        1.111111
+      ],
+      "nominal_height_m": 2.0,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_021",
+      "appearance_index": 6,
+      "ancestry": "BlueWolf",
+      "label_ko": "청랑족 요리사",
+      "occupation_key": "Cook",
+      "engine_occupation_value": 6,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 7,
+        "hair": 8,
+        "upper": 8,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 7,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.068889,
+        1.068889,
+        1.027778
+      ],
+      "nominal_height_m": 1.85,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 2,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_022",
+      "appearance_index": 7,
+      "ancestry": "WhiteRabbit",
+      "label_ko": "백토족 요리사",
+      "occupation_key": "Cook",
+      "engine_occupation_value": 6,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 8,
+        "hair": 9,
+        "upper": 8,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 7,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        0.913889,
+        0.913889,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 3,
+      "skin_palette_index": 1,
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_023",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 행정 사무관",
+      "occupation_key": "Administrator",
+      "engine_occupation_value": 7,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 3,
+        "upper": 9,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 8,
+        "headwear": 5,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_024",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 길드 사무원",
+      "occupation_key": "GuildClerk",
+      "engine_occupation_value": 8,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 10,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 9,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_025",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 길드 조사관",
+      "occupation_key": "Investigator",
+      "engine_occupation_value": 9,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 5,
+        "upper": 11,
+        "lower": 2,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 10,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_026",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 법관",
+      "occupation_key": "Judge",
+      "engine_occupation_value": 10,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 1,
+        "upper": 12,
+        "lower": 4,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 11,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_027",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 신관",
+      "occupation_key": "Priest",
+      "engine_occupation_value": 11,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 2,
+        "upper": 13,
+        "lower": 4,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 12,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_028",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 마법사",
+      "occupation_key": "Mage",
+      "engine_occupation_value": 12,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 14,
+        "lower": 4,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 13,
+        "headwear": 3,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_029",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 성기사",
+      "occupation_key": "Paladin",
+      "engine_occupation_value": 13,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 0,
+        "upper": 15,
+        "lower": 3,
+        "hands": 1,
+        "feet": 3,
+        "accessory": 14,
+        "headwear": 2,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_030",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 경비병",
+      "occupation_key": "Guard",
+      "engine_occupation_value": null,
+      "legacy_service_key": "Guard",
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 0,
+        "upper": 16,
+        "lower": 3,
+        "hands": 1,
+        "feet": 3,
+        "accessory": 15,
+        "headwear": 2,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_031",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 마부",
+      "occupation_key": "Coachman",
+      "engine_occupation_value": null,
+      "legacy_service_key": "Coachman",
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 1,
+        "upper": 17,
+        "lower": 1,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 16,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_032",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 매표원",
+      "occupation_key": "TicketClerk",
+      "engine_occupation_value": null,
+      "legacy_service_key": "TicketClerk",
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 2,
+        "upper": 18,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 17,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_033",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 환전 담당",
+      "occupation_key": "Exchanger",
+      "engine_occupation_value": null,
+      "legacy_service_key": "Exchanger",
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 3,
+        "upper": 19,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 18,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_034",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_035",
+      "appearance_index": 2,
+      "ancestry": "Dwarf",
+      "label_ko": "드워프 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 3,
+        "hair": 1,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        0.956667,
+        0.956667,
+        0.777778
+      ],
+      "nominal_height_m": 1.4,
+      "engine_race_value": 2,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I133"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_036",
+      "appearance_index": 3,
+      "ancestry": "Elf",
+      "label_ko": "요정 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 4,
+        "hair": 2,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        0.9,
+        0.9,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 3,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_037",
+      "appearance_index": 4,
+      "ancestry": "RedCat",
+      "label_ko": "적묘족 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 5,
+        "hair": 6,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 1
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        0.952778,
+        0.952778,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_038",
+      "appearance_index": 5,
+      "ancestry": "BlackBear",
+      "label_ko": "흑곰족 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 6,
+        "hair": 7,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.288889,
+        1.288889,
+        1.111111
+      ],
+      "nominal_height_m": 2.0,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_039",
+      "appearance_index": 6,
+      "ancestry": "BlueWolf",
+      "label_ko": "청랑족 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 7,
+        "hair": 8,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.068889,
+        1.068889,
+        1.027778
+      ],
+      "nominal_height_m": 1.85,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 2,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_SAMPLE_040",
+      "appearance_index": 7,
+      "ancestry": "WhiteRabbit",
+      "label_ko": "백토족 일반 행인",
+      "occupation_key": "Passerby",
+      "engine_occupation_value": -1,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 8,
+        "hair": 9,
+        "upper": 1,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 0,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        0.913889,
+        0.913889,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 3,
+      "skin_palette_index": 1,
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "npc_id": "NPC_IDENTITY_001",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 탐험가 개체 1",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 1,
+        "upper": 2,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_IDENTITY_002",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 탐험가 개체 2",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 2,
+        "upper": 2,
+        "lower": 2,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 2,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_IDENTITY_003",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 탐험가 개체 3",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 3,
+        "upper": 2,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    },
+    {
+      "npc_id": "NPC_IDENTITY_004",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "인간 탐험가 개체 4",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 2,
+        "lower": 2,
+        "hands": 1,
+        "feet": 2,
+        "accessory": 2,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation"
+    }
+  ],
+  "reference_studies": [
+    {
+      "npc_id": "REF_BARB",
+      "appearance_index": 1,
+      "ancestry": "Barbarian",
+      "label_ko": "바바리안 전사",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 2,
+        "hair": 1,
+        "upper": 20,
+        "lower": 5,
+        "hands": 1,
+        "feet": 4,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.341667,
+        1.341667,
+        1.166667
+      ],
+      "nominal_height_m": 2.1,
+      "engine_race_value": 1,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E103_I175"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_AINAR",
+      "appearance_index": 1,
+      "ancestry": "Barbarian",
+      "label_ko": "땋은 머리 전사",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 2,
+        "hair": 4,
+        "upper": 20,
+        "lower": 5,
+        "hands": 1,
+        "feet": 4,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 1,
+      "scale_xyz": [
+        1.341667,
+        1.341667,
+        1.166667
+      ],
+      "nominal_height_m": 2.1,
+      "engine_race_value": 1,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E103_I175"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_ELF",
+      "appearance_index": 3,
+      "ancestry": "Elf",
+      "label_ko": "요정 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 4,
+        "hair": 10,
+        "upper": 21,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 3,
+      "scale_xyz": [
+        0.9,
+        0.9,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 3,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_DWARF",
+      "appearance_index": 2,
+      "ancestry": "Dwarf",
+      "label_ko": "금속 투구 드워프",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 3,
+        "hair": 0,
+        "upper": 15,
+        "lower": 3,
+        "hands": 1,
+        "feet": 3,
+        "accessory": 1,
+        "headwear": 1,
+        "tail": 0
+      },
+      "palette_index": 2,
+      "scale_xyz": [
+        0.956667,
+        0.956667,
+        0.777778
+      ],
+      "nominal_height_m": 1.4,
+      "engine_race_value": 2,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I133"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_CAT",
+      "appearance_index": 4,
+      "ancestry": "RedCat",
+      "label_ko": "적묘족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 5,
+        "hair": 6,
+        "upper": 22,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 1
+      },
+      "palette_index": 4,
+      "scale_xyz": [
+        0.952778,
+        0.952778,
+        0.972222
+      ],
+      "nominal_height_m": 1.75,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "skin_palette_index": 1,
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_BEAR",
+      "appearance_index": 5,
+      "ancestry": "BlackBear",
+      "label_ko": "흑곰족 탐험가",
+      "occupation_key": "Explorer",
+      "engine_occupation_value": 0,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 6,
+        "hair": 7,
+        "upper": 23,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 1,
+        "headwear": 0,
+        "tail": 0
+      },
+      "palette_index": 5,
+      "scale_xyz": [
+        1.288889,
+        1.288889,
+        1.111111
+      ],
+      "nominal_height_m": 2.0,
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_MAGE",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "넓은 챙 마법사",
+      "occupation_key": "Mage",
+      "engine_occupation_value": 12,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 4,
+        "upper": 24,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 13,
+        "headwear": 3,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    },
+    {
+      "npc_id": "REF_SCHOLAR",
+      "appearance_index": 0,
+      "ancestry": "Human",
+      "label_ko": "남색 겹옷 마법사",
+      "occupation_key": "Mage",
+      "engine_occupation_value": 12,
+      "legacy_service_key": null,
+      "gender_presentation": "unrestricted",
+      "parts": {
+        "head": 1,
+        "hair": 3,
+        "upper": 14,
+        "lower": 1,
+        "hands": 1,
+        "feet": 1,
+        "accessory": 13,
+        "headwear": 5,
+        "tail": 0
+      },
+      "palette_index": 0,
+      "scale_xyz": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nominal_height_m": 1.8,
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "skin_palette_index": 0,
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_adaptation",
+      "reference_study": true
+    }
+  ]
+}

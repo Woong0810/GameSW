@@ -1,0 +1,17 @@
+{
+  "errors": [],
+  "npc_part_meshes": 58,
+  "environment_meshes": 46,
+  "sample_npcs": 44,
+  "npc_triangles_min": 1154,
+  "npc_triangles_max": 1868,
+  "shared_geometry_policy": "One authoring mesh per slot/index; review-only tint copies excluded from exports",
+  "game_build_run": false,
+  "engine_files_modified": false,
+  "head_to_body_units": 3,
+  "nominal_height_m": 1.8,
+  "roof_override": "wood_shingles_for_ordinary_buildings",
+  "export_geometry_check": "passed",
+  "source_reopen_check": "104 named source meshes and 7 review scenes verified",
+  "visual_cleanup": "Temple nave coplanar facade removed"
+}

@@ -1,0 +1,88 @@
+﻿slot_index,slot,index,object_name,mesh_name,file,label_ko,triangles
+0,head,1,NPC_HEAD_001_Human,NPC_HEAD_001_Human,parts/NPC_HEAD_001_Human.glb,인간,420
+0,head,2,NPC_HEAD_002_Barbarian,NPC_HEAD_002_Barbarian,parts/NPC_HEAD_002_Barbarian.glb,바바리안,420
+0,head,3,NPC_HEAD_003_Dwarf,NPC_HEAD_003_Dwarf,parts/NPC_HEAD_003_Dwarf.glb,드워프,668
+0,head,4,NPC_HEAD_004_Elf,NPC_HEAD_004_Elf,parts/NPC_HEAD_004_Elf.glb,요정,388
+0,head,5,NPC_HEAD_005_RedCat,NPC_HEAD_005_RedCat,parts/NPC_HEAD_005_RedCat.glb,적묘족,390
+0,head,6,NPC_HEAD_006_BlackBear,NPC_HEAD_006_BlackBear,parts/NPC_HEAD_006_BlackBear.glb,흑곰족,780
+0,head,7,NPC_HEAD_007_BlueWolf,NPC_HEAD_007_BlueWolf,parts/NPC_HEAD_007_BlueWolf.glb,청랑족,390
+0,head,8,NPC_HEAD_008_WhiteRabbit,NPC_HEAD_008_WhiteRabbit,parts/NPC_HEAD_008_WhiteRabbit.glb,백토족,700
+1,hair,1,NPC_HAIR_001_Cropped,NPC_HAIR_001_Cropped,parts/NPC_HAIR_001_Cropped.glb,짧은 층 머리,252
+1,hair,2,NPC_HAIR_002_Swept,NPC_HAIR_002_Swept,parts/NPC_HAIR_002_Swept.glb,넘긴 머리,252
+1,hair,3,NPC_HAIR_003_Bob,NPC_HAIR_003_Bob,parts/NPC_HAIR_003_Bob.glb,단발,492
+1,hair,4,NPC_HAIR_004_Braid,NPC_HAIR_004_Braid,parts/NPC_HAIR_004_Braid.glb,두 줄 땋은 긴 머리,1212
+1,hair,5,NPC_HAIR_005_ShavedCrest,NPC_HAIR_005_ShavedCrest,parts/NPC_HAIR_005_ShavedCrest.glb,짧은 전사 머리,252
+1,hair,6,NPC_HAIR_006_RedCatWaves,NPC_HAIR_006_RedCatWaves,parts/NPC_HAIR_006_RedCatWaves.glb,적묘족 물결 머리,492
+1,hair,7,NPC_HAIR_007_BearSwept,NPC_HAIR_007_BearSwept,parts/NPC_HAIR_007_BearSwept.glb,흑곰족 뒤로 넘긴 머리,252
+1,hair,8,NPC_HAIR_008_WolfMane,NPC_HAIR_008_WolfMane,parts/NPC_HAIR_008_WolfMane.glb,청랑족 갈기 머리,492
+1,hair,9,NPC_HAIR_009_RabbitBob,NPC_HAIR_009_RabbitBob,parts/NPC_HAIR_009_RabbitBob.glb,백토족 임시 단발,492
+1,hair,10,NPC_HAIR_010_LongElven,NPC_HAIR_010_LongElven,parts/NPC_HAIR_010_LongElven.glb,긴 요정 머리,412
+2,upper,1,NPC_UPPER_001_Plain,NPC_UPPER_001_Plain,parts/NPC_UPPER_001_Plain.glb,평상복,360
+2,upper,2,NPC_UPPER_002_Explorer,NPC_UPPER_002_Explorer,parts/NPC_UPPER_002_Explorer.glb,탐험가 가죽 상의,476
+2,upper,3,NPC_UPPER_003_Merchant,NPC_UPPER_003_Merchant,parts/NPC_UPPER_003_Merchant.glb,상인 겹옷,508
+2,upper,4,NPC_UPPER_004_Smith,NPC_UPPER_004_Smith,parts/NPC_UPPER_004_Smith.glb,대장장이 가죽 앞치마,448
+2,upper,5,NPC_UPPER_005_Alchemist,NPC_UPPER_005_Alchemist,parts/NPC_UPPER_005_Alchemist.glb,연금술사 작업복,444
+2,upper,6,NPC_UPPER_006_Appraiser,NPC_UPPER_006_Appraiser,parts/NPC_UPPER_006_Appraiser.glb,감정사 겹옷,508
+2,upper,7,NPC_UPPER_007_Innkeeper,NPC_UPPER_007_Innkeeper,parts/NPC_UPPER_007_Innkeeper.glb,여관 운영자 앞치마,448
+2,upper,8,NPC_UPPER_008_Cook,NPC_UPPER_008_Cook,parts/NPC_UPPER_008_Cook.glb,요리사 앞치마,448
+2,upper,9,NPC_UPPER_009_Administrator,NPC_UPPER_009_Administrator,parts/NPC_UPPER_009_Administrator.glb,행정 사무관 긴 상의,508
+2,upper,10,NPC_UPPER_010_GuildClerk,NPC_UPPER_010_GuildClerk,parts/NPC_UPPER_010_GuildClerk.glb,길드 사무원 상의,508
+2,upper,11,NPC_UPPER_011_Investigator,NPC_UPPER_011_Investigator,parts/NPC_UPPER_011_Investigator.glb,길드 조사관 외투,444
+2,upper,12,NPC_UPPER_012_Judge,NPC_UPPER_012_Judge,parts/NPC_UPPER_012_Judge.glb,법관 법복,456
+2,upper,13,NPC_UPPER_013_Priest,NPC_UPPER_013_Priest,parts/NPC_UPPER_013_Priest.glb,신관 예복,456
+2,upper,14,NPC_UPPER_014_Mage,NPC_UPPER_014_Mage,parts/NPC_UPPER_014_Mage.glb,마법사 로브,456
+2,upper,15,NPC_UPPER_015_Paladin,NPC_UPPER_015_Paladin,parts/NPC_UPPER_015_Paladin.glb,성기사 갑옷,764
+2,upper,16,NPC_UPPER_016_Guard,NPC_UPPER_016_Guard,parts/NPC_UPPER_016_Guard.glb,경비 갑옷,764
+2,upper,17,NPC_UPPER_017_Coachman,NPC_UPPER_017_Coachman,parts/NPC_UPPER_017_Coachman.glb,마부 조끼,508
+2,upper,18,NPC_UPPER_018_TicketClerk,NPC_UPPER_018_TicketClerk,parts/NPC_UPPER_018_TicketClerk.glb,매표원 조끼,508
+2,upper,19,NPC_UPPER_019_Exchanger,NPC_UPPER_019_Exchanger,parts/NPC_UPPER_019_Exchanger.glb,환전 담당 겹옷,508
+2,upper,20,NPC_UPPER_020_BarbarianHarness,NPC_UPPER_020_BarbarianHarness,parts/NPC_UPPER_020_BarbarianHarness.glb,바바리안 문신·교차 가죽띠,1340
+2,upper,21,NPC_UPPER_021_ElvenTravel,NPC_UPPER_021_ElvenTravel,parts/NPC_UPPER_021_ElvenTravel.glb,요정 망토·레이스업 여행복,500
+2,upper,22,NPC_UPPER_022_LacedLeather,NPC_UPPER_022_LacedLeather,parts/NPC_UPPER_022_LacedLeather.glb,레이스업 가죽 겹옷,568
+2,upper,23,NPC_UPPER_023_BearTravelArmor,NPC_UPPER_023_BearTravelArmor,parts/NPC_UPPER_023_BearTravelArmor.glb,가죽·금속 혼합 갑옷과 목도리,801
+2,upper,24,NPC_UPPER_024_RoseMageMantle,NPC_UPPER_024_RoseMageMantle,parts/NPC_UPPER_024_RoseMageMantle.glb,넓은 소매와 장식이 있는 마법 겹옷,494
+3,lower,1,NPC_LOWER_001_Trousers,NPC_LOWER_001_Trousers,parts/NPC_LOWER_001_Trousers.glb,기본 바지,100
+3,lower,2,NPC_LOWER_002_Padded,NPC_LOWER_002_Padded,parts/NPC_LOWER_002_Padded.glb,누비 바지,172
+3,lower,3,NPC_LOWER_003_Greaves,NPC_LOWER_003_Greaves,parts/NPC_LOWER_003_Greaves.glb,금속 정강이,188
+3,lower,4,NPC_LOWER_004_RobeUndersuit,NPC_LOWER_004_RobeUndersuit,parts/NPC_LOWER_004_RobeUndersuit.glb,로브 안쪽 바지,100
+3,lower,5,NPC_LOWER_005_BarbarianWrap,NPC_LOWER_005_BarbarianWrap,parts/NPC_LOWER_005_BarbarianWrap.glb,허리천·맨다리,140
+4,hands,1,NPC_HANDS_001_Neutral,NPC_HANDS_001_Neutral,parts/NPC_HANDS_001_Neutral.glb,공통 손,160
+5,feet,1,NPC_FEET_001_Boots,NPC_FEET_001_Boots,parts/NPC_FEET_001_Boots.glb,가죽 장화,232
+5,feet,2,NPC_FEET_002_WorkBoots,NPC_FEET_002_WorkBoots,parts/NPC_FEET_002_WorkBoots.glb,작업 장화,232
+5,feet,3,NPC_FEET_003_ArmoredBoots,NPC_FEET_003_ArmoredBoots,parts/NPC_FEET_003_ArmoredBoots.glb,철제 장화,232
+5,feet,4,NPC_FEET_004_Sandals,NPC_FEET_004_Sandals,parts/NPC_FEET_004_Sandals.glb,가죽 샌들,120
+6,accessory,1,NPC_ACCESSORY_001_Satchel,NPC_ACCESSORY_001_Satchel,parts/NPC_ACCESSORY_001_Satchel.glb,탐험 배낭,96
+6,accessory,2,NPC_ACCESSORY_002_CoinPouch,NPC_ACCESSORY_002_CoinPouch,parts/NPC_ACCESSORY_002_CoinPouch.glb,상인 주머니,80
+6,accessory,3,NPC_ACCESSORY_003_SmithHammer,NPC_ACCESSORY_003_SmithHammer,parts/NPC_ACCESSORY_003_SmithHammer.glb,대장장이 망치,64
+6,accessory,4,NPC_ACCESSORY_004_Vials,NPC_ACCESSORY_004_Vials,parts/NPC_ACCESSORY_004_Vials.glb,연금 약병,192
+6,accessory,5,NPC_ACCESSORY_005_Lens,NPC_ACCESSORY_005_Lens,parts/NPC_ACCESSORY_005_Lens.glb,감정 렌즈,88
+6,accessory,6,NPC_ACCESSORY_006_Keys,NPC_ACCESSORY_006_Keys,parts/NPC_ACCESSORY_006_Keys.glb,여관 열쇠,176
+6,accessory,7,NPC_ACCESSORY_007_Ladle,NPC_ACCESSORY_007_Ladle,parts/NPC_ACCESSORY_007_Ladle.glb,요리 국자,100
+6,accessory,8,NPC_ACCESSORY_008_Scrolls,NPC_ACCESSORY_008_Scrolls,parts/NPC_ACCESSORY_008_Scrolls.glb,행정 두루마리,168
+6,accessory,9,NPC_ACCESSORY_009_Ledger,NPC_ACCESSORY_009_Ledger,parts/NPC_ACCESSORY_009_Ledger.glb,길드 장부,100
+6,accessory,10,NPC_ACCESSORY_010_Casebook,NPC_ACCESSORY_010_Casebook,parts/NPC_ACCESSORY_010_Casebook.glb,조사관 기록집,100
+6,accessory,11,NPC_ACCESSORY_011_LawBook,NPC_ACCESSORY_011_LawBook,parts/NPC_ACCESSORY_011_LawBook.glb,법전,100
+6,accessory,12,NPC_ACCESSORY_012_PrayerBook,NPC_ACCESSORY_012_PrayerBook,parts/NPC_ACCESSORY_012_PrayerBook.glb,신관 예식서,100
+6,accessory,13,NPC_ACCESSORY_013_ArcaneBook,NPC_ACCESSORY_013_ArcaneBook,parts/NPC_ACCESSORY_013_ArcaneBook.glb,마법 연구서,100
+6,accessory,14,NPC_ACCESSORY_014_TempleShield,NPC_ACCESSORY_014_TempleShield,parts/NPC_ACCESSORY_014_TempleShield.glb,성기사 방패,28
+6,accessory,15,NPC_ACCESSORY_015_GuardShield,NPC_ACCESSORY_015_GuardShield,parts/NPC_ACCESSORY_015_GuardShield.glb,경비 방패,28
+6,accessory,16,NPC_ACCESSORY_016_Reins,NPC_ACCESSORY_016_Reins,parts/NPC_ACCESSORY_016_Reins.glb,마부 고삐,32
+6,accessory,17,NPC_ACCESSORY_017_Tickets,NPC_ACCESSORY_017_Tickets,parts/NPC_ACCESSORY_017_Tickets.glb,매표 표 묶음,168
+6,accessory,18,NPC_ACCESSORY_018_Scales,NPC_ACCESSORY_018_Scales,parts/NPC_ACCESSORY_018_Scales.glb,환전 저울,120
+7,headwear,1,NPC_HEADWEAR_001_DwarfHelm,NPC_HEADWEAR_001_DwarfHelm,parts/NPC_HEADWEAR_001_DwarfHelm.glb,드워프 둥근 금속 투구,384
+7,headwear,2,NPC_HEADWEAR_002_OpenHelm,NPC_HEADWEAR_002_OpenHelm,parts/NPC_HEADWEAR_002_OpenHelm.glb,코받침·뺨가리개 투구,224
+7,headwear,3,NPC_HEADWEAR_003_WideMageHat,NPC_HEADWEAR_003_WideMageHat,parts/NPC_HEADWEAR_003_WideMageHat.glb,넓은 챙 마법사 모자,160
+7,headwear,4,NPC_HEADWEAR_004_WorkerCap,NPC_HEADWEAR_004_WorkerCap,parts/NPC_HEADWEAR_004_WorkerCap.glb,천 작업 모자,56
+7,headwear,5,NPC_HEADWEAR_005_Spectacles,NPC_HEADWEAR_005_Spectacles,parts/NPC_HEADWEAR_005_Spectacles.glb,둥근 안경,300
+8,tail,1,NPC_TAIL_001_CatTail,NPC_TAIL_001_CatTail,parts/NPC_TAIL_001_CatTail.glb,적묘족 꼬리,200
+0,head,9,NPC_HEAD_009_HumanFemale,NPC_HEAD_009_HumanFemale,parts/NPC_HEAD_009_HumanFemale.glb,인간 여성 머리,420
+0,head,10,NPC_HEAD_010_BarbarianFemale,NPC_HEAD_010_BarbarianFemale,parts/NPC_HEAD_010_BarbarianFemale.glb,바바리안 여성 머리,420
+0,head,11,NPC_HEAD_011_DwarfFemale,NPC_HEAD_011_DwarfFemale,parts/NPC_HEAD_011_DwarfFemale.glb,드워프 여성 머리,420
+0,head,12,NPC_HEAD_012_ElfFemale,NPC_HEAD_012_ElfFemale,parts/NPC_HEAD_012_ElfFemale.glb,요정 여성 머리,388
+0,head,13,NPC_HEAD_013_RedCatFemale,NPC_HEAD_013_RedCatFemale,parts/NPC_HEAD_013_RedCatFemale.glb,적묘족 여성 머리,390
+0,head,14,NPC_HEAD_014_BlackBearFemale,NPC_HEAD_014_BlackBearFemale,parts/NPC_HEAD_014_BlackBearFemale.glb,흑곰족 여성 머리,700
+0,head,15,NPC_HEAD_015_BlueWolfFemale,NPC_HEAD_015_BlueWolfFemale,parts/NPC_HEAD_015_BlueWolfFemale.glb,청랑족 여성 머리,390
+0,head,16,NPC_HEAD_016_WhiteRabbitFemale,NPC_HEAD_016_WhiteRabbitFemale,parts/NPC_HEAD_016_WhiteRabbitFemale.glb,백토족 여성 머리,700
+2,upper,25,NPC_UPPER_025_LayeredBarbarianHarness,NPC_UPPER_025_LayeredBarbarianHarness,parts/NPC_UPPER_025_LayeredBarbarianHarness.glb,바바리안 천 안감 교차띠,1340
+1,hair,11,NPC_HAIR_011_LongHuman,NPC_HAIR_011_LongHuman,parts/NPC_HAIR_011_LongHuman.glb,긴 청색 머리 선택형,412
+1,hair,12,NPC_HAIR_012_CatCropped,NPC_HAIR_012_CatCropped,parts/NPC_HAIR_012_CatCropped.glb,짧은 붉은 머리 선택형,252

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "npc_part_meshes": 76,
+  "environment_meshes": 46,
+  "sample_npcs": 44,
+  "reference_studies": 8,
+  "npc_triangles_min": 1492,
+  "npc_triangles_max": 3488,
+  "reference_survey_chapters": 28,
+  "reference_candidates_screened": 212,
+  "game_build_run": false,
+  "runtime_applied": false,
+  "unverified_appearance": [
+    "WhiteRabbit"
+  ],
+  "source_policy": "Official image references are studied, never used as textures. Names, body size and job eligibility retain game rules.",
+  "selected_visual_references": 67,
+  "tattoo_surface_offset_m": 0.0009
+}

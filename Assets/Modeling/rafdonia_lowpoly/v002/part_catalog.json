@@ -1,0 +1,1982 @@
+{
+  "schema_version": 2,
+  "index_namespace": "rafdonia_lowpoly_v002",
+  "none_index": 0,
+  "slot_indices": {
+    "head": 0,
+    "hair": 1,
+    "upper": 2,
+    "lower": 3,
+    "hands": 4,
+    "feet": 5,
+    "accessory": 6,
+    "headwear": 7,
+    "tail": 8
+  },
+  "fit_profile": {
+    "name": "CHIBI_3H_180",
+    "nominal_height_m": 1.8,
+    "head_unit_m": 0.6,
+    "origin": "feet",
+    "blender_axes": {
+      "up": "+Z",
+      "front": "-Y"
+    },
+    "gltf_axes": {
+      "up": "+Y",
+      "front": "+Z"
+    },
+    "seams_z_m": {
+      "ankle": 0.19,
+      "waist": 0.72,
+      "neck": 1.22,
+      "wrist": 0.85
+    },
+    "pose": "relaxed_A_static",
+    "scale_policy": "Apply identical recipe scale_xyz to every selected part",
+    "rig": "none_static_modeling_only",
+    "proportion_note": "Approximately three head units excluding headwear and ear tips. All parts remain in the common 1.8m feet coordinate space."
+  },
+  "palette_rules": {
+    "per_instance_implementation": "deferred",
+    "tintable_materials": [
+      "MAT_cloth",
+      "MAT_cloth_alt",
+      "MAT_hair"
+    ],
+    "palettes": [
+      {
+        "index": 0,
+        "name": "Moss",
+        "cloth": [
+          0.16,
+          0.21,
+          0.18
+        ],
+        "cloth_alt": [
+          0.29,
+          0.22,
+          0.15
+        ],
+        "hair": [
+          0.09,
+          0.043,
+          0.021
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Ochre",
+        "cloth": [
+          0.31,
+          0.25,
+          0.13
+        ],
+        "cloth_alt": [
+          0.18,
+          0.14,
+          0.09
+        ],
+        "hair": [
+          0.27,
+          0.12,
+          0.035
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Ash",
+        "cloth": [
+          0.25,
+          0.27,
+          0.25
+        ],
+        "cloth_alt": [
+          0.19,
+          0.17,
+          0.13
+        ],
+        "hair": [
+          0.29,
+          0.25,
+          0.18
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Oxblood",
+        "cloth": [
+          0.27,
+          0.12,
+          0.1
+        ],
+        "cloth_alt": [
+          0.2,
+          0.15,
+          0.11
+        ],
+        "hair": [
+          0.04,
+          0.025,
+          0.02
+        ]
+      },
+      {
+        "index": 4,
+        "name": "Umber",
+        "cloth": [
+          0.22,
+          0.15,
+          0.09
+        ],
+        "cloth_alt": [
+          0.37,
+          0.29,
+          0.18
+        ],
+        "hair": [
+          0.37,
+          0.29,
+          0.16
+        ]
+      },
+      {
+        "index": 5,
+        "name": "Linen",
+        "cloth": [
+          0.5,
+          0.46,
+          0.34
+        ],
+        "cloth_alt": [
+          0.23,
+          0.22,
+          0.17
+        ],
+        "hair": [
+          0.11,
+          0.1,
+          0.08
+        ]
+      }
+    ],
+    "skin_palettes": [
+      {
+        "index": 0,
+        "name": "Warm",
+        "base": [
+          0.66,
+          0.42,
+          0.29
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Pale",
+        "base": [
+          0.79,
+          0.62,
+          0.49
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 1,
+      "key": "Human",
+      "label_ko": "인간",
+      "object_name": "NPC_HEAD_001_Human",
+      "mesh_name": "NPC_HEAD_001_Human",
+      "file": "parts/NPC_HEAD_001_Human.glb",
+      "compatible_appearance": [
+        0
+      ],
+      "triangles": 420,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_ivory",
+        "MAT_iris_blue",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth"
+      ],
+      "reference_ids": [
+        "WT_E062_I120"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 2,
+      "key": "Barbarian",
+      "label_ko": "바바리안",
+      "object_name": "NPC_HEAD_002_Barbarian",
+      "mesh_name": "NPC_HEAD_002_Barbarian",
+      "file": "parts/NPC_HEAD_002_Barbarian.glb",
+      "compatible_appearance": [
+        1
+      ],
+      "triangles": 420,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_ivory",
+        "MAT_iris_blue",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth"
+      ],
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E103_I175"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 3,
+      "key": "Dwarf",
+      "label_ko": "드워프",
+      "object_name": "NPC_HEAD_003_Dwarf",
+      "mesh_name": "NPC_HEAD_003_Dwarf",
+      "file": "parts/NPC_HEAD_003_Dwarf.glb",
+      "compatible_appearance": [
+        2
+      ],
+      "triangles": 668,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_ivory",
+        "MAT_iris_blue",
+        "MAT_eye",
+        "MAT_hair_red",
+        "MAT_mouth",
+        "MAT_beard_copper",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I133"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 4,
+      "key": "Elf",
+      "label_ko": "요정",
+      "object_name": "NPC_HEAD_004_Elf",
+      "mesh_name": "NPC_HEAD_004_Elf",
+      "file": "parts/NPC_HEAD_004_Elf.glb",
+      "compatible_appearance": [
+        3
+      ],
+      "triangles": 388,
+      "materials": [
+        "MAT_skin_pale",
+        "MAT_ivory",
+        "MAT_iris_gold",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth"
+      ],
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 5,
+      "key": "RedCat",
+      "label_ko": "적묘족",
+      "object_name": "NPC_HEAD_005_RedCat",
+      "mesh_name": "NPC_HEAD_005_RedCat",
+      "file": "parts/NPC_HEAD_005_RedCat.glb",
+      "compatible_appearance": [
+        4
+      ],
+      "triangles": 390,
+      "materials": [
+        "MAT_skin_pale",
+        "MAT_hair_red",
+        "MAT_skin_shadow",
+        "MAT_ivory",
+        "MAT_iris_red",
+        "MAT_eye",
+        "MAT_mouth"
+      ],
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 6,
+      "key": "BlackBear",
+      "label_ko": "흑곰족",
+      "object_name": "NPC_HEAD_006_BlackBear",
+      "mesh_name": "NPC_HEAD_006_BlackBear",
+      "file": "parts/NPC_HEAD_006_BlackBear.glb",
+      "compatible_appearance": [
+        5
+      ],
+      "triangles": 780,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_ivory",
+        "MAT_iris_blue",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth",
+        "MAT_skin_shadow"
+      ],
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 7,
+      "key": "BlueWolf",
+      "label_ko": "청랑족",
+      "object_name": "NPC_HEAD_007_BlueWolf",
+      "mesh_name": "NPC_HEAD_007_BlueWolf",
+      "file": "parts/NPC_HEAD_007_BlueWolf.glb",
+      "compatible_appearance": [
+        6
+      ],
+      "triangles": 390,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_hair_blue",
+        "MAT_skin_shadow",
+        "MAT_ivory",
+        "MAT_iris_red",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth"
+      ],
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "head",
+      "slot_index": 0,
+      "index": 8,
+      "key": "WhiteRabbit",
+      "label_ko": "백토족",
+      "object_name": "NPC_HEAD_008_WhiteRabbit",
+      "mesh_name": "NPC_HEAD_008_WhiteRabbit",
+      "file": "parts/NPC_HEAD_008_WhiteRabbit.glb",
+      "compatible_appearance": [
+        7
+      ],
+      "triangles": 700,
+      "materials": [
+        "MAT_skin_pale",
+        "MAT_ivory",
+        "MAT_iris_blue",
+        "MAT_eye",
+        "MAT_hair_black",
+        "MAT_mouth",
+        "MAT_hair_silver"
+      ],
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 1,
+      "key": "Cropped",
+      "label_ko": "짧은 층 머리",
+      "object_name": "NPC_HAIR_001_Cropped",
+      "mesh_name": "NPC_HAIR_001_Cropped",
+      "file": "parts/NPC_HAIR_001_Cropped.glb",
+      "compatible_appearance": [
+        0,
+        1,
+        2
+      ],
+      "triangles": 252,
+      "materials": [
+        "MAT_hair_black"
+      ],
+      "reference_ids": [
+        "WT_E013_I112"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 2,
+      "key": "Swept",
+      "label_ko": "넘긴 머리",
+      "object_name": "NPC_HAIR_002_Swept",
+      "mesh_name": "NPC_HAIR_002_Swept",
+      "file": "parts/NPC_HAIR_002_Swept.glb",
+      "compatible_appearance": [
+        0,
+        1,
+        2
+      ],
+      "triangles": 252,
+      "materials": [
+        "MAT_hair_black"
+      ],
+      "reference_ids": [
+        "WT_E013_I112"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 3,
+      "key": "Bob",
+      "label_ko": "단발",
+      "object_name": "NPC_HAIR_003_Bob",
+      "mesh_name": "NPC_HAIR_003_Bob",
+      "file": "parts/NPC_HAIR_003_Bob.glb",
+      "compatible_appearance": [
+        0,
+        2,
+        3
+      ],
+      "triangles": 492,
+      "materials": [
+        "MAT_hair_blond"
+      ],
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 4,
+      "key": "Braid",
+      "label_ko": "두 줄 땋은 긴 머리",
+      "object_name": "NPC_HAIR_004_Braid",
+      "mesh_name": "NPC_HAIR_004_Braid",
+      "file": "parts/NPC_HAIR_004_Braid.glb",
+      "compatible_appearance": [
+        0,
+        1,
+        3
+      ],
+      "triangles": 1212,
+      "materials": [
+        "MAT_hair_blond"
+      ],
+      "reference_ids": [
+        "WT_E023_I130"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 5,
+      "key": "ShavedCrest",
+      "label_ko": "짧은 전사 머리",
+      "object_name": "NPC_HAIR_005_ShavedCrest",
+      "mesh_name": "NPC_HAIR_005_ShavedCrest",
+      "file": "parts/NPC_HAIR_005_ShavedCrest.glb",
+      "compatible_appearance": [
+        0,
+        1,
+        2
+      ],
+      "triangles": 252,
+      "materials": [
+        "MAT_hair_black"
+      ],
+      "reference_ids": [
+        "WT_E013_I112"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 6,
+      "key": "RedCatWaves",
+      "label_ko": "적묘족 물결 머리",
+      "object_name": "NPC_HAIR_006_RedCatWaves",
+      "mesh_name": "NPC_HAIR_006_RedCatWaves",
+      "file": "parts/NPC_HAIR_006_RedCatWaves.glb",
+      "compatible_appearance": [
+        4
+      ],
+      "triangles": 492,
+      "materials": [
+        "MAT_hair_red"
+      ],
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E039_I098"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 7,
+      "key": "BearSwept",
+      "label_ko": "흑곰족 뒤로 넘긴 머리",
+      "object_name": "NPC_HAIR_007_BearSwept",
+      "mesh_name": "NPC_HAIR_007_BearSwept",
+      "file": "parts/NPC_HAIR_007_BearSwept.glb",
+      "compatible_appearance": [
+        5
+      ],
+      "triangles": 252,
+      "materials": [
+        "MAT_hair_black"
+      ],
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 8,
+      "key": "WolfMane",
+      "label_ko": "청랑족 갈기 머리",
+      "object_name": "NPC_HAIR_008_WolfMane",
+      "mesh_name": "NPC_HAIR_008_WolfMane",
+      "file": "parts/NPC_HAIR_008_WolfMane.glb",
+      "compatible_appearance": [
+        6
+      ],
+      "triangles": 492,
+      "materials": [
+        "MAT_hair_blue"
+      ],
+      "reference_ids": [
+        "WT_E147_I100"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 9,
+      "key": "RabbitBob",
+      "label_ko": "백토족 임시 단발",
+      "object_name": "NPC_HAIR_009_RabbitBob",
+      "mesh_name": "NPC_HAIR_009_RabbitBob",
+      "file": "parts/NPC_HAIR_009_RabbitBob.glb",
+      "compatible_appearance": [
+        7
+      ],
+      "triangles": 492,
+      "materials": [
+        "MAT_hair_silver"
+      ],
+      "reference_ids": [],
+      "reference_status": "provisional_no_direct_reference"
+    },
+    {
+      "slot": "hair",
+      "slot_index": 1,
+      "index": 10,
+      "key": "LongElven",
+      "label_ko": "긴 요정 머리",
+      "object_name": "NPC_HAIR_010_LongElven",
+      "mesh_name": "NPC_HAIR_010_LongElven",
+      "file": "parts/NPC_HAIR_010_LongElven.glb",
+      "compatible_appearance": [
+        0,
+        3
+      ],
+      "triangles": 412,
+      "materials": [
+        "MAT_hair_silver"
+      ],
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 1,
+      "key": "Plain",
+      "label_ko": "평상복",
+      "object_name": "NPC_UPPER_001_Plain",
+      "mesh_name": "NPC_UPPER_001_Plain",
+      "file": "parts/NPC_UPPER_001_Plain.glb",
+      "compatible_appearance": "all",
+      "triangles": 360,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E015_I023",
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 2,
+      "key": "Explorer",
+      "label_ko": "탐험가 가죽 상의",
+      "object_name": "NPC_UPPER_002_Explorer",
+      "mesh_name": "NPC_UPPER_002_Explorer",
+      "file": "parts/NPC_UPPER_002_Explorer.glb",
+      "compatible_appearance": "all",
+      "triangles": 476,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_leather_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 3,
+      "key": "Merchant",
+      "label_ko": "상인 겹옷",
+      "object_name": "NPC_UPPER_003_Merchant",
+      "mesh_name": "NPC_UPPER_003_Merchant",
+      "file": "parts/NPC_UPPER_003_Merchant.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E015_I023",
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 4,
+      "key": "Smith",
+      "label_ko": "대장장이 가죽 앞치마",
+      "object_name": "NPC_UPPER_004_Smith",
+      "mesh_name": "NPC_UPPER_004_Smith",
+      "file": "parts/NPC_UPPER_004_Smith.glb",
+      "compatible_appearance": "all",
+      "triangles": 448,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_leather_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 5,
+      "key": "Alchemist",
+      "label_ko": "연금술사 작업복",
+      "object_name": "NPC_UPPER_005_Alchemist",
+      "mesh_name": "NPC_UPPER_005_Alchemist",
+      "file": "parts/NPC_UPPER_005_Alchemist.glb",
+      "compatible_appearance": "all",
+      "triangles": 444,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 6,
+      "key": "Appraiser",
+      "label_ko": "감정사 겹옷",
+      "object_name": "NPC_UPPER_006_Appraiser",
+      "mesh_name": "NPC_UPPER_006_Appraiser",
+      "file": "parts/NPC_UPPER_006_Appraiser.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 7,
+      "key": "Innkeeper",
+      "label_ko": "여관 운영자 앞치마",
+      "object_name": "NPC_UPPER_007_Innkeeper",
+      "mesh_name": "NPC_UPPER_007_Innkeeper",
+      "file": "parts/NPC_UPPER_007_Innkeeper.glb",
+      "compatible_appearance": "all",
+      "triangles": 448,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_leather_edge",
+        "MAT_ivory"
+      ],
+      "reference_ids": [
+        "WT_E015_I023",
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 8,
+      "key": "Cook",
+      "label_ko": "요리사 앞치마",
+      "object_name": "NPC_UPPER_008_Cook",
+      "mesh_name": "NPC_UPPER_008_Cook",
+      "file": "parts/NPC_UPPER_008_Cook.glb",
+      "compatible_appearance": "all",
+      "triangles": 448,
+      "materials": [
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_leather_edge",
+        "MAT_ivory"
+      ],
+      "reference_ids": [
+        "WT_E015_I023",
+        "WT_E062_I120"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 9,
+      "key": "Administrator",
+      "label_ko": "행정 사무관 긴 상의",
+      "object_name": "NPC_UPPER_009_Administrator",
+      "mesh_name": "NPC_UPPER_009_Administrator",
+      "file": "parts/NPC_UPPER_009_Administrator.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_navy",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 10,
+      "key": "GuildClerk",
+      "label_ko": "길드 사무원 상의",
+      "object_name": "NPC_UPPER_010_GuildClerk",
+      "mesh_name": "NPC_UPPER_010_GuildClerk",
+      "file": "parts/NPC_UPPER_010_GuildClerk.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_navy",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 11,
+      "key": "Investigator",
+      "label_ko": "길드 조사관 외투",
+      "object_name": "NPC_UPPER_011_Investigator",
+      "mesh_name": "NPC_UPPER_011_Investigator",
+      "file": "parts/NPC_UPPER_011_Investigator.glb",
+      "compatible_appearance": "all",
+      "triangles": 444,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 12,
+      "key": "Judge",
+      "label_ko": "법관 법복",
+      "object_name": "NPC_UPPER_012_Judge",
+      "mesh_name": "NPC_UPPER_012_Judge",
+      "file": "parts/NPC_UPPER_012_Judge.glb",
+      "compatible_appearance": "all",
+      "triangles": 456,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 13,
+      "key": "Priest",
+      "label_ko": "신관 예복",
+      "object_name": "NPC_UPPER_013_Priest",
+      "mesh_name": "NPC_UPPER_013_Priest",
+      "file": "parts/NPC_UPPER_013_Priest.glb",
+      "compatible_appearance": "all",
+      "triangles": 456,
+      "materials": [
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_ivory"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 14,
+      "key": "Mage",
+      "label_ko": "마법사 로브",
+      "object_name": "NPC_UPPER_014_Mage",
+      "mesh_name": "NPC_UPPER_014_Mage",
+      "file": "parts/NPC_UPPER_014_Mage.glb",
+      "compatible_appearance": "all",
+      "triangles": 456,
+      "materials": [
+        "MAT_navy",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E039_I100",
+        "WT_E023_I100"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 15,
+      "key": "Paladin",
+      "label_ko": "성기사 갑옷",
+      "object_name": "NPC_UPPER_015_Paladin",
+      "mesh_name": "NPC_UPPER_015_Paladin",
+      "file": "parts/NPC_UPPER_015_Paladin.glb",
+      "compatible_appearance": "all",
+      "triangles": 764,
+      "materials": [
+        "MAT_cloth",
+        "MAT_iron_edge",
+        "MAT_cloth_trim",
+        "MAT_skin_ref",
+        "MAT_linen",
+        "MAT_leather"
+      ],
+      "reference_ids": [
+        "WT_E069_I105"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 16,
+      "key": "Guard",
+      "label_ko": "경비 갑옷",
+      "object_name": "NPC_UPPER_016_Guard",
+      "mesh_name": "NPC_UPPER_016_Guard",
+      "file": "parts/NPC_UPPER_016_Guard.glb",
+      "compatible_appearance": "all",
+      "triangles": 764,
+      "materials": [
+        "MAT_cloth",
+        "MAT_iron_edge",
+        "MAT_cloth_trim",
+        "MAT_skin_ref",
+        "MAT_linen",
+        "MAT_leather",
+        "MAT_navy"
+      ],
+      "reference_ids": [
+        "WT_E069_I105"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 17,
+      "key": "Coachman",
+      "label_ko": "마부 조끼",
+      "object_name": "NPC_UPPER_017_Coachman",
+      "mesh_name": "NPC_UPPER_017_Coachman",
+      "file": "parts/NPC_UPPER_017_Coachman.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 18,
+      "key": "TicketClerk",
+      "label_ko": "매표원 조끼",
+      "object_name": "NPC_UPPER_018_TicketClerk",
+      "mesh_name": "NPC_UPPER_018_TicketClerk",
+      "file": "parts/NPC_UPPER_018_TicketClerk.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 19,
+      "key": "Exchanger",
+      "label_ko": "환전 담당 겹옷",
+      "object_name": "NPC_UPPER_019_Exchanger",
+      "mesh_name": "NPC_UPPER_019_Exchanger",
+      "file": "parts/NPC_UPPER_019_Exchanger.glb",
+      "compatible_appearance": "all",
+      "triangles": 508,
+      "materials": [
+        "MAT_cloth",
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E037_I140",
+        "WT_E067_I134"
+      ],
+      "reference_status": "visual_style_adaptation_not_canonical_uniform"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 20,
+      "key": "BarbarianHarness",
+      "label_ko": "바바리안 문신·교차 가죽띠",
+      "object_name": "NPC_UPPER_020_BarbarianHarness",
+      "mesh_name": "NPC_UPPER_020_BarbarianHarness",
+      "file": "parts/NPC_UPPER_020_BarbarianHarness.glb",
+      "compatible_appearance": "all",
+      "triangles": 1340,
+      "materials": [
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_ink",
+        "MAT_iron",
+        "MAT_cloth_trim"
+      ],
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E018_I005",
+        "WT_E103_I175"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 21,
+      "key": "ElvenTravel",
+      "label_ko": "요정 망토·레이스업 여행복",
+      "object_name": "NPC_UPPER_021_ElvenTravel",
+      "mesh_name": "NPC_UPPER_021_ElvenTravel",
+      "file": "parts/NPC_UPPER_021_ElvenTravel.glb",
+      "compatible_appearance": "all",
+      "triangles": 500,
+      "materials": [
+        "MAT_linen",
+        "MAT_cloth",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_leather_edge"
+      ],
+      "reference_ids": [
+        "WT_E014_I155",
+        "WT_E023_I027",
+        "WT_E015_I023"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 22,
+      "key": "LacedLeather",
+      "label_ko": "레이스업 가죽 겹옷",
+      "object_name": "NPC_UPPER_022_LacedLeather",
+      "mesh_name": "NPC_UPPER_022_LacedLeather",
+      "file": "parts/NPC_UPPER_022_LacedLeather.glb",
+      "compatible_appearance": "all",
+      "triangles": 568,
+      "materials": [
+        "MAT_linen",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_burgundy"
+      ],
+      "reference_ids": [
+        "WT_E037_I150",
+        "WT_E069_I095"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 23,
+      "key": "BearTravelArmor",
+      "label_ko": "가죽·금속 혼합 갑옷과 목도리",
+      "object_name": "NPC_UPPER_023_BearTravelArmor",
+      "mesh_name": "NPC_UPPER_023_BearTravelArmor",
+      "file": "parts/NPC_UPPER_023_BearTravelArmor.glb",
+      "compatible_appearance": "all",
+      "triangles": 801,
+      "materials": [
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_burgundy",
+        "MAT_skin_ref",
+        "MAT_linen"
+      ],
+      "reference_ids": [
+        "WT_E069_I090",
+        "WT_E069_I100"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "upper",
+      "slot_index": 2,
+      "index": 24,
+      "key": "RoseMageMantle",
+      "label_ko": "넓은 소매와 장식이 있는 마법 겹옷",
+      "object_name": "NPC_UPPER_024_RoseMageMantle",
+      "mesh_name": "NPC_UPPER_024_RoseMageMantle",
+      "file": "parts/NPC_UPPER_024_RoseMageMantle.glb",
+      "compatible_appearance": "all",
+      "triangles": 494,
+      "materials": [
+        "MAT_linen",
+        "MAT_rose",
+        "MAT_skin_ref",
+        "MAT_leather",
+        "MAT_iron_edge",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E023_I100",
+        "WT_E023_I132",
+        "WT_E025_I027"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "lower",
+      "slot_index": 3,
+      "index": 1,
+      "key": "Trousers",
+      "label_ko": "기본 바지",
+      "object_name": "NPC_LOWER_001_Trousers",
+      "mesh_name": "NPC_LOWER_001_Trousers",
+      "file": "parts/NPC_LOWER_001_Trousers.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_cloth_alt"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "lower",
+      "slot_index": 3,
+      "index": 2,
+      "key": "Padded",
+      "label_ko": "누비 바지",
+      "object_name": "NPC_LOWER_002_Padded",
+      "mesh_name": "NPC_LOWER_002_Padded",
+      "file": "parts/NPC_LOWER_002_Padded.glb",
+      "compatible_appearance": "all",
+      "triangles": 172,
+      "materials": [
+        "MAT_cloth_alt",
+        "MAT_leather_edge"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "lower",
+      "slot_index": 3,
+      "index": 3,
+      "key": "Greaves",
+      "label_ko": "금속 정강이",
+      "object_name": "NPC_LOWER_003_Greaves",
+      "mesh_name": "NPC_LOWER_003_Greaves",
+      "file": "parts/NPC_LOWER_003_Greaves.glb",
+      "compatible_appearance": "all",
+      "triangles": 188,
+      "materials": [
+        "MAT_leather",
+        "MAT_iron",
+        "MAT_iron_edge"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "lower",
+      "slot_index": 3,
+      "index": 4,
+      "key": "RobeUndersuit",
+      "label_ko": "로브 안쪽 바지",
+      "object_name": "NPC_LOWER_004_RobeUndersuit",
+      "mesh_name": "NPC_LOWER_004_RobeUndersuit",
+      "file": "parts/NPC_LOWER_004_RobeUndersuit.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_cloth_alt"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "lower",
+      "slot_index": 3,
+      "index": 5,
+      "key": "BarbarianWrap",
+      "label_ko": "허리천·맨다리",
+      "object_name": "NPC_LOWER_005_BarbarianWrap",
+      "mesh_name": "NPC_LOWER_005_BarbarianWrap",
+      "file": "parts/NPC_LOWER_005_BarbarianWrap.glb",
+      "compatible_appearance": "all",
+      "triangles": 140,
+      "materials": [
+        "MAT_leather",
+        "MAT_skin_ref",
+        "MAT_burgundy"
+      ],
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E003_I022"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "hands",
+      "slot_index": 4,
+      "index": 1,
+      "key": "Neutral",
+      "label_ko": "공통 손",
+      "object_name": "NPC_HANDS_001_Neutral",
+      "mesh_name": "NPC_HANDS_001_Neutral",
+      "file": "parts/NPC_HANDS_001_Neutral.glb",
+      "compatible_appearance": "all",
+      "triangles": 160,
+      "materials": [
+        "MAT_skin_ref"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "feet",
+      "slot_index": 5,
+      "index": 1,
+      "key": "Boots",
+      "label_ko": "가죽 장화",
+      "object_name": "NPC_FEET_001_Boots",
+      "mesh_name": "NPC_FEET_001_Boots",
+      "file": "parts/NPC_FEET_001_Boots.glb",
+      "compatible_appearance": "all",
+      "triangles": 232,
+      "materials": [
+        "MAT_leather",
+        "MAT_leather_edge",
+        "MAT_wood_dark"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "feet",
+      "slot_index": 5,
+      "index": 2,
+      "key": "WorkBoots",
+      "label_ko": "작업 장화",
+      "object_name": "NPC_FEET_002_WorkBoots",
+      "mesh_name": "NPC_FEET_002_WorkBoots",
+      "file": "parts/NPC_FEET_002_WorkBoots.glb",
+      "compatible_appearance": "all",
+      "triangles": 232,
+      "materials": [
+        "MAT_leather",
+        "MAT_leather_edge",
+        "MAT_wood_dark"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "feet",
+      "slot_index": 5,
+      "index": 3,
+      "key": "ArmoredBoots",
+      "label_ko": "철제 장화",
+      "object_name": "NPC_FEET_003_ArmoredBoots",
+      "mesh_name": "NPC_FEET_003_ArmoredBoots",
+      "file": "parts/NPC_FEET_003_ArmoredBoots.glb",
+      "compatible_appearance": "all",
+      "triangles": 232,
+      "materials": [
+        "MAT_iron",
+        "MAT_iron_edge",
+        "MAT_wood_dark"
+      ],
+      "reference_status": "broad_visual_style_adaptation",
+      "reference_ids": [
+        "WT_E013_I112",
+        "WT_E069_I100"
+      ]
+    },
+    {
+      "slot": "feet",
+      "slot_index": 5,
+      "index": 4,
+      "key": "Sandals",
+      "label_ko": "가죽 샌들",
+      "object_name": "NPC_FEET_004_Sandals",
+      "mesh_name": "NPC_FEET_004_Sandals",
+      "file": "parts/NPC_FEET_004_Sandals.glb",
+      "compatible_appearance": "all",
+      "triangles": 120,
+      "materials": [
+        "MAT_leather",
+        "MAT_skin_ref"
+      ],
+      "reference_ids": [
+        "WT_E001_I108",
+        "WT_E003_I022"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 1,
+      "key": "Satchel",
+      "label_ko": "탐험 배낭",
+      "object_name": "NPC_ACCESSORY_001_Satchel",
+      "mesh_name": "NPC_ACCESSORY_001_Satchel",
+      "file": "parts/NPC_ACCESSORY_001_Satchel.glb",
+      "compatible_appearance": "all",
+      "triangles": 96,
+      "materials": [
+        "MAT_leather",
+        "MAT_leather_edge",
+        "MAT_cloth_alt"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 2,
+      "key": "CoinPouch",
+      "label_ko": "상인 주머니",
+      "object_name": "NPC_ACCESSORY_002_CoinPouch",
+      "mesh_name": "NPC_ACCESSORY_002_CoinPouch",
+      "file": "parts/NPC_ACCESSORY_002_CoinPouch.glb",
+      "compatible_appearance": "all",
+      "triangles": 80,
+      "materials": [
+        "MAT_leather_edge"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 3,
+      "key": "SmithHammer",
+      "label_ko": "대장장이 망치",
+      "object_name": "NPC_ACCESSORY_003_SmithHammer",
+      "mesh_name": "NPC_ACCESSORY_003_SmithHammer",
+      "file": "parts/NPC_ACCESSORY_003_SmithHammer.glb",
+      "compatible_appearance": "all",
+      "triangles": 64,
+      "materials": [
+        "MAT_wood",
+        "MAT_iron"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 4,
+      "key": "Vials",
+      "label_ko": "연금 약병",
+      "object_name": "NPC_ACCESSORY_004_Vials",
+      "mesh_name": "NPC_ACCESSORY_004_Vials",
+      "file": "parts/NPC_ACCESSORY_004_Vials.glb",
+      "compatible_appearance": "all",
+      "triangles": 192,
+      "materials": [
+        "MAT_arcane",
+        "MAT_wood_light"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 5,
+      "key": "Lens",
+      "label_ko": "감정 렌즈",
+      "object_name": "NPC_ACCESSORY_005_Lens",
+      "mesh_name": "NPC_ACCESSORY_005_Lens",
+      "file": "parts/NPC_ACCESSORY_005_Lens.glb",
+      "compatible_appearance": "all",
+      "triangles": 88,
+      "materials": [
+        "MAT_brass",
+        "MAT_glass_dark"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 6,
+      "key": "Keys",
+      "label_ko": "여관 열쇠",
+      "object_name": "NPC_ACCESSORY_006_Keys",
+      "mesh_name": "NPC_ACCESSORY_006_Keys",
+      "file": "parts/NPC_ACCESSORY_006_Keys.glb",
+      "compatible_appearance": "all",
+      "triangles": 176,
+      "materials": [
+        "MAT_leather_edge",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 7,
+      "key": "Ladle",
+      "label_ko": "요리 국자",
+      "object_name": "NPC_ACCESSORY_007_Ladle",
+      "mesh_name": "NPC_ACCESSORY_007_Ladle",
+      "file": "parts/NPC_ACCESSORY_007_Ladle.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_wood_light",
+        "MAT_iron"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 8,
+      "key": "Scrolls",
+      "label_ko": "행정 두루마리",
+      "object_name": "NPC_ACCESSORY_008_Scrolls",
+      "mesh_name": "NPC_ACCESSORY_008_Scrolls",
+      "file": "parts/NPC_ACCESSORY_008_Scrolls.glb",
+      "compatible_appearance": "all",
+      "triangles": 168,
+      "materials": [
+        "MAT_ivory",
+        "MAT_cloth_alt"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 9,
+      "key": "Ledger",
+      "label_ko": "길드 장부",
+      "object_name": "NPC_ACCESSORY_009_Ledger",
+      "mesh_name": "NPC_ACCESSORY_009_Ledger",
+      "file": "parts/NPC_ACCESSORY_009_Ledger.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_leather",
+        "MAT_cloth_trim",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": [
+        "WT_E061_I042"
+      ]
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 10,
+      "key": "Casebook",
+      "label_ko": "조사관 기록집",
+      "object_name": "NPC_ACCESSORY_010_Casebook",
+      "mesh_name": "NPC_ACCESSORY_010_Casebook",
+      "file": "parts/NPC_ACCESSORY_010_Casebook.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_leather",
+        "MAT_cloth_alt",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": [
+        "WT_E061_I042"
+      ]
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 11,
+      "key": "LawBook",
+      "label_ko": "법전",
+      "object_name": "NPC_ACCESSORY_011_LawBook",
+      "mesh_name": "NPC_ACCESSORY_011_LawBook",
+      "file": "parts/NPC_ACCESSORY_011_LawBook.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_leather",
+        "MAT_cloth_alt",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": [
+        "WT_E061_I042"
+      ]
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 12,
+      "key": "PrayerBook",
+      "label_ko": "신관 예식서",
+      "object_name": "NPC_ACCESSORY_012_PrayerBook",
+      "mesh_name": "NPC_ACCESSORY_012_PrayerBook",
+      "file": "parts/NPC_ACCESSORY_012_PrayerBook.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_ivory",
+        "MAT_cloth_trim",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": [
+        "WT_E061_I042"
+      ]
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 13,
+      "key": "ArcaneBook",
+      "label_ko": "마법 연구서",
+      "object_name": "NPC_ACCESSORY_013_ArcaneBook",
+      "mesh_name": "NPC_ACCESSORY_013_ArcaneBook",
+      "file": "parts/NPC_ACCESSORY_013_ArcaneBook.glb",
+      "compatible_appearance": "all",
+      "triangles": 100,
+      "materials": [
+        "MAT_leather",
+        "MAT_cloth_trim",
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": [
+        "WT_E061_I042"
+      ]
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 14,
+      "key": "TempleShield",
+      "label_ko": "성기사 방패",
+      "object_name": "NPC_ACCESSORY_014_TempleShield",
+      "mesh_name": "NPC_ACCESSORY_014_TempleShield",
+      "file": "parts/NPC_ACCESSORY_014_TempleShield.glb",
+      "compatible_appearance": "all",
+      "triangles": 28,
+      "materials": [
+        "MAT_iron_edge",
+        "MAT_ivory"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 15,
+      "key": "GuardShield",
+      "label_ko": "경비 방패",
+      "object_name": "NPC_ACCESSORY_015_GuardShield",
+      "mesh_name": "NPC_ACCESSORY_015_GuardShield",
+      "file": "parts/NPC_ACCESSORY_015_GuardShield.glb",
+      "compatible_appearance": "all",
+      "triangles": 28,
+      "materials": [
+        "MAT_iron_edge",
+        "MAT_cloth"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 16,
+      "key": "Reins",
+      "label_ko": "마부 고삐",
+      "object_name": "NPC_ACCESSORY_016_Reins",
+      "mesh_name": "NPC_ACCESSORY_016_Reins",
+      "file": "parts/NPC_ACCESSORY_016_Reins.glb",
+      "compatible_appearance": "all",
+      "triangles": 32,
+      "materials": [
+        "MAT_leather"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 17,
+      "key": "Tickets",
+      "label_ko": "매표 표 묶음",
+      "object_name": "NPC_ACCESSORY_017_Tickets",
+      "mesh_name": "NPC_ACCESSORY_017_Tickets",
+      "file": "parts/NPC_ACCESSORY_017_Tickets.glb",
+      "compatible_appearance": "all",
+      "triangles": 168,
+      "materials": [
+        "MAT_ivory",
+        "MAT_cloth_alt"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "accessory",
+      "slot_index": 6,
+      "index": 18,
+      "key": "Scales",
+      "label_ko": "환전 저울",
+      "object_name": "NPC_ACCESSORY_018_Scales",
+      "mesh_name": "NPC_ACCESSORY_018_Scales",
+      "file": "parts/NPC_ACCESSORY_018_Scales.glb",
+      "compatible_appearance": "all",
+      "triangles": 120,
+      "materials": [
+        "MAT_brass"
+      ],
+      "reference_status": "retained_functional_part_not_canonical_uniform",
+      "reference_ids": []
+    },
+    {
+      "slot": "headwear",
+      "slot_index": 7,
+      "index": 1,
+      "key": "DwarfHelm",
+      "label_ko": "드워프 둥근 금속 투구",
+      "object_name": "NPC_HEADWEAR_001_DwarfHelm",
+      "mesh_name": "NPC_HEADWEAR_001_DwarfHelm",
+      "file": "parts/NPC_HEADWEAR_001_DwarfHelm.glb",
+      "compatible_appearance": [
+        2
+      ],
+      "triangles": 384,
+      "materials": [
+        "MAT_iron_edge",
+        "MAT_iron"
+      ],
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I095"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "headwear",
+      "slot_index": 7,
+      "index": 2,
+      "key": "OpenHelm",
+      "label_ko": "코받침·뺨가리개 투구",
+      "object_name": "NPC_HEADWEAR_002_OpenHelm",
+      "mesh_name": "NPC_HEADWEAR_002_OpenHelm",
+      "file": "parts/NPC_HEADWEAR_002_OpenHelm.glb",
+      "compatible_appearance": "all",
+      "triangles": 224,
+      "materials": [
+        "MAT_iron_edge"
+      ],
+      "reference_ids": [
+        "WT_E037_I145",
+        "WT_E039_I095"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "headwear",
+      "slot_index": 7,
+      "index": 3,
+      "key": "WideMageHat",
+      "label_ko": "넓은 챙 마법사 모자",
+      "object_name": "NPC_HEADWEAR_003_WideMageHat",
+      "mesh_name": "NPC_HEADWEAR_003_WideMageHat",
+      "file": "parts/NPC_HEADWEAR_003_WideMageHat.glb",
+      "compatible_appearance": "all",
+      "triangles": 160,
+      "materials": [
+        "MAT_rose",
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E023_I100",
+        "WT_E025_I027"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "headwear",
+      "slot_index": 7,
+      "index": 4,
+      "key": "WorkerCap",
+      "label_ko": "천 작업 모자",
+      "object_name": "NPC_HEADWEAR_004_WorkerCap",
+      "mesh_name": "NPC_HEADWEAR_004_WorkerCap",
+      "file": "parts/NPC_HEADWEAR_004_WorkerCap.glb",
+      "compatible_appearance": "all",
+      "triangles": 56,
+      "materials": [
+        "MAT_linen"
+      ],
+      "reference_ids": [],
+      "reference_status": "unverified_generic_workwear"
+    },
+    {
+      "slot": "headwear",
+      "slot_index": 7,
+      "index": 5,
+      "key": "Spectacles",
+      "label_ko": "둥근 안경",
+      "object_name": "NPC_HEADWEAR_005_Spectacles",
+      "mesh_name": "NPC_HEADWEAR_005_Spectacles",
+      "file": "parts/NPC_HEADWEAR_005_Spectacles.glb",
+      "compatible_appearance": "all",
+      "triangles": 300,
+      "materials": [
+        "MAT_brass"
+      ],
+      "reference_ids": [
+        "WT_E061_I141"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    },
+    {
+      "slot": "tail",
+      "slot_index": 8,
+      "index": 1,
+      "key": "CatTail",
+      "label_ko": "적묘족 꼬리",
+      "object_name": "NPC_TAIL_001_CatTail",
+      "mesh_name": "NPC_TAIL_001_CatTail",
+      "file": "parts/NPC_TAIL_001_CatTail.glb",
+      "compatible_appearance": [
+        4
+      ],
+      "triangles": 200,
+      "materials": [
+        "MAT_hair_red"
+      ],
+      "reference_ids": [
+        "WT_E069_I095"
+      ],
+      "reference_status": "direct_visual_adaptation"
+    }
+  ],
+  "appearances": [
+    {
+      "appearance_index": 0,
+      "ancestry_key": "Human",
+      "label_ko": "인간",
+      "engine_race_value": 0,
+      "engine_beast_tribe_value": null,
+      "default_head_part_index": 1,
+      "nominal_height_m": 1.8,
+      "width_factor": 1.0
+    },
+    {
+      "appearance_index": 1,
+      "ancestry_key": "Barbarian",
+      "label_ko": "바바리안",
+      "engine_race_value": 1,
+      "engine_beast_tribe_value": null,
+      "default_head_part_index": 2,
+      "nominal_height_m": 2.1,
+      "width_factor": 1.15
+    },
+    {
+      "appearance_index": 2,
+      "ancestry_key": "Dwarf",
+      "label_ko": "드워프",
+      "engine_race_value": 2,
+      "engine_beast_tribe_value": null,
+      "default_head_part_index": 3,
+      "nominal_height_m": 1.4,
+      "width_factor": 1.23
+    },
+    {
+      "appearance_index": 3,
+      "ancestry_key": "Elf",
+      "label_ko": "요정",
+      "engine_race_value": 3,
+      "engine_beast_tribe_value": null,
+      "default_head_part_index": 4,
+      "nominal_height_m": 1.8,
+      "width_factor": 0.9
+    },
+    {
+      "appearance_index": 4,
+      "ancestry_key": "RedCat",
+      "label_ko": "적묘족",
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 0,
+      "default_head_part_index": 5,
+      "nominal_height_m": 1.75,
+      "width_factor": 0.98
+    },
+    {
+      "appearance_index": 5,
+      "ancestry_key": "BlackBear",
+      "label_ko": "흑곰족",
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 1,
+      "default_head_part_index": 6,
+      "nominal_height_m": 2.0,
+      "width_factor": 1.16
+    },
+    {
+      "appearance_index": 6,
+      "ancestry_key": "BlueWolf",
+      "label_ko": "청랑족",
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 2,
+      "default_head_part_index": 7,
+      "nominal_height_m": 1.85,
+      "width_factor": 1.04
+    },
+    {
+      "appearance_index": 7,
+      "ancestry_key": "WhiteRabbit",
+      "label_ko": "백토족",
+      "engine_race_value": 4,
+      "engine_beast_tribe_value": 3,
+      "default_head_part_index": 8,
+      "nominal_height_m": 1.75,
+      "width_factor": 0.94
+    }
+  ],
+  "reference_manifest": "../../../References/OriginalWebtoon/2026-10-20/curated_references.json",
+  "compatibility_notes": [
+    "headwear 1/2 helmet: hair=0",
+    "hair 6/7/8/9 are fitted to RedCat/BlackBear/BlueWolf/WhiteRabbit respectively",
+    "tail 1 only for RedCat",
+    "headwear 3 height is an accessory, not anatomy",
+    "WhiteRabbit visual evidence is unverified; prototype only"
+  ]
+}
