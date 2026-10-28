@@ -3,6 +3,7 @@
 #include "PlayerAttack.h"
 #include "BoxPlayerModel.h"
 #include "PlayerHitReaction.h"
+#include "PlayerSleep.h"
 #include "PlayerShieldPose.h"
 #include "PlayerLocomotion.h"
 #include <Windows.h>
@@ -183,7 +184,7 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
                                         float height, float yaw, Color tint, float phase, float walkBlend, float runBlend,
                                         float attackElapsed, float hitRecoil, float hitSide, float hitForward,
                                         bool shieldEquipped, float shieldResponse, PlayerStatus::EquipmentKind attackKind,
-                                        float movementAngle)
+                                        float movementAngle, float sleepBlend)
 {
     if (!PreparePlayerModel()) return;
     Flush(true);
@@ -196,10 +197,10 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     glUniform1i(skinned, m_playerSkinned ? 1 : 0);
     if (m_playerSkinned)
     {
-        const auto matrices = PlayerHitReaction::Pose(PlayerCombatPose(
+        const auto matrices = PlayerSleep::Pose(PlayerHitReaction::Pose(PlayerCombatPose(
                                                      phase, walkBlend, runBlend, attackElapsed,
                                                      shieldEquipped, shieldResponse, attackKind, movementAngle),
-                                                     hitRecoil, hitSide, hitForward, attackElapsed >= 0);
+                                                     hitRecoil, hitSide, hitForward, attackElapsed >= 0), sleepBlend);
         glUniformMatrix4fv(glGetUniformLocation(m_program, "u_PlayerBones[0]"), static_cast<GLsizei>(matrices.size()), GL_FALSE, matrices[0].data());
     }
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");

@@ -2,6 +2,7 @@
 #include "PrototypeRenderer.h"
 #include "CharacterDimensions.h"
 #include "PlayerHitReaction.h"
+#include "PlayerSleep.h"
 #include "PlayerShieldPose.h"
 #include "PrototypeGearModel.h"
 #include <Windows.h>
@@ -224,7 +225,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
                                              float walkBlend, float runBlend, float attackElapsed,
                                              float hitRecoil, float hitSide, float hitForward,
                                              PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse,
-                                             PlayerStatus::EquipmentKind attackKind, float movementAngle)
+                                             PlayerStatus::EquipmentKind attackKind, float movementAngle, float sleepBlend)
 {
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
@@ -233,10 +234,10 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     if (axe ? !PreparePlayerEquipment() : !PrepareTestEquipment(model))
         return;
 
-    const auto transform = EquipmentTransform(PlayerHitReaction::Pose(
+    const auto transform = EquipmentTransform(PlayerSleep::Pose(PlayerHitReaction::Pose(
         PlayerCombatPose(phase, walkBlend, runBlend, attackElapsed,
                          shieldEquipped, shieldResponse, attackKind, movementAngle),
-        hitRecoil, hitSide, hitForward, attackElapsed >= 0), kind);
+        hitRecoil, hitSide, hitForward, attackElapsed >= 0), sleepBlend), kind);
     Flush(true);
     glUseProgram(m_program);
     glUniform1i(m_world, 1);

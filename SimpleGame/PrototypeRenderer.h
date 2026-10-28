@@ -137,7 +137,7 @@ public:
                          float hitRecoil = 0, float hitSide = 0, float hitForward = 0,
                          bool shieldEquipped = false, float shieldResponse = 0,
                          PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe,
-                         float movementAngle = 0);
+                         float movementAngle = 0, float sleepBlend = 0);
     void DrawPlayerEquipment(const BuildingCamera &camera, float x, float y, float z,
                              float actorScale, float yaw, Color tint, float phase,
                              float walkBlend, float runBlend, float attackElapsed = -1,
@@ -145,7 +145,7 @@ public:
                              PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
                              bool shieldEquipped = false, float shieldResponse = 0,
                              PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe,
-                             float movementAngle = 0);
+                             float movementAngle = 0, float sleepBlend = 0);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1,
                                             float movementAngle = 0) const;

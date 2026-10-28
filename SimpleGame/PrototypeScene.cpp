@@ -606,6 +606,13 @@ void PrototypeWorld::Render()
         const float flash = PlayerHitReaction::Flash(m_playerHitTime);
         Color bodyTint = {tint.r * (1.f + flash * .3f), tint.g * (1.f - flash * .65f),
                           tint.b * (1.f - flash * .7f), tint.a};
+        if (m_crystalCave && m_playerSleepBlend > 0)
+        {
+            const float silhouette = .25f * m_playerSleepBlend;
+            bodyTint.r = (std::max)(bodyTint.r, silhouette);
+            bodyTint.g = (std::max)(bodyTint.g, silhouette);
+            bodyTint.b = (std::max)(bodyTint.b, silhouette);
+        }
         if (m_crystalCave && m_cavePlayerHp <= 0)
             bodyTint = {bodyTint.r * .65f, bodyTint.g * .65f, bodyTint.b * .65f, bodyTint.a};
         const bool shieldEquipped = ActorActive(m_playerEquipmentActor) && m_playerStats.ShieldEquipped();
@@ -613,7 +620,8 @@ void PrototypeWorld::Render()
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
             transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, bodyTint,
             m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime),
-            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
+            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle,
+            m_crystalCave ? m_playerSleepBlend : 0);
 
         if (ActorActive(m_playerEquipmentActor))
         {
@@ -626,7 +634,8 @@ void PrototypeWorld::Render()
                 equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
                 equipment.yaw, weaponTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
                 PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
-                m_playerStats.WeaponKind(), shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
+                m_playerStats.WeaponKind(), shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle,
+                m_crystalCave ? m_playerSleepBlend : 0);
 
             if (shieldEquipped)
             {
@@ -642,7 +651,8 @@ void PrototypeWorld::Render()
                     equipment.position.x, equipment.position.y, equipment.position.z, equipment.scale,
                     equipment.yaw, shieldTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
                     PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
-                    PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle);
+                    PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle,
+                    m_crystalCave ? m_playerSleepBlend : 0);
             }
         }
     }
@@ -680,6 +690,10 @@ void PrototypeWorld::Render()
 
     m_renderer.EndScene();
 
+    // Dim the world, not the survival HUD. Real-time easing also runs on waking.
+    if (m_crystalCave && m_playerSleepBlend > 0)
+        m_renderer.Rect(0, 0, w, h, {0, 0, .015f, PlayerSleep::Darkness * PlayerSleep::Ease(m_playerSleepBlend)});
+
     // Do not rasterize obscured world labels behind a modal inventory (bounded text-cache budget).
     if (m_inventoryOpen || m_townService != TownService::None)
     {
@@ -696,7 +710,7 @@ void PrototypeWorld::Render()
     const Point player =
         Project({m_player.x, m_player.y + CharacterDimensions::PlayerHeight + .3f, m_player.z});
 
-    if (!m_layoutStudy && m_showHud && player.x > 40 && player.x < w - 40 && player.y > 25 && player.y < h - 100)
+    if (!m_layoutStudy && m_showHud && m_playerSleepBlend < .05f && player.x > 40 && player.x < w - 40 && player.y > 25 && player.y < h - 100)
     {
         m_renderer.Rect(player.x - 35, player.y - 23, 70, 22, {.05f, .07f, .09f, .88f});
         m_renderer.Text(player.x - 29, player.y - 21,m_inventory.Stamina().Sleeping() ? L"수면 Zzz" : L"바바리안", {.94f, .81f, .50f, 1}, 12, 62);
@@ -716,7 +730,7 @@ void PrototypeWorld::Render()
     if (m_scaleStudy && m_labels && !m_districtWorld && !m_crystalCave)
         DrawStudyMeasures();
 
-    if (m_labels && !m_scaleStudy && !m_layoutStudy)
+    if (m_labels && m_playerSleepBlend < .05f && !m_scaleStudy && !m_layoutStudy)
         for (const auto &landmark : m_landmarks)
         {
             if (!ActorActive(landmark.actor))

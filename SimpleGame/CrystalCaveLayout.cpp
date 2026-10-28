@@ -291,10 +291,7 @@ void CrystalCaveLayout::Generate(const Config &config)
     {
         if (!Walkable(p.x, p.z) || Distance(p, {0, 0}) < 45)
             continue;
-        Monster type = std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? Monster::Gnome : Monster::BladeWolf)
-                                                     : (p.z < 0 ? Monster::Goblin : Monster::Ghoul);
-        if (Distance(p, {0, 0}) < 250)
-            type = static_cast<Monster>((spawnId - 1) % 4);
+        const Monster type = BiomeMonster(p.x, p.z, spawnId - 1);
         m_spawns.push_back({spawnId++, p, type});
     }
     // All four species have explicit sites inside the central mixed territory.

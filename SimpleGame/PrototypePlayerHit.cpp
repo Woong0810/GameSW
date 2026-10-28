@@ -4,6 +4,16 @@
 #include <algorithm>
 #include <cmath>
 #include <random>
+#include <utility>
+
+namespace
+{
+std::mt19937 &SleepRandom()
+{
+    static std::mt19937 random{std::random_device{}()};
+    return random;
+}
+}
 
 bool PrototypeWorld::SleepKey(unsigned char key)
 {
@@ -28,23 +38,106 @@ bool PrototypeWorld::SleepKey(unsigned char key)
 void PrototypeWorld::BeginPlayerSleep()
 {
     if (!m_crystalCave || m_observing || m_npcPaused || m_cavePlayerHp <= 0 || !ActorActive(m_playerActor) ||
-        m_playerAttackTime > 0 || m_playerHitTime > 0 || m_playerKnockbackTime > 0 || m_shieldResponseTime > 0)
+        m_playerSleepBlend > .05f || m_playerAttackTime > 0 || m_playerHitTime > 0 ||
+        m_playerKnockbackTime > 0 || m_shieldResponseTime > 0)
     {
         m_systemMessages.Push(L"[수면] 미궁에서 생존한 플레이어가 공격·피격 동작을 마친 뒤 잘 수 있습니다.", SystemMessageKind::Status);
         return;
     }
+    if (m_caveProtection > 0 || m_caveInvulnerability > 0)
+    {
+        m_systemMessages.Push(L"[수면] 진입 보호·피격 무적이 끝난 뒤 잠들 수 있습니다.", SystemMessageKind::Status);
+        return;
+    }
     if (!m_inventory.BeginSleep()) return;
+    m_sleepAmbush.Begin(std::uniform_int_distribution<int>(0, 99)(SleepRandom()),
+                       std::uniform_real_distribution<double>(0., 1.)(SleepRandom()));
     CancelPlayerAttack();
     m_moving = false;
     m_playerWalkBlend = m_playerRunBlend = 0;
-    m_systemMessages.Push(L"[수면] B로 기상 · 잠든 동안 몬스터가 공격할 수 있고 방패 자동 방어도 작동하지 않습니다.", SystemMessageKind::Status);
+    m_systemMessages.Push(L"[수면] 시간 10배 · B로 기상 · 수면 1회당 추가 습격 80% · 방패 방어 불가.", SystemMessageKind::Status);
 }
 
 void PrototypeWorld::WakePlayer(const wchar_t *reason)
 {
     const int minutes = static_cast<int>(m_inventory.Stamina().SleptMinutes());
     if (!m_inventory.Wake()) return;
+    m_sleepAmbush.Cancel(); // Cancel an unspawned event; already spawned monsters remain in the world.
     m_systemMessages.Push(L"[수면 종료] " + std::to_wstring(minutes) + L"게임분 수면 · " + reason, SystemMessageKind::Status);
+}
+
+void PrototypeWorld::UpdateSleepAmbush()
+{
+    const double slept = m_inventory.Stamina().SleptMinutes();
+    if (!m_crystalCave || m_observing || m_npcPaused || !m_inventory.Stamina().Sleeping() ||
+        m_cavePlayerHp <= 0 || !m_sleepAmbush.Ready(slept)) return;
+    // Do not roll again on failure: retry placement at most once per 10 game minutes.
+    m_sleepAmbush.Retry(slept);
+    size_t slot = m_caveMonsters.size(), raiders = 0;
+    for (size_t i = 0; i < m_caveMonsters.size(); ++i)
+    {
+        const auto &monster = m_caveMonsters[i];
+        if (!monster.sleepRaider) continue;
+        ++raiders;
+        const bool dust = monster.deathDustToken &&
+            m_caveDeathDust[monster.deathDustSlot].token == monster.deathDustToken &&
+            m_caveDeathDust[monster.deathDustSlot].remaining > 0;
+        if (slot == m_caveMonsters.size() && PlayerSleep::CanReuse(monster.hp <= 0, dust,
+            m_caveLoot[i].dropped, m_caveLoot[i].collected)) slot = i;
+    }
+    if (slot == m_caveMonsters.size() && raiders >= PlayerSleep::RaiderCapacity) return;
+
+    V spawn{};
+    bool found = false;
+    const float start = std::uniform_real_distribution<float>(0.f, 6.2831853f)(SleepRandom());
+    for (int trial = 0; trial < PlayerSleep::PlacementTrials; ++trial)
+    {
+        const float angle = start + trial * 2.399963f;
+        const float radius = 8.f + static_cast<float>(trial % 7);
+        spawn = {m_player.x + std::cos(angle) * radius, .04f, m_player.z + std::sin(angle) * radius};
+        if (!m_caveLayout.Walkable(spawn.x, spawn.z, 1.25f) || !m_caveLayout.ClearWalk(
+            {spawn.x, spawn.z}, {m_player.x, m_player.z}, 1.25f)) continue;
+        const bool occupied = std::any_of(m_caveMonsters.begin(), m_caveMonsters.end(), [&](const CaveMonster &other) {
+            return other.hp > 0 && std::hypot(other.position.x-spawn.x, other.position.z-spawn.z) < 2.f;
+        });
+        if (!occupied) { found = true; break; }
+    }
+    if (!found) return; // Never spawn in a wall, through a sealed room, or on top of another actor.
+    CaveMonster monster;
+    monster.spawn.id = 0x80000000u | (++m_sleepSpawnSerial);
+    monster.spawn.groupId = monster.spawn.id;
+    monster.spawn.position = {spawn.x, spawn.z};
+    monster.spawn.monster = CrystalCaveLayout::BiomeMonster(m_player.x, m_player.z,
+        std::uniform_int_distribution<uint32_t>(0, 3)(SleepRandom()));
+    monster.stats = MonsterStatus::For(monster.spawn.monster);
+    monster.hp = monster.stats.MaxHp();
+    monster.position = spawn;
+    monster.target = m_player;
+    monster.heading = std::atan2(-(m_player.x-spawn.x), m_player.z-spawn.z);
+    monster.state = CaveMonster::State::Chase;
+    monster.memory = 30.f;
+    monster.active = monster.sleepRaider = true;
+    monster.groupBegin = slot;
+    monster.groupEnd = slot + 1;
+    if (slot < m_caveMonsters.size())
+    {
+        monster.actor = m_caveMonsters[slot].actor;
+        monster.sleepTrap = m_caveMonsters[slot].sleepTrap;
+        if (monster.sleepTrap < m_caveTraps.size()) m_caveTraps[monster.sleepTrap].triggered = true;
+        m_caveMonsters[slot] = std::move(monster);
+        m_caveLoot[slot] = CaveLoot{};
+    }
+    else
+    {
+        m_caveMonsters.push_back(std::move(monster));
+        m_caveLoot.emplace_back();
+    }
+    auto &raider = m_caveMonsters[slot];
+    if (raider.spawn.monster == CrystalCaveLayout::Monster::Goblin)
+        raider.sleepTrap = AddCaveTrap(slot, raider.sleepTrap);
+    m_sleepAmbush.Cancel();
+    // Spawn is not a hit: the ordinary movement, wind-up and damage rules must still run.
+    m_systemMessages.Push(L"[수면] 어둠 속에서 무언가 다가오는 소리가 들립니다.", SystemMessageKind::Status);
 }
 
 void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
@@ -212,10 +305,12 @@ void PrototypeWorld::DrawPlayerHitHud()
             {.85f,.76f,.49f,1}, 13, 650);
         if (stamina.Sleeping())
         {
-            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,24,282,(std::min)(520.f,w-48.f),66);
-            m_renderer.Text(36,290,L"수면 중 · " + std::to_wstring(static_cast<int>(stamina.SleptMinutes())) +
-                L"게임분 · B / Esc / 이동 / 공격 입력으로 기상",{.82f,.9f,1,1},14,(std::min)(490.f,w-72.f));
-            m_renderer.Text(36,318,L"시간·포만감·상태이상·몬스터 행동은 계속됩니다. 습격 시 사망할 수 있습니다.",
+            const int minutes = static_cast<int>(stamina.SleptMinutes());
+            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,24,282,(std::min)(520.f,w-48.f),86);
+            m_renderer.Text(36,290,L"수면 중 · " + std::to_wstring(minutes/60) + L"시간 " +
+                std::to_wstring(minutes%60) + L"분 · 시간 10배",{.82f,.9f,1,1},14,(std::min)(490.f,w-72.f));
+            m_renderer.Text(36,316,L"B / Esc / 이동 / 공격 입력으로 기상",{.82f,.9f,1,1},12,(std::min)(490.f,w-72.f));
+            m_renderer.Text(36,340,L"습격 시 기상·사망 가능 · 포만감·출혈도 계속 진행",
                 {1,.72f,.5f,1},12,(std::min)(490.f,w-72.f));
         }
     }

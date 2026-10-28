@@ -2,6 +2,7 @@
 #include "PlayerAttack.h"
 #include "HitFeedback.h"
 #include "PlayerHitReaction.h"
+#include "PlayerSleep.h"
 #include "MonsterAttack.h"
 #include "MonsterStats.h"
 #include "PrototypeRenderer.h"
@@ -344,6 +345,8 @@ private:
         V position{};
         float heading = 0, timer = 0, stride = 0;
         bool active = false, moving = false;
+        bool sleepRaider = false;
+        size_t sleepTrap = static_cast<size_t>(-1);
         State state = State::Roam;
         V target{};
         float memory = 0, decision = 0, routeTimer = 0;
@@ -410,6 +413,7 @@ private:
     std::vector<CaveTrap> m_caveTraps;
     std::unordered_map<uint64_t, std::vector<size_t>> m_caveTrapGrid;
     void CreateCaveTraps();
+    size_t AddCaveTrap(size_t owner, size_t reuse = static_cast<size_t>(-1));
     void UpdateCaveTraps(V from, V to);
     void BuildCaveTraps();
     float TorchIllumination(float x, float z) const;
@@ -422,6 +426,10 @@ private:
     void DrawPlayerHitHud();
     void BeginPlayerSleep();
     void WakePlayer(const wchar_t *reason);
+    void UpdateSleepAmbush();
+    float m_playerSleepBlend = 0;
+    PlayerSleep::Ambush m_sleepAmbush;
+    uint32_t m_sleepSpawnSerial = 0;
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
     PlayerAttack::Path m_playerPreviousAttackPath{};

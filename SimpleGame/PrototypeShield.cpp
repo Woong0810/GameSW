@@ -11,7 +11,7 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
     int damage = CombatStats::PhysicalDamage(monster.stats, playerStats);
     float knockback = 1.f;
     const auto *shield = m_playerStats.Equipped(OffHandSlot);
-    const bool guarded = !m_inventory.Stamina().Sleeping() && ActorActive(m_playerEquipmentActor) && m_playerStats.ShieldEquipped() &&
+    const bool guarded = !m_inventory.Stamina().Sleeping() && m_playerSleepBlend <= .05f && ActorActive(m_playerEquipmentActor) && m_playerStats.ShieldEquipped() &&
         m_playerStats.Durability(OffHandSlot) > 0 &&
         ShieldDefense::InFront(monster.position.x - m_player.x, monster.position.z - m_player.z, m_facing);
 
@@ -77,7 +77,7 @@ void PrototypeWorld::EquipInventoryItem(bool remove)
 
 void PrototypeWorld::DrawShieldDefenseRange()
 {
-    if (!m_crystalCave || !m_showHud || m_observing || m_inventory.Stamina().Sleeping() || !ActorActive(m_playerActor) ||
+    if (!m_crystalCave || !m_showHud || m_observing || m_inventory.Stamina().Sleeping() || m_playerSleepBlend > .05f || !ActorActive(m_playerActor) ||
         !ActorActive(m_playerEquipmentActor) || !m_playerStats.ShieldEquipped() || m_cavePlayerHp <= 0)
         return;
     const bool usable = m_playerStats.Durability(PlayerStatus::OffHandSlot) > 0;
@@ -110,7 +110,7 @@ void PrototypeWorld::DrawShieldHud()
                       m_playerStats.Durability(PlayerStatus::OffHandSlot)/shield->maxDurability);
         m_renderer.Text(188, 161, std::wstring(shield->name) + L" · 내구도 " +
                         std::to_wstring(static_cast<int>(std::ceil(m_playerStats.Durability(PlayerStatus::OffHandSlot)))) +
-                        (m_inventory.Stamina().Sleeping() ? L" · 수면 중 방어 불가" :
+                        (m_inventory.Stamina().Sleeping() || m_playerSleepBlend > .05f ? L" · 수면/기상 중 방어 불가" :
                          m_playerStats.Durability(PlayerStatus::OffHandSlot) > 0 ? L" · 전방 자동 방어" : L" · 방어 불가"),
                         {.56f, .82f, .92f, 1}, 14, 650);
     }

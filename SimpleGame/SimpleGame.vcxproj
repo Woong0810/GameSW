@@ -192,6 +192,7 @@
     <ClInclude Include="TownEquipment.h" />
     <ClInclude Include="PlayerSurvival.h" />
     <ClInclude Include="PlayerStamina.h" />
+    <ClInclude Include="PlayerSleep.h" />
     <ClInclude Include="PlayerAilments.h" />
     <ClInclude Include="TownServiceUi.h" />
     <ClInclude Include="UiAssets.h" />

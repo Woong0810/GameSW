@@ -266,6 +266,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
         WakePlayer(L"공격 입력으로 일어났습니다. 다시 클릭하면 공격합니다.");
         return;
     }
+    if (m_playerSleepBlend > .05f) return; // Finish getting up before a new swing.
 
     const auto kind = shieldAttack ?
         (m_playerStats.ShieldEquipped() ? PlayerStatus::EquipmentKind::Shield : PlayerStatus::EquipmentKind::None) :
@@ -437,6 +438,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         else if (std::hypot(horizontal,vertical) > .01f)
             WakePlayer(L"이동 입력으로 일어났습니다.");
     }
+    m_playerSleepBlend = PlayerSleep::AdvanceBlend(m_playerSleepBlend, m_inventory.Stamina().Sleeping(), dt);
     if (m_crystalCave && m_caveMapOpen)
     {
         UpdateMonitor(dt); // Map pauses gameplay, not the local observer's heartbeat.
@@ -467,7 +469,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_crystalCave)
     {
         if (!m_npcPaused)
-            m_gameMinutes += dt * 2;
+            m_gameMinutes += dt * 2 * (m_inventory.Stamina().Sleeping() ? PlayerSleep::ClockMultiplier : 1.f);
     }
     UpdateTransport();
     UpdateEconomy(dt);
@@ -495,7 +497,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateNpcInteraction();
 
     if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen ||
-        m_inventory.Stamina().Sleeping() ||
+        m_inventory.Stamina().Sleeping() || m_playerSleepBlend > .05f ||
         (m_crystalCave && (m_cavePlayerHp <= 0 ||
             (!m_observing && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
@@ -583,6 +585,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
         staminaMoving, fast);
+    UpdateSleepAmbush();
 
     if (!m_observing)
     {
@@ -887,6 +890,7 @@ void PrototypeWorld::BuildPlayer()
     };
     const Color skin = {.79f, .56f, .37f, 1}, leather = {.27f, .15f, .11f, 1}, fur = {.58f, .53f, .44f, 1};
     Cylinder({m_player.x, m_player.y + .03f, m_player.z}, .85f, .035f, {.46f, .36f, .19f, 1}, 24);
+    const size_t sleepFaceBegin = m_faces.size(); // Keep the ground locator flat.
 
     if (!m_renderer.PreparePlayerModel())
     {
@@ -946,6 +950,23 @@ void PrototypeWorld::BuildPlayer()
                      m_player.z + (p.z - m_player.z) * actorScale};
     if (m_crystalCave)
     {
+        // The clip-load fallback uses the same recline as the GPU skin/sockets.
+        if (m_playerSleepBlend > 0)
+        {
+            const auto root = PlayerSleep::Root(m_playerSleepBlend);
+            const float height = CharacterDimensions::PlayerHeight * actorScale;
+            const float c = std::cos(m_facing), s = std::sin(m_facing);
+            for (size_t i = sleepFaceBegin; i < m_faces.size(); ++i)
+                for (V &p : m_faces[i].vertices)
+                {
+                    const float dx = (p.x-m_player.x)/height, dz = (p.z-m_player.z)/height;
+                    const float x = dx*c-dz*s, y = (p.y-m_player.y)/height, z = dx*s+dz*c;
+                    const float py = root[5]*y + root[9]*z + root[13];
+                    const float pz = root[6]*y + root[10]*z + root[14];
+                    p = {m_player.x+(x*c+pz*s)*height, m_player.y+py*height,
+                         m_player.z+(-x*s+pz*c)*height};
+                }
+        }
         // Rebuilt each frame: sample the same light field as the cave without
         // accumulating tint or changing the player's city appearance.
         const float light = (std::max)(m_caveLayout.Illumination(m_player.x, m_player.z), TorchIllumination(m_player.x, m_player.z));

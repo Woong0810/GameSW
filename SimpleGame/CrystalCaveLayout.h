@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <cmath>
 #include <vector>
 
 // Renderer-independent, deterministic content recipe. Increasing the version is
@@ -30,6 +31,12 @@ public:
         Ghoul,
         BladeWolf
     };
+    static Monster BiomeMonster(float x, float z, uint32_t variation)
+    {
+        if (std::hypot(x, z) < 250.f) return static_cast<Monster>(variation % 4);
+        return std::abs(x) > std::abs(z) ? (x < 0 ? Monster::Gnome : Monster::BladeWolf)
+                                       : (z < 0 ? Monster::Goblin : Monster::Ghoul);
+    }
     enum class LandmarkKind
     {
         Pool,

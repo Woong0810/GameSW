@@ -142,6 +142,9 @@ void PrototypeWorld::EnterCrystalCave()
     }
     m_worldHistory.BeginExpedition();
     m_caveMonsters.clear();
+    m_playerSleepBlend = 0;
+    m_sleepAmbush.Cancel();
+    m_sleepSpawnSerial = 0;
     m_caveScents.clear();
     m_caveHasPlayerSample = false;
     m_caveTestRegion = -1;
@@ -812,7 +815,13 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             monster.lastDanger = m_caveAiTime;
             monster.dangerPosition = m_player;
         }
-        if (monster.state == State::Flee)
+        if (monster.sleepRaider && m_inventory.Stamina().Sleeping())
+        {
+            monster.target = m_player;
+            monster.memory = 30.f;
+            monster.state = State::Chase;
+        }
+        else if (monster.state == State::Flee)
         {
             // Continue sensing danger without letting the species FSM replace fleeing.
             if (noticed)
@@ -1341,27 +1350,45 @@ void PrototypeWorld::CreateCaveTraps()
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     for (size_t owner = 0; owner < m_caveMonsters.size(); ++owner)
+        if (m_caveMonsters[owner].spawn.monster == CrystalCaveLayout::Monster::Goblin) AddCaveTrap(owner);
+}
+
+size_t PrototypeWorld::AddCaveTrap(size_t owner, size_t reuse)
+{
+    const auto &monster = m_caveMonsters[owner];
+    V position = monster.position; // Guaranteed walkable fallback: every goblin gets a trap.
+    for (int trial = 0; trial < 16; ++trial)
     {
-        const auto &monster = m_caveMonsters[owner];
-        if (monster.spawn.monster != CrystalCaveLayout::Monster::Goblin) continue;
-        V position = monster.position; // Guaranteed walkable fallback: every goblin gets a trap.
-        for (int trial = 0; trial < 16; ++trial)
+        const float angle = (monster.spawn.id % 65521u) * 2.399963f + trial * .392699f;
+        const float radius = trial < 8 ? 2.f : 1.2f;
+        const V candidate{monster.position.x + std::cos(angle) * radius, .04f,
+                          monster.position.z + std::sin(angle) * radius};
+        if (m_caveLayout.Walkable(candidate.x, candidate.z, .55f) &&
+            m_caveLayout.ClearWalk({monster.position.x, monster.position.z}, {candidate.x, candidate.z}, .55f))
         {
-            const float angle = monster.spawn.id * 2.399963f + trial * .392699f;
-            const float radius = trial < 8 ? 2.f : 1.2f;
-            const V candidate{monster.position.x + std::cos(angle) * radius, .04f,
-                              monster.position.z + std::sin(angle) * radius};
-            if (m_caveLayout.Walkable(candidate.x, candidate.z, .55f) &&
-                m_caveLayout.ClearWalk({monster.position.x, monster.position.z}, {candidate.x, candidate.z}, .55f))
-            {
-                position = candidate;
-                break;
-            }
+            position = candidate;
+            break;
         }
-        m_caveTraps.push_back({owner, position});
-        const int x = static_cast<int>(std::floor(position.x / 16.f)), z = static_cast<int>(std::floor(position.z / 16.f));
-        m_caveTrapGrid[TrapCell(x, z)].push_back(m_caveTraps.size() - 1);
     }
+    const size_t index = reuse < m_caveTraps.size() ? reuse : m_caveTraps.size();
+    if (index < m_caveTraps.size())
+    {
+        const V old = m_caveTraps[index].position;
+        const uint64_t key = TrapCell(static_cast<int>(std::floor(old.x/16.f)), static_cast<int>(std::floor(old.z/16.f)));
+        const auto cell = m_caveTrapGrid.find(key);
+        if (cell != m_caveTrapGrid.end())
+        {
+            auto &indices = cell->second;
+            indices.erase(std::remove(indices.begin(), indices.end(), index), indices.end());
+            if (indices.empty()) m_caveTrapGrid.erase(cell);
+        }
+        m_caveTraps[index] = {owner, position};
+    }
+    else
+        m_caveTraps.push_back({owner, position});
+    const int x = static_cast<int>(std::floor(position.x/16.f)), z = static_cast<int>(std::floor(position.z/16.f));
+    m_caveTrapGrid[TrapCell(x, z)].push_back(index);
+    return index;
 }
 
 void PrototypeWorld::UpdateCaveTraps(V from, V to)
@@ -1960,6 +1987,7 @@ void PrototypeWorld::CaveFocus(int view)
 void PrototypeWorld::ReturnFromCrystalCave()
 {
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
+    m_playerSleepBlend = 0;
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     if (m_cavePlayerHp <= 0) m_inventory.ClearAilments();
@@ -2049,6 +2077,7 @@ void PrototypeWorld::DrawCaveHud()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     for (const auto &monster : m_caveMonsters)
     {
+        if (m_playerSleepBlend > .05f) break; // Sleeping view shows silhouettes, not floating diagnostic labels.
         const bool torchRevealed = TorchIllumination(monster.position.x, monster.position.z) >= .06f;
         if (monster.hp <= 0 || !monster.active || (monster.state == CaveMonster::State::Hidden && !torchRevealed) ||
             std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > 24.f ||
@@ -2112,7 +2141,7 @@ void PrototypeWorld::DrawCaveHud()
         L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면/기상 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
-        if (ActorActive(label.actor))
+        if (m_playerSleepBlend < .05f && ActorActive(label.actor))
         {
             const Point p = Project(label.position);
             if (p.x > 20 && p.x < w - 180 && p.y > 95 && p.y < h - 180)
