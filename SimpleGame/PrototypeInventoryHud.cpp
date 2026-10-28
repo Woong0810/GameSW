@@ -486,14 +486,17 @@ void PrototypeWorld::DrawStaminaTooltip()
     DrawUiTooltip({L"기력 · 미궁 전용",
         L"현재 " + StatNumber(static_cast<float>(stamina.Current(maximum))) + L" / " + std::to_wstring(maximum) +
             L" (" + StatNumber(static_cast<float>(stamina.Ratio(maximum)*100)) + L"%)",
-        m_crystalCave ? (stamina.CanMove(maximum) ? L"이동 가능 · 10% 미만이면 이동 불가" : L"탈진: 10% 미만 · 멈춰서 회복하세요") : L"도시에서는 소모·회복·이동 제한 없음",
+        m_crystalCave ? (stamina.Sleeping() ? L"수면 중: B로 기상 · 잠든 동안 이동·공격 불가" :
+            stamina.CanMove(maximum) ? L"이동 가능 · 10% 미만이면 이동 불가" : L"탈진: 10% 미만 · B로 수면 회복") : L"도시에서는 소모·회복·이동 제한 없음",
         L"최대 기력: 지구력 ×10 (임시 공식)",
         L"게임시간당 걷기 " + StatNumber(static_cast<float>(PlayerStamina::WalkCostPerMinute*60)) +
             L" / 달리기 " + StatNumber(static_cast<float>(PlayerStamina::RunCostPerMinute*60)) + L" 소모 (재생 별도)",
         L"초기 스탯: 걷기 24시간 / 달리기 12시간에 10%",
         L"공격 시작 1회당 " + StatNumber(static_cast<float>(PlayerStamina::AttackCost)) + L" 소모 · 방패 타격 포함",
         L"기본 재생 " + StatNumber(recovery) + L"/게임분 · 지구력 비례",
-        L"이동·공격 없이 10게임분 후 재생 ×10",
+        L"B 수면/기상 · 자동 휴식 재생 없음",
+        L"수면 1게임시간당 " + StatNumber(static_cast<float>(PlayerStamina::SleepRecoveryPerMinute(endurance)*60)) + L" 회복",
+        L"수면 중에도 몬스터에게 공격받아 사망할 수 있음",
         L"식량·포션·도시 왕복은 기력을 충전하지 않음",
         L"소모·회복 계수는 게임용 임시 밸런스"});
 }

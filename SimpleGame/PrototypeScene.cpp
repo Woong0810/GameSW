@@ -699,7 +699,7 @@ void PrototypeWorld::Render()
     if (!m_layoutStudy && m_showHud && player.x > 40 && player.x < w - 40 && player.y > 25 && player.y < h - 100)
     {
         m_renderer.Rect(player.x - 35, player.y - 23, 70, 22, {.05f, .07f, .09f, .88f});
-        m_renderer.Text(player.x - 29, player.y - 21, L"바바리안", {.94f, .81f, .50f, 1}, 12, 62);
+        m_renderer.Text(player.x - 29, player.y - 21,m_inventory.Stamina().Sleeping() ? L"수면 Zzz" : L"바바리안", {.94f, .81f, .50f, 1}, 12, 62);
         m_renderer.Polygon({{player.x - 4, player.y - 1}, {player.x + 4, player.y - 1}, {player.x, player.y + 4}},
                            {.94f, .81f, .50f, 1});
     }

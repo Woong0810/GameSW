@@ -72,9 +72,11 @@ public:
     void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp);
     const PlayerStamina::State &Stamina() const { return m_stamina; }
     bool SpendAttackStamina(int maximum) { return m_stamina.TryAttack(maximum); }
+    bool BeginSleep() { return m_stamina.BeginSleep(); }
+    bool Wake() { return m_stamina.Wake(); }
     void AdvanceStamina(double gameMinutes, bool active, int maximum, float endurance,
-                        bool moving, bool running, bool attacking)
-    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running, attacking); }
+                        bool moving, bool running)
+    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running); }
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 

@@ -229,6 +229,7 @@ void PrototypeWorld::PointerOutside()
 void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
 {
     if (!m_pointerValid || m_observing || m_inventoryOpen || m_exchangeOpen || m_caveMapOpen ||
+        m_inventory.Stamina().Sleeping() ||
         m_dialogueNpc || m_transportMenu >= 0 || !ActorActive(m_playerActor) ||
         (m_crystalCave && m_cavePlayerHp <= 0) ||
         m_pointerX >= m_renderer.Width() || m_pointerY >= m_renderer.Height())
@@ -260,6 +261,12 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
+    if (m_inventory.Stamina().Sleeping())
+    {
+        WakePlayer(L"공격 입력으로 일어났습니다. 다시 클릭하면 공격합니다.");
+        return;
+    }
+
     const auto kind = shieldAttack ?
         (m_playerStats.ShieldEquipped() ? PlayerStatus::EquipmentKind::Shield : PlayerStatus::EquipmentKind::None) :
         m_playerStats.WeaponKind();
@@ -276,7 +283,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
     // passive automatic shield defense has no additional stamina cost.
     if (m_crystalCave && !m_npcPaused && !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina()))
     {
-        m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 이동·공격을 멈추고 회복하세요.", SystemMessageKind::Status);
+        m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 안전한 곳에서 B로 잠을 자세요.", SystemMessageKind::Status);
         return;
     }
 
@@ -423,6 +430,13 @@ bool PrototypeWorld::PlayerAttackTransformCurrent() const
 
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
+    if (m_inventory.Stamina().Sleeping())
+    {
+        if (!m_crystalCave || m_observing || !ActorActive(m_playerActor) || m_cavePlayerHp <= 0)
+            WakePlayer(L"수면 가능한 상태가 아니어서 종료했습니다.");
+        else if (std::hypot(horizontal,vertical) > .01f)
+            WakePlayer(L"이동 입력으로 일어났습니다.");
+    }
     if (m_crystalCave && m_caveMapOpen)
     {
         UpdateMonitor(dt); // Map pauses gameplay, not the local observer's heartbeat.
@@ -464,6 +478,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
                                m_crystalCave && !m_observing && ActorActive(m_playerActor),
                                m_cavePlayerHp, m_playerStats.MaxHp());
     const auto hungerNow = m_inventory.Survival().Stage();
+    if (m_cavePlayerHp < hpBeforeHunger)
+        WakePlayer(L"굶주림으로 잠에서 깼습니다.");
     if (hungerNow != hungerBefore)
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
             ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
@@ -479,6 +495,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateNpcInteraction();
 
     if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen ||
+        m_inventory.Stamina().Sleeping() ||
         (m_crystalCave && (m_cavePlayerHp <= 0 ||
             (!m_observing && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
@@ -565,7 +582,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_inventory.AdvanceStamina(m_gameMinutes - gameMinutesBefore,
         m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
-        staminaMoving, fast, previousAttackTime > 0 || m_playerAttackTime > 0 || m_playerHitTime > 0 || m_shieldResponseTime > 0);
+        staminaMoving, fast);
 
     if (!m_observing)
     {

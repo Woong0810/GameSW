@@ -9,12 +9,17 @@ namespace PlayerStamina
 inline constexpr double MoveThreshold = .10;
 inline constexpr double WalkCostPerMinute = .1125, RunCostPerMinute = .175, AttackCost = .30;
 inline constexpr double BaseRecoveryPerMinute = .03, EnduranceRecoveryPerMinute = .002;
-inline constexpr double RestMultiplier = 10, RestDelayMinutes = 10;
+inline constexpr double SleepRecoveryFactor = 4.166666666666667; // initial endurance: 100 points / 8 game hours
 
 inline double RecoveryPerMinute(float endurance)
 {
     return BaseRecoveryPerMinute + EnduranceRecoveryPerMinute *
         (std::isfinite(endurance) ? (std::max)(0.f, endurance) : 0.f);
+}
+
+inline double SleepRecoveryPerMinute(float endurance)
+{
+    return RecoveryPerMinute(endurance) * SleepRecoveryFactor;
 }
 
 class State
@@ -30,38 +35,48 @@ public:
     {
         return maximum > 0 && Current(maximum) >= maximum * MoveThreshold;
     }
-    bool RestReady() const { return m_quietMinutes >= RestDelayMinutes; }
+    bool Sleeping() const { return m_sleeping; }
+    double SleptMinutes() const { return m_sleptMinutes; }
+    bool BeginSleep()
+    {
+        if (m_sleeping) return false;
+        m_sleeping = true;
+        m_sleptMinutes = 0;
+        return true;
+    }
+    bool Wake()
+    {
+        const bool wasSleeping = m_sleeping;
+        m_sleeping = false;
+        return wasSleeping;
+    }
     bool TryAttack(int maximum)
     {
-        if (Current(maximum) < AttackCost) return false;
+        if (m_sleeping || Current(maximum) < AttackCost) return false;
         m_missing += AttackCost;
-        m_quietMinutes = 0;
         return true;
     }
     void Advance(double gameMinutes, bool active, int maximum, float endurance,
-                 bool moving, bool running, bool attacking)
+                 bool moving, bool running)
     {
         if (!active || maximum <= 0 || !std::isfinite(gameMinutes) || gameMinutes <= 0)
             return;
         m_missing = (std::clamp)(m_missing, 0., static_cast<double>(maximum));
-        const double recovery = RecoveryPerMinute(endurance);
-        if (moving || attacking)
+        if (m_sleeping)
         {
-            const double cost = moving ? (running ? RunCostPerMinute : WalkCostPerMinute) : 0.;
-            m_missing += gameMinutes * (cost - recovery);
-            m_quietMinutes = 0;
+            m_sleptMinutes += gameMinutes;
+            m_missing -= gameMinutes * SleepRecoveryPerMinute(endurance);
         }
         else
         {
-            // Split a frame crossing the rest boundary; no FPS-dependent full-frame bonus.
-            const double waiting = (std::min)(gameMinutes, (std::max)(0., RestDelayMinutes - m_quietMinutes));
-            m_missing -= recovery * (waiting + RestMultiplier * (gameMinutes - waiting));
-            m_quietMinutes = (std::min)(RestDelayMinutes, m_quietMinutes + gameMinutes);
+            const double cost = moving ? (running ? RunCostPerMinute : WalkCostPerMinute) : 0.;
+            m_missing += gameMinutes * (cost - RecoveryPerMinute(endurance));
         }
         m_missing = (std::clamp)(m_missing, 0., static_cast<double>(maximum));
     }
 
 private:
-    double m_missing = 0, m_quietMinutes = RestDelayMinutes;
+    double m_missing = 0, m_sleptMinutes = 0;
+    bool m_sleeping = false;
 };
 }

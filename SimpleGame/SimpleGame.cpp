@@ -163,6 +163,9 @@ void KeyDown(unsigned char key, int, int)
     if (!world || !first)
         return;
 
+    if (world->SleepKey(lower))
+        return;
+
     if (key == 27)
     {
         if (world->EconomyKey(key))

@@ -846,7 +846,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                                                                 distance
                                                           : 1.f;
             const bool watched =
-                visible && playerFacingDot > .4f && m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
+                !m_inventory.Stamina().Sleeping() && visible && playerFacingDot > .4f && m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
             if (sight || heard || (watched && monster.memory > 0))
             {
                 monster.target = m_player;
@@ -854,7 +854,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             }
             monster.explorers = monster.memory > 0 ? 1 : 0; // The player is the only explorer actor in this cave.
             if (monster.explorers > 0)
-                monster.state = (monster.state == State::Chase || monster.allies > monster.explorers ||
+                monster.state = (m_inventory.Stamina().Sleeping() || monster.state == State::Chase || monster.allies > monster.explorers ||
                                  (visible && distance < 2.5f))
                                     ? State::Chase
                                     : (watched ? State::Alert : State::Stalk);
@@ -1584,6 +1584,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             m_caveHasPlayerSample ? std::hypot(m_player.x - m_caveLastPlayer.x, m_player.z - m_caveLastPlayer.z) : 0;
         if (moved > 12.f)
         {
+            WakePlayer(L"위치가 바뀌어 수면을 종료했습니다.");
             CancelPlayerAttack();
             ClearCaveHitFeedback();
             m_caveProtection = (std::max)(m_caveProtection, 2.f);
@@ -1935,6 +1936,7 @@ void PrototypeWorld::CaveFocus(int view)
 {
     if (view < 1 || view > 4)
         return;
+    WakePlayer(L"시점·위치 변경으로 수면을 종료했습니다.");
     m_yaw = .4f;
     m_pitch = view == 2 ? .85f : 1.3f;
     if (view == 1)
@@ -1957,6 +1959,7 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
+    WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     if (m_cavePlayerHp <= 0) m_inventory.ClearAilments();
@@ -2106,7 +2109,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면/기상 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (ActorActive(label.actor))

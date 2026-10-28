@@ -41,6 +41,7 @@ public:
     bool InteractTransport();
     bool TransportKey(unsigned char key);
     bool EconomyKey(unsigned char key);
+    bool SleepKey(unsigned char key);
     bool EconomyClick(int x, int y);
     bool EconomyScroll(int direction);
     bool InteractExchange();
@@ -419,6 +420,8 @@ private:
     void UpdatePlayerHitResponse(float dt);
     void ClearPlayerHitResponse();
     void DrawPlayerHitHud();
+    void BeginPlayerSleep();
+    void WakePlayer(const wchar_t *reason);
     ActorTransform m_playerAttackEquipmentTransform{};
     PlayerAttack::Path m_playerAttackPath{};
     PlayerAttack::Path m_playerPreviousAttackPath{};
