@@ -82,8 +82,7 @@ void PrototypeWorld::UpdateSleepAmbush()
         const bool dust = monster.deathDustToken &&
             m_caveDeathDust[monster.deathDustSlot].token == monster.deathDustToken &&
             m_caveDeathDust[monster.deathDustSlot].remaining > 0;
-        if (slot == m_caveMonsters.size() && PlayerSleep::CanReuse(monster.hp <= 0, dust,
-            m_caveLoot[i].dropped, m_caveLoot[i].collected)) slot = i;
+        if (slot == m_caveMonsters.size() && PlayerSleep::CanReuse(monster.hp <= 0, dust)) slot = i;
     }
     if (slot == m_caveMonsters.size() && raiders >= PlayerSleep::RaiderCapacity) return;
 
@@ -125,12 +124,10 @@ void PrototypeWorld::UpdateSleepAmbush()
         monster.sleepTrap = m_caveMonsters[slot].sleepTrap;
         if (monster.sleepTrap < m_caveTraps.size()) m_caveTraps[monster.sleepTrap].triggered = true;
         m_caveMonsters[slot] = std::move(monster);
-        m_caveLoot[slot] = CaveLoot{};
     }
     else
     {
         m_caveMonsters.push_back(std::move(monster));
-        m_caveLoot.emplace_back();
     }
     auto &raider = m_caveMonsters[slot];
     if (raider.spawn.monster == CrystalCaveLayout::Monster::Goblin)
@@ -280,37 +277,37 @@ void PrototypeWorld::DrawPlayerHitHud()
         const float current = (std::clamp)(m_cavePlayerHp / maximum, 0.f, 1.f);
         const float recent = m_playerDamageNumberTime > 0 ?
             (std::clamp)((m_cavePlayerHp + m_playerLastDamage) / maximum, current, 1.f) : current;
-        UiAssets::Draw(m_renderer,UiAssets::Asset::ui_hud_status_panel,24,88,(std::min)(520.f,w-48.f),176);
-        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,36,97,width,14,current,1,{1,1,1,1},recent);
+        UiAssets::Draw(m_renderer,UiAssets::Asset::ui_hud_status_panel,24,CaveHud::PanelY,(std::min)(520.f,w-48.f),CaveHud::PanelHeight);
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_hp,36,CaveHud::HpY,width,14,current,1,{1,1,1,1},recent);
         const float satiety = static_cast<float>(m_inventory.Survival().Satiety());
         const bool hungry = satiety <= 30;
-        m_renderer.Text(36 + width + 10, 91, L"HP " + std::to_wstring(m_cavePlayerHp) + L"/" +
+        m_renderer.Text(36 + width + 10, CaveHud::HpY-3, L"HP " + std::to_wstring(m_cavePlayerHp) + L"/" +
             std::to_wstring(m_playerStats.MaxHp()), {.9f,.8f,.8f,1}, 13, 160);
         const auto &stamina = m_inventory.Stamina();
         const int staminaMaximum = m_playerStats.MaxStamina();
         const bool exhausted = !stamina.CanMove(staminaMaximum);
-        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_stamina,36,119,width,14,
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_stamina,36,CaveHud::StaminaY,width,14,
                       static_cast<float>(stamina.Ratio(staminaMaximum)),1,exhausted ? Color{1,.65f,.55f,1} : Color{1,1,1,1});
-        m_renderer.Text(36 + width + 10,113,L"기력 " + std::to_wstring(static_cast<int>(stamina.Current(staminaMaximum))) +
+        m_renderer.Text(36 + width + 10,CaveHud::StaminaY-3,L"기력 " + std::to_wstring(static_cast<int>(stamina.Current(staminaMaximum))) +
             L"/" + std::to_wstring(staminaMaximum) + (stamina.Sleeping() ? L" · 수면" : exhausted ? L" · 탈진" : L""),{.75f,.85f,.95f,1},13,180);
-        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,36,141,width,14,satiety/100.f,
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_satiety,36,CaveHud::SatietyY,width,14,satiety/100.f,
                       1,hungry ? Color{1,.84f,.7f,1} : Color{1,1,1,1});
-        m_renderer.Text(36 + width + 10, 135, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
+        m_renderer.Text(36 + width + 10, CaveHud::SatietyY-3, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
             L"/100", {.9f,.8f,.55f,1}, 13, 180);
         DrawUiStatusIcons(HudStatusX,HudStatusY,HudStatusSize);
         UiAssets::Draw(m_renderer,UiAssets::GoodIcon(TownGoods::Id::MagicTorch,m_inventory.TorchLit()),
-                       36,234,20,20);
-        m_renderer.Text(62, 239, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · Tab에서 켜기") +
+                       36,CaveHud::TorchY,20,20);
+        m_renderer.Text(62, CaveHud::TorchY+3, std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔 · Tab에서 켜기") +
             L" · 잔여 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.TorchFuelMinutes()))) + L"게임 분",
-            {.85f,.76f,.49f,1}, 13, 650);
+            {.85f,.76f,.49f,1}, 13, (std::min)(470.f,w-86.f));
         if (stamina.Sleeping())
         {
             const int minutes = static_cast<int>(stamina.SleptMinutes());
-            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,24,282,(std::min)(520.f,w-48.f),86);
-            m_renderer.Text(36,290,L"수면 중 · " + std::to_wstring(minutes/60) + L"시간 " +
+            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,24,CaveHud::SleepY,(std::min)(520.f,w-48.f),86);
+            m_renderer.Text(36,CaveHud::SleepY+8,L"수면 중 · " + std::to_wstring(minutes/60) + L"시간 " +
                 std::to_wstring(minutes%60) + L"분 · 시간 10배",{.82f,.9f,1,1},14,(std::min)(490.f,w-72.f));
-            m_renderer.Text(36,316,L"B / Esc / 이동 / 공격 입력으로 기상",{.82f,.9f,1,1},12,(std::min)(490.f,w-72.f));
-            m_renderer.Text(36,340,L"습격 시 기상·사망 가능 · 포만감·출혈도 계속 진행",
+            m_renderer.Text(36,CaveHud::SleepY+34,L"B / Esc / 이동 / 공격 입력으로 기상",{.82f,.9f,1,1},12,(std::min)(490.f,w-72.f));
+            m_renderer.Text(36,CaveHud::SleepY+58,L"습격 시 기상·사망 가능 · 포만감·출혈도 계속 진행",
                 {1,.72f,.5f,1},12,(std::min)(490.f,w-72.f));
         }
     }

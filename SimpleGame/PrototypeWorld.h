@@ -3,6 +3,8 @@
 #include "HitFeedback.h"
 #include "PlayerHitReaction.h"
 #include "PlayerSleep.h"
+#include "CavePopulation.h"
+#include "CaveHudLayout.h"
 #include "MonsterAttack.h"
 #include "MonsterStats.h"
 #include "PrototypeRenderer.h"
@@ -346,7 +348,7 @@ private:
         float heading = 0, timer = 0, stride = 0;
         bool active = false, moving = false;
         bool sleepRaider = false;
-        size_t sleepTrap = static_cast<size_t>(-1);
+        size_t sleepTrap = static_cast<size_t>(-1); // Reusable goblin trap, including authored respawns.
         State state = State::Roam;
         V target{};
         float memory = 0, decision = 0, routeTimer = 0;
@@ -357,6 +359,11 @@ private:
         uint64_t scentId = 0;
         CombatStats::Values stats{};
         int hp = 0;
+        uint32_t generation = 0;
+        double respawnMinute = -1;
+        bool lootDropped = false;
+        int explorerTarget = -1;
+        float nextExplorerSense = 0;
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
@@ -478,11 +485,47 @@ private:
         MagicStoneItem item{};
         float delay = 0;
         bool dropped = false, collected = false;
+        uint64_t count = 1;
     };
 
-    // One reserved slot per monster; never overwrite uncollected rewards.
+    // Independent bounded ground piles; respawning actors never overwrite old rewards.
     std::vector<CaveLoot> m_caveLoot;
-    void DropCaveMagicStone(const CaveMonster &monster);
+    void DropCaveMagicStone(CaveMonster &monster);
+    void FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill);
+    void UpdateCaveRespawns();
+    size_t m_caveRespawnCursor = 0;
+    uint64_t m_caveRespawnCount = 0;
+    struct CaveExplorer
+    {
+        NpcState profile;
+        CombatStats::Values stats{};
+        V position{}, goal{};
+        int hp = 0, attackPhase = 0;
+        float attackTime = 0, hitTime = 0, decision = 0, routeAfter = 0;
+        size_t target = CavePopulation::NoTarget, lootTarget = CavePopulation::NoTarget, waypoint = 0;
+        uint32_t targetGeneration = 0;
+        std::vector<CrystalCaveLayout::Point> route;
+        uint64_t kills = 0, stones = 0;
+        StoneAmount lootValue = 0;
+        std::array<size_t,4> avoided{{CavePopulation::NoTarget,CavePopulation::NoTarget,CavePopulation::NoTarget,CavePopulation::NoTarget}};
+        std::array<float,4> avoidUntil{};
+        size_t avoidCursor = 0;
+    };
+    std::vector<CaveExplorer> m_caveExplorers;
+    float m_caveExplorerAccumulator = 0;
+    size_t m_caveExplorerCursor = 0;
+    size_t m_visibleCaveExplorers = 0;
+    float m_caveExplorerMs = 0;
+    unsigned m_caveExplorerPaths = 0;
+    void CreateCaveExplorers(const std::vector<NpcState> &profiles);
+    void UpdateCaveExplorers(float dt);
+    bool AvoidCaveExplorerOverlap(size_t index, float dt);
+    void DrawCaveExplorers();
+    bool CaveExplorerNearby(V position, float radius) const;
+    bool AdvanceCaveAgent(V &position, V goal, float speed, float dt,
+        std::vector<CrystalCaveLayout::Point> &route, size_t &waypoint, float &retry, int &pathBudget);
+    bool ThinkCaveExplorerPrey(CaveMonster &monster, float dt, int &pathBudget, int &sightBudget);
+    V CaveMonsterPrey(const CaveMonster &monster) const;
     void UpdateCaveLoot(float dt);
     size_t NearestCaveLoot() const;
     void CollectCaveLoot();
@@ -643,7 +686,7 @@ private:
     static InventoryUi::Rect InfoStaminaBar() { return {374, 215, 234, 16}; }
     struct UiStatusIcon { const wchar_t *path; std::wstring label; std::vector<std::wstring> description; };
     static constexpr float InfoStatusX = 374, InfoStatusY = 253, InfoStatusSize = 32;
-    static constexpr float HudStatusX = 36, HudStatusY = 187, HudStatusSize = 36;
+    static constexpr float HudStatusX = 36, HudStatusY = CaveHud::StatusY, HudStatusSize = 36;
     static InventoryUi::Rect UiStatusBounds(float x, float y, float size, size_t index);
     std::vector<UiStatusIcon> UiStatusIcons() const;
     void DrawUiStatusIcons(float x, float y, float size);

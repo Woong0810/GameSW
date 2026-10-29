@@ -1,4 +1,5 @@
 #pragma once
+#include "CavePopulation.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -46,10 +47,10 @@ public:
     const std::deque<Event> &Events() const { return m_events; }
 
     void BeginExpedition() { m_expeditionVictims.clear(); }
-    bool MonsterDefeated(std::uint32_t spawnId)
+    bool MonsterDefeated(std::uint32_t spawnId, std::uint32_t generation = 0)
     {
         // The producer calls only on the HP > 0 -> 0 player-caused transition.
-        if (m_expeditionVictims.size() >= 65536 || !m_expeditionVictims.insert(spawnId).second)
+        if (m_expeditionVictims.size() >= 65536 || !m_expeditionVictims.insert(CavePopulation::LifeKey(spawnId, generation)).second)
             return false;
         ++m_kills;
         AddFame(1);
@@ -157,7 +158,7 @@ private:
     }
     unsigned m_fame = 0, m_kills = 0, m_misdeeds = 0, m_reportedKills = 0;
     std::uint64_t m_sequence = 0;
-    std::unordered_set<std::uint32_t> m_expeditionVictims;
+    std::unordered_set<std::uint64_t> m_expeditionVictims;
     std::unordered_set<std::uint64_t> m_incidents;
     std::vector<Expedition> m_expeditions;
     std::vector<Faction> m_factions;

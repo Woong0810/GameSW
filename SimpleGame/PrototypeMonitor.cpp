@@ -181,6 +181,10 @@ void PrototypeWorld::UpdateMonitor(float dt)
                 if (type < monsterTypes.size()) ++monsterTypes[type];
             }
     std::ostringstream out;
+    const size_t caveCount=m_crystalCave ? m_caveExplorers.size() : 0;
+    if (m_crystalCave)
+        activeNpcs+=static_cast<size_t>(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
+            [](const CaveExplorer &npc) { return npc.hp>0; }));
     out.imbue(std::locale::classic());
     out << std::fixed << std::setprecision(3)
         << "{\"schemaVersion\":1,\"session\":" << Quote(m_monitorSession)
@@ -192,12 +196,13 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"player\":{\"name\":" << Quote(L"바바리안") << ",\"fame\":" << m_worldHistory.Fame()
         << ",\"rumorThreshold\":" << WorldHistory::FameThreshold << ",\"kills\":" << m_worldHistory.Kills()
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
-        << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()
-        << ",\"npcSimulated\":" << m_npcs.size() << ",\"npcAuthored\":" << m_monitoredServices.size()
-        << ",\"npcActive\":" << activeNpcs << ",\"npcVisible\":" << m_visibleNpcs
-        << ",\"performance\":{\"npcUpdateMs\":" << Finite(m_npcUpdateMs)
+        << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount
+        << ",\"npcSimulated\":" << m_npcs.size()+caveCount << ",\"npcAuthored\":" << m_monitoredServices.size()
+        << ",\"npcActive\":" << activeNpcs << ",\"npcVisible\":" << (m_crystalCave ? m_visibleCaveExplorers : m_visibleNpcs)
+        << ",\"dungeonRespawns\":" << m_caveRespawnCount
+        << ",\"performance\":{\"npcUpdateMs\":" << Finite(m_crystalCave ? m_caveExplorerMs : m_npcUpdateMs)
         << ",\"previousExportMs\":" << Finite(m_monitorCostMs)
-        << ",\"paths\":" << m_npcPathSearches << ",\"socialChecks\":" << m_npcSocialChecks
+        << ",\"paths\":" << (m_crystalCave ? m_caveExplorerPaths : m_npcPathSearches) << ",\"socialChecks\":" << m_npcSocialChecks
         << ",\"bodyCandidates\":" << m_npcCollisionGrid.Candidates() << "},\"districts\":[";
     for (int district : {5, 7})
     {
@@ -251,12 +256,12 @@ void PrototypeWorld::UpdateMonitor(float dt)
     }
     out << "],\"npcs\":[";
     bool comma = false;
-    const auto emitNpc = [&](const NpcState &npc, const std::wstring *serviceJob) {
+    const auto emitNpc = [&](const NpcState &npc, const std::wstring *serviceJob, const CaveExplorer *explorer=nullptr) {
         if (comma) out << ',';
         comma = true;
         const auto *actor = m_sceneGraph.Find(npc.actor);
         const auto p = actor ? actor->WorldTransform().position : npc.position;
-        const bool active = actor && actor->Active() && npc.block < m_worldChunks.size() && m_worldChunks[npc.block].active;
+        const bool active = explorer ? explorer->hp>0 : actor && actor->Active() && npc.block < m_worldChunks.size() && m_worldChunks[npc.block].active;
         const auto partner = identities.find(npc.socialPartner);
         out << "{\"id\":" << Quote(std::to_string(npc.identity)) << ",\"actor\":" << Quote(std::to_string(npc.actor))
             << ",\"name\":" << Quote(npc.name) << ",\"race\":" << Quote(NpcAncestryName(npc.appearance))
@@ -268,13 +273,18 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"interest\":" << Quote(serviceJob ? L"미설정" : NpcInterestName(npc.interest))
             << ",\"parcel\":" << (npc.block < m_worldChunks.size() ? m_worldChunks[npc.block].lot + 1 : 0)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
-            << Quote(!active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
+            << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->attackPhase>0 ? L"몬스터 공격" :
+                explorer->lootTarget!=CavePopulation::NoTarget ? L"마석 수거" : explorer->target!=CavePopulation::NoTarget ? L"사냥 이동" : L"미궁 배회") :
+                !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
             << ",\"blockedSeconds\":" << Finite(npc.blockedFor)
-            << ",\"routeCursor\":" << npc.routeCursor << ",\"routeLength\":" << npc.route.size()
+            << ",\"routeCursor\":" << (explorer ? explorer->waypoint : npc.routeCursor)
+            << ",\"routeLength\":" << (explorer ? explorer->route.size() : npc.route.size())
             << ",\"position\":{\"x\":" << Finite(p.x) << ",\"y\":" << Finite(p.y) << ",\"z\":" << Finite(p.z)
-            << "},\"destination\":" << Quote(NpcVisitName(npc.visiting)) << ",\"goal\":";
-        if (npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
+            << "},\"destination\":" << Quote(explorer ? L"미궁 사냥/마석 수거" : NpcVisitName(npc.visiting)) << ",\"goal\":";
+        if (explorer && explorer->hp>0)
+            out << "{\"x\":" << Finite(explorer->goal.x) << ",\"z\":" << Finite(explorer->goal.z) << '}';
+        else if (!explorer && npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
             npc.goalNode < m_npcBlocks[npc.block].graph.size())
         {
             const auto *parent = actor ? m_sceneGraph.Find(actor->Parent()) : nullptr;
@@ -294,10 +304,16 @@ void PrototypeWorld::UpdateMonitor(float dt)
                 out << "{\"id\":" << known.rumor << ",\"sourceId\":" << Quote(std::to_string(known.source))
                     << ",\"learned\":" << known.learned << ",\"hops\":" << known.hops << '}';
             }
-        out << "]}";
+        out << ']';
+        if (explorer)
+            out << ",\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
+                << ",\"kills\":" << explorer->kills << ",\"farmedStones\":" << explorer->stones
+                << ",\"farmedValue\":" << explorer->lootValue;
+        out << '}';
     };
     for (const auto &npc : m_npcs) emitNpc(npc, nullptr);
     for (const auto &service : m_monitoredServices) emitNpc(service.profile, &service.job);
+    if (m_crystalCave) for (const auto &explorer:m_caveExplorers) emitNpc(explorer.profile,nullptr,&explorer);
     out << "],\"eventWindow\":{\"first\":" << (m_npcSocial.Events().empty() ? 0 : m_npcSocial.Events().front().sequence)
         << ",\"last\":" << m_npcSocial.LastSequence() << ",\"capacity\":" << NpcSocialLedger::EventLimit
         << "},\"events\":[";

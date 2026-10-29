@@ -36,10 +36,9 @@ const ease = fn('inline float Ease(', ['blend']);
 const rootBody = translate(body(h, 'inline PlayerAnimation::Matrix Root('))
     .replace('return {', 'return [').replace('};', '];');
 const root = Function('Ease', 'blend', rootBody).bind(null, ease);
-const reuse = fn('inline bool CanReuse(', ['dead','dust','dropped','collected']);
+const reuse = fn('inline bool CanReuse(', ['dead','dust']);
 for (const dead of [false,true]) for (const dust of [false,true])
-    for (const dropped of [false,true]) for (const collected of [false,true])
-        assert.equal(reuse(dead,dust,dropped,collected), dead && !dust && (!dropped || collected));
+    assert.equal(reuse(dead,dust), dead && !dust);
 for (const fps of [20,30,60,144]) {
     let blend = 0;
     for(let i=0;i<Math.ceil(constants.LieSeconds*fps);++i) blend=advance(blend,true,1/fps);
@@ -110,8 +109,9 @@ assert.equal((plan.match(/uniform_int_distribution<int>\(0, 99\)/g)||[]).length,
 assert.ok(!spawn.includes('uniform_int_distribution<int>(0, 99)'), 'placement retries do not reroll chance');
 for(const check of ['m_sleepAmbush.Ready(slept)','m_sleepAmbush.Retry(slept)','PlayerSleep::PlacementTrials',
     'PlayerSleep::RaiderCapacity','PlayerSleep::CanReuse','m_caveLayout.Walkable','m_caveLayout.ClearWalk',
-    'if (!found) return','monster.groupBegin = slot','monster.groupEnd = slot + 1','m_caveLoot.emplace_back()',
-    'm_caveLoot[slot] = CaveLoot{}','AddCaveTrap(slot, raider.sleepTrap)','0x80000000u']) assert.ok(spawn.includes(check),check);
+    'if (!found) return','monster.groupBegin = slot','monster.groupEnd = slot + 1',
+    'AddCaveTrap(slot, raider.sleepTrap)','0x80000000u']) assert.ok(spawn.includes(check),check);
+assert.ok(!spawn.includes('m_caveLoot['),'actor reuse never changes independent ground rewards');
 assert.ok(!/ReceiveMonsterAttack|FindRoute|m_caveMonsters\.erase|m_caveLoot\.clear/.test(spawn));
 assert.ok(body(hit,'void PrototypeWorld::WakePlayer(').includes('m_sleepAmbush.Cancel()'));
 assert.ok(world.includes('m_gameMinutes += dt * 2 * (m_inventory.Stamina().Sleeping() ? PlayerSleep::ClockMultiplier : 1.f)'));

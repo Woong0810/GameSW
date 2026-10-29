@@ -583,6 +583,8 @@ void PrototypeWorld::Render()
 
     if (m_districtWorld)
         DrawNpcs();
+    if (m_crystalCave)
+        DrawCaveExplorers();
     m_renderer.DrawBuildingInstances(
         {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale});
 
@@ -755,7 +757,7 @@ void PrototypeWorld::Render()
     if (m_crystalCave && m_showHud && !m_caveMapOpen)
     {
         if (!DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize) && m_pointerValid &&
-            InventoryUi::Rect{36,119,(std::min)(280.f,w-72.f),14}.Contains(
+            InventoryUi::Rect{36,CaveHud::StaminaY,(std::min)(280.f,w-72.f),14}.Contains(
                 static_cast<float>(m_pointerX),static_cast<float>(m_pointerY)))
             DrawStaminaTooltip();
     }

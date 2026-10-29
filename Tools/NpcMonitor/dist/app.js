@@ -22,6 +22,7 @@ function renderDetail() {
  if(!ui.state)return;const n=ui.state.npcs.find(n=>n.id===ui.selected),box=$('detail');if(!n){empty(box,'목록에서 이름을 선택하세요.');return;}
  const title=node('h3',n.name),info=node('p',n.id,'muted'),dl=node('dl');
  for(const [k,v]of [['종족 / 성별',`${n.race} / ${n.sex}`],['직업',n.job],['성격 / 관심사',`${n.personality} / ${n.interest}`],['블록 / 상태',`${n.parcel} / ${n.action}`],['위치',`X ${n.position.x.toFixed(1)} / Z ${n.position.z.toFixed(1)}`],['목적지',n.goal?`${n.destination} · X ${n.goal.x.toFixed(1)} / Z ${n.goal.z.toFixed(1)}`:'이동 목적지 없음'],['대화 상대',n.partnerId?name(n.partnerId):'없음']])dl.append(node('dt',k),node('dd',v));
+ if(Number.isFinite(n.hp))for(const [k,v]of [['HP',`${n.hp} / ${n.maxHp}`],['미궁 처치',`${n.kills}마리`],['수거한 마석',`${n.farmedStones}개 · 감정가 합계 ${n.farmedValue} 스톤`]])dl.append(node('dt',k),node('dd',v));
  const children=[title,info,dl];if(n.speech)children.push(node('p',n.speech,'speech'));children.push(node('h4','알고 있는 소문'));const ul=node('ul');for(const k of n.rumors){const r=ui.state.rumors.find(r=>r.id===k.id);ul.append(node('li',`#${k.id} ${r?.text||'기록 없음'} — 출처 ${name(k.sourceId)}, ${k.hops}단계, ${sec(k.learned)}`));}if(!n.rumors.length)ul.append(node('li','현재 유효한 소문 없음'));children.push(ul);box.replaceChildren(...children);
 }
 function renderEvents() {

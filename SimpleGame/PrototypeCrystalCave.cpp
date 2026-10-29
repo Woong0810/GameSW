@@ -216,10 +216,16 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"몬스터와 45m 이상 떨어진 진입 지점이 없어 입장을 취소했습니다.");
         return;
     }
-    m_caveLoot.assign(m_caveMonsters.size(), CaveLoot{});
+    std::vector<NpcState> explorerProfiles;
+    for (int appearance=0;appearance<8;++appearance)
+        for (const auto &npc:m_npcs)
+            if (npc.occupation==NpcOccupation::Explorer && npc.appearance==appearance)
+            { explorerProfiles.push_back(npc); break; }
+    m_caveLoot.clear();
     ClearCaveGeometry();
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
+    CreateCaveExplorers(explorerProfiles);
     m_stride = 0;
     m_moving = false;
     CaveFocus(2);
@@ -762,6 +768,8 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
 
 void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
 {
+    if (ThinkCaveExplorerPrey(monster,dt,routeBudget,sightBudget)) return;
+    if (m_caveProtection>0 || m_cavePlayerHp<=0 || m_observing) return;
     using State = CaveMonster::State;
     using Kind = CrystalCaveLayout::Monster;
     const auto point = [](V p) -> CrystalCaveLayout::Point { return {p.x, p.z}; };
@@ -1266,23 +1274,52 @@ void PrototypeWorld::ClearCaveHitFeedback()
     }
 }
 
-void PrototypeWorld::DropCaveMagicStone(const CaveMonster &monster)
+void PrototypeWorld::DropCaveMagicStone(CaveMonster &monster)
 {
-    const size_t slot = static_cast<size_t>(&monster - m_caveMonsters.data());
-    if (slot >= m_caveLoot.size() || monster.hp != 0 || m_caveLoot[slot].dropped)
-        return;
-
-    // Only grade 9 has a configured first-floor reward. No invented upper-grade rates.
+    if (monster.hp!=0 || monster.lootDropped) return;
     if (monster.spawn.grade != 9)
         return;
-
-    auto &loot = m_caveLoot[slot];
-    loot.position = monster.position; // Collision-checked death location, not a random throw into walls.
-    loot.delay = LootRevealDelay;
-    loot.dropped = true;
-    // Prototype appraisal fixture around 20 stone, NOT a canonical fixed grade-wide rate.
     const uint32_t seed = m_caveLayout.Settings().seed ^ monster.spawn.id;
-    loot.item = {monster.spawn.grade, 18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)};
+    const MagicStoneItem item{monster.spawn.grade,18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)};
+    size_t free=m_caveLoot.size(), merge=m_caveLoot.size();
+    float nearest=1.e30f;
+    for (size_t i=0;i<m_caveLoot.size();++i)
+    {
+        const auto &loot=m_caveLoot[i];
+        if ((!loot.dropped || loot.collected) && free==m_caveLoot.size()) free=i;
+        if (loot.dropped && !loot.collected && loot.item.grade==item.grade && loot.item.assessedValue==item.assessedValue)
+        {
+            const float distance=std::hypot(loot.position.x-monster.position.x,loot.position.z-monster.position.z);
+            if (distance<nearest) { nearest=distance; merge=i; }
+        }
+    }
+    if (free==m_caveLoot.size() && merge==m_caveLoot.size() && m_caveLoot.size()>=CavePopulation::LootLimit)
+    {
+        std::array<size_t,5> first;
+        first.fill(m_caveLoot.size());
+        for (size_t i=0;i<m_caveLoot.size();++i)
+        {
+            auto &pile=m_caveLoot[i];
+            const StoneAmount category=pile.item.assessedValue-18;
+            if (pile.item.grade!=9 || category<0 || category>=5) continue;
+            auto &same=first[static_cast<size_t>(category)];
+            if (same<m_caveLoot.size())
+            { m_caveLoot[same].count+=pile.count; pile.collected=true; free=i; break; }
+            same=i;
+        }
+    }
+    // Ordinary deaths keep their actual location. At the finite pile limit, add
+    // to the nearest identical-value pile rather than deleting an existing reward.
+    if (merge<m_caveLoot.size() && (nearest<1.5f || (free==m_caveLoot.size() && m_caveLoot.size()>=CavePopulation::LootLimit)))
+        ++m_caveLoot[merge].count;
+    else
+    {
+        CaveLoot loot;
+        loot.position=monster.position; loot.item=item; loot.delay=LootRevealDelay; loot.dropped=true;
+        if (free<m_caveLoot.size()) m_caveLoot[free]=loot;
+        else m_caveLoot.push_back(loot);
+    }
+    monster.lootDropped=true;
 }
 
 void PrototypeWorld::UpdateCaveLoot(float dt)
@@ -1330,7 +1367,7 @@ void PrototypeWorld::CollectCaveLoot()
     if (!m_inventory.AddMagicStone(loot.item))
         return; // Failed deposits leave the ground item intact.
 
-    loot.collected = true;
+    if (--loot.count==0) loot.collected = true;
     m_systemMessages.Push(L"[획득] " + std::to_wstring(loot.item.grade) + L"등급 마석 1개를 주웠습니다.",
                           SystemMessageKind::Gain);
 }
@@ -1350,7 +1387,8 @@ void PrototypeWorld::CreateCaveTraps()
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     for (size_t owner = 0; owner < m_caveMonsters.size(); ++owner)
-        if (m_caveMonsters[owner].spawn.monster == CrystalCaveLayout::Monster::Goblin) AddCaveTrap(owner);
+        if (m_caveMonsters[owner].spawn.monster == CrystalCaveLayout::Monster::Goblin)
+            m_caveMonsters[owner].sleepTrap=AddCaveTrap(owner);
 }
 
 size_t PrototypeWorld::AddCaveTrap(size_t owner, size_t reuse)
@@ -1529,23 +1567,18 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             }
             monster.memory = 8.f;
             if (monster.hp == 0)
-            {
-                m_worldHistory.MonsterDefeated(monster.spawn.id);
-                monster.attackPhase = 0;
-                StartCaveDeathDust(monster);
-                DropCaveMagicStone(monster);
-                const size_t victim = static_cast<size_t>(&monster - m_caveMonsters.data());
-                for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
-                    if (i != victim)
-                        ObserveCaveDeath(m_caveMonsters[i], victim);
-            }
+                FinishCaveMonsterDeath(monster,true);
         }
     }
     for (auto &monster : m_caveMonsters)
     {
         if (monster.hp <= 0)
             continue;
-        if (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing)
+        const bool npcTarget=monster.explorerTarget>=0 &&
+            static_cast<size_t>(monster.explorerTarget)<m_caveExplorers.size() && m_caveExplorers[monster.explorerTarget].hp>0;
+        if (monster.explorerTarget>=0 && !npcTarget)
+        { monster.explorerTarget=-1; monster.attackPhase=0; }
+        if (!npcTarget && (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing))
         {
             monster.attackPhase = 0;
             monster.memory = monster.awareness = 0;
@@ -1554,8 +1587,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         }
         if (!monster.active)
             continue;
-        EvaluateCaveJudgment(monster);
-        if (monster.state == CaveMonster::State::Flee)
+        if (!npcTarget) EvaluateCaveJudgment(monster);
+        if (!npcTarget && monster.state == CaveMonster::State::Flee)
         {
             monster.attackPhase = 0;
             continue;
@@ -1565,12 +1598,13 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             continue; // Local hitstop only; other monsters/global protection clocks keep running.
         const int type = static_cast<int>(monster.spawn.monster);
         const auto &attack = MonsterAttack::Profiles[type];
-        const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
+        const V prey=CaveMonsterPrey(monster);
+        const float dx = prey.x - monster.position.x, dz = prey.z - monster.position.z;
         const float distance = std::hypot(dx, dz);
         if (monster.attackPhase == 0)
         {
             if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
-                distance <= attack.range && visible(monster.position, m_player))
+                distance <= attack.range && visible(monster.position, prey))
             {
                 monster.state = CaveMonster::State::Chase;
                 monster.heading = std::atan2(-dx, dz);
@@ -1587,9 +1621,22 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         {
             // Locked facing and fresh wall/range checks allow the player to dodge the windup.
             if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
-                visible(monster.position, m_player) && m_caveInvulnerability <= 0)
+                visible(monster.position, prey) && (npcTarget || m_caveInvulnerability <= 0))
             {
-                ReceiveMonsterAttack(monster);
+                if (npcTarget)
+                {
+                    auto &npc=m_caveExplorers[monster.explorerTarget];
+                    const int damage=CombatStats::PhysicalDamage(monster.stats,npc.stats);
+                    npc.hp=(std::max)(0,npc.hp-damage);
+                    npc.hitTime=.24f;
+                    if (npc.hp==0)
+                    {
+                        npc.attackPhase=0; npc.profile.moving=false;
+                        if (std::hypot(npc.position.x-m_player.x,npc.position.z-m_player.z)<35.f)
+                            m_systemMessages.Push(npc.profile.name+L" 탐험가가 쓰러졌습니다.",SystemMessageKind::Loss);
+                    }
+                }
+                else ReceiveMonsterAttack(monster);
             }
             monster.attackPhase = 2;
             monster.attackTime = attack.recovery;
@@ -1618,6 +1665,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             for (auto &monster : m_caveMonsters)
             {
+                if (monster.explorerTarget>=0) continue;
                 monster.memory = 0;
                 monster.attackPhase = 0;
                 monster.route.clear();
@@ -1662,6 +1710,10 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         for (size_t i = begin; i < end; ++i)
             if (std::hypot(m_caveMonsters[i].position.x - m_player.x, m_caveMonsters[i].position.z - m_player.z) < 90.f)
                 active = true;
+        active=active || CaveExplorerNearby(leader.position,40.f);
+        if (!active)
+            for (size_t i=begin+1;i<end;++i)
+                if (m_caveMonsters[i].hp>0 && CaveExplorerNearby(m_caveMonsters[i].position,40.f)) { active=true; break; }
 
         for (size_t i = begin; i < end; ++i)
         {
@@ -1676,7 +1728,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             const float monsterStep = (std::min)(stepTime, monster.feedbackDt);
             const bool reacting = monster.knockbackThisFrame || monster.knockbackTime > 0;
             if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
-                m_caveProtection <= 0 && m_cavePlayerHp > 0)
+                !m_npcPaused)
                 ThinkCaveMonster(monster, monsterStep, routeBudget, sightBudget);
             // Groups share activation only; each individual owns its patrol decisions.
             if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
@@ -1715,12 +1767,14 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                     }
                 }
             }
-            if (active && !monster.actor)
+            const bool inView=active && std::abs(monster.position.x-m_cameraX)<120.f &&
+                std::abs(monster.position.z-m_cameraZ)<120.f;
+            if (inView && !monster.actor)
                 monster.actor = m_sceneGraph.Create("Cave monster " + std::to_string(monster.spawn.id), m_actorRoot);
             if (!monster.actor)
                 continue;
-            m_sceneGraph.SetEnabled(monster.actor, active);
-            if (!active)
+            m_sceneGraph.SetEnabled(monster.actor, inView);
+            if (!inView)
                 continue;
             ActorTransform transform;
             transform.position = {monster.position.x, monster.position.y, monster.position.z};
@@ -1988,6 +2042,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
 {
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_playerSleepBlend = 0;
+    m_caveExplorers.clear();
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     if (m_cavePlayerHp <= 0) m_inventory.ClearAilments();
@@ -2119,23 +2174,31 @@ void PrototypeWorld::DrawCaveHud()
                             {.8f, .75f, .6f, 1}, 10, 440);
         }
     }
-    m_renderer.Rect(20, 20, w - 40, 68, {.025f, .04f, .07f, .94f});
+    m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
     m_renderer.Text(36, 60,
-                    L"HP " + std::to_wstring(m_cavePlayerHp) + L" / " + std::to_wstring(m_playerStats.MaxHp()) + L" · 공격력 " +
-                        std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime > 0 ? m_playerAttackKind :
-                                                                  PlayerStatus::EquipmentKind::None)) +
-                        L" · 포만감 " + std::to_wstring(static_cast<int>(std::ceil(m_inventory.Survival().Satiety()))) +
-                        L"/100" + (m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Starving ? L" [기아]"
-                            : m_inventory.Survival().Stage() == PlayerSurvival::Hunger::Hungry ? L" [허기]" : L"") + L" · G 권역 순환" +
+                    L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
+                        m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
+                        [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 생존 · 몬스터 리스폰 " +
+                        std::to_wstring(m_caveRespawnCount) + L"회 · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
                                                 : L""),
                     {.7f, .77f, .81f, 1}, 13, w - 72);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
-        m_renderer.Text(36, 270, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
-                        L"등급 마석 줍기 (2m 이내)", {.75f, .95f, .71f, 1}, 16, w - 72);
+        m_renderer.Text(36, CaveHud::LootY, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+                        L"등급 마석 1개 줍기 · 남은 " + std::to_wstring(m_caveLoot[nearbyLoot].count) + L"개",
+                        {.75f, .95f, .71f, 1}, 14, w - 72);
+    if (m_playerSleepBlend<.05f)
+        for (const auto &npc:m_caveExplorers)
+        {
+            if (npc.hp<=0 || std::hypot(npc.position.x-(m_observing ? m_cameraX : m_player.x),
+                npc.position.z-(m_observing ? m_cameraZ : m_player.z))>40.f) continue;
+            const Point p=Project({npc.position.x,npc.position.y+NpcHeight(npc.profile.appearance)+.25f,npc.position.z});
+            if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
+            m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+L" · HP "+std::to_wstring(npc.hp),{.65f,.95f,.77f,1},12,210);
+        }
     m_renderer.Text(
         30, h - 151,
         L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면/기상 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",

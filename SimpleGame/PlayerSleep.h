@@ -45,9 +45,9 @@ inline PlayerAnimation::Pose Pose(PlayerAnimation::Pose pose, float blend)
     return pose;
 }
 
-inline bool CanReuse(bool dead, bool dust, bool dropped, bool collected)
+inline bool CanReuse(bool dead, bool dust)
 {
-    return dead && !dust && (!dropped || collected);
+    return dead && !dust; // Loot is owned by the independent ground-pile pool.
 }
 
 struct Ambush

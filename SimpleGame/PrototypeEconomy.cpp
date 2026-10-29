@@ -656,7 +656,7 @@ void PrototypeWorld::DrawSystemMessages()
     const float x = 20 * u, y = h - 126 * u;
     if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_message_log_panel,x,y,w-40*u,110*u,u))
         m_renderer.Rect(x,y,w-40*u,110*u,{.035f,.045f,.06f,.91f});
-    m_renderer.Text(x + 12 * u, y + 5 * u, L"시스템 메시지", {.65f, .72f, .73f, 1}, 12 * u, 160 * u);
+    m_renderer.Text(x + 12 * u, y + 12 * u, L"시스템 메시지", {.65f, .72f, .73f, 1}, 12 * u, 160 * u);
     size_t row = 0;
 
     for (const auto &message : m_systemMessages.Messages())
@@ -671,9 +671,8 @@ void PrototypeWorld::DrawSystemMessages()
             color = {1, .47f, .44f, alpha};
 
         if (row == 0 && (message.kind == SystemMessageKind::Gain || message.kind == SystemMessageKind::Status))
-            UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,x+8*u,y+25*u,w-56*u,16*u,u,
-                           {1,1,1,alpha*.6f});
-        m_renderer.Text(x + 12 * u, y + (25 + row * 16) * u, message.text, color, 13 * u, w - 64 * u);
+            m_renderer.Rect(x+10*u,y+29*u,w-60*u,14*u,{.22f,.17f,.10f,alpha*.35f});
+        m_renderer.Text(x + 12 * u, y + (30 + row * 14) * u, message.text, color, 12 * u, w - 64 * u);
         ++row;
     }
 }

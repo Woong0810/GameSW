@@ -1,7 +1,11 @@
 // Renderer geometry expression/source-contract audit; no OpenGL or C++ execution.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const read = name => fs.readFileSync(`SimpleGame/${name}`, 'utf8');
+const hudLayout=fs.readFileSync('SimpleGame/CaveHudLayout.h','utf8');
+const hudCoordinates=Object.fromEntries([...hudLayout.matchAll(/\b(\w+) = ([\d.]+)/g)].map(m=>[m[1],Number(m[2])]));
+const read = name => fs.readFileSync(`SimpleGame/${name}`, 'utf8').replace(/CaveHud::(\w+)/g,(_,key)=>{
+    assert.ok(key in hudCoordinates,key); return String(hudCoordinates[key]);
+});
 const image = read('PrototypeUiImage.cpp');
 const hud = read('PrototypeInventoryHud.cpp');
 const economy = read('PrototypeEconomy.cpp');
@@ -61,7 +65,7 @@ const constants = Object.fromEntries([...worldHeader.matchAll(/\b((?:Info|Hud)St
     .map(m => [m[1],Number(m[2])]));
 assert.equal(constants.InfoStatusSize,32); assert.equal(constants.HudStatusSize,36);
 assert.ok(constants.InfoStatusY >= 250 && constants.InfoStatusY+constants.InfoStatusSize < 289);
-assert.ok(constants.HudStatusY >= 175 && constants.HudStatusY+constants.HudStatusSize < 234);
+assert.ok(constants.HudStatusY >= 175 && constants.HudStatusY+constants.HudStatusSize < hudCoordinates.TorchY);
 const infoStamina = worldHeader.match(/InfoStaminaBar\(\) \{ return \{([^}]+)\};/)[1].split(',').map(Number);
 assert.deepEqual(infoStamina,[374,215,234,16]);
 const hitHud = read('PrototypePlayerHit.cpp'),shieldHud = read('PrototypeShield.cpp');

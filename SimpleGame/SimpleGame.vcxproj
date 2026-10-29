@@ -193,6 +193,8 @@
     <ClInclude Include="PlayerSurvival.h" />
     <ClInclude Include="PlayerStamina.h" />
     <ClInclude Include="PlayerSleep.h" />
+    <ClInclude Include="CavePopulation.h" />
+    <ClInclude Include="CaveHudLayout.h" />
     <ClInclude Include="PlayerAilments.h" />
     <ClInclude Include="TownServiceUi.h" />
     <ClInclude Include="UiAssets.h" />
@@ -247,6 +249,7 @@
     <ClCompile Include="PrototypeDistrictCore.cpp" />
     <ClCompile Include="PrototypeRavigion.cpp" />
     <ClCompile Include="PrototypeCrystalCave.cpp" />
+    <ClCompile Include="PrototypeCavePopulation.cpp" />
     <ClCompile Include="CrystalCaveLayout.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />
