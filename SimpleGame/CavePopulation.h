@@ -3,27 +3,23 @@
 #include <cstdint>
 #include <cmath>
 
-// Prototype tuning, not original-novel rules. Independent of the player's camera.
+// User rule: two game hours between monster lives. Other values are prototype tuning.
 namespace CavePopulation
 {
 inline constexpr size_t ExplorerLimit = 12;
 inline constexpr size_t LootLimit = 4096;
 inline constexpr int RespawnChecks = 32, RespawnBudget = 2;
 inline constexpr int RespawnOccupancyChecks = 4;
-inline constexpr double RespawnMinutes = 30.;
-inline constexpr float ExplorerTick = .1f, HuntRadius = 36.f;
-inline constexpr float Windup = .32f, Recovery = .65f, MeleeRange = 1.65f;
+inline constexpr double RespawnMinutes = 120.;
+inline constexpr float WaitingNoSpawnRadius = 16.f, WaitingPlacementClearance = 20.f, WaitingGridCell = 32.f;
 inline constexpr size_t NoTarget = static_cast<size_t>(-1);
-inline bool AdvanceAttack(int &phase, float &remaining, float dt)
+inline int WaitingCell(float coordinate)
 {
-    if (phase<=0 || !std::isfinite(dt) || dt<=0) return false;
-    remaining-=dt;
-    if (remaining>0) return false;
-    const bool strike=phase==1;
-    if (strike) remaining+=Recovery;
-    phase=strike && remaining>0 ? 2 : 0;
-    if (phase==0) remaining=0;
-    return strike;
+    return static_cast<int>(std::floor(coordinate / WaitingGridCell));
+}
+inline bool WaitingSpotClear(float distanceSquared)
+{
+    return std::isfinite(distanceSquared) && distanceSquared >= WaitingPlacementClearance * WaitingPlacementClearance;
 }
 inline bool RespawnReady(int hp, double due, double now, bool occupied, bool dust)
 {

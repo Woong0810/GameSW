@@ -197,7 +197,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"rumorThreshold\":" << WorldHistory::FameThreshold << ",\"kills\":" << m_worldHistory.Kills()
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
         << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount
-        << ",\"npcSimulated\":" << m_npcs.size()+caveCount << ",\"npcAuthored\":" << m_monitoredServices.size()
+        << ",\"npcSimulated\":" << m_npcs.size() << ",\"npcAuthored\":" << m_monitoredServices.size()
         << ",\"npcActive\":" << activeNpcs << ",\"npcVisible\":" << (m_crystalCave ? m_visibleCaveExplorers : m_visibleNpcs)
         << ",\"dungeonRespawns\":" << m_caveRespawnCount
         << ",\"performance\":{\"npcUpdateMs\":" << Finite(m_crystalCave ? m_caveExplorerMs : m_npcUpdateMs)
@@ -273,18 +273,15 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"interest\":" << Quote(serviceJob ? L"미설정" : NpcInterestName(npc.interest))
             << ",\"parcel\":" << (npc.block < m_worldChunks.size() ? m_worldChunks[npc.block].lot + 1 : 0)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
-            << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->attackPhase>0 ? L"몬스터 공격" :
-                explorer->lootTarget!=CavePopulation::NoTarget ? L"마석 수거" : explorer->target!=CavePopulation::NoTarget ? L"사냥 이동" : L"미궁 배회") :
+            << Quote(explorer ? (explorer->hp<=0 ? L"사망" : npc.actor==m_dialogueNpc ? L"플레이어와 대화" : L"대기") :
                 !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
             << ",\"blockedSeconds\":" << Finite(npc.blockedFor)
-            << ",\"routeCursor\":" << (explorer ? explorer->waypoint : npc.routeCursor)
-            << ",\"routeLength\":" << (explorer ? explorer->route.size() : npc.route.size())
+            << ",\"routeCursor\":" << npc.routeCursor
+            << ",\"routeLength\":" << npc.route.size()
             << ",\"position\":{\"x\":" << Finite(p.x) << ",\"y\":" << Finite(p.y) << ",\"z\":" << Finite(p.z)
-            << "},\"destination\":" << Quote(explorer ? L"미궁 사냥/마석 수거" : NpcVisitName(npc.visiting)) << ",\"goal\":";
-        if (explorer && explorer->hp>0)
-            out << "{\"x\":" << Finite(explorer->goal.x) << ",\"z\":" << Finite(explorer->goal.z) << '}';
-        else if (!explorer && npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
+            << "},\"destination\":" << Quote(explorer ? L"현재 위치 대기" : NpcVisitName(npc.visiting)) << ",\"goal\":";
+        if (!explorer && npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
             npc.goalNode < m_npcBlocks[npc.block].graph.size())
         {
             const auto *parent = actor ? m_sceneGraph.Find(actor->Parent()) : nullptr;
@@ -306,9 +303,8 @@ void PrototypeWorld::UpdateMonitor(float dt)
             }
         out << ']';
         if (explorer)
-            out << ",\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
-                << ",\"kills\":" << explorer->kills << ",\"farmedStones\":" << explorer->stones
-                << ",\"farmedValue\":" << explorer->lootValue;
+            out << ",\"caveWaiting\":true,\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
+                << ",\"kills\":0,\"farmedStones\":0,\"farmedValue\":0";
         out << '}';
     };
     for (const auto &npc : m_npcs) emitNpc(npc, nullptr);

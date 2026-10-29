@@ -94,6 +94,7 @@ void PrototypeWorld::UpdateSleepAmbush()
         const float angle = start + trial * 2.399963f;
         const float radius = 8.f + static_cast<float>(trial % 7);
         spawn = {m_player.x + std::cos(angle) * radius, .04f, m_player.z + std::sin(angle) * radius};
+        if (CaveExplorerNearby(spawn,CavePopulation::WaitingNoSpawnRadius)) continue;
         if (!m_caveLayout.Walkable(spawn.x, spawn.z, 1.25f) || !m_caveLayout.ClearWalk(
             {spawn.x, spawn.z}, {m_player.x, m_player.z}, 1.25f)) continue;
         const bool occupied = std::any_of(m_caveMonsters.begin(), m_caveMonsters.end(), [&](const CaveMonster &other) {
@@ -181,6 +182,7 @@ void PrototypeWorld::UpdatePlayerAilments(float dt)
 
 void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int damage)
 {
+    if (m_dialogueNpc) CloseNpcDialogue();
     WakePlayer(m_cavePlayerHp <= 0 ? L"습격으로 사망했습니다." : L"습격을 받아 잠에서 깼습니다.");
     const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
     const float length = std::hypot(dx, dz);

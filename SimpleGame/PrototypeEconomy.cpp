@@ -69,6 +69,11 @@ void PrototypeWorld::UpdateEconomy(float dt)
 
 bool PrototypeWorld::EconomyKey(unsigned char key)
 {
+    if (key==27 && m_dialogueNpc)
+    {
+        CloseNpcDialogue();
+        return true;
+    }
     if (m_townService != TownService::None)
     {
         if (key == 27 || key == '\t')

@@ -72,15 +72,27 @@ std::wstring Information(const NpcState &npc)
     time(npc.schedule.returnHome);
     return text.str();
 }
+
+std::wstring CaveGreeting(const NpcState &npc)
+{
+    switch (npc.personality)
+    {
+    case NpcPersonality::Bold: return L"하하! 여기서 만나다니 반갑군. 잠깐 쉬었다 가게.";
+    case NpcPersonality::Loyal: return L"함께할 동료를 기다리고 있네. 자네도 무사히 돌아오게.";
+    case NpcPersonality::Proud: return L"내 실력이 궁금한가? 지금은 잠깐 쉬고 있는 중이다.";
+    case NpcPersonality::Practical: return L"다음 탐사를 준비하고 있습니다. 장비를 점검할 시간도 필요하죠.";
+    default: return L"여기서 잠깐 쉬고 있습니다. 주변은 살펴보고 오셨나요?";
+    }
+}
 }
 
 bool PrototypeWorld::CanTalkTo(const NpcState &npc) const
 {
     const auto *actor = m_sceneGraph.Find(npc.actor);
 
-    if (!m_districtWorld || m_observing || !ActorActive(m_playerActor) || !actor || !actor->Active() ||
-        npc.block >= m_worldChunks.size() || !m_worldChunks[npc.block].active)
+    if ((!m_districtWorld && !m_crystalCave) || m_observing || !ActorActive(m_playerActor) || !actor || !actor->Active())
         return false;
+    if (!m_crystalCave && (npc.block >= m_worldChunks.size() || !m_worldChunks[npc.block].active)) return false;
 
     const auto target = actor->WorldTransform().position;
 
@@ -88,6 +100,9 @@ bool PrototypeWorld::CanTalkTo(const NpcState &npc) const
         std::abs(target.y - m_player.y) > 1.5f)
         return false;
 
+    if (m_crystalCave)
+        return m_cavePlayerHp>0 && !m_inventoryOpen && !m_caveMapOpen && !m_inventory.Stamina().Sleeping() &&
+            m_caveLayout.ClearSight({m_player.x,m_player.z},{target.x,target.z});
     return ClearInteractionPath({target.x, target.y, target.z});
 }
 
@@ -156,6 +171,16 @@ void PrototypeWorld::UpdateNpcInteraction()
         }
     }
 
+    if (m_crystalCave)
+        for (const auto &explorer:m_caveExplorers)
+        {
+            const auto &npc=explorer.profile;
+            if (explorer.hp<=0 || !CanTalkTo(npc)) continue;
+            partnerValid|=npc.actor==m_dialogueNpc;
+            const float distance=std::hypot(explorer.position.x-m_player.x,explorer.position.z-m_player.z);
+            if (distance<=best) { best=distance; m_nearbyNpc=npc.actor; }
+        }
+
     if (m_dialogueNpc && !partnerValid)
         CloseNpcDialogue();
 }
@@ -164,6 +189,28 @@ void PrototypeWorld::InteractNpc()
 {
     UpdateNpcInteraction();
     const ActorId target = m_dialogueNpc ? m_dialogueNpc : m_nearbyNpc;
+    if (m_crystalCave)
+    {
+        const auto explorer=std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const CaveExplorer &npc) {
+            return npc.profile.actor==target && npc.hp>0;
+        });
+        if (!target || explorer==m_caveExplorers.end() || !CanTalkTo(explorer->profile)) return;
+        if (!m_dialogueNpc)
+        {
+            m_dialogueNpc=target;
+            m_dialoguePage=0;
+            m_dialogueRole=Profile(explorer->profile);
+            m_dialogueText=CaveGreeting(explorer->profile);
+            explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
+            CancelPlayerAttack();
+            m_moving=false;
+        }
+        else if (++m_dialoguePage==1)
+            m_dialogueText=std::wstring(L"성격: ")+NpcPersonalityName(explorer->profile.personality)+
+                L" · 관심사: "+NpcInterestName(explorer->profile.interest)+L"\n다음 원정을 함께할 동료를 기다리고 있습니다.";
+        else CloseNpcDialogue();
+        return; // Dialogue only: no party, movement, combat or shop operation.
+    }
     const auto found =
         std::find_if(m_npcs.begin(), m_npcs.end(), [target](const NpcState &npc) { return npc.actor == target; });
 
@@ -241,8 +288,11 @@ void PrototypeWorld::DrawInteractionHud()
     std::wostringstream speed;
     speed << L"이동속도 " << std::fixed << std::setprecision(1) << m_playerSpeedMultiplier
           << L"배 · -/+ 조절 (달리기에도 적용)";
-    m_renderer.Rect(20 * u, 134 * u, 440 * u, 28 * u, {.04f, .06f, .08f, .9f});
-    m_renderer.Text(32 * u, 138 * u, speed.str(), {.9f, .85f, .7f, 1}, 13 * u, 416 * u);
+    if (!m_crystalCave)
+    {
+        m_renderer.Rect(20 * u, 134 * u, 440 * u, 28 * u, {.04f, .06f, .08f, .9f});
+        m_renderer.Text(32 * u, 138 * u, speed.str(), {.9f, .85f, .7f, 1}, 13 * u, 416 * u);
+    }
 
     if (m_dialogueNpc)
     {
@@ -251,7 +301,7 @@ void PrototypeWorld::DrawInteractionHud()
             m_renderer.Rect(24*u,y,w-48*u,142*u,{.035f,.045f,.06f,.97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
-        m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F 대화 종료" : L"F 다음 대사", {.7f, .8f, .8f, 1},
+        m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기", {.7f, .8f, .8f, 1},
                         14 * u, w - 80 * u);
     }
     else if (CanEnterDimensionPortal())
@@ -266,6 +316,17 @@ void PrototypeWorld::DrawInteractionHud()
         const auto *actor = m_sceneGraph.Find(m_nearbyNpc);
         if (!actor)
             return;
+
+        if (m_crystalCave)
+        {
+            const auto npc=std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const CaveExplorer &entry) {
+                return entry.profile.actor==m_nearbyNpc;
+            });
+            if (npc==m_caveExplorers.end()) return;
+            const auto screen=Project({npc->position.x,npc->position.y+NpcHeight(npc->profile.appearance)+.25f,npc->position.z});
+            m_renderer.Text(screen.x-45*u,screen.y+18*u,L"F 말 걸기",{1,.85f,.4f,1},17*u,260*u);
+            return;
+        }
 
         const auto position = actor->WorldTransform().Apply({0, 2.5f, 0});
         const auto screen = Project({position.x, position.y, position.z});

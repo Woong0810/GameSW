@@ -93,6 +93,7 @@ void PrototypeWorld::ClearCaveGeometry()
     m_loadedChunkOrder.clear();
     ResetActors();
     m_caveLoot = std::move(loot);
+    for (auto &npc:m_caveExplorers) npc.profile.actor=0;
     for (auto &monster : m_caveMonsters)
     {
         monster.actor = 0;
@@ -230,6 +231,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_moving = false;
     CaveFocus(2);
     UpdateCaveChunks();
+    UpdateCaveExplorers(0);
     UpdateCaveMonsters(0);
     SyncPlayerActor();
     SyncActors();
@@ -768,7 +770,6 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
 
 void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
 {
-    if (ThinkCaveExplorerPrey(monster,dt,routeBudget,sightBudget)) return;
     if (m_caveProtection>0 || m_cavePlayerHp<=0 || m_observing) return;
     using State = CaveMonster::State;
     using Kind = CrystalCaveLayout::Monster;
@@ -1574,11 +1575,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     {
         if (monster.hp <= 0)
             continue;
-        const bool npcTarget=monster.explorerTarget>=0 &&
-            static_cast<size_t>(monster.explorerTarget)<m_caveExplorers.size() && m_caveExplorers[monster.explorerTarget].hp>0;
-        if (monster.explorerTarget>=0 && !npcTarget)
-        { monster.explorerTarget=-1; monster.attackPhase=0; }
-        if (!npcTarget && (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing))
+        if (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing)
         {
             monster.attackPhase = 0;
             monster.memory = monster.awareness = 0;
@@ -1587,8 +1584,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         }
         if (!monster.active)
             continue;
-        if (!npcTarget) EvaluateCaveJudgment(monster);
-        if (!npcTarget && monster.state == CaveMonster::State::Flee)
+        EvaluateCaveJudgment(monster);
+        if (monster.state == CaveMonster::State::Flee)
         {
             monster.attackPhase = 0;
             continue;
@@ -1598,13 +1595,12 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             continue; // Local hitstop only; other monsters/global protection clocks keep running.
         const int type = static_cast<int>(monster.spawn.monster);
         const auto &attack = MonsterAttack::Profiles[type];
-        const V prey=CaveMonsterPrey(monster);
-        const float dx = prey.x - monster.position.x, dz = prey.z - monster.position.z;
+        const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
         const float distance = std::hypot(dx, dz);
         if (monster.attackPhase == 0)
         {
             if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
-                distance <= attack.range && visible(monster.position, prey))
+                distance <= attack.range && visible(monster.position, m_player))
             {
                 monster.state = CaveMonster::State::Chase;
                 monster.heading = std::atan2(-dx, dz);
@@ -1621,22 +1617,9 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         {
             // Locked facing and fresh wall/range checks allow the player to dodge the windup.
             if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
-                visible(monster.position, prey) && (npcTarget || m_caveInvulnerability <= 0))
+                visible(monster.position, m_player) && m_caveInvulnerability <= 0)
             {
-                if (npcTarget)
-                {
-                    auto &npc=m_caveExplorers[monster.explorerTarget];
-                    const int damage=CombatStats::PhysicalDamage(monster.stats,npc.stats);
-                    npc.hp=(std::max)(0,npc.hp-damage);
-                    npc.hitTime=.24f;
-                    if (npc.hp==0)
-                    {
-                        npc.attackPhase=0; npc.profile.moving=false;
-                        if (std::hypot(npc.position.x-m_player.x,npc.position.z-m_player.z)<35.f)
-                            m_systemMessages.Push(npc.profile.name+L" 탐험가가 쓰러졌습니다.",SystemMessageKind::Loss);
-                    }
-                }
-                else ReceiveMonsterAttack(monster);
+                ReceiveMonsterAttack(monster);
             }
             monster.attackPhase = 2;
             monster.attackTime = attack.recovery;
@@ -1665,7 +1648,6 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             for (auto &monster : m_caveMonsters)
             {
-                if (monster.explorerTarget>=0) continue;
                 monster.memory = 0;
                 monster.attackPhase = 0;
                 monster.route.clear();
@@ -1710,10 +1692,6 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         for (size_t i = begin; i < end; ++i)
             if (std::hypot(m_caveMonsters[i].position.x - m_player.x, m_caveMonsters[i].position.z - m_player.z) < 90.f)
                 active = true;
-        active=active || CaveExplorerNearby(leader.position,40.f);
-        if (!active)
-            for (size_t i=begin+1;i<end;++i)
-                if (m_caveMonsters[i].hp>0 && CaveExplorerNearby(m_caveMonsters[i].position,40.f)) { active=true; break; }
 
         for (size_t i = begin; i < end; ++i)
         {
@@ -2113,6 +2091,12 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     }
     if (key == 'f')
     {
+        UpdateNpcInteraction();
+        if (m_dialogueNpc || m_nearbyNpc)
+        {
+            InteractNpc();
+            return true;
+        }
         for (int i = 0; i < 4; ++i)
             if (std::hypot(m_player.x - m_caveLayout.Portals()[i].x, m_player.z - m_caveLayout.Portals()[i].z) < 7)
             {
@@ -2179,7 +2163,7 @@ void PrototypeWorld::DrawCaveHud()
     m_renderer.Text(36, 60,
                     L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
-                        [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 생존 · 몬스터 리스폰 " +
+                        [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
                         std::to_wstring(m_caveRespawnCount) + L"회 · G 권역 순환" +
                         (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
                          : m_caveProtection > 0 ? L" · 입장 보호 중"
@@ -2197,7 +2181,8 @@ void PrototypeWorld::DrawCaveHud()
                 npc.position.z-(m_observing ? m_cameraZ : m_player.z))>40.f) continue;
             const Point p=Project({npc.position.x,npc.position.y+NpcHeight(npc.profile.appearance)+.25f,npc.position.z});
             if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
-            m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+L" · HP "+std::to_wstring(npc.hp),{.65f,.95f,.77f,1},12,210);
+            m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
+                (npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),{.65f,.95f,.77f,1},12,210);
         }
     m_renderer.Text(
         30, h - 151,
@@ -2254,7 +2239,7 @@ void PrototypeWorld::DrawCaveMap()
     };
     m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
     m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
-    m_renderer.Text(25, 48, L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 모든 몬스터 9등급",
+    m_renderer.Text(25, 48, L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 초록 점: 대기 탐험가",
                     {.65f, .75f, .86f, 1}, 14, w - 50);
     UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-8,top-8,side+16,side+16,side/760.f);
     m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
@@ -2306,6 +2291,16 @@ void PrototypeWorld::DrawCaveMap()
         m_renderer.Text(p.x - 22, p.y - 22, names[i], {.55f, .81f, 1, 1}, 13, 70);
     }
     const Point center = project(0, 0), player = project(m_player.x, m_player.z);
+    for (const auto &npc:m_caveExplorers)
+    {
+        if (npc.hp<=0) continue;
+        const Point p=project(npc.position.x,npc.position.z);
+        if (inside(p))
+        {
+            m_renderer.Ellipse(p,4,4,{.35f,.95f,.55f,1});
+            m_renderer.Text(p.x+6,p.y-14,L"탐험가",{.6f,.95f,.7f,1},11,60);
+        }
+    }
     if (inside(center))
     {
         m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});

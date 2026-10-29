@@ -362,8 +362,6 @@ private:
         uint32_t generation = 0;
         double respawnMinute = -1;
         bool lootDropped = false;
-        int explorerTarget = -1;
-        float nextExplorerSense = 0;
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
@@ -499,33 +497,17 @@ private:
     {
         NpcState profile;
         CombatStats::Values stats{};
-        V position{}, goal{};
-        int hp = 0, attackPhase = 0;
-        float attackTime = 0, hitTime = 0, decision = 0, routeAfter = 0;
-        size_t target = CavePopulation::NoTarget, lootTarget = CavePopulation::NoTarget, waypoint = 0;
-        uint32_t targetGeneration = 0;
-        std::vector<CrystalCaveLayout::Point> route;
-        uint64_t kills = 0, stones = 0;
-        StoneAmount lootValue = 0;
-        std::array<size_t,4> avoided{{CavePopulation::NoTarget,CavePopulation::NoTarget,CavePopulation::NoTarget,CavePopulation::NoTarget}};
-        std::array<float,4> avoidUntil{};
-        size_t avoidCursor = 0;
+        V position{};
+        int hp = 0;
     };
     std::vector<CaveExplorer> m_caveExplorers;
-    float m_caveExplorerAccumulator = 0;
-    size_t m_caveExplorerCursor = 0;
     size_t m_visibleCaveExplorers = 0;
     float m_caveExplorerMs = 0;
     unsigned m_caveExplorerPaths = 0;
     void CreateCaveExplorers(const std::vector<NpcState> &profiles);
     void UpdateCaveExplorers(float dt);
-    bool AvoidCaveExplorerOverlap(size_t index, float dt);
     void DrawCaveExplorers();
     bool CaveExplorerNearby(V position, float radius) const;
-    bool AdvanceCaveAgent(V &position, V goal, float speed, float dt,
-        std::vector<CrystalCaveLayout::Point> &route, size_t &waypoint, float &retry, int &pathBudget);
-    bool ThinkCaveExplorerPrey(CaveMonster &monster, float dt, int &pathBudget, int &sightBudget);
-    V CaveMonsterPrey(const CaveMonster &monster) const;
     void UpdateCaveLoot(float dt);
     size_t NearestCaveLoot() const;
     void CollectCaveLoot();
