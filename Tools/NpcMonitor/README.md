@@ -108,3 +108,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\NpcMonitor\Start-Mon
 회귀 소스: `Tests/NpcSocialTests.cpp`, `Tests/MonitorJsonTests.cpp`, `Tests/MonitorServerTests.py`. 이름 안정성·소문 중복/수명/홉/전파 상한·이벤트 링 버퍼·JSON 이스케이프·파일 크기/스키마 제한을 다룬다. 소스 추가만 했고 실행하지 않았다.
 
 실제 사건 확장 검증: `Tests/WorldHistoryTests.cpp`와 소문 회귀 소스를 추가/수정했다(C++ 빌드·테스트 실행 안 함). `Tests/MonitorRumorUiTests.js`의 Node DOM-stub 테스트, JS 구문 검사, VS 프로젝트/필터 XML 파싱과 diff 공백 검사는 통과했다. DOM-stub은 실제 브라우저 화면 검증이 아니다.
+
+## 밤친구 관찰 추가 (2026-11-02)
+
+기존 관찰 서버/JSON 경로를 유지한다. 미궁 NPC 상세의 `night`에 계약 여부·단계·만료·교대 잔여·기력·호감/신뢰·수락 점수·재제안 시각·숨겨진 약탈 의도·예약을 표시한다. `nightEvents`는 별도 최대 128건이며 사건 탭의 종류 필터를 전체로 두면 게임분 기준으로 확인한다. 도시 소문 전파 카운터와 합산하지 않는다. 과거 JSON의 사냥/파밍 상세는 계속 읽을 수 있다. 현재 NPC는 자동 파밍을 하지 않는다.
+
+`--night-companion-test` 검사 옵션과 실제 플레이 확인 순서는 프로젝트 루트 `NIGHT_COMPANION_TESTS.md`를 따른다. 모니터의 숨겨진 정보는 개발 관찰용이며 일반 게임 UI에 공개하지 않는다. JSON 저장은 게임 저장 기능이 아니다.

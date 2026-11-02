@@ -4,6 +4,7 @@
 #include "PlayerHitReaction.h"
 #include "PlayerSleep.h"
 #include "CavePopulation.h"
+#include "NightCompanion.h"
 #include "CaveHudLayout.h"
 #include "MonsterAttack.h"
 #include "MonsterStats.h"
@@ -25,6 +26,7 @@
 #include <cstdint>
 #include <vector>
 #include <unordered_set>
+#include <unordered_map>
 #include <string>
 
 // Rafdonia-only architectural blockout. All geometry is generated locally.
@@ -32,12 +34,13 @@ class PrototypeWorld
 {
 public:
     explicit PrototypeWorld(PrototypeRenderer &renderer);
+    void EnableNightCompanionTests(bool enabled) { m_nightTestMode=enabled; }
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
     void InteractNpc();
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
-    void StartPlayerAttack(bool shieldAttack = false);
+    void StartPlayerAttack(bool shieldAttack = false, bool deliberateFriendlyFire = false);
     void Pointer(int x, int y);
     void PointerOutside();
     void PointerButton(bool down) { m_pointerLeftDown = down; }
@@ -363,6 +366,8 @@ private:
         double respawnMinute = -1;
         bool lootDropped = false;
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
+        uint64_t companionTarget = 0;
+        float companionSense = 0;
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
         float hitTime = 0;
@@ -404,6 +409,7 @@ private:
     float m_playerAttackHitStop = 0;
     bool m_playerAttackHitStopApplied = false; // At most one local pause per swing, even on multiple targets.
     uint64_t m_playerAttackId = 0;
+    bool m_playerFriendlyFire = false;
     bool m_playerAttackPathReady = false;
     float m_playerAttackFrom = -1, m_playerAttackTo = -1;
     V m_playerHitDirection{}, m_playerDamagePosition{};
@@ -447,7 +453,7 @@ private:
     void BuildPlayerAttackPath();
     bool PlayerAttackTransformCurrent() const;
     void UpdatePlayerAttackSweep(float previousRemaining);
-    bool CavePlayerAttackHits(const CaveMonster &monster, V &contact) const;
+    bool CavePlayerAttackHits(const CaveMonster &monster, V &contact, float bodyRadius = 0, float bodyHeight = 0) const;
     void DrawPlayerAttackTrail();
     struct CaveHitEffect
     {
@@ -457,7 +463,7 @@ private:
     };
     std::array<CaveHitEffect, HitFeedback::EffectCapacity> m_caveHitEffects{};
     size_t m_caveHitCursor = 0;
-    void StartCaveHitFeedback(CaveMonster &monster, V contact);
+    void StartCaveHitFeedback(CaveMonster &monster, V contact, bool playerHit = true);
     void UpdateCaveHitFeedback(float dt);
     void UpdateCaveKnockback(CaveMonster &monster, float dt);
     void ClearCaveHitFeedback();
@@ -499,6 +505,19 @@ private:
         CombatStats::Values stats{};
         V position{};
         int hp = 0;
+        NightCompanion::Relation relation;
+        PlayerStamina::State stamina;
+        bool waitingProtected = true, hostile = false, returning = false;
+        V home{}, goal{};
+        std::vector<CrystalCaveLayout::Point> route;
+        size_t waypoint = 0;
+        float routeAfter = 0, sleepBlend = 0, attackTime = 0, hitTime = 0;
+        int attackPhase = 0;
+        size_t attackTarget = static_cast<size_t>(-1);
+        size_t preyTarget = static_cast<size_t>(-1);
+        uint64_t preyNpc = 0, attackNpc = 0;
+        float senseAfter = 0;
+        uint64_t lastPlayerAttack = 0;
     };
     std::vector<CaveExplorer> m_caveExplorers;
     size_t m_visibleCaveExplorers = 0;
@@ -508,6 +527,43 @@ private:
     void UpdateCaveExplorers(float dt);
     void DrawCaveExplorers();
     bool CaveExplorerNearby(V position, float radius) const;
+    std::unordered_map<uint64_t,CaveExplorer> m_caveExplorerMemory;
+    NightCompanion::Contract m_night;
+    struct NightEvent { uint64_t sequence; double minute; uint64_t npc; std::wstring text; };
+    std::vector<NightEvent> m_nightEvents;
+    uint64_t m_nightSequence = 0;
+    V m_nightPlayerBed{}, m_nightNpcBed{};
+    bool m_nightThreat = false, m_nightForceSleep = false;
+    float m_nightSenseAfter = 0, m_nightPathAfter = 0;
+    int m_nightConfirm = 0;
+    float m_nightForceUntil = 0;
+    bool m_nightTestMode = false;
+    CaveExplorer *NightPartner();
+    const CaveExplorer *NightPartner() const;
+    CaveExplorer *FindCaveExplorer(uint64_t identity);
+    void SaveCaveExplorers();
+    void NightEventLog(const std::wstring &text, uint64_t identity = 0);
+    void EndNightContract(const wchar_t *reason, bool friendly = true, bool wakePlayer = true);
+    void NightRelation(CaveExplorer &npc, int affection, int trust);
+    bool NightDanger();
+    void PrepareNightFrame(float dt, bool input);
+    double NightMinutes(float dt) const;
+    void AdvanceNightTime(double minutes);
+    void UpdateNightCompanion(float dt);
+    bool MoveNightActor(V &position, V target, float distance, std::vector<CrystalCaveLayout::Point> &route,
+                        size_t &waypoint, float &after, float dt, float stop = .4f);
+    bool ThinkNightTarget(CaveMonster &monster, float dt, int &routeBudget);
+    bool NightCommand(int command);
+    bool NightDialogueKey(unsigned char key);
+    bool NightDialogueClick(int x, int y);
+    void DrawNightDialogue(float u, float y);
+    void DrawNightHud();
+    void BeginNightRest(bool playerFirst);
+    void StopNightRest(const wchar_t *reason);
+    void UpdateNightSleep();
+    bool NightSleepKey();
+    void HitNightNpc(CaveExplorer &npc, int damage, bool player);
+    void HitNightPlayer(CaveExplorer &npc);
     void UpdateCaveLoot(float dt);
     size_t NearestCaveLoot() const;
     void CollectCaveLoot();

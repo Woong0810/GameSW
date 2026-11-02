@@ -31,6 +31,7 @@ bool PrototypeWorld::SleepKey(unsigned char key)
     }
     if (key != 'b' || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc || m_transportMenu >= 0)
         return false;
+    if (NightSleepKey()) return true;
     BeginPlayerSleep();
     return true;
 }
@@ -63,16 +64,21 @@ void PrototypeWorld::WakePlayer(const wchar_t *reason)
     const int minutes = static_cast<int>(m_inventory.Stamina().SleptMinutes());
     if (!m_inventory.Wake()) return;
     m_sleepAmbush.Cancel(); // Cancel an unspawned event; already spawned monsters remain in the world.
+    if (m_night.rest && m_night.phase==NightCompanion::Phase::PlayerSleep)
+        StopNightRest(L"플레이어가 잠에서 깨어 공동 휴식을 중단했습니다.");
     m_systemMessages.Push(L"[수면 종료] " + std::to_wstring(minutes) + L"게임분 수면 · " + reason, SystemMessageKind::Status);
 }
 
 void PrototypeWorld::UpdateSleepAmbush()
 {
+    const bool shared=m_night.identity && m_night.ambushRolled;
     const double slept = m_inventory.Stamina().SleptMinutes();
-    if (!m_crystalCave || m_observing || m_npcPaused || !m_inventory.Stamina().Sleeping() ||
-        m_cavePlayerHp <= 0 || !m_sleepAmbush.Ready(slept)) return;
+    if (!m_crystalCave || m_observing || m_npcPaused ||
+        (shared ? (!m_night.ambushPending || m_gameMinutes<m_night.ambushDue || m_gameMinutes<m_night.ambushRetry) :
+            (!m_inventory.Stamina().Sleeping() || !m_sleepAmbush.Ready(slept))) || m_cavePlayerHp<=0) return;
     // Do not roll again on failure: retry placement at most once per 10 game minutes.
     m_sleepAmbush.Retry(slept);
+    if (shared) m_night.ambushRetry=m_gameMinutes+10.;
     size_t slot = m_caveMonsters.size(), raiders = 0;
     for (size_t i = 0; i < m_caveMonsters.size(); ++i)
     {
@@ -134,6 +140,7 @@ void PrototypeWorld::UpdateSleepAmbush()
     if (raider.spawn.monster == CrystalCaveLayout::Monster::Goblin)
         raider.sleepTrap = AddCaveTrap(slot, raider.sleepTrap);
     m_sleepAmbush.Cancel();
+    if (shared) m_night.ambushPending=false;
     // Spawn is not a hit: the ordinary movement, wind-up and damage rules must still run.
     m_systemMessages.Push(L"[수면] 어둠 속에서 무언가 다가오는 소리가 들립니다.", SystemMessageKind::Status);
 }

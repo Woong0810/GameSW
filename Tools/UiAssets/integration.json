@@ -45,6 +45,8 @@
     "SimpleGame/PlayerSleep.h",
     "SimpleGame/CaveHudLayout.h",
     "SimpleGame/CavePopulation.h",
+    "SimpleGame/NightCompanion.h",
+    "SimpleGame/PrototypeNightCompanion.cpp",
     "SimpleGame/PrototypeCavePopulation.cpp",
     "SimpleGame/PlayerInventory.h",
     "SimpleGame/PlayerInventory.cpp",

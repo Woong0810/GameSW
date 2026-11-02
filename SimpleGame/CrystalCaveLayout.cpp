@@ -397,7 +397,7 @@ bool CrystalCaveLayout::ClearWalk(Point from, Point to, float radius) const
     return true;
 }
 
-std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, Point to) const
+std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, Point to, int expansionLimit) const
 {
     if (ClearWalk(from, to))
         return {to};
@@ -415,7 +415,7 @@ std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, P
     cost[start] = 0;
     open.push({Distance(from, to), start});
     int finish = -1, visits = 0;
-    while (!open.empty() && visits < 1200)
+    while (!open.empty() && visits < (std::clamp)(expansionLimit, 0, 1200))
     {
         const int id = open.top().second;
         open.pop();

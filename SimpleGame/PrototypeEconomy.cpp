@@ -69,6 +69,7 @@ void PrototypeWorld::UpdateEconomy(float dt)
 
 bool PrototypeWorld::EconomyKey(unsigned char key)
 {
+    if (NightDialogueKey(key)) return true;
     if (key==27 && m_dialogueNpc)
     {
         CloseNpcDialogue();
@@ -173,6 +174,7 @@ bool PrototypeWorld::EconomyScroll(int direction)
 
 bool PrototypeWorld::EconomyClick(int x, int y)
 {
+    if (NightDialogueClick(x,y)) return true;
     if (!m_inventoryOpen && m_townService == TownService::None)
         return false;
     const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(),

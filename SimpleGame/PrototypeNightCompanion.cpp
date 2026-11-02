@@ -1,0 +1,647 @@
+#include "stdafx.h"
+#include "PrototypeWorld.h"
+#include "UiAssets.h"
+#include <algorithm>
+#include <cmath>
+#include <random>
+#include <utility>
+
+namespace
+{
+std::mt19937 &NightRandom()
+{
+    static std::mt19937 random{std::random_device{}()};
+    return random;
+}
+float Separation(float ax,float az,float bx,float bz) { return std::hypot(ax-bx,az-bz); }
+int PersonalityBonus(NpcPersonality p)
+{
+    constexpr int values[]={8,-5,0,5,8,-10,-15,5,-3,0,-3,-5};
+    const size_t i=static_cast<size_t>(p);
+    return i<12 ? values[i] : 0;
+}
+}
+
+PrototypeWorld::CaveExplorer *PrototypeWorld::FindCaveExplorer(uint64_t identity)
+{
+    for (auto &npc:m_caveExplorers) if (npc.profile.identity==identity) return &npc;
+    return nullptr;
+}
+PrototypeWorld::CaveExplorer *PrototypeWorld::NightPartner() { return FindCaveExplorer(m_night.identity); }
+const PrototypeWorld::CaveExplorer *PrototypeWorld::NightPartner() const
+{
+    for (const auto &npc:m_caveExplorers) if (npc.profile.identity==m_night.identity) return &npc;
+    return nullptr;
+}
+void PrototypeWorld::SaveCaveExplorers()
+{
+    for (const auto &npc:m_caveExplorers)
+    {
+        auto copy=npc;
+        copy.profile.actor=0;
+        m_caveExplorerMemory[npc.profile.identity]=std::move(copy);
+    }
+}
+void PrototypeWorld::NightEventLog(const std::wstring &text,uint64_t identity)
+{
+    if (!identity) identity=m_night.identity;
+    if (m_nightEvents.size()>=128) m_nightEvents.erase(m_nightEvents.begin());
+    m_nightEvents.push_back({++m_nightSequence,m_gameMinutes,identity,text});
+    m_systemMessages.Push(L"[밤친구] "+text,SystemMessageKind::Status);
+}
+void PrototypeWorld::NightRelation(CaveExplorer &npc,int affection,int trust)
+{
+    npc.relation.affection=(std::clamp)(npc.relation.affection+affection,-100,100);
+    npc.relation.trust=(std::clamp)(npc.relation.trust+trust,0,100);
+    npc.relation.rejectedUntil=-1;
+}
+void PrototypeWorld::EndNightContract(const wchar_t *reason,bool friendly,bool wakePlayer)
+{
+    auto *npc=NightPartner();
+    const uint64_t identity=m_night.identity;
+    if (!identity) return;
+    const bool clean=friendly && m_night.violations==0 && npc && npc->hp>0 && m_cavePlayerHp>0 &&
+        (m_night.expired || m_night.dutyRewards>0);
+    m_night.rest=false;
+    if (npc)
+    {
+        npc->stamina.Wake();
+        if (clean) NightRelation(*npc,2,3);
+        npc->returning=friendly && npc->hp>0;
+        npc->waitingProtected=false;
+        npc->goal=npc->home;
+        // Find a nearby valid waiting floor without teleporting or granting a free safe camp.
+        if (npc->returning)
+        {
+            npc->returning=false;
+            for (int i=0;i<32;++i)
+            {
+                const float angle=i*2.399963f,radius=2.f+(i%8)*3.f;
+                V candidate{npc->position.x+std::cos(angle)*radius,.04f,npc->position.z+std::sin(angle)*radius};
+                if (!m_caveLayout.Walkable(candidate.x,candidate.z,1.25f) ||
+                    !m_caveLayout.ClearWalk({npc->position.x,npc->position.z},{candidate.x,candidate.z})) continue;
+                bool clear=true;
+                for (const auto &other:m_caveExplorers)
+                    if (other.profile.identity!=identity && other.hp>0 &&
+                        Separation(candidate.x,candidate.z,other.position.x,other.position.z)<1.5f) { clear=false; break; }
+                for (const auto &monster:m_caveMonsters)
+                    if (Separation(candidate.x,candidate.z,monster.spawn.position.x,monster.spawn.position.z)<20.f ||
+                        (monster.hp>0 && Separation(candidate.x,candidate.z,monster.position.x,monster.position.z)<20.f)) { clear=false; break; }
+                if (clear) { npc->goal=candidate; npc->returning=true; break; }
+            }
+        }
+    }
+    if (wakePlayer) WakePlayer(L"밤친구 계약이 종료되었습니다.");
+    NightEventLog(reason,identity);
+    m_night={}; m_nightThreat=false; m_nightConfirm=0; m_nightForceSleep=false;
+}
+bool PrototypeWorld::NightDanger()
+{
+    const auto *npc=NightPartner();
+    if (npc && (npc->hp<=0 || npc->hostile)) return npc->hostile;
+    for (const auto &enemy:m_caveExplorers)
+        if (enemy.hp>0 && enemy.hostile && Separation(enemy.position.x,enemy.position.z,m_player.x,m_player.z)<12.f &&
+            m_caveLayout.ClearSight({enemy.position.x,enemy.position.z},{m_player.x,m_player.z})) return true;
+    for (const auto &monster:m_caveMonsters)
+    {
+        if (monster.hp<=0) continue;
+        const float a=Separation(monster.position.x,monster.position.z,m_player.x,m_player.z);
+        const float b=npc ? Separation(monster.position.x,monster.position.z,npc->position.x,npc->position.z) : 1.e9f;
+        if ((a<12.f || b<12.f) && m_caveLayout.ClearSight(
+            {monster.position.x,monster.position.z},a<b ? CrystalCaveLayout::Point{m_player.x,m_player.z} :
+            CrystalCaveLayout::Point{npc->position.x,npc->position.z})) return true;
+    }
+    return (npc && npc->hitTime>0) || m_playerHitTime>0;
+}
+void PrototypeWorld::PrepareNightFrame(float dt,bool input)
+{
+    if (!m_night.identity || m_npcPaused || m_observing) return;
+    auto *npc=NightPartner();
+    if (!npc || npc->hp<=0 || m_cavePlayerHp<=0)
+    { EndNightContract(L"사망으로 계약을 종료합니다.",false); return; }
+    m_nightSenseAfter-=dt;
+    if (m_gameMinutes>=m_night.expires) m_night.expired=true;
+    if (m_nightSenseAfter<=0)
+    { m_nightSenseAfter=.1f; m_nightThreat=NightDanger(); }
+    // A watchman can move/attack without silently waking the sleeper and escaping the duty.
+    if (input && m_night.rest) m_night.manualWatch=true;
+    if (!m_night.rest && m_gameMinutes>m_night.resumeUntil)
+    { m_night.ambushRolled=false; m_night.ambushPending=false; }
+    if (m_nightThreat && m_night.rest && m_night.phase!=NightCompanion::Phase::Threat)
+    {
+        const bool playerGuard=m_night.phase==NightCompanion::Phase::NpcSleep;
+        m_night.phase=NightCompanion::Phase::Threat;
+        npc->stamina.Wake();
+        WakePlayer(L"불침번이 위험을 발견해 깨웠습니다.");
+        if (m_dialogueNpc) CloseNpcDialogue();
+        m_night.rescued=playerGuard;
+        NightEventLog(L"위험 발견 · 가속 해제 · 두 사람 모두 기상");
+    }
+    if (!m_nightThreat && m_night.phase==NightCompanion::Phase::Threat && m_night.rest)
+    {
+        if (m_night.rescued && m_night.rescueRewards<2)
+        { NightRelation(*npc,3,5); ++m_night.rescueRewards; }
+        m_night.rescued=false;
+        m_night.phase=NightCompanion::Phase::Swap;
+    }
+}
+double PrototypeWorld::NightMinutes(float dt) const
+{
+    if (m_observing || m_cavePlayerHp<=0 || !ActorActive(m_playerActor)) return 0;
+    if (!m_night.identity)
+    {
+        bool hostile=false;
+        for (const auto &entry:m_caveExplorers)
+            hostile=hostile || (entry.hp>0 && entry.hostile && Separation(entry.position.x,entry.position.z,m_player.x,m_player.z)<12.f);
+        return dt*2.*(m_inventory.Stamina().Sleeping() && !hostile ? PlayerSleep::ClockMultiplier : 1.f);
+    }
+    const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
+    const auto *npc=NightPartner();
+    const bool settled=m_night.phase==NightCompanion::Phase::PlayerSleep ? m_playerSleepBlend>=.95f :
+        m_night.phase==NightCompanion::Phase::NpcSleep && npc && npc->sleepBlend>=.95f && m_playerSleepBlend<.05f;
+    const bool fast=m_night.rest && asleep && !m_night.manualWatch && !m_nightThreat && !m_inventoryOpen && !m_dialogueNpc &&
+        settled;
+    double boundary=m_night.expired ? 1.e30 : m_night.expires-m_gameMinutes;
+    if (m_night.rest && asleep) boundary=(std::min)(boundary,NightCompanion::Shift-m_night.slept);
+    if (m_night.betrayalPending && m_inventory.Stamina().Sleeping() && m_night.betrayalDue>m_gameMinutes)
+        boundary=(std::min)(boundary,m_night.betrayalDue-m_gameMinutes);
+    if (m_night.ambushPending && m_night.ambushDue>m_gameMinutes)
+        boundary=(std::min)(boundary,m_night.ambushDue-m_gameMinutes);
+    return NightCompanion::ClockStep(dt,fast ? PlayerSleep::ClockMultiplier : 1.,boundary);
+}
+void PrototypeWorld::AdvanceNightTime(double minutes)
+{
+    if (minutes<=0 || m_npcPaused || m_observing || m_cavePlayerHp<=0) return;
+    for (auto &entry:m_caveExplorers)
+        if (entry.hp>0 && (entry.profile.identity==m_night.identity || entry.hostile || entry.returning))
+            entry.stamina.Advance(minutes,true,entry.stats.MaxStamina(),entry.stats.endurance,entry.profile.moving,false);
+    auto *npc=NightPartner();
+    if (!npc) return;
+    const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
+    if (m_night.rest && asleep)
+    {
+        m_night.slept=(std::min)(NightCompanion::Shift,m_night.slept+minutes);
+        if (m_night.slept>=NightCompanion::Shift-1.e-7)
+        {
+            const bool playerGuard=m_night.phase==NightCompanion::Phase::NpcSleep;
+            if (playerGuard && !m_night.brokeDuty && m_night.dutyRewards<4)
+            { NightRelation(*npc,2,5); ++m_night.dutyRewards; }
+            m_night.nextPlayer=!m_night.nextPlayer;
+            m_night.phase=NightCompanion::Phase::Swap;
+            npc->stamina.Wake();
+            WakePlayer(L"2시간이 지나 불침번을 교대합니다.");
+            m_night.slept=0; m_night.brokeDuty=false; m_night.manualWatch=false;
+            NightEventLog(L"2시간 교대 완료");
+            if (npc->stamina.Ratio(npc->stats.MaxStamina())>=.9 &&
+                m_inventory.Stamina().Ratio(m_playerStats.MaxStamina())>=.9)
+                StopNightRest(L"두 사람 모두 회복하여 공동 휴식을 마쳤습니다.");
+        }
+    }
+    if (m_gameMinutes>=m_night.expires) m_night.expired=true;
+    if (m_night.expired && !asleep && !m_nightThreat && m_playerSleepBlend<.05f && npc->sleepBlend<.05f)
+    { EndNightContract(L"하루가 지났습니다. 다시 대화해 계약할 수 있습니다."); return; }
+    const bool far=Separation(npc->position.x,npc->position.z,m_player.x,m_player.z)>12.f;
+    m_night.separated=far ? m_night.separated+minutes : 0;
+    if (m_night.separated>=10.)
+    {
+        NightRelation(*npc,-15,-25);
+        EndNightContract(L"동료와 멀리 떨어져 계약을 종료했습니다.",false);
+        npc->returning=true; npc->goal=npc->home;
+    }
+}
+bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vector<CrystalCaveLayout::Point> &route,
+                                  size_t &waypoint,float &after,float dt,float stop)
+{
+    after-=dt;
+    const auto p=CrystalCaveLayout::Point{position.x,position.z};
+    if (Separation(position.x,position.z,target.x,target.z)<=stop) return false;
+    if (after<=0)
+    {
+        after=.5f;
+        route.clear(); waypoint=0;
+        if (m_caveLayout.ClearWalk(p,{target.x,target.z},.6f)) route.push_back({target.x,target.z});
+        else if (m_nightPathAfter<=0)
+        {
+            route=m_caveLayout.FindRoute(p,{target.x,target.z},512); m_nightPathAfter=.5f; ++m_caveExplorerPaths;
+            if (!route.empty() && m_caveLayout.ClearWalk(route.back(),{target.x,target.z},.6f)) route.push_back({target.x,target.z});
+        }
+    }
+    while (waypoint<route.size() && Separation(position.x,position.z,route[waypoint].x,route[waypoint].z)<.3f) ++waypoint;
+    if (waypoint>=route.size()) return false;
+    const auto next=route[waypoint];
+    const float length=Separation(position.x,position.z,next.x,next.z);
+    const float step=(std::min)(distance,(std::max)(0.f,length-.05f));
+    if (length<.001f || step<=0) return false;
+    const float x=position.x+(next.x-position.x)*step/length,z=position.z+(next.z-position.z)*step/length;
+    if (!m_caveLayout.ClearWalk(p,{x,z},.6f)) { after=0; return false; }
+    position.x=x; position.z=z;
+    return true;
+}
+void PrototypeWorld::BeginNightRest(bool playerFirst)
+{
+    auto *npc=NightPartner();
+    if (m_night.rest) { NightEventLog(L"이미 교대 휴식 중입니다. B 또는 대화에서 중단할 수 있습니다."); return; }
+    if (!npc || m_night.expired || m_nightThreat || NightDanger() || m_caveProtection>0 ||
+        m_caveInvulnerability>0 || m_playerHitTime>0 || m_playerAttackTime>0 || m_playerSleepBlend>.05f ||
+        (playerFirst ? !npc->stamina.CanMove(npc->stats.MaxStamina()) :
+            !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
+    { NightEventLog(L"위험/전투/탈진 상태에서는 교대 휴식을 시작할 수 없습니다."); return; }
+    if (Separation(npc->position.x,npc->position.z,m_player.x,m_player.z)>8.f)
+    { NightEventLog(L"동료가 가까이 올 때까지 기다려 주세요."); return; }
+    V bed{}; bool found=false;
+    for (int i=0;i<16;++i)
+    {
+        const float angle=i*.392699082f;
+        bed=i==0 && !npc->stamina.CanMove(npc->stats.MaxStamina()) ? npc->position :
+            V{m_player.x+std::cos(angle)*2.f,.04f,m_player.z+std::sin(angle)*2.f};
+        if (Separation(bed.x,bed.z,m_player.x,m_player.z)<1.5f ||
+            (!npc->stamina.CanMove(npc->stats.MaxStamina()) && Separation(bed.x,bed.z,npc->position.x,npc->position.z)>.4f)) continue;
+        if (!m_caveLayout.Walkable(bed.x,bed.z,1.25f) || CaveExplorerNearby(bed,16.f) ||
+            CaveExplorerNearby(m_player,16.f) || !m_caveLayout.ClearWalk({m_player.x,m_player.z},{bed.x,bed.z})) continue;
+        bool invalid=false;
+        for (const auto &portal:m_caveLayout.Portals())
+            invalid=invalid || Separation(bed.x,bed.z,portal.x,portal.z)<7.f;
+        for (const auto &trap:m_caveTraps)
+            invalid=invalid || (!trap.triggered && Separation(bed.x,bed.z,trap.position.x,trap.position.z)<2.f) ||
+                (!trap.triggered && Separation(m_player.x,m_player.z,trap.position.x,trap.position.z)<2.f);
+        if (!invalid) { found=true; break; }
+    }
+    if (!found) { NightEventLog(L"벽/덫/포탈/미합류 NPC에서 떨어진 잠자리를 찾아 주세요."); return; }
+    if (!m_night.ambushRolled || m_gameMinutes>m_night.resumeUntil)
+    {
+        m_night.ambushRolled=false; m_night.ambushPending=false;
+    }
+    if (m_night.slept==0) m_night.nextPlayer=playerFirst;
+    m_nightPlayerBed=m_player; m_nightNpcBed=bed;
+    npc->routeAfter=0;
+    m_night.phase=NightCompanion::Phase::Prepare; m_night.rest=true;
+    m_night.manualWatch=false;
+    CloseNpcDialogue();
+    NightEventLog(L"잠자리를 준비합니다. 두 시간마다 교대합니다.");
+}
+void PrototypeWorld::StopNightRest(const wchar_t *reason)
+{
+    auto *npc=NightPartner();
+    if (!npc || !m_night.rest) return;
+    m_night.rest=false; m_night.phase=NightCompanion::Phase::Follow;
+    m_nightForceSleep=false;
+    m_night.resumeUntil=m_gameMinutes+NightCompanion::Resume;
+    npc->stamina.Wake();
+    WakePlayer(reason);
+    NightEventLog(reason);
+}
+void PrototypeWorld::UpdateNightSleep()
+{
+    auto *npc=NightPartner();
+    if (!npc || !m_night.rest) return;
+    using Phase=NightCompanion::Phase;
+    if (m_night.phase==Phase::Prepare && Separation(npc->position.x,npc->position.z,m_nightNpcBed.x,m_nightNpcBed.z)<.45f)
+        m_night.phase=Phase::Swap;
+    if (m_night.phase!=Phase::Swap || m_nightThreat || m_playerSleepBlend>.05f || npc->sleepBlend>.05f) return;
+    if (Separation(m_player.x,m_player.z,m_nightPlayerBed.x,m_nightPlayerBed.z)>.6f)
+    { StopNightRest(L"잠자리에서 이동하여 교대 휴식을 마쳤습니다."); return; }
+    if (m_night.expired) { EndNightContract(L"계약 만료 · 다시 대화하여 갱신하세요."); return; }
+    if (m_night.nextPlayer)
+    {
+        m_night.phase=Phase::PlayerSleep;
+        m_inventory.BeginSleep(); CancelPlayerAttack();
+    }
+    else { m_night.phase=Phase::NpcSleep; npc->stamina.BeginSleep(); }
+    if (!m_night.ambushRolled)
+    {
+        m_night.ambushRolled=true;
+        PlayerSleep::Ambush event;
+        event.Begin(std::uniform_int_distribution<int>(0,99)(NightRandom()),
+            std::uniform_real_distribution<double>(0.,1.)(NightRandom()));
+        m_night.ambushPending=event.pending;
+        m_night.ambushDue=m_gameMinutes+event.dueMinutes;
+        m_night.ambushRetry=m_gameMinutes;
+    }
+    if (m_night.nextPlayer && !m_night.betrayalRolled)
+    {
+        m_night.betrayalRolled=true;
+        const int opportunity=m_cavePlayerHp<m_playerStats.MaxHp()*.5f ? 15 : 0;
+        const auto roll=std::uniform_int_distribution<int>(0,9999)(NightRandom());
+        m_night.betrayalPending=npc->relation.malicious && (roll%10000)*.01f<
+            NightCompanion::Betrayal(npc->relation.affection,npc->relation.trust,opportunity);
+        m_night.betrayalDue=m_gameMinutes+std::uniform_real_distribution<double>(30.,110.)(NightRandom());
+    }
+    NightEventLog(m_night.nextPlayer ? L"플레이어 수면 · 동료가 경계합니다." : L"동료 수면 · 플레이어가 경계합니다.");
+}
+bool PrototypeWorld::NightSleepKey()
+{
+    auto *npc=NightPartner();
+    if (!npc) return false;
+    if (m_night.phase==NightCompanion::Phase::NpcSleep)
+    {
+        if (!m_nightForceSleep || m_time>m_nightForceUntil)
+        { m_nightForceSleep=true; m_nightForceUntil=m_time+3.f;
+          NightEventLog(L"지금은 경계 차례입니다. 3초 안에 B를 다시 누르면 상대를 깨우며 신뢰가 하락합니다."); return true; }
+        m_nightForceSleep=false;
+        NightRelation(*npc,-8,-15); ++m_night.violations; m_night.brokeDuty=true;
+        m_night.phase=NightCompanion::Phase::Swap; m_night.nextPlayer=true; m_night.slept=0;
+        npc->stamina.Wake();
+        NightEventLog(L"경계 의무 위반 · 상대를 깨웠습니다.");
+        if (m_night.violations>=2) EndNightContract(L"반복된 경계 의무 위반으로 계약을 종료합니다.",false);
+        return true;
+    }
+    if (!m_night.rest) { BeginNightRest(m_night.nextPlayer); return true; }
+    StopNightRest(L"교대 휴식을 중단했습니다."); return true;
+}
+
+bool PrototypeWorld::NightCommand(int command)
+{
+    CaveExplorer *npc=nullptr;
+    for (auto &entry:m_caveExplorers) if (entry.profile.actor==m_dialogueNpc) npc=&entry;
+    if (!npc || npc->hp<=0 || npc->hostile || !CanTalkTo(npc->profile)) return false;
+    if (command==1 && m_night.identity!=npc->profile.identity)
+    {
+        if (m_night.identity) { m_dialogueText=L"이미 밤친구가 있습니다."; return true; }
+        auto &r=npc->relation;
+        if (m_nightConfirm!=1)
+        { m_nightConfirm=1; m_dialogueText=L"24게임시간 계약 · 2시간씩 수면/경계 교대.\n전리품은 나누지 않습니다. [1] 다시 누르면 제안합니다."; return true; }
+        m_nightConfirm=0;
+        if (m_gameMinutes<r.rejectedUntil)
+        { m_dialogueText=L"조금 더 생각할 시간이 필요합니다. 거절 후 두 시간이 지나면 다시 제안하세요."; return true; }
+        r.lastScore=NightCompanion::Acceptance(r.affection,r.trust,PersonalityBonus(npc->profile.personality),
+            npc->stamina.Ratio(npc->stats.MaxStamina()),r.malicious);
+        if (NightDanger() || m_caveProtection>0 || m_playerAttackTime>0 || m_playerHitTime>0 ||
+            (!npc->stamina.CanMove(npc->stats.MaxStamina()) && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
+        { m_dialogueText=L"지금은 전투/보호/탈진 상태입니다. 상태를 정비한 뒤 다시 이야기합시다."; return true; }
+        if (!NightCompanion::Accepted(r.affection,r.trust,r.lastScore))
+        { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=L"지금은 자네에게 등을 맡기기 어렵겠네. 이번 제안은 거절하겠어.";
+          NightEventLog(L"밤친구 제안 거절",npc->profile.identity); return true; }
+        m_night={}; m_night.identity=npc->profile.identity; m_night.expires=m_gameMinutes+NightCompanion::Day;
+        ++r.contracts; npc->waitingProtected=false; npc->returning=false; npc->routeAfter=0;
+        m_nightForceSleep=false; m_nightThreat=false;
+        m_dialogueText=L"좋아. 하루 동안 서로 지켜주지. 쉴 장소로 가서 다시 이야기하자.\n[2] 내가 먼저 수면 · [3] 내가 먼저 경계 · [4] 종료";
+        NightEventLog(L"24시간 밤친구 계약 체결"); return true;
+    }
+    if (npc->profile.identity!=m_night.identity) return true;
+    if (command==1) { StopNightRest(L"대화로 공동 휴식을 중단했습니다."); return true; }
+    if (command==2 || command==3) { BeginNightRest(command==2); return true; }
+    if (command==4)
+    {
+        if (m_night.rest || m_nightThreat || npc->sleepBlend>.05f || m_playerSleepBlend>.05f)
+        { m_dialogueText=L"휴식/전투를 마치고 깨어 있을 때 계약을 끝낼 수 있습니다."; return true; }
+        if (m_nightConfirm!=4) { m_nightConfirm=4; m_dialogueText=L"계약을 끝낼까요? [4] 다시 눌러 확인합니다."; return true; }
+        EndNightContract(L"합의하여 계약을 종료했습니다."); CloseNpcDialogue(); return true;
+    }
+    return true;
+}
+bool PrototypeWorld::NightDialogueKey(unsigned char key)
+{
+    if (!m_crystalCave || !m_dialogueNpc) return false;
+    if (m_nightTestMode && key>='5' && key<='7')
+    {
+        CaveExplorer *npc=nullptr;
+        for (auto &entry:m_caveExplorers) if (entry.profile.actor==m_dialogueNpc) npc=&entry;
+        if (!npc) return true;
+        if (key=='5')
+        { npc->relation.affection=50; npc->relation.trust=70; npc->relation.rejectedUntil=-1;
+          m_dialogueText=L"[검사 전용] 호감 50 / 신뢰 70. [1] 두 번으로 정상 제안 흐름을 확인하세요."; }
+        if (key=='6' && npc->profile.identity==m_night.identity)
+        { m_night.betrayalRolled=m_night.betrayalPending=true; m_night.betrayalDue=m_gameMinutes+1.;
+          m_dialogueText=L"[검사 전용] 다음 플레이어 수면 때 배신합니다. [2]로 휴식 시작."; }
+        if (key=='7' && npc->profile.identity==m_night.identity)
+        { m_night.expires=m_gameMinutes+1.; m_dialogueText=L"[검사 전용] 계약이 1게임분 뒤 만료됩니다."; }
+        NightEventLog(L"검사 옵션에서 관계/예약을 변경했습니다.",npc->profile.identity);
+        return true;
+    }
+    if (key>='1' && key<='4') { NightCommand(key-'0'); return true; }
+    return false;
+}
+bool PrototypeWorld::NightDialogueClick(int x,int y)
+{
+    if (!m_crystalCave || !m_dialogueNpc) return false;
+    const float u=(std::min)(m_renderer.Width()/1280.f,m_renderer.Height()/800.f);
+    const float top=m_renderer.Height()-310*u+112*u;
+    if (y>=top && y<top+26*u)
+        for (int i=0;i<4;++i)
+            if (x>=(40+i*240)*u && x<(40+i*240+228)*u) { NightCommand(i+1); break; }
+    return true;
+}
+void PrototypeWorld::DrawNightDialogue(float u,float y)
+{
+    if (m_nightTestMode)
+        m_renderer.Text(40*u,y-22*u,L"검사 모드: 5 수락 조건 · 6 배신 예약 · 7 만료 1분",{1,.55f,.35f,1},13*u,900*u);
+    const wchar_t *labels[]={L"1 제안/휴식 중단",L"2 먼저 수면",L"3 먼저 경계",L"4 계약 종료"};
+    m_renderer.Text(40*u,y+92*u,L"숫자키 또는 버튼 선택 · F 다음 대사 · Esc 닫기",{.7f,.8f,.8f,1},11*u,900*u);
+    const auto *npc=NightPartner();
+    const bool mine=npc && npc->profile.actor==m_dialogueNpc;
+    for (int i=0;i<4;++i)
+    {
+        const float x=(40+i*240)*u,top=y+112*u;
+        const bool hover=m_pointerValid && m_pointerX>=x && m_pointerX<x+228*u && m_pointerY>=top && m_pointerY<top+26*u;
+        const bool disabled=i>0 && !mine;
+        const auto asset=disabled ? UiAssets::Asset::ui_button_disabled : hover && m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed :
+            hover ? UiAssets::Asset::ui_button_hover : UiAssets::Asset::ui_button_normal;
+        UiAssets::Draw(m_renderer,asset,x,top,228*u,26*u,u);
+        m_renderer.Text(x+8*u,top+3*u,labels[i],{1,.85f,.6f,1},13*u,212*u);
+    }
+}
+void PrototypeWorld::DrawNightHud()
+{
+    const auto *npc=NightPartner();
+    if (!npc || !m_showHud) return;
+    const float u=(std::min)(m_renderer.Width()/1280.f,m_renderer.Height()/800.f);
+    const float w=(std::min)(360.f,m_renderer.Width()/u-40.f),x=m_renderer.Width()-(w+20)*u,y=96*u;
+    m_renderer.Rect(x,y,w*u,95*u,{.025f,.045f,.06f,.92f});
+    const wchar_t *state=m_night.phase==NightCompanion::Phase::PlayerSleep ? L"동료 경계" :
+        m_night.phase==NightCompanion::Phase::NpcSleep ? L"플레이어 경계" : m_nightThreat ? L"위험 대응" : L"동행";
+    m_renderer.Text(x+8*u,y+5*u,L"밤친구 · "+npc->profile.name,{.65f,1,.8f,1},15*u,(w-16)*u);
+    m_renderer.Text(x+8*u,y+28*u,std::wstring(state)+L" · 계약 "+std::to_wstring(static_cast<int>((std::max)(0.,m_night.expires-m_gameMinutes)))+
+        L"분 · 교대 "+std::to_wstring(static_cast<int>(120-m_night.slept))+L"분",{.9f,.9f,.8f,1},12*u,(w-16)*u);
+    m_renderer.Text(x+8*u,y+49*u,L"HP "+std::to_wstring(npc->hp)+L"/"+std::to_wstring(npc->stats.MaxHp())+
+        L" · 기력 "+std::to_wstring(static_cast<int>(npc->stamina.Current(npc->stats.MaxStamina()))),{.9f,.85f,.7f,1},12*u,(w-16)*u);
+    m_renderer.Text(x+8*u,y+70*u,L"F 계약 메뉴 · B 휴식/중단 · 위험 시 가속 해제",{.7f,.85f,.85f,1},12*u,(w-16)*u);
+}
+
+void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
+{
+    if (npc.hp<=0) return;
+    npc.hp=(std::max)(0,npc.hp-damage); npc.hitTime=.35f;
+    npc.stamina.Wake();
+    if (npc.profile.identity==m_night.identity && m_night.rest)
+    { m_night.phase=NightCompanion::Phase::Threat; m_nightThreat=true; WakePlayer(L"동료가 공격받아 잠에서 깼습니다."); }
+    if (player)
+    {
+        npc.relation.affection=(std::min)(npc.relation.affection,-60); npc.relation.trust=0;
+        npc.hostile=true; npc.waitingProtected=false; npc.returning=false;
+        EndNightContract(L"동료를 공격해 계약이 파기되었습니다.",false);
+    }
+    if (npc.hp<=0)
+    { NightEventLog(npc.profile.name+L" 사망",npc.profile.identity); if (npc.profile.identity==m_night.identity) EndNightContract(L"동료 사망",false); }
+}
+void PrototypeWorld::HitNightPlayer(CaveExplorer &npc)
+{
+    if (m_cavePlayerHp<=0 || m_caveInvulnerability>0 || m_caveProtection>0) return;
+    const int before=m_cavePlayerHp;
+    CaveMonster source; source.position=npc.position; source.heading=npc.profile.yaw;
+    source.stats=npc.stats; source.spawn.monster=CrystalCaveLayout::Monster::Ghoul; // Mace: no goblin/wolf ailments.
+    ReceiveMonsterAttack(source); // Same frontal shield, durability and body damage as other physical attacks.
+    const int damage=before-m_cavePlayerHp;
+    NightEventLog(npc.profile.name+L"의 공격 · 피해 "+std::to_wstring(damage),npc.profile.identity);
+    if (m_cavePlayerHp<=0) { CancelPlayerAttack(); EndNightContract(L"플레이어 사망",false); }
+}
+
+void PrototypeWorld::UpdateNightCompanion(float dt)
+{
+    if (m_observing || m_npcPaused || m_cavePlayerHp<=0) return;
+    m_nightPathAfter=(std::max)(0.f,m_nightPathAfter-dt);
+    UpdateNightSleep();
+    auto *partner=NightPartner();
+    if (partner && m_night.betrayalPending && m_inventory.Stamina().Sleeping() && m_gameMinutes>=m_night.betrayalDue)
+    {
+        partner->hostile=true; partner->waitingProtected=false;
+        NightEventLog(partner->profile.name+L"이 무기를 들고 다가옵니다. 배신!");
+        // End contract without waking the victim; approach/windup remain real, dodgeable actions.
+        EndNightContract(L"배신으로 계약 파기",false,false);
+    }
+    for (auto &npc:m_caveExplorers)
+    {
+        npc.hitTime=(std::max)(0.f,npc.hitTime-dt);
+        npc.sleepBlend=PlayerSleep::AdvanceBlend(npc.sleepBlend,npc.stamina.Sleeping(),dt);
+        npc.profile.moving=false;
+        if (npc.hp<=0 || (npc.profile.identity!=m_night.identity && !npc.hostile && !npc.returning)) continue;
+        if (npc.profile.actor==m_dialogueNpc) continue;
+        V target=npc.position;
+        size_t prey=static_cast<size_t>(-1);
+        uint64_t preyNpc=0;
+        if (npc.hostile) target=m_player;
+        else if (npc.returning) target=npc.goal;
+        else
+        {
+            target=m_night.rest ? m_nightNpcBed : V{m_player.x-std::cos(m_facing)*2.f,.04f,m_player.z+std::sin(m_facing)*2.f};
+            if (m_nightThreat)
+            {
+                npc.senseAfter-=dt;
+                if (npc.senseAfter<=0)
+                {
+                    npc.senseAfter=.1f; npc.preyTarget=static_cast<size_t>(-1); npc.preyNpc=0;
+                    float best=8.f;
+                    for (size_t i=0;i<m_caveMonsters.size();++i)
+                    {
+                        const auto &monster=m_caveMonsters[i];
+                        const float d=Separation(monster.position.x,monster.position.z,npc.position.x,npc.position.z);
+                        if (monster.hp>0 && monster.active && d<best &&
+                            Separation(monster.position.x,monster.position.z,m_player.x,m_player.z)<10.f &&
+                            m_caveLayout.ClearSight({npc.position.x,npc.position.z},{monster.position.x,monster.position.z}))
+                        { best=d; npc.preyTarget=i; }
+                    }
+                    for (const auto &enemy:m_caveExplorers)
+                    {
+                        const float d=Separation(enemy.position.x,enemy.position.z,npc.position.x,npc.position.z);
+                        if (enemy.hp>0 && enemy.hostile && d<best && m_caveLayout.ClearSight(
+                            {npc.position.x,npc.position.z},{enemy.position.x,enemy.position.z}))
+                        { best=d; npc.preyNpc=enemy.profile.identity; npc.preyTarget=static_cast<size_t>(-1); }
+                    }
+                }
+                prey=npc.preyTarget;
+                if (prey<m_caveMonsters.size() && m_caveMonsters[prey].hp>0) target=m_caveMonsters[prey].position;
+                else prey=static_cast<size_t>(-1);
+                const auto *enemy=FindCaveExplorer(npc.preyNpc);
+                if (enemy && enemy->hp>0 && enemy->hostile) { preyNpc=enemy->profile.identity; target=enemy->position; }
+            }
+        }
+        if (npc.stamina.Sleeping() || npc.sleepBlend>.05f || npc.hitTime>0) continue;
+        const bool combat=npc.hostile || preyNpc || prey!=static_cast<size_t>(-1);
+        if (npc.attackPhase)
+        {
+            if (!npc.hostile)
+            {
+                prey=npc.attackTarget;
+                if (prey<m_caveMonsters.size() && m_caveMonsters[prey].hp>0) target=m_caveMonsters[prey].position;
+                else prey=static_cast<size_t>(-1);
+                preyNpc=0;
+                const auto *enemy=FindCaveExplorer(npc.attackNpc);
+                if (enemy && enemy->hp>0 && enemy->hostile) { preyNpc=enemy->profile.identity; target=enemy->position; }
+            }
+            npc.attackTime-=dt;
+            if (npc.attackTime<=0)
+            {
+                if (npc.attackPhase==1)
+                {
+                    if ((npc.hostile || preyNpc || prey!=static_cast<size_t>(-1)) &&
+                        MonsterAttack::InRange(target.x-npc.position.x,target.z-npc.position.z,npc.profile.yaw,{1.8f,.5f,.7f}) &&
+                        m_caveLayout.ClearSight({npc.position.x,npc.position.z},{target.x,target.z}))
+                    {
+                        if (npc.hostile) HitNightPlayer(npc);
+                        else if (preyNpc)
+                        {
+                            auto *enemy=FindCaveExplorer(preyNpc);
+                            if (enemy) HitNightNpc(*enemy,CombatStats::PhysicalDamage(npc.stats,enemy->stats),false);
+                        }
+                        else if (prey<m_caveMonsters.size())
+                        {
+                            auto &monster=m_caveMonsters[prey];
+                            monster.hp=(std::max)(0,monster.hp-CombatStats::PhysicalDamage(npc.stats,monster.stats));
+                            monster.companionTarget=npc.profile.identity;
+                            StartCaveHitFeedback(monster,monster.position,false);
+                            if (monster.hp==0) FinishCaveMonsterDeath(monster,false);
+                        }
+                    }
+                    npc.attackPhase=2; npc.attackTime=.7f;
+                }
+                else npc.attackPhase=0;
+            }
+            continue;
+        }
+        if (combat && Separation(target.x,target.z,npc.position.x,npc.position.z)<=1.65f && npc.stamina.TryAttack(npc.stats.MaxStamina()))
+        { npc.attackPhase=1; npc.attackTarget=prey; npc.attackNpc=preyNpc; npc.attackTime=.5f;
+          npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
+        const V before=npc.position;
+        const float followSpeed=(m_scaleStudy ? StudyWalkSpeed : 12.f)*m_playerSpeedMultiplier*(1.f+.8f*m_playerRunBlend);
+        const float speed=!combat && !npc.returning && !m_night.rest ? (std::max)(1.8f,followSpeed) : 1.8f;
+        if (npc.stamina.CanMove(npc.stats.MaxStamina()))
+            npc.profile.moving=MoveNightActor(npc.position,target,speed*dt,npc.route,npc.waypoint,npc.routeAfter,dt,combat ? 1.3f : .4f);
+        if (npc.profile.moving)
+        { npc.profile.yaw=std::atan2(before.x-npc.position.x,npc.position.z-before.z);
+          npc.profile.stride+=(std::min)(speed*dt*5,dt*12); }
+        if (npc.returning && Separation(npc.position.x,npc.position.z,npc.goal.x,npc.goal.z)<.5f)
+        {
+            bool safe=true;
+            for (const auto &monster:m_caveMonsters)
+                if (Separation(npc.position.x,npc.position.z,monster.spawn.position.x,monster.spawn.position.z)<20.f ||
+                    (monster.hp>0 && Separation(npc.position.x,npc.position.z,monster.position.x,monster.position.z)<20.f)) { safe=false; break; }
+            npc.waitingProtected=safe; npc.returning=false;
+        }
+    }
+}
+
+bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBudget)
+{
+    monster.companionSense-=dt;
+    if (monster.companionSense<=0 && monster.attackPhase==0)
+    {
+        monster.companionSense=.2f;
+        uint64_t chosen=0;
+        float best=Separation(monster.position.x,monster.position.z,m_player.x,m_player.z);
+        best=(std::min)(best,8.f);
+        for (const auto &npc:m_caveExplorers)
+        {
+            if (npc.hp<=0 || npc.waitingProtected || npc.hostile) continue;
+            const float distance=Separation(monster.position.x,monster.position.z,npc.position.x,npc.position.z);
+            if ((distance<best || (monster.companionTarget==npc.profile.identity && distance<8.f)) &&
+                m_caveLayout.ClearSight({monster.position.x,monster.position.z},{npc.position.x,npc.position.z}))
+            { best=distance; chosen=npc.profile.identity; }
+        }
+        monster.companionTarget=chosen;
+    }
+    auto *npc=FindCaveExplorer(monster.companionTarget);
+    if (!npc || npc->hp<=0 || npc->waitingProtected || npc->hostile || monster.state==CaveMonster::State::Flee)
+    { monster.companionTarget=0; return false; }
+    monster.state=CaveMonster::State::Chase; monster.target=npc->position; monster.memory=3.f;
+    monster.moving=false;
+    const V before=monster.position;
+    const auto &profile=MonsterAttack::Profiles[static_cast<int>(monster.spawn.monster)];
+    if (routeBudget>0 || monster.routeTimer>0)
+    {
+        const bool search=monster.routeTimer<=0;
+        monster.moving=MoveNightActor(monster.position,npc->position,dt*1.6f,monster.route,monster.waypoint,
+            monster.routeTimer,dt,MonsterAttack::ApproachStop(profile));
+        if (search) --routeBudget;
+    }
+    if (monster.moving) monster.heading=std::atan2(before.x-monster.position.x,monster.position.z-before.z);
+    return true;
+}

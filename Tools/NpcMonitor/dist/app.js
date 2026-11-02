@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const ui = {state:null, envelope:null, selected:null, tab:'npcs', page:0, session:null, lastEvent:0, missed:0};
 const PAGE = 40;
+const nightPhases=['동행','잠자리 준비','플레이어 수면 / NPC 경계','NPC 수면 / 플레이어 경계','위협 대응','교대'];
 const kinds = {greeting:'이동 중 인사',small_talk:'잡담',expedition_talk:'원정 이야기',food_talk:'식사 이야기',facility_visit:'시설 방문',rumor_received:'최초 소식 수신',rumor_shared:'소문 전달',player_achievement:'플레이어 업적',player_misdeed:'플레이어 악행',expedition_result:'탐험대 결과',faction_change:'세력 변화'};
 Object.assign(kinds,{money_talk:'수입·세금 이야기',equipment_talk:'무구 손질 이야기',supplies_talk:'원정 보급 이야기',companions_talk:'동료·원정대 이야기',training_talk:'전투 수련 이야기',tradition_talk:'동족·전통 이야기',faith_talk:'신전 신앙 이야기',arcane_talk:'술식 연구 이야기',materials_talk:'제작·재료 이야기',spirits_talk:'정령·세계수 이야기',soulbeast_talk:'영혼수 전승 이야기',trade_talk:'거래·시세 이야기',exploration_talk:'미궁 정보 이야기'});
 const origins = {guild_combat_report:'길드 전과 보고',confirmed_crime:'확인된 범죄 사건',expedition_status_change:'탐험대 상태 변경',faction_influence_change:'세력 영향력 변경'};
@@ -23,12 +24,15 @@ function renderDetail() {
  const title=node('h3',n.name),info=node('p',n.id,'muted'),dl=node('dl');
  for(const [k,v]of [['종족 / 성별',`${n.race} / ${n.sex}`],['직업',n.job],['성격 / 관심사',`${n.personality} / ${n.interest}`],['블록 / 상태',`${n.parcel} / ${n.action}`],['위치',`X ${n.position.x.toFixed(1)} / Z ${n.position.z.toFixed(1)}`],['목적지',n.goal?`${n.destination} · X ${n.goal.x.toFixed(1)} / Z ${n.goal.z.toFixed(1)}`:'이동 목적지 없음'],['대화 상대',n.partnerId?name(n.partnerId):'없음']])dl.append(node('dt',k),node('dd',v));
  if(Number.isFinite(n.hp))dl.append(node('dt','HP'),node('dd',`${n.hp} / ${n.maxHp}`));
- if(Number.isFinite(n.hp)&&!n.caveWaiting)for(const [k,v]of [['미궁 처치',`${n.kills}마리`],['수거한 마석',`${n.farmedStones}개 · 감정가 합계 ${n.farmedValue} 스톤`]])dl.append(node('dt',k),node('dd',v));
+ if(Number.isFinite(n.hp)&&!n.caveWaiting&&!n.night)for(const [k,v]of [['미궁 처치',`${n.kills}마리`],['수거한 마석',`${n.farmedStones}개 · 감정가 합계 ${n.farmedValue} 스톤`]])dl.append(node('dt',k),node('dd',v));
+ if(n.night)for(const [k,v]of [['밤친구',n.night.contracted?`${nightPhases[n.night.phase]} · 만료 ${number(n.night.expires)}게임분 · 교대 잔여 ${number(n.night.shiftRemaining)}분`:'미계약'],['호감 / 신뢰',`${n.night.affection} / ${n.night.trust}`],['NPC 기력',`${number(n.night.stamina)} / ${n.night.maxStamina}`],['수락 평가',`${number(n.night.acceptanceScore)} · 재제안 시각 ${number(n.night.rejectedUntil)}`],['개발용 숨김 정보',`약탈 의도 ${n.night.malicious?'있음':'없음'} · 배신 예약 ${!!n.night.betrayalPending} · 습격 예약 ${!!n.night.ambushPending}`]])dl.append(node('dt',k),node('dd',v));
  const children=[title,info,dl];if(n.speech)children.push(node('p',n.speech,'speech'));children.push(node('h4','알고 있는 소문'));const ul=node('ul');for(const k of n.rumors){const r=ui.state.rumors.find(r=>r.id===k.id);ul.append(node('li',`#${k.id} ${r?.text||'기록 없음'} — 출처 ${name(k.sourceId)}, ${k.hops}단계, ${sec(k.learned)}`));}if(!n.rumors.length)ul.append(node('li','현재 유효한 소문 없음'));children.push(ul);box.replaceChildren(...children);
 }
 function renderEvents() {
  if(!ui.state)return;const q=$('event-search').value.trim().toLowerCase(),kind=$('event-kind').value;const events=ui.state.events.filter(e=>(!kind||e.kind===kind)&&(!q||`${e.text} ${e.parcel}`.toLowerCase().includes(q))).slice().reverse();
- const rows=events.map(e=>{const row=node('article',undefined,'event');row.append(node('time',`#${e.sequence} · ${sec(e.at)} · ${e.parcel}블록`));const text=node('div');text.append(node('strong',kinds[e.kind]||e.kind),node('p',e.text));row.append(text);return row;});$('events').replaceChildren(...rows);if(!rows.length)empty($('events'),'선택 조건에 해당하는 사건이 아직 없습니다.');
+ const rows=events.map(e=>{const row=node('article',undefined,'event');row.append(node('time',`#${e.sequence} · ${sec(e.at)} · ${e.parcel}블록`));const text=node('div');text.append(node('strong',kinds[e.kind]||e.kind),node('p',e.text));row.append(text);return row;});
+ if(!kind)for(const e of (ui.state.nightEvents||[]).slice().reverse()){if(q&&!`${e.text} ${name(e.npc)}`.toLowerCase().includes(q))continue;const row=node('article',undefined,'event');row.append(node('time',`밤친구 #${e.sequence} · 게임 ${number(e.minute)}분`),node('strong',name(e.npc)),node('p',e.text));rows.unshift(row);}
+ $('events').replaceChildren(...rows);if(!rows.length)empty($('events'),'선택 조건에 해당하는 사건이 아직 없습니다.');
  $('event-window').textContent=`보관 #${ui.state.eventWindow.first}~${ui.state.eventWindow.last}${ui.missed?` · 관측 사이 누락 ${ui.missed}건`:''}`;
 }
 function renderRumors() {

@@ -771,6 +771,7 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
 void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
 {
     if (m_caveProtection>0 || m_cavePlayerHp<=0 || m_observing) return;
+    if (ThinkNightTarget(monster,dt,routeBudget)) return;
     using State = CaveMonster::State;
     using Kind = CrystalCaveLayout::Monster;
     const auto point = [](V p) -> CrystalCaveLayout::Point { return {p.x, p.z}; };
@@ -1043,7 +1044,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     }
 }
 
-bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact) const
+bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact, float bodyRadius, float bodyHeight) const
 {
     if (!m_playerAttackPathReady || m_playerAttackTo <= m_playerAttackFrom || monster.hp <= 0 ||
         monster.lastPlayerAttack == m_playerAttackId)
@@ -1054,6 +1055,8 @@ bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact
     const float radii[] = {.32f, .34f, .40f, .62f};
     const float heights[] = {CharacterDimensions::GoblinHeight, CharacterDimensions::GnomeHeight + .05f,
                             CharacterDimensions::GhoulHeight, CharacterDimensions::BladeWolfBodyTop};
+    const float height=bodyHeight>0 ? bodyHeight : heights[type];
+    const float radius=bodyRadius>0 ? bodyRadius : radii[type];
     const bool closeFront = PlayerAttack::InCloseRange(p.x - m_player.x, p.z - m_player.z, m_facing);
     if (closeFront)
     {
@@ -1062,15 +1065,14 @@ bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact
         const float dx = p.x - m_player.x, dz = p.z - m_player.z, distance = std::hypot(dx, dz);
         const float nx = distance > .001f ? dx / distance : std::sin(m_facing);
         const float nz = distance > .001f ? dz / distance : std::cos(m_facing);
-        contact = {p.x - nx * radii[type], p.y + heights[type] * .6f, p.z - nz * radii[type]};
+        contact = {p.x - nx * radius, p.y + height * .6f, p.z - nz * radius};
         return true; // Close-front assist has no blade contact: use the body's facing surface.
     }
 
-    const float radius = radii[type];
     const float tolerance = PlayerAttack::EdgeRadius * m_playerAttackEquipmentTransform.scale;
     const float reach = radius + tolerance;
-    const float cap = (std::min)(radius, heights[type] * .5f);
-    const PlayerAttack::Vec low{p.x, p.y + cap, p.z}, high{p.x, p.y + heights[type] - cap, p.z};
+    const float cap = (std::min)(radius, height * .5f);
+    const PlayerAttack::Vec low{p.x, p.y + cap, p.z}, high{p.x, p.y + height - cap, p.z};
     if (p.x + reach < m_playerAttackMinimum.x || p.x - reach > m_playerAttackMaximum.x ||
         p.z + reach < m_playerAttackMinimum.z || p.z - reach > m_playerAttackMaximum.z ||
         high.y + reach < m_playerAttackMinimum.y || low.y - reach > m_playerAttackMaximum.y)
@@ -1092,9 +1094,11 @@ bool PrototypeWorld::CavePlayerAttackHits(const CaveMonster &monster, V &contact
     return false;
 }
 
-void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact)
+void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact, bool playerHit)
 {
-    const float dx = monster.position.x - m_player.x, dz = monster.position.z - m_player.z;
+    const auto *companion=playerHit ? nullptr : FindCaveExplorer(monster.companionTarget);
+    const V source=companion ? companion->position : m_player;
+    const float dx = monster.position.x - source.x, dz = monster.position.z - source.z;
     const float distance = std::hypot(dx, dz);
     monster.hitTime = HitFeedback::RecoilDuration;
     monster.hitDirection = {distance > .001f ? dx / distance : std::sin(m_facing), 0,
@@ -1108,7 +1112,7 @@ void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact)
     monster.waypoint = 0;
     monster.routeTimer = monster.nextDirectCheck = 0;
 
-    if (!m_playerAttackHitStopApplied && m_playerAttackTime > 0)
+    if (playerHit && !m_playerAttackHitStopApplied && m_playerAttackTime > 0)
     {
         m_playerAttackHitStop = HitFeedback::HitStopDuration;
         m_playerAttackHitStopApplied = true;
@@ -1571,6 +1575,18 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 FinishCaveMonsterDeath(monster,true);
         }
     }
+    // Shared swing geometry also hits the actual ancestry-sized NPC capsule once per swing.
+    if (m_playerAttackTo>m_playerAttackFrom && m_cavePlayerHp>0)
+        for (auto &npc:m_caveExplorers)
+        {
+            if (!npc.hostile && !m_playerFriendlyFire) continue;
+            CaveMonster body; body.position=npc.position; body.hp=npc.hp; body.lastPlayerAttack=npc.lastPlayerAttack;
+            body.spawn.monster=CrystalCaveLayout::Monster::Ghoul;
+            V contact{};
+            if (!CavePlayerAttackHits(body,contact,.30f,NpcHeight(npc.profile.appearance))) continue;
+            npc.lastPlayerAttack=m_playerAttackId;
+            HitNightNpc(npc,CombatStats::PhysicalDamage(playerStats,npc.stats),true);
+        }
     for (auto &monster : m_caveMonsters)
     {
         if (monster.hp <= 0)
@@ -1595,12 +1611,16 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             continue; // Local hitstop only; other monsters/global protection clocks keep running.
         const int type = static_cast<int>(monster.spawn.monster);
         const auto &attack = MonsterAttack::Profiles[type];
-        const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
+        auto *companion=FindCaveExplorer(monster.companionTarget);
+        if (monster.companionTarget && (!companion || companion->hp<=0 || companion->waitingProtected || companion->hostile))
+        { monster.companionTarget=0; monster.attackPhase=0; continue; }
+        const V prey=companion ? companion->position : m_player;
+        const float dx = prey.x - monster.position.x, dz = prey.z - monster.position.z;
         const float distance = std::hypot(dx, dz);
         if (monster.attackPhase == 0)
         {
             if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
-                distance <= attack.range && visible(monster.position, m_player))
+                distance <= attack.range && visible(monster.position, prey))
             {
                 monster.state = CaveMonster::State::Chase;
                 monster.heading = std::atan2(-dx, dz);
@@ -1617,9 +1637,10 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         {
             // Locked facing and fresh wall/range checks allow the player to dodge the windup.
             if (MonsterAttack::InRange(dx, dz, monster.heading, attack) &&
-                visible(monster.position, m_player) && m_caveInvulnerability <= 0)
+                visible(monster.position, prey) && (companion ? companion->hitTime<=0 : m_caveInvulnerability<=0))
             {
-                ReceiveMonsterAttack(monster);
+                if (companion) HitNightNpc(*companion,CombatStats::PhysicalDamage(monster.stats,companion->stats),false);
+                else ReceiveMonsterAttack(monster);
             }
             monster.attackPhase = 2;
             monster.attackTime = attack.recovery;
@@ -2018,6 +2039,8 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
+    EndNightContract(L"도시 복귀로 밤친구 계약을 종료했습니다.");
+    SaveCaveExplorers();
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_playerSleepBlend = 0;
     m_caveExplorers.clear();
@@ -2114,6 +2137,7 @@ void PrototypeWorld::DrawCaveHud()
     if (!m_showHud)
         return;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    DrawNightHud();
     for (const auto &monster : m_caveMonsters)
     {
         if (m_playerSleepBlend > .05f) break; // Sleeping view shows silhouettes, not floating diagnostic labels.
@@ -2182,7 +2206,10 @@ void PrototypeWorld::DrawCaveHud()
             const Point p=Project({npc.position.x,npc.position.y+NpcHeight(npc.profile.appearance)+.25f,npc.position.z});
             if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
-                (npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),{.65f,.95f,.77f,1},12,210);
+                (npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
+                 npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.returning ? L" · 대기 장소 이동" :
+                 npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
+                npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
         }
     m_renderer.Text(
         30, h - 151,

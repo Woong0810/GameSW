@@ -815,6 +815,13 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         NpcSimulation::AssignIdentity(npc, static_cast<unsigned>(m_activeDistrict),
                                        static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i), &m_npcNames);
+        const auto caveLife=m_caveExplorerMemory.find(npc.identity);
+        if (caveLife!=m_caveExplorerMemory.end() && caveLife->second.hp<=0)
+        {
+            m_sceneGraph.SetEnabled(npc.actor,false);
+            reserved.resize(reservedBegin);
+            continue; // The same run identity must not resurrect as a city copy after cave death.
+        }
         m_npcs.push_back(std::move(npc));
         if (stationary)
         {

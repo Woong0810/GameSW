@@ -254,7 +254,7 @@ void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
         BuildPlayerAttackPath();
 }
 
-void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
+void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendlyFire)
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
         m_transportMenu >= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor) ||
@@ -290,6 +290,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack)
 
     UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
+    m_playerFriendlyFire = deliberateFriendlyFire;
     m_playerAttackTime = PlayerAttack::Duration;
     m_playerAttackHitStop = 0;
     m_playerAttackHitStopApplied = false;
@@ -466,10 +467,11 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
     const double gameMinutesBefore = m_gameMinutes;
+    if (m_crystalCave) PrepareNightFrame(dt,std::hypot(horizontal,vertical)>.01f || m_playerAttackTime>0);
     if (m_crystalCave)
     {
         if (!m_npcPaused)
-            m_gameMinutes += dt * 2 * (m_inventory.Stamina().Sleeping() ? PlayerSleep::ClockMultiplier : 1.f);
+            m_gameMinutes += NightMinutes(dt);
     }
     UpdateTransport();
     UpdateEconomy(dt);
@@ -585,6 +587,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
         staminaMoving, fast);
+    AdvanceNightTime(m_gameMinutes-gameMinutesBefore);
     UpdateSleepAmbush();
 
     if (!m_observing)

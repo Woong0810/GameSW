@@ -175,7 +175,7 @@ void PrototypeWorld::UpdateNpcInteraction()
         for (const auto &explorer:m_caveExplorers)
         {
             const auto &npc=explorer.profile;
-            if (explorer.hp<=0 || !CanTalkTo(npc)) continue;
+            if (explorer.hp<=0 || explorer.hostile || explorer.stamina.Sleeping() || !CanTalkTo(npc)) continue;
             partnerValid|=npc.actor==m_dialogueNpc;
             const float distance=std::hypot(explorer.position.x-m_player.x,explorer.position.z-m_player.z);
             if (distance<=best) { best=distance; m_nearbyNpc=npc.actor; }
@@ -192,15 +192,20 @@ void PrototypeWorld::InteractNpc()
     if (m_crystalCave)
     {
         const auto explorer=std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const CaveExplorer &npc) {
-            return npc.profile.actor==target && npc.hp>0;
+            return npc.profile.actor==target && npc.hp>0 && !npc.hostile && !npc.stamina.Sleeping();
         });
         if (!target || explorer==m_caveExplorers.end() || !CanTalkTo(explorer->profile)) return;
         if (!m_dialogueNpc)
         {
             m_dialogueNpc=target;
             m_dialoguePage=0;
+            m_nightConfirm=0;
             m_dialogueRole=Profile(explorer->profile);
-            m_dialogueText=CaveGreeting(explorer->profile);
+            m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
+                explorer->relation.trust>=60 ? L"신뢰" : explorer->relation.affection>=20 ? L"우호" : L"보통");
+            m_dialogueText=CaveGreeting(explorer->profile)+std::wstring(L"\n")+
+                (explorer->profile.identity==m_night.identity ? L"밤친구 계약 중 · 교대 휴식과 계약 종료를 선택할 수 있습니다." :
+                L"밤친구 제안: 수락 후 하루 동안 두 시간씩 경계를 교대합니다.");
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();
             m_moving=false;
@@ -209,7 +214,7 @@ void PrototypeWorld::InteractNpc()
             m_dialogueText=std::wstring(L"성격: ")+NpcPersonalityName(explorer->profile.personality)+
                 L" · 관심사: "+NpcInterestName(explorer->profile.interest)+L"\n다음 원정을 함께할 동료를 기다리고 있습니다.";
         else CloseNpcDialogue();
-        return; // Dialogue only: no party, movement, combat or shop operation.
+        return;
     }
     const auto found =
         std::find_if(m_npcs.begin(), m_npcs.end(), [target](const NpcState &npc) { return npc.actor == target; });
@@ -264,6 +269,7 @@ void PrototypeWorld::InteractNpc()
 void PrototypeWorld::CloseNpcDialogue()
 {
     m_dialogueNpc = 0;
+    m_nightConfirm=0;
     m_dialoguePage = 0;
     m_dialogueRole.clear();
     m_dialogueText.clear();
@@ -301,8 +307,9 @@ void PrototypeWorld::DrawInteractionHud()
             m_renderer.Rect(24*u,y,w-48*u,142*u,{.035f,.045f,.06f,.97f});
         m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
         m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
-        m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기", {.7f, .8f, .8f, 1},
-                        14 * u, w - 80 * u);
+        if (m_crystalCave) DrawNightDialogue(u,y);
+        else m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기", {.7f, .8f, .8f, 1},
+                             14 * u, w - 80 * u);
     }
     else if (CanEnterDimensionPortal())
     {

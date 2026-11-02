@@ -40,6 +40,12 @@ State.prototype.attack=method('bool TryAttack(',['maximum']);
 State.prototype.beginSleep=method('bool BeginSleep(',[]);
 State.prototype.wake=method('bool Wake(',[]);
 State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running']);
+State.prototype.initialize=method('void Initialize(',['maximum','ratio']);
+for(const ratio of [.4,.8,0,1,-1,2,NaN]) {
+    const npc=new State();npc.beginSleep();npc.initialize(120,ratio);
+    close(npc.current(120),120*(Number.isFinite(ratio)?clamp(ratio,0,1):0));
+    assert.equal(npc.sleeping,false);assert.equal(npc.slept,0);
+}
 assert.equal(constants.MoveThreshold,.1);
 const baseRecovery=recovery(10);close(baseRecovery,.05);
 close(90/(constants.WalkCostPerMinute-baseRecovery),24*60);
@@ -128,6 +134,6 @@ const returnTrip=cave.slice(cave.indexOf('void PrototypeWorld::ReturnFromCrystal
 assert.ok(returnTrip.indexOf('WakePlayer(')<returnTrip.indexOf('const auto inventory = m_inventory'));
 const endUpdate=world.slice(world.indexOf('UpdateBuildingFade(dt);'),world.indexOf('void PrototypeWorld::Zoom('));
 assert.ok(endUpdate.includes('UpdateCaveMonsters(dt);') && !endUpdate.includes('Sleeping()'));
-assert.ok(world.includes('m_gameMinutes += dt * 2') && world.includes('WakePlayer(L"굶주림'));
+assert.ok(world.includes('m_gameMinutes += NightMinutes(dt)') && world.includes('WakePlayer(L"굶주림'));
 assert.ok(start.indexOf('WakePlayer(')<start.indexOf('SpendAttackStamina('),'wake click cannot also spend/attack');
 console.log('Stamina/sleep audit passed: production arithmetic translation, 24h walk/12h run, strict 10%, proportional sleep/FPS/pause/copy/wake, no idle bonus, vulnerable monster/shield/input/transition contracts. C++/game not executed.');

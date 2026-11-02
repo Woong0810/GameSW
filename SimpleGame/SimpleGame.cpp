@@ -354,9 +354,9 @@ void Mouse(int button, int state, int x, int y)
     // Consume the whole inventory click, including its close button. Never
     // attack through UI that was just closed by the same mouse event.
     if (button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y))
-        world->StartPlayerAttack();
+        world->StartPlayerAttack(false,(glutGetModifiers() & GLUT_ACTIVE_CTRL)!=0);
     if (button == GLUT_RIGHT_BUTTON)
-        world->StartPlayerAttack(true);
+        world->StartPlayerAttack(true,(glutGetModifiers() & GLUT_ACTIVE_CTRL)!=0);
 }
 
 void Motion(int x, int y)
@@ -374,6 +374,15 @@ void Entry(int state)
 
 int main(int argc, char **argv)
 {
+    bool nightCompanionTests=false;
+    for (int i=1;i<argc;)
+        if (std::string(argv[i])=="--night-companion-test")
+        {
+            nightCompanionTests=true;
+            for (int j=i;j+1<argc;++j) argv[j]=argv[j+1];
+            --argc; argv[argc]=nullptr;
+        }
+        else ++i;
     const bool citySmoke = argc > 1 && std::string(argv[1]) == "--player-city-smoke";
     const bool playerSmoke = citySmoke || (argc > 1 && std::string(argv[1]) == "--player-model-smoke");
     if (playerSmoke) argc = 1;
@@ -451,6 +460,7 @@ int main(int argc, char **argv)
         return error == GL_NO_ERROR && capture ? 0 : 3;
     }
     world = std::make_unique<PrototypeWorld>(*renderer);
+    world->EnableNightCompanionTests(nightCompanionTests);
     glutDisplayFunc(Display);
     glutReshapeFunc(Reshape);
     glutKeyboardFunc(KeyDown);

@@ -22,7 +22,8 @@ uint64_t WaitingCellKey(int x,int z)
 bool PrototypeWorld::CaveExplorerNearby(V p,float radius) const
 {
     for (const auto &npc:m_caveExplorers)
-        if (npc.hp>0 && DistanceSquared(p.x,p.z,npc.position.x,npc.position.z)<radius*radius) return true;
+        if (npc.hp>0 && npc.waitingProtected && !npc.hostile &&
+            DistanceSquared(p.x,p.z,npc.position.x,npc.position.z)<radius*radius) return true;
     return false;
 }
 
@@ -110,6 +111,22 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
         npc.position=candidates[chosen];
         npc.profile.position={npc.position.x,npc.position.y,npc.position.z};
         npc.profile.yaw=static_cast<float>(npc.profile.identity%6283u)*.001f;
+        npc.home=npc.goal=npc.position;
+        const auto saved=m_caveExplorerMemory.find(npc.profile.identity);
+        if (saved!=m_caveExplorerMemory.end())
+        {
+            npc=saved->second;
+            npc.profile.actor=0;
+            npc.route.clear(); npc.routeAfter=0; npc.waypoint=0;
+        }
+        if (!npc.relation.initialized)
+        {
+            npc.relation.initialized=true;
+            const uint32_t seed=Hash(static_cast<int>(npc.profile.identity)^static_cast<int>(config.seed));
+            npc.relation.malicious=npc.profile.race!=NpcRace::Barbarian &&
+                npc.profile.personality!=NpcPersonality::Loyal && seed%100<10;
+            npc.stamina.Initialize(npc.stats.MaxStamina(),.4+(seed%4001)*.0001);
+        }
         m_caveExplorers.push_back(std::move(npc));
     }
 }
@@ -169,11 +186,12 @@ void PrototypeWorld::UpdateCaveRespawns()
     }
 }
 
-void PrototypeWorld::UpdateCaveExplorers(float)
+void PrototypeWorld::UpdateCaveExplorers(float dt)
 {
-    // Standing dialogue NPCs: synchronize presentation only; no AI ticks, routes, combat or farming.
+    // Only the contracted companion/hostile/returning actors move; idle population stays cheap.
     const auto started=std::chrono::steady_clock::now();
     m_caveExplorerPaths=0;
+    UpdateNightCompanion(dt);
     for (auto &npc:m_caveExplorers)
     {
         if (!npc.profile.actor)
@@ -182,6 +200,7 @@ void PrototypeWorld::UpdateCaveExplorers(float)
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
         transform.yaw=npc.profile.yaw;
+        npc.profile.position=transform.position;
         m_sceneGraph.SetLocalTransform(npc.profile.actor,transform);
     }
     m_caveExplorerMs=std::chrono::duration<float,std::milli>(std::chrono::steady_clock::now()-started).count();
@@ -198,24 +217,51 @@ void PrototypeWorld::DrawCaveExplorers()
         const float margin=3.f*scale;
         if (p.x<-margin || p.x>w+margin || p.y<-margin || p.y>h+margin) continue;
         ++m_visibleCaveExplorers;
-        const int pose=0; // Waiting explorers have no locomotion or attack simulation.
+        const int pose=npc.attackPhase ? 3 : npc.profile.moving ? 1+static_cast<int>(npc.profile.stride)%2 : 0;
         const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(NpcRole::Explorer),pose,
             npc.profile.appearance,npc.profile.female,npc.profile.outfit},npc.position,npc.profile.yaw,{1,1,1}};
-        if (m_renderer.QueueBuildingInstance(placement,1)) continue;
+        // CPU transform supports a rigid recline and a visible mace using the same root.
+        if (npc.sleepBlend<=0 && !npc.hostile && npc.profile.identity!=m_night.identity &&
+            m_renderer.QueueBuildingInstance(placement,1)) continue;
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
         transform.yaw=npc.profile.yaw;
+        const auto projectLocal=[&](BuildingVector local) {
+            const float t=PlayerSleep::Ease(npc.sleepBlend),a=t*1.570796327f;
+            const float y=local.y*std::cos(a)+local.z*std::sin(a)+.12f*std::sin(a);
+            const float z=-local.y*std::sin(a)+local.z*std::cos(a)+.42f*t;
+            const auto world=transform.Apply({local.x,y,z});
+            return View({world.x,world.y,world.z});
+        };
+        const auto triangle=[&](BuildingVector a,BuildingVector b,BuildingVector c,Color color) {
+            const V va=projectLocal(a),vb=projectLocal(b),vc=projectLocal(c);
+            if (npc.hitTime>0) { color.g*=.5f; color.b*=.5f; }
+            m_renderer.DepthTriangle({w*.5f+va.x*scale,h*.5f+va.y*scale},
+                {w*.5f+vb.x*scale,h*.5f+vb.y*scale},{w*.5f+vc.x*scale,h*.5f+vc.y*scale},
+                -va.z/1200.f,-vb.z/1200.f,-vc.z/1200.f,color);
+        };
         for (const auto &face:m_buildingLibrary.Get(placement.model).faces)
         {
-            Point points[3]; float depths[3];
-            for (size_t i=0;i<3;++i)
-            {
-                const auto local=face.vertices[i];
-                const auto world=transform.Apply({local.x,local.y,local.z});
-                const auto v=View({world.x,world.y,world.z});
-                points[i]={w*.5f+v.x*scale,h*.5f+v.y*scale}; depths[i]=-v.z/1200.f;
-            }
-            m_renderer.DepthTriangle(points[0],points[1],points[2],depths[0],depths[1],depths[2],face.color);
+            triangle(face.vertices[0],face.vertices[1],face.vertices[2],face.color);
+        }
+        if (npc.profile.identity==m_night.identity || npc.hostile || npc.returning)
+        {
+            const float height=NpcHeight(npc.profile.appearance);
+            const float tilt=npc.attackPhase==1 ? -1.1f : npc.attackPhase==2 ? .8f : .1f;
+            const auto weapon=[&](BuildingVector v) -> BuildingVector {
+                return {.28f*height+v.x,.43f*height+v.y*std::cos(tilt)-v.z*std::sin(tilt),
+                    .06f+v.y*std::sin(tilt)+v.z*std::cos(tilt)};
+            };
+            const auto box=[&](float y,float width,float length,Color color) {
+                BuildingVector v[8];
+                for (int i=0;i<8;++i) v[i]=weapon({(i&1 ? .5f : -.5f)*width,
+                    y+(i&2 ? length : 0),(i&4 ? .5f : -.5f)*width});
+                constexpr int faces[12][3]={{0,2,3},{0,3,1},{4,5,7},{4,7,6},{0,1,5},{0,5,4},
+                    {2,6,7},{2,7,3},{0,4,6},{0,6,2},{1,3,7},{1,7,5}};
+                for (const auto &f:faces) triangle(v[f[0]],v[f[1]],v[f[2]],color);
+            };
+            box(-.1f,.055f,.65f,{.25f,.13f,.07f,1});
+            box(.45f,.23f,.23f,{.48f,.5f,.53f,1});
         }
     }
 }

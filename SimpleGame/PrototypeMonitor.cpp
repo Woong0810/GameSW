@@ -197,7 +197,9 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"rumorThreshold\":" << WorldHistory::FameThreshold << ",\"kills\":" << m_worldHistory.Kills()
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
         << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount
-        << ",\"npcSimulated\":" << m_npcs.size() << ",\"npcAuthored\":" << m_monitoredServices.size()
+        << ",\"npcSimulated\":" << m_npcs.size()+(m_crystalCave ? static_cast<size_t>(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const CaveExplorer &npc) {
+            return npc.hp>0 && (npc.profile.identity==m_night.identity || npc.hostile || npc.returning); })) : 0)
+        << ",\"npcAuthored\":" << m_monitoredServices.size()
         << ",\"npcActive\":" << activeNpcs << ",\"npcVisible\":" << (m_crystalCave ? m_visibleCaveExplorers : m_visibleNpcs)
         << ",\"dungeonRespawns\":" << m_caveRespawnCount
         << ",\"performance\":{\"npcUpdateMs\":" << Finite(m_crystalCave ? m_caveExplorerMs : m_npcUpdateMs)
@@ -273,7 +275,8 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"interest\":" << Quote(serviceJob ? L"미설정" : NpcInterestName(npc.interest))
             << ",\"parcel\":" << (npc.block < m_worldChunks.size() ? m_worldChunks[npc.block].lot + 1 : 0)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
-            << Quote(explorer ? (explorer->hp<=0 ? L"사망" : npc.actor==m_dialogueNpc ? L"플레이어와 대화" : L"대기") :
+            << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->hostile ? L"적대" : explorer->stamina.Sleeping() ? L"수면" :
+                npc.actor==m_dialogueNpc ? L"플레이어와 대화" : npc.identity==m_night.identity ? L"밤친구" : explorer->returning ? L"대기 장소 이동" : L"대기") :
                 !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
             << ",\"blockedSeconds\":" << Finite(npc.blockedFor)
@@ -303,13 +306,31 @@ void PrototypeWorld::UpdateMonitor(float dt)
             }
         out << ']';
         if (explorer)
-            out << ",\"caveWaiting\":true,\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
-                << ",\"kills\":0,\"farmedStones\":0,\"farmedValue\":0";
+            out << ",\"caveWaiting\":" << (explorer->waitingProtected ? "true" : "false")
+                << ",\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
+                << ",\"kills\":0,\"farmedStones\":0,\"farmedValue\":0,\"night\":{\"contracted\":"
+                << (npc.identity==m_night.identity ? "true" : "false") << ",\"affection\":" << explorer->relation.affection
+                << ",\"trust\":" << explorer->relation.trust << ",\"malicious\":" << (explorer->relation.malicious ? "true" : "false")
+                << ",\"acceptanceScore\":" << explorer->relation.lastScore << ",\"rejectedUntil\":" << explorer->relation.rejectedUntil
+                << ",\"stamina\":" << explorer->stamina.Current(explorer->stats.MaxStamina())
+                << ",\"maxStamina\":" << explorer->stats.MaxStamina() << ",\"phase\":" << static_cast<int>(m_night.phase)
+                << ",\"expires\":" << (npc.identity==m_night.identity ? m_night.expires : 0)
+                << ",\"shiftRemaining\":" << (npc.identity==m_night.identity ? 120.-m_night.slept : 0)
+                << ",\"betrayalPending\":" << (npc.identity==m_night.identity && m_night.betrayalPending ? "true" : "false")
+                << ",\"ambushPending\":" << (npc.identity==m_night.identity && m_night.ambushPending ? "true" : "false") << '}';
         out << '}';
     };
     for (const auto &npc : m_npcs) emitNpc(npc, nullptr);
     for (const auto &service : m_monitoredServices) emitNpc(service.profile, &service.job);
     if (m_crystalCave) for (const auto &explorer:m_caveExplorers) emitNpc(explorer.profile,nullptr,&explorer);
+    out << "],\"nightEvents\":[";
+    for (size_t i=0;i<m_nightEvents.size();++i)
+    {
+        if (i) out << ',';
+        const auto &event=m_nightEvents[i];
+        out << "{\"sequence\":" << event.sequence << ",\"minute\":" << event.minute << ",\"npc\":"
+            << Quote(std::to_string(event.npc)) << ",\"text\":" << Quote(event.text) << '}';
+    }
     out << "],\"eventWindow\":{\"first\":" << (m_npcSocial.Events().empty() ? 0 : m_npcSocial.Events().front().sequence)
         << ",\"last\":" << m_npcSocial.LastSequence() << ",\"capacity\":" << NpcSocialLedger::EventLimit
         << "},\"events\":[";

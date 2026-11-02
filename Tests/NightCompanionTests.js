@@ -1,0 +1,82 @@
+// Production arithmetic translated to JS and bounded integration contracts; no native C++ execution.
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8');
+function body(src,sig) {
+ const at=src.indexOf(sig);assert.ok(at>=0,sig);const start=src.indexOf('{',at);let i=start+1,depth=1;
+ while(depth){if(src[i]==='{')++depth;if(src[i]==='}')--depth;++i;assert.ok(i<=src.length,sig);}
+ return src.slice(start+1,i-1);
+}
+const h=read('SimpleGame/NightCompanion.h'),cpp=read('SimpleGame/PrototypeNightCompanion.cpp');
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function fn(sig,args) {
+ const b=body(h,sig).replace(/std::isfinite/g,'Number.isFinite').replace(/\(std::clamp\)/g,'clamp')
+ .replace(/\(std::min\)/g,'Math.min').replace(/\(std::max\)/g,'Math.max').replace(/(\d+(?:\.\d*)?)f\b/g,'$1');
+ return Function('clamp',...args,b).bind(null,clamp);
+}
+const accept=fn('inline float Acceptance(',['affection','trust','personality','stamina','malicious']);
+const allowed=fn('inline bool Accepted(',['affection','trust','score']);
+const betray=fn('inline float Betrayal(',['affection','trust','opportunity']);
+const clock=fn('inline double ClockStep(',['dt','multiplier','boundary']);
+assert.equal(accept(0,40,8,.8,false),53);
+assert.equal(accept(0,40,-10,.35,false),45);
+assert.equal(accept(0,40,0,.4,false),55);
+assert.equal(accept(0,40,0,.400001,false),50);
+assert.equal(accept(0,40,0,.700001,false),45);
+assert.equal(accept(0,40,0,.8,true),55);
+assert.equal(allowed(-40,100,100),false);assert.equal(allowed(100,10,100),false);
+assert.equal(allowed(-39,11,50),true);assert.equal(allowed(0,40,49.999),false);
+assert.equal(betray(0,40,0),20);assert.equal(betray(0,40,25),45);
+assert.equal(betray(100,100,0),0);assert.equal(betray(-100,0,25),60);
+for(let a=-100;a<=100;++a)for(let t=0;t<=100;t+=5){
+ assert.ok(betray(a,t,0)>=0&&betray(a,t,0)<=60);
+ if(a<100)assert.ok(betray(a+1,t,0)<=betray(a,t,0));
+}
+for(const dt of [0,-1,NaN,Infinity])assert.equal(clock(dt,10,120),0);
+assert.equal(clock(.1,10,1),1);assert.equal(clock(.1,10,-1),0);
+assert.equal(clock(100,10,120),120,'long frame stops at shift boundary');
+// Integrate only to the production boundary, then change sleepers. No time is credited twice.
+for(const fps of [10,30,60,144]) {
+ let minute=0,shift=0,turns=0,recovered=0;
+ while(turns<8){const delta=clock(1/fps,10,120-shift);minute+=delta;shift+=delta;
+  if(turns%2===0)recovered+=delta*(.03+10*.002)*(25/6);
+  if(shift>=120-1e-7){++turns;shift=0;}
+ }
+ assert.ok(Math.abs(minute-960)<1e-6);assert.ok(Math.abs(recovered-100)<1e-6);
+}
+const world=read('SimpleGame/PrototypeWorld.cpp'),cave=read('SimpleGame/PrototypeCrystalCave.cpp');
+const population=read('SimpleGame/PrototypeCavePopulation.cpp'),hit=read('SimpleGame/PrototypePlayerHit.cpp');
+for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.','m_night.expires=m_gameMinutes+NightCompanion::Day',
+ 'm_night.phase=NightCompanion::Phase::Threat','m_night.betrayalRolled=true','npc->stamina.Wake()',
+ 'm_night.expired && !asleep','m_night.slept>=NightCompanion::Shift','m_night.phase=NightCompanion::Phase::Swap',
+ 'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
+ 'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=.1f','EndNightContract(L"배신으로 계약 파기",false,false)',
+ 'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
+assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes += NightMinutes(dt)'));
+assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
+assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
+assert.ok(cave.includes('HitNightNpc(*companion,CombatStats::PhysicalDamage'));
+assert.ok(cave.includes('CavePlayerAttackHits(body,contact,.30f,NpcHeight'));
+assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
+assert.ok(cave.indexOf('SaveCaveExplorers();')<cave.indexOf('m_caveExplorers.clear();'),'return preserves identities/deaths');
+assert.ok(read('SimpleGame/PrototypeNpcs.cpp').includes('caveLife->second.hp<=0'),'a dead cave identity does not respawn as a city copy');
+for(const text of ['m_caveExplorerMemory.find','npc=saved->second','npc.profile.actor=0','npc.stamina.Initialize',
+ 'NpcRace::Barbarian','NpcPersonality::Loyal','seed%100<10','npc.waitingProtected && !npc.hostile','PlayerSleep::Ease(npc.sleepBlend)'])
+ assert.ok(population.includes(text),text);
+assert.ok(hit.includes('NightSleepKey()')&&hit.includes('if (shared) m_night.ambushPending=false'));
+assert.ok(body(cpp,'void PrototypeWorld::DrawNightDialogue(').includes('240'));
+assert.ok(body(cpp,'bool PrototypeWorld::NightDialogueClick(').includes('240'),'same hit-test spacing');
+for(const path of ['SimpleGame/NightCompanion.h','SimpleGame/PrototypeNightCompanion.cpp','SimpleGame/PrototypeCavePopulation.cpp',
+ 'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeCrystalCave.cpp','SimpleGame/PrototypeMonitor.cpp']) {
+ const stripped=read(path).replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?:u8|[LuU])?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');
+ const stack=[],pairs={')':'(',']':'[','}':'{'};
+ for(const c of stripped){if('([{'.includes(c))stack.push(c);else if(')]}'.includes(c))assert.equal(stack.pop(),pairs[c],path);}
+ assert.equal(stack.length,0,path);
+}
+assert.ok(read('SimpleGame/SimpleGame.vcxproj').includes('PrototypeNightCompanion.cpp'));
+assert.ok(cpp.includes('m_nightTestMode && key>=\'5\' && key<=\'7\''),'test injection requires opt-in launch flag');
+assert.ok(read('SimpleGame/SimpleGame.cpp').includes('"--night-companion-test"'));
+assert.ok(cpp.includes('(m_night.expired || m_night.dutyRewards>0)'),'immediate contract churn does not farm relationship');
+assert.ok(cave.includes('if (playerHit && !m_playerAttackHitStopApplied'),'NPC blows never freeze a player swing');
+assert.ok(cpp.includes('npc.profile.actor==m_dialogueNpc) continue'),'talking companion stands still');
+console.log('Night companion arithmetic/boundary/integration checks passed; no C++ build or game execution.');

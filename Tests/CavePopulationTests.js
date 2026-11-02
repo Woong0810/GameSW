@@ -75,7 +75,9 @@ const sync=body(cpp,'void PrototypeWorld::UpdateCaveExplorers(');
 for(const absent of ['FindRoute','AdvanceAttack','PhysicalDamage','m_inventory','while (','npc.position=','npc.position =','UpdateCaveCombat'])
  assert.ok(!sync.includes(absent),absent);
 assert.ok(sync.includes('m_sceneGraph.Create')&&sync.includes('m_sceneGraph.SetLocalTransform'));
-assert.ok(body(cpp,'void PrototypeWorld::DrawCaveExplorers(').includes('const int pose=0'));
+assert.ok(body(cpp,'void PrototypeWorld::DrawCaveExplorers(').includes('npc.profile.moving'));
+assert.ok(body(cpp,'bool PrototypeWorld::CaveExplorerNearby(').includes('npc.waitingProtected && !npc.hostile'));
+assert.ok(sync.includes('UpdateNightCompanion(dt)'),'only opt-in companion behavior is delegated');
 assert.ok(!cpp.includes('ThinkCaveExplorerPrey')&&!cpp.includes('AdvanceCaveAgent'),'autonomous hunting removed');
 const respawn=body(cpp,'void PrototypeWorld::UpdateCaveRespawns(');
 for(const check of ['CavePopulation::RespawnBudget','CavePopulation::RespawnChecks','CavePopulation::RespawnOccupancyChecks',
@@ -116,4 +118,4 @@ for(const path of ['SimpleGame/PrototypeCavePopulation.cpp','SimpleGame/CavePopu
  for(const c of text){if('([{'.includes(c))stack.push(c);else if(')]}'.includes(c))assert.equal(stack.pop(),pairs[c],path);}
  assert.equal(stack.length,0,path);
 }
-console.log('Cave waiting audit passed: 120-minute respawn/life keys, spatial buckets vs brute force, bounded map placement, no autonomous AI/targets, F/escape/LOS/native-actor dialogue, spawn exclusion, loot and monitor contracts. C++/game not executed.');
+console.log('Cave population audit passed: 120-minute respawn/life keys, spatial buckets vs brute force, bounded waiting placement/protection, opt-in companion delegation, F/escape/LOS/native-actor dialogue, loot and monitor contracts. C++/game not executed.');

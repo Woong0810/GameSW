@@ -25,6 +25,12 @@ inline double SleepRecoveryPerMinute(float endurance)
 class State
 {
 public:
+    void Initialize(int maximum, double ratio)
+    {
+        m_missing = (std::max)(0,maximum)*(1.-(std::isfinite(ratio) ? (std::clamp)(ratio,0.,1.) : 0.));
+        m_sleeping = false;
+        m_sleptMinutes = 0;
+    }
     // Store spent points, so raising capacity does not erase expedition fatigue.
     double Current(int maximum) const
     {

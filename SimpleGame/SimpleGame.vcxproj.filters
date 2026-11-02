@@ -63,8 +63,10 @@
     <ClInclude Include="PlayerStamina.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerSleep.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CavePopulation.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="NightCompanion.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CaveHudLayout.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeCavePopulation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeNightCompanion.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerAilments.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownServiceUi.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="UiAssets.h"><Filter>헤더 파일</Filter></ClInclude>
