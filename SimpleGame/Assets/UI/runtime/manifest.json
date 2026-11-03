@@ -1614,7 +1614,7 @@
     "reserve_antiseptic"
   ],
   "inputs": {
-    "Tools/UiAssets/integration.json": "8339a0cc040b948f757854fc837afce82337fc6afaf7f0a137ef099f5930cb33",
+    "Tools/UiAssets/integration.json": "ecbca9b46bb4cdbeabad63ca9a342d1e87ac9bb747aaf09a5c9b60e024d14f37",
     "Tools/UiAssets/prepare.py": "c5de52d250eac5d4fd3404bab378ad23b4f417be6b5293e733dc297c80c7670e",
     "Assets/UI/item_icons/README.md": "4faf6d5abe8ca58a73b505536523cfcf8338dbee5d4ec2b67cea965607555ba4",
     "Assets/UI/item_icons/catalog.json": "c43e093ec5e01ba8a6f82b33617d7242fcdca13b372aa3cf7799f96c2a274ca2",
@@ -1654,8 +1654,9 @@
     "SimpleGame/PrototypeShield.cpp": "ee64fd75ae1000ea971f5d031b4dd07577eed6630b8c278ec63ed669f1833a05",
     "SimpleGame/PrototypeCrystalCave.cpp": "662bc78b2067b30a2ab4f741967e6030cbd2d84e60d8195947b30eeec9c9b7cf",
     "SimpleGame/PrototypeNpcInteraction.cpp": "37af147afad166179d469161b4cef101cd987e08da085c5c4e976f24ebdd1cd1",
-    "SimpleGame/SimpleGame.cpp": "43431b405aa01bf5201745bb8ff7a021494a3e258ee015ff083d5437b9fa7484",
-    "SimpleGame/SimpleGame.vcxproj": "f56081868c542f6b81cb944ab97cbbbb8548fef261ff42e90ea83475ad419ef9"
+    "SimpleGame/SimpleGame.cpp": "2fb1b272c9a12dbd54673f7823c5b69b9d0fe8c84b53fe2aa3ccf4f69417a575",
+    "SimpleGame/ApplicationInput.h": "2d70668301c0718402f496fa62cbf993c6fc1c5a11d21a6971c2d715ffff5dc6",
+    "SimpleGame/SimpleGame.vcxproj": "0fd265421b58c6cc7d76026b08bcbdf733ebb0fb5b6196fdd4a561362531cbca"
   },
   "artwork_source_baseline": [
     {

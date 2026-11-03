@@ -173,8 +173,8 @@ def main():
     assert "if (m_inventoryOpen)\n            m_caveMapOpen = false;" in economy
     assert 'm_statusGroup == group ? -1 : group' in economy
     assert 'SelectStatusGroup(key - \'1\')' in economy
-    assert 'glutMouseFunc(Mouse)' in keys and 'GLUT_LEFT_BUTTON' in keys and 'GLUT_DOWN' in keys
-    assert 'world && !world->EconomyScroll(direction)' in keys
+    assert 'glfwSetMouseButtonCallback(window,Mouse)' in keys and 'GLFW_MOUSE_BUTTON_LEFT' in keys and 'GLFW_PRESS' in keys
+    assert '!world->EconomyScroll(direction)' in keys
     for method in ('Close', 'GroupButton', 'Item', 'DetailRow', 'ScrollUp', 'ScrollDown',
                    'ExchangeGrade', 'ExchangeConfirm', 'EquipmentButton'):
         assert f'Layout::{method}(' in hud and f'Layout::{method}(' in economy, method

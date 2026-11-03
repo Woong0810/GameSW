@@ -143,7 +143,7 @@ for (const text of ['!TownServiceAvailable()', 'CanTalkTo(*npc)', 'NpcOccupation
 assert.ok(economy.indexOf('!m_inventory.Spend(*quote)') < economy.indexOf('m_playerStats = repaired'));
 assert.ok(interaction.includes('TownService::Shop') && interaction.includes('TownService::Repair'));
 assert.ok(interaction.includes('m_townService = TownService::None'));
-assert.ok(input.indexOf('world->EconomyKey(key)') < input.indexOf('glutLeaveMainLoop()'));
+assert.ok(input.indexOf('world->EconomyKey(key)') < input.indexOf('glfwSetWindowShouldClose(window,GLFW_TRUE)'));
 assert.ok(ui.includes('DrawInventoryItem') && ui.includes('m_inventory.GoodCount'));
 assert.ok(read('SimpleGame/PrototypeScene.cpp').includes('m_inventoryOpen || m_townService != TownService::None'));
 assert.ok(read('SimpleGame/PrototypeWorld.cpp').includes('m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen'));

@@ -6,6 +6,7 @@
 /x64/
 /SimpleGame/x64/
 /SimpleGame/SimpleGame/x64/
+/ThirdParty/GLFW/build/
 
 *.exe
 *.dll

@@ -174,13 +174,13 @@ def main():
     assert 'm_playerAttackKind = kind;' in start and 'm_renderer.PlayerAttackReady(kind)' in start
     assert 'm_playerAttackKind, m_stride, m_playerWalkBlend, m_playerRunBlend, m_playerMoveAngle);' in world.split('void PrototypeWorld::BuildPlayerAttackPath')[1]
     assert 'm_playerAttackKind = PlayerStatus::EquipmentKind::None;' in world
-    assert 'GLUT_RIGHT_BUTTON' in read('SimpleGame.cpp') and 'StartPlayerAttack(true)' in read('SimpleGame.cpp')
+    assert 'GLFW_MOUSE_BUTTON_RIGHT' in read('SimpleGame.cpp') and 'StartPlayerAttack(true,' in read('SimpleGame.cpp')
     inputs = read('SimpleGame.cpp')
     mouse = inputs.split('void Mouse(')[1].split('int main(')[0]
     keyboard = inputs.split('void KeyDown(')[1].split('void Mouse(')[0]
-    assert 'button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y)' in mouse
-    assert 'if (!world || state != GLUT_DOWN)' in mouse
-    assert mouse.count('world->StartPlayerAttack();') == 1 and mouse.count('world->StartPlayerAttack(true);') == 1
+    assert 'button == GLFW_MOUSE_BUTTON_LEFT && !world->EconomyClick(px, py)' in mouse
+    assert 'if (action != GLFW_PRESS)' in mouse
+    assert mouse.count('world->StartPlayerAttack(false,') == 1 and mouse.count('world->StartPlayerAttack(true,') == 1
     assert 'StartPlayerAttack(' not in keyboard
     cave_keys = read('PrototypeCrystalCave.cpp').split('bool PrototypeWorld::LabyrinthKey')[1]
     assert 'StartPlayerAttack(' not in cave_keys

@@ -62,6 +62,7 @@
     "SimpleGame/PrototypeCrystalCave.cpp",
     "SimpleGame/PrototypeNpcInteraction.cpp",
     "SimpleGame/SimpleGame.cpp",
+    "SimpleGame/ApplicationInput.h",
     "SimpleGame/SimpleGame.vcxproj"
   ],
   "deferred": {}

@@ -182,11 +182,11 @@ update = world.split('void PrototypeWorld::Update(float')[1].split('void Prototy
 assert 'm_facing = std::atan2(dx, dz)' not in update
 assert update.index('UpdatePlayerAim(false);') < update.index('UpdatePlayerAttackSweep(previousAttackTime);')
 assert 'm_player.x - before.x' in update and 'PlayerControl::LocalMovementAngle' in update
-assert all(f'glut{callback}Func({handler});' in app for callback, handler in
-           [('Motion', 'Motion'), ('PassiveMotion', 'Motion'), ('Entry', 'Entry')])
+assert all(f'glfwSet{callback}Callback(window,{handler});' in app for callback, handler in
+           [('CursorPos', 'Motion'), ('CursorEnter', 'Entry')])
 mouse = app.split('void Mouse(')[1].split('void Motion(')[0]
-assert mouse.index('world->Pointer(x, y)') < mouse.index('world->StartPlayerAttack()')
-assert 'GetCursorPos(&cursor) && ScreenToClient(GetActiveWindow(), &cursor)' in app
+assert mouse.index('UpdatePointer(x,y)') < mouse.index('world->StartPlayerAttack(false,')
+assert 'glfwGetCursorPos(window,&x,&y)' in app and 'ApplicationInput::PixelCoordinate' in app
 aim = world.split('void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)')[1].split('void PrototypeWorld::StartPlayerAttack')[0]
 assert all(gate in aim for gate in ('m_observing', 'm_inventoryOpen', 'm_exchangeOpen', 'm_caveMapOpen',
                                    'm_dialogueNpc', 'm_transportMenu', 'm_cavePlayerHp <= 0', 'm_pointerValid'))

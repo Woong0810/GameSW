@@ -112,7 +112,8 @@ assert.ok(click.indexOf('SelectServiceItem(i)') < click.indexOf('ConfirmTownServ
 const keys = economy.slice(economy.indexOf('bool PrototypeWorld::EconomyKey'),economy.indexOf('void PrototypeWorld::SelectStatusGroup'));
 assert.ok(!keys.includes('ConfirmTownService()'), 'no hidden F repeat purchase after icon action');
 assert.ok(economy.includes('Layout::Bag().Contains(x, y)') && economy.includes('Layout::Details().Contains(x, y)'));
-assert.ok(input.includes('world->Pointer(x, y);'));
+assert.ok(input.includes('UpdatePointer(x,y);'));
+assert.ok(input.includes('world->Pointer(ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth),'));
 assert.ok(hud.includes('cell.Contains(layout.LocalX(m_pointerX), layout.LocalY(m_pointerY))'));
 const modal = scene.slice(scene.indexOf('if (m_inventoryOpen || m_townService != TownService::None)'),scene.indexOf('// A small locator'));
 assert.ok(modal.indexOf('DrawInventoryStatus();') < modal.indexOf('DrawTownService();'));

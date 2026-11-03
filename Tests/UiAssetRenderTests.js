@@ -53,7 +53,7 @@ for(const asset of ['ui_shop_window','ui_repair_window','ui_exchange_window','ui
     assert.ok(economy.includes(`Asset::${asset}`),asset);
 assert.ok(widget.includes('ratio = std::isfinite(ratio)'));
 assert.ok(widget.includes('tint, ratio, true'));
-assert.ok(input.includes('world->PointerButton(state == GLUT_DOWN)'));
+assert.ok(input.includes('world->PointerButton(action == GLFW_PRESS)'));
 assert.ok(read('PrototypeWorld.cpp').includes('m_pointerLeftDown = false'));
 assert.ok(renderHeader.includes('Color tint = {1, 1, 1, 1}, float portion = 1.f, bool stretch = false'));
 for (const code of [hud,read('PrototypePlayerHit.cpp')]) {

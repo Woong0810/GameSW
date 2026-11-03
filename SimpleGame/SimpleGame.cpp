@@ -12,16 +12,14 @@ but WITHOUT ANY WARRANTY.
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <cctype>
 #include <iostream>
 #include <iomanip>
 #include <memory>
 #include <sstream>
 #include <fstream>
-#include <Windows.h>
+#include <thread>
 #include "Dependencies/glew.h"
-#include "Dependencies/wglew.h"
-#include "Dependencies/freeglut.h"
+#include "ApplicationInput.h"
 #include "PrototypeRenderer.h"
 #include "PrototypeWorld.h"
 
@@ -29,32 +27,52 @@ namespace
 {
 std::unique_ptr<PrototypeRenderer> renderer;
 std::unique_ptr<PrototypeWorld> world;
-std::array<bool, 256> keys = {};
+GLFWwindow *window = nullptr;
+std::array<bool, GLFW_KEY_LAST + 1> keys = {};
+bool focused = true, cursorInside = true;
+int windowWidth = 1280, windowHeight = 800, framebufferWidth = 1280, framebufferHeight = 800;
+double scrollRemainder = 0;
 std::chrono::steady_clock::time_point lastTick;
 bool showPerformance = true, vsync = false;
 double sampleSeconds = 0, updateMs = 0, renderMs = 0, swapMs = 0, maxFrameMs = 0;
 double sampleNpcMs = 0, maxNpcMs = 0;
+double eventMs = 0;
 unsigned sampleFrames = 0;
 size_t sampleDrawCalls = 0, minDrawCalls = 0, maxDrawCalls = 0;
 
 void Tick(float dt);
 
-void Idle()
+void UpdatePointer(double x, double y)
 {
-    // Presentation paces focused rendering when vsync is enabled. Do not add
-    // a fixed 16 ms wait AFTER doing CPU work. Yield in uncapped/background mode.
-    if (!vsync)
-        SwitchToThread(); // No timer-granularity frame cap in diagnostic mode.
-    if (GetForegroundWindow() != GetActiveWindow())
-        Sleep(30);
-    glutPostRedisplay();
+    if (!world) return;
+    if (!focused || !cursorInside || framebufferWidth<=0 || framebufferHeight<=0)
+    { world->PointerOutside(); return; }
+    world->Pointer(ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth),
+                   ApplicationInput::PixelCoordinate(y,framebufferHeight,windowHeight));
 }
 
 void Release()
 {
-    // freeglut calls the close callback while its GL context is still current.
+    // Destroy GPU owners before destroying the window/current GL context.
     world.reset();
     renderer.reset();
+}
+
+struct WindowLifetime
+{
+    ~WindowLifetime()
+    {
+        if (window) glfwMakeContextCurrent(window);
+        Release();
+        if (window) glfwDestroyWindow(window);
+        window=nullptr;
+        glfwTerminate();
+    }
+};
+
+void ErrorCallback(int code, const char *description)
+{
+    std::cerr << "[GLFW] " << code << ": " << description << '\n';
 }
 
 void Display()
@@ -71,7 +89,7 @@ void Display()
     world->Render();
     const auto rendered = Clock::now();
     const auto swapping = Clock::now();
-    glutSwapBuffers();
+    glfwSwapBuffers(window);
     const auto done = Clock::now();
     const size_t draws = renderer->DrawCallCount();
     minDrawCalls = sampleFrames ? (std::min)(minDrawCalls, draws) : draws;
@@ -92,7 +110,7 @@ void Display()
         frame << std::fixed << std::setprecision(1) << "FPS " << sampleFrames / sampleSeconds << " / FRAME "
               << sampleSeconds * 1000 / sampleFrames << " MS / MAX " << maxFrameMs << " MS";
         cost << std::fixed << std::setprecision(2) << "CPU UPDATE " << updateMs / sampleFrames << " / RENDER "
-             << renderMs / sampleFrames << " / SWAP " << swapMs / sampleFrames << " MS";
+             << renderMs / sampleFrames << " / SWAP " << swapMs / sampleFrames << " MS / EVENTS " << eventMs/sampleFrames << " MS";
 
         if (showPerformance)
         {
@@ -109,12 +127,13 @@ void Display()
                    << " PATH=" << world->NpcPathSearchCount()
                    << " DECISION=" << world->NpcDecisionCount()
                    << " SOCIAL=" << world->NpcSocialCheckCount() << " BODY CAND=" << world->NpcCollisionCandidateCount()
-                   << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC=" << (vsync ? "ON" : "OFF");
+                   << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC REQUEST=" << (vsync ? "ON" : "OFF");
             std::cout << report.str() << '\n';
         }
 
         sampleSeconds = updateMs = renderMs = swapMs = maxFrameMs = 0;
         sampleNpcMs = maxNpcMs = 0;
+        eventMs=0;
         sampleFrames = 0;
         sampleDrawCalls = minDrawCalls = maxDrawCalls = 0;
     }
@@ -125,42 +144,52 @@ void Tick(float dt)
     if (!world)
         return;
 
-    // Avoid stuck movement when the user switches to another application.
-    const bool focused = GetForegroundWindow() == GetActiveWindow();
-
     if (!focused)
     {
         keys.fill(false);
         world->PointerOutside();
     }
-    const float horizontal = (keys['d'] ? 1.f : 0.f) - (keys['a'] ? 1.f : 0.f);
-    const float vertical = (keys['s'] ? 1.f : 0.f) - (keys['w'] ? 1.f : 0.f);
-    const bool running = focused && (GetAsyncKeyState(VK_LSHIFT) & 0x8000) != 0;
+    const float horizontal = (keys[GLFW_KEY_D] ? 1.f : 0.f) - (keys[GLFW_KEY_A] ? 1.f : 0.f);
+    const float vertical = (keys[GLFW_KEY_S] ? 1.f : 0.f) - (keys[GLFW_KEY_W] ? 1.f : 0.f);
+    const bool running = focused && keys[GLFW_KEY_LEFT_SHIFT];
 
     if (focused)
     {
-        // Also seed aiming before the first motion event and when the camera
-        // moves under a stationary cursor. Coordinates match freeglut's client pixels.
-        POINT cursor{};
-        if (GetCursorPos(&cursor) && ScreenToClient(GetActiveWindow(), &cursor))
-            world->Pointer(cursor.x, cursor.y);
+        // Refresh aiming when the camera moves under a stationary cursor.
+        double x=0,y=0;
+        glfwGetCursorPos(window,&x,&y);
+        UpdatePointer(x,y);
         world->Update(dt, horizontal, vertical, running);
     }
 }
 
-void Reshape(int width, int height)
+void FramebufferSize(GLFWwindow *, int width, int height)
 {
-    if (renderer)
+    const bool changed=framebufferWidth!=width || framebufferHeight!=height;
+    framebufferWidth=width; framebufferHeight=height;
+    if (renderer && changed && width>0 && height>0)
         renderer->Resize(width, height);
 }
 
-void KeyDown(unsigned char key, int, int)
+void WindowSize(GLFWwindow *, int width, int height)
 {
-    const auto lower = static_cast<unsigned char>(std::tolower(key));
-    const bool first = !keys[lower];
-    keys[lower] = true;
+    windowWidth=width; windowHeight=height;
+}
 
-    if (!world || !first)
+void Focus(GLFWwindow *, int value)
+{
+    focused=value==GLFW_TRUE;
+    keys.fill(false); scrollRemainder=0;
+    if (world) world->PointerOutside();
+    lastTick=std::chrono::steady_clock::now();
+    sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=sampleNpcMs=maxNpcMs=eventMs=0;
+    sampleFrames=0; sampleDrawCalls=minDrawCalls=maxDrawCalls=0;
+}
+
+void KeyDown(unsigned char key, int modifiers)
+{
+    const auto lower=key;
+    if (!world)
         return;
 
     if (world->SleepKey(lower))
@@ -170,11 +199,11 @@ void KeyDown(unsigned char key, int, int)
     {
         if (world->EconomyKey(key))
             return;
-        glutLeaveMainLoop();
+        glfwSetWindowShouldClose(window,GLFW_TRUE);
         return;
     }
 
-    const bool skipNpcTime = lower == 'm' && (glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0;
+    const bool skipNpcTime = lower == 'm' && (modifiers & GLFW_MOD_SHIFT) != 0;
     if (lower == 'm' && !skipNpcTime && world->LabyrinthKey(lower))
         return;
 
@@ -235,7 +264,7 @@ void KeyDown(unsigned char key, int, int)
     if (lower == 'j')
     {
         if (world->NpcObservationAvailable())
-            world->ObserveNpcChat((glutGetModifiers() & GLUT_ACTIVE_SHIFT) != 0);
+            world->ObserveNpcChat((modifiers & GLFW_MOD_SHIFT) != 0);
         else
             world->SelectLodgingStudy();
         return; // Exactly one context-specific action; never switch scenes before observing NPCs.
@@ -278,97 +307,105 @@ void KeyDown(unsigned char key, int, int)
         renderer->Post().exposure = (std::min)(5.f, renderer->Post().exposure + .1f);
 }
 
-void KeyUp(unsigned char key, int, int)
-{
-    keys[static_cast<unsigned char>(std::tolower(key))] = false;
-}
-
-void SpecialKey(int key, int, int)
+void SpecialKey(int key)
 {
     if (!world)
         return;
 
-    if (key == GLUT_KEY_F1)
+    if (key == GLFW_KEY_F1)
         world->ToggleGrid();
 
-    if (key == GLUT_KEY_F2)
+    if (key == GLFW_KEY_F2)
         world->ToggleAtmosphere();
     auto &post = renderer->Post();
 
-    if (key == GLUT_KEY_F3)
+    if (key == GLFW_KEY_F3)
         post.enabled = !post.enabled;
 
-    if (key == GLUT_KEY_F4)
+    if (key == GLFW_KEY_F4)
         post.bloom = !post.bloom;
 
-    if (key == GLUT_KEY_F5)
+    if (key == GLFW_KEY_F5)
         post.vignette = !post.vignette;
 
-    if (key == GLUT_KEY_F6)
+    if (key == GLFW_KEY_F6)
         post.edgeBlur = !post.edgeBlur;
 
-    if (key == GLUT_KEY_F7)
+    if (key == GLFW_KEY_F7)
         post.environment = !post.environment;
 
-    if (key == GLUT_KEY_F8)
+    if (key == GLFW_KEY_F8)
         renderer->ReloadEnvironment();
 
-    if (key == GLUT_KEY_F9)
+    if (key == GLFW_KEY_F9)
         renderer->ToggleBuildingInstancing();
 
-    if (key == GLUT_KEY_F12)
+    if (key == GLFW_KEY_F12)
         world->PreviewStatusMessage();
 
-    if (key == GLUT_KEY_F10)
+    if (key == GLFW_KEY_F10)
     {
         showPerformance = !showPerformance;
         std::cout << "[PERF] console logging " << (showPerformance ? "ON" : "OFF") << '\n';
     }
 
-    if (key == GLUT_KEY_F11 && WGLEW_EXT_swap_control && wglSwapIntervalEXT)
+    if (key == GLFW_KEY_F11)
     {
-        if (wglSwapIntervalEXT(vsync ? 0 : 1))
-            vsync = !vsync;
+        vsync=!vsync;
+        glfwSwapInterval(vsync ? 1 : 0);
     }
 }
 
-void Wheel(int, int direction, int x, int y)
+void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
 {
-    if (world)
-        world->Pointer(x, y);
-    if (world && !world->EconomyScroll(direction))
-        world->Zoom(direction);
+    if (key<0 || key>GLFW_KEY_LAST) return;
+    if (action==GLFW_RELEASE) { keys[key]=false; return; }
+    if (!focused || action!=GLFW_PRESS || keys[key]) return;
+    keys[key]=true;
+    if (key>=GLFW_KEY_F1 && key<=GLFW_KEY_F12) SpecialKey(key);
+    else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);
 }
 
-void Mouse(int button, int state, int x, int y)
+void Wheel(GLFWwindow *, double, double offset)
 {
-    if (!world)
-        return;
+    if (!world || !focused) return;
+    double x=0,y=0; glfwGetCursorPos(window,&x,&y); UpdatePointer(x,y);
+    const int steps=ApplicationInput::ScrollSteps(scrollRemainder,offset);
+    const int direction=steps>0 ? 1 : -1;
+    for (int i=0;i<std::abs(steps);++i)
+        if (!world->EconomyScroll(direction)) world->Zoom(direction);
+}
 
-    world->Pointer(x, y); // Click coordinates are authoritative even without a motion event.
-    if (button == GLUT_LEFT_BUTTON)
-        world->PointerButton(state == GLUT_DOWN);
-    if (state != GLUT_DOWN)
+void Mouse(GLFWwindow *, int button, int action, int modifiers)
+{
+    if (!world || !focused) return;
+
+    double x=0,y=0; glfwGetCursorPos(window,&x,&y);
+    UpdatePointer(x,y);
+    if (button == GLFW_MOUSE_BUTTON_LEFT)
+        world->PointerButton(action == GLFW_PRESS);
+    if (action != GLFW_PRESS)
         return;
 
     // Consume the whole inventory click, including its close button. Never
     // attack through UI that was just closed by the same mouse event.
-    if (button == GLUT_LEFT_BUTTON && !world->EconomyClick(x, y))
-        world->StartPlayerAttack(false,(glutGetModifiers() & GLUT_ACTIVE_CTRL)!=0);
-    if (button == GLUT_RIGHT_BUTTON)
-        world->StartPlayerAttack(true,(glutGetModifiers() & GLUT_ACTIVE_CTRL)!=0);
+    const int px=ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth);
+    const int py=ApplicationInput::PixelCoordinate(y,framebufferHeight,windowHeight);
+    if (button == GLFW_MOUSE_BUTTON_LEFT && !world->EconomyClick(px, py))
+        world->StartPlayerAttack(false,(modifiers & GLFW_MOD_CONTROL)!=0);
+    if (button == GLFW_MOUSE_BUTTON_RIGHT)
+        world->StartPlayerAttack(true,(modifiers & GLFW_MOD_CONTROL)!=0);
 }
 
-void Motion(int x, int y)
+void Motion(GLFWwindow *, double x, double y)
 {
-    if (world)
-        world->Pointer(x, y);
+    UpdatePointer(x,y);
 }
 
-void Entry(int state)
+void Entry(GLFWwindow *, int value)
 {
-    if (world && state == GLUT_LEFT)
-        world->PointerOutside();
+    cursorInside=value==GLFW_TRUE;
+    if (!cursorInside && world) world->PointerOutside();
 }
 }
 
@@ -385,25 +422,30 @@ int main(int argc, char **argv)
         else ++i;
     const bool citySmoke = argc > 1 && std::string(argv[1]) == "--player-city-smoke";
     const bool playerSmoke = citySmoke || (argc > 1 && std::string(argv[1]) == "--player-model-smoke");
-    if (playerSmoke) argc = 1;
-    glutInit(&argc, argv);
-    glutInitContextVersion(3, 3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
-    glutInitWindowSize(1280, 800);
-    const int window = glutCreateWindow("Dungeon & Stone | Rafdonia Districts 5 and 7");
-
-    if (window <= 0)
+    glfwSetErrorCallback(ErrorCallback);
+    if (!glfwInit()) return 1;
+    WindowLifetime lifetime;
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_DOUBLEBUFFER,GLFW_TRUE);
+    glfwWindowHint(GLFW_RED_BITS,8); glfwWindowHint(GLFW_GREEN_BITS,8); glfwWindowHint(GLFW_BLUE_BITS,8);
+    glfwWindowHint(GLFW_ALPHA_BITS,8); glfwWindowHint(GLFW_DEPTH_BITS,24);
+    glfwWindowHint(GLFW_SAMPLES,0);
+    if (playerSmoke) glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE);
+    window=glfwCreateWindow(1280,800,"Dungeon & Stone | Rafdonia Districts 5 and 7",nullptr,nullptr);
+    if (!window)
         return 1;
-
-    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+    glfwMakeContextCurrent(window);
+    glfwGetWindowSize(window,&windowWidth,&windowHeight);
+    glfwGetFramebufferSize(window,&framebufferWidth,&framebufferHeight);
+    focused=glfwGetWindowAttrib(window,GLFW_FOCUSED)==GLFW_TRUE;
     glewExperimental = GL_TRUE;
     const GLenum status = glewInit();
 
     if (status != GLEW_OK || !GLEW_VERSION_3_3)
     {
         std::cerr << "OpenGL 3.3 required. GLEW: " << glewGetErrorString(status) << '\n';
-        glutDestroyWindow(window);
         return 1;
     }
 
@@ -412,15 +454,13 @@ int main(int argc, char **argv)
     {
     }
 
-    if (WGLEW_EXT_swap_control && wglSwapIntervalEXT)
-        vsync = wglSwapIntervalEXT(1) != FALSE;
-    renderer = std::make_unique<PrototypeRenderer>(1280, 800);
+    glfwSwapInterval(1);
+    vsync=true;
+    renderer = std::make_unique<PrototypeRenderer>(framebufferWidth, framebufferHeight);
 
     if (!renderer->Ready())
     {
         std::cerr << "Renderer initialization failed. See shader diagnostics above.\n";
-        renderer.reset();
-        glutDestroyWindow(window);
         return 1;
     }
 
@@ -443,38 +483,30 @@ int main(int argc, char **argv)
             world->Render();
         }
         glFinish();
-        std::vector<unsigned char> pixels(1280*800*3);
+        std::vector<unsigned char> pixels(static_cast<size_t>(framebufferWidth)*framebufferHeight*3);
         glReadBuffer(GL_BACK);
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
-        glReadPixels(0, 0, 1280, 800, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+        glReadPixels(0, 0, framebufferWidth, framebufferHeight, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
         const GLenum error = glGetError();
         const char *captureName = citySmoke ? "player-city-smoke.ppm" : "player-model-smoke.ppm";
         std::ofstream capture(captureName, std::ios::binary);
-        capture << "P6\n1280 800\n255\n";
-        for (int row = 799; row >= 0; --row)
-            capture.write(reinterpret_cast<const char *>(pixels.data()+row*1280*3), 1280*3);
+        capture << "P6\n" << framebufferWidth << ' ' << framebufferHeight << "\n255\n";
+        for (int row = framebufferHeight-1; row >= 0; --row)
+            capture.write(reinterpret_cast<const char *>(pixels.data()+static_cast<size_t>(row)*framebufferWidth*3), framebufferWidth*3);
         std::cout << "[PLAYER TEST] GL error=" << error << " capture=" << captureName << '\n';
-        world.reset();
-        renderer.reset();
-        glutDestroyWindow(window);
         return error == GL_NO_ERROR && capture ? 0 : 3;
     }
     world = std::make_unique<PrototypeWorld>(*renderer);
     world->EnableNightCompanionTests(nightCompanionTests);
-    glutDisplayFunc(Display);
-    glutReshapeFunc(Reshape);
-    glutKeyboardFunc(KeyDown);
-    glutKeyboardUpFunc(KeyUp);
-    glutSpecialFunc(SpecialKey);
-    glutMouseWheelFunc(Wheel);
-    glutMouseFunc(Mouse);
-    glutMotionFunc(Motion);
-    glutPassiveMotionFunc(Motion);
-    glutEntryFunc(Entry);
-    glutCloseFunc(Release);
-    glutIgnoreKeyRepeat(1);
+    glfwSetFramebufferSizeCallback(window,FramebufferSize);
+    glfwSetWindowSizeCallback(window,WindowSize);
+    glfwSetWindowFocusCallback(window,Focus);
+    glfwSetKeyCallback(window,KeyCallback);
+    glfwSetScrollCallback(window,Wheel);
+    glfwSetMouseButtonCallback(window,Mouse);
+    glfwSetCursorPosCallback(window,Motion);
+    glfwSetCursorEnterCallback(window,Entry);
     lastTick = std::chrono::steady_clock::now();
-    glutIdleFunc(Idle);
     std::cout
         << "Default: district 7 dimension square (21 blocks). K rebuilds current district and resets test inventory.\n"
         << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
@@ -484,8 +516,7 @@ int main(int argc, char **argv)
         << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand); SPACE unbound.\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
-        << "I inventory open/close | F exchange clerk | 1 grade 9 / 2 grade 8 / 3 all | F confirm | I close\n"
-        << "Inventory: click +/- or 1-3 to expand status; wheel scrolls details; click rows/stones for information.\n"
+        << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
         << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
         << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
         << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
@@ -494,7 +525,7 @@ int main(int argc, char **argv)
         << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
         << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
         << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
-        << "K NPC schedule: M advance 4 hours | X pause/resume\n"
+        << "NPC: Shift+M advance 4 hours | J observe / Shift+J test | X pause/resume\n"
         << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
         << "Occluding buildings always fade automatically, independently of post FX.\n"
         << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
@@ -503,9 +534,25 @@ int main(int argc, char **argv)
         << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys remain active.\n"
         << "Inventory consumes the wheel (no camera zoom); cave monsters/time are NOT paused.\n"
         << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
-    glutMainLoop();
-
-    // Normally Release has already been called by freeglut.
-    Release();
+    while (!glfwWindowShouldClose(window))
+    {
+        const auto eventsBegin=std::chrono::steady_clock::now();
+        glfwPollEvents();
+        eventMs+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-eventsBegin).count();
+        if (glfwWindowShouldClose(window)) break;
+        if (glfwGetWindowAttrib(window,GLFW_ICONIFIED) || framebufferWidth<=0 || framebufferHeight<=0)
+        {
+            glfwWaitEventsTimeout(.1);
+            lastTick=std::chrono::steady_clock::now();
+            continue;
+        }
+        if (!focused) glfwWaitEventsTimeout(.03);
+        if (glfwWindowShouldClose(window)) break;
+        if (glfwGetWindowAttrib(window,GLFW_ICONIFIED) || framebufferWidth<=0 || framebufferHeight<=0)
+        { lastTick=std::chrono::steady_clock::now(); continue; }
+        if (!vsync) std::this_thread::yield();
+        // One simulation update/render/swap per foreground iteration. No fixed sleep on top of VSync.
+        Display();
+    }
     return 0;
 }
