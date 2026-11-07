@@ -41,7 +41,14 @@ void PrototypeWorld::ResetActors()
     m_transportMenu = m_transportDestination = -1;
     m_transportMessage.clear();
     m_inventory.ResetPrototype();
+    m_inventory.GrantPrototypeItems();
     m_playerStats.ResetPrototype();
+    for (size_t i = 0; i < PlayerStatus::GearCatalog.size(); ++i)
+    {
+        const auto id = static_cast<PlayerStatus::GearId>(i);
+        if (id != PlayerStatus::GearId::Axe) // Starting axe is already owned and equipped.
+            m_playerStats.AddEquipment(id);
+    }
     m_statusGroup = -1;
     m_statusScroll = 0;
     m_exchangePolicy = {};
@@ -53,7 +60,7 @@ void PrototypeWorld::ResetActors()
     m_exchangeResult.clear();
     m_systemMessages.Clear();
     m_systemMessages.Push(L"[테스트 지급] 10,000스톤을 획득했습니다.", SystemMessageKind::Gain);
-    m_systemMessages.Push(L"[테스트 지급] 9등급 마석 10개, 8등급 마석 2개를 획득했습니다. Tab으로 인벤토리 확인.",
+    m_systemMessages.Push(L"[테스트 지급] 소모품·도구 전종, 장비 전종, 9·8등급 마석을 각각 1개 지급했습니다. Tab으로 확인.",
                           SystemMessageKind::Gain);
 
     for (auto &stop : m_transportStops)

@@ -110,8 +110,13 @@ assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale()
 for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrystalCave.cpp']) {
     const code = read(file);
     assert.ok(code.includes('const auto inventory = m_inventory') && code.includes('m_inventory = inventory'));
-    assert.ok(!code.includes('m_survival = {}')); // no hunger refill on rebuild/expedition
+    assert.ok(!code.includes('m_survival = {}')); // Entry refills through the explicit inventory API only.
 }
+const caveSource = read('SimpleGame/PrototypeCrystalCave.cpp');
+const enter = caveSource.slice(caveSource.indexOf('void PrototypeWorld::EnterCrystalCave()'), caveSource.indexOf('void PrototypeWorld::BuildCaveChunk('));
+assert.ok(enter.indexOf('m_inventory.RefillSatiety();') > enter.indexOf('ClearCaveGeometry();'));
+assert.equal((caveSource.match(/m_inventory\.RefillSatiety\(\)/g)||[]).length, 1);
+assert.ok(read('SimpleGame/PlayerInventory.h').includes('void RefillSatiety() { m_survival = {}; }'));
 const stats = read('SimpleGame/PlayerStats.h');
 assert.ok(stats.includes('std::vector<EquipmentInstance> m_ownedEquipment'));
 assert.ok(stats.includes('FindMutableEquipment(EquippedInstance(slot))'));

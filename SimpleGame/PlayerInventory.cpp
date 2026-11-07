@@ -8,7 +8,7 @@ void PlayerInventory::ResetPrototype()
     m_stones = 10000;
     m_magicStones.clear();
     m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
-    m_survival = {}; // Only explicit prototype resets refill satiety, not city/cave transitions.
+    m_survival = {}; // Cave entry explicitly refills this state after restoring the inventory snapshot.
     m_stamina = {}; // Preserve expedition fatigue with the existing inventory snapshots.
     m_torchMinutes = 0;
     m_torchOn = false;
@@ -20,6 +20,14 @@ void PlayerInventory::ResetPrototype()
 
     m_magicStones.push_back({8, 95});
     m_magicStones.push_back({8, 105});
+}
+
+void PlayerInventory::GrantPrototypeItems()
+{
+    for (const auto &item : TownGoods::Catalog)
+        m_goods[static_cast<size_t>(item.id)] = 1;
+    // Only grades with implemented appraisals; no invented prices for higher grades.
+    m_magicStones = {{9, 20}, {8, 100}};
 }
 
 StoneAmount PlayerInventory::Stones() const

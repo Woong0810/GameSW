@@ -224,6 +224,7 @@ void PrototypeWorld::EnterCrystalCave()
             { explorerProfiles.push_back(npc); break; }
     m_caveLoot.clear();
     ClearCaveGeometry();
+    m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
     CreateCaveExplorers(explorerProfiles);
@@ -238,7 +239,7 @@ void PrototypeWorld::EnterCrystalCave()
     std::printf("[CAVE] seed=%u version=%d extent=%.0fm spawn-sites=%zu crystals=%zu connected=YES\n",
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
-    m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 지형은 고정이며 진입 위치만 달라집니다.");
+    m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
     m_systemMessages.Push(L"좌클릭 주무기 · 우클릭 보조무기 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
