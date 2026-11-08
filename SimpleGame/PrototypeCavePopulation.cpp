@@ -129,6 +129,18 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
         }
         m_caveExplorers.push_back(std::move(npc));
     }
+    // Dead identities may no longer be selected as living city profiles. Restore
+    // their bodies independently, at the actual death position, once per entry.
+    for (const auto &saved : m_caveExplorerMemory)
+    {
+        if (saved.second.hp>0 || std::any_of(m_caveExplorers.begin(),m_caveExplorers.end(),
+            [&](const CaveExplorer &npc) { return npc.profile.identity==saved.first; })) continue;
+        auto corpse=saved.second;
+        corpse.profile.actor=0;
+        corpse.profile.moving=false;
+        corpse.route.clear(); corpse.waypoint=0;
+        m_caveExplorers.push_back(std::move(corpse));
+    }
 }
 
 void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster,bool playerKill)
@@ -196,7 +208,7 @@ void PrototypeWorld::UpdateCaveExplorers(float dt)
     {
         if (!npc.profile.actor)
             npc.profile.actor=m_sceneGraph.Create("Waiting cave explorer "+std::to_string(npc.profile.identity),m_actorRoot);
-        m_sceneGraph.SetEnabled(npc.profile.actor,npc.hp>0);
+        m_sceneGraph.SetEnabled(npc.profile.actor,true); // Dead bodies remain visible; HP gates all interactions/AI.
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
         transform.yaw=npc.profile.yaw;
@@ -212,22 +224,22 @@ void PrototypeWorld::DrawCaveExplorers()
     const float scale=Scale(),w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
     for (const auto &npc:m_caveExplorers)
     {
-        if (npc.hp<=0) continue;
+        const bool dead=npc.hp<=0;
         const Point p=Project(npc.position);
         const float margin=3.f*scale;
         if (p.x<-margin || p.x>w+margin || p.y<-margin || p.y>h+margin) continue;
         ++m_visibleCaveExplorers;
-        const int pose=npc.attackPhase ? 3 : npc.profile.moving ? 1+static_cast<int>(npc.profile.stride)%2 : 0;
+        const int pose=dead ? 0 : npc.attackPhase ? 3 : npc.profile.moving ? 1+static_cast<int>(npc.profile.stride)%2 : 0;
         const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(NpcRole::Explorer),pose,
             npc.profile.appearance,npc.profile.female,npc.profile.outfit},npc.position,npc.profile.yaw,{1,1,1}};
         // CPU transform supports a rigid recline and a visible mace using the same root.
-        if (npc.sleepBlend<=0 && !npc.hostile && npc.profile.identity!=m_night.identity &&
+        if (!dead && npc.sleepBlend<=0 && !npc.hostile && npc.profile.identity!=m_night.identity &&
             m_renderer.QueueBuildingInstance(placement,1)) continue;
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
         transform.yaw=npc.profile.yaw;
         const auto projectLocal=[&](BuildingVector local) {
-            const float t=PlayerSleep::Ease(npc.sleepBlend),a=t*1.570796327f;
+            const float t=dead ? 1.f : PlayerSleep::Ease(npc.sleepBlend),a=t*1.570796327f;
             const float y=local.y*std::cos(a)+local.z*std::sin(a)+.12f*std::sin(a);
             const float z=-local.y*std::sin(a)+local.z*std::cos(a)+.42f*t;
             const auto world=transform.Apply({local.x,y,z});
@@ -235,7 +247,7 @@ void PrototypeWorld::DrawCaveExplorers()
         };
         const auto triangle=[&](BuildingVector a,BuildingVector b,BuildingVector c,Color color) {
             const V va=projectLocal(a),vb=projectLocal(b),vc=projectLocal(c);
-            if (npc.hitTime>0) { color.g*=.5f; color.b*=.5f; }
+            if (!dead && npc.hitTime>0) { color.g*=.5f; color.b*=.5f; }
             m_renderer.DepthTriangle({w*.5f+va.x*scale,h*.5f+va.y*scale},
                 {w*.5f+vb.x*scale,h*.5f+vb.y*scale},{w*.5f+vc.x*scale,h*.5f+vc.y*scale},
                 -va.z/1200.f,-vb.z/1200.f,-vc.z/1200.f,color);

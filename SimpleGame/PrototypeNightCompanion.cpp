@@ -497,7 +497,12 @@ void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
         EndNightContract(L"동료를 공격해 계약이 파기되었습니다.",false);
     }
     if (npc.hp<=0)
-    { NightEventLog(npc.profile.name+L" 사망",npc.profile.identity); if (npc.profile.identity==m_night.identity) EndNightContract(L"동료 사망",false); }
+    {
+        npc.attackPhase=0; npc.attackTime=0; npc.profile.moving=false;
+        npc.route.clear(); npc.waypoint=0; npc.waitingProtected=false; npc.returning=false;
+        NightEventLog(npc.profile.name+L" 사망 · 시체가 남습니다.",npc.profile.identity);
+        if (npc.profile.identity==m_night.identity) EndNightContract(L"동료 사망",false);
+    }
 }
 void PrototypeWorld::HitNightPlayer(CaveExplorer &npc)
 {

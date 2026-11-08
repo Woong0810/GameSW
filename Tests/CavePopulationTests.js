@@ -76,6 +76,16 @@ for(const absent of ['FindRoute','AdvanceAttack','PhysicalDamage','m_inventory',
  assert.ok(!sync.includes(absent),absent);
 assert.ok(sync.includes('m_sceneGraph.Create')&&sync.includes('m_sceneGraph.SetLocalTransform'));
 assert.ok(body(cpp,'void PrototypeWorld::DrawCaveExplorers(').includes('npc.profile.moving'));
+const drawExplorers=body(cpp,'void PrototypeWorld::DrawCaveExplorers(');
+assert.ok(sync.includes('SetEnabled(npc.profile.actor,true)'),'HP zero does not hide the corpse actor');
+assert.ok(!drawExplorers.includes('if (npc.hp<=0) continue'));
+assert.ok(drawExplorers.includes('const bool dead=npc.hp<=0')&&drawExplorers.includes('t=dead ? 1.f'));
+assert.ok(drawExplorers.includes('if (!dead && npc.sleepBlend<=0'),'corpses use the reclined transform, not upright instancing');
+assert.ok(create.includes('for (const auto &saved : m_caveExplorerMemory)')&&create.includes('saved.second.hp>0'));
+assert.ok(create.includes('npc.profile.identity==saved.first'),'corpse restoration rejects duplicate identities');
+const npcHit=body(read('SimpleGame/PrototypeNightCompanion.cpp'),'void PrototypeWorld::HitNightNpc(');
+assert.ok(npcHit.includes('npc.attackPhase=0')&&npcHit.includes('npc.route.clear()'));
+assert.ok(!npcHit.includes('StartCaveDeathDust')&&!npcHit.includes('DropCaveMagicStone'),'NPC death has no monster dissolve/drop');
 assert.ok(body(cpp,'bool PrototypeWorld::CaveExplorerNearby(').includes('npc.waitingProtected && !npc.hostile'));
 assert.ok(sync.includes('UpdateNightCompanion(dt)'),'only opt-in companion behavior is delegated');
 assert.ok(!cpp.includes('ThinkCaveExplorerPrey')&&!cpp.includes('AdvanceCaveAgent'),'autonomous hunting removed');

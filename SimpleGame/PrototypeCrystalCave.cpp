@@ -2202,15 +2202,15 @@ void PrototypeWorld::DrawCaveHud()
     if (m_playerSleepBlend<.05f)
         for (const auto &npc:m_caveExplorers)
         {
-            if (npc.hp<=0 || std::hypot(npc.position.x-(m_observing ? m_cameraX : m_player.x),
+            if (std::hypot(npc.position.x-(m_observing ? m_cameraX : m_player.x),
                 npc.position.z-(m_observing ? m_cameraZ : m_player.z))>40.f) continue;
-            const Point p=Project({npc.position.x,npc.position.y+NpcHeight(npc.profile.appearance)+.25f,npc.position.z});
+            const Point p=Project({npc.position.x,npc.position.y+(npc.hp<=0 ? .35f : NpcHeight(npc.profile.appearance)+.25f),npc.position.z});
             if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
-                (npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
+                (npc.hp<=0 ? L" · 시체" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
                  npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.returning ? L" · 대기 장소 이동" :
                  npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
-                npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
+                npc.hp<=0 ? Color{.65f,.65f,.65f,1} : npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
         }
     m_renderer.Text(
         30, h - 151,
