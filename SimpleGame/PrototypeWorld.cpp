@@ -262,10 +262,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
         return;
 
     if (m_inventory.Stamina().Sleeping())
-    {
-        WakePlayer(L"공격 입력으로 일어났습니다. 다시 클릭하면 공격합니다.");
-        return;
-    }
+        return; // Attacking is neither possible nor a wake command while asleep.
     if (m_playerSleepBlend > .05f) return; // Finish getting up before a new swing.
 
     const auto kind = shieldAttack ?
@@ -436,8 +433,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     {
         if (!m_crystalCave || m_observing || !ActorActive(m_playerActor) || m_cavePlayerHp <= 0)
             WakePlayer(L"수면 가능한 상태가 아니어서 종료했습니다.");
-        else if (std::hypot(horizontal,vertical) > .01f)
-            WakePlayer(L"이동 입력으로 일어났습니다.");
+        horizontal=vertical=0;
+        fast=false;
     }
     m_playerSleepBlend = PlayerSleep::AdvanceBlend(m_playerSleepBlend, m_inventory.Stamina().Sleeping(), dt);
     if (m_crystalCave && m_caveMapOpen)
@@ -482,8 +479,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
                                m_crystalCave && !m_observing && ActorActive(m_playerActor),
                                m_cavePlayerHp, m_playerStats.MaxHp());
     const auto hungerNow = m_inventory.Survival().Stage();
-    if (m_cavePlayerHp < hpBeforeHunger)
-        WakePlayer(L"굶주림으로 잠에서 깼습니다.");
+    if (m_cavePlayerHp < hpBeforeHunger && m_cavePlayerHp<=0)
+        WakePlayer(L"굶주림으로 사망했습니다.");
     if (hungerNow != hungerBefore)
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
             ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
@@ -588,6 +585,9 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
         staminaMoving, fast);
     AdvanceNightTime(m_gameMinutes-gameMinutesBefore);
+    if (m_inventory.Stamina().Sleeping() && !m_night.rest &&
+        PlayerSleep::TimedOut(m_inventory.Stamina().SleptMinutes()))
+        WakePlayer(L"2시간 수면을 마쳐 자동으로 일어났습니다.");
     UpdateSleepAmbush();
 
     if (!m_observing)

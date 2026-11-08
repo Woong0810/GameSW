@@ -16,7 +16,7 @@ function body(source, signature) {
     }
     return source.slice(start+1, end-1);
 }
-const constants = Object.fromEntries([...h.matchAll(/inline constexpr (?:float|size_t|int) (\w+) = ([\d.]+)f?;/g)]
+const constants = Object.fromEntries([...h.matchAll(/inline constexpr (?:float|double|size_t|int) (\w+) = ([\d.]+)f?;/g)]
     .map(m => [m[1], Number(m[2])]));
 assert.equal(constants.ClockMultiplier, 10);
 assert.equal(constants.RaiderCapacity, 8);
@@ -24,7 +24,7 @@ assert.equal(constants.PlacementTrials, 32);
 function translate(text) {
     return text.replace(/\/\/[^\n]*/g, '').replace(/const float /g, 'const ')
         .replace(/std::isfinite/g, 'Number.isFinite').replace(/std::cos/g, 'Math.cos')
-        .replace(/std::sin/g, 'Math.sin').replace(/\(std::clamp\)/g, 'clamp')
+        .replace(/std::sin/g, 'Math.sin').replace(/\(std::max\)/g, 'Math.max').replace(/\(std::clamp\)/g, 'clamp')
         .replace(/(\d+(?:\.\d*)?)f\b/g, '$1');
 }
 function fn(signature, args, source = h, extra = {}) {
@@ -37,6 +37,14 @@ const rootBody = translate(body(h, 'inline PlayerAnimation::Matrix Root('))
     .replace('return {', 'return [').replace('};', '];');
 const root = Function('Ease', 'blend', rootBody).bind(null, ease);
 const reuse = fn('inline bool CanReuse(', ['dead','dust']);
+const remaining=fn('inline double Remaining(',['slept']),timedOut=fn('inline bool TimedOut(',['slept']);
+assert.equal(constants.DurationMinutes,120);
+assert.equal(timedOut(119),false);assert.equal(timedOut(120),true);assert.equal(remaining(130),0);
+for(const fps of [10,30,60,144])for(const multiplier of [1,10]) {
+    let slept=0;
+    while(!timedOut(slept))slept+=Math.min(2*multiplier/fps,remaining(slept));
+    close(slept,120);
+}
 for (const dead of [false,true]) for (const dust of [false,true])
     assert.equal(reuse(dead,dust), dead && !dust);
 for (const fps of [20,30,60,144]) {
@@ -82,12 +90,13 @@ let encounters=0;
 for(let roll=0;roll<100;++roll) {
     const a=new State();a.begin(roll,.5);
     if(a.pending)++encounters;
-    close(a.dueMinutes,105);
-    assert.equal(a.ready(104),false);assert.equal(a.ready(105),roll<80);
+    close(a.dueMinutes,70);
+    assert.equal(a.ready(69),false);assert.equal(a.ready(70),roll<80);
 }
 assert.equal(encounters,80,'exactly 80 of the 100 equally likely rolls schedule an extra ambush');
 for(const delay of [0,.3,1]) {
     const a=new State();a.begin(79,delay);const due=a.dueMinutes;
+    assert.ok(due>=30&&due<=110&&due<constants.DurationMinutes);
     assert.equal(a.ready(due),true);a.retry(due);
     assert.equal(a.ready(due+9.99),false);assert.equal(a.ready(due+10),true);
     close(a.dueMinutes,due);assert.equal(a.pending,true,'failed placement does not reroll the event');
@@ -115,7 +124,16 @@ assert.ok(!spawn.includes('m_caveLoot['),'actor reuse never changes independent 
 assert.ok(!/ReceiveMonsterAttack|FindRoute|m_caveMonsters\.erase|m_caveLoot\.clear/.test(spawn));
 assert.ok(body(hit,'void PrototypeWorld::WakePlayer(').includes('m_sleepAmbush.Cancel()'));
 assert.ok(world.includes('m_gameMinutes += NightMinutes(dt)'));
-assert.ok(read('SimpleGame/PrototypeNightCompanion.cpp').includes('m_inventory.Stamina().Sleeping() && !hostile ? PlayerSleep::ClockMultiplier : 1.f'));
+assert.ok(read('SimpleGame/PrototypeNightCompanion.cpp').includes('sleeping ? PlayerSleep::Remaining(m_inventory.Stamina().SleptMinutes()) : 1.e30'));
+assert.ok(!body(hit,'bool PrototypeWorld::SleepKey(').includes('WakePlayer('));
+assert.ok(!body(world,'void PrototypeWorld::StartPlayerAttack(').includes('WakePlayer('));
+assert.ok(world.includes('PlayerSleep::TimedOut(m_inventory.Stamina().SleptMinutes())'));
+assert.ok(!world.includes('이동 입력으로 일어났습니다.'));
+const npcStrike=body(read('SimpleGame/PrototypeNightCompanion.cpp'),'void PrototypeWorld::HitNightPlayer(');
+assert.ok(npcStrike.includes('const bool sleeping=m_inventory.Stamina().Sleeping()'));
+const lethal=body(npcStrike,'if (sleeping)');
+assert.ok(lethal.includes('m_cavePlayerHp=0')&&lethal.includes('StartPlayerHitResponse(source,before)'));
+assert.ok(!lethal.includes('ReceiveMonsterAttack'),'sleep ambush bypasses armor/shields only after a validated NPC strike');
 assert.ok(world.includes('UpdateCaveMonsters(dt)'),'AI keeps its real-time update budget');
 assert.ok(world.includes('m_playerSleepBlend > .05f'));
 assert.ok(body(world,'void PrototypeWorld::StartPlayerAttack(').includes('if (m_playerSleepBlend > .05f) return'));

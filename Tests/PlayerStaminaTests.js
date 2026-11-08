@@ -123,7 +123,7 @@ for(const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxpro
 const input=read('SimpleGame/SimpleGame.cpp'),hit=read('SimpleGame/PrototypePlayerHit.cpp');
 const cave=read('SimpleGame/PrototypeCrystalCave.cpp'),shield=read('SimpleGame/PrototypeShield.cpp');
 assert.ok(input.indexOf('world->SleepKey(lower)')<input.indexOf('if (key == 27)'));
-assert.ok(hit.includes("key == 'b'") && hit.includes("key == '\\t' || key == 'm'"));
+assert.ok(hit.includes("key != 'b'") && hit.includes('return true; // Sleeping players cannot wake'));
 assert.ok(hit.includes('void PrototypeWorld::BeginPlayerSleep()') && hit.includes('void PrototypeWorld::WakePlayer('));
 const monsterHit=hit.slice(hit.indexOf('void PrototypeWorld::StartPlayerHitResponse'),hit.indexOf('void PrototypeWorld::UpdatePlayerHitResponse'));
 assert.ok(monsterHit.includes('WakePlayer(') && monsterHit.includes('m_cavePlayerHp <= 0'));
@@ -135,5 +135,6 @@ assert.ok(returnTrip.indexOf('WakePlayer(')<returnTrip.indexOf('const auto inven
 const endUpdate=world.slice(world.indexOf('UpdateBuildingFade(dt);'),world.indexOf('void PrototypeWorld::Zoom('));
 assert.ok(endUpdate.includes('UpdateCaveMonsters(dt);') && !endUpdate.includes('Sleeping()'));
 assert.ok(world.includes('m_gameMinutes += NightMinutes(dt)') && world.includes('WakePlayer(L"굶주림'));
-assert.ok(start.indexOf('WakePlayer(')<start.indexOf('SpendAttackStamina('),'wake click cannot also spend/attack');
+assert.ok(!start.includes('WakePlayer(')&&start.indexOf('m_inventory.Stamina().Sleeping()')<start.indexOf('SpendAttackStamina('),
+    'sleeping attack input neither wakes nor spends stamina');
 console.log('Stamina/sleep audit passed: production arithmetic translation, 24h walk/12h run, strict 10%, proportional sleep/FPS/pause/copy/wake, no idle bonus, vulnerable monster/shield/input/transition contracts. C++/game not executed.');

@@ -9,6 +9,9 @@
 namespace PlayerSleep
 {
 inline constexpr float ClockMultiplier = 10.f;
+inline constexpr double DurationMinutes = 120.;
+inline double Remaining(double slept) { return (std::max)(0.,DurationMinutes-slept); }
+inline bool TimedOut(double slept) { return slept>=DurationMinutes-1.e-7; }
 inline constexpr float LieSeconds = .8f;
 inline constexpr float RiseSeconds = .4f;
 inline constexpr float Darkness = .90f;
@@ -58,7 +61,7 @@ struct Ambush
     void Begin(int roll, double delayRoll)
     {
         pending = roll >= 0 && roll < 80;
-        dueMinutes = 30. + 150. * (std::clamp)(delayRoll, 0., 1.);
+        dueMinutes = 30. + 80. * (std::clamp)(delayRoll, 0., 1.); // Inside the two-hour sleep window.
         nextPlacementMinute = 0;
     }
     void Cancel() { pending = false; }

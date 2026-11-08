@@ -91,7 +91,8 @@ void PrototypeWorld::EndNightContract(const wchar_t *reason,bool friendly,bool w
             }
         }
     }
-    if (wakePlayer) WakePlayer(L"밤친구 계약이 종료되었습니다.");
+    if (wakePlayer && (m_cavePlayerHp<=0 || (npc && npc->hp>0)))
+        WakePlayer(L"밤친구 계약이 종료되었습니다.");
     NightEventLog(reason,identity);
     m_night={}; m_nightThreat=false; m_nightConfirm=0; m_nightForceSleep=false;
 }
@@ -167,7 +168,9 @@ double PrototypeWorld::NightMinutes(float dt) const
         bool hostile=false;
         for (const auto &entry:m_caveExplorers)
             hostile=hostile || (entry.hp>0 && entry.hostile && Separation(entry.position.x,entry.position.z,m_player.x,m_player.z)<12.f);
-        return dt*2.*(m_inventory.Stamina().Sleeping() && !hostile ? PlayerSleep::ClockMultiplier : 1.f);
+        const bool sleeping=m_inventory.Stamina().Sleeping();
+        return NightCompanion::ClockStep(dt,sleeping && !hostile ? PlayerSleep::ClockMultiplier : 1.,
+            sleeping ? PlayerSleep::Remaining(m_inventory.Stamina().SleptMinutes()) : 1.e30);
     }
     const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
     const auto *npc=NightPartner();
@@ -488,7 +491,7 @@ void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
     if (npc.hp<=0) return;
     npc.hp=(std::max)(0,npc.hp-damage); npc.hitTime=.35f;
     npc.stamina.Wake();
-    if (npc.profile.identity==m_night.identity && m_night.rest)
+    if (npc.hp>0 && npc.profile.identity==m_night.identity && m_night.rest)
     { m_night.phase=NightCompanion::Phase::Threat; m_nightThreat=true; WakePlayer(L"동료가 공격받아 잠에서 깼습니다."); }
     if (player)
     {
@@ -506,11 +509,19 @@ void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
 }
 void PrototypeWorld::HitNightPlayer(CaveExplorer &npc)
 {
-    if (m_cavePlayerHp<=0 || m_caveInvulnerability>0 || m_caveProtection>0) return;
+    if (m_cavePlayerHp<=0 || m_caveProtection>0) return;
+    const bool sleeping=m_inventory.Stamina().Sleeping();
+    if (!sleeping && m_caveInvulnerability>0) return;
     const int before=m_cavePlayerHp;
     CaveMonster source; source.position=npc.position; source.heading=npc.profile.yaw;
     source.stats=npc.stats; source.spawn.monster=CrystalCaveLayout::Monster::Ghoul; // Mace: no goblin/wolf ailments.
-    ReceiveMonsterAttack(source); // Same frontal shield, durability and body damage as other physical attacks.
+    if (sleeping)
+    {
+        m_cavePlayerHp=0; // The caller already validated the NPC strike's range, angle and line of sight.
+        StartPlayerHitResponse(source,before);
+        NightEventLog(npc.profile.name+L"의 수면 기습 · 즉사",npc.profile.identity);
+    }
+    else ReceiveMonsterAttack(source); // Awake victims retain normal shield/defense/durability rules.
     const int damage=before-m_cavePlayerHp;
     NightEventLog(npc.profile.name+L"의 공격 · 피해 "+std::to_wstring(damage),npc.profile.identity);
     if (m_cavePlayerHp<=0) { CancelPlayerAttack(); EndNightContract(L"플레이어 사망",false); }
