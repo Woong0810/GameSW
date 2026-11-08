@@ -246,13 +246,18 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
     position.x=x; position.z=z;
     return true;
 }
-void PrototypeWorld::BeginNightRest(bool playerFirst)
+void PrototypeWorld::BeginNightRest(bool playerFirst, bool agreed)
 {
     auto *npc=NightPartner();
     if (m_night.rest) { NightEventLog(L"이미 교대 휴식 중입니다. B 또는 대화에서 중단할 수 있습니다."); return; }
+    if (m_night.awaitingAgreement && !agreed)
+    { NightEventLog(L"경계 약속을 어겼습니다. 동료에게 F로 말하고 [3]으로 남은 수면을 지켜주겠다고 합의하세요."); return; }
+    bool nextPlayer=m_night.slept>0 || m_night.awaitingAgreement ? m_night.nextPlayer : playerFirst;
+    if (m_night.playerTurns>=NightCompanion::SleepTurns) nextPlayer=false;
+    if (m_night.npcTurns>=NightCompanion::SleepTurns) nextPlayer=true;
     if (!npc || m_night.expired || m_nightThreat || NightDanger() || m_caveProtection>0 ||
         m_caveInvulnerability>0 || m_playerHitTime>0 || m_playerAttackTime>0 || m_playerSleepBlend>.05f ||
-        (playerFirst ? !npc->stamina.CanMove(npc->stats.MaxStamina()) :
+        (nextPlayer ? !npc->stamina.CanMove(npc->stats.MaxStamina()) :
             !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
     { NightEventLog(L"위험/전투/탈진 상태에서는 교대 휴식을 시작할 수 없습니다."); return; }
     if (Separation(npc->position.x,npc->position.z,m_player.x,m_player.z)>8.f)
@@ -280,9 +285,8 @@ void PrototypeWorld::BeginNightRest(bool playerFirst)
     {
         m_night.ambushRolled=false; m_night.ambushPending=false;
     }
-    if (m_night.slept==0) m_night.nextPlayer=playerFirst;
-    if (m_night.playerTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=false;
-    if (m_night.npcTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=true;
+    m_night.nextPlayer=nextPlayer;
+    m_night.awaitingAgreement=false; // Clear only after all safety/bed checks succeed.
     m_nightPlayerBed=m_player; m_nightNpcBed=bed;
     npc->routeAfter=0;
     m_night.phase=NightCompanion::Phase::Prepare; m_night.rest=true;
@@ -351,12 +355,10 @@ bool PrototypeWorld::NightSleepKey()
         { m_nightForceSleep=true; m_nightForceUntil=m_time+3.f;
           NightEventLog(L"지금은 경계 차례입니다. 3초 안에 B를 다시 누르면 상대를 깨우며 신뢰가 하락합니다."); return true; }
         m_nightForceSleep=false;
-        if (m_night.playerTurns>=NightCompanion::SleepTurns)
-        { NightEventLog(L"플레이어는 두 번의 수면을 마쳤습니다. 동료의 경계를 지켜 주세요."); return true; }
         NightRelation(*npc,-8,-15); ++m_night.violations; m_night.brokeDuty=true;
-        m_night.phase=NightCompanion::Phase::Swap; m_night.nextPlayer=true; m_night.slept=0;
-        npc->stamina.Wake();
-        NightEventLog(L"경계 의무 위반 · 상대를 깨웠습니다.");
+        StopNightRest(L"경계하기로 해 놓고 나를 깨우다니! 휴식은 중단하겠어. 다시 이야기하지.");
+        m_night.awaitingAgreement=true;
+        m_night.nextPlayer=false; // The interrupted NPC turn remains owed, including its elapsed minutes.
         if (m_night.violations>=2) EndNightContract(L"반복된 경계 의무 위반으로 계약을 종료합니다.",false);
         return true;
     }
@@ -394,7 +396,12 @@ bool PrototypeWorld::NightCommand(int command)
     }
     if (npc->profile.identity!=m_night.identity) return true;
     if (command==1) { StopNightRest(L"대화로 공동 휴식을 중단했습니다."); return true; }
-    if (command==2 || command==3) { BeginNightRest(command==2); return true; }
+    if (command==2 || command==3)
+    {
+        if (m_night.awaitingAgreement && command==2)
+        { m_dialogueText=L"먼저 경계를 마저 지켜주게. [3]을 누르면 내가 남은 시간 동안 자는 것으로 다시 합의하겠네."; return true; }
+        BeginNightRest(command==2,true); return true;
+    }
     if (command==4)
     {
         if (m_night.rest || m_nightThreat || npc->sleepBlend>.05f || m_playerSleepBlend>.05f)
@@ -465,7 +472,8 @@ void PrototypeWorld::DrawNightHud()
     const float u=(std::min)(m_renderer.Width()/1280.f,m_renderer.Height()/800.f);
     const float w=(std::min)(360.f,m_renderer.Width()/u-40.f),x=m_renderer.Width()-(w+20)*u,y=96*u;
     m_renderer.Rect(x,y,w*u,95*u,{.025f,.045f,.06f,.92f});
-    const wchar_t *state=m_night.phase==NightCompanion::Phase::PlayerSleep ? L"동료 경계" :
+    const wchar_t *state=m_night.awaitingAgreement ? L"휴식 중단 · 재합의 필요" :
+        m_night.phase==NightCompanion::Phase::PlayerSleep ? L"동료 경계" :
         m_night.phase==NightCompanion::Phase::NpcSleep ? L"플레이어 경계" : m_nightThreat ? L"위험 대응" : L"동행";
     m_renderer.Text(x+8*u,y+5*u,L"밤친구 · "+npc->profile.name,{.65f,1,.8f,1},15*u,(w-16)*u);
     m_renderer.Text(x+8*u,y+28*u,std::wstring(state)+L" · 나 "+std::to_wstring(m_night.playerTurns)+L"/2 · 동료 "+

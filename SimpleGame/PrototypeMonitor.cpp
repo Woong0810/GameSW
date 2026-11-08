@@ -317,6 +317,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
                 << ",\"playerTurns\":" << (npc.identity==m_night.identity ? m_night.playerTurns : 0)
                 << ",\"npcTurns\":" << (npc.identity==m_night.identity ? m_night.npcTurns : 0)
                 << ",\"requiredTurns\":" << NightCompanion::SleepTurns
+                << ",\"awaitingAgreement\":" << (npc.identity==m_night.identity && m_night.awaitingAgreement ? "true" : "false")
                 << ",\"shiftRemaining\":" << (npc.identity==m_night.identity ? 120.-m_night.slept : 0)
                 << ",\"betrayalPending\":" << (npc.identity==m_night.identity && m_night.betrayalPending ? "true" : "false")
                 << ",\"ambushPending\":" << (npc.identity==m_night.identity && m_night.ambushPending ? "true" : "false") << '}';

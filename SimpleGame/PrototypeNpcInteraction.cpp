@@ -204,7 +204,9 @@ void PrototypeWorld::InteractNpc()
             m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
                 explorer->relation.trust>=60 ? L"신뢰" : explorer->relation.affection>=20 ? L"우호" : L"보통");
             m_dialogueText=CaveGreeting(explorer->profile)+std::wstring(L"\n")+
-                (explorer->profile.identity==m_night.identity ? L"밤친구 계약 중 · 교대 휴식과 계약 종료를 선택할 수 있습니다." :
+                (explorer->profile.identity==m_night.identity ?
+                    (m_night.awaitingAgreement ? L"경계 약속을 어겼군. [3]으로 내 남은 수면을 지켜주겠다고 다시 약속하게." :
+                     L"밤친구 계약 중 · 교대 휴식과 계약 종료를 선택할 수 있습니다.") :
                 L"밤친구 제안: 각자 두 번 잘 때까지 두 시간씩 경계를 교대합니다.");
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();

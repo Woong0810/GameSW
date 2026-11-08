@@ -560,7 +560,7 @@ private:
     bool NightDialogueClick(int x, int y);
     void DrawNightDialogue(float u, float y);
     void DrawNightHud();
-    void BeginNightRest(bool playerFirst);
+    void BeginNightRest(bool playerFirst, bool agreed = false);
     void StopNightRest(const wchar_t *reason);
     void UpdateNightSleep();
     bool NightSleepKey();

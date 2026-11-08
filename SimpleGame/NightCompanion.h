@@ -50,6 +50,7 @@ struct Contract
     unsigned violations = 0, dutyRewards = 0, rescueRewards = 0;
     bool warned = false, brokeDuty = false, rescued = false;
     bool manualWatch = false;
+    bool awaitingAgreement = false;
     bool RecordSleep(double minutes, bool player)
     {
         if (expired || !std::isfinite(minutes) || minutes<=0) return false;

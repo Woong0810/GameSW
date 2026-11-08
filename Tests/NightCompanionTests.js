@@ -58,6 +58,33 @@ assert.ok(recovery.includes('BeginNightRest(m_night.nextPlayer)')&&recovery.incl
 assert.ok(recovery.includes('m_night.resumeUntil=m_gameMinutes+NightCompanion::Resume'),'automatic retry preserves ambush roll');
 assert.ok(!cpp.includes('m_night.expires')&&!cpp.includes('두 사람 모두 회복하여'));
 const pursuit=body(cpp,'void PrototypeWorld::UpdateNightCompanion(');
+// Exercise the production B-key branch with world side effects stubbed out.
+const sleepKeyBody=body(cpp,'bool PrototypeWorld::NightSleepKey(')
+ .replace('auto *npc=NightPartner();','const npc=NightPartner();')
+ .replace(/NightCompanion::Phase::(\w+)/g,'"$1"').replace(/L"/g,'"')
+ .replace(/(\d+(?:\.\d*)?)f\b/g,'$1').replace('NightRelation(*npc,','NightRelation(npc,')
+ .replace(/\bm_night\b/g,'state.night').replace(/\bm_nightForceSleep\b/g,'state.force')
+ .replace(/\bm_nightForceUntil\b/g,'state.until').replace(/\bm_time\b/g,'state.time');
+const bKey=Function('state','NightPartner','NightEventLog','NightRelation','StopNightRest','EndNightContract','BeginNightRest',sleepKeyBody);
+const violation={night:{identity:7,phase:'NpcSleep',rest:true,nextPlayer:false,slept:70,violations:0},
+ force:false,time:0,until:0,stops:0,ends:0};
+const actor={affection:0,trust:40};
+const press=()=>bKey(violation,()=>actor,()=>{},(n,a,t)=>{n.affection+=a;n.trust+=t;},
+ ()=>{violation.stops++;violation.night.rest=false;violation.night.phase='Follow';violation.force=false;},
+ ()=>{violation.ends++;violation.night.identity=0;},()=>assert.fail('B must not start sleep before renegotiation'));
+assert.equal(press(),true);assert.equal(violation.stops,0);assert.equal(violation.night.violations,0);
+violation.time=1;press();
+assert.equal(violation.night.awaitingAgreement,true);assert.equal(violation.night.nextPlayer,false);
+assert.equal(violation.night.rest,false);assert.equal(violation.night.slept,70);
+assert.deepEqual([actor.affection,actor.trust],[-8,25]);assert.equal(violation.ends,0);
+// Simulate a successful dialogue restart, then a second violation in the same contract.
+violation.night.phase='NpcSleep';violation.night.rest=true;violation.night.awaitingAgreement=false;
+press();violation.time=2;press();assert.equal(violation.ends,1);
+const beginRest=body(cpp,'void PrototypeWorld::BeginNightRest(');
+assert.ok(beginRest.indexOf('m_night.awaitingAgreement && !agreed')<beginRest.indexOf('m_night.rest=true'));
+assert.ok(beginRest.indexOf('m_night.awaitingAgreement=false')>beginRest.indexOf('if (!found)'));
+assert.ok(!body(cpp,'bool PrototypeWorld::NightSleepKey(').includes('m_night.slept=0'));
+assert.ok(cpp.includes('m_night.awaitingAgreement && command==2')&&cpp.includes('BeginNightRest(command==2,true)'));
 assert.ok(pursuit.indexOf('m_caveLayout.ClearSight')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
