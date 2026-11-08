@@ -96,9 +96,36 @@ void PrototypeWorld::EndNightContract(const wchar_t *reason,bool friendly,bool w
     NightEventLog(reason,identity);
     m_night={}; m_nightThreat=false; m_nightConfirm=0; m_nightForceSleep=false;
 }
+bool PrototypeWorld::SleepThreatAt(V position) const
+{
+    for (const auto &enemy:m_caveExplorers)
+    {
+        if (enemy.hp<=0 || !enemy.hostile) continue;
+        const float dx=position.x-enemy.position.x,dz=position.z-enemy.position.z;
+        const float distance=std::hypot(dx,dz);
+        if (distance>40.f) continue;
+        const float forward=-std::sin(enemy.profile.yaw)*dx+std::cos(enemy.profile.yaw)*dz;
+        if ((distance<20.f && (distance<3.f || forward>distance*.25f) &&
+            m_caveLayout.ClearSight({enemy.position.x,enemy.position.z},{position.x,position.z})) ||
+            (enemy.chaseMemory>0 && Separation(enemy.lastSeenPlayer.x,enemy.lastSeenPlayer.z,position.x,position.z)<8.f))
+            return true;
+    }
+    for (const auto &monster:m_caveMonsters)
+    {
+        if (monster.hp<=0 || Separation(monster.position.x,monster.position.z,position.x,position.z)>50.f) continue;
+        if (CaveInVision(monster,position) && m_caveLayout.ClearSight(
+            {monster.position.x,monster.position.z},{position.x,position.z})) return true;
+        using State=CaveMonster::State;
+        if (monster.memory>0 && (monster.state==State::Chase || monster.state==State::Stalk ||
+            monster.state==State::Scent || monster.state==State::Alert || monster.attackPhase) &&
+            Separation(monster.target.x,monster.target.z,position.x,position.z)<8.f) return true;
+    }
+    return false;
+}
 bool PrototypeWorld::NightDanger()
 {
     const auto *npc=NightPartner();
+    if (SleepThreatAt(m_player) || (npc && SleepThreatAt(npc->position))) return true;
     if (npc && (npc->hp<=0 || npc->hostile)) return npc->hostile;
     for (const auto &enemy:m_caveExplorers)
         if (enemy.hp>0 && enemy.hostile && Separation(enemy.position.x,enemy.position.z,m_player.x,m_player.z)<12.f &&
@@ -238,16 +265,23 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
             if (!route.empty() && m_caveLayout.ClearWalk(route.back(),{target.x,target.z},.6f)) route.push_back({target.x,target.z});
         }
     }
-    while (waypoint<route.size() && Separation(position.x,position.z,route[waypoint].x,route[waypoint].z)<.3f) ++waypoint;
-    if (waypoint>=route.size()) return false;
-    const auto next=route[waypoint];
-    const float length=Separation(position.x,position.z,next.x,next.z);
-    const float step=(std::min)(distance,(std::max)(0.f,length-.05f));
-    if (length<.001f || step<=0) return false;
-    const float x=position.x+(next.x-position.x)*step/length,z=position.z+(next.z-position.z)*step/length;
-    if (!m_caveLayout.ClearWalk(p,{x,z},.6f)) { after=0; return false; }
-    position.x=x; position.z=z;
-    return true;
+    bool moved=false;
+    // Consume the distance across waypoints with bounded collision sweeps, not extra AI ticks.
+    for (int sample=0;sample<128 && distance>.0001f;++sample)
+    {
+        while (waypoint<route.size() && Separation(position.x,position.z,route[waypoint].x,route[waypoint].z)<.05f) ++waypoint;
+        if (waypoint>=route.size()) break;
+        const float left=Separation(position.x,position.z,target.x,target.z)-stop;
+        if (left<=0) break;
+        const auto next=route[waypoint];
+        const float length=Separation(position.x,position.z,next.x,next.z);
+        const float step=(std::min)({distance,length,left,.5f});
+        if (length<.001f || step<=0) break;
+        const float x=position.x+(next.x-position.x)*step/length,z=position.z+(next.z-position.z)*step/length;
+        if (!m_caveLayout.ClearWalk({position.x,position.z},{x,z},.6f)) { after=0; break; }
+        position.x=x; position.z=z; distance-=step; moved=true;
+    }
+    return moved;
 }
 void PrototypeWorld::BeginNightRest(bool playerFirst, bool agreed)
 {
@@ -319,6 +353,9 @@ void PrototypeWorld::UpdateNightSleep()
     if (Separation(m_player.x,m_player.z,m_nightPlayerBed.x,m_nightPlayerBed.z)>.6f)
     { StopNightRest(L"잠자리에서 이동하여 교대 휴식을 마쳤습니다."); return; }
     if (m_night.expired) { EndNightContract(L"각자 두 번의 수면 완료 · 계약을 종료합니다."); return; }
+    if (SleepThreatAt(m_player) || SleepThreatAt(npc->position))
+    { m_night.phase=Phase::Threat; m_nightThreat=true; m_night.safeSeconds=0;
+      NightEventLog(L"잠자리 준비 중 적에게 발견되어 수면을 보류합니다."); return; }
     if (m_night.playerTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=false;
     if (m_night.npcTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=true;
     if (m_night.nextPlayer)
@@ -656,14 +693,12 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         { npc.attackPhase=1; npc.attackTarget=prey; npc.attackNpc=preyNpc; npc.attackTime=.5f;
           npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
         const V before=npc.position;
-        const float followSpeed=(m_scaleStudy ? StudyWalkSpeed : 12.f)*m_playerSpeedMultiplier*(1.f+.8f*m_playerRunBlend);
-        const float speed=combat ? StudyRunSpeed*m_playerSpeedMultiplier :
-            !npc.returning && !m_night.rest ? (std::max)(1.8f,followSpeed) : 1.8f;
+        const float speed=StudyNpcSpeed*m_playerSpeedMultiplier;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
-            npc.profile.moving=MoveNightActor(npc.position,target,speed*dt,npc.route,npc.waypoint,npc.routeAfter,dt,combat ? 1.3f : .4f);
+            npc.profile.moving=MoveNightActor(npc.position,target,speed*dt*m_caveMovementScale,npc.route,npc.waypoint,npc.routeAfter,dt,combat ? 1.3f : .4f);
         if (npc.profile.moving)
         { npc.profile.yaw=std::atan2(before.x-npc.position.x,npc.position.z-before.z);
-          npc.profile.stride+=(std::min)(speed*dt*5,dt*12); }
+          npc.profile.stride+=Separation(before.x,before.z,npc.position.x,npc.position.z)*5.f; }
         if (npc.returning && Separation(npc.position.x,npc.position.z,npc.goal.x,npc.goal.z)<.5f)
         {
             bool safe=true;
@@ -704,7 +739,7 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
     if (routeBudget>0 || monster.routeTimer>0)
     {
         const bool search=monster.routeTimer<=0;
-        monster.moving=MoveNightActor(monster.position,npc->position,dt*1.6f,monster.route,monster.waypoint,
+        monster.moving=MoveNightActor(monster.position,npc->position,dt*1.6f*m_caveMovementScale,monster.route,monster.waypoint,
             monster.routeTimer,dt,MonsterAttack::ApproachStop(profile));
         if (search) --routeBudget;
     }

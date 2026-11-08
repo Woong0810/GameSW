@@ -41,6 +41,11 @@ void PrototypeWorld::BeginPlayerSleep()
         m_systemMessages.Push(L"[수면] 진입 보호·피격 무적이 끝난 뒤 잠들 수 있습니다.", SystemMessageKind::Status);
         return;
     }
+    if (SleepThreatAt(m_player))
+    {
+        m_systemMessages.Push(L"[수면] 적의 시야 안이거나 추적·공격을 받고 있어 잠들 수 없습니다.", SystemMessageKind::Status);
+        return;
+    }
     if (!m_inventory.BeginSleep()) return;
     m_sleepAmbush.Begin(std::uniform_int_distribution<int>(0, 99)(SleepRandom()),
                        std::uniform_real_distribution<double>(0., 1.)(SleepRandom()));

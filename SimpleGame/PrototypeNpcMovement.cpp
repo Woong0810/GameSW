@@ -183,6 +183,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
         }
         const auto *parent = m_sceneGraph.Find(actor->Parent());
         const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
+        npc.speed=StudyNpcSpeed*m_playerSpeedMultiplier/(std::max)(.001f,transform.scale);
         const auto world = transform.Apply(npc.position);
         const bool distant = std::hypot(world.x - m_player.x, world.z - m_player.z) > 75 &&
                              std::hypot(world.x - m_cameraX, world.z - m_cameraZ) > 75;

@@ -9,6 +9,11 @@
 namespace PlayerSleep
 {
 inline constexpr float ClockMultiplier = 10.f;
+inline float MovementMultiplier(double gameMinutes, float seconds)
+{
+    if (!std::isfinite(gameMinutes) || !std::isfinite(seconds) || seconds<=0) return 0;
+    return static_cast<float>((std::clamp)(gameMinutes/(2.*seconds),0.,static_cast<double>(ClockMultiplier)));
+}
 inline constexpr double DurationMinutes = 120.;
 inline double Remaining(double slept) { return (std::max)(0.,DurationMinutes-slept); }
 inline bool TimedOut(double slept) { return slept>=DurationMinutes-1.e-7; }

@@ -88,7 +88,7 @@ assert.ok(cpp.includes('m_night.awaitingAgreement && command==2')&&cpp.includes(
 assert.ok(pursuit.indexOf('m_caveLayout.ClearSight')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
-assert.ok(pursuit.includes('StudyRunSpeed*m_playerSpeedMultiplier'));
+assert.ok(pursuit.includes('StudyNpcSpeed*m_playerSpeedMultiplier')&&pursuit.includes('speed*dt*m_caveMovementScale'));
 // Integrate only to the production boundary, then change sleepers. No time is credited twice.
 for(const fps of [10,30,60,144]) {
  let minute=0,shift=0,turns=0,recovered=0;

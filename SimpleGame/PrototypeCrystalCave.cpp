@@ -1026,22 +1026,26 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         speed = targetDistance < 6.f ? 3.5f : 2.1f;
     if (monster.state == State::Flee)
         speed = monster.spawn.monster == Kind::BladeWolf ? 4.2f : 3.2f;
-    const float travel = (std::min)(length, speed * dt);
-    const CrystalCaveLayout::Point candidate{monster.position.x + dx / length * travel,
-                                             monster.position.z + dz / length * travel};
-    if (m_caveLayout.ClearWalk(point(monster.position), candidate))
+    float remaining=speed*dt*m_caveMovementScale;
+    for (int sample=0;sample<128 && remaining>.0001f;++sample)
     {
-        monster.position.x = candidate.x;
-        monster.position.z = candidate.z;
-        monster.heading = std::atan2(-dx, dz);
-        monster.stride += travel * 5.f;
-        monster.moving = true;
-    }
-    else
-    {
-        monster.route.clear();
-        monster.routeTimer = .5f;
-        monster.nextDirectCheck = 0;
+        if (!monster.directClear)
+        {
+            while (monster.waypoint<monster.route.size() && std::hypot(monster.route[monster.waypoint].x-monster.position.x,
+                monster.route[monster.waypoint].z-monster.position.z)<.05f) ++monster.waypoint;
+            if (monster.waypoint>=monster.route.size()) break;
+            next=monster.route[monster.waypoint];
+        }
+        const float x=next.x-monster.position.x,z=next.z-monster.position.z,length=std::hypot(x,z);
+        const float left=std::hypot(monster.target.x-monster.position.x,monster.target.z-monster.position.z)-stop;
+        const float travel=(std::min)({length,remaining,(std::max)(0.f,left),.5f});
+        if (length<.001f || travel<=0) break;
+        const CrystalCaveLayout::Point candidate{monster.position.x+x/length*travel,monster.position.z+z/length*travel};
+        if (!m_caveLayout.ClearWalk(point(monster.position),candidate))
+        { monster.route.clear(); monster.routeTimer=.5f; monster.nextDirectCheck=0; break; }
+        monster.position.x=candidate.x; monster.position.z=candidate.z;
+        monster.heading=std::atan2(-x,z); monster.stride+=travel*5.f;
+        monster.moving=true; remaining-=travel;
     }
 }
 
@@ -1749,10 +1753,10 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 if (monster.moving)
                 {
                     const float distance =
-                        monsterStep * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
+                        monsterStep * m_caveMovementScale * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
                     const float x = monster.position.x - std::sin(monster.heading) * distance;
                     const float z = monster.position.z + std::cos(monster.heading) * distance;
-                    if (m_caveLayout.Walkable(x, z, 1.25f) &&
+                    if (m_caveLayout.ClearWalk({monster.position.x,monster.position.z},{x,z},1.25f) &&
                         std::hypot(x - monster.spawn.position.x, z - monster.spawn.position.z) < 7.f)
                     {
                         monster.position.x = x;

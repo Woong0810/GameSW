@@ -25,6 +25,7 @@ function translate(text) {
     return text.replace(/\/\/[^\n]*/g, '').replace(/const float /g, 'const ')
         .replace(/std::isfinite/g, 'Number.isFinite').replace(/std::cos/g, 'Math.cos')
         .replace(/std::sin/g, 'Math.sin').replace(/\(std::max\)/g, 'Math.max').replace(/\(std::clamp\)/g, 'clamp')
+        .replace(/static_cast<(?:float|double)>/g,'')
         .replace(/(\d+(?:\.\d*)?)f\b/g, '$1');
 }
 function fn(signature, args, source = h, extra = {}) {
@@ -38,6 +39,15 @@ const rootBody = translate(body(h, 'inline PlayerAnimation::Matrix Root('))
 const root = Function('Ease', 'blend', rootBody).bind(null, ease);
 const reuse = fn('inline bool CanReuse(', ['dead','dust']);
 const remaining=fn('inline double Remaining(',['slept']),timedOut=fn('inline bool TimedOut(',['slept']);
+const moveScale=fn('inline float MovementMultiplier(',['gameMinutes','seconds']);
+assert.equal(moveScale(0,.05),0);assert.equal(moveScale(.1,.05),1);assert.equal(moveScale(1,.05),10);
+assert.equal(moveScale(.25,.05),2.5);assert.equal(moveScale(999,.05),10);
+for(const pair of [[NaN,1],[1,Infinity],[1,0],[-1,.1]])assert.equal(moveScale(...pair),0);
+for(const fps of [10,30,60,144])for(const multiplier of [1,10]) {
+    let minutes=0,travel=0;
+    for(let i=0;i<fps*3;++i){const dt=1/fps,elapsed=2*multiplier*dt;minutes+=elapsed;travel+=3.9*dt*moveScale(elapsed,dt);}
+    close(travel,3.9*minutes/2);
+}
 assert.equal(constants.DurationMinutes,120);
 assert.equal(timedOut(119),false);assert.equal(timedOut(120),true);assert.equal(remaining(130),0);
 for(const fps of [10,30,60,144])for(const multiplier of [1,10]) {
@@ -135,6 +145,15 @@ const lethal=body(npcStrike,'if (sleeping)');
 assert.ok(lethal.includes('m_cavePlayerHp=0')&&lethal.includes('StartPlayerHitResponse(source,before)'));
 assert.ok(!lethal.includes('ReceiveMonsterAttack'),'sleep ambush bypasses armor/shields only after a validated NPC strike');
 assert.ok(world.includes('UpdateCaveMonsters(dt)'),'AI keeps its real-time update budget');
+assert.ok(world.includes('PlayerSleep::MovementMultiplier(m_gameMinutes-gameMinutesBefore,dt)'));
+assert.ok(plan.indexOf('SleepThreatAt(m_player)')<plan.indexOf('m_inventory.BeginSleep()'),'unsafe sleep fails before RNG/state changes');
+const companion=read('SimpleGame/PrototypeNightCompanion.cpp');
+const threat=body(companion,'bool PrototypeWorld::SleepThreatAt(');
+assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('ClearSight')&&threat.includes('monster.memory>0'));
+assert.ok(body(companion,'void PrototypeWorld::UpdateNightSleep(').includes('SleepThreatAt(npc->position)'),'recheck after reaching beds');
+assert.ok(cave.includes('speed*dt*m_caveMovementScale')&&cave.includes('monsterStep * m_caveMovementScale'));
+assert.ok(companion.includes('dt*1.6f*m_caveMovementScale'),'monsters chasing a guard also accelerate');
+assert.ok(companion.includes('sample<128')&&companion.includes('left,.5f'),'fast NPC movement stays swept and bounded');
 assert.ok(world.includes('m_playerSleepBlend > .05f'));
 assert.ok(body(world,'void PrototypeWorld::StartPlayerAttack(').includes('if (m_playerSleepBlend > .05f) return'));
 assert.ok(cave.includes('monster.sleepRaider && m_inventory.Stamina().Sleeping()'));

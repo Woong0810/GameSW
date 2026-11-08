@@ -548,6 +548,8 @@ private:
     void EndNightContract(const wchar_t *reason, bool friendly = true, bool wakePlayer = true);
     void NightRelation(CaveExplorer &npc, int affection, int trust);
     bool NightDanger();
+    bool SleepThreatAt(V position) const;
+    float m_caveMovementScale = 1.f;
     void PrepareNightFrame(float dt, bool input);
     double NightMinutes(float dt) const;
     void AdvanceNightTime(double minutes);
@@ -811,6 +813,7 @@ private:
     static constexpr float StudyPlayerHeight = CharacterDimensions::PlayerHeight;
     static constexpr float StudyWalkSpeed = 2.6f;
     static constexpr float StudyRunSpeed = 5.2f;
+    static constexpr float StudyNpcSpeed = (StudyWalkSpeed + StudyRunSpeed) * .5f;
 
     bool m_scaleStudy = true;
     bool m_streetStudy = false;

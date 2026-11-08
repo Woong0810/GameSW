@@ -472,6 +472,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
     UpdateTransport();
     UpdateEconomy(dt);
+    m_caveMovementScale=PlayerSleep::MovementMultiplier(m_gameMinutes-gameMinutesBefore,dt);
 
     const auto hungerBefore = m_inventory.Survival().Stage();
     const int hpBeforeHunger = m_cavePlayerHp;

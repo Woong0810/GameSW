@@ -625,7 +625,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.training = NpcTraining::Arcane;
         else if (npc.occupation == NpcOccupation::Priest || npc.occupation == NpcOccupation::Paladin)
             npc.training = NpcTraining::Divine;
-        npc.speed = 1.25f + static_cast<float>(i % 4) * .1f;
+        npc.speed = StudyNpcSpeed;
         const int shift = static_cast<int>((chunk.lot * 7 + i * 11) % 36);
         npc.schedule = profession.schedule;
         if (!stationary)
