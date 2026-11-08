@@ -6,7 +6,8 @@
 // Game balance, not canonical formulas. See NIGHT_COMPANION_DESIGN.md.
 namespace NightCompanion
 {
-inline constexpr double Day = 1440., Shift = 120., Resume = 30.;
+inline constexpr double Shift = 120., Resume = 30.;
+inline constexpr unsigned SleepTurns = 2;
 enum class Phase { Follow, Prepare, PlayerSleep, NpcSleep, Threat, Swap };
 struct Relation
 {
@@ -37,7 +38,9 @@ inline double ClockStep(double dt, double multiplier, double boundary)
 struct Contract
 {
     uint64_t identity = 0;
-    double expires = 0, slept = 0, separated = 0;
+    double slept = 0, separated = 0;
+    unsigned playerTurns = 0, npcTurns = 0;
+    float safeSeconds = 0;
     Phase phase = Phase::Follow;
     bool nextPlayer = true, expired = false, rest = false;
     bool ambushRolled = false, ambushPending = false;
@@ -47,5 +50,16 @@ struct Contract
     unsigned violations = 0, dutyRewards = 0, rescueRewards = 0;
     bool warned = false, brokeDuty = false, rescued = false;
     bool manualWatch = false;
+    bool RecordSleep(double minutes, bool player)
+    {
+        if (expired || !std::isfinite(minutes) || minutes<=0) return false;
+        slept=(std::min)(Shift,slept+minutes);
+        if (slept<Shift-1.e-7) return false;
+        if (player) playerTurns=(std::min)(SleepTurns,playerTurns+1u);
+        else npcTurns=(std::min)(SleepTurns,npcTurns+1u);
+        slept=0;
+        expired=playerTurns>=SleepTurns && npcTurns>=SleepTurns;
+        return true;
+    }
 };
 }

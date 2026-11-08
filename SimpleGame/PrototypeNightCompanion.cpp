@@ -120,7 +120,6 @@ void PrototypeWorld::PrepareNightFrame(float dt,bool input)
     if (!npc || npc->hp<=0 || m_cavePlayerHp<=0)
     { EndNightContract(L"사망으로 계약을 종료합니다.",false); return; }
     m_nightSenseAfter-=dt;
-    if (m_gameMinutes>=m_night.expires) m_night.expired=true;
     if (m_nightSenseAfter<=0)
     { m_nightSenseAfter=.1f; m_nightThreat=NightDanger(); }
     // A watchman can move/attack without silently waking the sleeper and escaping the duty.
@@ -131,6 +130,7 @@ void PrototypeWorld::PrepareNightFrame(float dt,bool input)
     {
         const bool playerGuard=m_night.phase==NightCompanion::Phase::NpcSleep;
         m_night.phase=NightCompanion::Phase::Threat;
+        m_night.safeSeconds=0;
         npc->stamina.Wake();
         WakePlayer(L"불침번이 위험을 발견해 깨웠습니다.");
         if (m_dialogueNpc) CloseNpcDialogue();
@@ -142,8 +142,22 @@ void PrototypeWorld::PrepareNightFrame(float dt,bool input)
         if (m_night.rescued && m_night.rescueRewards<2)
         { NightRelation(*npc,3,5); ++m_night.rescueRewards; }
         m_night.rescued=false;
-        m_night.phase=NightCompanion::Phase::Swap;
+        // A fight may move the guard away from the old bed. Revalidate beds at the
+        // current position instead of silently cancelling the sleep sequence.
+        m_night.safeSeconds=input ? 0.f : m_night.safeSeconds+dt;
+        if (m_night.safeSeconds>=3.f && !m_inventoryOpen && !m_dialogueNpc &&
+            m_playerSleepBlend<.05f && npc->sleepBlend<.05f)
+        {
+            m_night.safeSeconds=0;
+            m_night.rest=false;
+            m_night.phase=NightCompanion::Phase::Follow;
+            m_night.resumeUntil=m_gameMinutes+NightCompanion::Resume; // Keep the existing ambush roll/reservation.
+            BeginNightRest(m_night.nextPlayer);
+            if (!m_night.rest)
+            { m_night.rest=true; m_night.phase=NightCompanion::Phase::Threat; }
+        }
     }
+    else if (m_nightThreat) m_night.safeSeconds=0;
 }
 double PrototypeWorld::NightMinutes(float dt) const
 {
@@ -161,7 +175,7 @@ double PrototypeWorld::NightMinutes(float dt) const
         m_night.phase==NightCompanion::Phase::NpcSleep && npc && npc->sleepBlend>=.95f && m_playerSleepBlend<.05f;
     const bool fast=m_night.rest && asleep && !m_night.manualWatch && !m_nightThreat && !m_inventoryOpen && !m_dialogueNpc &&
         settled;
-    double boundary=m_night.expired ? 1.e30 : m_night.expires-m_gameMinutes;
+    double boundary=1.e30;
     if (m_night.rest && asleep) boundary=(std::min)(boundary,NightCompanion::Shift-m_night.slept);
     if (m_night.betrayalPending && m_inventory.Stamina().Sleeping() && m_night.betrayalDue>m_gameMinutes)
         boundary=(std::min)(boundary,m_night.betrayalDue-m_gameMinutes);
@@ -180,10 +194,9 @@ void PrototypeWorld::AdvanceNightTime(double minutes)
     const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
     if (m_night.rest && asleep)
     {
-        m_night.slept=(std::min)(NightCompanion::Shift,m_night.slept+minutes);
-        if (m_night.slept>=NightCompanion::Shift-1.e-7)
+        const bool playerGuard=m_night.phase==NightCompanion::Phase::NpcSleep;
+        if (m_night.RecordSleep(minutes,!playerGuard))
         {
-            const bool playerGuard=m_night.phase==NightCompanion::Phase::NpcSleep;
             if (playerGuard && !m_night.brokeDuty && m_night.dutyRewards<4)
             { NightRelation(*npc,2,5); ++m_night.dutyRewards; }
             m_night.nextPlayer=!m_night.nextPlayer;
@@ -192,14 +205,10 @@ void PrototypeWorld::AdvanceNightTime(double minutes)
             WakePlayer(L"2시간이 지나 불침번을 교대합니다.");
             m_night.slept=0; m_night.brokeDuty=false; m_night.manualWatch=false;
             NightEventLog(L"2시간 교대 완료");
-            if (npc->stamina.Ratio(npc->stats.MaxStamina())>=.9 &&
-                m_inventory.Stamina().Ratio(m_playerStats.MaxStamina())>=.9)
-                StopNightRest(L"두 사람 모두 회복하여 공동 휴식을 마쳤습니다.");
         }
     }
-    if (m_gameMinutes>=m_night.expires) m_night.expired=true;
     if (m_night.expired && !asleep && !m_nightThreat && m_playerSleepBlend<.05f && npc->sleepBlend<.05f)
-    { EndNightContract(L"하루가 지났습니다. 다시 대화해 계약할 수 있습니다."); return; }
+    { EndNightContract(L"각자 두 번의 수면을 마쳐 계약을 종료합니다. 다시 대화해 계약할 수 있습니다."); return; }
     const bool far=Separation(npc->position.x,npc->position.z,m_player.x,m_player.z)>12.f;
     m_night.separated=far ? m_night.separated+minutes : 0;
     if (m_night.separated>=10.)
@@ -272,6 +281,8 @@ void PrototypeWorld::BeginNightRest(bool playerFirst)
         m_night.ambushRolled=false; m_night.ambushPending=false;
     }
     if (m_night.slept==0) m_night.nextPlayer=playerFirst;
+    if (m_night.playerTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=false;
+    if (m_night.npcTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=true;
     m_nightPlayerBed=m_player; m_nightNpcBed=bed;
     npc->routeAfter=0;
     m_night.phase=NightCompanion::Phase::Prepare; m_night.rest=true;
@@ -300,7 +311,9 @@ void PrototypeWorld::UpdateNightSleep()
     if (m_night.phase!=Phase::Swap || m_nightThreat || m_playerSleepBlend>.05f || npc->sleepBlend>.05f) return;
     if (Separation(m_player.x,m_player.z,m_nightPlayerBed.x,m_nightPlayerBed.z)>.6f)
     { StopNightRest(L"잠자리에서 이동하여 교대 휴식을 마쳤습니다."); return; }
-    if (m_night.expired) { EndNightContract(L"계약 만료 · 다시 대화하여 갱신하세요."); return; }
+    if (m_night.expired) { EndNightContract(L"각자 두 번의 수면 완료 · 계약을 종료합니다."); return; }
+    if (m_night.playerTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=false;
+    if (m_night.npcTurns>=NightCompanion::SleepTurns) m_night.nextPlayer=true;
     if (m_night.nextPlayer)
     {
         m_night.phase=Phase::PlayerSleep;
@@ -338,6 +351,8 @@ bool PrototypeWorld::NightSleepKey()
         { m_nightForceSleep=true; m_nightForceUntil=m_time+3.f;
           NightEventLog(L"지금은 경계 차례입니다. 3초 안에 B를 다시 누르면 상대를 깨우며 신뢰가 하락합니다."); return true; }
         m_nightForceSleep=false;
+        if (m_night.playerTurns>=NightCompanion::SleepTurns)
+        { NightEventLog(L"플레이어는 두 번의 수면을 마쳤습니다. 동료의 경계를 지켜 주세요."); return true; }
         NightRelation(*npc,-8,-15); ++m_night.violations; m_night.brokeDuty=true;
         m_night.phase=NightCompanion::Phase::Swap; m_night.nextPlayer=true; m_night.slept=0;
         npc->stamina.Wake();
@@ -359,7 +374,7 @@ bool PrototypeWorld::NightCommand(int command)
         if (m_night.identity) { m_dialogueText=L"이미 밤친구가 있습니다."; return true; }
         auto &r=npc->relation;
         if (m_nightConfirm!=1)
-        { m_nightConfirm=1; m_dialogueText=L"24게임시간 계약 · 2시간씩 수면/경계 교대.\n전리품은 나누지 않습니다. [1] 다시 누르면 제안합니다."; return true; }
+        { m_nightConfirm=1; m_dialogueText=L"각자 두 번 수면하면 계약 종료 · 한 번에 2시간씩 교대.\n전리품은 나누지 않습니다. [1] 다시 누르면 제안합니다."; return true; }
         m_nightConfirm=0;
         if (m_gameMinutes<r.rejectedUntil)
         { m_dialogueText=L"조금 더 생각할 시간이 필요합니다. 거절 후 두 시간이 지나면 다시 제안하세요."; return true; }
@@ -371,11 +386,11 @@ bool PrototypeWorld::NightCommand(int command)
         if (!NightCompanion::Accepted(r.affection,r.trust,r.lastScore))
         { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=L"지금은 자네에게 등을 맡기기 어렵겠네. 이번 제안은 거절하겠어.";
           NightEventLog(L"밤친구 제안 거절",npc->profile.identity); return true; }
-        m_night={}; m_night.identity=npc->profile.identity; m_night.expires=m_gameMinutes+NightCompanion::Day;
+        m_night={}; m_night.identity=npc->profile.identity;
         ++r.contracts; npc->waitingProtected=false; npc->returning=false; npc->routeAfter=0;
         m_nightForceSleep=false; m_nightThreat=false;
-        m_dialogueText=L"좋아. 하루 동안 서로 지켜주지. 쉴 장소로 가서 다시 이야기하자.\n[2] 내가 먼저 수면 · [3] 내가 먼저 경계 · [4] 종료";
-        NightEventLog(L"24시간 밤친구 계약 체결"); return true;
+        m_dialogueText=L"좋아. 각자 두 번 잘 때까지 서로 지켜주지. 쉴 장소로 가서 다시 이야기하자.\n[2] 내가 먼저 수면 · [3] 내가 먼저 경계 · [4] 종료";
+        NightEventLog(L"각자 두 번 수면하는 밤친구 계약 체결"); return true;
     }
     if (npc->profile.identity!=m_night.identity) return true;
     if (command==1) { StopNightRest(L"대화로 공동 휴식을 중단했습니다."); return true; }
@@ -404,7 +419,10 @@ bool PrototypeWorld::NightDialogueKey(unsigned char key)
         { m_night.betrayalRolled=m_night.betrayalPending=true; m_night.betrayalDue=m_gameMinutes+1.;
           m_dialogueText=L"[검사 전용] 다음 플레이어 수면 때 배신합니다. [2]로 휴식 시작."; }
         if (key=='7' && npc->profile.identity==m_night.identity)
-        { m_night.expires=m_gameMinutes+1.; m_dialogueText=L"[검사 전용] 계약이 1게임분 뒤 만료됩니다."; }
+        { m_night.playerTurns=m_night.npcTurns=NightCompanion::SleepTurns; m_night.expired=true;
+          m_night.phase=NightCompanion::Phase::Swap; npc->stamina.Wake();
+          WakePlayer(L"검사 전용 수면 완료");
+          m_dialogueText=L"[검사 전용] 양쪽 수면 횟수 완료. 안전하게 기상한 뒤 계약을 종료합니다."; }
         NightEventLog(L"검사 옵션에서 관계/예약을 변경했습니다.",npc->profile.identity);
         return true;
     }
@@ -424,7 +442,7 @@ bool PrototypeWorld::NightDialogueClick(int x,int y)
 void PrototypeWorld::DrawNightDialogue(float u,float y)
 {
     if (m_nightTestMode)
-        m_renderer.Text(40*u,y-22*u,L"검사 모드: 5 수락 조건 · 6 배신 예약 · 7 만료 1분",{1,.55f,.35f,1},13*u,900*u);
+        m_renderer.Text(40*u,y-22*u,L"검사 모드: 5 수락 조건 · 6 배신 예약 · 7 수면 횟수 완료",{1,.55f,.35f,1},13*u,900*u);
     const wchar_t *labels[]={L"1 제안/휴식 중단",L"2 먼저 수면",L"3 먼저 경계",L"4 계약 종료"};
     m_renderer.Text(40*u,y+92*u,L"숫자키 또는 버튼 선택 · F 다음 대사 · Esc 닫기",{.7f,.8f,.8f,1},11*u,900*u);
     const auto *npc=NightPartner();
@@ -450,8 +468,8 @@ void PrototypeWorld::DrawNightHud()
     const wchar_t *state=m_night.phase==NightCompanion::Phase::PlayerSleep ? L"동료 경계" :
         m_night.phase==NightCompanion::Phase::NpcSleep ? L"플레이어 경계" : m_nightThreat ? L"위험 대응" : L"동행";
     m_renderer.Text(x+8*u,y+5*u,L"밤친구 · "+npc->profile.name,{.65f,1,.8f,1},15*u,(w-16)*u);
-    m_renderer.Text(x+8*u,y+28*u,std::wstring(state)+L" · 계약 "+std::to_wstring(static_cast<int>((std::max)(0.,m_night.expires-m_gameMinutes)))+
-        L"분 · 교대 "+std::to_wstring(static_cast<int>(120-m_night.slept))+L"분",{.9f,.9f,.8f,1},12*u,(w-16)*u);
+    m_renderer.Text(x+8*u,y+28*u,std::wstring(state)+L" · 나 "+std::to_wstring(m_night.playerTurns)+L"/2 · 동료 "+
+        std::to_wstring(m_night.npcTurns)+L"/2 · 교대 "+std::to_wstring(static_cast<int>(120-m_night.slept))+L"분",{.9f,.9f,.8f,1},12*u,(w-16)*u);
     m_renderer.Text(x+8*u,y+49*u,L"HP "+std::to_wstring(npc->hp)+L"/"+std::to_wstring(npc->stats.MaxHp())+
         L" · 기력 "+std::to_wstring(static_cast<int>(npc->stamina.Current(npc->stats.MaxStamina()))),{.9f,.85f,.7f,1},12*u,(w-16)*u);
     m_renderer.Text(x+8*u,y+70*u,L"F 계약 메뉴 · B 휴식/중단 · 위험 시 가속 해제",{.7f,.85f,.85f,1},12*u,(w-16)*u);
@@ -508,11 +526,33 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         V target=npc.position;
         size_t prey=static_cast<size_t>(-1);
         uint64_t preyNpc=0;
-        if (npc.hostile) target=m_player;
+        bool seesPlayer=false, pursuing=false;
+        if (npc.hostile)
+        {
+            npc.chaseMemory=(std::max)(0.f,npc.chaseMemory-dt);
+            npc.senseAfter-=dt;
+            if (npc.senseAfter<=0)
+            {
+                npc.senseAfter=.2f;
+                const float dx=m_player.x-npc.position.x,dz=m_player.z-npc.position.z;
+                const float distance=std::hypot(dx,dz);
+                const float forward=-std::sin(npc.profile.yaw)*dx+std::cos(npc.profile.yaw)*dz;
+                if (distance<20.f && (distance<3.f || forward>distance*.25f) &&
+                    m_caveLayout.ClearSight({npc.position.x,npc.position.z},{m_player.x,m_player.z}))
+                { npc.lastSeenPlayer=m_player; npc.chaseMemory=6.f; }
+            }
+            pursuing=npc.chaseMemory>0;
+            target=pursuing ? npc.lastSeenPlayer : npc.position;
+            // Validate melee against the real target, never against a remembered point.
+            if (Separation(npc.position.x,npc.position.z,m_player.x,m_player.z)<2.f)
+                seesPlayer=m_caveLayout.ClearSight({npc.position.x,npc.position.z},{m_player.x,m_player.z});
+            if (!pursuing) { npc.route.clear(); npc.waypoint=0; }
+        }
         else if (npc.returning) target=npc.goal;
         else
         {
-            target=m_night.rest ? m_nightNpcBed : V{m_player.x-std::cos(m_facing)*2.f,.04f,m_player.z+std::sin(m_facing)*2.f};
+            target=m_night.rest && m_night.phase!=NightCompanion::Phase::Threat ? m_nightNpcBed :
+                V{m_player.x-std::cos(m_facing)*2.f,.04f,m_player.z+std::sin(m_facing)*2.f};
             if (m_nightThreat)
             {
                 npc.senseAfter-=dt;
@@ -545,7 +585,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
         }
         if (npc.stamina.Sleeping() || npc.sleepBlend>.05f || npc.hitTime>0) continue;
-        const bool combat=npc.hostile || preyNpc || prey!=static_cast<size_t>(-1);
+        const bool combat=(npc.hostile && pursuing) || preyNpc || prey!=static_cast<size_t>(-1);
         if (npc.attackPhase)
         {
             if (!npc.hostile)
@@ -562,7 +602,8 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             {
                 if (npc.attackPhase==1)
                 {
-                    if ((npc.hostile || preyNpc || prey!=static_cast<size_t>(-1)) &&
+                    if (npc.hostile) target=m_player; // Strike-time range/LOS only; does not update pursuit memory.
+                    if (((npc.hostile && seesPlayer) || preyNpc || prey!=static_cast<size_t>(-1)) &&
                         MonsterAttack::InRange(target.x-npc.position.x,target.z-npc.position.z,npc.profile.yaw,{1.8f,.5f,.7f}) &&
                         m_caveLayout.ClearSight({npc.position.x,npc.position.z},{target.x,target.z}))
                     {
@@ -587,12 +628,13 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
             continue;
         }
-        if (combat && Separation(target.x,target.z,npc.position.x,npc.position.z)<=1.65f && npc.stamina.TryAttack(npc.stats.MaxStamina()))
+        if (combat && (!npc.hostile || seesPlayer) && Separation(target.x,target.z,npc.position.x,npc.position.z)<=1.65f && npc.stamina.TryAttack(npc.stats.MaxStamina()))
         { npc.attackPhase=1; npc.attackTarget=prey; npc.attackNpc=preyNpc; npc.attackTime=.5f;
           npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
         const V before=npc.position;
         const float followSpeed=(m_scaleStudy ? StudyWalkSpeed : 12.f)*m_playerSpeedMultiplier*(1.f+.8f*m_playerRunBlend);
-        const float speed=!combat && !npc.returning && !m_night.rest ? (std::max)(1.8f,followSpeed) : 1.8f;
+        const float speed=combat ? StudyRunSpeed*m_playerSpeedMultiplier :
+            !npc.returning && !m_night.rest ? (std::max)(1.8f,followSpeed) : 1.8f;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
             npc.profile.moving=MoveNightActor(npc.position,target,speed*dt,npc.route,npc.waypoint,npc.routeAfter,dt,combat ? 1.3f : .4f);
         if (npc.profile.moving)

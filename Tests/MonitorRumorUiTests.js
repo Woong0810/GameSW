@@ -61,12 +61,13 @@ assert.match(text(elements.get('detail')),/100 \/ 160/);
 assert.ok(!text(elements.get('detail')).includes('수거한 마석'));
 console.log('Monitor rumor/explorer UI tests passed (DOM stub; not browser visual QA).');
 context.fixture.npcs[0].caveWaiting=false;
-context.fixture.npcs[0].night={contracted:true,phase:3,expires:1500,shiftRemaining:60,affection:2,trust:45,
+context.fixture.npcs[0].night={contracted:true,phase:3,playerTurns:1,npcTurns:0,requiredTurns:2,shiftRemaining:60,affection:2,trust:45,
  stamina:80,maxStamina:120,acceptanceScore:53,rejectedUntil:-1,malicious:false,betrayalPending:false,ambushPending:true};
 vm.runInContext("ui.state=fixture;renderDetail();",context);
 assert.match(text(elements.get('detail')),/NPC 수면 \/ 플레이어 경계/);
 assert.match(text(elements.get('detail')),/2 \/ 45/);
 assert.match(text(elements.get('detail')),/80 \/ 120/);
+assert.match(text(elements.get('detail')),/수면 나 1\/2 · 동료 0\/2/);
 assert.ok(!text(elements.get('detail')).includes('수거한 마석'));
 context.fixture.events=[];context.fixture.nightEvents=[{sequence:1,minute:120,npc:'cave',text:'교대 완료'}];
 context.fixture.eventWindow={first:0,last:0};

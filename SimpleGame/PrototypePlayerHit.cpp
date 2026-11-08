@@ -59,13 +59,17 @@ void PrototypeWorld::BeginPlayerSleep()
     m_systemMessages.Push(L"[수면] 시간 10배 · B로 기상 · 수면 1회당 추가 습격 80% · 방패 방어 불가.", SystemMessageKind::Status);
 }
 
-void PrototypeWorld::WakePlayer(const wchar_t *reason)
+void PrototypeWorld::WakePlayer(const wchar_t *reason, bool resumeRest)
 {
     const int minutes = static_cast<int>(m_inventory.Stamina().SleptMinutes());
     if (!m_inventory.Wake()) return;
     m_sleepAmbush.Cancel(); // Cancel an unspawned event; already spawned monsters remain in the world.
     if (m_night.rest && m_night.phase==NightCompanion::Phase::PlayerSleep)
-        StopNightRest(L"플레이어가 잠에서 깨어 공동 휴식을 중단했습니다.");
+    {
+        if (resumeRest)
+        { m_night.phase=NightCompanion::Phase::Threat; m_nightThreat=true; m_night.safeSeconds=0; }
+        else StopNightRest(L"플레이어가 잠에서 깨어 공동 휴식을 중단했습니다.");
+    }
     m_systemMessages.Push(L"[수면 종료] " + std::to_wstring(minutes) + L"게임분 수면 · " + reason, SystemMessageKind::Status);
 }
 
@@ -190,7 +194,7 @@ void PrototypeWorld::UpdatePlayerAilments(float dt)
 void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int damage)
 {
     if (m_dialogueNpc) CloseNpcDialogue();
-    WakePlayer(m_cavePlayerHp <= 0 ? L"습격으로 사망했습니다." : L"습격을 받아 잠에서 깼습니다.");
+    WakePlayer(m_cavePlayerHp <= 0 ? L"습격으로 사망했습니다." : L"습격을 받아 잠에서 깼습니다.", true);
     const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
     const float length = std::hypot(dx, dz);
     m_playerHitDirection = {length > .001f ? dx / length : -std::sin(monster.heading), 0,

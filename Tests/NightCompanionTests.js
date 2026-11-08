@@ -35,6 +35,33 @@ for(let a=-100;a<=100;++a)for(let t=0;t<=100;t+=5){
 for(const dt of [0,-1,NaN,Infinity])assert.equal(clock(dt,10,120),0);
 assert.equal(clock(.1,10,1),1);assert.equal(clock(.1,10,-1),0);
 assert.equal(clock(100,10,120),120,'long frame stops at shift boundary');
+const creditBody=body(h,'bool RecordSleep(').replace(/\b(slept|expired|playerTurns|npcTurns)\b/g,'state.$1')
+ .replace(/std::isfinite/g,'Number.isFinite').replace(/\(std::min\)/g,'Math.min').replace(/1u/g,'1');
+const credit=Function('state','minutes','player','Shift','SleepTurns',creditBody);
+for(const firstPlayer of [true,false])for(const fps of [10,30,60,144]) {
+ const state={slept:0,expired:false,playerTurns:0,npcTurns:0};let sleeper=firstPlayer,total=0,interruptions=0;
+ while(!state.expired) {
+  const delta=clock(1/fps,10,120-state.slept);total+=delta;
+  if(credit(state,delta,sleeper,120,2))sleeper=!sleeper;
+  if(state.slept>40&&interruptions<3){
+   const before={...state};
+   // Threat/recovery frames credit no sleep; the same sleeper resumes the partial turn.
+   for(let i=0;i<fps*5;++i)assert.deepEqual(state,before);
+   ++interruptions;
+  }
+ }
+ assert.deepEqual([state.playerTurns,state.npcTurns],[2,2]);assert.ok(Math.abs(total-480)<1e-6);
+ assert.equal(credit(state,120,true,120,2),false,'completed contract cannot credit a third turn');
+}
+const recovery=body(cpp,'void PrototypeWorld::PrepareNightFrame(');
+assert.ok(recovery.includes('BeginNightRest(m_night.nextPlayer)')&&recovery.includes('m_night.safeSeconds>=3.f'));
+assert.ok(recovery.includes('m_night.resumeUntil=m_gameMinutes+NightCompanion::Resume'),'automatic retry preserves ambush roll');
+assert.ok(!cpp.includes('m_night.expires')&&!cpp.includes('두 사람 모두 회복하여'));
+const pursuit=body(cpp,'void PrototypeWorld::UpdateNightCompanion(');
+assert.ok(pursuit.indexOf('m_caveLayout.ClearSight')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
+assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
+assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
+assert.ok(pursuit.includes('StudyRunSpeed*m_playerSpeedMultiplier'));
 // Integrate only to the production boundary, then change sleepers. No time is credited twice.
 for(const fps of [10,30,60,144]) {
  let minute=0,shift=0,turns=0,recovered=0;
@@ -46,9 +73,9 @@ for(const fps of [10,30,60,144]) {
 }
 const world=read('SimpleGame/PrototypeWorld.cpp'),cave=read('SimpleGame/PrototypeCrystalCave.cpp');
 const population=read('SimpleGame/PrototypeCavePopulation.cpp'),hit=read('SimpleGame/PrototypePlayerHit.cpp');
-for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.','m_night.expires=m_gameMinutes+NightCompanion::Day',
+for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.','m_night.RecordSleep(minutes,!playerGuard)',
  'm_night.phase=NightCompanion::Phase::Threat','m_night.betrayalRolled=true','npc->stamina.Wake()',
- 'm_night.expired && !asleep','m_night.slept>=NightCompanion::Shift','m_night.phase=NightCompanion::Phase::Swap',
+ 'm_night.expired && !asleep','m_night.phase=NightCompanion::Phase::Swap',
  'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
  'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=.1f','EndNightContract(L"배신으로 계약 파기",false,false)',
  'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);

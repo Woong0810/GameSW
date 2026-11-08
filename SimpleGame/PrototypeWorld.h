@@ -436,7 +436,7 @@ private:
     void ClearPlayerHitResponse();
     void DrawPlayerHitHud();
     void BeginPlayerSleep();
-    void WakePlayer(const wchar_t *reason);
+    void WakePlayer(const wchar_t *reason, bool resumeRest = false);
     void UpdateSleepAmbush();
     float m_playerSleepBlend = 0;
     PlayerSleep::Ambush m_sleepAmbush;
@@ -517,6 +517,8 @@ private:
         size_t preyTarget = static_cast<size_t>(-1);
         uint64_t preyNpc = 0, attackNpc = 0;
         float senseAfter = 0;
+        V lastSeenPlayer{};
+        float chaseMemory = 0;
         uint64_t lastPlayerAttack = 0;
     };
     std::vector<CaveExplorer> m_caveExplorers;

@@ -314,7 +314,9 @@ void PrototypeWorld::UpdateMonitor(float dt)
                 << ",\"acceptanceScore\":" << explorer->relation.lastScore << ",\"rejectedUntil\":" << explorer->relation.rejectedUntil
                 << ",\"stamina\":" << explorer->stamina.Current(explorer->stats.MaxStamina())
                 << ",\"maxStamina\":" << explorer->stats.MaxStamina() << ",\"phase\":" << static_cast<int>(m_night.phase)
-                << ",\"expires\":" << (npc.identity==m_night.identity ? m_night.expires : 0)
+                << ",\"playerTurns\":" << (npc.identity==m_night.identity ? m_night.playerTurns : 0)
+                << ",\"npcTurns\":" << (npc.identity==m_night.identity ? m_night.npcTurns : 0)
+                << ",\"requiredTurns\":" << NightCompanion::SleepTurns
                 << ",\"shiftRemaining\":" << (npc.identity==m_night.identity ? 120.-m_night.slept : 0)
                 << ",\"betrayalPending\":" << (npc.identity==m_night.identity && m_night.betrayalPending ? "true" : "false")
                 << ",\"ambushPending\":" << (npc.identity==m_night.identity && m_night.ambushPending ? "true" : "false") << '}';
