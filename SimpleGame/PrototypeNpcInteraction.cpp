@@ -199,22 +199,22 @@ void PrototypeWorld::InteractNpc()
         {
             m_dialogueNpc=target;
             m_dialoguePage=0;
-            m_nightConfirm=0;
+            m_nightDialogueStep=NightDialogueStep::Choices;
             m_dialogueRole=Profile(explorer->profile);
             m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
                 explorer->relation.trust>=60 ? L"신뢰" : explorer->relation.affection>=20 ? L"우호" : L"보통");
-            m_dialogueText=CaveGreeting(explorer->profile)+std::wstring(L"\n")+
-                (explorer->profile.identity==m_night.identity ?
-                    (m_night.awaitingAgreement ? L"경계 약속을 어겼군. [3]으로 내 남은 수면을 지켜주겠다고 다시 약속하게." :
-                     L"밤친구 계약 중 · 교대 휴식과 계약 종료를 선택할 수 있습니다.") :
-                L"밤친구 제안: 각자 두 번 잘 때까지 두 시간씩 경계를 교대합니다.");
+            if (explorer->profile.identity==m_night.identity)
+                m_dialogueText=m_night.awaitingAgreement ? L"이번에는 내 수면 시간을 확실히 보장해 주게." :
+                    m_night.rest ? L"아직 교대가 끝나지 않았네." : L"여기서 한숨 돌릴까?";
+            else if (m_gameMinutes<explorer->relation.rejectedUntil)
+                m_dialogueText=L"아직 자네에게 등을 맡길 마음은 없네.";
+            else
+                m_dialogueText=CaveGreeting(explorer->profile);
+            NightDialogueHelp(*explorer);
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();
             m_moving=false;
         }
-        else if (++m_dialoguePage==1)
-            m_dialogueText=std::wstring(L"성격: ")+NpcPersonalityName(explorer->profile.personality)+
-                L" · 관심사: "+NpcInterestName(explorer->profile.interest)+L"\n다음 원정을 함께할 동료를 기다리고 있습니다.";
         else CloseNpcDialogue();
         return;
     }
@@ -271,7 +271,7 @@ void PrototypeWorld::InteractNpc()
 void PrototypeWorld::CloseNpcDialogue()
 {
     m_dialogueNpc = 0;
-    m_nightConfirm=0;
+    m_nightDialogueStep=NightDialogueStep::Choices;
     m_dialoguePage = 0;
     m_dialogueRole.clear();
     m_dialogueText.clear();
@@ -304,14 +304,15 @@ void PrototypeWorld::DrawInteractionHud()
 
     if (m_dialogueNpc)
     {
-        const float y = h - 310 * u;
-        if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_dialogue_panel,24*u,y,w-48*u,142*u,u))
-            m_renderer.Rect(24*u,y,w-48*u,142*u,{.035f,.045f,.06f,.97f});
-        m_renderer.Text(40 * u, y + 10 * u, m_dialogueRole, {1, .8f, .45f, 1}, 19 * u, w - 80 * u);
-        m_renderer.Text(40 * u, y + 42 * u, m_dialogueText, {.95f, .93f, .86f, 1}, 17 * u, w - 80 * u);
+        const float x = InteractionHud::DialogueX*u, inset=InteractionHud::DialogueInset*u;
+        const float y = h-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*u;
+        if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_dialogue_panel,x,y,w-2*x,InteractionHud::DialogueHeight*u,u))
+            m_renderer.Rect(x,y,w-2*x,InteractionHud::DialogueHeight*u,{.035f,.045f,.06f,.97f});
+        m_renderer.Text(inset,y+35*u,m_dialogueRole,{1,.8f,.45f,1},17*u,w-2*inset);
+        m_renderer.Text(inset,y+60*u,m_dialogueText,{.95f,.93f,.86f,1},16*u,w-2*inset);
         if (m_crystalCave) DrawNightDialogue(u,y);
-        else m_renderer.Text(40 * u, y + 112 * u, m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기", {.7f, .8f, .8f, 1},
-                             14 * u, w - 80 * u);
+        else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기",
+                             {.7f,.8f,.8f,1},13*u,w-2*inset);
     }
     else if (CanEnterDimensionPortal())
     {

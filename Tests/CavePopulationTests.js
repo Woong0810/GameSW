@@ -105,7 +105,7 @@ for(const check of ['TalkDistance','m_caveLayout.ClearSight','!m_inventoryOpen',
 assert.match(dialogue,/TalkDistance = 3\.5f/);
 const interaction=body(dialogue,'void PrototypeWorld::InteractNpc(');
 const waitingBranch=interaction.slice(interaction.indexOf('if (m_crystalCave)'),interaction.indexOf('const auto found'));
-for(const check of ['CanTalkTo(explorer->profile)','m_dialogueNpc=target','CaveGreeting','++m_dialoguePage==1','CloseNpcDialogue()'])
+for(const check of ['CanTalkTo(explorer->profile)','m_dialogueNpc=target','CaveGreeting','NightDialogueHelp(*explorer)','CloseNpcDialogue()'])
  assert.ok(waitingBranch.includes(check),check);
 assert.ok(!/position\s*=|party\s*=|m_inventory\.|m_townService\s*=/.test(waitingBranch),'conversation does not join/move/trade');
 assert.ok(body(dialogue,'void PrototypeWorld::UpdateNpcInteraction(').includes('explorer.profile'));

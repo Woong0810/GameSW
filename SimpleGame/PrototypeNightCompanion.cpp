@@ -14,6 +14,13 @@ std::mt19937 &NightRandom()
     return random;
 }
 float Separation(float ax,float az,float bx,float bz) { return std::hypot(ax-bx,az-bz); }
+constexpr unsigned ChoiceBit(int command) { return 1u << (command-1); }
+InventoryUi::Rect NightChoiceRect(float scale, float panelY, int slot)
+{
+    using namespace InteractionHud;
+    return {(DialogueInset+slot*(ChoiceWidth+ChoiceGap))*scale,panelY+ChoiceTop*scale,
+        ChoiceWidth*scale,ChoiceHeight*scale};
+}
 int PersonalityBonus(NpcPersonality p)
 {
     constexpr int values[]={8,-5,0,5,8,-10,-15,5,-3,0,-3,-5};
@@ -94,7 +101,7 @@ void PrototypeWorld::EndNightContract(const wchar_t *reason,bool friendly,bool w
     if (wakePlayer && (m_cavePlayerHp<=0 || (npc && npc->hp>0)))
         WakePlayer(L"밤친구 계약이 종료되었습니다.");
     NightEventLog(reason,identity);
-    m_night={}; m_nightThreat=false; m_nightConfirm=0; m_nightForceSleep=false;
+    m_night={}; m_nightThreat=false; m_nightDialogueStep=NightDialogueStep::Choices; m_nightForceSleep=false;
 }
 bool PrototypeWorld::SleepThreatAt(V position) const
 {
@@ -396,7 +403,7 @@ bool PrototypeWorld::NightSleepKey()
           NightEventLog(L"지금은 경계 차례입니다. 3초 안에 B를 다시 누르면 상대를 깨우며 신뢰가 하락합니다."); return true; }
         m_nightForceSleep=false;
         NightRelation(*npc,-8,-15); ++m_night.violations; m_night.brokeDuty=true;
-        StopNightRest(L"경계하기로 해 놓고 나를 깨우다니! 휴식은 중단하겠어. 다시 이야기하지.");
+        StopNightRest(L"경계 의무 위반으로 공동 휴식이 중단되었습니다.");
         m_night.awaitingAgreement=true;
         m_night.nextPlayer=false; // The interrupted NPC turn remains owed, including its elapsed minutes.
         if (m_night.violations>=2) EndNightContract(L"반복된 경계 의무 위반으로 계약을 종료합니다.",false);
@@ -406,47 +413,89 @@ bool PrototypeWorld::NightSleepKey()
     StopNightRest(L"교대 휴식을 중단했습니다."); return true;
 }
 
+unsigned PrototypeWorld::NightDialogueOptions(const CaveExplorer &npc) const
+{
+    if (npc.hp<=0 || npc.hostile || npc.stamina.Sleeping() || m_night.expired ||
+        m_nightDialogueStep==NightDialogueStep::Accepted) return 0;
+    if (!m_night.identity)
+        return m_gameMinutes>=npc.relation.rejectedUntil && m_caveProtection<=0 ? ChoiceBit(1) : 0;
+    if (npc.profile.identity!=m_night.identity) return 0;
+    if (m_night.rest) return m_nightThreat ? 0 : ChoiceBit(1);
+    if (m_nightThreat || npc.sleepBlend>.05f || m_playerSleepBlend>.05f) return 0;
+    unsigned options=ChoiceBit(4);
+    if (m_nightDialogueStep==NightDialogueStep::ConfirmEnd || m_caveProtection>0 || m_caveInvulnerability>0)
+        return options;
+    const bool resume=m_night.slept>0 || m_night.awaitingAgreement;
+    if ((!resume || m_night.nextPlayer) && m_night.playerTurns<NightCompanion::SleepTurns &&
+        npc.stamina.CanMove(npc.stats.MaxStamina())) options|=ChoiceBit(2);
+    if ((!resume || !m_night.nextPlayer) && m_night.npcTurns<NightCompanion::SleepTurns &&
+        m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())) options|=ChoiceBit(3);
+    return options;
+}
+
+void PrototypeWorld::NightDialogueHelp(const CaveExplorer &npc)
+{
+    const unsigned options=NightDialogueOptions(npc);
+    if (m_nightTestMode)
+        m_systemMessages.Push(L"[검사 모드] 5 수락 조건 · 6 배신 예약(동료) · 7 수면 완료(동료)");
+    if (m_night.awaitingAgreement && (options & ChoiceBit(3)))
+        m_systemMessages.Push(L"[밤친구] 3번 또는 해당 버튼으로 NPC의 남은 수면을 보장하세요. F / Esc 닫기.");
+    else if (!m_night.identity && m_gameMinutes<npc.relation.rejectedUntil)
+        m_systemMessages.Push(L"[밤친구] 거절 후 2게임시간이 지나면 다시 제안할 수 있습니다. F / Esc 닫기.");
+    else if (options)
+        m_systemMessages.Push(L"[대화] 표시된 숫자키 또는 버튼으로 선택합니다. F / Esc 닫기.");
+    else
+        m_systemMessages.Push(L"[대화] F / Esc 닫기.");
+}
+
 bool PrototypeWorld::NightCommand(int command)
 {
     CaveExplorer *npc=nullptr;
     for (auto &entry:m_caveExplorers) if (entry.profile.actor==m_dialogueNpc) npc=&entry;
     if (!npc || npc->hp<=0 || npc->hostile || !CanTalkTo(npc->profile)) return false;
+    if (!(NightDialogueOptions(*npc) & ChoiceBit(command))) return true;
     if (command==1 && m_night.identity!=npc->profile.identity)
     {
-        if (m_night.identity) { m_dialogueText=L"이미 밤친구가 있습니다."; return true; }
         auto &r=npc->relation;
-        if (m_nightConfirm!=1)
-        { m_nightConfirm=1; m_dialogueText=L"각자 두 번 수면하면 계약 종료 · 한 번에 2시간씩 교대.\n전리품은 나누지 않습니다. [1] 다시 누르면 제안합니다."; return true; }
-        m_nightConfirm=0;
-        if (m_gameMinutes<r.rejectedUntil)
-        { m_dialogueText=L"조금 더 생각할 시간이 필요합니다. 거절 후 두 시간이 지나면 다시 제안하세요."; return true; }
+        if (m_nightDialogueStep!=NightDialogueStep::ConfirmProposal)
+        {
+            m_nightDialogueStep=NightDialogueStep::ConfirmProposal;
+            m_dialogueText=L"두 시간씩 번갈아 경계하지. 서로 두 번씩 자면 헤어지는 걸세.";
+            m_systemMessages.Push(L"[밤친구] 전리품은 각자 챙깁니다. 제안하려면 1번 또는 확인 버튼을 누르세요.");
+            return true;
+        }
+        m_nightDialogueStep=NightDialogueStep::Choices;
         r.lastScore=NightCompanion::Acceptance(r.affection,r.trust,PersonalityBonus(npc->profile.personality),
             npc->stamina.Ratio(npc->stats.MaxStamina()),r.malicious);
         if (NightDanger() || m_caveProtection>0 || m_playerAttackTime>0 || m_playerHitTime>0 ||
             (!npc->stamina.CanMove(npc->stats.MaxStamina()) && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
-        { m_dialogueText=L"지금은 전투/보호/탈진 상태입니다. 상태를 정비한 뒤 다시 이야기합시다."; return true; }
+        { m_systemMessages.Push(L"[밤친구] 전투, 진입 보호 또는 탈진 상태에서는 계약할 수 없습니다."); return true; }
         if (!NightCompanion::Accepted(r.affection,r.trust,r.lastScore))
         { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=L"지금은 자네에게 등을 맡기기 어렵겠네. 이번 제안은 거절하겠어.";
-          NightEventLog(L"밤친구 제안 거절",npc->profile.identity); return true; }
+          NightEventLog(L"밤친구 제안 거절",npc->profile.identity);
+          NightDialogueHelp(*npc); return true; }
         m_night={}; m_night.identity=npc->profile.identity;
         ++r.contracts; npc->waitingProtected=false; npc->returning=false; npc->routeAfter=0;
         m_nightForceSleep=false; m_nightThreat=false;
-        m_dialogueText=L"좋아. 각자 두 번 잘 때까지 서로 지켜주지. 쉴 장소로 가서 다시 이야기하자.\n[2] 내가 먼저 수면 · [3] 내가 먼저 경계 · [4] 종료";
+        m_nightDialogueStep=NightDialogueStep::Accepted;
+        m_dialogueText=L"좋아. 서로 등을 맡기는 거다. 쉴 자리를 찾고 다시 이야기하지.";
         NightEventLog(L"각자 두 번 수면하는 밤친구 계약 체결"); return true;
     }
     if (npc->profile.identity!=m_night.identity) return true;
     if (command==1) { StopNightRest(L"대화로 공동 휴식을 중단했습니다."); return true; }
     if (command==2 || command==3)
     {
-        if (m_night.awaitingAgreement && command==2)
-        { m_dialogueText=L"먼저 경계를 마저 지켜주게. [3]을 누르면 내가 남은 시간 동안 자는 것으로 다시 합의하겠네."; return true; }
         BeginNightRest(command==2,true); return true;
     }
     if (command==4)
     {
-        if (m_night.rest || m_nightThreat || npc->sleepBlend>.05f || m_playerSleepBlend>.05f)
-        { m_dialogueText=L"휴식/전투를 마치고 깨어 있을 때 계약을 끝낼 수 있습니다."; return true; }
-        if (m_nightConfirm!=4) { m_nightConfirm=4; m_dialogueText=L"계약을 끝낼까요? [4] 다시 눌러 확인합니다."; return true; }
+        if (m_nightDialogueStep!=NightDialogueStep::ConfirmEnd)
+        {
+            m_nightDialogueStep=NightDialogueStep::ConfirmEnd;
+            m_dialogueText=L"여기서 각자 갈 길을 가겠다는 건가?";
+            m_systemMessages.Push(L"[밤친구] 계약을 끝내려면 4번 또는 확인 버튼을 누르세요.");
+            return true;
+        }
         EndNightContract(L"합의하여 계약을 종료했습니다."); CloseNpcDialogue(); return true;
     }
     return true;
@@ -461,15 +510,15 @@ bool PrototypeWorld::NightDialogueKey(unsigned char key)
         if (!npc) return true;
         if (key=='5')
         { npc->relation.affection=50; npc->relation.trust=70; npc->relation.rejectedUntil=-1;
-          m_dialogueText=L"[검사 전용] 호감 50 / 신뢰 70. [1] 두 번으로 정상 제안 흐름을 확인하세요."; }
+          m_systemMessages.Push(L"[검사 전용] 호감 50 / 신뢰 70. 1번으로 제안을 진행하세요."); }
         if (key=='6' && npc->profile.identity==m_night.identity)
         { m_night.betrayalRolled=m_night.betrayalPending=true; m_night.betrayalDue=m_gameMinutes+1.;
-          m_dialogueText=L"[검사 전용] 다음 플레이어 수면 때 배신합니다. [2]로 휴식 시작."; }
+          m_systemMessages.Push(L"[검사 전용] 다음 플레이어 수면 때 배신합니다. 먼저 수면을 선택하세요."); }
         if (key=='7' && npc->profile.identity==m_night.identity)
         { m_night.playerTurns=m_night.npcTurns=NightCompanion::SleepTurns; m_night.expired=true;
           m_night.phase=NightCompanion::Phase::Swap; npc->stamina.Wake();
           WakePlayer(L"검사 전용 수면 완료");
-          m_dialogueText=L"[검사 전용] 양쪽 수면 횟수 완료. 안전하게 기상한 뒤 계약을 종료합니다."; }
+          m_systemMessages.Push(L"[검사 전용] 양쪽 수면 완료. 안전하게 기상한 뒤 계약을 종료합니다."); }
         NightEventLog(L"검사 옵션에서 관계/예약을 변경했습니다.",npc->profile.identity);
         return true;
     }
@@ -479,30 +528,39 @@ bool PrototypeWorld::NightDialogueKey(unsigned char key)
 bool PrototypeWorld::NightDialogueClick(int x,int y)
 {
     if (!m_crystalCave || !m_dialogueNpc) return false;
+    const auto npc=std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),
+        [&](const CaveExplorer &entry) { return entry.profile.actor==m_dialogueNpc; });
+    if (npc==m_caveExplorers.end()) return true;
+    const unsigned options=NightDialogueOptions(*npc);
     const float u=(std::min)(m_renderer.Width()/1280.f,m_renderer.Height()/800.f);
-    const float top=m_renderer.Height()-310*u+112*u;
-    if (y>=top && y<top+26*u)
-        for (int i=0;i<4;++i)
-            if (x>=(40+i*240)*u && x<(40+i*240+228)*u) { NightCommand(i+1); break; }
+    const float panelY=m_renderer.Height()-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*u;
+    int slot=0;
+    for (int command=1;command<=4;++command)
+        if ((options & ChoiceBit(command)) && NightChoiceRect(u,panelY,slot++).Contains(x,y))
+        { NightCommand(command); break; }
     return true;
 }
 void PrototypeWorld::DrawNightDialogue(float u,float y)
 {
-    if (m_nightTestMode)
-        m_renderer.Text(40*u,y-22*u,L"검사 모드: 5 수락 조건 · 6 배신 예약 · 7 수면 횟수 완료",{1,.55f,.35f,1},13*u,900*u);
-    const wchar_t *labels[]={L"1 제안/휴식 중단",L"2 먼저 수면",L"3 먼저 경계",L"4 계약 종료"};
-    m_renderer.Text(40*u,y+92*u,L"숫자키 또는 버튼 선택 · F 다음 대사 · Esc 닫기",{.7f,.8f,.8f,1},11*u,900*u);
-    const auto *npc=NightPartner();
-    const bool mine=npc && npc->profile.actor==m_dialogueNpc;
-    for (int i=0;i<4;++i)
+    const auto npc=std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),
+        [&](const CaveExplorer &entry) { return entry.profile.actor==m_dialogueNpc; });
+    if (npc==m_caveExplorers.end()) return;
+    const unsigned options=NightDialogueOptions(*npc);
+    const wchar_t *labels[]={
+        m_night.rest ? L"1 휴식 중단" : m_nightDialogueStep==NightDialogueStep::ConfirmProposal ? L"1 제안 확인" : L"1 밤친구 제안",
+        L"2 먼저 수면", m_night.awaitingAgreement ? L"3 수면 보장 약속" : L"3 먼저 경계",
+        m_nightDialogueStep==NightDialogueStep::ConfirmEnd ? L"4 종료 확인" : L"4 계약 종료"};
+    int slot=0;
+    for (int command=1;command<=4;++command)
     {
-        const float x=(40+i*240)*u,top=y+112*u;
-        const bool hover=m_pointerValid && m_pointerX>=x && m_pointerX<x+228*u && m_pointerY>=top && m_pointerY<top+26*u;
-        const bool disabled=i>0 && !mine;
-        const auto asset=disabled ? UiAssets::Asset::ui_button_disabled : hover && m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed :
+        if (!(options & ChoiceBit(command))) continue;
+        const auto rect=NightChoiceRect(u,y,slot++);
+        const bool hover=m_pointerValid && rect.Contains(m_pointerX,m_pointerY);
+        const auto asset=hover && m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed :
             hover ? UiAssets::Asset::ui_button_hover : UiAssets::Asset::ui_button_normal;
-        UiAssets::Draw(m_renderer,asset,x,top,228*u,26*u,u);
-        m_renderer.Text(x+8*u,top+3*u,labels[i],{1,.85f,.6f,1},13*u,212*u);
+        if (!UiAssets::Draw(m_renderer,asset,rect.x,rect.y,rect.w,rect.h,u))
+            m_renderer.Rect(rect.x,rect.y,rect.w,rect.h,{.12f,.15f,.18f,1});
+        m_renderer.Text(rect.x+14*u,rect.y+6*u,labels[command-1],{1,.85f,.6f,1},13*u,rect.w-28*u);
     }
 }
 void PrototypeWorld::DrawNightHud()

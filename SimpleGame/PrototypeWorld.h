@@ -537,7 +537,8 @@ private:
     V m_nightPlayerBed{}, m_nightNpcBed{};
     bool m_nightThreat = false, m_nightForceSleep = false;
     float m_nightSenseAfter = 0, m_nightPathAfter = 0;
-    int m_nightConfirm = 0;
+    enum class NightDialogueStep { Choices, ConfirmProposal, ConfirmEnd, Accepted };
+    NightDialogueStep m_nightDialogueStep = NightDialogueStep::Choices;
     float m_nightForceUntil = 0;
     bool m_nightTestMode = false;
     CaveExplorer *NightPartner();
@@ -560,6 +561,8 @@ private:
     bool NightCommand(int command);
     bool NightDialogueKey(unsigned char key);
     bool NightDialogueClick(int x, int y);
+    unsigned NightDialogueOptions(const CaveExplorer &npc) const;
+    void NightDialogueHelp(const CaveExplorer &npc);
     void DrawNightDialogue(float u, float y);
     void DrawNightHud();
     void BeginNightRest(bool playerFirst, bool agreed = false);

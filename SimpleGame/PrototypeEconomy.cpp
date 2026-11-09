@@ -56,7 +56,6 @@ bool PrototypeWorld::NearExchange() const
 void PrototypeWorld::UpdateEconomy(float dt)
 {
     m_systemMessages.Update(dt);
-
     if (m_townService != TownService::None && !TownServiceAvailable())
         CloseNpcDialogue();
 
@@ -147,6 +146,14 @@ std::vector<PrototypeWorld::UiItem> PrototypeWorld::InventoryItems() const
 
 bool PrototypeWorld::EconomyScroll(int direction)
 {
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const float u = (std::min)(w / 1280.f, h / 800.f);
+    if (m_pointerValid && m_pointerX >= InteractionHud::LogX*u && m_pointerX < w-InteractionHud::LogX*u &&
+        m_pointerY >= h-(InteractionHud::LogBottom+InteractionHud::LogHeight)*u && m_pointerY < h-InteractionHud::LogBottom*u)
+    {
+        m_systemMessages.Scroll(direction);
+        return true;
+    }
     if (!m_inventoryOpen && m_townService == TownService::None)
         return false;
     const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(),
@@ -660,26 +667,27 @@ void PrototypeWorld::DrawSystemMessages()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
-    const float x = 20 * u, y = h - 126 * u;
-    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_message_log_panel,x,y,w-40*u,110*u,u))
-        m_renderer.Rect(x,y,w-40*u,110*u,{.035f,.045f,.06f,.91f});
-    m_renderer.Text(x + 12 * u, y + 12 * u, L"시스템 메시지", {.65f, .72f, .73f, 1}, 12 * u, 160 * u);
-    size_t row = 0;
+    const float x = InteractionHud::LogX*u, y = h-(InteractionHud::LogBottom+InteractionHud::LogHeight)*u;
+    const float width = w-2*x, height = InteractionHud::LogHeight*u;
+    if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_message_log_panel,x,y,width,height,u))
+        m_renderer.Rect(x,y,width,height,{.035f,.045f,.06f,.91f});
+    const auto &messages = m_systemMessages.Messages();
+    const size_t first = m_systemMessages.FirstVisible();
+    const size_t end = (std::min)(messages.size(),first+SystemMessageLog::VisibleRows);
+    m_renderer.Text(x+22*u,y+23*u,end < messages.size() ? L"시스템 메시지 · 이전 기록 · 휠" :
+        L"시스템 메시지 · 휠로 기록 보기",{.65f,.72f,.73f,1},11*u,width-44*u);
 
-    for (const auto &message : m_systemMessages.Messages())
+    for (size_t i=first;i<end;++i)
     {
-        const float alpha = (std::clamp)((SystemMessageLog::Lifetime - message.age) / 2.f, 0.f, 1.f);
-        Color color = {.84f, .87f, .88f, alpha};
+        const auto &message=messages[i];
+        Color color = {.84f, .87f, .88f, 1};
         if (message.kind == SystemMessageKind::Gain)
-            color = {.57f, .88f, .65f, alpha};
+            color = {.57f, .88f, .65f, 1};
         else if (message.kind == SystemMessageKind::Loss)
-            color = {.95f, .74f, .43f, alpha};
+            color = {.95f, .74f, .43f, 1};
         else if (message.kind == SystemMessageKind::Status)
-            color = {1, .47f, .44f, alpha};
+            color = {1, .47f, .44f, 1};
 
-        if (row == 0 && (message.kind == SystemMessageKind::Gain || message.kind == SystemMessageKind::Status))
-            m_renderer.Rect(x+10*u,y+29*u,w-60*u,14*u,{.22f,.17f,.10f,alpha*.35f});
-        m_renderer.Text(x + 12 * u, y + (30 + row * 14) * u, message.text, color, 12 * u, w - 64 * u);
-        ++row;
+        m_renderer.Text(x+22*u,y+(36+(i-first)*13)*u,message.text,color,11*u,width-44*u);
     }
 }

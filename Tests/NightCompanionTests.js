@@ -84,7 +84,7 @@ const beginRest=body(cpp,'void PrototypeWorld::BeginNightRest(');
 assert.ok(beginRest.indexOf('m_night.awaitingAgreement && !agreed')<beginRest.indexOf('m_night.rest=true'));
 assert.ok(beginRest.indexOf('m_night.awaitingAgreement=false')>beginRest.indexOf('if (!found)'));
 assert.ok(!body(cpp,'bool PrototypeWorld::NightSleepKey(').includes('m_night.slept=0'));
-assert.ok(cpp.includes('m_night.awaitingAgreement && command==2')&&cpp.includes('BeginNightRest(command==2,true)'));
+assert.ok(cpp.includes('m_night.slept>0 || m_night.awaitingAgreement')&&cpp.includes('BeginNightRest(command==2,true)'));
 assert.ok(pursuit.indexOf('m_caveLayout.ClearSight')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
@@ -118,8 +118,12 @@ for(const text of ['m_caveExplorerMemory.find','npc=saved->second','npc.profile.
  'NpcRace::Barbarian','NpcPersonality::Loyal','seed%100<10','npc.waitingProtected && !npc.hostile','PlayerSleep::Ease(npc.sleepBlend)'])
  assert.ok(population.includes(text),text);
 assert.ok(hit.includes('NightSleepKey()')&&hit.includes('if (shared) m_night.ambushPending=false'));
-assert.ok(body(cpp,'void PrototypeWorld::DrawNightDialogue(').includes('240'));
-assert.ok(body(cpp,'bool PrototypeWorld::NightDialogueClick(').includes('240'),'same hit-test spacing');
+for(const signature of ['void PrototypeWorld::DrawNightDialogue(','bool PrototypeWorld::NightDialogueClick(']) {
+ const dialogue=body(cpp,signature);
+ assert.ok(dialogue.includes('NightDialogueOptions(*npc)') && dialogue.includes('NightChoiceRect(') && dialogue.includes('slot++'),
+   'drawing and hit testing share the available choices and compacted slots');
+}
+assert.ok(body(cpp,'bool PrototypeWorld::NightCommand(').includes('NightDialogueOptions(*npc) & ChoiceBit(command)'));
 for(const path of ['SimpleGame/NightCompanion.h','SimpleGame/PrototypeNightCompanion.cpp','SimpleGame/PrototypeCavePopulation.cpp',
  'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeCrystalCave.cpp','SimpleGame/PrototypeMonitor.cpp']) {
  const stripped=read(path).replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?:u8|[LuU])?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');
