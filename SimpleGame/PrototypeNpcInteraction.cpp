@@ -10,6 +10,21 @@ namespace
 {
 constexpr float TalkDistance = 3.5f;
 
+struct SpeechVariants
+{
+    const wchar_t *common;
+    const wchar_t *soft;
+    const wchar_t *barbarian;
+    const wchar_t *softBarbarian;
+};
+
+const wchar_t *Speech(const NpcState &npc, SpeechVariants lines)
+{
+    if (npc.race == NpcRace::Barbarian)
+        return npc.female ? lines.softBarbarian : lines.barbarian;
+    return npc.female ? lines.soft : lines.common;
+}
+
 std::wstring Profile(const NpcState &npc)
 {
     std::wstring text = npc.name + L" · " + NpcAncestryName(npc.appearance) + L" · " +
@@ -27,26 +42,40 @@ std::wstring Profile(const NpcState &npc)
 std::wstring Greeting(const NpcState &npc)
 {
     if (npc.occupation == NpcOccupation::Alchemist)
-        return NpcOccupationDetails(npc.occupation).information;
+        return Speech(npc, {L"재료를 살피고 있었네. 무슨 일인가?", L"재료를 살피고 있었어. 무슨 일이야?",
+                            L"재료 좀 보고 있었다. 무슨 일이냐?", L"재료 좀 보고 있었어. 무슨 일이야?"});
     if (npc.waiting)
-        return L"잠깐 돌아갈 길을 살펴보고 있습니다.";
+        return Speech(npc, {L"잠깐 돌아갈 길을 보고 있었네.", L"잠깐 돌아갈 길을 보고 있었어.",
+                            L"어디로 돌아갈지 보고 있었다.", L"잠깐 길을 보고 있었어."});
 
     if (npc.activity == NpcActivity::Chatting)
-        return L"이웃과 이야기를 나누고 있었습니다. 무슨 일이신가요?";
+        return Speech(npc, {L"이웃과 얘기하던 참이네. 무슨 일인가?", L"이웃과 얘기하던 참이야. 무슨 일이야?",
+                            L"이웃과 얘기 좀 하고 있었다. 무슨 일이냐?", L"이웃과 얘기하던 참이야. 무슨 일이야?"});
 
     if (npc.activity == NpcActivity::Browsing)
-        return std::wstring(L"지금은 ") + NpcVisitName(npc.visiting) + L" 중입니다.";
+        return Speech(npc, {L"잠깐 둘러보던 참이네.", L"잠깐 둘러보고 있었어.",
+                            L"뭐가 있나 보고 있었다.", L"뭐가 있나 잠깐 보고 있었어."});
 
     if (npc.activity == NpcActivity::Travelling)
-        return L"지금 이동 중입니다. 무슨 일이신가요?";
+        return Speech(npc, {L"지나가던 길이네. 무슨 일인가?", L"지나가던 길이야. 무슨 일이야?",
+                            L"가는 길이다. 할 말 있냐?", L"지나가던 길이야. 할 말 있으면 해."});
 
     if (npc.activity == NpcActivity::Rest)
-        return L"잠깐 쉬는 중입니다. 당신도 숨을 돌리고 가세요.";
+        return Speech(npc, {L"숨을 돌리던 참이네. 자네도 쉬어 가게.", L"잠깐 쉬고 있었어. 너도 좀 쉬어 가.",
+                            L"하하, 너도 좀 쉬어! 쉬어야 또 뛰지.", L"너도 앉아. 숨 좀 돌리고 가자."});
 
     if (npc.activity == NpcActivity::Work)
-        return std::wstring(L"지금은 ") + NpcOccupationDetails(npc.occupation).workAction + L" 중입니다. 무슨 일이신가요?";
+    {
+        if (npc.occupation == NpcOccupation::Merchant)
+            return npc.female ? L"찾는 게 있으면 말해 줘. 같이 찾아보자." : L"뭘 찾고 있나? 천천히 둘러보게.";
+        if (npc.occupation == NpcOccupation::Blacksmith)
+            return npc.female ? L"손볼 장비가 있으면 보여 줘. 어디가 상했는지 볼게." : L"손볼 장비가 있나? 이리 가져와 보게.";
+        return Speech(npc, {L"일하던 참이네. 뭘 도와주면 되겠나?", L"일하던 참이야. 뭘 도와줄까?",
+                            L"일 좀 하고 있었다. 뭐가 필요하냐?", L"일하고 있었어. 뭐가 필요해?"});
+    }
 
-    return L"안녕하세요. 이 동네에는 처음 오셨나요?";
+    return Speech(npc, {L"반갑네. 이 동네엔 처음인가?", L"반가워. 이 동네엔 처음이야?",
+                        L"하하, 처음 보는 얼굴이군! 처음 왔냐?", L"반가워! 이 동네엔 처음 왔어?"});
 }
 
 std::wstring Information(const NpcState &npc)
@@ -73,17 +102,63 @@ std::wstring Information(const NpcState &npc)
     return text.str();
 }
 
-std::wstring CaveGreeting(const NpcState &npc)
+const wchar_t *CaveGreeting(const NpcState &npc)
 {
     switch (npc.personality)
     {
-    case NpcPersonality::Bold: return L"하하! 여기서 만나다니 반갑군. 잠깐 쉬었다 가게.";
-    case NpcPersonality::Loyal: return L"함께할 동료를 기다리고 있네. 자네도 무사히 돌아오게.";
-    case NpcPersonality::Proud: return L"내 실력이 궁금한가? 지금은 잠깐 쉬고 있는 중이다.";
-    case NpcPersonality::Practical: return L"다음 탐사를 준비하고 있습니다. 장비를 점검할 시간도 필요하죠.";
-    default: return L"여기서 잠깐 쉬고 있습니다. 주변은 살펴보고 오셨나요?";
+    case NpcPersonality::Bold:
+        return Speech(npc, {L"이런 데서 사람을 다 만나는군. 잠깐 쉬어 가게.", L"이런 데서 만나니 반갑네. 잠깐 쉬어 가.",
+                            L"하하! 여기서 사람을 다 만나네. 이리 와서 좀 쉬어!", L"반갑다! 이리 와. 잠깐 쉬었다 가."});
+    case NpcPersonality::Loyal:
+        return Speech(npc, {L"함께 갈 동료를 기다리고 있네. 자네도 무사히 돌아가게.", L"같이 갈 동료를 기다리고 있어. 너도 무사히 돌아가.",
+                            L"같이 갈 녀석을 기다리고 있다. 너도 무사히 돌아가라!", L"같이 갈 동료를 기다려. 너도 몸 성히 돌아가."});
+    case NpcPersonality::Proud:
+        return Speech(npc, {L"이 정도 미궁쯤이야. 잠깐 숨을 고르는 것뿐일세.", L"이 정도는 거뜬해. 잠깐 숨만 돌리는 거야.",
+                            L"이 정도로 지칠 내가 아니다! 숨만 좀 돌리고 있어.", L"이 정도야 거뜬하지. 숨만 좀 돌리고 있어."});
+    case NpcPersonality::Practical:
+        return Speech(npc, {L"장비를 점검하던 참이네. 안쪽으로 가기 전에 손봐 둬야지.", L"장비를 살피던 참이야. 안쪽으로 가기 전에 손봐 두려고.",
+                            L"장비를 손보고 있다. 안쪽에서도 한바탕 싸워야지!", L"안으로 더 들어가기 전에 장비를 손보고 있어."});
+    default:
+        return Speech(npc, {L"여기서 잠깐 숨을 돌리고 있네. 오는 길에 별일은 없었나?", L"여기서 잠깐 쉬고 있었어. 오는 길은 괜찮았어?",
+                            L"잠깐 쉬는 중이다. 오는 길에 뭐라도 만났냐?", L"잠깐 쉬고 있었어. 오는 길에 뭐라도 만났어?"});
     }
 }
+}
+
+const wchar_t *PrototypeWorld::NightSpeech(const NpcState &npc, NightLine line)
+{
+    switch (line)
+    {
+    case NightLine::Reassurance:
+        return Speech(npc, {L"이번에는 내 몫의 잠을 끝까지 지켜 주게.", L"이번엔 내 몫의 잠을 끝까지 지켜 줘.",
+                            L"이번엔 내 몫의 잠을 끝까지 지켜라. 약속해!", L"이번엔 내가 다 잘 때까지 꼭 지켜 줘."});
+    case NightLine::Resting:
+        return Speech(npc, {L"아직 교대할 때가 아닐세.", L"아직 교대할 때가 아니야. 조금만 더 기다려 줘.",
+                            L"아직 교대할 때가 아니다. 조금 더 버텨!", L"아직 교대할 때가 아니야. 조금만 더 버티자."});
+    case NightLine::RestOffer:
+        return Speech(npc, {L"여기서 한숨 돌릴까?", L"여기서 잠깐 눈 좀 붙일까?",
+                            L"좋아! 여기서 한숨 자고 가자.", L"여기서 한숨 자고 갈까?"});
+    case NightLine::RefusalCooldown:
+        return Speech(npc, {L"아직 자네에게 등을 맡길 마음은 없네.", L"아직은 네게 등을 맡기기 어려워.",
+                            L"아직 네게 등을 맡길 생각은 없다.", L"아직은 네게 등을 맡길 마음이 없어."});
+    case NightLine::ProposalTerms:
+        return Speech(npc, {L"두 시간씩 번갈아 경계하지. 서로 두 번씩 자면 헤어지는 걸세.",
+                            L"두 시간씩 번갈아 망을 보자. 우리 둘 다 두 번씩 자고 나면 각자 가는 거야.",
+                            L"두 시간씩 돌아가며 망을 봐! 둘 다 두 번씩 자면 각자 간다.",
+                            L"두 시간씩 번갈아 망을 보자. 둘 다 두 번씩 자고 나면 각자 가면 돼."});
+    case NightLine::Refused:
+        return Speech(npc, {L"지금은 자네에게 등을 맡기기 어렵겠네. 이번엔 사양하지.", L"미안해. 지금은 네게 등을 맡기기 어려워.",
+                            L"싫다. 지금은 네게 등을 맡길 수 없어.", L"이번엔 어려워. 아직 네게 등을 맡길 수 없어."});
+    case NightLine::Accepted:
+        return Speech(npc, {L"좋네. 서로 등을 맡기는 걸세. 쉴 자리를 찾고 다시 얘기하지.",
+                            L"좋아. 서로 잘 지켜 주자. 쉴 자리를 찾으면 얘기해 줘.",
+                            L"좋다! 내 차례엔 내가 확실히 지켜 주마. 먼저 쉴 곳을 찾아라.",
+                            L"좋아. 내 차례엔 확실히 지켜 줄게. 쉴 자리를 찾으면 불러."});
+    case NightLine::ConfirmEnd:
+        return Speech(npc, {L"여기서 각자 갈 길을 가겠다는 건가?", L"그럼 여기서 헤어지는 거야?",
+                            L"여기서 끝내자고? 정말이냐?", L"여기서 각자 갈까? 네가 원한다면 그렇게 하자."});
+    }
+    return L"";
 }
 
 bool PrototypeWorld::CanTalkTo(const NpcState &npc) const
@@ -204,10 +279,10 @@ void PrototypeWorld::InteractNpc()
             m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
                 explorer->relation.trust>=60 ? L"신뢰" : explorer->relation.affection>=20 ? L"우호" : L"보통");
             if (explorer->profile.identity==m_night.identity)
-                m_dialogueText=m_night.awaitingAgreement ? L"이번에는 내 수면 시간을 확실히 보장해 주게." :
-                    m_night.rest ? L"아직 교대가 끝나지 않았네." : L"여기서 한숨 돌릴까?";
+                m_dialogueText=NightSpeech(explorer->profile, m_night.awaitingAgreement ? NightLine::Reassurance :
+                    m_night.rest ? NightLine::Resting : NightLine::RestOffer);
             else if (m_gameMinutes<explorer->relation.rejectedUntil)
-                m_dialogueText=L"아직 자네에게 등을 맡길 마음은 없네.";
+                m_dialogueText=NightSpeech(explorer->profile, NightLine::RefusalCooldown);
             else
                 m_dialogueText=CaveGreeting(explorer->profile);
             NightDialogueHelp(*explorer);
@@ -308,10 +383,11 @@ void PrototypeWorld::DrawInteractionHud()
         const float y = h-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*u;
         if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_dialogue_panel,x,y,w-2*x,InteractionHud::DialogueHeight*u,u))
             m_renderer.Rect(x,y,w-2*x,InteractionHud::DialogueHeight*u,{.035f,.045f,.06f,.97f});
-        m_renderer.Text(inset,y+35*u,m_dialogueRole,{1,.8f,.45f,1},17*u,w-2*inset);
+        const std::wstring role = !m_crystalCave && m_dialoguePage ? L"인물 정보 · " + m_dialogueRole : m_dialogueRole;
+        m_renderer.Text(inset,y+35*u,role,{1,.8f,.45f,1},17*u,w-2*inset);
         m_renderer.Text(inset,y+60*u,m_dialogueText,{.95f,.93f,.86f,1},16*u,w-2*inset);
         if (m_crystalCave) DrawNightDialogue(u,y);
-        else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 대화 종료" : L"F 다음 대사 · Esc 닫기",
+        else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 닫기" : L"F 인물 정보 · Esc 닫기",
                              {.7f,.8f,.8f,1},13*u,w-2*inset);
     }
     else if (CanEnterDimensionPortal())

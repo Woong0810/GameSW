@@ -460,7 +460,7 @@ bool PrototypeWorld::NightCommand(int command)
         if (m_nightDialogueStep!=NightDialogueStep::ConfirmProposal)
         {
             m_nightDialogueStep=NightDialogueStep::ConfirmProposal;
-            m_dialogueText=L"두 시간씩 번갈아 경계하지. 서로 두 번씩 자면 헤어지는 걸세.";
+            m_dialogueText=NightSpeech(npc->profile, NightLine::ProposalTerms);
             m_systemMessages.Push(L"[밤친구] 전리품은 각자 챙깁니다. 제안하려면 1번 또는 확인 버튼을 누르세요.");
             return true;
         }
@@ -471,14 +471,14 @@ bool PrototypeWorld::NightCommand(int command)
             (!npc->stamina.CanMove(npc->stats.MaxStamina()) && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
         { m_systemMessages.Push(L"[밤친구] 전투, 진입 보호 또는 탈진 상태에서는 계약할 수 없습니다."); return true; }
         if (!NightCompanion::Accepted(r.affection,r.trust,r.lastScore))
-        { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=L"지금은 자네에게 등을 맡기기 어렵겠네. 이번 제안은 거절하겠어.";
+        { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=NightSpeech(npc->profile, NightLine::Refused);
           NightEventLog(L"밤친구 제안 거절",npc->profile.identity);
           NightDialogueHelp(*npc); return true; }
         m_night={}; m_night.identity=npc->profile.identity;
         ++r.contracts; npc->waitingProtected=false; npc->returning=false; npc->routeAfter=0;
         m_nightForceSleep=false; m_nightThreat=false;
         m_nightDialogueStep=NightDialogueStep::Accepted;
-        m_dialogueText=L"좋아. 서로 등을 맡기는 거다. 쉴 자리를 찾고 다시 이야기하지.";
+        m_dialogueText=NightSpeech(npc->profile, NightLine::Accepted);
         NightEventLog(L"각자 두 번 수면하는 밤친구 계약 체결"); return true;
     }
     if (npc->profile.identity!=m_night.identity) return true;
@@ -492,7 +492,7 @@ bool PrototypeWorld::NightCommand(int command)
         if (m_nightDialogueStep!=NightDialogueStep::ConfirmEnd)
         {
             m_nightDialogueStep=NightDialogueStep::ConfirmEnd;
-            m_dialogueText=L"여기서 각자 갈 길을 가겠다는 건가?";
+            m_dialogueText=NightSpeech(npc->profile, NightLine::ConfirmEnd);
             m_systemMessages.Push(L"[밤친구] 계약을 끝내려면 4번 또는 확인 버튼을 누르세요.");
             return true;
         }

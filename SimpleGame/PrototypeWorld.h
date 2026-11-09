@@ -538,6 +538,8 @@ private:
     bool m_nightThreat = false, m_nightForceSleep = false;
     float m_nightSenseAfter = 0, m_nightPathAfter = 0;
     enum class NightDialogueStep { Choices, ConfirmProposal, ConfirmEnd, Accepted };
+    enum class NightLine { Reassurance, Resting, RestOffer, RefusalCooldown, ProposalTerms, Refused, Accepted, ConfirmEnd };
+    static const wchar_t *NightSpeech(const NpcState &npc, NightLine line);
     NightDialogueStep m_nightDialogueStep = NightDialogueStep::Choices;
     float m_nightForceUntil = 0;
     bool m_nightTestMode = false;
