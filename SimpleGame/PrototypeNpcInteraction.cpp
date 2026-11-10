@@ -369,7 +369,7 @@ void PrototypeWorld::DrawInteractionHud()
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
     std::wostringstream speed;
-    speed << L"이동속도 " << std::fixed << std::setprecision(1) << m_playerSpeedMultiplier
+    speed << L"플레이어 이동속도 " << std::fixed << std::setprecision(1) << m_playerSpeedMultiplier
           << L"배 · -/+ 조절 (달리기에도 적용)";
     if (!m_crystalCave)
     {

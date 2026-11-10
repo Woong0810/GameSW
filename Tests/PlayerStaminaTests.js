@@ -36,10 +36,10 @@ class State { constructor(){this.missing=0;this.sleeping=false;this.slept=0;} }
 State.prototype.current=method('double Current(',['maximum']);
 State.prototype.ratio=method('double Ratio(',['maximum']);
 State.prototype.canMove=method('bool CanMove(',['maximum']);
-State.prototype.attack=method('bool TryAttack(',['maximum']);
+State.prototype.attack=method('bool TryAttack(',['maximum','preserveStamina']);
 State.prototype.beginSleep=method('bool BeginSleep(',[]);
 State.prototype.wake=method('bool Wake(',[]);
-State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running']);
+State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running','preserveStamina']);
 State.prototype.initialize=method('void Initialize(',['maximum','ratio']);
 for(const ratio of [.4,.8,0,1,-1,2,NaN]) {
     const npc=new State();npc.beginSleep();npc.initialize(120,ratio);
@@ -96,6 +96,19 @@ const frozen=new State();frozen.attack(100);const frozenBefore={...frozen};
 for(const invalid of [NaN,Infinity,-1,0]) frozen.advance(invalid,true,100,10,true,true);
 frozen.advance(1000,false,100,10,false,false);frozen.advance(1000,true,0,10,false,false);
 assert.deepEqual({...frozen},frozenBefore,'inactive/dead/city/paused caller does not recover or consume');
+const accelerated=new State();
+accelerated.initialize(100,.5);
+accelerated.advance(1440,true,100,10,true,true,true);
+assert.equal(accelerated.attack(100,true),true);
+close(accelerated.current(100),50);
+accelerated.beginSleep();
+accelerated.advance(120,true,100,10,false,false,true);
+close(accelerated.current(100),75);
+close(accelerated.slept,120);
+accelerated.wake();
+accelerated.advance(60,true,100,10,true,true,false);
+close(accelerated.current(100),67.5);
+assert.equal(poor.attack(100,true),false,'test speed retains the attack eligibility check');
 assert.ok(recovery(20)>recovery(10));assert.ok(recovery(-1)>0);assert.ok(Number.isFinite(recovery(NaN)));
 const capacity=new State();capacity.attack(100);close(capacity.current(200),199.7);
 const copy=Object.assign(new State(),capacity);close(copy.current(100),capacity.current(100));
@@ -109,7 +122,8 @@ assert.ok(world.includes('!m_inventory.Stamina().CanMove(m_playerStats.MaxStamin
 assert.ok(world.indexOf('MovePlayer(dx, dz)')<world.indexOf('m_inventory.AdvanceStamina('));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)')<world.indexOf('m_inventory.AdvanceStamina('));
 assert.ok(world.includes('m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor)'));
-assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast)'));
+assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast, CaveClockAccelerated())'));
+assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated())'));
 assert.ok(world.includes('m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale()'));
 assert.ok(inventory.includes('PlayerStamina::State m_stamina') && read('SimpleGame/PlayerInventory.cpp').includes('m_stamina = {}'));
 for(const file of ['PrototypeRavigion.cpp','PrototypeCrystalCave.cpp']) {

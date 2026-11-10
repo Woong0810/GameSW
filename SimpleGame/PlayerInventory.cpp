@@ -146,7 +146,7 @@ bool PlayerInventory::CureGood(TownGoods::Id id)
     return true;
 }
 
-void PlayerInventory::AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp)
+void PlayerInventory::AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp, bool preserveSatiety)
 {
     if (active && hp > 0 && TorchLit() && std::isfinite(gameMinutes) && gameMinutes > 0)
     {
@@ -154,7 +154,8 @@ void PlayerInventory::AdvanceSurvival(double gameMinutes, bool active, int &hp, 
         if (m_torchMinutes == 0)
             m_torchOn = false;
     }
-    m_survival.Advance(gameMinutes, active, hp, maximumHp);
+    if (!preserveSatiety)
+        m_survival.Advance(gameMinutes, active, hp, maximumHp);
 }
 
 bool PlayerInventory::ToggleTorch()

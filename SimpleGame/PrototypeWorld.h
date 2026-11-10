@@ -631,6 +631,7 @@ private:
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
     static constexpr std::array<int, 4> CaveClockRates{1, 5, 20, 60};
+    bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
     void CaveFocus(int view);

@@ -56,14 +56,15 @@ public:
         m_sleeping = false;
         return wasSleeping;
     }
-    bool TryAttack(int maximum)
+    bool TryAttack(int maximum, bool preserveStamina = false)
     {
         if (m_sleeping || Current(maximum) < AttackCost) return false;
-        m_missing += AttackCost;
+        if (!preserveStamina)
+            m_missing += AttackCost;
         return true;
     }
     void Advance(double gameMinutes, bool active, int maximum, float endurance,
-                 bool moving, bool running)
+                 bool moving, bool running, bool preserveStamina = false)
     {
         if (!active || maximum <= 0 || !std::isfinite(gameMinutes) || gameMinutes <= 0)
             return;
@@ -73,7 +74,7 @@ public:
             m_sleptMinutes += gameMinutes;
             m_missing -= gameMinutes * SleepRecoveryPerMinute(endurance);
         }
-        else
+        else if (!preserveStamina)
         {
             const double cost = moving ? (running ? RunCostPerMinute : WalkCostPerMinute) : 0.;
             m_missing += gameMinutes * (cost - RecoveryPerMinute(endurance));

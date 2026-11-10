@@ -228,7 +228,8 @@ void PrototypeWorld::AdvanceNightTime(double minutes)
     if (minutes<=0 || m_npcPaused || m_observing || m_cavePlayerHp<=0) return;
     for (auto &entry:m_caveExplorers)
         if (entry.hp>0 && (entry.profile.identity==m_night.identity || entry.hostile || entry.returning))
-            entry.stamina.Advance(minutes,true,entry.stats.MaxStamina(),entry.stats.endurance,entry.profile.moving,false);
+            entry.stamina.Advance(minutes,true,entry.stats.MaxStamina(),entry.stats.endurance,
+                                  entry.profile.moving,false,CaveClockAccelerated());
     auto *npc=NightPartner();
     if (!npc) return;
     const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
@@ -750,11 +751,12 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
             continue;
         }
-        if (combat && (!npc.hostile || seesPlayer) && Separation(target.x,target.z,npc.position.x,npc.position.z)<=1.65f && npc.stamina.TryAttack(npc.stats.MaxStamina()))
+        if (combat && (!npc.hostile || seesPlayer) && Separation(target.x,target.z,npc.position.x,npc.position.z)<=1.65f &&
+            npc.stamina.TryAttack(npc.stats.MaxStamina(),CaveClockAccelerated()))
         { npc.attackPhase=1; npc.attackTarget=prey; npc.attackNpc=preyNpc; npc.attackTime=.5f;
           npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
         const V before=npc.position;
-        const float speed=StudyNpcSpeed*m_playerSpeedMultiplier;
+        const float speed=StudyNpcSpeed;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
             npc.profile.moving=MoveNightActor(npc.position,target,speed*dt*m_caveMovementScale,npc.route,npc.waypoint,npc.routeAfter,dt,combat ? 1.3f : .4f);
         if (npc.profile.moving)

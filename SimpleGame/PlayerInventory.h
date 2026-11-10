@@ -71,14 +71,15 @@ public:
     bool TorchLit() const { return m_torchOn && m_torchMinutes > 0; }
     double TorchFuelMinutes() const { return m_torchMinutes; }
     const PlayerSurvival::State &Survival() const { return m_survival; }
-    void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp);
+    void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp, bool preserveSatiety = false);
     const PlayerStamina::State &Stamina() const { return m_stamina; }
-    bool SpendAttackStamina(int maximum) { return m_stamina.TryAttack(maximum); }
+    bool SpendAttackStamina(int maximum, bool preserveStamina = false)
+    { return m_stamina.TryAttack(maximum, preserveStamina); }
     bool BeginSleep() { return m_stamina.BeginSleep(); }
     bool Wake() { return m_stamina.Wake(); }
     void AdvanceStamina(double gameMinutes, bool active, int maximum, float endurance,
-                        bool moving, bool running)
-    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running); }
+                        bool moving, bool running, bool preserveStamina = false)
+    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running, preserveStamina); }
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 

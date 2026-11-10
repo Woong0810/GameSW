@@ -289,7 +289,8 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
 
     // Charge once, only after an actual swing can start. Shield strikes cost the same;
     // passive automatic shield defense has no additional stamina cost.
-    if (m_crystalCave && !m_npcPaused && !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina()))
+    if (m_crystalCave && !m_npcPaused &&
+        !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated()))
     {
         m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 안전한 곳에서 B로 잠을 자세요.", SystemMessageKind::Status);
         return;
@@ -490,7 +491,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const int hpBeforeHunger = m_cavePlayerHp;
     m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,
                                m_crystalCave && !m_observing && ActorActive(m_playerActor),
-                               m_cavePlayerHp, m_playerStats.MaxHp());
+                               m_cavePlayerHp, m_playerStats.MaxHp(), CaveClockAccelerated());
     const auto hungerNow = m_inventory.Survival().Stage();
     if (m_cavePlayerHp < hpBeforeHunger && m_cavePlayerHp<=0)
         WakePlayer(L"굶주림으로 사망했습니다.");
@@ -599,7 +600,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_inventory.AdvanceStamina(m_gameMinutes - gameMinutesBefore,
         m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
-        staminaMoving, fast);
+        staminaMoving, fast, CaveClockAccelerated());
     AdvanceNightTime(m_gameMinutes-gameMinutesBefore);
     if (m_inventory.Stamina().Sleeping() && !m_night.rest &&
         PlayerSleep::TimedOut(m_inventory.Stamina().SleptMinutes()))
