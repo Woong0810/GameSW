@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
+#include <initializer_list>
 #include <sstream>
 
 namespace
@@ -13,7 +14,7 @@ constexpr float TalkDistance = 3.5f;
 struct SpeechVariants
 {
     const wchar_t *common;
-    const wchar_t *soft;
+    const wchar_t *polite;
     const wchar_t *barbarian;
     const wchar_t *softBarbarian;
 };
@@ -22,7 +23,13 @@ const wchar_t *Speech(const NpcState &npc, SpeechVariants lines)
 {
     if (npc.race == NpcRace::Barbarian)
         return npc.female ? lines.softBarbarian : lines.barbarian;
-    return npc.female ? lines.soft : lines.common;
+    return NpcUsesPoliteSpeech(npc) ? lines.polite : lines.common;
+}
+
+const wchar_t *OpeningSpeech(const NpcState &npc, std::initializer_list<SpeechVariants> lines)
+{
+    const size_t index = (npc.identity + npc.greetings) % lines.size();
+    return Speech(npc, lines.begin()[index]);
 }
 
 std::wstring Profile(const NpcState &npc)
@@ -39,43 +46,81 @@ std::wstring Profile(const NpcState &npc)
     return text;
 }
 
-std::wstring Greeting(const NpcState &npc)
+const wchar_t *StreetDisposition(const NpcState &npc)
 {
-    if (npc.occupation == NpcOccupation::Alchemist)
-        return Speech(npc, {L"재료를 살피고 있었네. 무슨 일인가?", L"재료를 살피고 있었어. 무슨 일이야?",
-                            L"재료 좀 보고 있었다. 무슨 일이냐?", L"재료 좀 보고 있었어. 무슨 일이야?"});
-    if (npc.waiting)
-        return Speech(npc, {L"잠깐 돌아갈 길을 보고 있었네.", L"잠깐 돌아갈 길을 보고 있었어.",
-                            L"어디로 돌아갈지 보고 있었다.", L"잠깐 길을 보고 있었어."});
-
-    if (npc.activity == NpcActivity::Chatting)
-        return Speech(npc, {L"이웃과 얘기하던 참이네. 무슨 일인가?", L"이웃과 얘기하던 참이야. 무슨 일이야?",
-                            L"이웃과 얘기 좀 하고 있었다. 무슨 일이냐?", L"이웃과 얘기하던 참이야. 무슨 일이야?"});
-
-    if (npc.activity == NpcActivity::Browsing)
-        return Speech(npc, {L"잠깐 둘러보던 참이네.", L"잠깐 둘러보고 있었어.",
-                            L"뭐가 있나 보고 있었다.", L"뭐가 있나 잠깐 보고 있었어."});
-
-    if (npc.activity == NpcActivity::Travelling)
-        return Speech(npc, {L"지나가던 길이네. 무슨 일인가?", L"지나가던 길이야. 무슨 일이야?",
-                            L"가는 길이다. 할 말 있냐?", L"지나가던 길이야. 할 말 있으면 해."});
-
-    if (npc.activity == NpcActivity::Rest)
-        return Speech(npc, {L"숨을 돌리던 참이네. 자네도 쉬어 가게.", L"잠깐 쉬고 있었어. 너도 좀 쉬어 가.",
-                            L"하하, 너도 좀 쉬어! 쉬어야 또 뛰지.", L"너도 앉아. 숨 좀 돌리고 가자."});
-
-    if (npc.activity == NpcActivity::Work)
+    switch (npc.personality)
     {
-        if (npc.occupation == NpcOccupation::Merchant)
-            return npc.female ? L"찾는 게 있으면 말해 줘. 같이 찾아보자." : L"뭘 찾고 있나? 천천히 둘러보게.";
-        if (npc.occupation == NpcOccupation::Blacksmith)
-            return npc.female ? L"손볼 장비가 있으면 보여 줘. 어디가 상했는지 볼게." : L"손볼 장비가 있나? 이리 가져와 보게.";
-        return Speech(npc, {L"일하던 참이네. 뭘 도와주면 되겠나?", L"일하던 참이야. 뭘 도와줄까?",
-                            L"일 좀 하고 있었다. 뭐가 필요하냐?", L"일하고 있었어. 뭐가 필요해?"});
+    case NpcPersonality::Sociable:
+    case NpcPersonality::Bold:
+        return OpeningSpeech(npc, {
+            {L"반갑네. 무슨 일이 있나?", L"반가워요. 무슨 일로 오셨어요?", L"하하, 나한테 볼일 있어?", L"반갑다! 나한테 할 말 있어?"},
+            {L"반갑네. 어디 가는 길인가?", L"안녕하세요. 어디 가는 길이에요?", L"어디 가는 길이냐? 급한 일 없으면 얘기나 하자!", L"어디 가? 바쁘지 않으면 얘기나 하자."}});
+    case NpcPersonality::Reserved:
+    case NpcPersonality::Cautious:
+    case NpcPersonality::Suspicious:
+        return OpeningSpeech(npc, {
+            {L"나한테 볼일 있나?", L"저한테 볼일 있으세요?", L"나 불렀냐?", L"나한테 볼일 있어?"},
+            {L"흠. 무슨 일인지 먼저 말해 보게.", L"무슨 일인지 먼저 말씀해 주실래요?", L"무슨 일인데? 말해 봐.", L"무슨 일인지 먼저 말해 봐."}});
+    case NpcPersonality::Practical:
+    case NpcPersonality::Meticulous:
+    case NpcPersonality::Frugal:
+        return OpeningSpeech(npc, {
+            {L"길을 찾는 중인가? 어디로 가는지 말해 보게.", L"길 찾으세요? 이 근처라면 알아요.", L"길 찾냐? 근처라면 내가 안다.", L"길 찾고 있어? 이 근처면 알려 줄게."},
+            {L"잠깐이면 괜찮네. 무엇이 궁금한가?", L"잠깐이면 괜찮아요. 뭐가 궁금하세요?", L"지금은 시간 있다. 뭘 알고 싶어?", L"지금은 괜찮아. 뭘 물어보려고?"}});
+    case NpcPersonality::Loyal:
+        return OpeningSpeech(npc, {
+            {L"무슨 일인가? 내가 도울 수 있는 일이면 말하게.", L"무슨 일이세요? 제가 도울 수 있으면 좋겠어요.", L"무슨 일인데? 내가 도울 수 있으면 돕지!", L"무슨 일이야? 도울 일 있으면 말해."},
+            {L"손이 필요한 일인가? 말해 보게.", L"도움이 필요한 일이에요? 들어 볼게요.", L"손이 필요하냐? 얘기해 봐.", L"손이 모자라면 말해. 뭐부터 하면 돼?"}});
+    case NpcPersonality::Proud:
+    case NpcPersonality::Ambitious:
+        return OpeningSpeech(npc, {
+            {L"나를 찾았나? 그래, 용건을 말해 보게.", L"저를 찾으셨어요? 무슨 일인지 들어 볼게요.", L"날 찾았다고? 그래, 용건이 뭐냐?", L"나를 찾았어? 좋아, 무슨 일인데?"},
+            {L"내가 아는 일이라면 바로 답해 주겠네. 무슨 일인가?", L"제가 아는 일이라면 바로 말씀드릴게요. 무슨 일이에요?", L"뭐든 물어봐. 아는 건 바로 말해 준다!", L"물어봐. 내가 아는 건 바로 말해 줄게."}});
+    default:
+        return OpeningSpeech(npc, {
+            {L"무슨 일인가? 이 근처에서 찾는 곳이라도 있나?", L"무슨 일이에요? 이 근처에 찾는 곳이 있어요?", L"뭐 찾는 거냐? 어디 가는데?", L"뭐 찾고 있어? 어디 가는 길이야?"},
+            {L"그래, 듣고 있네. 무슨 얘긴가?", L"네, 듣고 있어요. 무슨 얘기예요?", L"듣고 있다. 하고 싶은 말 해 봐.", L"듣고 있어. 무슨 얘기야?"}});
+    }
+}
+
+const wchar_t *Greeting(const NpcState &npc)
+{
+    switch (npc.occupation)
+    {
+    case NpcOccupation::Merchant:
+        return OpeningSpeech(npc, {
+            {L"찾는 물건이 있나? 천천히 둘러보게.", L"어서 오세요. 찾는 물건 있으세요?", L"뭐 찾냐? 둘러봐!", L"어서 와. 찾는 거 있어?"},
+            {L"둘러보다 궁금한 게 있으면 부르게.", L"천천히 보세요. 궁금한 게 있으면 물어보세요.", L"마음에 드는 게 있으면 집어 봐!", L"천천히 봐. 궁금하면 물어보고."}});
+    case NpcOccupation::Blacksmith:
+        return OpeningSpeech(npc, {
+            {L"어디가 상했나? 장비를 이리 보여 주게.", L"손볼 장비가 있으면 보여 주세요. 상태부터 볼게요.", L"장비 좀 봐 달라고? 이리 줘!", L"어디가 상했어? 이리 보여 줘."},
+            {L"수리가 필요하오? 그럼 장비부터 봅시다.", L"수리 맡기러 오셨어요? 어디가 불편한지 먼저 볼게요.", L"수리하러 왔냐? 어디 보자!", L"수리하러 왔어? 어디 보자."}});
+    case NpcOccupation::Alchemist:
+        return OpeningSpeech(npc, {
+            {L"약재 때문에 왔나? 무슨 일인지 말해 보게.", L"약재 때문에 오셨어요? 무슨 일이세요?", L"약재 때문에 왔냐? 말해 봐.", L"약재 때문에 왔어? 무슨 일인데?"},
+            {L"공방에 볼일이 있나?", L"공방에 볼일이 있으세요? 어떤 일로 오셨어요?", L"공방엔 무슨 일로 왔어?", L"공방에 볼일 있어? 무슨 일이야?"}});
+    case NpcOccupation::Innkeeper:
+        return OpeningSpeech(npc, {
+            {L"여관을 찾았나? 여기 맞네.", L"여관 찾으셨어요? 여기 맞아요.", L"여관 찾냐? 여기다!", L"여관 찾았어? 여기 맞아."},
+            {L"여관에 무슨 볼일인가? 들어 보겠네.", L"여관에 무슨 일이세요? 말씀해 보세요.", L"여관엔 무슨 일로 왔어?", L"무슨 일로 왔어? 얘기해 봐."}});
+    default:
+        break;
     }
 
-    return Speech(npc, {L"반갑네. 이 동네엔 처음인가?", L"반가워. 이 동네엔 처음이야?",
-                        L"하하, 처음 보는 얼굴이군! 처음 왔냐?", L"반가워! 이 동네엔 처음 왔어?"});
+    if (npc.socialPartner)
+        return Speech(npc, {L"아, 나를 부른 건가?", L"아, 저 부르셨어요?",
+                            L"어, 나 불렀냐?", L"어, 나 불렀어?"});
+    if (npc.activity == NpcActivity::Work)
+        return OpeningSpeech(npc, {
+            {L"내게 볼일이 있나? 무엇 때문인가?", L"저를 찾으셨어요? 무슨 일이에요?", L"나한테 볼일 있어? 말해 봐!", L"나한테 볼일 있어? 지금 말해도 돼."},
+            {L"어서 오게. 어떤 일로 왔나?", L"어서 오세요. 어떤 일로 오셨어요?", L"어서 와! 무슨 일로 왔냐?", L"어서 와. 무슨 일로 왔어?"}});
+    if (npc.activity == NpcActivity::Rest && npc.greetings % 3 != 2)
+        return OpeningSpeech(npc, {
+            {L"아, 내게 할 말이 있나?", L"아, 저한테 하실 말씀 있으세요?", L"어, 나 불렀냐? 무슨 일이야?", L"어, 나한테 할 말 있어?"},
+            {L"그래, 무슨 일인가?", L"네, 무슨 일이세요?", L"그래, 무슨 일인데?", L"응, 무슨 일이야?"}});
+    if (npc.activity == NpcActivity::Browsing && npc.greetings % 2 == 0)
+        return Speech(npc, {L"그쪽도 뭐 찾는 물건이 있나?", L"혹시 찾는 물건 있으세요?", L"너도 뭐 보러 왔어?", L"뭐 찾으러 왔어?"});
+    return StreetDisposition(npc);
 }
 
 std::wstring Information(const NpcState &npc)
@@ -106,21 +151,36 @@ const wchar_t *CaveGreeting(const NpcState &npc)
 {
     switch (npc.personality)
     {
+    case NpcPersonality::Sociable:
     case NpcPersonality::Bold:
-        return Speech(npc, {L"이런 데서 사람을 다 만나는군. 잠깐 쉬어 가게.", L"이런 데서 만나니 반갑네. 잠깐 쉬어 가.",
-                            L"하하! 여기서 사람을 다 만나네. 이리 와서 좀 쉬어!", L"반갑다! 이리 와. 잠깐 쉬었다 가."});
+        return OpeningSpeech(npc, {
+            {L"발소리가 나서 긴장했는데 사람이었군. 반갑네.", L"발소리에 놀랐는데 사람이었네요. 반가워요.", L"하하, 괴물인 줄 알았는데 사람이네!", L"발소리에 놀랐잖아. 사람이라 다행이다!"},
+            {L"자네도 혼자 왔나? 이리 와서 얘기하게.", L"혹시 혼자 오셨어요? 이쪽에서 얘기해요.", L"혼자냐? 나도 혼자다! 할 말 있으면 이리 와.", L"혼자 왔어? 나도 그래. 이리 와서 얘기하자."}});
     case NpcPersonality::Loyal:
-        return Speech(npc, {L"함께 갈 동료를 기다리고 있네. 자네도 무사히 돌아가게.", L"같이 갈 동료를 기다리고 있어. 너도 무사히 돌아가.",
-                            L"같이 갈 녀석을 기다리고 있다. 너도 무사히 돌아가라!", L"같이 갈 동료를 기다려. 너도 몸 성히 돌아가."});
+        return OpeningSpeech(npc, {
+            {L"혼자 경계하기가 쉽지 않군. 자넨 일행이 있나?", L"혼자서 사방을 살피려니 힘드네요. 일행이 있으세요?", L"혼자서 사방을 보는 건 힘들더라. 넌 일행 있어?", L"혼자선 사방을 살피기가 힘드네. 넌 일행 있어?"},
+            {L"잠들 때 등을 맡길 사람이 있으면 좀 낫겠군. 자네는 어때?", L"여기선 마음 놓고 눈 붙이기도 어렵네요. 같이 온 분이 있어요?", L"여기서 혼자 잠들 순 없지. 넌 어떻게 할 거야?", L"혼자선 잠들기가 영 불안하네. 넌 어떻게 할 거야?"}});
     case NpcPersonality::Proud:
-        return Speech(npc, {L"이 정도 미궁쯤이야. 잠깐 숨을 고르는 것뿐일세.", L"이 정도는 거뜬해. 잠깐 숨만 돌리는 거야.",
-                            L"이 정도로 지칠 내가 아니다! 숨만 좀 돌리고 있어.", L"이 정도야 거뜬하지. 숨만 좀 돌리고 있어."});
+    case NpcPersonality::Ambitious:
+        return OpeningSpeech(npc, {
+            {L"안쪽으로 갈 생각인가? 어디까지 가 보려 하나?", L"안쪽으로 가세요? 어디까지 갈 생각이에요?", L"안으로 가냐? 어디까지 갈 건데?", L"안으로 가려고? 어디까지 갈 거야?"},
+            {L"더 안쪽에도 사람이 있던가?", L"더 안쪽에도 사람이 있었어요?", L"더 안쪽에도 사람이 있었냐?", L"더 안쪽에도 사람 있었어?"}});
     case NpcPersonality::Practical:
-        return Speech(npc, {L"장비를 점검하던 참이네. 안쪽으로 가기 전에 손봐 둬야지.", L"장비를 살피던 참이야. 안쪽으로 가기 전에 손봐 두려고.",
-                            L"장비를 손보고 있다. 안쪽에서도 한바탕 싸워야지!", L"안으로 더 들어가기 전에 장비를 손보고 있어."});
+    case NpcPersonality::Frugal:
+    case NpcPersonality::Meticulous:
+        return OpeningSpeech(npc, {
+            {L"어느 쪽에서 왔나? 그쪽 길은 지날 만했나?", L"어느 쪽에서 오셨어요? 그쪽 길은 지날 만했어요?", L"어느 쪽에서 왔냐? 그쪽 길은 괜찮았어?", L"어느 쪽에서 왔어? 그쪽 길은 괜찮았어?"},
+            {L"오는 길에 몬스터를 봤나? 어디쯤이었나?", L"오는 길에 몬스터 보셨어요? 어디쯤이었어요?", L"오는 길에 괴물 봤냐? 어디 있었어?", L"오는 길에 뭐 만났어? 어디쯤이었는데?"}});
+    case NpcPersonality::Reserved:
+    case NpcPersonality::Cautious:
+    case NpcPersonality::Suspicious:
+        return OpeningSpeech(npc, {
+            {L"거기서 말해 주게. 무슨 일인가?", L"거기서 말씀해 주세요. 무슨 일이에요?", L"거기서 말해. 무슨 일이냐?", L"거기서 얘기해. 무슨 일이야?"},
+            {L"오는 길에 따라붙은 놈은 없었나?", L"오는 길에 뒤를 쫓아온 건 없었어요?", L"뒤에 붙은 놈은 없었냐?", L"오는 길에 뭐가 따라오진 않았어?"}});
     default:
-        return Speech(npc, {L"여기서 잠깐 숨을 돌리고 있네. 오는 길에 별일은 없었나?", L"여기서 잠깐 쉬고 있었어. 오는 길은 괜찮았어?",
-                            L"잠깐 쉬는 중이다. 오는 길에 뭐라도 만났냐?", L"잠깐 쉬고 있었어. 오는 길에 뭐라도 만났어?"});
+        return OpeningSpeech(npc, {
+            {L"그래, 무슨 일인가? 오는 길에 별일은 없었나?", L"네, 무슨 일이세요? 오는 길은 괜찮았어요?", L"나 불렀냐? 오는 길에 뭐라도 만났어?", L"나 불렀어? 오는 길에 뭐라도 만났어?"},
+            {L"여기서 다른 탐험가를 만났나?", L"이 근처에서 다른 탐험가 보셨어요?", L"이 근처에 다른 탐험가도 있었냐?", L"이 근처에서 다른 탐험가 봤어?"}});
     }
 }
 }
@@ -130,32 +190,36 @@ const wchar_t *PrototypeWorld::NightSpeech(const NpcState &npc, NightLine line)
     switch (line)
     {
     case NightLine::Reassurance:
-        return Speech(npc, {L"이번에는 내 몫의 잠을 끝까지 지켜 주게.", L"이번엔 내 몫의 잠을 끝까지 지켜 줘.",
+        return Speech(npc, {L"이번에는 내가 다 잘 때까지 경계를 서 주게.", L"이번에는 제가 다 잘 때까지 경계를 서 주세요.",
                             L"이번엔 내 몫의 잠을 끝까지 지켜라. 약속해!", L"이번엔 내가 다 잘 때까지 꼭 지켜 줘."});
     case NightLine::Resting:
-        return Speech(npc, {L"아직 교대할 때가 아닐세.", L"아직 교대할 때가 아니야. 조금만 더 기다려 줘.",
+        return Speech(npc, {L"아직 교대할 때가 아닐세. 조금만 더 기다리게.", L"아직 교대할 때가 아니에요. 조금만 더 기다려 주세요.",
                             L"아직 교대할 때가 아니다. 조금 더 버텨!", L"아직 교대할 때가 아니야. 조금만 더 버티자."});
     case NightLine::RestOffer:
-        return Speech(npc, {L"여기서 한숨 돌릴까?", L"여기서 잠깐 눈 좀 붙일까?",
+        return Speech(npc, {L"여기서 잠깐 눈을 붙일 텐가?", L"여기서 잠깐 눈 좀 붙일까요?",
                             L"좋아! 여기서 한숨 자고 가자.", L"여기서 한숨 자고 갈까?"});
     case NightLine::RefusalCooldown:
-        return Speech(npc, {L"아직 자네에게 등을 맡길 마음은 없네.", L"아직은 네게 등을 맡기기 어려워.",
+        return Speech(npc, {L"아직 마음이 바뀌진 않았네.", L"미안해요. 아직은 같이 쉬기 어려워요.",
                             L"아직 네게 등을 맡길 생각은 없다.", L"아직은 네게 등을 맡길 마음이 없어."});
     case NightLine::ProposalTerms:
         return Speech(npc, {L"두 시간씩 번갈아 경계하지. 서로 두 번씩 자면 헤어지는 걸세.",
-                            L"두 시간씩 번갈아 망을 보자. 우리 둘 다 두 번씩 자고 나면 각자 가는 거야.",
+                            L"두 시간씩 번갈아 망을 봐요. 둘 다 두 번씩 자고 나면 각자 가는 거예요.",
                             L"두 시간씩 돌아가며 망을 봐! 둘 다 두 번씩 자면 각자 간다.",
                             L"두 시간씩 번갈아 망을 보자. 둘 다 두 번씩 자고 나면 각자 가면 돼."});
     case NightLine::Refused:
-        return Speech(npc, {L"지금은 자네에게 등을 맡기기 어렵겠네. 이번엔 사양하지.", L"미안해. 지금은 네게 등을 맡기기 어려워.",
+        if (npc.personality == NpcPersonality::Cautious || npc.personality == NpcPersonality::Suspicious)
+            return Speech(npc, {L"지금 자네한테 경계를 맡길 순 없네. 이번엔 사양하지.",
+                                L"아직 서로 잘 모르잖아요. 지금은 어려워요.",
+                                L"너를 뭘 믿고 잠들어? 이번엔 됐다.", L"아직 너를 잘 모르잖아. 이번엔 됐어."});
+        return Speech(npc, {L"미안하네. 지금은 혼자 움직이는 게 낫겠네.", L"미안해요. 지금은 혼자 움직이는 게 낫겠어요.",
                             L"싫다. 지금은 네게 등을 맡길 수 없어.", L"이번엔 어려워. 아직 네게 등을 맡길 수 없어."});
     case NightLine::Accepted:
-        return Speech(npc, {L"좋네. 서로 등을 맡기는 걸세. 쉴 자리를 찾고 다시 얘기하지.",
-                            L"좋아. 서로 잘 지켜 주자. 쉴 자리를 찾으면 얘기해 줘.",
+        return Speech(npc, {L"좋네. 쉴 자리를 찾으면 말해 주게. 그때 누가 먼저 잘지 정하지.",
+                            L"좋아요. 쉴 자리를 찾으면 알려 주세요. 그때 누가 먼저 잘지 정해요.",
                             L"좋다! 내 차례엔 내가 확실히 지켜 주마. 먼저 쉴 곳을 찾아라.",
                             L"좋아. 내 차례엔 확실히 지켜 줄게. 쉴 자리를 찾으면 불러."});
     case NightLine::ConfirmEnd:
-        return Speech(npc, {L"여기서 각자 갈 길을 가겠다는 건가?", L"그럼 여기서 헤어지는 거야?",
+        return Speech(npc, {L"여기서 헤어지자는 건가?", L"그럼 여기서 각자 가는 거예요?",
                             L"여기서 끝내자고? 정말이냐?", L"여기서 각자 갈까? 네가 원한다면 그렇게 하자."});
     }
     return L"";
@@ -284,7 +348,10 @@ void PrototypeWorld::InteractNpc()
             else if (m_gameMinutes<explorer->relation.rejectedUntil)
                 m_dialogueText=NightSpeech(explorer->profile, NightLine::RefusalCooldown);
             else
+            {
                 m_dialogueText=CaveGreeting(explorer->profile);
+                ++explorer->profile.greetings;
+            }
             NightDialogueHelp(*explorer);
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();
@@ -303,6 +370,8 @@ void PrototypeWorld::InteractNpc()
     {
         if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock))
             m_systemMessages.Push(L"[명성] 전과 보고 완료 · 바바리안의 업적 소식이 도시로 전해집니다.");
+        m_dialogueText = Greeting(*found);
+        ++found->greetings;
         if (found->socialPartner)
         {
             const auto partner = std::find_if(m_npcs.begin(), m_npcs.end(), [&](const NpcState &npc) {
@@ -317,7 +386,6 @@ void PrototypeWorld::InteractNpc()
         m_dialogueRole = Profile(*found);
         if (found->shop != ShopKind::None)
             m_dialogueRole += std::wstring(L" · ") + ShopName(found->shop);
-        m_dialogueText = Greeting(*found);
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
                         : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair : TownService::None;
         m_serviceSelection = -1;

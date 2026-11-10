@@ -109,6 +109,13 @@ for(const check of ['CanTalkTo(explorer->profile)','m_dialogueNpc=target','CaveG
  assert.ok(waitingBranch.includes(check),check);
 assert.ok(!/position\s*=|party\s*=|m_inventory\.|m_townService\s*=/.test(waitingBranch),'conversation does not join/move/trade');
 assert.ok(body(dialogue,'void PrototypeWorld::UpdateNpcInteraction(').includes('explorer.profile'));
+const cityGreeting=dialogue.slice(dialogue.indexOf('const wchar_t *StreetDisposition('),dialogue.indexOf('std::wstring Information('));
+assert.ok(cityGreeting.includes('L"네, 무슨 일이세요?"'));
+assert.ok(cityGreeting.includes('case NpcPersonality::Suspicious:') && cityGreeting.includes('case NpcOccupation::Blacksmith:'));
+assert.doesNotMatch(cityGreeting,/잠깐 앉아|쉬고 있었|일하던 참/);
+assert.ok(dialogue.includes('(npc.identity + npc.greetings) % lines.size()'));
+assert.ok(interaction.includes('++found->greetings') && waitingBranch.includes('++explorer->profile.greetings'));
+assert.ok(read('SimpleGame/NpcSimulation.h').includes('npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human)'));
 assert.ok(cave.includes('if (m_dialogueNpc || m_nearbyNpc)'));
 assert.ok(cave.includes('초록 점: 대기 탐험가')&&cave.includes('project(npc.position.x,npc.position.z)'));
 const economy=read('SimpleGame/PrototypeEconomy.cpp');
@@ -128,7 +135,7 @@ const duration = +cave.match(/CaveOpenMinutes = (\d+) \* MinutesPerDay/)[1] * 24
 const worldHeader = read('SimpleGame/PrototypeWorld.h');
 const rates = worldHeader.match(/CaveClockRates\{([^}]+)\}/)[1].split(',').map(Number);
 assert.equal(duration, 10080);
-assert.deepEqual(rates, [1, 5, 20, 60]);
+assert.deepEqual(rates, [1, 5, 20, 60, 120, 240]);
 for (const rate of rates) {
     const deadline = 410 + duration;
     const step = 2 * rate / 30;

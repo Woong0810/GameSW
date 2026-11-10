@@ -630,7 +630,7 @@ private:
     double m_caveClosesAt = 0.;
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
-    static constexpr std::array<int, 4> CaveClockRates{1, 5, 20, 60};
+    static constexpr std::array<int, 6> CaveClockRates{1, 5, 20, 60, 120, 240};
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);

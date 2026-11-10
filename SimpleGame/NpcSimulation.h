@@ -206,6 +206,7 @@ struct NpcState
     ActorVector visitFacing{};
     ActorId socialPartner = 0;
     unsigned socialTopic = 0;
+    unsigned greetings = 0; // Incremented when a player opens an NPC greeting.
     float decisionAfter = 0, socialAfter = 0, coarseTime = 0, laneOffset = 0;
     float avoidance = 0, avoidanceTarget = 0, avoidanceAfter = 0;
     float avoidanceRecovery = 0; // Briefly prefer the existing route's center after a static obstruction.
@@ -226,6 +227,11 @@ struct NpcState
     int destination = -1;
     NpcActivity activity = NpcActivity::Home;
 };
+
+inline bool NpcUsesPoliteSpeech(const NpcState &npc)
+{
+    return npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human);
+}
 
 // Owned by the world, retained across actor/chunk resets for stable names during one run.
 // Used only at creation, never in the movement/social update loop.

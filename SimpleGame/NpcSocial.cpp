@@ -119,8 +119,8 @@ bool NpcSocialLedger::Share(NpcState &from, NpcState &to, int district, int parc
                 ++rumor.transfers;
                 Remember(to, {rumor.id, from.identity, now, known.hops + 1});
                 from.socialSpeech = rumor.text;
-                to.socialSpeech = to.female ? L"그랬구나. 알려 줘서 고마워." :
-                    to.race == NpcRace::Barbarian ? L"그런 일이 있었다고? 잘 들었다!" :
+                to.socialSpeech = to.race == NpcRace::Barbarian ? L"그런 일이 있었다고? 잘 들었다!" :
+                    NpcUsesPoliteSpeech(to) ? L"그랬어요? 알려 주셔서 고마워요." :
                     L"그런 일이 있었군. 알려 줘서 고맙네.";
                 Record("rumor_shared", from, &to, district, parcel, now,
                     from.name + L" → " + to.name + L": " + rumor.text, rumor.id, known.source);
