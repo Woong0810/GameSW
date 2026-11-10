@@ -14,7 +14,8 @@ constexpr Color WarmWindow = {.95f, .65f, .30f, 1};
 constexpr Color Paving = {.43f, .44f, .41f, 1}, Water = {.13f, .28f, .32f, 1};
 }
 
-PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(renderer)
+PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor)
+    : m_monitorExport(monitor ? monitor : std::make_shared<MonitorExport>()), m_renderer(renderer)
 {
     auto &post = m_renderer.Post();
     post.exposure = .95f;
@@ -30,6 +31,15 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer) : m_renderer(rendere
     post.exposure = 1.1f;
     post.environmentStrength = .95f;
     SelectDistrictWorld(TempleReviewStart ? 5 : 7);
+}
+
+std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAfterExpedition() const
+{
+    auto fresh = std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport);
+    fresh->EnableNightCompanionTests(m_nightTestMode);
+    fresh->m_systemMessages.Push(L"[게임 오버] 미궁에서 사망했습니다. 차원광장에서 새 게임을 시작합니다.",
+                                 SystemMessageKind::Loss);
+    return fresh;
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)
@@ -429,6 +439,8 @@ bool PrototypeWorld::PlayerAttackTransformCurrent() const
 
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
+    if (ExpeditionFailed())
+        return;
     if (m_inventory.Stamina().Sleeping())
     {
         if (!m_crystalCave || m_observing || !ActorActive(m_playerActor) || m_cavePlayerHp <= 0)
@@ -468,7 +480,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_crystalCave)
     {
         if (!m_npcPaused)
-            m_gameMinutes += NightMinutes(dt);
+            m_gameMinutes = (std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt));
     }
     UpdateTransport();
     UpdateEconomy(dt);
@@ -486,13 +498,14 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
             ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
             : L"[허기] 포만감 30 이하 · 이동속도 10~80% 감소 (포만감이 낮을수록 증가). 식량을 준비하세요.", SystemMessageKind::Status);
-    if (m_crystalCave && hpBeforeHunger > 0 && m_cavePlayerHp <= 0)
-    {
-        CancelPlayerAttack();
-        m_systemMessages.Push(L"[사망] 굶주림으로 쓰러졌습니다. R로 도시 복귀.", SystemMessageKind::Loss);
-    }
-
     UpdatePlayerAilments(dt);
+    if (ExpeditionFailed())
+        return;
+    if (m_crystalCave && m_gameMinutes >= m_caveClosesAt)
+    {
+        ReturnFromCrystalCave();
+        return;
+    }
     if (m_dialogueNpc)
         UpdateNpcInteraction();
 
@@ -555,6 +568,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         {
             const V before = m_player;
             MovePlayer(dx, dz);
+            if (ExpeditionFailed())
+                return;
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
             staminaMoving = distance > 1.e-6f;
             m_moving = distance > .001f;
@@ -613,7 +628,11 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         UpdateCaveHitFeedback(dt);
         UpdateCaveRespawns();
         UpdateCaveExplorers(dt);
+        if (ExpeditionFailed())
+            return;
         UpdateCaveMonsters(dt);
+        if (ExpeditionFailed())
+            return;
         UpdateCaveLoot(dt);
     }
 

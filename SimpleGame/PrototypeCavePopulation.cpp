@@ -115,9 +115,15 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
         const auto saved=m_caveExplorerMemory.find(npc.profile.identity);
         if (saved!=m_caveExplorerMemory.end())
         {
-            npc=saved->second;
-            npc.profile.actor=0;
-            npc.route.clear(); npc.routeAfter=0; npc.waypoint=0;
+            if (saved->second.hp <= 0)
+            {
+                npc = saved->second;
+                npc.profile.actor = 0;
+                npc.route.clear();
+                npc.waypoint = 0;
+            }
+            else
+                npc.relation = saved->second.relation;
         }
         if (!npc.relation.initialized)
         {
@@ -125,6 +131,10 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
             const uint32_t seed=Hash(static_cast<int>(npc.profile.identity)^static_cast<int>(config.seed));
             npc.relation.malicious=npc.profile.race!=NpcRace::Barbarian &&
                 npc.profile.personality!=NpcPersonality::Loyal && seed%100<10;
+        }
+        if (npc.hp > 0)
+        {
+            const uint32_t seed=Hash(static_cast<int>(npc.profile.identity)^static_cast<int>(config.seed));
             npc.stamina.Initialize(npc.stats.MaxStamina(),.4+(seed%4001)*.0001);
         }
         m_caveExplorers.push_back(std::move(npc));

@@ -550,16 +550,24 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     size_t created = 0, fallbacks = 0, doorPosts = 0, plazaPosts = 0;
     std::vector<size_t> reserved;
+    const size_t arrivals = m_activeDistrict == 7 && chunk.lot == 11 ? m_caveReturnees.size() : 0;
+    const auto *owner = m_sceneGraph.Find(chunk.actor);
+    const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
+    const ActorVector playerPosition{m_player.x, m_player.y, m_player.z};
+    const ActorVector portalPosition{m_portalApproach.x, m_portalApproach.y, m_portalApproach.z};
 
-    for (size_t i = 0; i < capacity; ++i)
+    for (size_t i = 0; i < capacity + arrivals; ++i)
     {
+        const NpcState *arrival = i >= capacity ? &m_caveReturnees[i - capacity] : nullptr;
         NpcState npc;
         npc.block = index;
         const size_t seed = chunk.lot * 97 + i * 29 + (i / 8) * 13;
         const bool mageProfession = i < population.mages;
         const bool facility = !mageProfession && i < population.mages + population.facilities;
         const size_t serviceOrdinal = facility ? i - population.mages : 0;
-        if (mageProfession)
+        if (arrival)
+            npc.occupation = NpcOccupation::Explorer;
+        else if (mageProfession)
             npc.occupation = NpcOccupation::Mage;
         else if (facility)
             npc.occupation = services[serviceOrdinal].occupation;
@@ -613,6 +621,14 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.outfit = 0; // Dedicated tribal costume; never assign civilian clothing.
         if (npc.race == NpcRace::Beastman)
             npc.tribe = static_cast<BeastTribe>(npc.appearance - 4);
+        if (arrival)
+        {
+            npc.appearance = arrival->appearance;
+            npc.race = arrival->race;
+            npc.tribe = arrival->tribe;
+            npc.female = arrival->female;
+            npc.outfit = arrival->outfit;
+        }
         const auto &profession = NpcOccupationDetails(npc.occupation);
         const bool stationary = NpcOccupationIsStationary(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
@@ -635,6 +651,18 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.schedule.returnHome += shift;
         }
         NpcSimulation::ConfigureStreetLife(npc, static_cast<std::uint32_t>(seed + m_activeDistrict * 1009));
+        if (arrival)
+        {
+            npc.identity = arrival->identity;
+            npc.name = arrival->name;
+            npc.referenceName = arrival->referenceName;
+            npc.citizen = arrival->citizen;
+            npc.socialClass = arrival->socialClass;
+            npc.personality = arrival->personality;
+            npc.interest = arrival->interest;
+            npc.combatRole = arrival->combatRole;
+            npc.training = arrival->training;
+        }
         const auto choose = [&](const std::vector<size_t> &pool, size_t destinationSeed) {
             if (pool.empty())
             {
@@ -753,6 +781,13 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                     }
 
                 float distance = Distance(graph[node].position, graph[npc.places[place]].position);
+                if (arrival)
+                {
+                    const auto p = parent.Apply(graph[node].position);
+                    if (Distance(p, playerPosition) < 4.f || Distance(p, portalPosition) < 6.f)
+                        continue;
+                    distance = Distance(p, portalPosition);
+                }
 
                 if (free && distance < best)
                 {
@@ -791,8 +826,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.goalNode = npc.node;
             npc.activity = NpcActivity::Rest; // Start dispersed on the streets, never wait for an outing hour.
         }
-        const auto *owner = m_sceneGraph.Find(chunk.actor);
-        const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
         auto bodies = NpcBodies(true);
         bodies.erase(std::remove_if(bodies.begin(), bodies.end(),
                      [&](const NpcCollisionBody &body) { return body.actor != m_playerActor; }), bodies.end());
@@ -813,14 +846,17 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         }
 
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
-        NpcSimulation::AssignIdentity(npc, static_cast<unsigned>(m_activeDistrict),
-                                       static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i), &m_npcNames);
+        if (!arrival)
+            NpcSimulation::AssignIdentity(npc, static_cast<unsigned>(m_activeDistrict),
+                                           static_cast<unsigned>(chunk.lot), static_cast<unsigned>(i), &m_npcNames);
         const auto caveLife=m_caveExplorerMemory.find(npc.identity);
-        if (caveLife!=m_caveExplorerMemory.end() && caveLife->second.hp<=0)
+        const bool movedToSquare = !arrival && std::any_of(m_caveReturnees.begin(), m_caveReturnees.end(),
+            [&](const NpcState &returned) { return returned.identity == npc.identity; });
+        if (movedToSquare || (caveLife!=m_caveExplorerMemory.end() && caveLife->second.hp<=0))
         {
-            m_sceneGraph.SetEnabled(npc.actor,false);
+            m_sceneGraph.Remove(npc.actor);
             reserved.resize(reservedBegin);
-            continue; // The same run identity must not resurrect as a city copy after cave death.
+            continue; // Neither a dead explorer nor a plaza arrival gets another city actor.
         }
         m_npcs.push_back(std::move(npc));
         if (stationary)

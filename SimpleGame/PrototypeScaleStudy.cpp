@@ -66,6 +66,9 @@ void PrototypeWorld::BuildScaleStudy()
 
 void PrototypeWorld::ResetStudy()
 {
+    if (m_crystalCave)
+        return;
+
     if (m_districtWorld)
     {
         const bool templeReview = TempleReviewStart && m_activeDistrict == 5;

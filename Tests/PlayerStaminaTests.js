@@ -134,7 +134,7 @@ const returnTrip=cave.slice(cave.indexOf('void PrototypeWorld::ReturnFromCrystal
 assert.ok(returnTrip.indexOf('WakePlayer(')<returnTrip.indexOf('const auto inventory = m_inventory'));
 const endUpdate=world.slice(world.indexOf('UpdateBuildingFade(dt);'),world.indexOf('void PrototypeWorld::Zoom('));
 assert.ok(endUpdate.includes('UpdateCaveMonsters(dt);') && !endUpdate.includes('Sleeping()'));
-assert.ok(world.includes('m_gameMinutes += NightMinutes(dt)') && world.includes('WakePlayer(L"굶주림'));
+assert.ok(world.includes('m_gameMinutes + NightMinutes(dt)') && world.includes('WakePlayer(L"굶주림'));
 assert.ok(!start.includes('WakePlayer(')&&start.indexOf('m_inventory.Stamina().Sleeping()')<start.indexOf('SpendAttackStamina('),
     'sleeping attack input neither wakes nor spends stamina');
 console.log('Stamina/sleep audit passed: production arithmetic translation, 24h walk/12h run, strict 10%, proportional sleep/FPS/pause/copy/wake, no idle bonus, vulnerable monster/shield/input/transition contracts. C++/game not executed.');

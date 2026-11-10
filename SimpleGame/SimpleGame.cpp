@@ -160,6 +160,11 @@ void Tick(float dt)
         glfwGetCursorPos(window,&x,&y);
         UpdatePointer(x,y);
         world->Update(dt, horizontal, vertical, running);
+        if (world->ExpeditionFailed())
+        {
+            world = world->RestartAfterExpedition();
+            keys.fill(false);
+        }
     }
 }
 
@@ -411,7 +416,7 @@ void Entry(GLFWwindow *, int value)
 
 int main(int argc, char **argv)
 {
-    bool nightCompanionTests=false;
+    bool nightCompanionTests = false;
     for (int i=1;i<argc;)
         if (std::string(argv[i])=="--night-companion-test")
         {

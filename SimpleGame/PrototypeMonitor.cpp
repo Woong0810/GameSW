@@ -128,7 +128,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
 {
     if (!m_npcPaused && !(m_crystalCave && m_caveMapOpen)) m_monitorClock += dt;
     UpdateWorldNews(dt); // Gameplay works even when JSON/HTTP monitoring is disabled.
-    if (!m_monitorExport.Enabled()) return;
+    if (!m_monitorExport->Enabled()) return;
     m_monitorDelay -= dt;
     if (m_monitorDelay > 0) return;
     m_monitorDelay = 1.f; // Real-time rate independent of game clock, player speed and NPC pause.
@@ -372,6 +372,6 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"text\":" << Quote(event.text) << '}';
     }
     out << "]}";
-    m_monitorExport.Publish(out.str());
+    m_monitorExport->Publish(out.str());
     m_monitorCostMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - started).count();
 }

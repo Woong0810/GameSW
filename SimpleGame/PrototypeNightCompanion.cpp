@@ -197,13 +197,15 @@ void PrototypeWorld::PrepareNightFrame(float dt,bool input)
 double PrototypeWorld::NightMinutes(float dt) const
 {
     if (m_observing || m_cavePlayerHp<=0 || !ActorActive(m_playerActor)) return 0;
+    const double testRate = CaveClockRates[m_caveClockSetting];
     if (!m_night.identity)
     {
         bool hostile=false;
         for (const auto &entry:m_caveExplorers)
             hostile=hostile || (entry.hp>0 && entry.hostile && Separation(entry.position.x,entry.position.z,m_player.x,m_player.z)<12.f);
         const bool sleeping=m_inventory.Stamina().Sleeping();
-        return NightCompanion::ClockStep(dt,sleeping && !hostile ? PlayerSleep::ClockMultiplier : 1.,
+        const double rate = sleeping ? (hostile ? 1. : PlayerSleep::ClockMultiplier) : testRate;
+        return NightCompanion::ClockStep(dt,rate,
             sleeping ? PlayerSleep::Remaining(m_inventory.Stamina().SleptMinutes()) : 1.e30);
     }
     const bool asleep=m_night.phase==NightCompanion::Phase::PlayerSleep || m_night.phase==NightCompanion::Phase::NpcSleep;
@@ -218,7 +220,8 @@ double PrototypeWorld::NightMinutes(float dt) const
         boundary=(std::min)(boundary,m_night.betrayalDue-m_gameMinutes);
     if (m_night.ambushPending && m_night.ambushDue>m_gameMinutes)
         boundary=(std::min)(boundary,m_night.ambushDue-m_gameMinutes);
-    return NightCompanion::ClockStep(dt,fast ? PlayerSleep::ClockMultiplier : 1.,boundary);
+    const double rate = m_night.rest && asleep ? (fast ? PlayerSleep::ClockMultiplier : 1.) : testRate;
+    return NightCompanion::ClockStep(dt,rate,boundary);
 }
 void PrototypeWorld::AdvanceNightTime(double minutes)
 {

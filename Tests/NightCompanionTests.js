@@ -106,7 +106,7 @@ for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.',
  'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
  'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=.1f','EndNightContract(L"배신으로 계약 파기",false,false)',
  'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
-assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes += NightMinutes(dt)'));
+assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
 assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
 assert.ok(cave.includes('HitNightNpc(*companion,CombatStats::PhysicalDamage'));
@@ -114,7 +114,7 @@ assert.ok(cave.includes('CavePlayerAttackHits(body,contact,.30f,NpcHeight'));
 assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
 assert.ok(cave.indexOf('SaveCaveExplorers();')<cave.indexOf('m_caveExplorers.clear();'),'return preserves identities/deaths');
 assert.ok(read('SimpleGame/PrototypeNpcs.cpp').includes('caveLife->second.hp<=0'),'a dead cave identity does not respawn as a city copy');
-for(const text of ['m_caveExplorerMemory.find','npc=saved->second','npc.profile.actor=0','npc.stamina.Initialize',
+for(const text of ['m_caveExplorerMemory.find','npc = saved->second','npc.relation = saved->second.relation','npc.profile.actor = 0','npc.stamina.Initialize',
  'NpcRace::Barbarian','NpcPersonality::Loyal','seed%100<10','npc.waitingProtected && !npc.hostile','PlayerSleep::Ease(npc.sleepBlend)'])
  assert.ok(population.includes(text),text);
 assert.ok(hit.includes('NightSleepKey()')&&hit.includes('if (shared) m_night.ambushPending=false'));

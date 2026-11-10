@@ -183,7 +183,7 @@ void PrototypeWorld::UpdatePlayerAilments(float dt)
         CancelPlayerAttack();
         m_inventoryOpen = m_caveMapOpen = false;
         m_playerWalkBlend = m_playerRunBlend = 0;
-        m_systemMessages.Push(L"[사망] 출혈로 쓰러졌습니다. R로 도시 복귀.", SystemMessageKind::Status);
+        m_systemMessages.Push(L"[사망] 출혈로 쓰러졌습니다.", SystemMessageKind::Status);
     }
 }
 
@@ -213,7 +213,7 @@ void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int dama
         CancelPlayerAttack();
         m_playerWalkBlend = m_playerRunBlend = 0;
         m_inventoryOpen = m_caveMapOpen = false;
-        m_systemMessages.Push(L"사망했습니다. R로 도시로 복귀하세요.", SystemMessageKind::Status);
+        m_systemMessages.Push(L"[사망] 몬스터의 공격으로 쓰러졌습니다.", SystemMessageKind::Status);
     }
 }
 
@@ -344,6 +344,6 @@ void PrototypeWorld::DrawPlayerHitHud()
         const float width = (std::min)(360.f, w - 40.f), left = (w - width) * .5f;
         m_renderer.Rect(left, h * .36f, width, 82, {.08f, .025f, .025f, .92f});
         m_renderer.Text(left + 20, h * .36f + 12, L"사망", {.95f, .35f, .28f, 1}, 26, width - 40);
-        m_renderer.Text(left + 20, h * .36f + 48, L"R · 도시로 복귀", {.9f, .86f, .8f, 1}, 16, width - 40);
+        m_renderer.Text(left + 20, h * .36f + 48, L"게임 오버", {.9f, .86f, .8f, 1}, 16, width - 40);
     }
 }

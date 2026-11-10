@@ -133,7 +133,7 @@ for(const check of ['m_sleepAmbush.Ready(slept)','m_sleepAmbush.Retry(slept)','P
 assert.ok(!spawn.includes('m_caveLoot['),'actor reuse never changes independent ground rewards');
 assert.ok(!/ReceiveMonsterAttack|FindRoute|m_caveMonsters\.erase|m_caveLoot\.clear/.test(spawn));
 assert.ok(body(hit,'void PrototypeWorld::WakePlayer(').includes('m_sleepAmbush.Cancel()'));
-assert.ok(world.includes('m_gameMinutes += NightMinutes(dt)'));
+assert.ok(world.includes('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(read('SimpleGame/PrototypeNightCompanion.cpp').includes('sleeping ? PlayerSleep::Remaining(m_inventory.Stamina().SleptMinutes()) : 1.e30'));
 assert.ok(!body(hit,'bool PrototypeWorld::SleepKey(').includes('WakePlayer('));
 assert.ok(!body(world,'void PrototypeWorld::StartPlayerAttack(').includes('WakePlayer('));

@@ -121,6 +121,42 @@ assert.ok(cave.includes('monster.lootDropped')&&cave.includes('--loot.count'));
 const monitor=read('SimpleGame/PrototypeMonitor.cpp');
 assert.ok(monitor.includes('caveWaiting')&&monitor.includes('L"플레이어와 대화"')&&monitor.includes('L"대기"'));
 assert.ok(!monitor.includes('explorer->kills')&&!monitor.includes('explorer->goal'));
+
+// Use the production duration and rate table to model a deadline crossed mid-frame.
+assert.match(cave, /MinutesPerDay = 24 \* 60/);
+const duration = +cave.match(/CaveOpenMinutes = (\d+) \* MinutesPerDay/)[1] * 24 * 60;
+const worldHeader = read('SimpleGame/PrototypeWorld.h');
+const rates = worldHeader.match(/CaveClockRates\{([^}]+)\}/)[1].split(',').map(Number);
+assert.equal(duration, 10080);
+assert.deepEqual(rates, [1, 5, 20, 60]);
+for (const rate of rates) {
+    const deadline = 410 + duration;
+    const step = 2 * rate / 30;
+    assert.ok(Math.min(deadline, deadline - 2 * step + step) < deadline);
+    assert.equal(Math.min(deadline, deadline - step / 2 + step), deadline);
+}
+const update = body(world, 'void PrototypeWorld::Update(');
+const close = update.indexOf('ReturnFromCrystalCave()');
+assert.ok(update.includes('(std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt))'));
+const deathAfterAilments = update.indexOf('if (ExpeditionFailed())', update.indexOf('UpdatePlayerAilments(dt)'));
+assert.ok(deathAfterAilments >= 0 && deathAfterAilments < close);
+assert.ok(close < update.indexOf('UpdateCaveMonsters(dt)'));
+assert.ok(body(cave, 'void PrototypeWorld::EnterCrystalCave(').includes('m_caveClosesAt = m_gameMinutes + CaveOpenMinutes'));
+assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'"));
+assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),
+    /^\s*if \(m_crystalCave\)\s*return;/);
+const returnTrip = body(cave, 'void PrototypeWorld::ReturnFromCrystalCave(');
+assert.match(returnTrip, /if \(npc.hp > 0\)\s*m_caveReturnees.push_back\(npc.profile\)/);
+assert.ok(returnTrip.indexOf('m_caveReturnees.push_back') < returnTrip.indexOf('SelectDistrictWorld(7)'));
+assert.ok(returnTrip.indexOf('SelectDistrictWorld(7)') < returnTrip.indexOf('m_inventory = inventory'));
+const cityNpcs = read('SimpleGame/PrototypeNpcs.cpp');
+assert.ok(cityNpcs.includes('i < capacity + arrivals') && cityNpcs.includes('returned.identity == npc.identity'));
+assert.ok(body(world, 'std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAfterExpedition(')
+    .includes('std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport)'));
+const app = read('SimpleGame/SimpleGame.cpp').replace(/\r\n/g, '\n');
+assert.ok(body(app, 'void Tick(float dt)\n').includes('world = world->RestartAfterExpedition()'));
+assert.ok(body(economy, 'bool PrototypeWorld::EconomyClick(').includes('if (CaveClockClick(x, y)) return true;'));
+
 for(const path of ['SimpleGame/PrototypeCavePopulation.cpp','SimpleGame/CavePopulation.h','SimpleGame/PrototypeNpcInteraction.cpp',
  'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeMonitor.cpp','SimpleGame/WorldHistory.h']) {
  const text=read(path).replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?:u8|[LuU])?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');

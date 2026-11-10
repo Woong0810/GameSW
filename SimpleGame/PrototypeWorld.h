@@ -24,6 +24,7 @@
 #include "MonsterJudgment.h"
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <vector>
 #include <unordered_set>
 #include <unordered_map>
@@ -33,8 +34,10 @@
 class PrototypeWorld
 {
 public:
-    explicit PrototypeWorld(PrototypeRenderer &renderer);
+    explicit PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor = {});
     void EnableNightCompanionTests(bool enabled) { m_nightTestMode=enabled; }
+    bool ExpeditionFailed() const { return m_crystalCave && m_cavePlayerHp <= 0; }
+    std::unique_ptr<PrototypeWorld> RestartAfterExpedition() const;
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
     void InteractNpc();
@@ -530,6 +533,7 @@ private:
     void DrawCaveExplorers();
     bool CaveExplorerNearby(V position, float radius) const;
     std::unordered_map<uint64_t,CaveExplorer> m_caveExplorerMemory;
+    std::vector<NpcState> m_caveReturnees;
     NightCompanion::Contract m_night;
     struct NightEvent { uint64_t sequence; double minute; uint64_t npc; std::wstring text; };
     std::vector<NightEvent> m_nightEvents;
@@ -622,6 +626,11 @@ private:
     void ClearCaveGeometry();
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
+    bool CaveClockClick(int x, int y);
+    double m_caveClosesAt = 0.;
+    size_t m_caveStonesCollected = 0;
+    size_t m_caveClockSetting = 0;
+    static constexpr std::array<int, 4> CaveClockRates{1, 5, 20, 60};
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
     void CaveFocus(int view);
@@ -763,7 +772,7 @@ private:
     void UpdateWorldNews(float dt);
     struct MonitoredService { NpcState profile; std::wstring job; };
     std::vector<MonitoredService> m_monitoredServices; // Authored drivers/ticket clerks, not added to crowd AI.
-    MonitorExport m_monitorExport;
+    std::shared_ptr<MonitorExport> m_monitorExport;
     double m_monitorClock = 0;
     float m_monitorDelay = 0, m_monitorCostMs = 0;
     std::uint64_t m_monitorSequence = 0, m_monitorEpoch = 0;

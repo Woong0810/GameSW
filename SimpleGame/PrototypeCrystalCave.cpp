@@ -10,6 +10,12 @@
 namespace
 {
 constexpr int ChunkCells = 16;
+constexpr int MinutesPerDay = 24 * 60;
+constexpr int CaveOpenMinutes = 7 * MinutesPerDay;
+constexpr float CaveClockButtonWidth = 112.f;
+constexpr float CaveClockButtonRight = 34.f;
+constexpr float CaveClockButtonY = 31.f;
+constexpr float CaveClockButtonHeight = 36.f;
 uint64_t TrapCell(int x, int z)
 {
     return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
@@ -141,7 +147,6 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"수정동굴 연결 검증에 실패했습니다. 도시에서 진입을 중단합니다.");
         return;
     }
-    m_worldHistory.BeginExpedition();
     m_caveMonsters.clear();
     m_playerSleepBlend = 0;
     m_sleepAmbush.Cancel();
@@ -224,6 +229,10 @@ void PrototypeWorld::EnterCrystalCave()
             { explorerProfiles.push_back(npc); break; }
     m_caveLoot.clear();
     ClearCaveGeometry();
+    m_worldHistory.BeginExpedition();
+    m_caveClosesAt = m_gameMinutes + CaveOpenMinutes;
+    m_caveStonesCollected = 0;
+    m_caveClockSetting = 0;
     m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
@@ -240,7 +249,7 @@ void PrototypeWorld::EnterCrystalCave()
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"좌클릭 주무기 · 우클릭 보조무기 · Z 마석 줍기 · R 도시 복귀. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    m_systemMessages.Push(L"[미궁] 7일이 지나면 폐쇄되며 생존자 전원이 자동 귀환합니다. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -1377,6 +1386,7 @@ void PrototypeWorld::CollectCaveLoot()
     if (!m_inventory.AddMagicStone(loot.item))
         return; // Failed deposits leave the ground item intact.
 
+    ++m_caveStonesCollected;
     if (--loot.count==0) loot.collected = true;
     m_systemMessages.Push(L"[획득] " + std::to_wstring(loot.item.grade) + L"등급 마석 1개를 주웠습니다.",
                           SystemMessageKind::Gain);
@@ -2048,12 +2058,16 @@ void PrototypeWorld::ReturnFromCrystalCave()
     SaveCaveExplorers();
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_playerSleepBlend = 0;
+    m_playerHitTime = m_playerKnockbackTime = m_playerDamageNumberTime = m_shieldResponseTime = 0;
+    m_playerKnockbackThisFrame = false;
+    m_caveReturnees.clear();
+    for (const auto &npc : m_caveExplorers)
+        if (npc.hp > 0)
+            m_caveReturnees.push_back(npc.profile);
+    const size_t returned = m_caveReturnees.size();
     m_caveExplorers.clear();
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
-    if (m_cavePlayerHp <= 0) m_inventory.ClearAilments();
-    const size_t abandoned = static_cast<size_t>(std::count_if(m_caveLoot.begin(), m_caveLoot.end(),
-        [](const CaveLoot &loot) { return loot.dropped && !loot.collected; }));
     m_caveMonsters.clear();
     const auto inventory = m_inventory;
     const auto stats = m_playerStats;
@@ -2068,10 +2082,9 @@ void PrototypeWorld::ReturnFromCrystalCave()
     m_systemMessages = messages;
     m_gameMinutes = minutes;
     m_npcPaused = paused;
-    if (abandoned)
-        m_systemMessages.Push(L"[테스트 복귀] 줍지 않은 마석 " + std::to_wstring(abandoned) +
-                              L"개는 가져오지 않았습니다. 재입장 시 바닥 드롭은 초기화됩니다.");
-    m_systemMessages.Push(L"[테스트 이동] 7구역 차원광장으로 복귀했습니다. 정식 귀환 규칙은 추후 구현합니다.");
+    m_systemMessages.Push(L"[미궁 폐쇄] 7일 탐사 종료. 탐험가 " + std::to_wstring(returned) +
+        L"명과 차원광장으로 귀환했습니다. 회수한 마석 " + std::to_wstring(m_caveStonesCollected) + L"개.",
+        SystemMessageKind::Gain);
 }
 
 bool PrototypeWorld::LabyrinthKey(unsigned char key)
@@ -2107,11 +2120,6 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
             CycleCaveTestRegion();
         return true;
     }
-    if (key == 'r')
-    {
-        ReturnFromCrystalCave();
-        return true;
-    }
     if (key == 'z')
     {
         CollectCaveLoot();
@@ -2135,6 +2143,18 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     }
     // Scene-rebuild shortcuts must not discard the expedition inventory.
     return key == 'k' || key == 'p' || key == 'j' || key == '0' || key == '8' || key == '9';
+}
+
+bool PrototypeWorld::CaveClockClick(int x, int y)
+{
+    if (!m_crystalCave || !m_showHud || m_caveMapOpen || m_inventoryOpen)
+        return false;
+    const float right = m_renderer.Width() - CaveClockButtonRight;
+    if (x < right - CaveClockButtonWidth || x >= right ||
+        y < CaveClockButtonY || y >= CaveClockButtonY + CaveClockButtonHeight)
+        return false;
+    m_caveClockSetting = (m_caveClockSetting + 1) % CaveClockRates.size();
+    return true;
 }
 
 void PrototypeWorld::DrawCaveHud()
@@ -2188,16 +2208,32 @@ void PrototypeWorld::DrawCaveHud()
         }
     }
     m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
-    m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴", {.75f, .91f, .96f, 1}, 23, w - 72);
+    const int left = static_cast<int>(std::ceil((std::max)(0., m_caveClosesAt - m_gameMinutes)));
+    const auto remaining = std::to_wstring(left / MinutesPerDay) + L"일 " +
+        std::to_wstring(left % MinutesPerDay / 60) + L"시간 " + std::to_wstring(left % 60) + L"분";
+    m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴 · 폐쇄까지 " + remaining, {.75f, .91f, .96f, 1}, 23,
+        w - 88 - CaveClockButtonWidth);
+    if (!m_caveMapOpen && !m_inventoryOpen)
+    {
+        const float x = w - CaveClockButtonRight - CaveClockButtonWidth;
+        const bool hover = m_pointerValid && m_pointerX >= x && m_pointerX < x + CaveClockButtonWidth &&
+            m_pointerY >= CaveClockButtonY && m_pointerY < CaveClockButtonY + CaveClockButtonHeight;
+        const auto asset = hover ? (m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed : UiAssets::Asset::ui_button_hover) :
+            UiAssets::Asset::ui_button_normal;
+        if (!UiAssets::Draw(m_renderer, asset,
+                            x, CaveClockButtonY, CaveClockButtonWidth, CaveClockButtonHeight, 1.f))
+            m_renderer.Rect(x, CaveClockButtonY, CaveClockButtonWidth, CaveClockButtonHeight, {.13f, .17f, .21f, 1});
+        m_renderer.Text(x + 13, CaveClockButtonY + 9,
+            L"시간 ×" + std::to_wstring(CaveClockRates[m_caveClockSetting]),
+            {.98f, .85f, .63f, 1}, 15, CaveClockButtonWidth - 26);
+    }
     m_renderer.Text(36, 60,
                     L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
                         std::to_wstring(m_caveRespawnCount) + L"회 · G 권역 순환" +
-                        (m_cavePlayerHp <= 0    ? L" · 사망: R 도시 복귀"
-                         : m_caveProtection > 0 ? L" · 입장 보호 중"
-                                                : L""),
-                    {.7f, .77f, .81f, 1}, 13, w - 72);
+                        (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
+                    {.7f, .77f, .81f, 1}, 13, w - 88 - CaveClockButtonWidth);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
         m_renderer.Text(36, CaveHud::LootY, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
@@ -2218,7 +2254,7 @@ void PrototypeWorld::DrawCaveHud()
         }
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면 시작 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행 · R 복귀",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (m_playerSleepBlend < .05f && ActorActive(label.actor))
