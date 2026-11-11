@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "PlayerControl.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
 
@@ -438,10 +439,46 @@ bool PrototypeWorld::PlayerAttackTransformCurrent() const
            now.position.z == start.position.z && now.yaw == start.yaw && now.scale == start.scale;
 }
 
+void PrototypeWorld::BeginSceneTransition(SceneTransition transition)
+{
+    CloseNpcDialogue();
+    m_inventoryOpen = m_exchangeOpen = false;
+    CancelPlayerAttack();
+    m_moving = false;
+    m_sceneTransitionTime = 0;
+    m_sceneTransition = transition;
+}
+
+void PrototypeWorld::UpdateSceneTransition(float dt)
+{
+    const float previous = m_sceneTransitionTime;
+    m_sceneTransitionTime += dt;
+    // Apply the scene/clock change once, behind the fully opaque part of the fade.
+    if (previous < SceneFadeOut && m_sceneTransitionTime >= SceneFadeOut)
+    {
+        if (m_sceneTransition == SceneTransition::CaveReturn)
+            ReturnFromCrystalCave();
+        else
+        {
+            m_gameMinutes = m_lodgingWakeMinute;
+            m_systemMessages.Push(L"[숙박] " + TownHospitality::DateTime(m_gameMinutes) +
+                L"에 여관 앞에서 일어났습니다. -" + std::to_wstring(m_lodgingPrice) + L"스톤", SystemMessageKind::Loss);
+        }
+    }
+    if (m_sceneTransitionTime >= SceneTransitionEnd)
+        m_sceneTransition = SceneTransition::None;
+}
+
 void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fast)
 {
     if (ExpeditionFailed())
         return;
+    if (InSceneTransition())
+    {
+        UpdateSceneTransition(dt);
+        UpdateMonitor(dt);
+        return;
+    }
     if (m_inventory.Stamina().Sleeping())
     {
         if (!m_crystalCave || m_observing || !ActorActive(m_playerActor) || m_cavePlayerHp <= 0)
@@ -504,7 +541,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         return;
     if (m_crystalCave && m_gameMinutes >= m_caveClosesAt)
     {
-        ReturnFromCrystalCave();
+        BeginSceneTransition(SceneTransition::CaveReturn);
         return;
     }
     if (m_dialogueNpc)

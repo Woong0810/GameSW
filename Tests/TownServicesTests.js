@@ -189,7 +189,12 @@ assert.deepEqual([day - 1, day, month - 120, month - 1, month, month + day].map(
 assert.match(hospitality, /std::fmod\(now, MinutesPerMonth\) < MinutesPerDay/);
 assert.match(hospitality, /wake = NextOpening\(now\);/);
 assert.ok(entranceOpen(quote(month - 1, 3, lodgingPrices[1])[0]));
-assert.match(economy, /m_inventory\.Spend\(quote.price\)[\s\S]*?m_gameMinutes = quote.wakeMinute;/);
+const lodgingPurchase = economy.slice(economy.indexOf('const auto quote = TownHospitality::QuoteLodging(m_serviceSelection'),
+    economy.indexOf('const auto &meal = TownHospitality::Meals[m_serviceSelection]'));
+assert.match(lodgingPurchase, /if \(!m_inventory\.Spend\(quote.price\)\)\s*\{[^}]+return;\s*\}/);
+assert.match(lodgingPurchase, /m_lodgingWakeMinute = quote.wakeMinute;\s*m_lodgingPrice = quote.price;\s*BeginSceneTransition\(SceneTransition::Lodging\);/);
+assert.doesNotMatch(lodgingPurchase, /m_gameMinutes\s*=/);
+assert.match(read('SimpleGame/PrototypeWorld.cpp'), /m_gameMinutes = m_lodgingWakeMinute;\s*m_systemMessages\.Push/);
 assert.match(economy, /m_inventory\.Spend\(meal.price\)[\s\S]*?m_serviceSelection = -1;\s*m_townMealTime = 2.f;/);
 assert.match(interaction, /NpcOccupation::Innkeeper \? TownService::Lodging/);
 assert.match(interaction, /NpcOccupation::Cook \? TownService::Meals/);

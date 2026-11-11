@@ -194,7 +194,7 @@ void Focus(GLFWwindow *, int value)
 void KeyDown(unsigned char key, int modifiers)
 {
     const auto lower=key;
-    if (!world)
+    if (!world || world->InSceneTransition())
         return;
 
     if (world->SleepKey(lower))
@@ -307,7 +307,7 @@ void KeyDown(unsigned char key, int modifiers)
 
 void SpecialKey(int key)
 {
-    if (!world)
+    if (!world || world->InSceneTransition())
         return;
 
     if (key == GLFW_KEY_F1)
@@ -366,7 +366,7 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
 
 void Wheel(GLFWwindow *, double, double offset)
 {
-    if (!world || !focused) return;
+    if (!world || !focused || world->InSceneTransition()) return;
     double x=0,y=0; glfwGetCursorPos(window,&x,&y); UpdatePointer(x,y);
     const int steps=ApplicationInput::ScrollSteps(scrollRemainder,offset);
     const int direction=steps>0 ? 1 : -1;
@@ -382,7 +382,7 @@ void Mouse(GLFWwindow *, int button, int action, int modifiers)
     UpdatePointer(x,y);
     if (button == GLFW_MOUSE_BUTTON_LEFT)
         world->PointerButton(action == GLFW_PRESS);
-    if (action != GLFW_PRESS)
+    if (action != GLFW_PRESS || world->InSceneTransition())
         return;
 
     // Consume the whole inventory click, including its close button. Never

@@ -13,6 +13,7 @@ struct Relation
 {
     int affection = 0, trust = 40;
     bool initialized = false, malicious = false;
+    bool metPlayer = false;
     double rejectedUntil = -1;
     float lastScore = 0;
     unsigned contracts = 0;

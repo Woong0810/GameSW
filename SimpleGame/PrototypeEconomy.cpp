@@ -396,10 +396,9 @@ void PrototypeWorld::ConfirmTownService()
             m_serviceResult = L"스톤이 부족합니다.";
             return;
         }
-        m_gameMinutes = quote.wakeMinute;
-        CloseNpcDialogue();
-        m_systemMessages.Push(L"[숙박] " + TownHospitality::DateTime(m_gameMinutes) +
-            L"에 여관 앞에서 일어났습니다. -" + std::to_wstring(quote.price) + L"스톤", SystemMessageKind::Loss);
+        m_lodgingWakeMinute = quote.wakeMinute;
+        m_lodgingPrice = quote.price;
+        BeginSceneTransition(SceneTransition::Lodging);
         return;
     }
     if (m_townService == TownService::Meals)

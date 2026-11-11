@@ -198,7 +198,9 @@ void PrototypeWorld::VisitDistrictCore(size_t index)
     const auto &lot = m_planLots[index];
     const auto &q = lot.boundary;
     const float angle = DistrictLayoutAngle(q);
-    const float x = core.review.x + core.offset.x, z = core.review.z + core.offset.z;
+    const bool returning = m_sceneTransition == SceneTransition::CaveReturn && m_activeDistrict == 7 && index == 11;
+    const float x = core.review.x + core.offset.x;
+    const float z = (returning ? PlazaArrivalDepth : core.review.z) + core.offset.z;
     m_player = {lot.center.x + x * std::cos(angle) - z * std::sin(angle), .04f,
                 lot.center.z + x * std::sin(angle) + z * std::cos(angle)};
     m_stride = 0;

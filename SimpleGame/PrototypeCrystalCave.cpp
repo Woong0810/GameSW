@@ -2061,6 +2061,9 @@ void PrototypeWorld::ReturnFromCrystalCave()
     for (const auto &npc : m_caveExplorers)
         if (npc.hp > 0)
             m_caveReturnees.push_back(npc.profile);
+    std::stable_partition(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
+        return m_caveExplorerMemory.at(npc.identity).relation.metPlayer;
+    });
     const size_t returned = m_caveReturnees.size();
     m_caveExplorers.clear();
     m_caveTraps.clear();

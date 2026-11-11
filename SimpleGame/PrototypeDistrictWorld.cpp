@@ -473,7 +473,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     if (chunk.lot == 3)
         m_exchangeApproach = transform(m_exchangeApproach);
     if (m_activeDistrict == 7 && chunk.lot == 11)
+    {
         m_portalApproach = transform(m_portalApproach);
+        m_portalArrival = transform({0, .04f, PlazaArrivalDepth});
+    }
 
     // Extend the authored street axis to the boulevard. Nearest-point routing
     // used to diverge diagonally from the parallel infill street, leaving slivers.

@@ -115,6 +115,10 @@ assert.ok(cityGreeting.includes('case NpcPersonality::Suspicious:') && cityGreet
 assert.doesNotMatch(cityGreeting,/잠깐 앉아|쉬고 있었|일하던 참/);
 assert.ok(dialogue.includes('(npc.identity + npc.greetings) % lines.size()'));
 assert.ok(interaction.includes('++found->greetings') && waitingBranch.includes('++explorer->profile.greetings'));
+assert.match(waitingBranch, /relation\.metPlayer\s*\? CaveAcquaintance[\s\S]*?CaveGreeting[\s\S]*?relation\.metPlayer = true/);
+assert.match(interaction, /m_caveExplorerMemory\.find\(found->identity\)[\s\S]*?relation\.metPlayer\s*\? CaveAcquaintance/);
+assert.match(create, /npc\.relation = saved->second\.relation;\s*npc\.profile\.greetings = saved->second\.profile\.greetings;/);
+assert.match(create, /existing\.identity == profile\.identity[\s\S]*?existing\.profile\.identity == profile\.identity/);
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human)'));
 assert.ok(cave.includes('if (m_dialogueNpc || m_nearbyNpc)'));
 assert.ok(cave.includes('초록 점: 대기 탐험가')&&cave.includes('project(npc.position.x,npc.position.z)'));
@@ -143,7 +147,7 @@ for (const rate of rates) {
     assert.equal(Math.min(deadline, deadline - step / 2 + step), deadline);
 }
 const update = body(world, 'void PrototypeWorld::Update(');
-const close = update.indexOf('ReturnFromCrystalCave()');
+const close = update.indexOf('BeginSceneTransition(SceneTransition::CaveReturn)');
 assert.ok(update.includes('(std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt))'));
 const deathAfterAilments = update.indexOf('if (ExpeditionFailed())', update.indexOf('UpdatePlayerAilments(dt)'));
 assert.ok(deathAfterAilments >= 0 && deathAfterAilments < close);
@@ -156,8 +160,34 @@ const returnTrip = body(cave, 'void PrototypeWorld::ReturnFromCrystalCave(');
 assert.match(returnTrip, /if \(npc.hp > 0\)\s*m_caveReturnees.push_back\(npc.profile\)/);
 assert.ok(returnTrip.indexOf('m_caveReturnees.push_back') < returnTrip.indexOf('SelectDistrictWorld(7)'));
 assert.ok(returnTrip.indexOf('SelectDistrictWorld(7)') < returnTrip.indexOf('m_inventory = inventory'));
+assert.match(returnTrip, /std::stable_partition\(m_caveReturnees\.begin\(\), m_caveReturnees\.end\(\),[\s\S]*?\.relation\.metPlayer/);
 const cityNpcs = read('SimpleGame/PrototypeNpcs.cpp');
-assert.ok(cityNpcs.includes('i < capacity + arrivals') && cityNpcs.includes('returned.identity == npc.identity'));
+assert.ok(cityNpcs.includes('ordinal < capacity + arrivals') && cityNpcs.includes('returned.identity == npc.identity'));
+assert.match(cityNpcs, /ordinal < arrivals;\s*const size_t i = isArrival \? capacity \+ ordinal : ordinal - arrivals;/);
+assert.match(cityNpcs, /Distance\(p, arrivalPosition\) < 2\.5f[\s\S]*?distance = Distance\(p, arrivalPosition\);/);
+assert.match(read('SimpleGame/PrototypeDistrictWorld.cpp'), /m_portalArrival = transform\(\{0, \.04f, PlazaArrivalDepth\}\)/);
+assert.match(read('SimpleGame/PrototypeDistrictCore.cpp'), /returning \? PlazaArrivalDepth : core\.review\.z/);
+
+const transition = body(world, 'void PrototypeWorld::UpdateSceneTransition(');
+assert.match(transition, /previous < SceneFadeOut && m_sceneTransitionTime >= SceneFadeOut[\s\S]*?ReturnFromCrystalCave\(\)/);
+assert.match(update, /if \(InSceneTransition\(\)\)\s*\{\s*UpdateSceneTransition\(dt\);\s*UpdateMonitor\(dt\);\s*return;/);
+const timing = worldHeader.match(/SceneFadeOut = ([\d.]+)f, SceneReveal = ([\d.]+)f, SceneTransitionEnd = ([\d.]+)f/);
+const [, fadeOut, reveal, end] = timing.map(Number);
+assert.ok(0 < fadeOut && fadeOut < reveal && reveal < end);
+for (const fps of [20, 30, 60, 144]) {
+    let elapsed = 0, changes = 0;
+    while (elapsed < end) {
+        const previous = elapsed;
+        elapsed += 1 / fps;
+        if (previous < fadeOut && elapsed >= fadeOut) {
+            assert.ok(elapsed < reveal, 'scene change happens during blackout');
+            ++changes;
+        }
+    }
+    assert.equal(changes, 1);
+}
+assert.match(read('SimpleGame/PrototypeScene.cpp'),
+    /if \(InSceneTransition\(\)\)\s*\{\s*DrawSceneTransition\(\);\s*m_renderer\.Flush\(false\);\s*return;/);
 assert.ok(body(world, 'std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAfterExpedition(')
     .includes('std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport)'));
 const app = read('SimpleGame/SimpleGame.cpp').replace(/\r\n/g, '\n');

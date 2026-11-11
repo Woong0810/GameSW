@@ -184,6 +184,22 @@ const wchar_t *CaveGreeting(const NpcState &npc)
             {L"여기서 다른 탐험가를 만났나?", L"이 근처에서 다른 탐험가 보셨어요?", L"이 근처에 다른 탐험가도 있었냐?", L"이 근처에서 다른 탐험가 봤어?"}});
     }
 }
+
+const wchar_t *CaveAcquaintance(const NpcState &npc, const NightCompanion::Relation &relation, bool inCave)
+{
+    if (relation.affection < -20)
+        return Speech(npc, {L"자네였군. 무슨 일인가?", L"당신이군요. 무슨 일이죠?",
+                            L"또 너냐. 무슨 일이야?", L"너였어? 무슨 일이야?"});
+    if (inCave)
+        return OpeningSpeech(npc, {
+            {L"자네였나. 또 마주쳤군.", L"아, 또 마주쳤네요.", L"어, 너잖아! 또 만났네.", L"어, 너였구나. 또 만났네."},
+            {L"낯익은 얼굴이군. 무슨 일인가?", L"아, 반가워요. 무슨 일이에요?", L"오, 너구나! 무슨 일이야?", L"너였구나! 무슨 일이야?"}});
+    return OpeningSpeech(npc, {
+        {L"미궁에서 만났던 자네군. 무사히 돌아왔구먼.", L"미궁에서 뵀죠? 무사히 돌아오셨네요.",
+         L"미궁에서 본 너구나! 잘 돌아왔네!", L"미궁에서 봤던 너구나. 무사했네!"},
+        {L"아, 자네였군. 미궁 밖에서 보니 반갑네.", L"아, 미궁에서 만났던 분이죠? 여기서 보니 반가워요.",
+         L"어, 너잖아! 밖에서 보니 좋네!", L"어, 너구나! 밖에서 보니 반갑다."}});
+}
 }
 
 const wchar_t *PrototypeWorld::NightSpeech(const NpcState &npc, NightLine line)
@@ -350,9 +366,12 @@ void PrototypeWorld::InteractNpc()
                 m_dialogueText=NightSpeech(explorer->profile, NightLine::RefusalCooldown);
             else
             {
-                m_dialogueText=CaveGreeting(explorer->profile);
+                m_dialogueText = explorer->relation.metPlayer
+                    ? CaveAcquaintance(explorer->profile, explorer->relation, true)
+                    : CaveGreeting(explorer->profile);
                 ++explorer->profile.greetings;
             }
+            explorer->relation.metPlayer = true;
             NightDialogueHelp(*explorer);
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();
@@ -371,7 +390,9 @@ void PrototypeWorld::InteractNpc()
     {
         if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock))
             m_systemMessages.Push(L"[명성] 전과 보고 완료 · 바바리안의 업적 소식이 도시로 전해집니다.");
-        m_dialogueText = Greeting(*found);
+        const auto memory = m_caveExplorerMemory.find(found->identity);
+        m_dialogueText = memory != m_caveExplorerMemory.end() && memory->second.relation.metPlayer
+            ? CaveAcquaintance(*found, memory->second.relation, false) : Greeting(*found);
         ++found->greetings;
         if (found->socialPartner)
         {

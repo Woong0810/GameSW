@@ -418,13 +418,41 @@ void PrototypeWorld::DrawCaveDeathDust()
         m_renderer.SetDepthWrite(true); // All visible grains in one depth-tested transparent batch.
 }
 
+void PrototypeWorld::DrawSceneTransition()
+{
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const float u = (std::min)(w / 1280.f, h / 800.f);
+    const float elapsed = m_sceneTransitionTime;
+    const float reveal = PlayerSleep::Ease((elapsed - SceneReveal) / (SceneTransitionEnd - SceneReveal));
+    const float cover = PlayerSleep::Ease(elapsed / SceneFadeOut) * (1.f - reveal);
+    const bool portal = m_sceneTransition == SceneTransition::CaveReturn;
+    m_renderer.Rect(0, 0, w, h, {0, 0, .01f, cover});
+    if (portal && elapsed >= SceneReveal)
+        m_renderer.Rect(0, 0, w, h, {.48f, .81f, 1.f, .42f * (1.f - PlayerSleep::Ease((elapsed - SceneReveal) / .45f))});
+
+    const float titleOpacity = PlayerSleep::Ease((cover - .3f) / .7f);
+    if (titleOpacity <= 0)
+        return;
+    const float x = w * .5f - 140.f * u, y = h * .5f - 35.f * u;
+    const Color titleColor = portal ? Color{.78f, .93f, 1.f, titleOpacity} : Color{.97f, .88f, .67f, titleOpacity};
+    m_renderer.Rect(x, y + 36.f * u, 280.f * u, u, titleColor);
+    m_renderer.Text(x, y, portal ? L"미궁이 닫힙니다" : L"여관에서 휴식 중", titleColor, 25.f * u, 280.f * u);
+    m_renderer.Text(x, y + 45.f * u,
+        portal ? std::wstring(L"7구역 라비기온 · 차원광장") : TownHospitality::DateTime(m_lodgingWakeMinute) + L" 기상",
+        {.88f, .9f, .92f, titleOpacity}, 17.f * u, 280.f * u);
+}
+
 void PrototypeWorld::Render()
 {
-    if (m_crystalCave && m_caveMapOpen)
+    const bool blackScreen = InSceneTransition() && m_sceneTransitionTime >= SceneFadeOut && m_sceneTransitionTime < SceneReveal;
+    if (blackScreen || (m_crystalCave && m_caveMapOpen))
     {
         m_renderer.Begin(m_time, false, {});
         m_renderer.EndScene();
-        DrawCaveMap();
+        if (blackScreen)
+            DrawSceneTransition();
+        else
+            DrawCaveMap();
         m_renderer.Flush(false);
         return;
     }
@@ -739,9 +767,16 @@ void PrototypeWorld::Render()
 
     m_renderer.EndScene();
 
-    // Dim the world, not the survival HUD. Real-time easing also runs on waking.
+    // Dim the world, not the survival HUD. Keep the sleep blackout while the cave fades out.
     if (m_crystalCave && m_playerSleepBlend > 0)
         m_renderer.Rect(0, 0, w, h, {0, 0, .015f, PlayerSleep::Darkness * PlayerSleep::Ease(m_playerSleepBlend)});
+
+    if (InSceneTransition())
+    {
+        DrawSceneTransition();
+        m_renderer.Flush(false);
+        return;
+    }
 
     if (m_townMealTime > 0)
     {

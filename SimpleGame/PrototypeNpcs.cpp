@@ -555,11 +555,15 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     const auto *owner = m_sceneGraph.Find(chunk.actor);
     const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
     const ActorVector playerPosition{m_player.x, m_player.y, m_player.z};
-    const ActorVector portalPosition{m_portalApproach.x, m_portalApproach.y, m_portalApproach.z};
+    const ActorVector arrivalPosition{m_portalArrival.x, m_portalArrival.y, m_portalArrival.z};
+    const bool returningNow = arrivals != 0 && m_sceneTransition == SceneTransition::CaveReturn;
 
-    for (size_t i = 0; i < capacity + arrivals; ++i)
+    // Reserve the closest available plaza nodes for the expedition before ambient spawns.
+    for (size_t ordinal = 0; ordinal < capacity + arrivals; ++ordinal)
     {
-        const NpcState *arrival = i >= capacity ? &m_caveReturnees[i - capacity] : nullptr;
+        const bool isArrival = ordinal < arrivals;
+        const size_t i = isArrival ? capacity + ordinal : ordinal - arrivals;
+        const NpcState *arrival = isArrival ? &m_caveReturnees[ordinal] : nullptr;
         NpcState npc;
         npc.block = index;
         const size_t seed = chunk.lot * 97 + i * 29 + (i / 8) * 13;
@@ -663,6 +667,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.interest = arrival->interest;
             npc.combatRole = arrival->combatRole;
             npc.training = arrival->training;
+            npc.greetings = arrival->greetings;
         }
         const auto choose = [&](const std::vector<size_t> &pool, size_t destinationSeed) {
             if (pool.empty())
@@ -785,9 +790,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
                 if (arrival)
                 {
                     const auto p = parent.Apply(graph[node].position);
-                    if (Distance(p, playerPosition) < 4.f || Distance(p, portalPosition) < 6.f)
+                    if (Distance(p, playerPosition) < 2.5f || Distance(p, arrivalPosition) < 2.5f)
                         continue;
-                    distance = Distance(p, portalPosition);
+                    distance = Distance(p, arrivalPosition);
                 }
 
                 if (free && distance < best)
@@ -831,6 +836,11 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         bodies.erase(std::remove_if(bodies.begin(), bodies.end(),
                      [&](const NpcCollisionBody &body) { return body.actor != m_playerActor; }), bodies.end());
         const auto p = parent.Apply(npc.position);
+        if (arrival && returningNow)
+        {
+            npc.yaw = std::atan2(p.x - arrivalPosition.x, arrivalPosition.z - p.z) - parent.yaw;
+            npc.decisionAfter = npc.socialAfter = 3.f;
+        }
 
         if (NpcCollision::Blocker(npc.actor, p, p,
                                   (stationary ? NpcCollision::PostRadius : NpcCollision::Radius) * parent.scale,

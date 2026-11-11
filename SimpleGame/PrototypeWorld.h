@@ -40,6 +40,7 @@ public:
     std::unique_ptr<PrototypeWorld> RestartAfterExpedition() const;
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
+    bool InSceneTransition() const { return m_sceneTransition != SceneTransition::None; }
     void InteractNpc();
     void CloseNpcDialogue();
     void AdjustPlayerSpeed(int direction);
@@ -318,7 +319,8 @@ private:
     // Temporary review switch: false restores district-7 startup and normal square resets.
     static constexpr bool TempleReviewStart = false;
     int m_activeDistrict = 5;
-    V m_districtGate{}, m_portalApproach{};
+    static constexpr float PlazaArrivalDepth = 9.f;
+    V m_districtGate{}, m_portalApproach{}, m_portalArrival{};
     void BuildRavigionPlaza();
     bool NearDimensionPortal() const;
     void TravelDistrict();
@@ -625,6 +627,15 @@ private:
     void ClearCaveGeometry();
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
+    enum class SceneTransition { None, CaveReturn, Lodging };
+    static constexpr float SceneFadeOut = .55f, SceneReveal = .95f, SceneTransitionEnd = 1.8f;
+    SceneTransition m_sceneTransition = SceneTransition::None;
+    float m_sceneTransitionTime = 0;
+    double m_lodgingWakeMinute = 0;
+    int m_lodgingPrice = 0;
+    void BeginSceneTransition(SceneTransition transition);
+    void UpdateSceneTransition(float dt);
+    void DrawSceneTransition();
     double m_caveClosesAt = 0.;
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;

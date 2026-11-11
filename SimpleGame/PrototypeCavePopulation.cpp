@@ -86,12 +86,23 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
         else
         {
             auto &profile=npc.profile;
-            profile.appearance=static_cast<int>(i%8);
-            profile.race=profile.appearance<4 ? static_cast<NpcRace>(profile.appearance) : NpcRace::Beastman;
-            if (profile.appearance>=4) profile.tribe=static_cast<BeastTribe>(profile.appearance-4);
-            profile.female=(i%3)==1;
-            profile.outfit=static_cast<int>(i%4);
-            NpcSimulation::AssignIdentity(profile,7,1000,static_cast<unsigned>(i),&m_npcNames);
+            size_t slot = i;
+            // Returning explorers may already occupy a generated identity in the city roster.
+            do
+            {
+                profile.appearance = static_cast<int>(slot % 8);
+                profile.race = profile.appearance < 4 ? static_cast<NpcRace>(profile.appearance) : NpcRace::Beastman;
+                profile.tribe = profile.appearance >= 4 ? static_cast<BeastTribe>(profile.appearance - 4) : BeastTribe::RedCat;
+                profile.female = slot % 3 == 1;
+                profile.outfit = static_cast<int>(slot % 4);
+                NpcSimulation::AssignIdentity(profile, 7, 1000, static_cast<unsigned>(slot), &m_npcNames);
+                ++slot;
+            } while (std::any_of(profiles.begin(), profiles.end(), [&](const NpcState &existing) {
+                         return existing.identity == profile.identity;
+                     }) ||
+                     std::any_of(m_caveExplorers.begin(), m_caveExplorers.end(), [&](const CaveExplorer &existing) {
+                         return existing.profile.identity == profile.identity;
+                     }));
             NpcSimulation::ConfigureStreetLife(profile,static_cast<uint32_t>(profile.identity)^m_caveLayout.Settings().seed);
         }
         npc.profile.actor=npc.profile.socialPartner=0;
@@ -123,7 +134,10 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
                 npc.waypoint = 0;
             }
             else
+            {
                 npc.relation = saved->second.relation;
+                npc.profile.greetings = saved->second.profile.greetings;
+            }
         }
         if (!npc.relation.initialized)
         {
