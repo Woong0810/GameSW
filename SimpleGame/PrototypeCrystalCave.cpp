@@ -145,6 +145,7 @@ void PrototypeWorld::EnterCrystalCave()
         return;
     }
     m_caveMonsters.clear();
+    ResetCaveEssence();
     m_playerSleepBlend = 0;
     m_sleepAmbush.Cancel();
     m_sleepSpawnSerial = 0;
@@ -542,23 +543,27 @@ void PrototypeWorld::UpdateCaveChunks()
     }
 }
 
-bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target) const
+bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool playerTarget) const
 {
     const auto profile = VisionProfiles[static_cast<int>(monster.spawn.monster)];
     const float dx = target.x - monster.position.x, dz = target.z - monster.position.z;
     const float distance = std::hypot(dx, dz);
-    if (distance < 2.5f)
+    if (playerTarget && EssenceHides(target))
+        return distance <= Essence::CamouflageRadius;
+    const float sightScale = playerTarget && !m_moving && m_absorbedEssence &&
+        m_absorbedEssence->kind == Essence::Kind::Gnome ? Essence::StillSightScale : 1.f;
+    if (distance < 2.5f * sightScale)
         return true;
     const float dot = (-std::sin(monster.heading) * dx + std::cos(monster.heading) * dz) / distance;
     const float darkness = m_caveLayout.Darkness(target.x, target.z);
     if (darkness >= .95f)
         return false;
-    if (dot > .65f && distance < 6.f)
+    if (dot > .65f && distance < 6.f * sightScale)
         return true;
     const float centrality = (std::clamp)((dot - profile.outerCos) / (1.f - profile.outerCos), 0.f, 1.f);
     const float range = (profile.peripheral + (profile.forward - profile.peripheral) * centrality) *
                         (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
-    return dot > profile.outerCos && distance < range;
+    return dot > profile.outerCos && distance < range * sightScale;
 }
 
 void PrototypeWorld::BuildCaveVision()
@@ -808,7 +813,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                             (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
         const bool proximity = distance < 2.5f;
         const bool frontClose = facingDot > .65f && distance < 6.f && darkness < .95f;
-        const bool inView = CaveInVision(monster, m_player);
+        const bool inView = CaveInVision(monster, m_player, true);
         const bool audible = monster.spawn.monster == Kind::Goblin && distance < m_caveNoiseRadius;
         const bool knownNearby = monster.memory > 0 && distance < profile.forward * 1.15f;
         bool visible = false;
@@ -1032,7 +1037,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         speed = targetDistance < 6.f ? 3.5f : 2.1f;
     if (monster.state == State::Flee)
         speed = monster.spawn.monster == Kind::BladeWolf ? 4.2f : 3.2f;
-    float remaining=speed*dt*m_caveMovementScale;
+    float remaining=speed*dt*m_caveMovementScale*(monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
     for (int sample=0;sample<128 && remaining>.0001f;++sample)
     {
         if (!monster.directClear)
@@ -1548,6 +1553,28 @@ void PrototypeWorld::BuildCaveLoot()
     m_currentActor = previousActor;
 }
 
+void PrototypeWorld::DamageCaveMonster(CaveMonster &monster, int damage, V contact)
+{
+    const int receivedDamage = (std::min)(monster.hp, damage);
+    monster.hp -= receivedDamage;
+    StartCaveHitFeedback(monster, contact);
+    MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
+    monster.judgmentDirty = true;
+    monster.lastDanger = m_caveAiTime;
+    monster.dangerPosition = m_player;
+    m_systemMessages.Push(
+        std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+        (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
+    if (monster.state != CaveMonster::State::Flee)
+    {
+        monster.state = CaveMonster::State::Chase;
+        monster.target = m_player;
+    }
+    monster.memory = 8.f;
+    if (monster.hp == 0)
+        FinishCaveMonsterDeath(monster, true);
+}
+
 void PrototypeWorld::UpdateCaveCombat(float dt)
 {
     const auto playerStats = m_playerStats.AttackCombat(m_playerAttackKind);
@@ -1563,28 +1590,13 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 continue;
             monster.lastPlayerAttack = m_playerAttackId;
             const int receivedDamage = (std::min)(monster.hp, CombatStats::PhysicalDamage(playerStats, monster.stats));
-            monster.hp -= receivedDamage;
             const bool shieldStrike = m_playerAttackKind == PlayerStatus::EquipmentKind::Shield;
             const int attackSlot = shieldStrike ? PlayerStatus::OffHandSlot : PlayerStatus::MainHandSlot;
             if (m_playerStats.Wear(attackSlot, .25f + receivedDamage * .02f))
                 m_systemMessages.Push(shieldStrike ? L"[내구도] 방패 내구도 0 · 방어 기능을 잃었습니다." :
                                       L"[내구도] 무기 내구도 0 · 무기 공격력 보너스를 잃었습니다.", SystemMessageKind::Status);
-            StartCaveHitFeedback(monster, contact);
-            MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
-            monster.judgmentDirty = true;
-            monster.lastDanger = m_caveAiTime;
-            monster.dangerPosition = m_player;
-            m_systemMessages.Push(
-                std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
-                (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
-            if (monster.state != CaveMonster::State::Flee)
-            {
-                monster.state = CaveMonster::State::Chase;
-                monster.target = m_player;
-            }
-            monster.memory = 8.f;
-            if (monster.hp == 0)
-                FinishCaveMonsterDeath(monster,true);
+            DamageCaveMonster(monster, receivedDamage, contact);
+            ApplyEssenceOnHit(monster);
         }
     }
     // Shared swing geometry also hits the actual ancestry-sized NPC capsule once per swing.
@@ -1603,6 +1615,12 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     {
         if (monster.hp <= 0)
             continue;
+        if (!m_npcPaused && (monster.essencePoison > 0 || monster.essenceBleedTicks > 0))
+        {
+            AdvanceMonsterEssence(monster, dt);
+            if (monster.hp <= 0)
+                continue;
+        }
         if (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing)
         {
             monster.attackPhase = 0;
@@ -1618,7 +1636,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.attackPhase = 0;
             continue;
         }
-        const float actionDt = (std::min)(dt, monster.feedbackDt);
+        const float actionDt = (std::min)(dt, monster.feedbackDt) *
+            (monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
         if (actionDt <= 0)
             continue; // Local hitstop only; other monsters/global protection clocks keep running.
         const int type = static_cast<int>(monster.spawn.monster);
@@ -1679,6 +1698,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             ClearCaveHitFeedback();
             m_caveProtection = (std::max)(m_caveProtection, 2.f);
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
+            m_inspectedEssence = 0;
+            EndEssenceCamouflage();
             for (auto &monster : m_caveMonsters)
             {
                 monster.memory = 0;
@@ -1737,6 +1758,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 continue;
             }
             const float monsterStep = (std::min)(stepTime, monster.feedbackDt);
+            const V beforeEssenceStep = monster.position;
             const bool reacting = monster.knockbackThisFrame || monster.knockbackTime > 0;
             if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
                 !m_npcPaused)
@@ -1760,7 +1782,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 if (monster.moving)
                 {
                     const float distance =
-                        monsterStep * m_caveMovementScale * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f);
+                        monsterStep * m_caveMovementScale * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f) *
+                        (monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
                     const float x = monster.position.x - std::sin(monster.heading) * distance;
                     const float z = monster.position.z + std::cos(monster.heading) * distance;
                     if (m_caveLayout.ClearWalk({monster.position.x,monster.position.z},{x,z},1.25f) &&
@@ -1778,6 +1801,9 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                     }
                 }
             }
+            if (monster.hp > 0 && active && monsterStep > 0 && !m_npcPaused &&
+                (m_essenceTrap || (m_absorbedEssence && m_absorbedEssence->kind == Essence::Kind::BladeWolf)))
+                UpdateMonsterEssenceTrail(monster, beforeEssenceStep);
             const bool inView=active && std::abs(monster.position.x-m_cameraX)<120.f &&
                 std::abs(monster.position.z-m_cameraZ)<120.f;
             if (inView && !monster.actor)
@@ -2069,6 +2095,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     m_caveMonsters.clear();
+    ResetCaveEssence();
     const auto inventory = m_inventory;
     const auto stats = m_playerStats;
     const auto policy = m_exchangePolicy;
@@ -2126,6 +2153,14 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
         CollectCaveLoot();
         return true;
     }
+    if (key == 't' || key == ' ')
+    {
+        if (key == 't')
+            InspectCaveEssence();
+        else
+            UseEssenceSkill();
+        return true;
+    }
     if (key == 'f')
     {
         UpdateNpcInteraction();
@@ -2167,6 +2202,8 @@ void PrototypeWorld::DrawCaveHud()
                                 std::to_wstring(monster.spawn.grade) + L"등급" + L" · " +
                                 CaveMonsterStateName(monster) + L" HP " + std::to_wstring(monster.hp) + L"/" +
                                 std::to_wstring(monster.stats.MaxHp()) +
+                                (monster.essencePoison > 0 ? L" · 마비독" : L"") +
+                                (monster.essenceBleedTicks > 0 ? L" · 출혈" : L"") +
                                 (m_showCaveVision && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin
                                      ? L" [무리 " + std::to_wstring(monster.allies) + L" : 탐험가 " +
                                            std::to_wstring(monster.explorers) + L"]"
@@ -2215,6 +2252,7 @@ void PrototypeWorld::DrawCaveHud()
         m_renderer.Text(36, CaveHud::LootY, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
                         L"등급 마석 1개 줍기 · 남은 " + std::to_wstring(m_caveLoot[nearbyLoot].count) + L"개",
                         {.75f, .95f, .71f, 1}, 14, w - 72);
+    DrawCaveEssenceHud();
     if (m_playerSleepBlend<.05f)
         for (const auto &npc:m_caveExplorers)
         {

@@ -43,6 +43,7 @@ void PrototypeWorld::ResetActors()
     m_inventory.ResetPrototype();
     m_inventory.GrantPrototypeItems();
     m_playerStats.ResetPrototype();
+    ApplyEssenceStats();
     for (size_t i = 0; i < PlayerStatus::GearCatalog.size(); ++i)
     {
         const auto id = static_cast<PlayerStatus::GearId>(i);

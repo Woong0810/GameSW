@@ -411,7 +411,8 @@ void PrototypeWorld::InteractNpc()
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
                         : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair
                         : found->occupation == NpcOccupation::Innkeeper ? TownService::Lodging
-                        : found->occupation == NpcOccupation::Cook ? TownService::Meals : TownService::None;
+                        : found->occupation == NpcOccupation::Cook ? TownService::Meals
+                        : found->occupation == NpcOccupation::Priest ? TownService::EssenceRemoval : TownService::None;
         m_serviceSelection = -1;
         m_serviceShop = found->shop;
         m_servicePage = 0;

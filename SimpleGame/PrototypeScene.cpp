@@ -533,6 +533,7 @@ void PrototypeWorld::Render()
         BuildCaveMonsters();
         BuildCaveLoot();
         BuildCaveTraps();
+        BuildCaveEssences();
     }
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();

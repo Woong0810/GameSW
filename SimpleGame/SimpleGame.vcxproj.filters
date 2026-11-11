@@ -61,6 +61,7 @@
     <ClInclude Include="NpcNameData.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownGoods.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownHospitality.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="Essence.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ShopKind.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownEquipment.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerSurvival.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -70,6 +71,7 @@
     <ClInclude Include="NightCompanion.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CaveHudLayout.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeCavePopulation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeEssence.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNightCompanion.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerAilments.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownServiceUi.h"><Filter>헤더 파일</Filter></ClInclude>

@@ -39,7 +39,7 @@ constexpr NpcOccupationInfo Occupations[] = {
     {L"법관", NpcRole::Worker, NpcWorkplace::Administration, {0, 0, 0}, L"법률 자료 검토",
      L"사건을 판단할 때는 소문보다 기록과 근거를 살펴야 합니다.", NpcRaceAccess::HumanOnly},
     {L"신관", NpcRole::Worker, NpcWorkplace::Temple, {0, 0, 0}, L"기도와 예배 준비",
-     L"신전에서 기도와 예배를 준비하고 있습니다. 치료와 정수 제거 서비스는 아직 이용할 수 없습니다.", NpcRaceAccess::HumanOnly},
+     L"흡수한 정수를 내려놓고 싶으시면 도와드릴 수 있어요.", NpcRaceAccess::HumanOnly},
     {L"마법사", NpcRole::Worker, NpcWorkplace::MageTower, {480, 1080, 1260}, L"마법 연구 준비",
      L"마탑에서 술식과 연구 자료를 살피고 있습니다. 주문 교육과 판매는 아직 준비되지 않았습니다.", NpcRaceAccess::HumanOnly, NpcMobility::DailyRoutine},
     {L"성기사", NpcRole::Worker, NpcWorkplace::Temple, {0, 0, 0}, L"신전 경계",

@@ -235,7 +235,7 @@ public:
         return m_values[static_cast<size_t>(source)][static_cast<size_t>(stat)];
     }
 
-    // Future essence/equipment systems write their own source, never the display aggregate.
+    // Each modifier system writes its own source, preserving the other contributions.
     void SetContribution(Stat stat, Source source, float value)
     {
         if (static_cast<size_t>(stat) < Definitions.size() &&

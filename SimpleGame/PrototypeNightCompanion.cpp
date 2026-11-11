@@ -787,6 +787,8 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
             if (npc.hp<=0 || npc.waitingProtected || npc.hostile) continue;
             const float distance=Separation(monster.position.x,monster.position.z,npc.position.x,npc.position.z);
             if ((distance<best || (monster.companionTarget==npc.profile.identity && distance<8.f)) &&
+                (npc.profile.identity != m_night.identity || !EssenceHides(npc.position) ||
+                 distance <= Essence::CamouflageRadius) &&
                 m_caveLayout.ClearSight({monster.position.x,monster.position.z},{npc.position.x,npc.position.z}))
             { best=distance; chosen=npc.profile.identity; }
         }
@@ -802,7 +804,8 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
     if (routeBudget>0 || monster.routeTimer>0)
     {
         const bool search=monster.routeTimer<=0;
-        monster.moving=MoveNightActor(monster.position,npc->position,dt*1.6f*m_caveMovementScale,monster.route,monster.waypoint,
+        const float speed = 1.6f * (monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
+        monster.moving=MoveNightActor(monster.position,npc->position,dt*speed*m_caveMovementScale,monster.route,monster.waypoint,
             monster.routeTimer,dt,MonsterAttack::ApproachStop(profile));
         if (search) --routeBudget;
     }

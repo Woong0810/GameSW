@@ -21,10 +21,12 @@
 #include "PlayerStats.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
+#include "Essence.h"
 #include "MonsterJudgment.h"
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 #include <unordered_set>
 #include <unordered_map>
@@ -369,6 +371,10 @@ private:
         uint32_t generation = 0;
         double respawnMinute = -1;
         bool lootDropped = false;
+        float essencePoison = 0, essenceBleedTick = 0;
+        int essenceBleedTicks = 0;
+        V essenceTrackPosition{};
+        float nextEssenceTrack = 0;
         uint64_t lastPlayerAttack = 0; // At most one hit per swing, not per frame.
         uint64_t companionTarget = 0;
         float companionSense = 0;
@@ -584,6 +590,7 @@ private:
     void BuildCaveLoot();
     void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
+    void DamageCaveMonster(CaveMonster &monster, int damage, V contact);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);
     void SelectCaveEscape(CaveMonster &monster, int &routeBudget);
@@ -603,11 +610,41 @@ private:
     float m_caveNoiseRadius = 0;
     void ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget);
     const wchar_t *CaveMonsterStateName(const CaveMonster &monster) const;
-    bool CaveInVision(const CaveMonster &monster, V target) const;
+    bool CaveInVision(const CaveMonster &monster, V target, bool playerTarget = false) const;
     void BuildCaveVision();
     bool m_showCaveVision = true;
 
     std::vector<CaveMonster> m_caveMonsters;
+    struct GroundEssence { V position; Essence::Kind kind; uint64_t id; float expires; };
+    struct EssenceTrack { V position{}; float expires = 0; };
+    const Essence::Definition *m_absorbedEssence = nullptr;
+    std::vector<GroundEssence> m_groundEssences;
+    std::array<EssenceTrack, 128> m_essenceTracks{};
+    size_t m_essenceTrackCursor = 0;
+    uint64_t m_groundEssenceId = 0, m_inspectedEssence = 0;
+    float m_essenceTime = 0, m_essenceReadyAt = 0, m_camouflageStarted = 0, m_essenceDashRemaining = 0;
+    bool m_essenceCamouflaged = false;
+    std::optional<V> m_essenceTrap;
+    V m_essenceDashDirection{};
+    void ApplyEssenceStats();
+    void SetEssence(const Essence::Definition *essence);
+    void ResetCaveEssence();
+    void DropCaveEssence(const CaveMonster &monster);
+    const GroundEssence *NearbyCaveEssence() const;
+    void InspectCaveEssence();
+    bool CanUseEssence() const;
+    bool CanUseEssenceControls() const;
+    void UseEssenceSkill();
+    void EndEssenceCamouflage();
+    bool EssenceHides(V target) const;
+    void AdvanceEssence(float dt);
+    void ApplyEssenceOnHit(CaveMonster &monster);
+    void ApplyEssencePoison(CaveMonster &monster);
+    void ApplyEssenceBleed(CaveMonster &monster);
+    void AdvanceMonsterEssence(CaveMonster &monster, float dt);
+    void UpdateMonsterEssenceTrail(CaveMonster &monster, V before);
+    void BuildCaveEssences();
+    void DrawCaveEssenceHud();
     int m_caveTestRegion = -1;
     void UpdateCaveMonsters(float dt);
     void BuildCaveMonsters();
@@ -680,7 +717,7 @@ private:
     ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
     int m_dialoguePage = 0;
     std::wstring m_dialogueRole, m_dialogueText;
-    enum class TownService { None, Shop, Repair, Lodging, Meals };
+    enum class TownService { None, Shop, Repair, Lodging, Meals, EssenceRemoval };
     TownService m_townService = TownService::None;
     ShopKind m_serviceShop = ShopKind::None;
     int m_serviceSelection = -1;
@@ -860,7 +897,7 @@ private:
     void Block(V base, float width, float depth, float height, float angle = 0);
     bool Ground(float x, float z, float &height) const;
     bool CanStand(V position) const;
-    void MovePlayer(float dx, float dz);
+    void MovePlayer(float dx, float dz, bool slide = true);
     void UpdatePlayerAim(bool rebaseAttack = true);
     void BuildPlayer();
     float Scale() const;

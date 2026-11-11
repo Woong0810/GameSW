@@ -152,7 +152,7 @@ const threat=body(companion,'bool PrototypeWorld::SleepThreatAt(');
 assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('ClearSight')&&threat.includes('monster.memory>0'));
 assert.ok(body(companion,'void PrototypeWorld::UpdateNightSleep(').includes('SleepThreatAt(npc->position)'),'recheck after reaching beds');
 assert.ok(cave.includes('speed*dt*m_caveMovementScale')&&cave.includes('monsterStep * m_caveMovementScale'));
-assert.ok(companion.includes('dt*1.6f*m_caveMovementScale'),'monsters chasing a guard also accelerate');
+assert.ok(companion.includes('dt*speed*m_caveMovementScale'),'monsters chasing a guard also accelerate');
 assert.ok(companion.includes('sample<128')&&companion.includes('left,.5f'),'fast NPC movement stays swept and bounded');
 assert.ok(world.includes('m_playerSleepBlend > .05f'));
 assert.ok(body(world,'void PrototypeWorld::StartPlayerAttack(').includes('if (m_playerSleepBlend > .05f) return'));

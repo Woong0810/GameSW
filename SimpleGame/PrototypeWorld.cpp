@@ -268,7 +268,7 @@ void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
 void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendlyFire)
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
-        m_transportMenu >= 0 || m_playerAttackTime > 0 || !ActorActive(m_playerActor) ||
+        m_transportMenu >= 0 || m_playerAttackTime > 0 || m_essenceDashRemaining > 0 || !ActorActive(m_playerActor) ||
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
         return;
 
@@ -297,6 +297,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
         return;
     }
 
+    EndEssenceCamouflage();
     UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
     m_playerFriendlyFire = deliberateFriendlyFire;
@@ -575,11 +576,17 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_playerRunBlend += (((fast && length > .01f && !m_observing) ? 1.f : 0.f)
                         - m_playerRunBlend) * poseBlend;
 
-    if (length > .01f && (m_observing || ActorActive(m_playerActor)))
+    const bool canDash = m_essenceDashRemaining > 0 && CanUseEssenceControls() &&
+        m_inventory.Stamina().CanMove(m_playerStats.MaxStamina());
+    if (!canDash)
+        m_essenceDashRemaining = 0;
+    if ((canDash || length > .01f) && (m_observing || ActorActive(m_playerActor)))
     {
-        const float h = horizontal / length * speed, v = vertical / length * speed;
-        const float dx = h * std::cos(m_yaw) + v * std::sin(m_yaw);
-        const float dz = -h * std::sin(m_yaw) + v * std::cos(m_yaw);
+        const float dashStep = canDash ? (std::min)(m_essenceDashRemaining, dt * Essence::DashSpeed) : 0.f;
+        const float h = canDash ? 0.f : horizontal / length * speed;
+        const float v = canDash ? 0.f : vertical / length * speed;
+        const float dx = canDash ? m_essenceDashDirection.x * dashStep : h * std::cos(m_yaw) + v * std::sin(m_yaw);
+        const float dz = canDash ? m_essenceDashDirection.z * dashStep : -h * std::sin(m_yaw) + v * std::cos(m_yaw);
 
         if (m_observing)
         {
@@ -605,10 +612,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         else
         {
             const V before = m_player;
-            MovePlayer(dx, dz);
+            MovePlayer(dx, dz, !canDash);
             if (ExpeditionFailed())
                 return;
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
+            if (canDash)
+                m_essenceDashRemaining = distance + .001f < dashStep ? 0.f : m_essenceDashRemaining - dashStep;
             staminaMoving = distance > 1.e-6f;
             m_moving = distance > .001f;
             if (m_moving)
@@ -662,6 +671,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_crystalCave)
     {
         // Stream once after movement, before updating monster actors and rendering.
+        if (!m_npcPaused)
+            AdvanceEssence(dt);
         UpdateCaveChunks();
         UpdateCaveHitFeedback(dt);
         UpdateCaveRespawns();
@@ -914,7 +925,7 @@ bool PrototypeWorld::CanStand(V p) const
     return clear(0, m_obstacles.size());
 }
 
-void PrototypeWorld::MovePlayer(float dx, float dz)
+void PrototypeWorld::MovePlayer(float dx, float dz, bool slide)
 {
     // Short steps avoid tunnelling while running; axis fallback slides along walls.
     const int steps = (std::max)(1, static_cast<int>(std::ceil(std::hypot(dx, dz) / .2f)));
@@ -931,6 +942,8 @@ void PrototypeWorld::MovePlayer(float dx, float dz)
     for (int i = 0; i < steps; ++i)
         if (!attempt(dx / steps, dz / steps))
         {
+            if (!slide)
+                break;
             attempt(dx / steps, 0);
             attempt(0, dz / steps);
         }

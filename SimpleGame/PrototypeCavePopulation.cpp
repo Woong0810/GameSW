@@ -175,6 +175,7 @@ void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster,bool playerKill
     monster.attackPhase=0;
     StartCaveDeathDust(monster);
     DropCaveMagicStone(monster);
+    DropCaveEssence(monster);
     const size_t victim=static_cast<size_t>(&monster-m_caveMonsters.data());
     for (size_t i=monster.groupBegin;i<monster.groupEnd;++i)
         if (i!=victim) ObserveCaveDeath(m_caveMonsters[i],victim);

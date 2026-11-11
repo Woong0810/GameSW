@@ -172,7 +172,8 @@ void PrototypeWorld::DrawInventoryStatus()
     text(581,16,L"Tab",white,13,32);
     text(18,64,L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()),white,18);
     text(18,94,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
-        StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · 정수 0 / 1",muted,14);
+        StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · " +
+        (m_absorbedEssence ? std::wstring(L"정수 1 / 1 · ") + m_absorbedEssence->name : L"정수 0 / 1"),muted,14);
     text(18,120,L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +
         StatNumber(m_playerStats.BattleIndex()),gold,14);
     if (m_statusGroup < 0)

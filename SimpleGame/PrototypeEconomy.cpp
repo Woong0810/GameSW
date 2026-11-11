@@ -81,6 +81,8 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         if (key == 27 || key == '\t')
             CloseNpcDialogue();
+        else if (m_townService == TownService::EssenceRemoval && key == 'f')
+            ConfirmTownService();
         else if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
         {
             const size_t count = m_townService == TownService::Lodging ? TownHospitality::StayNames.size()
@@ -266,6 +268,11 @@ bool PrototypeWorld::EconomyClick(int x, int y)
         if (hit(TownServiceUi::Confirm()))
             ConfirmExchange();
     }
+    else if (m_townService == TownService::EssenceRemoval)
+    {
+        if (hit(TownServiceUi::Confirm()))
+            return EconomyKey('f');
+    }
     else if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
     {
         const size_t count = m_townService == TownService::Lodging ? TownHospitality::StayNames.size()
@@ -324,6 +331,7 @@ bool PrototypeWorld::TownServiceAvailable() const
     case TownService::Repair: return npc->occupation == NpcOccupation::Blacksmith;
     case TownService::Lodging: return npc->occupation == NpcOccupation::Innkeeper;
     case TownService::Meals: return npc->occupation == NpcOccupation::Cook;
+    case TownService::EssenceRemoval: return npc->occupation == NpcOccupation::Priest;
     default: return false;
     }
 }
@@ -381,6 +389,28 @@ void PrototypeWorld::ConfirmTownService()
     if (!TownServiceAvailable())
     {
         CloseNpcDialogue();
+        return;
+    }
+    if (m_townService == TownService::EssenceRemoval)
+    {
+        if (!m_absorbedEssence)
+            return;
+        if (m_serviceSelection < 0)
+        {
+            m_serviceSelection = 0;
+            m_serviceResult = L"제거하려면 F 또는 확인 버튼을 다시 누르세요.";
+            return;
+        }
+        if (!m_inventory.Spend(Essence::RemovalPrice))
+        {
+            m_serviceSelection = -1;
+            m_serviceResult = L"스톤이 부족합니다.";
+            return;
+        }
+        m_serviceResult = std::wstring(m_absorbedEssence->name) + L" 정수 제거 완료.";
+        SetEssence(nullptr);
+        m_serviceSelection = -1;
+        m_systemMessages.Push(L"[신전] " + m_serviceResult + L" 3,000스톤을 지불했습니다.", SystemMessageKind::Loss);
         return;
     }
     if (m_townService == TownService::Lodging)
@@ -622,7 +652,8 @@ void PrototypeWorld::DrawTownService()
         text(rect.x - panel.x + 10, rect.y + 8, value, disabled ? muted : selected ? gold : white, 15, rect.w - 20);
     };
     const auto panelSkin = m_exchangeOpen ? UiAssets::Asset::ui_exchange_window :
-        m_townService == TownService::Repair ? UiAssets::Asset::ui_repair_window : UiAssets::Asset::ui_shop_window;
+        (m_townService == TownService::Repair || m_townService == TownService::EssenceRemoval) ?
+            UiAssets::Asset::ui_repair_window : UiAssets::Asset::ui_shop_window;
     if (!UiAssets::Draw(m_renderer,panelSkin,layout.X(panel.x),layout.Y(panel.y),panel.w*u,panel.h*u,u))
         m_renderer.Rect(layout.X(panel.x),layout.Y(panel.y),panel.w*u,panel.h*u,dark);
 
@@ -649,6 +680,18 @@ void PrototypeWorld::DrawTownService()
         return;
     }
 
+    if (m_townService == TownService::EssenceRemoval)
+    {
+        text(20, 14, L"신전 · 정수 제거", gold, 22);
+        text(20, 58, m_absorbedEssence ? std::wstring(m_absorbedEssence->name) + L" 정수" : L"흡수한 정수 없음",
+             white, 18);
+        text(20, 102, L"제거 비용  3,000스톤", gold, 16);
+        text(20, 139, L"제거하면 정수로 얻은 능력치와 스킬을 잃습니다.", muted, 14);
+        button(TownServiceUi::Confirm(), m_serviceSelection < 0 ? L"F 정수 제거" : L"F 제거 확인",
+               m_serviceSelection >= 0, m_absorbedEssence != nullptr);
+        text(20, 391, m_serviceResult, gold, 14);
+        return;
+    }
     if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
     {
         const bool lodging = m_townService == TownService::Lodging;

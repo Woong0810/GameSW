@@ -193,6 +193,7 @@
     <ClInclude Include="InventoryUiLayout.h" />
     <ClInclude Include="TownGoods.h" />
     <ClInclude Include="TownHospitality.h" />
+    <ClInclude Include="Essence.h" />
     <ClInclude Include="ShopKind.h" />
     <ClInclude Include="TownEquipment.h" />
     <ClInclude Include="PlayerSurvival.h" />
@@ -256,6 +257,7 @@
     <ClCompile Include="PrototypeRavigion.cpp" />
     <ClCompile Include="PrototypeCrystalCave.cpp" />
     <ClCompile Include="PrototypeCavePopulation.cpp" />
+    <ClCompile Include="PrototypeEssence.cpp" />
     <ClCompile Include="PrototypeNightCompanion.cpp" />
     <ClCompile Include="CrystalCaveLayout.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
