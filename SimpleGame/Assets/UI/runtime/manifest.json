@@ -1629,10 +1629,10 @@
   "integration_sources": {
     "INVENTORY_UI.md": "68638b98df167b688542004d4e2ce04f582e6a98c31cce2bd3e0a64023eae89d",
     "SimpleGame/InventoryUiLayout.h": "dc40fc10b2cdf6b4a5df8d7cd8f373e2d8507d336eaed3ba14077c4679a82609",
-    "SimpleGame/TownServiceUi.h": "fe1f1518f72c3f4d823883dd685728de784b7a38784daba797b622eef8547a81",
+    "SimpleGame/TownServiceUi.h": "7fed95964d046d0c7b7f94d4f34a70e720ff3a2300c167003eb721dad39c8694",
     "SimpleGame/PrototypeInventoryHud.cpp": "118d390abd644e704dc1c4c6a726982891169f9ace14d80dfb405b50a03f5f57",
-    "SimpleGame/PrototypeWorld.h": "54b80121c11e17e3523329e3b5f00fdb0a71450bd9ac81588ff92400fc8c54ce",
-    "SimpleGame/PrototypeScene.cpp": "2e1fe7998b3f94105e5879cd26336c667efbe1d6228d817b6b0eda0d59566634",
+    "SimpleGame/PrototypeWorld.h": "90b1aff20c25ed2809eae5af17ec333fdcd3f8fca635b4fdef6fddce53b2277d",
+    "SimpleGame/PrototypeScene.cpp": "0ca3c01b707fd5f80cde77dc61271c4132692d2016ef956a193afcd7ffb14b80",
     "SimpleGame/PlayerSurvival.h": "852300ea1c14a16fc944afa869f9b926fe0cdda87469a9d4b43151db35712a1e",
     "SimpleGame/PlayerStamina.h": "15e7c2eda55ee54f7e3f3709fb94b3acd4c80532d41f54312b568d301d5e4db3",
     "SimpleGame/PlayerSleep.h": "a62984201d1d58f0cdc1335bd2a04ad85380fd44331f9fe647793be25259800a",
@@ -1644,7 +1644,7 @@
     "SimpleGame/PlayerInventory.h": "2baf5522d088c7bf9f612b47b91520c4fc34a0b040a4582c8716a61a24b6dca3",
     "SimpleGame/PlayerInventory.cpp": "e096e50e5728072e741776a1f6d741a6e90592863d87c00b66981b93b93e21f4",
     "SimpleGame/PlayerStats.h": "ea4fb290d536d388fe6301d453f97a75d12e5548dfa64910de32cb9673180c86",
-    "SimpleGame/PrototypeEconomy.cpp": "a019004b548f85f89513277cc93dcb3c80075f16ca01064ba4ce620b24d74a9b",
+    "SimpleGame/PrototypeEconomy.cpp": "4fc3f035f0b774c4fe052c4769082c283d29107b8c0af7958493639bfb0b0d7d",
     "SimpleGame/UiAssets.h": "aba5e44b1d4dd6e6b093bc1d3a6a362b16d21f85c353e9f569e2ce6c60885068",
     "SimpleGame/PrototypeUiImage.cpp": "3fd1804d9c5b82160aa3c2db035bcd7bfc98a10f980689c0b7f9928494959c7d",
     "SimpleGame/PrototypeRenderer.h": "d84ac983527b4c8b9dc910522606e1e4df3faa38e26866c1f3c9d0065d8878ab",
@@ -1652,11 +1652,11 @@
     "SimpleGame/PrototypeEquipment.cpp": "6058599baa735eac8aec93ddcd1658e6e24a351f2672c94578a8d433d0e38a28",
     "SimpleGame/PrototypePlayerHit.cpp": "f6adce7d9ab333befde6c58260a306c8d599a4343a9aa4b712092615f2233a81",
     "SimpleGame/PrototypeShield.cpp": "ee64fd75ae1000ea971f5d031b4dd07577eed6630b8c278ec63ed669f1833a05",
-    "SimpleGame/PrototypeCrystalCave.cpp": "95dfee1bdf185d47564472002e80e0da921c5f1b1edf1c9e5ee1e4f175190afa",
-    "SimpleGame/PrototypeNpcInteraction.cpp": "f32461c6303b90e8d85421a840b150b9c7185b7b61e266bcc7d82a4c8e90d033",
+    "SimpleGame/PrototypeCrystalCave.cpp": "1c159ff5b93100148e33e07da451ca3c380f12333a538cca53be8194a7af61ec",
+    "SimpleGame/PrototypeNpcInteraction.cpp": "7bdd53c4479f686c122e19c5a40c64d77bdd02171a2919af7be2986dac9f3a68",
     "SimpleGame/SimpleGame.cpp": "d18892aac2b4cbd7c8a309f419d54661a416c1e86a6eef4f2c383481b1619d65",
     "SimpleGame/ApplicationInput.h": "2d70668301c0718402f496fa62cbf993c6fc1c5a11d21a6971c2d715ffff5dc6",
-    "SimpleGame/SimpleGame.vcxproj": "0fd265421b58c6cc7d76026b08bcbdf733ebb0fb5b6196fdd4a561362531cbca"
+    "SimpleGame/SimpleGame.vcxproj": "f805d36fd69628b46ad64ea259fdfa0cfb4d0bc696b662bc3edb7f18a1f6c89f"
   },
   "artwork_source_baseline": [
     {

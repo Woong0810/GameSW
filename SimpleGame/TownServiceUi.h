@@ -31,6 +31,11 @@ inline InventoryUi::Rect Confirm()
     return {Panel().x + 20, 324, 476, 44};
 }
 
+inline InventoryUi::Rect HospitalityOption(int row)
+{
+    return {Panel().x + 20, 84.f + row * 55.f, 476, 44};
+}
+
 inline InventoryUi::Rect AllStones()
 {
     return {Panel().x + 20, 88, 152, 34};

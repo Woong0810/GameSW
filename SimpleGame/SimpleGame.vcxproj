@@ -192,6 +192,7 @@
     <ClInclude Include="MonsterStats.h" />
     <ClInclude Include="InventoryUiLayout.h" />
     <ClInclude Include="TownGoods.h" />
+    <ClInclude Include="TownHospitality.h" />
     <ClInclude Include="ShopKind.h" />
     <ClInclude Include="TownEquipment.h" />
     <ClInclude Include="PlayerSurvival.h" />

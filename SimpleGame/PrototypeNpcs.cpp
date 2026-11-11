@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -996,8 +997,6 @@ void PrototypeWorld::DrawNpcHud()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
-    const int minute = static_cast<int>(std::fmod(m_gameMinutes, 1440.0));
-    const auto two = [](int value) { return (value < 10 ? L"0" : L"") + std::to_wstring(value); };
     size_t posts = 0, expected = 0, pairs = 0;
     for (size_t i = 0; i < m_npcBlocks.size(); ++i)
         if (m_worldChunks[i].active)
@@ -1008,7 +1007,7 @@ void PrototypeWorld::DrawNpcHud()
     for (const auto &npc : m_npcs)
         if (npc.socialPartner > npc.actor && m_worldChunks[npc.block].active)
             ++pairs;
-    const std::wstring text = L"생활 시간 " + two(minute / 60) + L":" + two(minute % 60) +
+    const std::wstring text = L"생활 시간 " + TownHospitality::DateTime(m_gameMinutes) +
                               (m_npcPaused ? L" · 정지" : L" · 진행") + L" | NPC " + std::to_wstring(m_visibleNpcs) +
                               L"/" + std::to_wstring(m_npcs.size()) + L" · 시설 " + std::to_wstring(posts) + L"/" +
                               std::to_wstring(expected) + L" · 대화 " + std::to_wstring(pairs) + L"쌍/누적 " +

@@ -696,6 +696,13 @@ void PrototypeWorld::Render()
     if (m_crystalCave && m_playerSleepBlend > 0)
         m_renderer.Rect(0, 0, w, h, {0, 0, .015f, PlayerSleep::Darkness * PlayerSleep::Ease(m_playerSleepBlend)});
 
+    if (m_townMealTime > 0)
+    {
+        DrawTownService();
+        m_renderer.Flush(false);
+        return;
+    }
+
     // Do not rasterize obscured world labels behind a modal inventory (bounded text-cache budget).
     if (m_inventoryOpen || m_townService != TownService::None)
     {

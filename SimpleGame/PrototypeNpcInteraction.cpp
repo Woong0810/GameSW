@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "UiAssets.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -387,7 +388,9 @@ void PrototypeWorld::InteractNpc()
         if (found->shop != ShopKind::None)
             m_dialogueRole += std::wstring(L" · ") + ShopName(found->shop);
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
-                        : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair : TownService::None;
+                        : found->occupation == NpcOccupation::Blacksmith ? TownService::Repair
+                        : found->occupation == NpcOccupation::Innkeeper ? TownService::Lodging
+                        : found->occupation == NpcOccupation::Cook ? TownService::Meals : TownService::None;
         m_serviceSelection = -1;
         m_serviceShop = found->shop;
         m_servicePage = 0;
@@ -424,6 +427,7 @@ void PrototypeWorld::CloseNpcDialogue()
     m_servicePage = 0;
     m_serviceInstance = 0;
     m_serviceSelling = false;
+    m_townMealTime = 0;
     m_serviceResult.clear();
 }
 
@@ -458,12 +462,14 @@ void PrototypeWorld::DrawInteractionHud()
         else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 닫기" : L"F 인물 정보 · Esc 닫기",
                              {.7f,.8f,.8f,1},13*u,w-2*inset);
     }
-    else if (CanEnterDimensionPortal())
+    else if (NearDimensionPortal())
     {
         m_renderer.Rect(24 * u, h - 220 * u, w - 48 * u, 40 * u, {.035f, .07f, .11f, .96f});
         UiAssets::Draw(m_renderer,UiAssets::Asset::ui_interaction_keycap,24*u,h-220*u,40*u,40*u,u);
         m_renderer.Text(38*u,h-213*u,L"F",{.9f,.9f,.85f,1},18*u,20*u);
-        m_renderer.Text(72 * u, h - 213 * u, L"수정동굴 진입", {.55f, .82f, 1, 1}, 18 * u, w - 104 * u);
+        const std::wstring portal = TownHospitality::EntranceOpen(m_gameMinutes) ? L"수정동굴 진입" :
+            L"미궁 개방 " + TownHospitality::DateTime(TownHospitality::NextOpening(m_gameMinutes));
+        m_renderer.Text(72 * u, h - 213 * u, portal, {.55f, .82f, 1, 1}, 18 * u, w - 104 * u);
     }
     else if (m_nearbyNpc && NearbyTransport() < 0 && m_transportMenu < 0 && !NearExchange() && !m_inventoryOpen)
     {
@@ -489,6 +495,8 @@ void PrototypeWorld::DrawInteractionHud()
         const std::wstring prompt = npc != m_npcs.end() && npc->occupation == NpcOccupation::Merchant
                                    ? std::wstring(L"F ") + ShopName(npc->shop) + L" 거래"
                                : npc != m_npcs.end() && npc->occupation == NpcOccupation::Blacksmith ? L"F 장비 수리"
+                               : npc != m_npcs.end() && npc->occupation == NpcOccupation::Innkeeper ? L"F 숙박"
+                               : npc != m_npcs.end() && npc->occupation == NpcOccupation::Cook ? L"F 식사 주문"
                                : L"F 말 걸기";
         m_renderer.Text(screen.x - 45 * u, screen.y, prompt, {1, .85f, .4f, 1}, 17 * u, 260 * u);
     }

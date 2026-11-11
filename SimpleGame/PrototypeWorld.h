@@ -321,7 +321,7 @@ private:
     int m_activeDistrict = 5;
     V m_districtGate{}, m_portalApproach{};
     void BuildRavigionPlaza();
-    bool CanEnterDimensionPortal() const;
+    bool NearDimensionPortal() const;
     void TravelDistrict();
     bool m_crystalCave = false;
 
@@ -672,13 +672,14 @@ private:
     ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
     int m_dialoguePage = 0;
     std::wstring m_dialogueRole, m_dialogueText;
-    enum class TownService { None, Shop, Repair };
+    enum class TownService { None, Shop, Repair, Lodging, Meals };
     TownService m_townService = TownService::None;
     ShopKind m_serviceShop = ShopKind::None;
     int m_serviceSelection = -1;
     int m_servicePage = 0;
     std::uint64_t m_serviceInstance = 0;
     bool m_serviceSelling = false;
+    float m_townMealTime = 0;
     std::wstring m_serviceResult;
     bool TownServiceAvailable() const;
     void ConfirmTownService();

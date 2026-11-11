@@ -110,7 +110,11 @@ const click = economy.slice(economy.indexOf('bool PrototypeWorld::EconomyClick')
 assert.equal((click.match(/ConfirmTownService\(\)/g)||[]).length,1);
 assert.ok(click.indexOf('SelectServiceItem(i)') < click.indexOf('ConfirmTownService()'));
 const keys = economy.slice(economy.indexOf('bool PrototypeWorld::EconomyKey'),economy.indexOf('void PrototypeWorld::SelectStatusGroup'));
-assert.ok(!keys.includes('ConfirmTownService()'), 'no hidden F repeat purchase after icon action');
+const hospitalityKeys = keys.slice(keys.indexOf('else if (m_townService == TownService::Lodging'),
+    keys.indexOf('else if (m_townService == TownService::Shop'));
+assert.equal((keys.match(/ConfirmTownService\(\)/g)||[]).length,1);
+assert.match(hospitalityKeys,/if \(key == 'f'\)\s*ConfirmTownService\(\)/,
+    'F confirms only hospitality, so shops and repair cannot repeat an icon purchase');
 assert.ok(economy.includes('Layout::Bag().Contains(x, y)') && economy.includes('Layout::Details().Contains(x, y)'));
 assert.ok(input.includes('UpdatePointer(x,y);'));
 assert.ok(input.includes('world->Pointer(ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth),'));

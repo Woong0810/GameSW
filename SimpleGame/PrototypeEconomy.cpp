@@ -3,6 +3,7 @@
 #include "InventoryUiLayout.h"
 #include "TownServiceUi.h"
 #include "TownEquipment.h"
+#include "TownHospitality.h"
 #include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
@@ -56,6 +57,7 @@ bool PrototypeWorld::NearExchange() const
 void PrototypeWorld::UpdateEconomy(float dt)
 {
     m_systemMessages.Update(dt);
+    m_townMealTime = (std::max)(0.f, m_townMealTime - dt);
     if (m_townService != TownService::None && !TownServiceAvailable())
         CloseNpcDialogue();
 
@@ -69,6 +71,7 @@ void PrototypeWorld::UpdateEconomy(float dt)
 bool PrototypeWorld::EconomyKey(unsigned char key)
 {
     if (NightDialogueKey(key)) return true;
+    if (m_townMealTime > 0) return true;
     if (key==27 && m_dialogueNpc)
     {
         CloseNpcDialogue();
@@ -78,6 +81,18 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         if (key == 27 || key == '\t')
             CloseNpcDialogue();
+        else if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
+        {
+            const size_t count = m_townService == TownService::Lodging ? TownHospitality::StayNames.size()
+                                                                       : TownHospitality::Meals.size();
+            if (key == 'f')
+                ConfirmTownService();
+            else if (key >= '1' && static_cast<size_t>(key - '1') < count)
+            {
+                m_serviceSelection = key - '1';
+                m_serviceResult.clear();
+            }
+        }
         else if (m_townService == TownService::Shop && (key == 'b' || key == 's'))
         {
             m_serviceSelling = key == 's';
@@ -183,6 +198,7 @@ bool PrototypeWorld::EconomyClick(int x, int y)
 {
     if (CaveClockClick(x, y)) return true;
     if (NightDialogueClick(x,y)) return true;
+    if (m_townMealTime > 0) return true;
     if (!m_inventoryOpen && m_townService == TownService::None)
         return false;
     const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(),
@@ -250,6 +266,16 @@ bool PrototypeWorld::EconomyClick(int x, int y)
         if (hit(TownServiceUi::Confirm()))
             ConfirmExchange();
     }
+    else if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
+    {
+        const size_t count = m_townService == TownService::Lodging ? TownHospitality::StayNames.size()
+                                                                   : TownHospitality::Meals.size();
+        for (size_t row = 0; row < count; ++row)
+            if (hit(TownServiceUi::HospitalityOption(static_cast<int>(row))))
+                return EconomyKey(static_cast<unsigned char>('1' + row));
+        if (hit(TownServiceUi::Confirm()))
+            return EconomyKey('f');
+    }
     else if (m_townService != TownService::None)
     {
         if (m_townService == TownService::Shop &&
@@ -290,9 +316,16 @@ bool PrototypeWorld::TownServiceAvailable() const
                                  [&](const NpcState &entry) { return entry.actor == m_dialogueNpc; });
     if (npc == m_npcs.end() || !CanTalkTo(*npc))
         return false;
-    return m_townService == TownService::Shop ? npc->occupation == NpcOccupation::Merchant &&
-                                                npc->shop != ShopKind::None && npc->shop == m_serviceShop
-                                             : npc->occupation == NpcOccupation::Blacksmith;
+    switch (m_townService)
+    {
+    case TownService::Shop:
+        return npc->occupation == NpcOccupation::Merchant &&
+            npc->shop != ShopKind::None && npc->shop == m_serviceShop;
+    case TownService::Repair: return npc->occupation == NpcOccupation::Blacksmith;
+    case TownService::Lodging: return npc->occupation == NpcOccupation::Innkeeper;
+    case TownService::Meals: return npc->occupation == NpcOccupation::Cook;
+    default: return false;
+    }
 }
 
 std::vector<PrototypeWorld::UiItem> PrototypeWorld::TownServiceOffers() const
@@ -348,6 +381,45 @@ void PrototypeWorld::ConfirmTownService()
     if (!TownServiceAvailable())
     {
         CloseNpcDialogue();
+        return;
+    }
+    if (m_townService == TownService::Lodging)
+    {
+        const auto quote = TownHospitality::QuoteLodging(m_serviceSelection, m_gameMinutes, m_activeDistrict);
+        if (!quote.price)
+        {
+            m_serviceResult = L"이용할 수 있는 숙박을 선택하세요.";
+            return;
+        }
+        if (!m_inventory.Spend(quote.price))
+        {
+            m_serviceResult = L"스톤이 부족합니다.";
+            return;
+        }
+        m_gameMinutes = quote.wakeMinute;
+        CloseNpcDialogue();
+        m_systemMessages.Push(L"[숙박] " + TownHospitality::DateTime(m_gameMinutes) +
+            L"에 여관 앞에서 일어났습니다. -" + std::to_wstring(quote.price) + L"스톤", SystemMessageKind::Loss);
+        return;
+    }
+    if (m_townService == TownService::Meals)
+    {
+        if (m_townMealTime > 0 || m_serviceSelection < 0 ||
+            static_cast<size_t>(m_serviceSelection) >= TownHospitality::Meals.size())
+            return;
+        const auto &meal = TownHospitality::Meals[m_serviceSelection];
+        if (!m_inventory.Spend(meal.price))
+        {
+            m_serviceResult = L"스톤이 부족합니다.";
+            return;
+        }
+        const auto cook = std::find_if(m_npcs.begin(), m_npcs.end(),
+                                       [&](const NpcState &entry) { return entry.actor == m_dialogueNpc; });
+        m_dialogueText = NpcUsesPoliteSpeech(*cook) ? L"따뜻할 때 드세요." : L"따뜻할 때 들게.";
+        m_serviceResult = std::wstring(meal.name) + L" 주문 · -" + std::to_wstring(meal.price) + L"스톤";
+        m_systemMessages.Push(L"[식사] " + m_serviceResult, SystemMessageKind::Loss);
+        m_serviceSelection = -1;
+        m_townMealTime = 2.f;
         return;
     }
     const auto offers = TownServiceOffers();
@@ -511,6 +583,20 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
 
 void PrototypeWorld::DrawTownService()
 {
+    if (m_townMealTime > 0)
+    {
+        const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+        const float u = (std::min)(w / 1280.f, h / 800.f);
+        const float width = 560 * u, height = 132 * u;
+        const float x = (w - width) * .5f, y = (h - height) * .68f;
+        m_renderer.Rect(0, 0, w, h, {0, 0, 0, .42f});
+        if (!UiAssets::Draw(m_renderer, UiAssets::Asset::ui_dialogue_panel, x, y, width, height, u))
+            m_renderer.Rect(x, y, width, height, {.07f, .06f, .05f, .96f});
+        m_renderer.Text(x + 32*u, y + 31*u, L"식사 중", {.96f, .8f, .52f, 1}, 18*u, width - 64*u);
+        m_renderer.Text(x + 32*u, y + 64*u, m_dialogueText, {.93f, .91f, .85f, 1}, 16*u, width - 64*u);
+        return;
+    }
+
     const InventoryUi::Layout layout(m_renderer.Width(), m_renderer.Height(), true);
     const auto panel = TownServiceUi::Panel();
     const float u = layout.scale;
@@ -520,11 +606,11 @@ void PrototypeWorld::DrawTownService()
                           float width = 476.f) {
         m_renderer.Text(layout.X(panel.x + x), layout.Y(y), value, color, size * u, width * u);
     };
-    const auto button = [&](InventoryUi::Rect rect, const std::wstring &value, bool selected) {
+    const auto button = [&](InventoryUi::Rect rect, const std::wstring &value, bool selected, bool enabled = true) {
         using UiAssets::Asset;
         const bool hovered = m_pointerValid && rect.Contains(layout.LocalX(m_pointerX),layout.LocalY(m_pointerY));
-        const bool disabled = m_exchangeOpen && rect.y == TownServiceUi::Confirm().y &&
-            m_inventory.Quote(m_exchangeGrade,m_exchangePolicy).status != ExchangeStatus::Ready;
+        const bool disabled = !enabled || (m_exchangeOpen && rect.y == TownServiceUi::Confirm().y &&
+            m_inventory.Quote(m_exchangeGrade,m_exchangePolicy).status != ExchangeStatus::Ready);
         const auto image = m_townService == TownService::Shop ?
             (selected ? Asset::ui_trade_tab_active : Asset::ui_trade_tab_inactive) :
             disabled ? Asset::ui_button_disabled : hovered && m_pointerLeftDown ? Asset::ui_button_pressed :
@@ -561,6 +647,44 @@ void PrototypeWorld::DrawTownService()
         text(20, 414, m_exchangeResult.substr((std::min)(size_t{36}, m_exchangeResult.size())), gold, 14);
         text(20, 472, L"왼쪽 마석 아이콘으로도 등급을 선택할 수 있습니다.", muted, 13);
         text(20, 500, L"선택한 마석만 차감하고 스톤을 지급합니다.", muted, 13);
+        return;
+    }
+
+    if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
+    {
+        const bool lodging = m_townService == TownService::Lodging;
+        text(20, 14, lodging ? (m_activeDistrict == 5 ? L"여관 · 객실" : L"여관 · 공동 숙소") : L"식사 주문", gold, 22);
+        text(20, 50, m_dialogueRole, muted, 12);
+        const size_t count = lodging ? TownHospitality::StayNames.size() : TownHospitality::Meals.size();
+        bool selectionAvailable = false;
+        for (size_t i = 0; i < count; ++i)
+        {
+            const int row = static_cast<int>(i);
+            const bool selected = m_serviceSelection == row;
+            std::wstring label = std::to_wstring(row + 1) + L"  ";
+            bool available = true;
+            if (lodging)
+            {
+                const auto quote = TownHospitality::QuoteLodging(row, m_gameMinutes, m_activeDistrict);
+                label += TownHospitality::StayNames[i];
+                available = quote.price > 0;
+                if (available)
+                    label += L" · " + TownHospitality::DateTime(quote.wakeMinute) + L" · " +
+                        std::to_wstring(quote.price) + L"스톤";
+                else
+                    label += L" · 개방까지 2시간 이내";
+            }
+            else
+            {
+                const auto &meal = TownHospitality::Meals[i];
+                label += std::wstring(meal.name) + L" · " + std::to_wstring(meal.price) + L"스톤";
+            }
+            button(TownServiceUi::HospitalityOption(row), label, selected, available);
+            selectionAvailable |= selected && available;
+        }
+        button(TownServiceUi::Confirm(), lodging ? L"F 숙박 결제" : L"F 주문 결제", false, selectionAvailable);
+        text(20, 385, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", muted, 14);
+        text(20, 419, m_serviceResult, gold, 14);
         return;
     }
 

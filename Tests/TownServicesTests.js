@@ -153,7 +153,44 @@ for (const file of ['SimpleGame/PrototypeRavigion.cpp', 'SimpleGame/PrototypeCry
     assert.ok(code.includes('const auto stats = m_playerStats') && code.includes('m_playerStats = stats'));
 }
 for (const file of ['SimpleGame/SimpleGame.vcxproj', 'SimpleGame/SimpleGame.vcxproj.filters'])
-    for (const header of ['TownGoods.h', 'TownServiceUi.h', 'PlayerSurvival.h']) assert.ok(read(file).includes(header));
+    for (const header of ['TownGoods.h', 'TownHospitality.h', 'TownServiceUi.h', 'PlayerSurvival.h']) assert.ok(read(file).includes(header));
 // Icon geometry, paired panels and cursor-specific paging are audited in InventoryUiTests.js.
 assert.ok(economy.includes('layout.LocalX(x)') && economy.includes('layout.LocalY(y)'));
+
+const hospitality = read('SimpleGame/TownHospitality.h');
+assert.match(hospitality, /MinutesPerDay = 24 \* 60/);
+const day = 1440;
+const month = day * Number(hospitality.match(/DaysPerMonth = (\d+)/)[1]);
+const morning = 60 * Number(hospitality.match(/Morning = (\d+) \* 60/)[1]);
+const lead = 60 * Number(hospitality.match(/BeforeOpening = (\d+) \* 60/)[1]);
+const nights = hospitality.match(/FixedNights\{([^}]+)\}/)[1].split(',').map(Number);
+const lodgingPrices = hospitality.match(/nightly = district == 5 \? (\d+) : (\d+)/).slice(1).map(Number);
+const opening = now => (Math.floor(now / month) + 1) * month;
+const quote = (now, option, price) => {
+    if (option === 3) {
+        const wake = opening(now) - lead;
+        return wake > now ? [wake, Math.ceil((wake - now) / day) * price] : null;
+    }
+    return [(Math.floor(now / day) + nights[option]) * day + morning, nights[option] * price];
+};
+assert.equal(month, 30 * day);
+assert.deepEqual(nights, [1, 3, 7]);
+assert.deepEqual(lodgingPrices, [9000, 300]);
+for (const clock of [0, 6 * 60 + 50, 23 * 60 + 59]) {
+    for (const [i, days] of nights.entries())
+        assert.deepEqual(quote(month - day + clock, i, lodgingPrices[1]), [month + (days - 1) * day + 420, days * 300]);
+}
+assert.deepEqual(quote(7 * day + 420, 3, lodgingPrices[1]), [month - 120, 6900]);
+assert.deepEqual(quote(month - 121, 3, lodgingPrices[0]), [month - 120, 9000]);
+assert.equal(quote(month - 120, 3, lodgingPrices[0]), null);
+const entranceOpen = now => now % month < day;
+assert.deepEqual([day - 1, day, month - 120, month - 1, month, month + day].map(entranceOpen),
+    [true, false, false, false, true, false]);
+assert.match(hospitality, /std::fmod\(now, MinutesPerMonth\) < MinutesPerDay/);
+assert.match(hospitality, /wake = NextOpening\(now\) - BeforeOpening;/);
+assert.match(economy, /m_inventory\.Spend\(quote.price\)[\s\S]*?m_gameMinutes = quote.wakeMinute;/);
+assert.match(economy, /m_inventory\.Spend\(meal.price\)[\s\S]*?m_serviceSelection = -1;\s*m_townMealTime = 2.f;/);
+assert.match(interaction, /NpcOccupation::Innkeeper \? TownService::Lodging/);
+assert.match(interaction, /NpcOccupation::Cook \? TownService::Meals/);
+assert.match(read('SimpleGame/PrototypeRavigion.cpp'), /if \(TownHospitality::EntranceOpen\(m_gameMinutes\)\)\s*EnterCrystalCave\(\)/);
 console.log('Town service audit passed: buy/sell/caps/overflow/healing/repair arithmetic + modal/persistence/source contracts. C++ and game not executed.');

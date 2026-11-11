@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "UiAssets.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -2085,6 +2086,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
     m_systemMessages.Push(L"[미궁 폐쇄] 7일 탐사 종료. 탐험가 " + std::to_wstring(returned) +
         L"명과 차원광장으로 귀환했습니다. 회수한 마석 " + std::to_wstring(m_caveStonesCollected) + L"개.",
         SystemMessageKind::Gain);
+    m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
 }
 
 bool PrototypeWorld::LabyrinthKey(unsigned char key)

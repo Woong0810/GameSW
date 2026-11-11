@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "TownHospitality.h"
 #include <cmath>
 
 void PrototypeWorld::BuildRavigionPlaza()
@@ -26,8 +27,8 @@ void PrototypeWorld::BuildRavigionPlaza()
     }
     PortalVisual({0, .1f, 0});
     m_portalApproach = {0, .04f, 0};
-    AddLandmark({{0, 7, 0}, L"차원 포탈 · F 수정동굴 진입"});
-    AddLandmark({{0, .2f, 22}, L"원정 집결로 · 포탈 상시 개방 테스트"});
+    AddLandmark({{0, 7, 0}, L"차원 포탈"});
+    AddLandmark({{0, .2f, 22}, L"원정 집결로"});
     for (float x : {-7.f, 7.f})
     {
         ActorScope guard(*this, "Dimension square guard", true);
@@ -116,15 +117,19 @@ bool PrototypeWorld::InteractDistrict()
         TravelDistrict();
         return true;
     }
-    if (CanEnterDimensionPortal())
+    if (NearDimensionPortal())
     {
-        EnterCrystalCave();
+        if (TownHospitality::EntranceOpen(m_gameMinutes))
+            EnterCrystalCave();
+        else
+            m_systemMessages.Push(L"[미궁] 다음 개방은 " +
+                TownHospitality::DateTime(TownHospitality::NextOpening(m_gameMinutes)) + L"입니다.");
         return true;
     }
     return false;
 }
 
-bool PrototypeWorld::CanEnterDimensionPortal() const
+bool PrototypeWorld::NearDimensionPortal() const
 {
     if (!m_districtWorld || m_activeDistrict != 7 || m_observing || m_dialogueNpc || m_transportMenu >= 0 ||
         m_inventoryOpen || !ActorActive(m_playerActor) || m_worldChunks.size() <= 11 || !m_worldChunks[11].loaded ||
