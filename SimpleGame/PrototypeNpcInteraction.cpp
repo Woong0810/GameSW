@@ -70,7 +70,7 @@ const wchar_t *StreetDisposition(const NpcState &npc)
     case NpcPersonality::Loyal:
         return OpeningSpeech(npc, {
             {L"무슨 일인가? 내가 도울 수 있는 일이면 말하게.", L"무슨 일이세요? 제가 도울 수 있으면 좋겠어요.", L"무슨 일인데? 내가 도울 수 있으면 돕지!", L"무슨 일이야? 도울 일 있으면 말해."},
-            {L"손이 필요한 일인가? 말해 보게.", L"도움이 필요한 일이에요? 들어 볼게요.", L"손이 필요하냐? 얘기해 봐.", L"손이 모자라면 말해. 뭐부터 하면 돼?"}});
+            {L"무슨 일인가? 내게 할 말이 있으면 편히 하게.", L"도움이 필요한 일이에요? 들어 볼게요.", L"손이 필요하냐? 얘기해 봐.", L"손이 모자라면 말해. 뭐부터 하면 돼?"}});
     case NpcPersonality::Proud:
     case NpcPersonality::Ambitious:
         return OpeningSpeech(npc, {
