@@ -345,7 +345,7 @@ void PrototypeRenderer::Resize(int width, int height)
     glViewport(0, 0, m_width, m_height);
 }
 
-void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights)
+void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights, Color ambientScale)
 {
     m_vertices.clear();
     m_triangleCount = 0;
@@ -375,8 +375,8 @@ void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<Scre
     glUniform1i(m_atmosphere, atmosphere ? 1 : 0);
     glUniform1i(m_hdrScene, hdr ? 1 : 0);
     const Color env = m_post.environment ? m_environment : Color{.62f, .72f, .82f, 1.f};
-    glUniform3f(m_environmentColor, env.r * m_post.environmentStrength, env.g * m_post.environmentStrength,
-                env.b * m_post.environmentStrength);
+    glUniform3f(m_environmentColor, env.r * m_post.environmentStrength * ambientScale.r,
+                env.g * m_post.environmentStrength * ambientScale.g, env.b * m_post.environmentStrength * ambientScale.b);
     std::array<float, 12> packed = {};
 
     for (size_t i = 0; i < lights.size(); ++i)

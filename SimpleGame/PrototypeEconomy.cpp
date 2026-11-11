@@ -662,25 +662,20 @@ void PrototypeWorld::DrawTownService()
             const int row = static_cast<int>(i);
             const bool selected = m_serviceSelection == row;
             std::wstring label = std::to_wstring(row + 1) + L"  ";
-            bool available = true;
             if (lodging)
             {
                 const auto quote = TownHospitality::QuoteLodging(row, m_gameMinutes, m_activeDistrict);
                 label += TownHospitality::StayNames[i];
-                available = quote.price > 0;
-                if (available)
-                    label += L" · " + TownHospitality::DateTime(quote.wakeMinute) + L" · " +
-                        std::to_wstring(quote.price) + L"스톤";
-                else
-                    label += L" · 개방까지 2시간 이내";
+                label += L" · " + TownHospitality::DateTime(quote.wakeMinute) + L" · " +
+                    std::to_wstring(quote.price) + L"스톤";
             }
             else
             {
                 const auto &meal = TownHospitality::Meals[i];
                 label += std::wstring(meal.name) + L" · " + std::to_wstring(meal.price) + L"스톤";
             }
-            button(TownServiceUi::HospitalityOption(row), label, selected, available);
-            selectionAvailable |= selected && available;
+            button(TownServiceUi::HospitalityOption(row), label, selected);
+            selectionAvailable |= selected;
         }
         button(TownServiceUi::Confirm(), lodging ? L"F 숙박 결제" : L"F 주문 결제", false, selectionAvailable);
         text(20, 385, L"보유 " + std::to_wstring(m_inventory.Stones()) + L"스톤", muted, 14);

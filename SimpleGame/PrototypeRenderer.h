@@ -74,7 +74,8 @@ public:
         return m_height;
     }
 
-    void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights);
+    void Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights,
+               Color ambientScale = {1, 1, 1, 1});
     void Flush(bool world, GLuint texture = 0, bool rgbaImage = false);
     void SetDepthEnabled(bool enabled);
     void SetDepthWrite(bool enabled);

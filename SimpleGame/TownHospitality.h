@@ -9,10 +9,9 @@ inline constexpr int MinutesPerDay = 24 * 60;
 inline constexpr int DaysPerMonth = 30;
 inline constexpr int MinutesPerMonth = DaysPerMonth * MinutesPerDay;
 inline constexpr int Morning = 7 * 60;
-inline constexpr int BeforeOpening = 2 * 60;
 
 inline constexpr std::array<const wchar_t *, 4> StayNames{
-    L"1일 숙박", L"3일 숙박", L"7일 숙박", L"미궁 개방 직전까지"
+    L"1일 숙박", L"3일 숙박", L"7일 숙박", L"미궁 개방까지"
 };
 inline constexpr std::array<int, 3> FixedNights{1, 3, 7};
 
@@ -47,9 +46,7 @@ inline LodgingQuote QuoteLodging(int option, double now, int district)
     }
     else
     {
-        wake = NextOpening(now) - BeforeOpening;
-        if (wake <= now)
-            return {};
+        wake = NextOpening(now);
         nights = static_cast<int>(std::ceil((wake - now) / MinutesPerDay));
     }
     // Chapter 20 shared lodging in Lavigion; chapter 72 room in Commelby.

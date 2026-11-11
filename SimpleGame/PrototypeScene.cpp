@@ -1,7 +1,52 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
+
+namespace
+{
+struct CityLight
+{
+    Color zenith;
+    Color horizon;
+    Color ambient;
+    float lampStrength;
+};
+
+Color BlendColor(Color a, Color b, float t)
+{
+    return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1.f};
+}
+
+CityLight CityLightAt(double gameMinutes)
+{
+    constexpr CityLight night{{.075f, .12f, .24f, 1}, {.16f, .23f, .37f, 1}, {.42f, .53f, .76f, 1}, .48f};
+    constexpr CityLight dawn{{.25f, .38f, .61f, 1}, {.68f, .52f, .45f, 1}, {.88f, .78f, .75f, 1}, .28f};
+    constexpr CityLight day{{.29f, .53f, .77f, 1}, {.62f, .75f, .86f, 1}, {1.12f, 1.10f, 1.04f, 1}, .12f};
+    constexpr CityLight sunset{{.28f, .34f, .56f, 1}, {.82f, .47f, .29f, 1}, {1.02f, .77f, .65f, 1}, .30f};
+    struct Phase { float minute; CityLight light; };
+    constexpr Phase phases[]{
+        {0, night}, {5 * 60, night}, {6 * 60 + 20, dawn}, {8 * 60 + 30, day},
+        {16 * 60 + 30, day}, {18 * 60 + 15, sunset}, {20 * 60 + 30, night},
+        {TownHospitality::MinutesPerDay, night},
+    };
+    const float minute = static_cast<float>(std::fmod(gameMinutes, TownHospitality::MinutesPerDay));
+    for (size_t i = 1; i < sizeof(phases) / sizeof(phases[0]); ++i)
+    {
+        const auto &from = phases[i - 1];
+        const auto &to = phases[i];
+        if (minute > to.minute)
+            continue;
+        const float progress = (minute - from.minute) / (to.minute - from.minute);
+        const float t = progress * progress * (3.f - 2.f * progress);
+        return {BlendColor(from.light.zenith, to.light.zenith, t), BlendColor(from.light.horizon, to.light.horizon, t),
+                BlendColor(from.light.ambient, to.light.ambient, t),
+                from.light.lampStrength + (to.light.lampStrength - from.light.lampStrength) * t};
+    }
+    return night;
+}
+}
 
 float PrototypeWorld::Scale() const
 {
@@ -30,7 +75,7 @@ Point PrototypeWorld::Project(V p) const
     return {m_renderer.Width() * .5f + v.x * Scale(), m_renderer.Height() * .5f + v.y * Scale()};
 }
 
-void PrototypeWorld::DrawBackdrop()
+void PrototypeWorld::DrawBackdrop(Color zenith, Color horizon)
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
 
@@ -43,7 +88,7 @@ void PrototypeWorld::DrawBackdrop()
     for (int i = 0; i < 32; ++i)
     {
         const float t = i / 31.f;
-        m_renderer.Rect(0, h * i / 32.f, w, h / 32.f + 1, {.12f + t * .08f, .17f + t * .09f, .24f + t * .08f, 1});
+        m_renderer.Rect(0, h * i / 32.f, w, h / 32.f + 1, BlendColor(zenith, horizon, t));
     }
 
     if (m_atmosphere && !m_scaleStudy && !m_layoutStudy)
@@ -389,6 +434,8 @@ void PrototypeWorld::Render()
     RefreshViewBasis();
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const Point plaza = Project({0, 2, 220}), palace = Project({0, 20, -40});
+    const CityLight lighting = m_districtWorld ? CityLightAt(m_gameMinutes) :
+        CityLight{{.12f, .17f, .24f, 1}, {.20f, .26f, .32f, 1}, {1, 1, 1, 1}, .24f};
 
     // Cool overcast fill, with restrained warm accents anchored to city landmarks.
     std::array<ScreenLight, 3> lights = {{{w * .7f, h * .12f, w * 1.3f, .16f, .64f, .78f, 1.05f},
@@ -437,14 +484,14 @@ void PrototypeWorld::Render()
         for (size_t i = 0; i < 2; ++i)
         {
             const Point p = Project(nearest[i]);
-            const float strength = .24f * (std::clamp)(1.f - distance[i] / (32.f * 32.f), 0.f, 1.f);
+            const float strength = lighting.lampStrength * (std::clamp)(1.f - distance[i] / (32.f * 32.f), 0.f, 1.f);
             lights[i + 1] = {p.x, p.y, 8 * Scale(), strength, 1.2f, .75f, .34f};
         }
     }
 
     // Cave surface colors contain local crystal illumination; never add city daylight.
-    m_renderer.Begin(m_time, m_atmosphere && !m_layoutStudy && !m_crystalCave, lights);
-    DrawBackdrop();
+    m_renderer.Begin(m_time, m_atmosphere && !m_layoutStudy && !m_crystalCave, lights, lighting.ambient);
+    DrawBackdrop(lighting.zenith, lighting.horizon);
     m_renderer.SetDepthEnabled(true);
     const float scale = Scale();
     const size_t cityFaces = m_faces.size();

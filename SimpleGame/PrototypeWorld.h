@@ -854,7 +854,7 @@ private:
     void RefreshViewBasis();
     float m_yawCos = 1, m_yawSin = 0, m_pitchCos = 1, m_pitchSin = 0;
     Point Project(V point) const;
-    void DrawBackdrop();
+    void DrawBackdrop(Color zenith, Color horizon);
     void DrawHud();
 
     PrototypeRenderer &m_renderer;
