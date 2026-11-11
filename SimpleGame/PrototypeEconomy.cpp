@@ -196,7 +196,7 @@ bool PrototypeWorld::EconomyScroll(int direction)
 
 bool PrototypeWorld::EconomyClick(int x, int y)
 {
-    if (CaveClockClick(x, y)) return true;
+    if (ClockButtonClick(x, y)) return true;
     if (NightDialogueClick(x,y)) return true;
     if (m_townMealTime > 0) return true;
     if (!m_inventoryOpen && m_townService == TownService::None)

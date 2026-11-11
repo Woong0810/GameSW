@@ -133,7 +133,7 @@ assert.ok(!monitor.includes('explorer->kills')&&!monitor.includes('explorer->goa
 assert.match(cave, /MinutesPerDay = 24 \* 60/);
 const duration = +cave.match(/CaveOpenMinutes = (\d+) \* MinutesPerDay/)[1] * 24 * 60;
 const worldHeader = read('SimpleGame/PrototypeWorld.h');
-const rates = worldHeader.match(/CaveClockRates\{([^}]+)\}/)[1].split(',').map(Number);
+const rates = worldHeader.match(/ClockRates\{([^}]+)\}/)[1].split(',').map(Number);
 assert.equal(duration, 10080);
 assert.deepEqual(rates, [1, 5, 20, 60, 120, 240]);
 for (const rate of rates) {
@@ -162,7 +162,14 @@ assert.ok(body(world, 'std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAf
     .includes('std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport)'));
 const app = read('SimpleGame/SimpleGame.cpp').replace(/\r\n/g, '\n');
 assert.ok(body(app, 'void Tick(float dt)\n').includes('world = world->RestartAfterExpedition()'));
-assert.ok(body(economy, 'bool PrototypeWorld::EconomyClick(').includes('if (CaveClockClick(x, y)) return true;'));
+assert.ok(body(economy, 'bool PrototypeWorld::EconomyClick(').includes('if (ClockButtonClick(x, y)) return true;'));
+const hud = read('SimpleGame/PrototypeHud.cpp');
+assert.match(body(hud, 'void PrototypeWorld::DrawHud('), /DrawCaveHud\(\);\s*DrawClockButton\(\)/);
+assert.match(body(hud, 'void PrototypeWorld::DrawHud('), /DrawDistrictWorldHud\(\);\s*DrawClockButton\(\)/);
+assert.match(body(hud, 'bool PrototypeWorld::ClockButtonClick('), /m_crystalCave \? m_caveClockSetting : m_cityClockSetting/);
+assert.match(read('SimpleGame/PrototypeNpcMovement.cpp'),
+    /if \(!m_npcPaused\)\s*m_gameMinutes \+= dt \* 2\.0 \* ClockRates\[m_cityClockSetting\]/);
+assert.doesNotMatch(app, /SkipNpcTime|skipNpcTime/);
 
 for(const path of ['SimpleGame/PrototypeCavePopulation.cpp','SimpleGame/CavePopulation.h','SimpleGame/PrototypeNpcInteraction.cpp',
  'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeMonitor.cpp','SimpleGame/WorldHistory.h']) {

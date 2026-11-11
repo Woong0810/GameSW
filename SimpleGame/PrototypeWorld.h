@@ -105,7 +105,6 @@ public:
         return count;
     }
 
-    void SkipNpcTime();
     void ObserveNpcChat(bool requestTest);
     bool NpcObservationAvailable() const { return m_districtWorld && !m_crystalCave; }
 
@@ -626,11 +625,9 @@ private:
     void ClearCaveGeometry();
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
-    bool CaveClockClick(int x, int y);
     double m_caveClosesAt = 0.;
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
-    static constexpr std::array<int, 6> CaveClockRates{1, 5, 20, 60, 120, 240};
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
@@ -783,6 +780,12 @@ private:
     void UpdateMonitor(float dt);
     void RegisterMonitoredServices(size_t block);
     double m_gameMinutes = 6 * 60 + 50;
+    static constexpr std::array<int, 6> ClockRates{1, 5, 20, 60, 120, 240};
+    size_t m_cityClockSetting = 0;
+    bool ClockButtonVisible() const;
+    InventoryUi::Rect ClockButtonRect() const;
+    bool ClockButtonClick(int x, int y);
+    void DrawClockButton();
     bool m_npcPaused = false;
     size_t m_visibleNpcs = 0;
     NpcCollisionGrid m_npcCollisionGrid;

@@ -13,10 +13,6 @@ namespace
 constexpr int ChunkCells = 16;
 constexpr int MinutesPerDay = 24 * 60;
 constexpr int CaveOpenMinutes = 7 * MinutesPerDay;
-constexpr float CaveClockButtonWidth = 112.f;
-constexpr float CaveClockButtonRight = 34.f;
-constexpr float CaveClockButtonY = 31.f;
-constexpr float CaveClockButtonHeight = 36.f;
 uint64_t TrapCell(int x, int z)
 {
     return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
@@ -2147,18 +2143,6 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     return key == 'k' || key == 'p' || key == 'j' || key == '0' || key == '8' || key == '9';
 }
 
-bool PrototypeWorld::CaveClockClick(int x, int y)
-{
-    if (!m_crystalCave || !m_showHud || m_caveMapOpen || m_inventoryOpen)
-        return false;
-    const float right = m_renderer.Width() - CaveClockButtonRight;
-    if (x < right - CaveClockButtonWidth || x >= right ||
-        y < CaveClockButtonY || y >= CaveClockButtonY + CaveClockButtonHeight)
-        return false;
-    m_caveClockSetting = (m_caveClockSetting + 1) % CaveClockRates.size();
-    return true;
-}
-
 void PrototypeWorld::DrawCaveHud()
 {
     if (!m_showHud)
@@ -2210,32 +2194,19 @@ void PrototypeWorld::DrawCaveHud()
         }
     }
     m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
+    const float headerTextWidth = ClockButtonRect().x - 54.f;
     const int left = static_cast<int>(std::ceil((std::max)(0., m_caveClosesAt - m_gameMinutes)));
     const auto remaining = std::to_wstring(left / MinutesPerDay) + L"일 " +
         std::to_wstring(left % MinutesPerDay / 60) + L"시간 " + std::to_wstring(left % 60) + L"분";
     m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴 · 폐쇄까지 " + remaining, {.75f, .91f, .96f, 1}, 23,
-        w - 88 - CaveClockButtonWidth);
-    if (!m_caveMapOpen && !m_inventoryOpen)
-    {
-        const float x = w - CaveClockButtonRight - CaveClockButtonWidth;
-        const bool hover = m_pointerValid && m_pointerX >= x && m_pointerX < x + CaveClockButtonWidth &&
-            m_pointerY >= CaveClockButtonY && m_pointerY < CaveClockButtonY + CaveClockButtonHeight;
-        const auto asset = hover ? (m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed : UiAssets::Asset::ui_button_hover) :
-            UiAssets::Asset::ui_button_normal;
-        if (!UiAssets::Draw(m_renderer, asset,
-                            x, CaveClockButtonY, CaveClockButtonWidth, CaveClockButtonHeight, 1.f))
-            m_renderer.Rect(x, CaveClockButtonY, CaveClockButtonWidth, CaveClockButtonHeight, {.13f, .17f, .21f, 1});
-        m_renderer.Text(x + 13, CaveClockButtonY + 9,
-            L"시간 ×" + std::to_wstring(CaveClockRates[m_caveClockSetting]),
-            {.98f, .85f, .63f, 1}, 15, CaveClockButtonWidth - 26);
-    }
+        headerTextWidth);
     m_renderer.Text(36, 60,
                     L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
                         std::to_wstring(m_caveRespawnCount) + L"회 · G 권역 순환" +
                         (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
-                    {.7f, .77f, .81f, 1}, 13, w - 88 - CaveClockButtonWidth);
+                    {.7f, .77f, .81f, 1}, 13, headerTextWidth);
     const size_t nearbyLoot = NearestCaveLoot();
     if (nearbyLoot < m_caveLoot.size())
         m_renderer.Text(36, CaveHud::LootY, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +

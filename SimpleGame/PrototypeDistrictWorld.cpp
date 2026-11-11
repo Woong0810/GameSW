@@ -741,15 +741,16 @@ void PrototypeWorld::DrawDistrictWorldHud()
     }
 
     m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
+    const float headerTextWidth = ClockButtonRect().x - 54.f * u;
     m_renderer.Text(36 * u, 29 * u,
                     m_activeDistrict == 7 ? L"7구역 라비기온 · 차원광장과 시민 생활권 · G 시설 순회"
                                           : L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",
-                    white, 23 * u, w - 72 * u);
+                    white, 23 * u, headerTextWidth);
     m_renderer.Text(36 * u, 63 * u,
                     L"21개 블록 / 활성 " + std::to_wstring(active) + L" · 생성 " +
                         std::to_wstring(m_loadedChunkOrder.size()) + L" / 건물 " + std::to_wstring(m_houses) +
                         L"동 / 지부 " + std::to_wstring(branches) + L"/20 / Actor " + std::to_wstring(ActorCount()),
-                    muted, 13 * u, w - 72 * u);
+                    muted, 13 * u, headerTextWidth);
     m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
     m_renderer.Text(
         36 * u, h - 151 * u,

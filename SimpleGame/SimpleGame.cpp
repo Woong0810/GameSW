@@ -208,18 +208,11 @@ void KeyDown(unsigned char key, int modifiers)
         return;
     }
 
-    const bool skipNpcTime = lower == 'm' && (modifiers & GLFW_MOD_SHIFT) != 0;
-    if (lower == 'm' && !skipNpcTime && world->LabyrinthKey(lower))
+    if (lower == 'm' && world->LabyrinthKey(lower))
         return;
 
     if (world->EconomyKey(lower) || world->TransportKey(lower))
         return;
-
-    if (skipNpcTime)
-    {
-        world->SkipNpcTime();
-        return;
-    }
 
     if (world->LabyrinthKey(lower))
         return;
@@ -530,7 +523,7 @@ int main(int argc, char **argv)
         << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
         << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
         << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
-        << "NPC: Shift+M advance 4 hours | J observe / Shift+J test | X pause/resume\n"
+        << "Time: click the top-right speed button | NPC: J observe / Shift+J test | X pause/resume\n"
         << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
         << "Occluding buildings always fade automatically, independently of post FX.\n"
         << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"

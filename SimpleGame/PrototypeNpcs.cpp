@@ -935,12 +935,6 @@ void PrototypeWorld::ObserveNpcChat(bool requestTest)
     m_systemMessages.Push(L"[NPC 관찰] 말풍선·'잡담 중/이동 중 인사' 표식을 확인하세요. F1 표식, X 정지/재개, 2 플레이어 시점 복귀.");
 }
 
-void PrototypeWorld::SkipNpcTime()
-{
-    if (m_districtWorld)
-        m_gameMinutes += 240;
-}
-
 void PrototypeWorld::DrawNpcs()
 {
     m_visibleNpcs = 0;

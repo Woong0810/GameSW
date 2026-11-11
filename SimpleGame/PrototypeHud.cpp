@@ -1,18 +1,66 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
+
+namespace
+{
+constexpr float ClockButtonWidth = 112.f;
+constexpr float ClockButtonHeight = 36.f;
+}
+
+bool PrototypeWorld::ClockButtonVisible() const
+{
+    return (m_crystalCave || m_districtWorld) && m_showHud && !m_caveMapOpen &&
+        !m_inventoryOpen && m_townService == TownService::None && m_transportMenu < 0;
+}
+
+InventoryUi::Rect PrototypeWorld::ClockButtonRect() const
+{
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const float u = m_crystalCave ? 1.f : (std::min)(w / 1280.f, h / 800.f);
+    return {w - (34.f + ClockButtonWidth) * u, 31.f * u, ClockButtonWidth * u, ClockButtonHeight * u};
+}
+
+bool PrototypeWorld::ClockButtonClick(int x, int y)
+{
+    if (!ClockButtonVisible() || !ClockButtonRect().Contains(static_cast<float>(x), static_cast<float>(y)))
+        return false;
+    auto &setting = m_crystalCave ? m_caveClockSetting : m_cityClockSetting;
+    setting = (setting + 1) % ClockRates.size();
+    return true;
+}
+
+void PrototypeWorld::DrawClockButton()
+{
+    if (!ClockButtonVisible())
+        return;
+    const auto rect = ClockButtonRect();
+    const float u = rect.h / ClockButtonHeight;
+    const bool hover = m_pointerValid && rect.Contains(static_cast<float>(m_pointerX), static_cast<float>(m_pointerY));
+    using UiAssets::Asset;
+    const auto asset = hover ? (m_pointerLeftDown ? Asset::ui_button_pressed : Asset::ui_button_hover) :
+        Asset::ui_button_normal;
+    if (!UiAssets::Draw(m_renderer, asset, rect.x, rect.y, rect.w, rect.h, u))
+        m_renderer.Rect(rect.x, rect.y, rect.w, rect.h, {.13f, .17f, .21f, 1});
+    const auto setting = m_crystalCave ? m_caveClockSetting : m_cityClockSetting;
+    m_renderer.Text(rect.x + 13*u, rect.y + 9*u, L"시간 ×" + std::to_wstring(ClockRates[setting]),
+        {.98f, .85f, .63f, 1}, 15*u, rect.w - 26*u);
+}
 
 void PrototypeWorld::DrawHud()
 {
     if (m_crystalCave)
     {
         DrawCaveHud();
+        DrawClockButton();
         return;
     }
     if (m_districtWorld)
     {
         DrawDistrictWorldHud();
+        DrawClockButton();
         return;
     }
 

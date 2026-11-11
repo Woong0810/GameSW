@@ -134,7 +134,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
     const auto start = std::chrono::steady_clock::now();
     m_npcPathSearches = m_npcSocialChecks = m_npcDecisions = 0;
     if (!m_npcPaused)
-        m_gameMinutes += dt * 2.0;
+        m_gameMinutes += dt * 2.0 * ClockRates[m_cityClockSetting];
     m_npcCollisionGrid.Build(NpcBodies(true)); // Proximity for soft avoidance/social events only.
     std::vector<NpcCollisionBody> playerBody;
     if (const auto *player = m_npcCollisionGrid.Find(m_playerActor))

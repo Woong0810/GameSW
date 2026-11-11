@@ -197,7 +197,7 @@ void PrototypeWorld::PrepareNightFrame(float dt,bool input)
 double PrototypeWorld::NightMinutes(float dt) const
 {
     if (m_observing || m_cavePlayerHp<=0 || !ActorActive(m_playerActor)) return 0;
-    const double testRate = CaveClockRates[m_caveClockSetting];
+    const double testRate = ClockRates[m_caveClockSetting];
     if (!m_night.identity)
     {
         bool hostile=false;
