@@ -550,8 +550,7 @@ bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool pla
     const float distance = std::hypot(dx, dz);
     if (playerTarget && EssenceHides(target))
         return distance <= Essence::CamouflageRadius;
-    const float sightScale = playerTarget && !m_moving && m_absorbedEssence &&
-        m_absorbedEssence->kind == Essence::Kind::Gnome ? Essence::StillSightScale : 1.f;
+    const float sightScale = playerTarget && EssenceStealthActive() ? Essence::StillSightScale : 1.f;
     if (distance < 2.5f * sightScale)
         return true;
     const float dot = (-std::sin(monster.heading) * dx + std::cos(monster.heading) * dz) / distance;
@@ -821,6 +820,16 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         {
             --sightBudget;
             visible = m_caveLayout.ClearSight(point(monster.position), point(m_player));
+        }
+        if (!m_observing && !inView && EssenceStealthActive() && m_essenceTime >= m_essenceStealthNoticeAt &&
+            (visible || (!audible && !knownNearby)) && CaveInVision(monster, m_player))
+        {
+            // Keep feedback queries out of the AI's sight budget and bound extra wall rays.
+            const bool wouldSee = visible || m_caveLayout.ClearSight(point(monster.position), point(m_player));
+            m_essenceStealthNoticeAt = m_essenceTime + (wouldSee ? Essence::StealthFeedbackInterval : .2f);
+            if (wouldSee)
+                m_systemMessages.Push(L"[정수·패시브] 위장 · 몬스터의 시각 탐지 범위에서 벗어났습니다.",
+                                      SystemMessageKind::Status);
         }
         if (visible && inView)
         {

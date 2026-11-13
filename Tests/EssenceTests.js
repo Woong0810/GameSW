@@ -18,7 +18,7 @@ for (const [name, stats] of Object.entries(expected)) {
     assert.deepEqual(Object.fromEntries(modifiers), stats);
 }
 assert.equal(value('TestDropPercent'), 100);
-assert.equal(value('GroundLifetimeMinutes') / value('GroundMinutesPerSecond'), 15);
+assert.equal(value('GroundLifetimeSeconds'), 60);
 assert.equal(value('RemovalPrice') * (Object.keys(expected).length - 1), 9000);
 
 const essence = read('PrototypeEssence.cpp');
@@ -38,10 +38,17 @@ assert.match(essence, /drop\.expires <= m_essenceTime[\s\S]*?ClearSight/);
 assert.match(economy, /m_serviceSelection < 0[\s\S]*?m_serviceSelection = 0;[\s\S]*?return;[\s\S]*?Spend\(Essence::RemovalPrice\)[\s\S]*?SetEssence\(nullptr\)/);
 assert.ok(read('PrototypeNpcInteraction.cpp').includes('NpcOccupation::Priest ? TownService::EssenceRemoval'));
 assert.match(essence, /Source::Essence, 0\);\s*m_absorbedEssence = essence;\s*ApplyEssenceStats\(\)/);
-assert.match(essence, /monster\.essencePoison <= 0\)\s*monster\.essencePoison = Essence::PoisonDuration/);
+assert.match(essence, /m_essenceTime \+ Essence::GroundLifetimeSeconds/);
+assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePoison = Essence::PoisonDuration;\s*return true/);
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
 assert.match(essence, /--monster\.essenceBleedTicks;\s*--monster\.hp;[\s\S]*?FinishCaveMonsterDeath\(monster, true\)/);
-assert.match(activation, /stats\.weaponPower = 0;[\s\S]*?DamageCaveMonster\(\*target, damage, contact\);\s*ApplyEssenceBleed\(\*target\)/);
+assert.match(activation, /stats\.weaponPower = 0;[\s\S]*?DamageCaveMonster\(\*target, damage, contact\);\s*const bool bled = ApplyEssenceBleed\(\*target\)/);
+for (const effect of ['마비독 덫 설치', '일체화 발동', '할퀴기 적중', '돌진 발동'])
+    assert.ok(activation.includes('[정수·액티브] ' + effect), effect);
+assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.Push/);
+assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
+assert.match(cave, /!inView && EssenceStealthActive\(\)[\s\S]*?CaveInVision\(monster, m_player\)\)[\s\S]*?if \(wouldSee\)[\s\S]*?\[정수·패시브\] 위장/);
+assert.match(essence, /m_essenceTracksVisible \? L" · 흔적 감지"/);
 assert.match(world, /MovePlayer\(dx, dz, !canDash\)/);
 assert.match(world, /if \(!slide\)\s*break;/);
 assert.match(cave, /if \(playerTarget && EssenceHides\(target\)\)\s*return distance <= Essence::CamouflageRadius/);

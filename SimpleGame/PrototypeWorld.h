@@ -624,6 +624,8 @@ private:
     uint64_t m_groundEssenceId = 0, m_inspectedEssence = 0;
     float m_essenceTime = 0, m_essenceReadyAt = 0, m_camouflageStarted = 0, m_essenceDashRemaining = 0;
     bool m_essenceCamouflaged = false;
+    bool m_essenceTracksVisible = false;
+    float m_essenceStealthNoticeAt = 0;
     std::optional<V> m_essenceTrap;
     V m_essenceDashDirection{};
     void ApplyEssenceStats();
@@ -637,10 +639,11 @@ private:
     void UseEssenceSkill();
     void EndEssenceCamouflage();
     bool EssenceHides(V target) const;
+    bool EssenceStealthActive() const;
     void AdvanceEssence(float dt);
     void ApplyEssenceOnHit(CaveMonster &monster);
-    void ApplyEssencePoison(CaveMonster &monster);
-    void ApplyEssenceBleed(CaveMonster &monster);
+    bool ApplyEssencePoison(CaveMonster &monster);
+    bool ApplyEssenceBleed(CaveMonster &monster);
     void AdvanceMonsterEssence(CaveMonster &monster, float dt);
     void UpdateMonsterEssenceTrail(CaveMonster &monster, V before);
     void BuildCaveEssences();

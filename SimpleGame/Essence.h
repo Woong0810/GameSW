@@ -12,12 +12,12 @@ using Stat = PlayerStatus::Stat;
 
 inline constexpr unsigned TestDropPercent = 100;
 inline constexpr int RemovalPrice = 3000;
-inline constexpr float GroundLifetimeMinutes = 30.f;
-inline constexpr float GroundMinutesPerSecond = 2.f; // Baseline expedition clock.
+inline constexpr float GroundLifetimeSeconds = 60.f;
 inline constexpr float PickupRange = 2.5f;
 inline constexpr float PoisonDuration = 3.f, PoisonScale = .5f;
 inline constexpr float TrapCooldown = 20.f, TrapRadius = .65f;
 inline constexpr float StillSightScale = .8f, CamouflageRadius = 3.f, CamouflageDuration = 15.f;
+inline constexpr float StealthFeedbackInterval = 4.f;
 inline constexpr int BleedChance = 30;
 inline constexpr int BleedTicks = 4;
 inline constexpr float ClawRange = 2.f, ClawCooldown = 15.f, ClawAttackScale = .5f;
