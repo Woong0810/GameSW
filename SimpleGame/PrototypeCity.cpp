@@ -446,7 +446,7 @@ void PrototypeWorld::BuildCity()
 
                 if (district == 13 && hash % 3 == 0)
                 {
-                    Box(p, w, .9f, 3 + (hash % 4), Tint(Stone, .6f));
+                    Box(p, w, .9f, 3.f + static_cast<float>(hash % 4), Tint(Stone, .6f));
                     Block(p, w, 1, 7);
                     Box({p.x - w / 2, .3f, p.z + 3}, 1, 6, 4, Tint(Stone, .55f));
                     Block({p.x - w / 2, .3f, p.z + 3}, 1, 6, 4);

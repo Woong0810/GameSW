@@ -34,7 +34,7 @@ struct BuildingCamera
 
 struct ScreenLight
 {
-    float x, y, radius, strength;
+    float x = 0.f, y = 0.f, radius = 1.f, strength = 0.f;
     float r = 1.9f, g = 1.13f, b = .42f;
 };
 

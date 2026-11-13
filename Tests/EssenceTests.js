@@ -22,6 +22,7 @@ assert.equal(value('GroundLifetimeMinutes') / value('GroundMinutesPerSecond'), 1
 assert.equal(value('RemovalPrice') * (Object.keys(expected).length - 1), 9000);
 
 const essence = read('PrototypeEssence.cpp');
+assert.match(essence, /^#include "stdafx\.h"/, 'the project uses the shared precompiled header');
 const cave = read('PrototypeCrystalCave.cpp');
 const world = read('PrototypeWorld.cpp');
 const population = read('PrototypeCavePopulation.cpp');

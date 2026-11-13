@@ -538,9 +538,10 @@ bool PrototypeWorld::NightDialogueClick(int x,int y)
     const unsigned options=NightDialogueOptions(*npc);
     const float u=(std::min)(m_renderer.Width()/1280.f,m_renderer.Height()/800.f);
     const float panelY=m_renderer.Height()-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*u;
+    const float pointerX = static_cast<float>(x), pointerY = static_cast<float>(y);
     int slot=0;
     for (int command=1;command<=4;++command)
-        if ((options & ChoiceBit(command)) && NightChoiceRect(u,panelY,slot++).Contains(x,y))
+        if ((options & ChoiceBit(command)) && NightChoiceRect(u,panelY,slot++).Contains(pointerX,pointerY))
         { NightCommand(command); break; }
     return true;
 }
@@ -554,12 +555,13 @@ void PrototypeWorld::DrawNightDialogue(float u,float y)
         m_night.rest ? L"1 휴식 중단" : m_nightDialogueStep==NightDialogueStep::ConfirmProposal ? L"1 제안 확인" : L"1 밤친구 제안",
         L"2 먼저 수면", m_night.awaitingAgreement ? L"3 수면 보장 약속" : L"3 먼저 경계",
         m_nightDialogueStep==NightDialogueStep::ConfirmEnd ? L"4 종료 확인" : L"4 계약 종료"};
+    const float pointerX = static_cast<float>(m_pointerX), pointerY = static_cast<float>(m_pointerY);
     int slot=0;
     for (int command=1;command<=4;++command)
     {
         if (!(options & ChoiceBit(command))) continue;
         const auto rect=NightChoiceRect(u,y,slot++);
-        const bool hover=m_pointerValid && rect.Contains(m_pointerX,m_pointerY);
+        const bool hover=m_pointerValid && rect.Contains(pointerX,pointerY);
         const auto asset=hover && m_pointerLeftDown ? UiAssets::Asset::ui_button_pressed :
             hover ? UiAssets::Asset::ui_button_hover : UiAssets::Asset::ui_button_normal;
         if (!UiAssets::Draw(m_renderer,asset,rect.x,rect.y,rect.w,rect.h,u))

@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "PrototypeWorld.h"
 
 #include <algorithm>
@@ -199,7 +200,7 @@ void PrototypeWorld::UseEssenceSkill()
         }
         auto stats = m_playerStats.Combat();
         stats.weaponPower = 0;
-        const float attack = stats.AttackPower() * Essence::ClawAttackScale;
+        const float attack = static_cast<float>(stats.AttackPower()) * Essence::ClawAttackScale;
         const int damage = (std::max)(1, static_cast<int>(std::lround(attack -
             (std::max)(0.f, target->stats.physicalResistance))));
         V contact = target->position;
@@ -334,7 +335,7 @@ void PrototypeWorld::BuildCaveEssences()
         const V top{center.x, center.y + .34f, center.z}, bottom{center.x, center.y - .34f, center.z};
         for (int face = 0; face < 4; ++face)
         {
-            const float a = phase + face * 1.5707963f, b = a + 1.5707963f;
+            const float a = phase + static_cast<float>(face) * 1.5707963f, b = a + 1.5707963f;
             const V p{center.x + .23f * std::cos(a), center.y, center.z + .23f * std::sin(a)};
             const V q{center.x + .23f * std::cos(b), center.y, center.z + .23f * std::sin(b)};
             Tri(top, q, p, color, false);
