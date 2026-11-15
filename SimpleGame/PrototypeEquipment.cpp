@@ -260,7 +260,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     glVertexAttrib3f(4, x, y, z);
     glVertexAttrib3f(5, actorScale, actorScale, actorScale);
     glVertexAttrib2f(6, std::cos(yaw), std::sin(yaw));
-    glVertexAttrib1f(7, 1.f);
+    glVertexAttrib1f(7, tint.a);
     const GLsizei count = axe ? m_equipmentVertices : m_testEquipment[model].count;
     glDrawArrays(GL_TRIANGLES, 0, count);
     ++m_drawCalls;

@@ -17,11 +17,13 @@ inline constexpr float PickupRange = 2.5f;
 inline constexpr float PoisonDuration = 3.f, PoisonScale = .5f;
 inline constexpr float TrapCooldown = 20.f, TrapRadius = .65f;
 inline constexpr float StillSightScale = .8f, CamouflageRadius = 3.f, CamouflageDuration = 15.f;
+inline constexpr float StealthOpacity = .76f, CamouflageOpacity = .48f;
 inline constexpr float StealthFeedbackInterval = 4.f;
 inline constexpr int BleedChance = 30;
 inline constexpr int BleedTicks = 4;
 inline constexpr float ClawRange = 2.f, ClawCooldown = 15.f, ClawAttackScale = .5f;
-inline constexpr float TrackRange = 8.f, TrackLifetime = 6.f, TrackInterval = .25f;
+inline constexpr float ScentMapFraction = .25f;
+inline constexpr float TrackDetailRange = 32.f, TrackLifetime = 6.f, TrackInterval = .25f;
 inline constexpr float DashDistance = 2.5f, DashSpeed = 14.f, DashCooldown = 15.f;
 
 inline constexpr unsigned RollPercent(std::uint64_t seed)
@@ -62,7 +64,7 @@ inline constexpr Definition Ghoul{
 inline constexpr Definition BladeWolf{
     Kind::BladeWolf, L"칼날 늑대", L"돌진", L"냄새 추적",
     L"조준 방향으로 최대 2.5m 이동 · 재사용 15초",
-    L"8m 안에서 최근 지나간 몬스터의 흔적이 보임",
+    L"맵 한 변의 1/4 반경 안의 몬스터·탐험가 냄새를 플레이 화면에 표시",
     {{{Stat::Smell, 8}, {Stat::Agility, 4}, {Stat::Hearing, 2}}}};
 
 inline constexpr const Definition &For(Kind kind)

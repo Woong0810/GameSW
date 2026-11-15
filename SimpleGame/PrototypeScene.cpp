@@ -664,8 +664,10 @@ void PrototypeWorld::Render()
     m_renderer.DrawBuildingInstances(
         {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale});
 
-    if (!m_layoutStudy && ActorActive(m_playerActor))
-    {
+    const float playerOpacity = EssencePlayerOpacity();
+    const auto drawPlayerModel = [&] {
+        if (m_layoutStudy || !ActorActive(m_playerActor))
+            return;
         const auto &transform = m_sceneGraph.Find(m_playerActor)->WorldTransform();
         Color tint = {1, 1, 1, 1};
         if (m_crystalCave)
@@ -673,7 +675,7 @@ void PrototypeWorld::Render()
             const float light = (std::max)(m_caveLayout.Illumination(m_player.x, m_player.z), TorchIllumination(m_player.x, m_player.z));
             const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
             const float brightness = (.055f * ambient + .85f * light) * 3.96f;
-            tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, 1};
+            tint = {brightness * .82f, brightness * .95f, brightness * 1.08f, playerOpacity};
         }
         const float height = CharacterDimensions::PlayerHeight * transform.scale;
         const float hitRecoil = PlayerHitReaction::Recoil(m_playerHitTime);
@@ -733,18 +735,30 @@ void PrototypeWorld::Render()
                     m_crystalCave ? m_playerSleepBlend : 0);
             }
         }
-    }
+    };
 
-    if (!m_transparentFaces.empty())
+    if (playerOpacity >= 1.f)
+        drawPlayerModel();
+    if (!m_transparentFaces.empty() || playerOpacity < 1.f)
     {
-        // Opaque terrain/player first. Keep depth testing, but don't let a transparent
-        // wall write depth and hide the character. Sort all building faces far-to-near.
+        // Depth-test translucent geometry against the opaque scene, blending far-to-near.
         std::stable_sort(m_transparentFaces.begin(), m_transparentFaces.end(),
                          [](const ProjectedFace &a, const ProjectedFace &b) { return a.sortDepth < b.sortDepth; });
         m_renderer.SetDepthWrite(false);
 
+        const float playerDepth = 3.f * View({m_player.x, m_player.y + 1.f, m_player.z}).z;
+        bool drawTranslucentPlayer = playerOpacity < 1.f;
         for (const auto &face : m_transparentFaces)
+        {
+            if (drawTranslucentPlayer && face.sortDepth >= playerDepth)
+            {
+                drawPlayerModel();
+                drawTranslucentPlayer = false;
+            }
             submit(face);
+        }
+        if (drawTranslucentPlayer)
+            drawPlayerModel();
         m_renderer.SetDepthWrite(true);
     }
 

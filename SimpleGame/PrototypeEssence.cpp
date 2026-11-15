@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace
 {
@@ -49,7 +50,6 @@ void PrototypeWorld::ResetCaveEssence()
     m_groundEssenceId = m_inspectedEssence = 0;
     m_essenceTime = m_essenceReadyAt = m_camouflageStarted = m_essenceDashRemaining = 0;
     m_essenceCamouflaged = false;
-    m_essenceTracksVisible = false;
     m_essenceStealthNoticeAt = 0;
     m_essenceTrap.reset();
 }
@@ -150,6 +150,15 @@ bool PrototypeWorld::EssenceHides(V target) const
 bool PrototypeWorld::EssenceStealthActive() const
 {
     return m_absorbedEssence && m_absorbedEssence->kind == Kind::Gnome && !m_moving && !m_essenceCamouflaged;
+}
+
+float PrototypeWorld::EssencePlayerOpacity() const
+{
+    if (!m_crystalCave || m_cavePlayerHp <= 0 || m_inventory.Stamina().Sleeping())
+        return 1.f;
+    if (m_essenceCamouflaged)
+        return Essence::CamouflageOpacity;
+    return EssenceStealthActive() ? Essence::StealthOpacity : 1.f;
 }
 
 void PrototypeWorld::UseEssenceSkill()
@@ -339,7 +348,7 @@ void PrototypeWorld::UpdateMonsterEssenceTrail(CaveMonster &monster, V before)
     }
     if (!m_absorbedEssence || m_absorbedEssence->kind != Kind::BladeWolf ||
         monster.nextEssenceTrack > m_essenceTime || !monster.moving ||
-        std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > Essence::TrackRange)
+        std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z) > Essence::TrackDetailRange)
         return;
     if (monster.nextEssenceTrack > 0 &&
         std::hypot(monster.position.x - monster.essenceTrackPosition.x,
@@ -357,38 +366,185 @@ void PrototypeWorld::BuildCaveEssences()
     const bool previousCapture = m_capturingPlayer;
     m_currentActor = m_playerActor;
     m_capturingPlayer = true;
+    if (m_essenceCamouflaged)
+    {
+        constexpr int sides = 28, bands = 6;
+        constexpr float radius = Essence::CamouflageRadius;
+        constexpr float rimWidth = .045f;
+        const Color shell{.37f, .76f, 1.f, .16f};
+        const Color rim{.53f, .85f, 1.f, .65f};
+        const float base = m_player.y + .065f;
+        std::array<V, sides> lower{}, upper{};
+        for (int side = 0; side < sides; ++side)
+        {
+            const float angle = static_cast<float>(side) * (6.2831853f / sides);
+            lower[side] = {m_player.x + radius * std::cos(angle), base, m_player.z + radius * std::sin(angle)};
+        }
+        for (int side = 0; side < sides; ++side)
+        {
+            const V a = lower[side], b = lower[(side + 1) % sides];
+            const auto inset = [&](V point) -> V {
+                return {point.x + (m_player.x - point.x) * (rimWidth / radius), base,
+                        point.z + (m_player.z - point.z) * (rimWidth / radius)};
+            };
+            Tri(a, b, inset(a), rim, false);
+            Tri(b, inset(b), inset(a), rim, false);
+        }
+        for (int band = 1; band <= bands; ++band)
+        {
+            const float latitude = static_cast<float>(band) * (1.5707963f / bands);
+            const float ringRadius = radius * std::cos(latitude), height = base + radius * std::sin(latitude);
+            for (int side = 0; side < sides; ++side)
+            {
+                const float angle = static_cast<float>(side) * (6.2831853f / sides);
+                upper[side] = band == bands ? V{m_player.x, height, m_player.z} :
+                    V{m_player.x + ringRadius * std::cos(angle), height, m_player.z + ringRadius * std::sin(angle)};
+            }
+            for (int side = 0; side < sides; ++side)
+            {
+                const int next = (side + 1) % sides;
+                Tri(lower[side], lower[next], upper[side], shell, false);
+                if (band != bands)
+                    Tri(lower[next], upper[next], upper[side], shell, false);
+            }
+            lower = upper;
+        }
+    }
     for (const auto &drop : m_groundEssences)
     {
         if (std::hypot(drop.position.x - m_cameraX, drop.position.z - m_cameraZ) > 40.f)
             continue;
-        const auto color = EssenceColor(drop.kind);
-        const float phase = m_essenceTime * 3.f + static_cast<float>(drop.id % 31);
-        const V center{drop.position.x, drop.position.y + .86f + .12f * std::sin(phase), drop.position.z};
-        const V top{center.x, center.y + .34f, center.z}, bottom{center.x, center.y - .34f, center.z};
-        for (int face = 0; face < 4; ++face)
+        const Color color = EssenceColor(drop.kind);
+        const float phase = m_essenceTime * 2.6f + static_cast<float>(drop.id % 31);
+        const float hover = .14f * std::sin(phase);
+        const auto point = [&](float x, float y) -> V {
+            return {drop.position.x + x * m_yawCos, drop.position.y + y + hover,
+                    drop.position.z - x * m_yawSin};
+        };
+        // Camera-facing wisps taper into a curling tail below a rounded, luminous head.
+        struct WispKnot { float y, x, width; };
+        constexpr WispKnot shape[] = {{.36f, -.31f, 0}, {.52f, -.23f, .065f}, {.72f, -.08f, .13f},
+            {.91f, .02f, .21f}, {1.11f, .015f, .28f}, {1.30f, -.025f, .22f}, {1.43f, -.075f, .10f},
+            {1.49f, -.105f, 0}};
+        std::array<float, std::size(shape)> centers{};
+        for (size_t i = 0; i < centers.size(); ++i)
+            centers[i] = shape[i].x + .20f * (1.5f - shape[i].y) * std::sin(phase - shape[i].y * 6.f);
+        struct WispLayer { float width, opacity; Color tint; };
+        const WispLayer layers[] = {{1.65f, .17f, color}, {1.f, .53f, color},
+            {.47f, .8f, {.56f + .44f * color.r, .56f + .44f * color.g, .56f + .44f * color.b, 1.f}}};
+        for (const auto &layer : layers)
         {
-            const float a = phase + static_cast<float>(face) * 1.5707963f, b = a + 1.5707963f;
-            const V p{center.x + .23f * std::cos(a), center.y, center.z + .23f * std::sin(a)};
-            const V q{center.x + .23f * std::cos(b), center.y, center.z + .23f * std::sin(b)};
-            Tri(top, q, p, color, false);
-            Tri(bottom, p, q, Color{color.r * .58f, color.g * .58f, color.b * .58f, 1}, false);
+            const auto edge = [&](size_t i, float side) {
+                return point(centers[i] + side * shape[i].width * layer.width, shape[i].y);
+            };
+            for (size_t i = 1; i < std::size(shape); ++i)
+            {
+                const auto tail = shape[i - 1], head = shape[i];
+                const V a = edge(i - 1, -1.f), b = edge(i - 1, 1.f);
+                const V c = edge(i, 1.f), d = edge(i, -1.f);
+                Color tint = layer.tint;
+                tint.a = layer.opacity * (std::min)(1.f, (head.y - .32f) * 1.7f);
+                if (tail.width > 0)
+                    Tri(a, b, d, tint, false);
+                if (head.width > 0)
+                    Tri(b, c, d, tint, false);
+            }
+        }
+        for (int spark = 0; spark < 3; ++spark)
+        {
+            const float offset = static_cast<float>(spark) * .333333f;
+            const float rise = std::fmod(m_essenceTime * .56f + phase * .013f + offset, 1.f);
+            const float x = .40f * std::sin(phase + offset * 6.2831853f - rise * 3.f);
+            const float y = .85f + rise * .95f;
+            const float size = .035f + .025f * (1.f - rise);
+            const Color sparkColor{color.r, color.g, color.b, .7f * (1.f - rise)};
+            const V top = point(x, y + size), bottom = point(x, y - size);
+            const V left = point(x - size, y), right = point(x + size, y);
+            Tri(top, left, right, sparkColor, false);
+            Tri(bottom, right, left, sparkColor, false);
         }
     }
     if (m_essenceTrap)
         Cylinder({m_essenceTrap->x, m_essenceTrap->y + .035f, m_essenceTrap->z}, .35f, .07f, EssenceColor(Kind::Goblin), 8);
-    m_essenceTracksVisible = false;
     if (m_absorbedEssence && m_absorbedEssence->kind == Kind::BladeWolf)
         for (const auto &track : m_essenceTracks)
             if (track.expires > m_essenceTime &&
-                std::hypot(track.position.x - m_player.x, track.position.z - m_player.z) <= Essence::TrackRange &&
+                std::hypot(track.position.x - m_player.x, track.position.z - m_player.z) <= Essence::TrackDetailRange &&
                 m_caveLayout.ClearSight({m_player.x, m_player.z}, {track.position.x, track.position.z}))
-            {
-                m_essenceTracksVisible = true;
                 Cylinder({track.position.x, track.position.y + .055f, track.position.z}, .15f, .026f,
                          {.72f, .55f, .19f, 1}, 4);
-            }
     m_currentActor = previousActor;
     m_capturingPlayer = previousCapture;
+}
+
+bool PrototypeWorld::DrawCaveScentSignals()
+{
+    const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    if (w < 320.f || h < 360.f)
+        return false;
+    const float scentRange = -2.f * m_caveLayout.Origin() * Essence::ScentMapFraction;
+    const float rangeSquared = scentRange * scentRange;
+    const Point center{w * .5f, h * .5f};
+    const float radiusX = center.x - 65.f, radiusY = center.y - 118.f;
+    constexpr size_t directions = 8;
+    struct Signal { Point point{}; float distanceSquared = 0; };
+    struct Signals { std::array<Signal, directions> onScreen{}, atEdge{}; };
+    Signals monsters, explorers;
+    // Keep the closest source per direction and type, without activating distant AI.
+    const auto sample = [&](V position, Signals &signals) {
+        const float dx = position.x - m_player.x, dz = position.z - m_player.z;
+        const float distanceSquared = dx * dx + dz * dz;
+        if (distanceSquared > rangeSquared || distanceSquared < .001f)
+            return;
+        const Point p = Project({position.x, m_player.y, position.z});
+        const float x = (p.x - center.x) / radiusX, y = (p.y - center.y) / radiusY;
+        const float ax = std::abs(x), ay = std::abs(y);
+        constexpr float octantSlope = .41421356f; // tan(22.5 degrees)
+        const size_t direction = ay <= ax * octantSlope ? (x >= 0 ? 0 : 4) :
+            ax <= ay * octantSlope ? (y >= 0 ? 2 : 6) :
+            y >= 0 ? (x >= 0 ? 1 : 3) : (x >= 0 ? 7 : 5);
+        const bool onScreen = ax <= 1.f && ay <= 1.f;
+        auto &signal = (onScreen ? signals.onScreen : signals.atEdge)[direction];
+        if (signal.distanceSquared == 0 || distanceSquared < signal.distanceSquared)
+            signal = {p, distanceSquared};
+    };
+    for (const auto &monster : m_caveMonsters)
+        if (monster.hp > 0)
+            sample(monster.position, monsters);
+    for (const auto &npc : m_caveExplorers)
+        if (npc.hp > 0)
+            sample(npc.position, explorers);
+
+    bool detected = false;
+    const auto draw = [&](const Signals &signals, const wchar_t *label, Color color, float inset) {
+        for (const auto &signal : signals.onScreen)
+            if (signal.distanceSquared > 0)
+            {
+                detected = true;
+                const Point p = signal.point;
+                m_renderer.Polygon({{p.x, p.y - 5.f}, {p.x + 5.f, p.y}, {p.x, p.y + 5.f}, {p.x - 5.f, p.y}}, color);
+            }
+        for (const auto &signal : signals.atEdge)
+            if (signal.distanceSquared > 0)
+            {
+                detected = true;
+                const float x = signal.point.x - center.x, y = signal.point.y - center.y;
+                const float factor = 1.f / (std::max)(std::abs(x) / (radiusX - inset),
+                                                       std::abs(y) / (radiusY - inset));
+                const Point p{center.x + x * factor, center.y + y * factor};
+                const float length = std::hypot(x, y);
+                const Point axis{x / length, y / length};
+                m_renderer.Polygon({{p.x + axis.x * 8.f, p.y + axis.y * 8.f},
+                    {p.x - axis.x * 3.f - axis.y * 5.f, p.y - axis.y * 3.f + axis.x * 5.f},
+                    {p.x - axis.x * 3.f + axis.y * 5.f, p.y - axis.y * 3.f - axis.x * 5.f}}, color);
+                const int meters = 5 * static_cast<int>(std::ceil(std::sqrt(signal.distanceSquared) / 5.f));
+                m_renderer.Text(p.x - 43.f, p.y + 9.f, std::wstring(label) + L" " + std::to_wstring(meters) + L"m",
+                                color, 12, 90);
+            }
+    };
+    draw(monsters, L"몬스터", {1.f, .65f, .24f, .95f}, 0.f);
+    draw(explorers, L"탐험가", {.45f, .95f, .83f, .95f}, 22.f);
+    return detected;
 }
 
 void PrototypeWorld::DrawCaveEssenceHud()
@@ -414,7 +570,7 @@ void PrototypeWorld::DrawCaveEssenceHud()
     if (m_absorbedEssence->kind == Kind::Gnome)
         passiveState = EssenceStealthActive() ? L" 적용 중 (시각 탐지 거리 -20%)" : L" 대기 (정지 시 적용)";
     else if (m_absorbedEssence->kind == Kind::BladeWolf)
-        passiveState = m_essenceTracksVisible ? L" · 흔적 감지" : L" · 주변 흔적 없음";
+        passiveState = DrawCaveScentSignals() ? L" · 몬스터(주황) / 탐험가(청록)" : L" · 감지된 냄새 없음";
     m_renderer.Text(36, CaveHud::SleepY + 12.f, std::wstring(L"Space · ") + m_absorbedEssence->active +
         L" · " + state + L"   /   " + m_absorbedEssence->passive + passiveState, EssenceColor(m_absorbedEssence->kind), 14, width);
 }

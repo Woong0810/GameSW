@@ -48,7 +48,29 @@ for (const effect of ['마비독 덫 설치', '일체화 발동', '할퀴기 적
 assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(cave, /!inView && EssenceStealthActive\(\)[\s\S]*?CaveInVision\(monster, m_player\)\)[\s\S]*?if \(wouldSee\)[\s\S]*?\[정수·패시브\] 위장/);
-assert.match(essence, /m_essenceTracksVisible \? L" · 흔적 감지"/);
+assert.match(essence, /DrawCaveScentSignals\(\) \? L" · 몬스터\(주황\) \/ 탐험가\(청록\)"/);
+assert.ok(value('StealthOpacity') < 1 && value('StealthOpacity') > value('CamouflageOpacity'));
+assert.match(essence, /if \(m_essenceCamouflaged\)\s*\{[\s\S]*?constexpr float radius = Essence::CamouflageRadius/);
+assert.match(essence, /radius \* std::cos\(latitude\), height = base \+ radius \* std::sin\(latitude\)/);
+assert.match(essence, /WispLayer layers\[\][\s\S]*?tint\.a = layer\.opacity[\s\S]*?sparkColor/);
+assert.match(read('PrototypeScene.cpp'), /SetDepthWrite\(false\);[\s\S]*?if \(drawTranslucentPlayer\)\s*drawPlayerModel\(\);\s*m_renderer.SetDepthWrite\(true\)/);
+assert.match(read('PrototypePlayerModel.cpp'), /glVertexAttrib1f\(7, tint.a\)/);
+assert.match(read('PrototypeEquipment.cpp'), /glVertexAttrib1f\(7, tint.a\)/);
+assert.match(read('Shaders/Prototype.vs'), /v_Color\.a \*= a_InstanceOpacity/);
+assert.match(population, /EssenceHides\(npc.position\)[\s\S]*?color\.a \*= Essence::CamouflageOpacity/);
+assert.equal(value('ScentMapFraction'), .25);
+const caveLayout = read('CrystalCaveLayout.h');
+const mapSide = (Number(caveLayout.match(/int cells = (\d+)/)[1]) - 1) *
+    Number(caveLayout.match(/float cellSize = ([\d.]+)/)[1]);
+assert.equal(mapSide * value('ScentMapFraction'), 640);
+const scent = essence.slice(essence.indexOf('bool PrototypeWorld::DrawCaveScentSignals()'),
+    essence.indexOf('void PrototypeWorld::DrawCaveEssenceHud()'));
+assert.match(scent, /-2.f \* m_caveLayout.Origin\(\) \* Essence::ScentMapFraction/);
+assert.match(scent, /distanceSquared > rangeSquared/);
+assert.match(scent, /for \(const auto &monster : m_caveMonsters\)\s*if \(monster.hp > 0\)\s*sample\(monster.position, monsters\)/);
+assert.match(scent, /for \(const auto &npc : m_caveExplorers\)\s*if \(npc.hp > 0\)\s*sample\(npc.position, explorers\)/);
+assert.match(scent, /onScreen \? signals.onScreen : signals.atEdge/);
+assert.doesNotMatch(cave.slice(cave.indexOf('void PrototypeWorld::DrawCaveMap()')), /ScentMapFraction|DrawCaveScentSignals/);
 assert.match(world, /MovePlayer\(dx, dz, !canDash\)/);
 assert.match(world, /if \(!slide\)\s*break;/);
 assert.match(cave, /if \(playerTarget && EssenceHides\(target\)\)\s*return distance <= Essence::CamouflageRadius/);

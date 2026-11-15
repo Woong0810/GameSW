@@ -215,7 +215,7 @@ void PrototypeRenderer::DrawPlayerModel(const BuildingCamera &camera, float x, f
     glVertexAttrib3f(4, x, y, z);
     glVertexAttrib3f(5, height, height, height);
     glVertexAttrib2f(6, std::cos(yaw), std::sin(yaw));
-    glVertexAttrib1f(7, 1.f);
+    glVertexAttrib1f(7, tint.a);
     glDrawArrays(GL_TRIANGLES, 0, m_playerVertices);
     ++m_drawCalls;
     m_triangleCount += m_playerVertices/3;

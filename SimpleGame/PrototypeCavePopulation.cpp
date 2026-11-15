@@ -250,6 +250,8 @@ void PrototypeWorld::DrawCaveExplorers()
     for (const auto &npc:m_caveExplorers)
     {
         const bool dead=npc.hp<=0;
+        const bool camouflaged = !dead && !npc.hostile && npc.profile.identity == m_night.identity &&
+            EssenceHides(npc.position);
         const Point p=Project(npc.position);
         const float margin=3.f*scale;
         if (p.x<-margin || p.x>w+margin || p.y<-margin || p.y>h+margin) continue;
@@ -273,9 +275,16 @@ void PrototypeWorld::DrawCaveExplorers()
         const auto triangle=[&](BuildingVector a,BuildingVector b,BuildingVector c,Color color) {
             const V va=projectLocal(a),vb=projectLocal(b),vc=projectLocal(c);
             if (!dead && npc.hitTime>0) { color.g*=.5f; color.b*=.5f; }
-            m_renderer.DepthTriangle({w*.5f+va.x*scale,h*.5f+va.y*scale},
-                {w*.5f+vb.x*scale,h*.5f+vb.y*scale},{w*.5f+vc.x*scale,h*.5f+vc.y*scale},
-                -va.z/1200.f,-vb.z/1200.f,-vc.z/1200.f,color);
+            const Point pa{w*.5f+va.x*scale,h*.5f+va.y*scale},
+                        pb{w*.5f+vb.x*scale,h*.5f+vb.y*scale}, pc{w*.5f+vc.x*scale,h*.5f+vc.y*scale};
+            const float da = -va.z/1200.f, db = -vb.z/1200.f, dc = -vc.z/1200.f;
+            if (camouflaged)
+            {
+                color.a *= Essence::CamouflageOpacity;
+                m_transparentFaces.push_back({{pa, pb, pc}, {da, db, dc}, color, va.z + vb.z + vc.z});
+            }
+            else
+                m_renderer.DepthTriangle(pa, pb, pc, da, db, dc, color);
         };
         for (const auto &face:m_buildingLibrary.Get(placement.model).faces)
         {

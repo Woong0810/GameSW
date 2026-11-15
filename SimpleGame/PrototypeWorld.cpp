@@ -1048,6 +1048,7 @@ void PrototypeWorld::BuildPlayer()
         const float light = (std::max)(m_caveLayout.Illumination(m_player.x, m_player.z), TorchIllumination(m_player.x, m_player.z));
         const float ambient = 1 - m_caveLayout.Darkness(m_player.x, m_player.z);
         const float brightness = (.055f * ambient + .85f * light) * 3.96f;
+        const float opacity = EssencePlayerOpacity();
 
         for (size_t i = firstFace; i < m_faces.size(); ++i)
         {
@@ -1055,6 +1056,8 @@ void PrototypeWorld::BuildPlayer()
             color.r *= brightness * .82f;
             color.g *= brightness * .95f;
             color.b *= brightness * 1.08f;
+            if (i >= sleepFaceBegin)
+                color.a *= opacity;
         }
     }
 
