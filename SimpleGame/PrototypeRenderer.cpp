@@ -451,6 +451,19 @@ void PrototypeRenderer::SetDepthWrite(bool enabled)
     glDepthMask(enabled ? GL_TRUE : GL_FALSE);
 }
 
+void PrototypeRenderer::SetColorWrite(bool enabled)
+{
+    Flush(true);
+    const GLboolean write = static_cast<GLboolean>(enabled ? GL_TRUE : GL_FALSE);
+    glColorMask(write, write, write, write);
+}
+
+void PrototypeRenderer::SetDepthEqual(bool enabled)
+{
+    Flush(true);
+    glDepthFunc(enabled ? GL_EQUAL : GL_LEQUAL);
+}
+
 void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color)
 {
     m_vertices.push_back({a.x, a.y, color.r, color.g, color.b, color.a, 0, 0, da});

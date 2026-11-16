@@ -53,7 +53,17 @@ assert.ok(value('StealthOpacity') < 1 && value('StealthOpacity') > value('Camouf
 assert.match(essence, /if \(m_essenceCamouflaged\)\s*\{[\s\S]*?constexpr float radius = Essence::CamouflageRadius/);
 assert.match(essence, /radius \* std::cos\(latitude\), height = base \+ radius \* std::sin\(latitude\)/);
 assert.match(essence, /WispLayer layers\[\][\s\S]*?tint\.a = layer\.opacity[\s\S]*?sparkColor/);
-assert.match(read('PrototypeScene.cpp'), /SetDepthWrite\(false\);[\s\S]*?if \(drawTranslucentPlayer\)\s*drawPlayerModel\(\);\s*m_renderer.SetDepthWrite\(true\)/);
+assert.match(read('PrototypeScene.cpp'), /SetDepthWrite\(false\);[\s\S]*?if \(drawTranslucentPlayer\)\s*drawPlayer\(\);\s*m_renderer.SetDepthWrite\(true\)/);
+const shape = essence.match(/WispKnot shape\[\] = \{([\s\S]*?)\};/)[1];
+const knots = Array.from(shape.matchAll(/\{([.\d]+)f?,\s*[-.\d]+f?,\s*([.\d]+)f?\}/g),
+    ([, height, width]) => ({height: Number(height), width: Number(width)}));
+assert.equal(knots.length, 8);
+const widest = knots.reduce((best, knot) => knot.width > best.width ? knot : best);
+assert.ok(widest.height < (knots[0].height + knots.at(-1).height) * .5,
+    'the luminous core sits below the upward tail');
+assert.equal(knots.at(-1).width, 0);
+for (let i = knots.indexOf(widest) + 1; i < knots.length; ++i)
+    assert.ok(knots[i].width < knots[i - 1].width && knots[i].height > knots[i - 1].height);
 assert.match(read('PrototypePlayerModel.cpp'), /glVertexAttrib1f\(7, tint.a\)/);
 assert.match(read('PrototypeEquipment.cpp'), /glVertexAttrib1f\(7, tint.a\)/);
 assert.match(read('Shaders/Prototype.vs'), /v_Color\.a \*= a_InstanceOpacity/);

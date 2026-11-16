@@ -79,6 +79,8 @@ public:
     void Flush(bool world, GLuint texture = 0, bool rgbaImage = false);
     void SetDepthEnabled(bool enabled);
     void SetDepthWrite(bool enabled);
+    void SetColorWrite(bool enabled);
+    void SetDepthEqual(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
 
     // Resolve the complete world image before drawing any UI/text.

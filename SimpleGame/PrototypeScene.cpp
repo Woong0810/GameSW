@@ -737,8 +737,24 @@ void PrototypeWorld::Render()
         }
     };
 
+    const auto drawPlayer = [&] {
+        if (playerOpacity < 1.f)
+        {
+            // Resolve the closest body/equipment surface before applying opacity once.
+            m_renderer.SetColorWrite(false);
+            m_renderer.SetDepthWrite(true);
+            drawPlayerModel();
+            m_renderer.SetDepthWrite(false);
+            m_renderer.SetColorWrite(true);
+            m_renderer.SetDepthEqual(true);
+            drawPlayerModel();
+            m_renderer.SetDepthEqual(false);
+        }
+        else
+            drawPlayerModel();
+    };
     if (playerOpacity >= 1.f)
-        drawPlayerModel();
+        drawPlayer();
     if (!m_transparentFaces.empty() || playerOpacity < 1.f)
     {
         // Depth-test translucent geometry against the opaque scene, blending far-to-near.
@@ -752,13 +768,13 @@ void PrototypeWorld::Render()
         {
             if (drawTranslucentPlayer && face.sortDepth >= playerDepth)
             {
-                drawPlayerModel();
+                drawPlayer();
                 drawTranslucentPlayer = false;
             }
             submit(face);
         }
         if (drawTranslucentPlayer)
-            drawPlayerModel();
+            drawPlayer();
         m_renderer.SetDepthWrite(true);
     }
 

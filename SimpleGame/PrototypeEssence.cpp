@@ -421,14 +421,15 @@ void PrototypeWorld::BuildCaveEssences()
             return {drop.position.x + x * m_yawCos, drop.position.y + y + hover,
                     drop.position.z - x * m_yawSin};
         };
-        // Camera-facing wisps taper into a curling tail below a rounded, luminous head.
+        // A rounded core feeds an upward-tapering tail; the wave travels toward increasing Y.
         struct WispKnot { float y, x, width; };
-        constexpr WispKnot shape[] = {{.36f, -.31f, 0}, {.52f, -.23f, .065f}, {.72f, -.08f, .13f},
-            {.91f, .02f, .21f}, {1.11f, .015f, .28f}, {1.30f, -.025f, .22f}, {1.43f, -.075f, .10f},
-            {1.49f, -.105f, 0}};
+        constexpr WispKnot shape[] = {{.57f, 0, 0}, {.65f, -.01f, .17f}, {.83f, 0, .28f},
+            {1.02f, .015f, .24f}, {1.22f, .04f, .17f}, {1.43f, .10f, .10f},
+            {1.66f, .19f, .045f}, {1.88f, .28f, 0}};
         std::array<float, std::size(shape)> centers{};
         for (size_t i = 0; i < centers.size(); ++i)
-            centers[i] = shape[i].x + .20f * (1.5f - shape[i].y) * std::sin(phase - shape[i].y * 6.f);
+            centers[i] = shape[i].x + .23f * (std::max)(0.f, shape[i].y - .85f) *
+                std::sin(phase - shape[i].y * 6.f);
         struct WispLayer { float width, opacity; Color tint; };
         const WispLayer layers[] = {{1.65f, .17f, color}, {1.f, .53f, color},
             {.47f, .8f, {.56f + .44f * color.r, .56f + .44f * color.g, .56f + .44f * color.b, 1.f}}};
@@ -443,7 +444,7 @@ void PrototypeWorld::BuildCaveEssences()
                 const V a = edge(i - 1, -1.f), b = edge(i - 1, 1.f);
                 const V c = edge(i, 1.f), d = edge(i, -1.f);
                 Color tint = layer.tint;
-                tint.a = layer.opacity * (std::min)(1.f, (head.y - .32f) * 1.7f);
+                tint.a = layer.opacity * (std::clamp)((1.94f - tail.y) / 1.02f, .12f, 1.f);
                 if (tail.width > 0)
                     Tri(a, b, d, tint, false);
                 if (head.width > 0)
