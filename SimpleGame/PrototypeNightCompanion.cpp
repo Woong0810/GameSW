@@ -637,6 +637,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
     if (partner && m_night.betrayalPending && m_inventory.Stamina().Sleeping() && m_gameMinutes>=m_night.betrayalDue)
     {
         partner->hostile=true; partner->waitingProtected=false;
+        partner->raider = true;
         NightEventLog(partner->profile.name+L"이 무기를 들고 다가옵니다. 배신!");
         // End contract without waking the victim; approach/windup remain real, dodgeable actions.
         EndNightContract(L"배신으로 계약 파기",false,false);
@@ -671,7 +672,12 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             // Validate melee against the real target, never against a remembered point.
             if (Separation(npc.position.x,npc.position.z,m_player.x,m_player.z)<2.f)
                 seesPlayer=m_caveLayout.ClearSight({npc.position.x,npc.position.z},{m_player.x,m_player.z});
-            if (!pursuing) { npc.route.clear(); npc.waypoint=0; }
+            if ((pursuing || seesPlayer) && npc.corpseTarget)
+            {
+                npc.corpseTarget = 0;
+                npc.corpseSearchAfter = 0;
+                npc.routeAfter = 0;
+            }
         }
         else if (npc.returning) target=npc.goal;
         else
@@ -710,6 +716,15 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
         }
         if (npc.stamina.Sleeping() || npc.sleepBlend>.05f || npc.hitTime>0) continue;
+        if (npc.hostile && !pursuing && !seesPlayer && !npc.attackPhase)
+        {
+            if (!(npc.raider && npc.stamina.CanMove(npc.stats.MaxStamina()) && UpdateRaiderLoot(npc, target, dt)))
+            {
+                target = npc.position;
+                npc.route.clear();
+                npc.waypoint = 0;
+            }
+        }
         const bool combat=(npc.hostile && pursuing) || preyNpc || prey!=static_cast<size_t>(-1);
         if (npc.attackPhase)
         {
@@ -744,7 +759,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                             monster.hp=(std::max)(0,monster.hp-CombatStats::PhysicalDamage(npc.stats,monster.stats));
                             monster.companionTarget=npc.profile.identity;
                             StartCaveHitFeedback(monster,monster.position,false);
-                            if (monster.hp==0) FinishCaveMonsterDeath(monster,false);
+                            if (monster.hp==0) FinishCaveMonsterDeath(monster, false, &npc);
                         }
                     }
                     npc.attackPhase=2; npc.attackTime=.7f;

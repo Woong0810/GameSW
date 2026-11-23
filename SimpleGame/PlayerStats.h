@@ -334,11 +334,17 @@ public:
     std::uint64_t AddEquipment(GearId id)
     {
         const auto *definition = GearDefinition(id);
-        if (!definition || m_ownedEquipment.size() >= GearCapacity ||
+        return definition ? AddEquipment(id, definition->maxDurability) : 0;
+    }
+    std::uint64_t AddEquipment(GearId id, float durability)
+    {
+        const auto *definition = GearDefinition(id);
+        if (!definition || !std::isfinite(durability) || durability < 0 || durability > definition->maxDurability ||
+            m_ownedEquipment.size() >= GearCapacity ||
             m_nextEquipment == (std::numeric_limits<std::uint64_t>::max)())
             return 0;
         const auto instance = m_nextEquipment++;
-        m_ownedEquipment.push_back({instance, id, definition->maxDurability});
+        m_ownedEquipment.push_back({instance, id, durability});
         return instance;
     }
     bool RemoveEquipment(std::uint64_t instance)

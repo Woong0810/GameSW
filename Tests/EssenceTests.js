@@ -29,7 +29,7 @@ const population = read('PrototypeCavePopulation.cpp');
 const economy = read('PrototypeEconomy.cpp');
 const activation = essence.slice(essence.indexOf('void PrototypeWorld::UseEssenceSkill'),
     essence.indexOf('void PrototypeWorld::AdvanceEssence'));
-assert.match(population, /monster\.respawnMinute>=0\) return;[\s\S]*?DropCaveMagicStone\(monster\);\s*DropCaveEssence\(monster\)/);
+assert.match(population, /monster\.respawnMinute>=0\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);\s*DropCaveEssence\(monster\)/);
 assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?UseEssenceSkill\(\)/);
 assert.match(essence, /if \(drop->id == m_inspectedEssence && !m_absorbedEssence\)[\s\S]*?SetEssence\(&essence\);\s*m_groundEssences.erase/);
 assert.match(essence, /distance > \(inspected \? Essence::PickupRange : best\)/,

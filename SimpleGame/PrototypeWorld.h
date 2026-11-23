@@ -504,20 +504,31 @@ private:
 
     // Independent bounded ground piles; respawning actors never overwrite old rewards.
     std::vector<CaveLoot> m_caveLoot;
-    void DropCaveMagicStone(CaveMonster &monster);
-    void FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill);
+    struct CaveExplorer;
+    static constexpr size_t ExplorerStoneCapacity = 128;
+    static constexpr float CaveCorpseReach = 2.5f;
+    void DropCaveMagicStone(CaveMonster &monster, CaveExplorer *collector = nullptr);
+    void FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill, CaveExplorer *collector = nullptr);
     void UpdateCaveRespawns();
     size_t m_caveRespawnCursor = 0;
     uint64_t m_caveRespawnCount = 0;
     struct CaveExplorer
     {
+        struct Gear { PlayerStatus::GearId id; float durability; };
+        struct Pack
+        {
+            std::vector<Gear> gear;
+            std::array<unsigned, TownGoods::Catalog.size()> goods{};
+            std::vector<MagicStoneItem> magicStones;
+            bool Empty() const;
+        } pack;
         NpcState profile;
         CombatStats::Values stats{};
         V position{};
         int hp = 0;
         NightCompanion::Relation relation;
         PlayerStamina::State stamina;
-        bool waitingProtected = true, hostile = false, returning = false;
+        bool waitingProtected = true, hostile = false, returning = false, raider = false;
         V home{}, goal{};
         std::vector<CrystalCaveLayout::Point> route;
         size_t waypoint = 0;
@@ -529,6 +540,8 @@ private:
         float senseAfter = 0;
         V lastSeenPlayer{};
         float chaseMemory = 0;
+        uint64_t corpseTarget = 0;
+        float corpseSearchAfter = 0;
         uint64_t lastPlayerAttack = 0;
     };
     std::vector<CaveExplorer> m_caveExplorers;
@@ -539,6 +552,9 @@ private:
     void UpdateCaveExplorers(float dt);
     void DrawCaveExplorers();
     bool CaveExplorerNearby(V position, float radius) const;
+    size_t NearbyCaveCorpse(V position, float reach = CaveCorpseReach, const CaveExplorer *looter = nullptr) const;
+    void CollectCaveCorpse(CaveExplorer &corpse);
+    bool UpdateRaiderLoot(CaveExplorer &npc, V &target, float dt);
     std::unordered_map<uint64_t,CaveExplorer> m_caveExplorerMemory;
     std::vector<NpcState> m_caveReturnees;
     NightCompanion::Contract m_night;

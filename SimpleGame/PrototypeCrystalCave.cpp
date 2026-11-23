@@ -1304,13 +1304,19 @@ void PrototypeWorld::ClearCaveHitFeedback()
     }
 }
 
-void PrototypeWorld::DropCaveMagicStone(CaveMonster &monster)
+void PrototypeWorld::DropCaveMagicStone(CaveMonster &monster, CaveExplorer *collector)
 {
     if (monster.hp!=0 || monster.lootDropped) return;
     if (monster.spawn.grade != 9)
         return;
     const uint32_t seed = m_caveLayout.Settings().seed ^ monster.spawn.id;
     const MagicStoneItem item{monster.spawn.grade,18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)};
+    if (collector && collector->hp > 0 && collector->pack.magicStones.size() < ExplorerStoneCapacity)
+    {
+        collector->pack.magicStones.push_back(item);
+        monster.lootDropped = true;
+        return;
+    }
     size_t free=m_caveLoot.size(), merge=m_caveLoot.size();
     float nearest=1.e30f;
     for (size_t i=0;i<m_caveLoot.size();++i)
@@ -2172,6 +2178,12 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
     }
     if (key == 'f')
     {
+        const size_t corpse = NearbyCaveCorpse(m_player);
+        if (corpse < m_caveExplorers.size())
+        {
+            CollectCaveCorpse(m_caveExplorers[corpse]);
+            return true;
+        }
         UpdateNpcInteraction();
         if (m_dialogueNpc || m_nearbyNpc)
         {
@@ -2257,10 +2269,19 @@ void PrototypeWorld::DrawCaveHud()
                         (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
                     {.7f, .77f, .81f, 1}, 13, headerTextWidth);
     const size_t nearbyLoot = NearestCaveLoot();
+    const size_t nearbyCorpse = NearbyCaveCorpse(m_player);
+    std::wstring lootHint;
     if (nearbyLoot < m_caveLoot.size())
-        m_renderer.Text(36, CaveHud::LootY, L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
-                        L"등급 마석 1개 줍기 · 남은 " + std::to_wstring(m_caveLoot[nearbyLoot].count) + L"개",
-                        {.75f, .95f, .71f, 1}, 14, w - 72);
+        lootHint = L"Z · " + std::to_wstring(m_caveLoot[nearbyLoot].item.grade) +
+                        L"등급 마석 1개 줍기 · 남은 " + std::to_wstring(m_caveLoot[nearbyLoot].count) + L"개";
+    if (nearbyCorpse < m_caveExplorers.size())
+    {
+        if (!lootHint.empty())
+            lootHint += L"   /   ";
+        lootHint += L"F · " + m_caveExplorers[nearbyCorpse].profile.name + L"의 시체 수색";
+    }
+    if (!lootHint.empty())
+        m_renderer.Text(36, CaveHud::LootY, lootHint, {.75f, .95f, .71f, 1}, 14, w - 72);
     DrawCaveEssenceHud();
     if (m_playerSleepBlend<.05f)
         for (const auto &npc:m_caveExplorers)
@@ -2270,7 +2291,8 @@ void PrototypeWorld::DrawCaveHud()
             const Point p=Project({npc.position.x,npc.position.y+(npc.hp<=0 ? .35f : NpcHeight(npc.profile.appearance)+.25f),npc.position.z});
             if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
-                (npc.hp<=0 ? L" · 시체" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
+                (npc.hp<=0 ? (npc.pack.Empty() ? L" · 시체 (비어 있음)" : L" · 시체") :
+                 npc.raider ? L" · 약탈자" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
                  npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.returning ? L" · 대기 장소 이동" :
                  npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
                 npc.hp<=0 ? Color{.65f,.65f,.65f,1} : npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);

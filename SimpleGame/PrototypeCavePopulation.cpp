@@ -8,6 +8,7 @@
 
 namespace
 {
+constexpr float RaiderSearchRadius = 8.f;
 float DistanceSquared(float ax,float az,float bx,float bz)
 {
     const float x=ax-bx,z=az-bz;
@@ -137,7 +138,19 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
             {
                 npc.relation = saved->second.relation;
                 npc.profile.greetings = saved->second.profile.greetings;
+                npc.pack = saved->second.pack;
             }
+        }
+        else
+        {
+            const uint32_t seed = Hash(static_cast<int>(npc.profile.identity));
+            const auto weapon = PlayerStatus::GearId::Mace;
+            const auto *definition = PlayerStatus::GearDefinition(weapon);
+            const float condition = .45f + static_cast<float>(seed % 31u) * .01f;
+            npc.pack.gear.push_back({weapon, definition->maxDurability * condition});
+            npc.pack.goods[static_cast<size_t>(TownGoods::Id::RockBread)] = 1u + seed % 3u;
+            npc.pack.goods[static_cast<size_t>(TownGoods::Id::Jerky)] = (seed >> 8) % 2u;
+            npc.pack.goods[static_cast<size_t>(TownGoods::Id::Bandage)] = (seed >> 10) % 2u;
         }
         if (!npc.relation.initialized)
         {
@@ -167,18 +180,130 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
     }
 }
 
-void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster,bool playerKill)
+void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill, CaveExplorer *collector)
 {
     if (monster.hp!=0 || monster.respawnMinute>=0) return;
     monster.respawnMinute=m_gameMinutes+CavePopulation::RespawnMinutes;
     if (playerKill) m_worldHistory.MonsterDefeated(monster.spawn.id,monster.generation);
     monster.attackPhase=0;
     StartCaveDeathDust(monster);
-    DropCaveMagicStone(monster);
+    DropCaveMagicStone(monster, collector);
     DropCaveEssence(monster);
     const size_t victim=static_cast<size_t>(&monster-m_caveMonsters.data());
     for (size_t i=monster.groupBegin;i<monster.groupEnd;++i)
         if (i!=victim) ObserveCaveDeath(m_caveMonsters[i],victim);
+}
+
+bool PrototypeWorld::CaveExplorer::Pack::Empty() const
+{
+    return gear.empty() && magicStones.empty() &&
+        std::none_of(goods.begin(), goods.end(), [](unsigned count) { return count != 0; });
+}
+
+size_t PrototypeWorld::NearbyCaveCorpse(V position, float reach, const CaveExplorer *looter) const
+{
+    if (!looter && (m_observing || m_cavePlayerHp <= 0 || m_caveMapOpen || m_inventoryOpen ||
+        m_dialogueNpc || m_playerAttackTime > 0 || m_inventory.Stamina().Sleeping() ||
+        m_playerSleepBlend > .05f || m_essenceDashRemaining > 0 || !ActorActive(m_playerActor)))
+        return m_caveExplorers.size();
+
+    size_t nearest = m_caveExplorers.size();
+    float best = reach * reach;
+    for (size_t i = 0; i < m_caveExplorers.size(); ++i)
+    {
+        const auto &corpse = m_caveExplorers[i];
+        if (corpse.hp > 0 || corpse.pack.Empty())
+            continue;
+        if (looter)
+        {
+            const auto &bag = looter->pack;
+            bool fits = (!corpse.pack.gear.empty() && bag.gear.size() < PlayerStatus::GearCapacity) ||
+                (!corpse.pack.magicStones.empty() && bag.magicStones.size() < ExplorerStoneCapacity);
+            for (size_t good = 0; !fits && good < bag.goods.size(); ++good)
+                fits = corpse.pack.goods[good] && bag.goods[good] < TownGoods::StackLimit;
+            if (!fits)
+                continue;
+        }
+        const float distance = DistanceSquared(position.x, position.z, corpse.position.x, corpse.position.z);
+        if (distance <= best && m_caveLayout.ClearSight({position.x, position.z}, {corpse.position.x, corpse.position.z}))
+        {
+            best = distance;
+            nearest = i;
+        }
+    }
+    return nearest;
+}
+
+void PrototypeWorld::CollectCaveCorpse(CaveExplorer &corpse)
+{
+    auto &pack = corpse.pack;
+    const size_t gearBefore = pack.gear.size(), stonesBefore = pack.magicStones.size();
+    pack.gear.erase(std::remove_if(pack.gear.begin(), pack.gear.end(), [&](const CaveExplorer::Gear &gear) {
+        return m_playerStats.AddEquipment(gear.id, gear.durability) != 0;
+    }), pack.gear.end());
+    pack.magicStones.erase(std::remove_if(pack.magicStones.begin(), pack.magicStones.end(),
+        [&](MagicStoneItem stone) { return m_inventory.AddMagicStone(stone); }), pack.magicStones.end());
+    const size_t stones = stonesBefore - pack.magicStones.size();
+    m_caveStonesCollected += stones;
+    unsigned goods = 0;
+    for (const auto &entry : TownGoods::Catalog)
+    {
+        auto &count = pack.goods[static_cast<size_t>(entry.id)];
+        const unsigned added = m_inventory.AddGoods(entry.id, count);
+        count -= added;
+        goods += added;
+    }
+    const size_t gear = gearBefore - pack.gear.size();
+    if (gear || stones || goods)
+        m_systemMessages.Push(L"[시체 수색] " + corpse.profile.name + L" · 장비 " + std::to_wstring(gear) +
+            L"개 · 소모품 " + std::to_wstring(goods) + L"개 · 마석 " + std::to_wstring(stones) + L"개",
+            SystemMessageKind::Gain);
+    if (!pack.Empty())
+        m_systemMessages.Push(L"[시체 수색] 소지 한도를 넘는 물건은 시체에 남겨뒀습니다.", SystemMessageKind::Status);
+}
+
+bool PrototypeWorld::UpdateRaiderLoot(CaveExplorer &npc, V &target, float dt)
+{
+    npc.corpseSearchAfter -= dt;
+    auto *corpse = npc.corpseTarget ? FindCaveExplorer(npc.corpseTarget) : nullptr;
+    if (npc.corpseSearchAfter <= 0)
+    {
+        npc.corpseSearchAfter = .5f;
+        const size_t index = NearbyCaveCorpse(npc.position, RaiderSearchRadius, &npc);
+        corpse = index < m_caveExplorers.size() ? &m_caveExplorers[index] : nullptr;
+        const uint64_t nextTarget = corpse ? corpse->profile.identity : 0;
+        if (npc.corpseTarget != nextTarget)
+            npc.routeAfter = 0;
+        npc.corpseTarget = nextTarget;
+    }
+    if (!corpse || corpse->hp > 0 || corpse->pack.Empty())
+        return false;
+    target = corpse->position;
+    if (DistanceSquared(npc.position.x, npc.position.z, target.x, target.z) > CaveCorpseReach * CaveCorpseReach ||
+        !m_caveLayout.ClearSight({npc.position.x, npc.position.z}, {target.x, target.z}))
+        return true;
+
+    auto &source = corpse->pack;
+    auto &bag = npc.pack;
+    const size_t gear = (std::min)(source.gear.size(), PlayerStatus::GearCapacity - bag.gear.size());
+    bag.gear.insert(bag.gear.end(), source.gear.begin(), source.gear.begin() + gear);
+    source.gear.erase(source.gear.begin(), source.gear.begin() + gear);
+    const size_t stones = (std::min)(source.magicStones.size(), ExplorerStoneCapacity - bag.magicStones.size());
+    bag.magicStones.insert(bag.magicStones.end(), source.magicStones.begin(), source.magicStones.begin() + stones);
+    source.magicStones.erase(source.magicStones.begin(), source.magicStones.begin() + stones);
+    unsigned goods = 0;
+    for (size_t i = 0; i < source.goods.size(); ++i)
+    {
+        const unsigned amount = (std::min)(source.goods[i], TownGoods::StackLimit - bag.goods[i]);
+        bag.goods[i] += amount;
+        source.goods[i] -= amount;
+        goods += amount;
+    }
+    if (gear || stones || goods)
+        NightEventLog(npc.profile.name + L" · " + corpse->profile.name + L"의 소지품 " +
+            std::to_wstring(gear + stones + goods) + L"개 회수", npc.profile.identity);
+    npc.corpseTarget = 0;
+    return false;
 }
 
 void PrototypeWorld::UpdateCaveRespawns()

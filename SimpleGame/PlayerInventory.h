@@ -56,6 +56,7 @@ public:
     bool Spend(StoneAmount amount);
     bool Credit(StoneAmount amount);
     unsigned GoodCount(TownGoods::Id id) const;
+    unsigned AddGoods(TownGoods::Id id, unsigned quantity);
     TradeStatus BuyGood(TownGoods::Id id);
     TradeStatus SellGood(TownGoods::Id id);
     bool UseGood(TownGoods::Id id, int &hp, int maximumHp);

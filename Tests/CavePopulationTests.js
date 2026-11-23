@@ -129,6 +129,28 @@ assert.ok(world.includes('m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOp
 const death=body(cpp,'void PrototypeWorld::FinishCaveMonsterDeath(');
 assert.ok(death.includes('monster.respawnMinute>=0')&&death.includes('MonsterDefeated(monster.spawn.id,monster.generation)'));
 assert.ok(cave.includes('monster.lootDropped')&&cave.includes('--loot.count'));
+const packs = body(cpp, 'void PrototypeWorld::CreateCaveExplorers(');
+assert.match(packs, /npc\.pack = saved->second\.pack;[\s\S]*?else\s*\{[\s\S]*?npc\.pack\.gear\.push_back/,
+    'only a newly seen identity receives starter supplies');
+const stone = body(cave, 'void PrototypeWorld::DropCaveMagicStone(');
+assert.match(stone, /collector->pack\.magicStones\.push_back\(item\);\s*monster\.lootDropped = true;\s*return;/,
+    'a stone deposited into the explorer pack cannot also become a ground drop');
+const corpse = body(cpp, 'void PrototypeWorld::CollectCaveCorpse(');
+assert.match(corpse, /AddEquipment\(gear.id, gear.durability\) != 0/);
+assert.match(corpse, /const unsigned added = m_inventory.AddGoods\(entry.id, count\);\s*count -= added;/);
+assert.match(body(cave, 'bool PrototypeWorld::LabyrinthKey('), /key == 'f'[\s\S]*?NearbyCaveCorpse\(m_player\)[\s\S]*?CollectCaveCorpse/);
+const raider = body(cpp, 'bool PrototypeWorld::UpdateRaiderLoot(');
+assert.match(raider, /if \(DistanceSquared[\s\S]*?!m_caveLayout\.ClearSight[\s\S]*?return true;[\s\S]*?source\.gear\.erase/);
+const bagCode = body(read('SimpleGame/PlayerInventory.cpp'), 'unsigned PlayerInventory::AddGoods(');
+const addGoods = new Function('count', 'quantity', 'limit',
+    bagCode.slice(bagCode.indexOf('const unsigned added')).replace('const unsigned', 'const')
+        .replace('(std::min)', 'Math.min').replace('TownGoods::StackLimit', 'limit')
+        .replace('return added;', 'return [count, quantity - added];'));
+const stackLimit = Number(read('SimpleGame/TownGoods.h').match(/StackLimit = (\d+)/)[1]);
+const [fullBag, remaining] = addGoods(stackLimit - 1, 3, stackLimit);
+assert.deepEqual([fullBag, remaining], [stackLimit, 2]);
+assert.deepEqual(addGoods(fullBag, remaining, stackLimit), [stackLimit, 2]);
+assert.deepEqual(addGoods(fullBag - 2, remaining, stackLimit), [stackLimit, 0]);
 const monitor=read('SimpleGame/PrototypeMonitor.cpp');
 assert.ok(monitor.includes('caveWaiting')&&monitor.includes('L"플레이어와 대화"')&&monitor.includes('L"대기"'));
 assert.ok(!monitor.includes('explorer->kills')&&!monitor.includes('explorer->goal'));

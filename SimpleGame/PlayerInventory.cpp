@@ -71,6 +71,16 @@ unsigned PlayerInventory::GoodCount(TownGoods::Id id) const
     return item ? m_goods[static_cast<size_t>(id)] : 0;
 }
 
+unsigned PlayerInventory::AddGoods(TownGoods::Id id, unsigned quantity)
+{
+    if (!TownGoods::Find(id))
+        return 0;
+    auto &count = m_goods[static_cast<size_t>(id)];
+    const unsigned added = (std::min)(quantity, TownGoods::StackLimit - count);
+    count += added;
+    return added;
+}
+
 bool PlayerInventory::Credit(StoneAmount amount)
 {
     if (amount <= 0 || m_stones > (std::numeric_limits<StoneAmount>::max)() - amount)
