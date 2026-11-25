@@ -1,22 +1,22 @@
 ﻿slot_index,slot,index,object_name,mesh_name,file,label_ko,triangles
-0,head,1,NPC_HEAD_001_Human,NPC_HEAD_001_Human,parts/NPC_HEAD_001_Human.glb,인간,892
-0,head,2,NPC_HEAD_002_Barbarian,NPC_HEAD_002_Barbarian,parts/NPC_HEAD_002_Barbarian.glb,바바리안,892
-0,head,3,NPC_HEAD_003_Dwarf,NPC_HEAD_003_Dwarf,parts/NPC_HEAD_003_Dwarf.glb,드워프,1132
-0,head,4,NPC_HEAD_004_Elf,NPC_HEAD_004_Elf,parts/NPC_HEAD_004_Elf.glb,요정,860
-0,head,5,NPC_HEAD_005_RedCat,NPC_HEAD_005_RedCat,parts/NPC_HEAD_005_RedCat.glb,적묘족,862
-0,head,6,NPC_HEAD_006_BlackBear,NPC_HEAD_006_BlackBear,parts/NPC_HEAD_006_BlackBear.glb,흑곰족,1244
-0,head,7,NPC_HEAD_007_BlueWolf,NPC_HEAD_007_BlueWolf,parts/NPC_HEAD_007_BlueWolf.glb,청랑족,862
-0,head,8,NPC_HEAD_008_WhiteRabbit,NPC_HEAD_008_WhiteRabbit,parts/NPC_HEAD_008_WhiteRabbit.glb,백토족,1172
-1,hair,1,NPC_HAIR_001_Cropped,NPC_HAIR_001_Cropped,parts/NPC_HAIR_001_Cropped.glb,짧은 층 머리,530
-1,hair,2,NPC_HAIR_002_Swept,NPC_HAIR_002_Swept,parts/NPC_HAIR_002_Swept.glb,넘긴 머리,530
-1,hair,3,NPC_HAIR_003_Bob,NPC_HAIR_003_Bob,parts/NPC_HAIR_003_Bob.glb,단발,530
-1,hair,4,NPC_HAIR_004_Braid,NPC_HAIR_004_Braid,parts/NPC_HAIR_004_Braid.glb,두 줄 땋은 긴 머리,1466
-1,hair,5,NPC_HAIR_005_ShavedCrest,NPC_HAIR_005_ShavedCrest,parts/NPC_HAIR_005_ShavedCrest.glb,짧은 전사 머리,530
-1,hair,6,NPC_HAIR_006_RedCatWaves,NPC_HAIR_006_RedCatWaves,parts/NPC_HAIR_006_RedCatWaves.glb,적묘족 물결 머리,530
-1,hair,7,NPC_HAIR_007_BearSwept,NPC_HAIR_007_BearSwept,parts/NPC_HAIR_007_BearSwept.glb,흑곰족 뒤로 넘긴 머리,530
-1,hair,8,NPC_HAIR_008_WolfMane,NPC_HAIR_008_WolfMane,parts/NPC_HAIR_008_WolfMane.glb,청랑족 갈기 머리,530
-1,hair,9,NPC_HAIR_009_RabbitBob,NPC_HAIR_009_RabbitBob,parts/NPC_HAIR_009_RabbitBob.glb,백토족 임시 단발,530
-1,hair,10,NPC_HAIR_010_LongElven,NPC_HAIR_010_LongElven,parts/NPC_HAIR_010_LongElven.glb,긴 요정 머리,530
+0,head,1,NPC_HEAD_001_Human,NPC_HEAD_001_Human,parts/NPC_HEAD_001_Human.glb,인간,420
+0,head,2,NPC_HEAD_002_Barbarian,NPC_HEAD_002_Barbarian,parts/NPC_HEAD_002_Barbarian.glb,바바리안,420
+0,head,3,NPC_HEAD_003_Dwarf,NPC_HEAD_003_Dwarf,parts/NPC_HEAD_003_Dwarf.glb,드워프,668
+0,head,4,NPC_HEAD_004_Elf,NPC_HEAD_004_Elf,parts/NPC_HEAD_004_Elf.glb,요정,388
+0,head,5,NPC_HEAD_005_RedCat,NPC_HEAD_005_RedCat,parts/NPC_HEAD_005_RedCat.glb,적묘족,390
+0,head,6,NPC_HEAD_006_BlackBear,NPC_HEAD_006_BlackBear,parts/NPC_HEAD_006_BlackBear.glb,흑곰족,780
+0,head,7,NPC_HEAD_007_BlueWolf,NPC_HEAD_007_BlueWolf,parts/NPC_HEAD_007_BlueWolf.glb,청랑족,390
+0,head,8,NPC_HEAD_008_WhiteRabbit,NPC_HEAD_008_WhiteRabbit,parts/NPC_HEAD_008_WhiteRabbit.glb,백토족,700
+1,hair,1,NPC_HAIR_001_Cropped,NPC_HAIR_001_Cropped,parts/NPC_HAIR_001_Cropped.glb,짧은 층 머리,252
+1,hair,2,NPC_HAIR_002_Swept,NPC_HAIR_002_Swept,parts/NPC_HAIR_002_Swept.glb,넘긴 머리,252
+1,hair,3,NPC_HAIR_003_Bob,NPC_HAIR_003_Bob,parts/NPC_HAIR_003_Bob.glb,단발,492
+1,hair,4,NPC_HAIR_004_Braid,NPC_HAIR_004_Braid,parts/NPC_HAIR_004_Braid.glb,두 줄 땋은 긴 머리,1212
+1,hair,5,NPC_HAIR_005_ShavedCrest,NPC_HAIR_005_ShavedCrest,parts/NPC_HAIR_005_ShavedCrest.glb,짧은 전사 머리,252
+1,hair,6,NPC_HAIR_006_RedCatWaves,NPC_HAIR_006_RedCatWaves,parts/NPC_HAIR_006_RedCatWaves.glb,적묘족 물결 머리,492
+1,hair,7,NPC_HAIR_007_BearSwept,NPC_HAIR_007_BearSwept,parts/NPC_HAIR_007_BearSwept.glb,흑곰족 뒤로 넘긴 머리,252
+1,hair,8,NPC_HAIR_008_WolfMane,NPC_HAIR_008_WolfMane,parts/NPC_HAIR_008_WolfMane.glb,청랑족 갈기 머리,492
+1,hair,9,NPC_HAIR_009_RabbitBob,NPC_HAIR_009_RabbitBob,parts/NPC_HAIR_009_RabbitBob.glb,백토족 임시 단발,492
+1,hair,10,NPC_HAIR_010_LongElven,NPC_HAIR_010_LongElven,parts/NPC_HAIR_010_LongElven.glb,긴 요정 머리,412
 2,upper,1,NPC_UPPER_001_Plain,NPC_UPPER_001_Plain,parts/NPC_UPPER_001_Plain.glb,평상복,360
 2,upper,2,NPC_UPPER_002_Explorer,NPC_UPPER_002_Explorer,parts/NPC_UPPER_002_Explorer.glb,탐험가 가죽 상의,476
 2,upper,3,NPC_UPPER_003_Merchant,NPC_UPPER_003_Merchant,parts/NPC_UPPER_003_Merchant.glb,상인 겹옷,508
@@ -75,14 +75,14 @@
 7,headwear,4,NPC_HEADWEAR_004_WorkerCap,NPC_HEADWEAR_004_WorkerCap,parts/NPC_HEADWEAR_004_WorkerCap.glb,천 작업 모자,56
 7,headwear,5,NPC_HEADWEAR_005_Spectacles,NPC_HEADWEAR_005_Spectacles,parts/NPC_HEADWEAR_005_Spectacles.glb,둥근 안경,300
 8,tail,1,NPC_TAIL_001_CatTail,NPC_TAIL_001_CatTail,parts/NPC_TAIL_001_CatTail.glb,적묘족 꼬리,200
-0,head,9,NPC_HEAD_009_HumanFemale,NPC_HEAD_009_HumanFemale,parts/NPC_HEAD_009_HumanFemale.glb,인간 여성 머리,892
-0,head,10,NPC_HEAD_010_BarbarianFemale,NPC_HEAD_010_BarbarianFemale,parts/NPC_HEAD_010_BarbarianFemale.glb,바바리안 여성 머리,892
-0,head,11,NPC_HEAD_011_DwarfFemale,NPC_HEAD_011_DwarfFemale,parts/NPC_HEAD_011_DwarfFemale.glb,드워프 여성 머리,892
-0,head,12,NPC_HEAD_012_ElfFemale,NPC_HEAD_012_ElfFemale,parts/NPC_HEAD_012_ElfFemale.glb,요정 여성 머리,860
-0,head,13,NPC_HEAD_013_RedCatFemale,NPC_HEAD_013_RedCatFemale,parts/NPC_HEAD_013_RedCatFemale.glb,적묘족 여성 머리,862
-0,head,14,NPC_HEAD_014_BlackBearFemale,NPC_HEAD_014_BlackBearFemale,parts/NPC_HEAD_014_BlackBearFemale.glb,흑곰족 여성 머리,1172
-0,head,15,NPC_HEAD_015_BlueWolfFemale,NPC_HEAD_015_BlueWolfFemale,parts/NPC_HEAD_015_BlueWolfFemale.glb,청랑족 여성 머리,862
-0,head,16,NPC_HEAD_016_WhiteRabbitFemale,NPC_HEAD_016_WhiteRabbitFemale,parts/NPC_HEAD_016_WhiteRabbitFemale.glb,백토족 여성 머리,1172
+0,head,9,NPC_HEAD_009_HumanFemale,NPC_HEAD_009_HumanFemale,parts/NPC_HEAD_009_HumanFemale.glb,인간 여성 머리,420
+0,head,10,NPC_HEAD_010_BarbarianFemale,NPC_HEAD_010_BarbarianFemale,parts/NPC_HEAD_010_BarbarianFemale.glb,바바리안 여성 머리,420
+0,head,11,NPC_HEAD_011_DwarfFemale,NPC_HEAD_011_DwarfFemale,parts/NPC_HEAD_011_DwarfFemale.glb,드워프 여성 머리,420
+0,head,12,NPC_HEAD_012_ElfFemale,NPC_HEAD_012_ElfFemale,parts/NPC_HEAD_012_ElfFemale.glb,요정 여성 머리,388
+0,head,13,NPC_HEAD_013_RedCatFemale,NPC_HEAD_013_RedCatFemale,parts/NPC_HEAD_013_RedCatFemale.glb,적묘족 여성 머리,390
+0,head,14,NPC_HEAD_014_BlackBearFemale,NPC_HEAD_014_BlackBearFemale,parts/NPC_HEAD_014_BlackBearFemale.glb,흑곰족 여성 머리,700
+0,head,15,NPC_HEAD_015_BlueWolfFemale,NPC_HEAD_015_BlueWolfFemale,parts/NPC_HEAD_015_BlueWolfFemale.glb,청랑족 여성 머리,390
+0,head,16,NPC_HEAD_016_WhiteRabbitFemale,NPC_HEAD_016_WhiteRabbitFemale,parts/NPC_HEAD_016_WhiteRabbitFemale.glb,백토족 여성 머리,700
 2,upper,25,NPC_UPPER_025_LayeredBarbarianHarness,NPC_UPPER_025_LayeredBarbarianHarness,parts/NPC_UPPER_025_LayeredBarbarianHarness.glb,바바리안 천 안감 교차띠,1340
-1,hair,11,NPC_HAIR_011_LongHuman,NPC_HAIR_011_LongHuman,parts/NPC_HAIR_011_LongHuman.glb,긴 청색 머리 선택형,530
-1,hair,12,NPC_HAIR_012_CatCropped,NPC_HAIR_012_CatCropped,parts/NPC_HAIR_012_CatCropped.glb,짧은 붉은 머리 선택형,530
+1,hair,11,NPC_HAIR_011_LongHuman,NPC_HAIR_011_LongHuman,parts/NPC_HAIR_011_LongHuman.glb,긴 청색 머리 선택형,412
+1,hair,12,NPC_HAIR_012_CatCropped,NPC_HAIR_012_CatCropped,parts/NPC_HAIR_012_CatCropped.glb,짧은 붉은 머리 선택형,252
