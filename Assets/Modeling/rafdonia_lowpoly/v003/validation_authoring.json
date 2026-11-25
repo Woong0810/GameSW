@@ -134,5 +134,10 @@
     "16 distinct race/gender roots",
     "preview body morph weights match recipes",
     "source morph default weight is zero"
-  ]
+  ],
+  "head_hair_refinement": {
+    "head_meshes": 16,
+    "hair_meshes": 12,
+    "reference_colors_retained": true
+  }
 }

@@ -26,93 +26,93 @@
   "assets": [
     {
       "file": "parts/NPC_HEAD_001_Human.glb",
-      "triangles": 420,
-      "sha256": "3c05eb724f08a81be928f0ef1c72a9657adfbf5ab6d3e35c23ccf5ebb65e9f48"
+      "triangles": 892,
+      "sha256": "936f25ac5f9eabe86f67019da5593026cd4818d32d7e5ae6cf6fd12840f0ece1"
     },
     {
       "file": "parts/NPC_HEAD_002_Barbarian.glb",
-      "triangles": 420,
-      "sha256": "18333043fe9e601cedc0611adfab8eebe29d5a9a8c50b8692c4f0d4a039f5e53"
+      "triangles": 892,
+      "sha256": "67e95bb81af99998b8f4df897e4748cbf5f459af4e779e60058049472810a218"
     },
     {
       "file": "parts/NPC_HEAD_003_Dwarf.glb",
-      "triangles": 668,
-      "sha256": "dc0dfa8b551d8284bfe6e9473683dc56ee30481d7014b961ad5eb5831ddc0274"
+      "triangles": 1132,
+      "sha256": "25fd34523c1fdf5c1c3b53b3e09db980d559cc06f4d44fa48bc82f0c88fed680"
     },
     {
       "file": "parts/NPC_HEAD_004_Elf.glb",
-      "triangles": 388,
-      "sha256": "dfe77fdaf404019519abda10d7ecc8ab706f1b357b1074645bda0836a51210aa"
+      "triangles": 860,
+      "sha256": "b896af254f675803d19050810fef0432311c1a316bcea8dbc67545f8dac33b1f"
     },
     {
       "file": "parts/NPC_HEAD_005_RedCat.glb",
-      "triangles": 390,
-      "sha256": "0dae55788f5ab0970d1d7286c179dcaa0ff7aa9e324ae24ee97987e617d21fa4"
+      "triangles": 862,
+      "sha256": "1c3947cadc4f7fcf76b88419e50e223512e427aebf43dba6b90a7509b7ae5f64"
     },
     {
       "file": "parts/NPC_HEAD_006_BlackBear.glb",
-      "triangles": 780,
-      "sha256": "e3a01704a43f4fde673e3f9a9703962a143cda217da27b85d215c9d8a31b69a2"
+      "triangles": 1244,
+      "sha256": "1f7bbc5b2eba551505c1764f084fe9190989e943803f6ed1c143e48e19718bc4"
     },
     {
       "file": "parts/NPC_HEAD_007_BlueWolf.glb",
-      "triangles": 390,
-      "sha256": "81e544f5d667c37748312b545a758ab3bd183c6f1fbf2b6eb39ba0346164ef18"
+      "triangles": 862,
+      "sha256": "77dd8e71550b55a614b1f0253cafbd3d25c64da11708cd6f06e3e3b340fe367e"
     },
     {
       "file": "parts/NPC_HEAD_008_WhiteRabbit.glb",
-      "triangles": 700,
-      "sha256": "02a169d34107dc9837ae7fd2554856ed96bb6b59929cbd8cb3cae357ddcdf0f2"
+      "triangles": 1172,
+      "sha256": "709d337375706e1b2bda89c4e9cb0b8c18839ce2bd5107848c7ed361a1801061"
     },
     {
       "file": "parts/NPC_HAIR_001_Cropped.glb",
-      "triangles": 252,
-      "sha256": "c80be408c756fd98c851aac3f2284b126b57e38163b2670e2fceca564e6cb7b5"
+      "triangles": 530,
+      "sha256": "56620147a117222a4dd5bfd414b473664deb3d5fb115dca7633c05e1c94b70d8"
     },
     {
       "file": "parts/NPC_HAIR_002_Swept.glb",
-      "triangles": 252,
-      "sha256": "6f7b860ccecf8fbd0e4e327a4658f2c9a60a6af9e9f7d93cfdec2efa06deb1a2"
+      "triangles": 530,
+      "sha256": "092abbbfcfa79ff383f14489c1e0397d9717eab7f169193fcbb94e903af99104"
     },
     {
       "file": "parts/NPC_HAIR_003_Bob.glb",
-      "triangles": 492,
-      "sha256": "bf9f4dc20b93d637e7fefa26bb7f056a2ce28326048afbf5ed50a8353149fbe0"
+      "triangles": 530,
+      "sha256": "84c15abd0dc61fa81a6cb8bbf9aa84b3ab55c1e80fc0d1d695672a7978eba981"
     },
     {
       "file": "parts/NPC_HAIR_004_Braid.glb",
-      "triangles": 1212,
-      "sha256": "b3543db417b7d269cb3310b495b764a2e8e8fd316dfc360023efce337e130f0d"
+      "triangles": 1466,
+      "sha256": "920e4308b6bcee23a4a75c9920f61a17e4d41572bd7ac6e7527a858f4cf43c4c"
     },
     {
       "file": "parts/NPC_HAIR_005_ShavedCrest.glb",
-      "triangles": 252,
-      "sha256": "404da664db5deff8c9625af8c822b85d67e4f4ea83de462e188768976eb3c25d"
+      "triangles": 530,
+      "sha256": "9818a6fe5dff6d0a464f83ccc1a163ed1a84a2b6d9c74ab9b8b0c0580e2d37d7"
     },
     {
       "file": "parts/NPC_HAIR_006_RedCatWaves.glb",
-      "triangles": 492,
-      "sha256": "af307cb8ef34880d9c207d92a5650bd5aa56ab5a67874717df3ba76e56a13f03"
+      "triangles": 530,
+      "sha256": "bb4c01ddd4442cd4962064308c8f6e304e491360fff46b03bb5d620569fa1c7d"
     },
     {
       "file": "parts/NPC_HAIR_007_BearSwept.glb",
-      "triangles": 252,
-      "sha256": "661e9ca76cb64574983ac00f691f4d2ce26896fdf6f04cc6eb975d2261046bff"
+      "triangles": 530,
+      "sha256": "3cc56d60d31218cf78e03ca6df5c101d950ec627d19c3ebb90121675480f1ad2"
     },
     {
       "file": "parts/NPC_HAIR_008_WolfMane.glb",
-      "triangles": 492,
-      "sha256": "e67603655e4c7908b0e7f447b7e831199cbcefb285b93320c27a67731f993392"
+      "triangles": 530,
+      "sha256": "92ec178d956ae142278d71846fd88ed8090b193fe1d8546a84f9f6d7552ae72c"
     },
     {
       "file": "parts/NPC_HAIR_009_RabbitBob.glb",
-      "triangles": 492,
-      "sha256": "c0567e60d5d1a5b2e2781c93555b35a5baf31b012f0cff97d72e61d2ff05de5a"
+      "triangles": 530,
+      "sha256": "b3e5df8ca6dc7dd68a05f483677e5886fd68853064e711d5abcb0a8603e9c485"
     },
     {
       "file": "parts/NPC_HAIR_010_LongElven.glb",
-      "triangles": 412,
-      "sha256": "657e99724b3ca180f0de6121718afa8e24f527e78f3ab21c237b14a77fb9383d"
+      "triangles": 530,
+      "sha256": "d9f7b72384cfd6d6d16bb728aff028b711f4fa16b519916b92f15b6158839705"
     },
     {
       "file": "parts/NPC_UPPER_001_Plain.glb",
@@ -406,43 +406,43 @@
     },
     {
       "file": "parts/NPC_HEAD_009_HumanFemale.glb",
-      "triangles": 420,
-      "sha256": "e5613b222ed6092a00ed7e3e1b0ea271934297c1346447274ebb917a2d521b6e"
+      "triangles": 892,
+      "sha256": "2245e8310cdc7aa65274dc7601567c970075053f0e9fcbc66d60b7d36b483100"
     },
     {
       "file": "parts/NPC_HEAD_010_BarbarianFemale.glb",
-      "triangles": 420,
-      "sha256": "6a1620526b6e9f16899d4900b98dc9f65cc4d1a02804c1d4a71ce9122b27f34c"
+      "triangles": 892,
+      "sha256": "dbd95278ee06a2b16cd262b85da353575323f73d2a0a89c94735b0b1c75a72c9"
     },
     {
       "file": "parts/NPC_HEAD_011_DwarfFemale.glb",
-      "triangles": 420,
-      "sha256": "889a9ae521db58ecbb656c72ca1136c9f5c21b9dc15e611ba9d1763a4744e606"
+      "triangles": 892,
+      "sha256": "e49cb27c15331b24ebe1566c919fc64bc4d3d3dbefbe3f5360a895ef4b57179d"
     },
     {
       "file": "parts/NPC_HEAD_012_ElfFemale.glb",
-      "triangles": 388,
-      "sha256": "bb803e99945fbd90a97cfad57358207f49e275a51df7f58426d4dcb2d145d1d1"
+      "triangles": 860,
+      "sha256": "38cf1f07e73f3db674ba944f2a59cd75003753ea9e01ec784d5b47a2fc08f746"
     },
     {
       "file": "parts/NPC_HEAD_013_RedCatFemale.glb",
-      "triangles": 390,
-      "sha256": "f5a94ce424d698938d7352810fd9d3cbaee591cc8d37badb7d26a78932887188"
+      "triangles": 862,
+      "sha256": "584d2a837fb6d071267fb36e16fb0fd9850be0b4ed3b2037e792d3694c45a5ce"
     },
     {
       "file": "parts/NPC_HEAD_014_BlackBearFemale.glb",
-      "triangles": 700,
-      "sha256": "c16589e7cb5789be410f268bfb929a4bf2b1f417421343a74b4fbee52c6177c3"
+      "triangles": 1172,
+      "sha256": "d84ad06e9b728294a807c7980efc2c84bbd5d731d7924bd53fe709b16d9a16b8"
     },
     {
       "file": "parts/NPC_HEAD_015_BlueWolfFemale.glb",
-      "triangles": 390,
-      "sha256": "cae1d79576b7280714f96866050259442b7f54f1045a3e34941a7233421bfc78"
+      "triangles": 862,
+      "sha256": "caa185ba2275d3aa5747d30047cc79cbd349fc76aacea0ce531a3002e4fa5599"
     },
     {
       "file": "parts/NPC_HEAD_016_WhiteRabbitFemale.glb",
-      "triangles": 700,
-      "sha256": "e97460cca7c4fa9c387250923bff17ee8276a2cca6871e81d33ca4b14f4caae8"
+      "triangles": 1172,
+      "sha256": "1bac92936aae6660ad7d463ba7f0370331f8b53469083000e59beb4aafb93858"
     },
     {
       "file": "parts/NPC_UPPER_025_LayeredBarbarianHarness.glb",
@@ -451,13 +451,25 @@
     },
     {
       "file": "parts/NPC_HAIR_011_LongHuman.glb",
-      "triangles": 412,
-      "sha256": "5a1f827c47286f4fb37b1b121461e250113b01f92c6c08310952b8842b6ebc77"
+      "triangles": 530,
+      "sha256": "2b0145a0d7fb65e422a2449dad9f9866a5cc12129c9d021292dbfee7a4b018b1"
     },
     {
       "file": "parts/NPC_HAIR_012_CatCropped.glb",
-      "triangles": 252,
-      "sha256": "668bba591bb10acd98e2d94504ea0d533a53b8ec3383a6da718ff3de66bd1501"
+      "triangles": 530,
+      "sha256": "bad2960109167c988a67c1b608337ddc9aa01132d4e2b1838e44bbfe897c5396"
     }
-  ]
+  ],
+  "head_hair_refinement": {
+    "files": 28,
+    "status": "passed",
+    "hair_base_colors_match_before": true,
+    "mesh_names_and_indices_match_before": true,
+    "checks": [
+      "individual and library GLB name, triangle, normal and UV checks",
+      "hair base color equality",
+      "87 meshes and 30 clothing morph targets in the library",
+      "previous export hashes verified for unchanged assets"
+    ]
+  }
 }
