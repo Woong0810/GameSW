@@ -1644,7 +1644,7 @@
     "SimpleGame/PlayerInventory.h": "4613d61c6c42b61e685c6bf5aab8e063991018515b3b247a9b88d913b4b3a330",
     "SimpleGame/PlayerInventory.cpp": "c48553d456714ae13c32c397ee3084ffaaa4c23c1077cf3d5a8037471ac2d805",
     "SimpleGame/PlayerStats.h": "0f86db4744ea9e00ae71c5b6d8e761272897a94775bd5ee65040eabf169fbf05",
-    "SimpleGame/CarryLoad.h": "7a2b6326bd13a6d4ac5aaeea4f8a50916c8442223fc81afdd880444b7f5bcd2c",
+    "SimpleGame/CarryLoad.h": "3ba0aafedb906dac879b13577cd54c32598b0e9b98ea970133a5e4b9e9f09337",
     "SimpleGame/TownGoods.h": "abc7be1855365e3fe71f52f3a829f7d5c72afa720ca4be6c49bfa349397206c1",
     "SimpleGame/PrototypeEconomy.cpp": "b50bad27c95452a6bc1d6732a96905726f13fdb197fa25eb8d9e0ea0587e6c92",
     "SimpleGame/UiAssets.h": "aba5e44b1d4dd6e6b093bc1d3a6a362b16d21f85c353e9f569e2ce6c60885068",
