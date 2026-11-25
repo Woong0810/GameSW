@@ -1643,7 +1643,7 @@
     "SimpleGame/PrototypeCavePopulation.cpp": "d5d4950564bbb28cfe7c8c31957dfd2926f8894464bffc3e13082bd960e28d98",
     "SimpleGame/PlayerInventory.h": "f414498761f036b1b3d8b7f7bee2f5d356a2fd4bdf234d8d440788664c0d5d96",
     "SimpleGame/PlayerInventory.cpp": "379dd0f449e588da2aafc791ae1d91e9ef6e06d7a881ebdf5c01a1bf816d8e9b",
-    "SimpleGame/PlayerStats.h": "7b810f1e1251ab8b149b0cd4c5ff12ff56838d99ae1a0ec2bd3bbf21fe60eed8",
+    "SimpleGame/PlayerStats.h": "0f86db4744ea9e00ae71c5b6d8e761272897a94775bd5ee65040eabf169fbf05",
     "SimpleGame/PrototypeEconomy.cpp": "59bfa5a4a4a9c9308b027537af4d5ff1936386d2d3c80072841596ccd91d1830",
     "SimpleGame/UiAssets.h": "aba5e44b1d4dd6e6b093bc1d3a6a362b16d21f85c353e9f569e2ce6c60885068",
     "SimpleGame/PrototypeUiImage.cpp": "3fd1804d9c5b82160aa3c2db035bcd7bfc98a10f980689c0b7f9928494959c7d",

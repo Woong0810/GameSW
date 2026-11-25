@@ -307,7 +307,7 @@ public:
 
     float CarryCapacity() const
     {
-        return 20.f + Value(Stat::Strength) * 2.5f;
+        return 20.f + Value(Stat::Strength);
     }
 
     const EquipmentDefinition *Equipped(int slot) const
