@@ -41,15 +41,28 @@ void PrototypeWorld::ResetActors()
     m_transportMenu = m_transportDestination = -1;
     m_transportMessage.clear();
     m_inventory.ResetPrototype();
-    m_inventory.GrantPrototypeItems();
     m_playerStats.ResetPrototype();
     ApplyEssenceStats();
+    auto load = CarryLoad::Current(m_inventory, m_playerStats);
+    const auto capacity = CarryLoad::Capacity(m_inventory, m_playerStats);
+    unsigned skipped = 0;
+    const auto grant = [&](CarryLoad::Load item, const auto &deposit) {
+        if (CarryLoad::Check(load, capacity, item) == CarryLoad::Limit::None && deposit())
+            load.Add(item);
+        else
+            ++skipped;
+    };
     for (size_t i = 0; i < PlayerStatus::GearCatalog.size(); ++i)
     {
         const auto id = static_cast<PlayerStatus::GearId>(i);
         if (id != PlayerStatus::GearId::Axe) // Starting axe is already owned and equipped.
-            m_playerStats.AddEquipment(id);
+            grant(CarryLoad::Gear(id), [&] { return m_playerStats.AddEquipment(id) != 0; });
     }
+    for (const auto &good : TownGoods::Catalog)
+        if (good.id != TownGoods::Id::Backpack)
+            grant(CarryLoad::Good(good.id), [&] { return m_inventory.AddGoods(good.id, 1) == 1; });
+    for (const MagicStoneItem stone : {MagicStoneItem{9, 20}, MagicStoneItem{8, 100}})
+        grant(CarryLoad::MagicStone, [&] { return m_inventory.AddMagicStone(stone); });
     m_statusGroup = -1;
     m_statusScroll = 0;
     m_exchangePolicy = {};
@@ -61,8 +74,10 @@ void PrototypeWorld::ResetActors()
     m_exchangeResult.clear();
     m_systemMessages.Clear();
     m_systemMessages.Push(L"[테스트 지급] 10,000스톤을 획득했습니다.", SystemMessageKind::Gain);
-    m_systemMessages.Push(L"[테스트 지급] 소모품·도구 전종, 장비 전종, 9·8등급 마석을 각각 1개 지급했습니다. Tab으로 확인.",
+    m_systemMessages.Push(L"[테스트 지급] 기본 장비와 탐험 물품을 지급했습니다. Tab으로 확인.",
                           SystemMessageKind::Gain);
+    if (skipped)
+        m_systemMessages.Push(L"[테스트 지급] 소지 한도를 넘는 물품 " + std::to_wstring(skipped) + L"개를 제외했습니다.");
 
     for (auto &stop : m_transportStops)
         stop.actor = 0;

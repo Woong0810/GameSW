@@ -13,21 +13,6 @@ void PlayerInventory::ResetPrototype()
     m_torchMinutes = 0;
     m_torchOn = false;
     m_ailments = {};
-
-    // Test appraisals, not canonical grade-wide fixed exchange rates.
-    for (int i = 0; i < 10; ++i)
-        m_magicStones.push_back({9, 18 + i % 5});
-
-    m_magicStones.push_back({8, 95});
-    m_magicStones.push_back({8, 105});
-}
-
-void PlayerInventory::GrantPrototypeItems()
-{
-    for (const auto &item : TownGoods::Catalog)
-        m_goods[static_cast<size_t>(item.id)] = 1;
-    // Only grades with implemented appraisals; no invented prices for higher grades.
-    m_magicStones = {{9, 20}, {8, 100}};
 }
 
 StoneAmount PlayerInventory::Stones() const
@@ -76,6 +61,8 @@ unsigned PlayerInventory::AddGoods(TownGoods::Id id, unsigned quantity)
     if (!TownGoods::Find(id))
         return 0;
     auto &count = m_goods[static_cast<size_t>(id)];
+    if (id == TownGoods::Id::Backpack)
+        quantity = (std::min)(quantity, count ? 0u : 1u);
     const unsigned added = (std::min)(quantity, TownGoods::StackLimit - count);
     count += added;
     return added;
@@ -96,7 +83,7 @@ TradeStatus PlayerInventory::BuyGood(TownGoods::Id id)
         return TradeStatus::InvalidItem;
 
     auto &count = m_goods[static_cast<size_t>(id)];
-    if (count >= TownGoods::StackLimit)
+    if (count >= TownGoods::StackLimit || (id == TownGoods::Id::Backpack && count))
         return TradeStatus::StackFull;
     if (m_stones < item->buyPrice)
         return TradeStatus::InsufficientFunds;

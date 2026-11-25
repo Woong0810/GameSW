@@ -129,7 +129,8 @@ def generated_header(assets: list[dict], config: dict) -> bytes:
             raise ValueError(f"Unrecognized active binding; do not add gameplay implicitly: {binding}")
     if set(slots) != set(range(12)):
         raise ValueError("Empty equipment slots must cover all 12 indices")
-    for filename, enum, mappings, extra in [("TownGoods.h", "Id", goods, {"MagicTorch"}),
+    goods_without_single_asset = {"MagicTorch", *config.get("goods_with_text_fallback", [])}
+    for filename, enum, mappings, extra in [("TownGoods.h", "Id", goods, goods_without_single_asset),
                                            ("PlayerStats.h", "GearId", gear, set()),
                                            ("ShopKind.h", "ShopKind", shops, {"None"})]:
         source = (ROOT/"SimpleGame"/filename).read_text(encoding="utf-8-sig")

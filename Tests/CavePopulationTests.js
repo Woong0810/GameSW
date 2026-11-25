@@ -136,8 +136,8 @@ const stone = body(cave, 'void PrototypeWorld::DropCaveMagicStone(');
 assert.match(stone, /collector->pack\.magicStones\.push_back\(item\);\s*monster\.lootDropped = true;\s*return;/,
     'a stone deposited into the explorer pack cannot also become a ground drop');
 const corpse = body(cpp, 'void PrototypeWorld::CollectCaveCorpse(');
-assert.match(corpse, /AddEquipment\(gear.id, gear.durability\) != 0/);
-assert.match(corpse, /const unsigned added = m_inventory.AddGoods\(entry.id, count\);\s*count -= added;/);
+assert.match(corpse, /!fits\(item\) \|\| !m_playerStats.AddEquipment\(gear.id, gear.durability\)/);
+assert.match(corpse, /count && fits\(item\) && m_inventory.AddGoods\(entry.id, 1\)\)\s*\{\s*--count;/);
 assert.match(body(cave, 'bool PrototypeWorld::LabyrinthKey('), /key == 'f'[\s\S]*?NearbyCaveCorpse\(m_player\)[\s\S]*?CollectCaveCorpse/);
 const raider = body(cpp, 'bool PrototypeWorld::UpdateRaiderLoot(');
 assert.match(raider, /if \(DistanceSquared[\s\S]*?!m_caveLayout\.ClearSight[\s\S]*?return true;[\s\S]*?source\.gear\.erase/);

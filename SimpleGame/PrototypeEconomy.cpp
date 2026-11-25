@@ -489,6 +489,7 @@ void PrototypeWorld::ConfirmTownService()
             else
                 m_serviceResult = result.status == TownEquipment::Status::InsufficientFunds ? L"스톤이 부족합니다." :
                     result.status == TownEquipment::Status::Full ? L"소지 장비는 최대 64개입니다." :
+                    result.status == TownEquipment::Status::LoadLimit ? CarryLoad::Message(result.loadLimit) :
                     result.status == TownEquipment::Status::Overflow ? L"소지금 상한으로 판매하지 못했습니다. 장비는 유지됩니다." :
                     L"현재 상점에서 이 장비를 거래할 수 없습니다. 소지 장비를 다시 선택하세요.";
             return;
@@ -496,6 +497,32 @@ void PrototypeWorld::ConfirmTownService()
         const auto &item = *TownGoods::Find(offer.good);
         if (!TownGoods::SoldAt(item.id, m_serviceShop))
             return;
+        const auto load = CarryLoad::Current(m_inventory, m_playerStats);
+        auto capacity = CarryLoad::Capacity(m_inventory, m_playerStats);
+        if (item.id == TownGoods::Id::Backpack)
+        {
+            if (!m_serviceSelling && m_inventory.GoodCount(item.id))
+            {
+                m_serviceResult = L"배낭은 한 개만 보유할 수 있습니다.";
+                return;
+            }
+            if (m_serviceSelling && m_inventory.GoodCount(item.id) && load.deciliters > CarryLoad::BaseStorage)
+            {
+                m_serviceResult = L"배낭을 팔려면 수납 부피를 기본 한도 이하로 줄이세요.";
+                return;
+            }
+            if (!m_serviceSelling)
+                capacity.deciliters += CarryLoad::BackpackStorage;
+        }
+        if (!m_serviceSelling)
+        {
+            const auto limit = CarryLoad::Check(load, capacity, CarryLoad::Good(item.id));
+            if (limit != CarryLoad::Limit::None)
+            {
+                m_serviceResult = CarryLoad::Message(limit);
+                return;
+            }
+        }
         const auto result = m_serviceSelling ? m_inventory.SellGood(item.id) : m_inventory.BuyGood(item.id);
         if (result == TradeStatus::Ready)
         {
@@ -542,6 +569,12 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     if ((!m_inventoryOpen && m_townService == TownService::None) || m_exchangeOpen || m_observing || !ActorActive(m_playerActor) ||
         (m_crystalCave && m_cavePlayerHp <= 0))
         return;
+    if (item->use == TownGoods::Use::Storage)
+    {
+        if (m_inventory.GoodCount(id))
+            m_systemMessages.Push(L"[탐험 배낭] 소지 중 · 수납 20L 추가.");
+        return;
+    }
     if (item->use == TownGoods::Use::Direction || item->use == TownGoods::Use::Time)
     {
         if (!m_inventory.GoodCount(id))

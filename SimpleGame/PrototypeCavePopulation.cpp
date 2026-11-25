@@ -237,21 +237,41 @@ size_t PrototypeWorld::NearbyCaveCorpse(V position, float reach, const CaveExplo
 void PrototypeWorld::CollectCaveCorpse(CaveExplorer &corpse)
 {
     auto &pack = corpse.pack;
+    auto load = CarryLoad::Current(m_inventory, m_playerStats);
+    auto capacity = CarryLoad::Capacity(m_inventory, m_playerStats);
+    const auto fits = [&](CarryLoad::Load item) {
+        return CarryLoad::Check(load, capacity, item) == CarryLoad::Limit::None;
+    };
     const size_t gearBefore = pack.gear.size(), stonesBefore = pack.magicStones.size();
     pack.gear.erase(std::remove_if(pack.gear.begin(), pack.gear.end(), [&](const CaveExplorer::Gear &gear) {
-        return m_playerStats.AddEquipment(gear.id, gear.durability) != 0;
+        const auto item = CarryLoad::Gear(gear.id);
+        if (!fits(item) || !m_playerStats.AddEquipment(gear.id, gear.durability))
+            return false;
+        load.Add(item);
+        return true;
     }), pack.gear.end());
     pack.magicStones.erase(std::remove_if(pack.magicStones.begin(), pack.magicStones.end(),
-        [&](MagicStoneItem stone) { return m_inventory.AddMagicStone(stone); }), pack.magicStones.end());
+        [&](MagicStoneItem stone) {
+            if (!fits(CarryLoad::MagicStone) || !m_inventory.AddMagicStone(stone))
+                return false;
+            load.Add(CarryLoad::MagicStone);
+            return true;
+        }), pack.magicStones.end());
     const size_t stones = stonesBefore - pack.magicStones.size();
     m_caveStonesCollected += stones;
     unsigned goods = 0;
     for (const auto &entry : TownGoods::Catalog)
     {
         auto &count = pack.goods[static_cast<size_t>(entry.id)];
-        const unsigned added = m_inventory.AddGoods(entry.id, count);
-        count -= added;
-        goods += added;
+        const auto item = CarryLoad::Good(entry.id);
+        while (count && fits(item) && m_inventory.AddGoods(entry.id, 1))
+        {
+            --count;
+            ++goods;
+            load.Add(item);
+            if (entry.id == TownGoods::Id::Backpack)
+                capacity.deciliters += CarryLoad::BackpackStorage;
+        }
     }
     const size_t gear = gearBefore - pack.gear.size();
     if (gear || stones || goods)

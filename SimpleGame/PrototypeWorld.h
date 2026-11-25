@@ -17,6 +17,7 @@
 #include "NpcSocial.h"
 #include "MonitorExport.h"
 #include "PlayerInventory.h"
+#include "CarryLoad.h"
 #include "InventoryUiLayout.h"
 #include "PlayerStats.h"
 #include "SystemMessageLog.h"

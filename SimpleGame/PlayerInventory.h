@@ -47,7 +47,6 @@ class PlayerInventory
 {
 public:
     void ResetPrototype();
-    void GrantPrototypeItems(); // Explicit world test setup, not scene-transition rewards.
     void RefillSatiety() { m_survival = {}; } // Also clears the fractional starvation timer.
     StoneAmount Stones() const;
     const std::vector<MagicStoneItem> &MagicStones() const;

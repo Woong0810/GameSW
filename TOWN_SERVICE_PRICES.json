@@ -28,7 +28,8 @@
     {"id": "MagicTorch", "name": "마법 횃불", "buyPrice": 10000, "sellPrice": 4000, "healing": 0, "satiety": 0, "status": "translated-text-reference", "reason": "약 1만 스톤과 연속 3일은 23번 공개 번역 참고. 마법 상점 판매, 최초 점화 때 새 물품 1개 소모, 중도 점멸 잔량 보존, 켠 채 미궁 생존 플레이 시간만 감소는 게임용. 조명 12m와 밝기는 임시. 사용 중인 물품은 재판매하지 않고 미사용 재고만 매입.", "reference": "torch23"},
     {"id": "Compass", "name": "나침반", "buyPrice": 2000, "sellPrice": 800, "healing": 0, "satiety": 0, "status": "estimated", "reason": "7번 노획 목록에서 존재 확인. 2000스톤 및 8방위 확인 UI는 자체 설정. 북쪽은 월드 -Z로 정의. 확인해도 소모하지 않음.", "reference": "supplies7"},
     {"id": "PocketWatch", "name": "회중시계", "buyPrice": 5000, "sellPrice": 2000, "healing": 0, "satiety": 0, "status": "estimated", "reason": "7번 노획 목록에서 존재 확인. 5000스톤은 임시. 기존 게임 시각을 표시하며 소모하지 않음. HUD/지도 기존 기능을 잠그지 않음.", "reference": "supplies7"},
-    {"id": "Bandage", "name": "붕대", "buyPrice": 200, "sellPrice": 80, "healing": 0, "satiety": 0, "status": "estimated", "reason": "사용자 지정: 출혈만 해제, HP 회복 없음. 구매가 200/매입가 80은 기존 세트 500의 분리 배분 임시값.", "reference": "firstAid269"}
+    {"id": "Bandage", "name": "붕대", "buyPrice": 200, "sellPrice": 80, "healing": 0, "satiety": 0, "status": "estimated", "reason": "사용자 지정: 출혈만 해제, HP 회복 없음. 구매가 200/매입가 80은 기존 세트 500의 분리 배분 임시값.", "reference": "firstAid269"},
+    {"id": "Backpack", "name": "탐험 배낭", "buyPrice": 1500, "sellPrice": 600, "healing": 0, "satiety": 0, "status": "estimated", "reason": "가격과 수납 20L 증가는 게임용 임시값.", "reference": "supplies7"}
   ],
   "resale": {"percent": 40, "status": "estimated", "reason": "확인된 고정 매입률 없음. 되팔기 차익 방지를 위한 임시 상점 매입 비율."},
   "repair": {
@@ -50,7 +51,7 @@
     "scope": "미궁 생존 플레이만 감소/피해/감속. 도시·관찰·지도 일시정지 중 감소/피해 없음. 도시 왕복/미궁 재입장으로 충전되지 않음."
   },
   "equipmentTrade": {
-    "shops": {"Equipment": ["Axe", "Mace", "Hammer", "IronShield", "SteelShield", "Sword", "Spear"], "Food": ["RockBread", "Jerky"], "Supplies": ["MinorPotion", "StandardPotion", "Herb", "HighPotion", "Compass", "PocketWatch", "Bandage"], "Magic": ["MagicTorch"]},
+    "shops": {"Equipment": ["Axe", "Mace", "Hammer", "IronShield", "SteelShield", "Sword", "Spear"], "Food": ["RockBread", "Jerky"], "Supplies": ["MinorPotion", "StandardPotion", "Herb", "HighPotion", "Compass", "PocketWatch", "Bandage", "Backpack"], "Magic": ["MagicTorch"]},
     "shopPolicy": "일반 상점 별도 분류 제거. 미지정 일반 상점은 식료품점. 기존 원정 보급점·여행 잡화점은 명시적 Supplies. 5·7구역 06 생활 블록은 중복 장비점 1곳을 식료품점으로 재배정해 네 종류를 갖춤. 건물 위치/NPC 수 유지. 마법 도구/재료의 모든 원작 유통 경로를 재현한 구분은 아님.",
     "buyPriceReference": "repair.replacementValues",
     "resaleStatus": "estimated", "resalePercent": 40,

@@ -1400,6 +1400,13 @@ void PrototypeWorld::CollectCaveLoot()
         return;
 
     auto &loot = m_caveLoot[index];
+    const auto limit = CarryLoad::Check(CarryLoad::Current(m_inventory, m_playerStats),
+        CarryLoad::Capacity(m_inventory, m_playerStats), CarryLoad::MagicStone);
+    if (limit != CarryLoad::Limit::None)
+    {
+        m_systemMessages.Push(CarryLoad::Message(limit), SystemMessageKind::Status);
+        return;
+    }
     if (!m_inventory.AddMagicStone(loot.item))
         return; // Failed deposits leave the ground item intact.
 

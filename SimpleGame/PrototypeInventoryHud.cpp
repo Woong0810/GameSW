@@ -16,6 +16,21 @@ std::wstring StatNumber(float value)
     return text.str();
 }
 
+std::wstring WeightText(std::int64_t grams)
+{
+    return StatNumber(static_cast<float>(grams) / 1000.f);
+}
+
+std::wstring StorageText(std::int64_t deciliters)
+{
+    return StatNumber(static_cast<float>(deciliters) / 10.f);
+}
+
+std::wstring ItemLoadText(CarryLoad::Load load)
+{
+    return L"개당 " + WeightText(load.grams) + L"kg · 수납 " + StorageText(load.deciliters) + L"L";
+}
+
 const wchar_t *GearMark(PlayerStatus::EquipmentKind kind)
 {
     using PlayerStatus::EquipmentKind;
@@ -203,8 +218,7 @@ void PrototypeWorld::DrawInventoryStatus()
         const auto *shield = m_playerStats.Equipped(OffHandSlot);
         text(18,463,std::wstring(L"오른손: ") + (weapon ? weapon->name : L"없음"),muted,13);
         text(18,482,std::wstring(L"왼손: ") + (shield ? shield->name : L"없음"),muted,13);
-        text(18,506,L"공격 " + std::to_wstring(m_playerStats.PhysicalAttack()) + L" · 소지 한도 " +
-             StatNumber(m_playerStats.CarryCapacity()) + L"kg [미적용]",white,12);
+        text(18,506,L"공격 " + std::to_wstring(m_playerStats.PhysicalAttack()),white,12);
         text(18,528,L"착용 슬롯 클릭: 장비 해제 · 호버: 정보",muted,11);
     }
 
@@ -261,7 +275,11 @@ void PrototypeWorld::DrawInventoryStatus()
                 frame(cell,dark);
         }
     }
-    text(374,508,L"클릭: 사용/착용 · 호버: 정보",muted,11,234);
+    const auto load = CarryLoad::Current(m_inventory, m_playerStats);
+    const auto capacity = CarryLoad::Capacity(m_inventory, m_playerStats);
+    text(374,508,L"중량 " + WeightText(load.grams) + L"/" + WeightText(capacity.grams) + L"kg · 수납 " +
+         StorageText(load.deciliters) + L"/" + StorageText(capacity.deciliters) + L"L",
+         load.grams > capacity.grams || load.deciliters > capacity.deciliters ? gold : white,11,234);
     text(374,530,L"휠: 페이지 " + std::to_wstring(m_inventoryPage + 1) + L" / " + std::to_wstring(last + 1),
          muted,11,234);
 
@@ -347,6 +365,7 @@ void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &act
             }
         lines = {std::to_wstring(item.stoneGrade) + L"등급 마석",
                  L"소지 " + std::to_wstring(m_inventory.Count(item.stoneGrade)) + L"개",
+                 ItemLoadText(CarryLoad::MagicStone),
                  L"개별 감정가 " + std::to_wstring(minimum) + L"~" + std::to_wstring(maximum) + L"스톤",
                  L"등급이 같아도 개별 감정가가 다릅니다."};
     }
@@ -354,6 +373,7 @@ void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &act
     {
         lines = {good->name,good->description,
                  L"소지 " + std::to_wstring(m_inventory.GoodCount(good->id)) + L"개",
+                 ItemLoadText(CarryLoad::Good(good->id)),
                  L"구매 " + std::to_wstring(good->buyPrice) + L" / 매입 " + std::to_wstring(good->sellPrice) + L"스톤"};
         if (good->id == TownGoods::Id::MagicTorch)
             lines.push_back(std::wstring(L"횃불 ") + (m_inventory.TorchLit() ? L"켬" : L"끔") + L" · 남은 " +
@@ -364,6 +384,7 @@ void PrototypeWorld::DrawItemTooltip(const UiItem &item, const std::wstring &act
         const auto *owned = m_playerStats.FindEquipment(item.instance);
         lines = {gear->name,
                  std::wstring(L"소재: ") + (gear->material == ShieldDefense::Material::Steel ? L"강철" : L"철"),
+                 ItemLoadText(CarryLoad::Gear(item.gear)),
                  L"아이템 레벨 " + StatNumber(gear->itemLevel),
                  L"내구도 " + StatNumber(owned ? owned->durability : gear->maxDurability) + L"/" + StatNumber(gear->maxDurability),
                  gear->kind == EquipmentKind::Shield ? L"방패 타격: 캐릭터 능력치로 결정"

@@ -12,7 +12,8 @@ const scene = read('SimpleGame/PrototypeScene.cpp');
 const ledger = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
 const goods = [...header.matchAll(/\{Id::(\w+), L"[^"]+", (\d+), (\d+), (\d+), (\d+), ShopKind::(\w+), Use::(\w+),/g)]
     .map(m => ({ id:m[1], buy:+m[2], sell:+m[3], heal:+m[4], food:+m[5], shop:m[6], use:m[7] }));
-assert.equal(goods.length, 10);
+assert.equal(goods.length, 11);
+assert.equal(goods.find(g=>g.id==='Backpack').use, 'Storage');
 for (const shop of ['Food','Supplies','Magic','Equipment']) {
     const expected = goods.filter(g => g.shop === shop).map(g => g.id);
     assert.deepEqual(expected, shop === 'Equipment' ? [] : ledger.equipmentTrade.shops[shop]);

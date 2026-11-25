@@ -15,7 +15,7 @@ const ui = read('SimpleGame/PrototypeInventoryHud.cpp');
 const prices = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
 const catalog = [...goods.matchAll(/\{Id::(\w+), L"([^"]+)", (\d+), (\d+), (\d+), (\d+), ShopKind::\w+, Use::\w+,/g)]
     .map(m => ({ id: m[1], name: m[2], buy: BigInt(m[3]), sell: BigInt(m[4]), healing: +m[5], satiety: +m[6] }));
-assert.equal(catalog.length, 10);
+assert.equal(catalog.length, 11);
 assert.equal(prices.goods.length, catalog.length);
 for (const [i, item] of catalog.entries()) {
     const evidence = prices.goods[i];
@@ -38,10 +38,10 @@ for (const name of ['StartingAxe', 'TestMace', 'TestHammer', 'TestSword', 'TestS
     const definition = stats.match(new RegExp(`${name}\\{([^}]+)\\}`));
     assert.ok(definition && definition[1].includes('ShieldDefense::Material::Steel'), name);
 }
-assert.ok(read('SimpleGame/PrototypeShield.cpp').includes('m_playerStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment)'));
+assert.ok(read('SimpleGame/PrototypeShield.cpp').includes('nextStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment)'));
 assert.ok(!read('SimpleGame/PrototypeShield.cpp').includes('AddEquipment('));
-assert.ok(inventory.includes('{9, 18 + i % 5}'));
-assert.ok(inventory.includes('{8, 95}') && inventory.includes('{8, 105}'));
+const starter = read('SimpleGame/PrototypeActors.cpp');
+assert.ok(starter.includes('MagicStoneItem{9, 20}, MagicStoneItem{8, 100}'));
 const drops = read('SimpleGame/PrototypeCrystalCave.cpp');
 assert.match(drops, /if \(monster.spawn.grade != 9\)\s*return;/);
 assert.ok(drops.includes('18 + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)'));

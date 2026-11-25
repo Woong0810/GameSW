@@ -3,6 +3,7 @@
 #include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
 {
@@ -65,11 +66,18 @@ void PrototypeWorld::EquipInventoryItem(bool remove)
         m_systemMessages.Push(L"선택한 장비는 현재 착용 중이 아닙니다.");
         return;
     }
-    if (!m_playerStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment))
+    auto nextStats = m_playerStats;
+    if (!nextStats.EquipInstance(slot, remove ? 0 : m_selectedEquipment))
     {
         m_systemMessages.Push(L"방패는 단독 또는 메이스·망치와만 사용합니다. 반대 손의 장비를 먼저 해제하세요.");
         return;
     }
+    if (CarryLoad::Current(m_inventory, nextStats).deciliters > CarryLoad::Capacity(m_inventory, nextStats).deciliters)
+    {
+        m_systemMessages.Push(L"벗은 장비를 보관할 수납 공간이 부족합니다.", SystemMessageKind::Status);
+        return;
+    }
+    m_playerStats = std::move(nextStats);
     CancelPlayerAttack();
     m_shieldResponseTime = 0;
     m_systemMessages.Push(std::wstring(item->name) + (remove ? L" 착용 해제 · 소지품에 보관" : L" 착용 · 기존 내구도 유지"));

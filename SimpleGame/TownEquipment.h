@@ -1,6 +1,7 @@
 #pragma once
 #include "PlayerStats.h"
 #include "PlayerInventory.h"
+#include "CarryLoad.h"
 #include <utility>
 
 namespace TownEquipment
@@ -37,8 +38,14 @@ inline std::optional<StoneAmount> SellPrice(const PlayerStatus::EquipmentInstanc
                                                          (owned.durability / item->maxDurability)));
     return (std::max)(StoneAmount{1}, price);
 }
-enum class Status { Ready, Invalid, WrongShop, InsufficientFunds, Full, Missing, Overflow };
-struct Result { Status status = Status::Invalid; std::uint64_t instance = 0; StoneAmount price = 0; };
+enum class Status { Ready, Invalid, WrongShop, InsufficientFunds, Full, Missing, Overflow, LoadLimit };
+struct Result
+{
+    Status status = Status::Invalid;
+    std::uint64_t instance = 0;
+    StoneAmount price = 0;
+    CarryLoad::Limit loadLimit = CarryLoad::Limit::None;
+};
 
 inline Result Buy(PlayerStatus::Stats &stats, PlayerInventory &inventory, ShopKind shop, PlayerStatus::GearId id)
 {
@@ -49,6 +56,9 @@ inline Result Buy(PlayerStatus::Stats &stats, PlayerInventory &inventory, ShopKi
         return {Status::Invalid};
     if (inventory.Stones() < price)
         return {Status::InsufficientFunds};
+    const auto limit = CarryLoad::Check(CarryLoad::Current(inventory, stats), CarryLoad::Capacity(inventory, stats), CarryLoad::Gear(id));
+    if (limit != CarryLoad::Limit::None)
+        return {Status::LoadLimit, 0, 0, limit};
     auto nextStats = stats;
     const auto instance = nextStats.AddEquipment(id);
     if (!instance)
