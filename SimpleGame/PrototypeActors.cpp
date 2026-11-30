@@ -74,7 +74,8 @@ void PrototypeWorld::ResetActors()
     m_exchangeActor = 0;
     m_exchangeResult.clear();
     m_systemMessages.Clear();
-    m_systemMessages.Push(L"[테스트 지급] 10,000스톤을 획득했습니다.", SystemMessageKind::Gain);
+    m_systemMessages.Push(L"[테스트 지급] " + std::to_wstring(m_inventory.Stones()) + L"스톤을 획득했습니다.",
+                          SystemMessageKind::Gain);
     m_systemMessages.Push(L"[테스트 지급] 기본 장비와 탐험 물품을 지급했습니다. Tab으로 확인.",
                           SystemMessageKind::Gain);
     if (skipped)

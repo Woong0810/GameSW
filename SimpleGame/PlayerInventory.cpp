@@ -5,7 +5,7 @@
 
 void PlayerInventory::ResetPrototype()
 {
-    m_stones = 10000;
+    m_stones = 100000;
     m_magicStones.clear();
     m_goods = {}; // No free consumable grants on scene reload; scene snapshots preserve this inventory.
     m_survival = {}; // Cave entry explicitly refills this state after restoring the inventory snapshot.

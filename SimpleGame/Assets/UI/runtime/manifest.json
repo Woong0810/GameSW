@@ -1642,7 +1642,7 @@
     "SimpleGame/PrototypeNightCompanion.cpp": "c1419a8fc4a0f64dae74e9e75e11f61b4604cf3da0355a1b1e78af0266196f0a",
     "SimpleGame/PrototypeCavePopulation.cpp": "191c93dec355d6e46b02aae74e11a795ed23c68df520a76f5e66cb709812945b",
     "SimpleGame/PlayerInventory.h": "4613d61c6c42b61e685c6bf5aab8e063991018515b3b247a9b88d913b4b3a330",
-    "SimpleGame/PlayerInventory.cpp": "c48553d456714ae13c32c397ee3084ffaaa4c23c1077cf3d5a8037471ac2d805",
+    "SimpleGame/PlayerInventory.cpp": "c4d2e868b08c51b5efd7cc6be5fb51b7dae62414a7905ab9f12a2d2284daa7ce",
     "SimpleGame/PlayerStats.h": "0f86db4744ea9e00ae71c5b6d8e761272897a94775bd5ee65040eabf169fbf05",
     "SimpleGame/CarryLoad.h": "3ba0aafedb906dac879b13577cd54c32598b0e9b98ea970133a5e4b9e9f09337",
     "SimpleGame/TownGoods.h": "abc7be1855365e3fe71f52f3a829f7d5c72afa720ca4be6c49bfa349397206c1",

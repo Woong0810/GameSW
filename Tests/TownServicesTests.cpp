@@ -10,10 +10,10 @@ int main()
     PlayerInventory inventory;
     inventory.ResetPrototype();
     assert(inventory.GoodCount(Id::MinorPotion) == 0);
-    assert(inventory.BuyGood(Id::StandardPotion) == TradeStatus::InsufficientFunds);
-    assert(inventory.Stones() == 10000);
+    assert(inventory.BuyGood(Id::HighPotion) == TradeStatus::InsufficientFunds);
+    assert(inventory.Stones() == 100000);
     assert(inventory.BuyGood(Id::MinorPotion) == TradeStatus::Ready);
-    assert(inventory.Stones() == 7000 && inventory.GoodCount(Id::MinorPotion) == 1);
+    assert(inventory.Stones() == 97000 && inventory.GoodCount(Id::MinorPotion) == 1);
     int hp = 100;
     assert(!inventory.UseGood(Id::MinorPotion, hp, 100));
     hp = 0;
@@ -23,7 +23,7 @@ int main()
     assert(inventory.SellGood(Id::MinorPotion) == TradeStatus::Empty);
     assert(inventory.BuyGood(Id::MinorPotion) == TradeStatus::Ready);
     assert(inventory.SellGood(Id::MinorPotion) == TradeStatus::Ready);
-    assert(inventory.Stones() == 5200);
+    assert(inventory.Stones() == 95200);
     assert(inventory.BuyGood(static_cast<Id>(-1)) == TradeStatus::InvalidItem);
     assert(inventory.GoodCount(Id::Count) == 0);
 

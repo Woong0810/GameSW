@@ -48,8 +48,11 @@ assert.ok(drops.includes('18 + static_cast<StoneAmount>(Hash(static_cast<int>(se
 const stackLimit = +goods.match(/StackLimit = (\d+)/)[1];
 assert.equal(stackLimit, prices.limits.stackPerGood);
 const maximum = (1n << 63n) - 1n;
+const startingStones = BigInt(inventory.match(/void PlayerInventory::ResetPrototype\(\)\s*\{\s*m_stones = (\d+);/)[1]);
+assert.equal(startingStones, 100000n);
+assert.match(read('SimpleGame/PrototypeActors.cpp'), /\[테스트 지급\] " \+ std::to_wstring\(m_inventory\.Stones\(\)\)/);
 class Bag {
-    constructor(wallet = 10000n) { this.wallet = wallet; this.counts = catalog.map(() => 0); }
+    constructor(wallet = startingStones) { this.wallet = wallet; this.counts = catalog.map(() => 0); }
     buy(id) {
         const item = catalog[id];
         if (!item) return 'invalid';
@@ -72,10 +75,11 @@ class Bag {
 }
 const snapshot = bag => JSON.stringify({ wallet: bag.wallet.toString(), counts: bag.counts });
 const bag = new Bag();
-assert.equal(bag.buy(1), 'funds'); assert.equal(bag.wallet, 10000n);
+assert.equal(bag.buy(catalog.findIndex(item => item.id === 'HighPotion')), 'funds');
+assert.equal(bag.wallet, startingStones);
 assert.equal(bag.sell(0), 'empty');
 assert.equal(bag.buy(-1), 'invalid'); assert.equal(bag.buy(catalog.length), 'invalid');
-assert.equal(bag.buy(0), 'ready'); assert.equal(bag.wallet, 7000n);
+assert.equal(bag.buy(0), 'ready'); assert.equal(bag.wallet, 97000n);
 for (const hp of [0, -1, 100, 101]) {
     const before = snapshot(bag);
     assert.deepEqual(bag.use(0, hp, 100), { ok: false, hp });
@@ -84,7 +88,7 @@ for (const hp of [0, -1, 100, 101]) {
 assert.deepEqual(bag.use(0, 90, 100), { ok: true, hp: 100 });
 assert.deepEqual(bag.use(0, 90, 100), { ok: false, hp: 90 });
 assert.equal(bag.buy(0), 'ready'); assert.equal(bag.sell(0), 'ready');
-assert.equal(bag.wallet, 5200n);
+assert.equal(bag.wallet, 95200n);
 const full = new Bag(100000000n);
 for (let i = 0; i < stackLimit; ++i) assert.equal(full.buy(0), 'ready');
 const capped = snapshot(full);
