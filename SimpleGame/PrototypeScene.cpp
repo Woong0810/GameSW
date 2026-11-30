@@ -868,6 +868,7 @@ void PrototypeWorld::Render()
         }
 
     DrawHud();
+    DrawGuildPartyHud();
     DrawInteractionHud();
     DrawTransportHud();
     DrawEconomyHud();

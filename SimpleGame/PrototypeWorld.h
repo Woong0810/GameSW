@@ -530,6 +530,7 @@ private:
         NightCompanion::Relation relation;
         PlayerStamina::State stamina;
         bool waitingProtected = true, hostile = false, returning = false, raider = false;
+        unsigned guildPartySlot = 0;
         V home{}, goal{};
         std::vector<CrystalCaveLayout::Point> route;
         size_t waypoint = 0;
@@ -549,7 +550,22 @@ private:
     size_t m_visibleCaveExplorers = 0;
     float m_caveExplorerMs = 0;
     unsigned m_caveExplorerPaths = 0;
-    void CreateCaveExplorers(const std::vector<NpcState> &profiles);
+    void CreateCaveExplorers(const std::vector<NpcState> &profiles, const std::vector<V> &partySpawns);
+    static constexpr size_t GuildCompanionLimit = 4;
+    static constexpr StoneAmount GuildBondPricePerExplorer = 7500;
+    std::vector<NpcState> m_guildPartyCandidates, m_guildPartyMembers;
+    double m_guildBondUntil = -1;
+    float m_guildCastGlow = 0;
+    bool m_guildPartyDialogue = false;
+    bool GuildBondActive() const { return m_guildBondUntil > m_gameMinutes; }
+    void OpenGuildParty(const NpcState &clerk);
+    bool GuildPartyKey(unsigned char key);
+    bool GuildPartyClick(int x, int y);
+    void DrawGuildPartyDialogue(float scale, float panelY);
+    void DrawGuildPartyHud();
+    void UpdateGuildBond(float dt);
+    void ClearGuildParty();
+    std::vector<V> GuildPartySpawns(V entry) const;
     void UpdateCaveExplorers(float dt);
     void DrawCaveExplorers();
     bool CaveExplorerNearby(V position, float radius) const;
@@ -586,7 +602,7 @@ private:
     void AdvanceNightTime(double minutes);
     void UpdateNightCompanion(float dt);
     bool MoveNightActor(V &position, V target, float distance, std::vector<CrystalCaveLayout::Point> &route,
-                        size_t &waypoint, float &after, float dt, float stop = .4f);
+                        size_t &waypoint, float &after, float dt, float stop = .4f, float searchInterval = .5f);
     bool ThinkNightTarget(CaveMonster &monster, float dt, int &routeBudget);
     bool NightCommand(int command);
     bool NightDialogueKey(unsigned char key);

@@ -211,19 +211,41 @@ void PrototypeWorld::EnterCrystalCave()
                     safeEntries.push_back(candidate);
             }
     // Never silently accept an unsafe spawn or reduce the monster population.
-    auto entry = entries.front();
-    if (!safeEntries.empty())
-        entry = safeEntries[std::uniform_int_distribution<size_t>(0, safeEntries.size() - 1)(entryRandom)];
-    else
+    if (safeEntries.empty())
     {
         m_caveMonsters.clear();
         m_systemMessages.Push(L"몬스터와 45m 이상 떨어진 진입 지점이 없어 입장을 취소했습니다.");
         return;
     }
-    std::vector<NpcState> explorerProfiles;
+    const bool bonded = GuildBondActive();
+    const size_t firstEntry = std::uniform_int_distribution<size_t>(0, safeEntries.size()-1)(entryRandom);
+    auto entry = safeEntries[firstEntry];
+    std::vector<V> partySpawns;
+    if (bonded)
+    {
+        for (size_t i = 0; i < safeEntries.size() && partySpawns.empty(); ++i)
+        {
+            entry = safeEntries[(firstEntry+i)%safeEntries.size()];
+            partySpawns = GuildPartySpawns({entry.x,.04f,entry.z});
+        }
+        if (partySpawns.empty())
+        {
+            m_caveMonsters.clear();
+            m_systemMessages.Push(L"[결속] 파티원 전원이 설 수 있는 입장 지점을 찾지 못했습니다.");
+            return;
+        }
+    }
+    else if (!m_guildPartyMembers.empty())
+    {
+        m_systemMessages.Push(L"[파티] 유효한 결속이 없어 혼자 입장합니다.");
+        ClearGuildParty();
+    }
+    std::vector<NpcState> explorerProfiles = m_guildPartyMembers;
     for (int appearance=0;appearance<8;++appearance)
         for (const auto &npc:m_npcs)
-            if (npc.occupation==NpcOccupation::Explorer && npc.appearance==appearance)
+            if (npc.occupation==NpcOccupation::Explorer && npc.appearance==appearance &&
+                std::none_of(explorerProfiles.begin(),explorerProfiles.end(),
+                    [&](const NpcState &profile) { return profile.identity==npc.identity; }))
             { explorerProfiles.push_back(npc); break; }
     m_caveLoot.clear();
     ClearCaveGeometry();
@@ -234,7 +256,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
-    CreateCaveExplorers(explorerProfiles);
+    CreateCaveExplorers(explorerProfiles,partySpawns);
     m_stride = 0;
     m_moving = false;
     CaveFocus(2);
@@ -248,6 +270,9 @@ void PrototypeWorld::EnterCrystalCave()
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
     m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
     m_systemMessages.Push(L"[미궁] 7일이 지나면 폐쇄되며 생존자 전원이 자동 귀환합니다. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    if (bonded)
+        m_systemMessages.Push(L"[결속] 파티원 " + std::to_wstring(partySpawns.size()) + L"명과 함께 입장했습니다.",
+            SystemMessageKind::Status);
 }
 
 void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
@@ -2112,6 +2137,10 @@ void PrototypeWorld::ReturnFromCrystalCave()
     std::stable_partition(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
         return m_caveExplorerMemory.at(npc.identity).relation.metPlayer;
     });
+    std::stable_partition(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
+        return m_caveExplorerMemory.at(npc.identity).guildPartySlot != 0;
+    });
+    ClearGuildParty();
     const size_t returned = m_caveReturnees.size();
     m_caveExplorers.clear();
     m_caveTraps.clear();
@@ -2300,7 +2329,7 @@ void PrototypeWorld::DrawCaveHud()
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
                 (npc.hp<=0 ? (npc.pack.Empty() ? L" · 시체 (비어 있음)" : L" · 시체") :
                  npc.raider ? L" · 약탈자" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
-                 npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.returning ? L" · 대기 장소 이동" :
+                 npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.guildPartySlot ? L" · 파티원" : npc.returning ? L" · 대기 장소 이동" :
                  npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
                 npc.hp<=0 ? Color{.65f,.65f,.65f,1} : npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
         }

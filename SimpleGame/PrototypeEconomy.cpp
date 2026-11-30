@@ -57,6 +57,7 @@ bool PrototypeWorld::NearExchange() const
 void PrototypeWorld::UpdateEconomy(float dt)
 {
     m_systemMessages.Update(dt);
+    UpdateGuildBond(dt);
     m_townMealTime = (std::max)(0.f, m_townMealTime - dt);
     if (m_townService != TownService::None && !TownServiceAvailable())
         CloseNpcDialogue();
@@ -70,6 +71,7 @@ void PrototypeWorld::UpdateEconomy(float dt)
 
 bool PrototypeWorld::EconomyKey(unsigned char key)
 {
+    if (GuildPartyKey(key)) return true;
     if (NightDialogueKey(key)) return true;
     if (m_townMealTime > 0) return true;
     if (key==27 && m_dialogueNpc)
@@ -199,6 +201,7 @@ bool PrototypeWorld::EconomyScroll(int direction)
 bool PrototypeWorld::EconomyClick(int x, int y)
 {
     if (ClockButtonClick(x, y)) return true;
+    if (GuildPartyClick(x,y)) return true;
     if (NightDialogueClick(x,y)) return true;
     if (m_townMealTime > 0) return true;
     if (!m_inventoryOpen && m_townService == TownService::None)

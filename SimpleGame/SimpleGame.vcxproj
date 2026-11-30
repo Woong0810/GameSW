@@ -234,6 +234,7 @@
     <ClCompile Include="PrototypeMonitor.cpp" />
     <ClCompile Include="PrototypeNpcMovement.cpp" />
     <ClCompile Include="PrototypeNpcInteraction.cpp" />
+    <ClCompile Include="PrototypeGuildParty.cpp" />
     <ClCompile Include="PrototypeTransport.cpp" />
     <ClCompile Include="PlayerInventory.cpp" />
     <ClCompile Include="SystemMessageLog.cpp" />

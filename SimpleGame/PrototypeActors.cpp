@@ -30,6 +30,7 @@ PrototypeWorld::ActorScope::~ActorScope()
 
 void PrototypeWorld::ResetActors()
 {
+    m_guildPartyDialogue = false;
     CancelPlayerAttack();
     ClearCaveHitFeedback();
     m_caveLoot.clear();

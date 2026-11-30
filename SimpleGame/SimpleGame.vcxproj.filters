@@ -114,6 +114,7 @@
     <ClCompile Include="PrototypeMonitor.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcMovement.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNpcInteraction.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeGuildParty.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeTransport.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PlayerInventory.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SystemMessageLog.cpp"><Filter>소스 파일</Filter></ClCompile>

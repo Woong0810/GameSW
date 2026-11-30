@@ -28,7 +28,7 @@ bool PrototypeWorld::CaveExplorerNearby(V p,float radius) const
     return false;
 }
 
-void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
+void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, const std::vector<V> &partySpawns)
 {
     m_caveExplorers.clear();
     m_caveRespawnCursor=0;
@@ -66,22 +66,33 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
             const auto point=m_caveLayout.Vertex(x,z);
             const V p{point.x,.04f,point.z};
             if (!m_caveLayout.Walkable(p.x,p.z,1.25f) || !clearOfSpawns(p) ||
-                DistanceSquared(p.x,p.z,m_player.x,m_player.z)<16.f) continue;
+                DistanceSquared(p.x,p.z,m_player.x,m_player.z)<16.f ||
+                std::any_of(partySpawns.begin(),partySpawns.end(),[&](V spot) {
+                    return DistanceSquared(p.x,p.z,spot.x,spot.z)<9.f;
+                })) continue;
             bool portal=false;
             for (const auto &entry:m_caveLayout.Portals())
                 portal=portal || DistanceSquared(p.x,p.z,entry.x,entry.z)<144.f;
             if (!portal) candidates.push_back(p);
         }
-    for (size_t i=0;i<CavePopulation::ExplorerLimit && !candidates.empty();++i)
+    for (size_t i=0;i<CavePopulation::ExplorerLimit;++i)
     {
-        const size_t first=(m_caveLayout.Settings().seed+i*candidates.size()/CavePopulation::ExplorerLimit)%candidates.size();
-        size_t chosen=candidates.size();
-        for (size_t trial=0;trial<candidates.size();++trial)
+        const bool party = i<partySpawns.size();
+        V spawn;
+        if (party) spawn=partySpawns[i];
+        else
         {
-            const size_t index=(first+trial)%candidates.size();
-            if (!CaveExplorerNearby(candidates[index],12.f)) { chosen=index; break; }
+            if (candidates.empty()) break;
+            const size_t first=(m_caveLayout.Settings().seed+i*candidates.size()/CavePopulation::ExplorerLimit)%candidates.size();
+            size_t chosen=candidates.size();
+            for (size_t trial=0;trial<candidates.size();++trial)
+            {
+                const size_t index=(first+trial)%candidates.size();
+                if (!CaveExplorerNearby(candidates[index],12.f)) { chosen=index; break; }
+            }
+            if (chosen==candidates.size()) break;
+            spawn=candidates[chosen];
         }
-        if (chosen==candidates.size()) break;
         CaveExplorer npc;
         if (i<profiles.size()) npc.profile=profiles[i];
         else
@@ -120,7 +131,13 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
         const bool barbarian=npc.profile.race==NpcRace::Barbarian;
         npc.stats={barbarian ? 16.f : 11.f,10.f,8.f,barbarian ? 220.f : 160.f,12.f,5.f,12.f};
         npc.hp=npc.stats.MaxHp();
-        npc.position=candidates[chosen];
+        npc.position=spawn;
+        if (party)
+        {
+            npc.guildPartySlot = static_cast<unsigned>(i+1);
+            npc.waitingProtected = false;
+            npc.profile.activity = NpcActivity::Travelling;
+        }
         npc.profile.position={npc.position.x,npc.position.y,npc.position.z};
         npc.profile.yaw=static_cast<float>(npc.profile.identity%6283u)*.001f;
         npc.home=npc.goal=npc.position;
@@ -159,6 +176,7 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles)
             npc.relation.malicious=npc.profile.race!=NpcRace::Barbarian &&
                 npc.profile.personality!=NpcPersonality::Loyal && seed%100<10;
         }
+        if (party) npc.relation.metPlayer = true;
         if (npc.hp > 0)
         {
             const uint32_t seed=Hash(static_cast<int>(npc.profile.identity)^static_cast<int>(config.seed));
@@ -370,7 +388,7 @@ void PrototypeWorld::UpdateCaveRespawns()
 
 void PrototypeWorld::UpdateCaveExplorers(float dt)
 {
-    // Only the contracted companion/hostile/returning actors move; idle population stays cheap.
+    // Only party members and the existing active explorers move.
     const auto started=std::chrono::steady_clock::now();
     m_caveExplorerPaths=0;
     UpdateNightCompanion(dt);
@@ -395,7 +413,8 @@ void PrototypeWorld::DrawCaveExplorers()
     for (const auto &npc:m_caveExplorers)
     {
         const bool dead=npc.hp<=0;
-        const bool camouflaged = !dead && !npc.hostile && npc.profile.identity == m_night.identity &&
+        const bool companion = npc.guildPartySlot || npc.profile.identity == m_night.identity;
+        const bool camouflaged = !dead && !npc.hostile && companion &&
             EssenceHides(npc.position);
         const Point p=Project(npc.position);
         const float margin=3.f*scale;
@@ -405,7 +424,7 @@ void PrototypeWorld::DrawCaveExplorers()
         const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(NpcRole::Explorer),pose,
             npc.profile.appearance,npc.profile.female,npc.profile.outfit},npc.position,npc.profile.yaw,{1,1,1}};
         // CPU transform supports a rigid recline and a visible mace using the same root.
-        if (!dead && npc.sleepBlend<=0 && !npc.hostile && npc.profile.identity!=m_night.identity &&
+        if (!dead && npc.sleepBlend<=0 && !npc.hostile && !companion &&
             m_renderer.QueueBuildingInstance(placement,1)) continue;
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
@@ -435,7 +454,7 @@ void PrototypeWorld::DrawCaveExplorers()
         {
             triangle(face.vertices[0],face.vertices[1],face.vertices[2],face.color);
         }
-        if (npc.profile.identity==m_night.identity || npc.hostile || npc.returning)
+        if (companion || npc.hostile || npc.returning)
         {
             const float height=NpcHeight(npc.profile.appearance);
             const float tilt=npc.attackPhase==1 ? -1.1f : npc.attackPhase==2 ? .8f : .1f;

@@ -198,7 +198,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
         << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount
         << ",\"npcSimulated\":" << m_npcs.size()+(m_crystalCave ? static_cast<size_t>(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const CaveExplorer &npc) {
-            return npc.hp>0 && (npc.profile.identity==m_night.identity || npc.hostile || npc.returning); })) : 0)
+            return npc.hp>0 && (npc.profile.identity==m_night.identity || npc.guildPartySlot || npc.hostile || npc.returning); })) : 0)
         << ",\"npcAuthored\":" << m_monitoredServices.size()
         << ",\"npcActive\":" << activeNpcs << ",\"npcVisible\":" << (m_crystalCave ? m_visibleCaveExplorers : m_visibleNpcs)
         << ",\"dungeonRespawns\":" << m_caveRespawnCount
@@ -276,14 +276,16 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"parcel\":" << (npc.block < m_worldChunks.size() ? m_worldChunks[npc.block].lot + 1 : 0)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
             << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->hostile ? L"적대" : explorer->stamina.Sleeping() ? L"수면" :
-                npc.actor==m_dialogueNpc ? L"플레이어와 대화" : npc.identity==m_night.identity ? L"밤친구" : explorer->returning ? L"대기 장소 이동" : L"대기") :
+                npc.actor==m_dialogueNpc ? L"플레이어와 대화" : npc.identity==m_night.identity ? L"밤친구" :
+                explorer->guildPartySlot ? L"원정대 동행" : explorer->returning ? L"대기 장소 이동" : L"대기") :
                 !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
             << ",\"blockedSeconds\":" << Finite(npc.blockedFor)
             << ",\"routeCursor\":" << npc.routeCursor
             << ",\"routeLength\":" << npc.route.size()
             << ",\"position\":{\"x\":" << Finite(p.x) << ",\"y\":" << Finite(p.y) << ",\"z\":" << Finite(p.z)
-            << "},\"destination\":" << Quote(explorer ? L"현재 위치 대기" : NpcVisitName(npc.visiting)) << ",\"goal\":";
+            << "},\"destination\":" << Quote(explorer ? (explorer->guildPartySlot ? L"플레이어 동행" : L"현재 위치 대기") :
+                NpcVisitName(npc.visiting)) << ",\"goal\":";
         if (!explorer && npc.activity == NpcActivity::Travelling && npc.block < m_npcBlocks.size() &&
             npc.goalNode < m_npcBlocks[npc.block].graph.size())
         {
@@ -307,6 +309,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         out << ']';
         if (explorer)
             out << ",\"caveWaiting\":" << (explorer->waitingProtected ? "true" : "false")
+                << ",\"guildPartySlot\":" << explorer->guildPartySlot
                 << ",\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
                 << ",\"kills\":0,\"farmedStones\":0,\"farmedValue\":0,\"night\":{\"contracted\":"
                 << (npc.identity==m_night.identity ? "true" : "false") << ",\"affection\":" << explorer->relation.affection

@@ -108,7 +108,7 @@ for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.',
  'm_night.phase=NightCompanion::Phase::Threat','m_night.betrayalRolled=true','npc->stamina.Wake()',
  'm_night.expired && !asleep','m_night.phase=NightCompanion::Phase::Swap',
  'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
- 'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=.1f','EndNightContract(L"배신으로 계약 파기",false,false)',
+ 'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=nightPartner ? .1f : .25f','EndNightContract(L"배신으로 계약 파기",false,false)',
  'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
 assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
