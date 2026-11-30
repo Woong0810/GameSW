@@ -1,0 +1,1071 @@
+{
+  "schema_version": 1,
+  "package": "combat_lowpoly_v001",
+  "units": "metres",
+  "runtime_integration": "pending",
+  "scope": "static low-poly modeling",
+  "coordinates": {
+    "blender": "+Z up, -Y forward",
+    "glb": "+Y up, +Z forward"
+  },
+  "axe_scale_reference": {
+    "file": "SimpleGame/Assets/Equipment/axe.mesh",
+    "runtime_bounds_xyz_m": [
+      [
+        -0.216562,
+        0.728437
+      ],
+      [
+        -0.315,
+        1.685
+      ],
+      [
+        -0.063,
+        0.063
+      ]
+    ],
+    "length_m": 2.0,
+    "role": "scale reference in Blender review scene"
+  },
+  "monster_dimensions_source": "SimpleGame/CharacterDimensions.h",
+  "monster_appearance_source": "CRYSTAL_CAVE_IMPLEMENTATION.md and current game silhouettes; sculpted details are adaptations",
+  "gear_appearance_source": "SimpleGame/Assets/UI/runtime gear icon set",
+  "assets": [
+    {
+      "key": "steel_sword",
+      "label_ko": "강철 검",
+      "category": "weapons",
+      "engine_id": "Sword",
+      "target_height_m": 1.78,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "right",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/steel_sword.glb",
+      "root_node": "STEEL_SWORD",
+      "blender_bounds_xyz_m": [
+        [
+          -0.228,
+          0.228
+        ],
+        [
+          -0.055161,
+          0.055161
+        ],
+        [
+          -0.3,
+          1.48
+        ]
+      ],
+      "triangles": 1108,
+      "mesh_parts": [
+        {
+          "name": "WPN_STEEL_SWORD_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 1108
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.228,
+          0.228
+        ],
+        [
+          -0.3,
+          1.48
+        ],
+        [
+          -0.055161,
+          0.055161
+        ]
+      ],
+      "sha256": "36f3545e7b7c99d5da781d3b41cd68d227e3cb8d60d18be4be7a4d7c297cd1a4"
+    },
+    {
+      "key": "steel_spear",
+      "label_ko": "강철 창",
+      "category": "weapons",
+      "engine_id": "Spear",
+      "target_height_m": 2.22,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "right",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/steel_spear.glb",
+      "root_node": "STEEL_SPEAR",
+      "blender_bounds_xyz_m": [
+        [
+          -0.118,
+          0.118
+        ],
+        [
+          -0.05421,
+          0.05421
+        ],
+        [
+          -0.6,
+          1.62
+        ]
+      ],
+      "triangles": 996,
+      "mesh_parts": [
+        {
+          "name": "WPN_STEEL_SPEAR_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 996
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.118,
+          0.118
+        ],
+        [
+          -0.6,
+          1.62
+        ],
+        [
+          -0.05421,
+          0.05421
+        ]
+      ],
+      "sha256": "e559fb2c1ab65baa29cf4a2cb620aea8448f6b238d58cdb3219cda5ee63673b5"
+    },
+    {
+      "key": "steel_mace",
+      "label_ko": "강철 메이스",
+      "category": "weapons",
+      "engine_id": "Mace",
+      "target_height_m": 1.54,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "right",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/steel_mace.glb",
+      "root_node": "STEEL_MACE",
+      "blender_bounds_xyz_m": [
+        [
+          -0.235,
+          0.235
+        ],
+        [
+          -0.223516,
+          0.223516
+        ],
+        [
+          -0.26,
+          1.28
+        ]
+      ],
+      "triangles": 1264,
+      "mesh_parts": [
+        {
+          "name": "WPN_STEEL_MACE_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 1264
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.235,
+          0.235
+        ],
+        [
+          -0.26,
+          1.28
+        ],
+        [
+          -0.223516,
+          0.223516
+        ]
+      ],
+      "sha256": "8e423ae51ca23a1d25d91bba3c8a1766495ac5b10f98bee05d4d29998862f503"
+    },
+    {
+      "key": "steel_hammer",
+      "label_ko": "강철 망치",
+      "category": "weapons",
+      "engine_id": "Hammer",
+      "target_height_m": 1.66,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "right",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/steel_hammer.glb",
+      "root_node": "STEEL_HAMMER",
+      "blender_bounds_xyz_m": [
+        [
+          -0.315,
+          0.315
+        ],
+        [
+          -0.1325,
+          0.1325
+        ],
+        [
+          -0.29,
+          1.37
+        ]
+      ],
+      "triangles": 1388,
+      "mesh_parts": [
+        {
+          "name": "WPN_STEEL_HAMMER_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 1388
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.315,
+          0.315
+        ],
+        [
+          -0.29,
+          1.37
+        ],
+        [
+          -0.1325,
+          0.1325
+        ]
+      ],
+      "sha256": "55a5b523d0f5e55c7341bd1c698de5d36a042977d3b28accbac6b1058e3153de"
+    },
+    {
+      "key": "iron_shield",
+      "label_ko": "철 방패",
+      "category": "weapons",
+      "engine_id": "IronShield",
+      "target_height_m": 1.0,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "left",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/iron_shield.glb",
+      "root_node": "IRON_SHIELD",
+      "blender_bounds_xyz_m": [
+        [
+          -0.4,
+          0.4
+        ],
+        [
+          -0.359,
+          0.03888
+        ],
+        [
+          -0.5,
+          0.5
+        ]
+      ],
+      "triangles": 1164,
+      "mesh_parts": [
+        {
+          "name": "WPN_IRON_SHIELD_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 1164
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.4,
+          0.4
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          -0.03888,
+          0.359
+        ]
+      ],
+      "sha256": "e55b2d7a0c0f4b7329e03d721ec0b8c74b8a90928b3314394851990dc61fd45a"
+    },
+    {
+      "key": "steel_shield",
+      "label_ko": "강철 방패",
+      "category": "weapons",
+      "engine_id": "SteelShield",
+      "target_height_m": 1.02,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "left",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/steel_shield.glb",
+      "root_node": "STEEL_SHIELD",
+      "blender_bounds_xyz_m": [
+        [
+          -0.424,
+          0.424
+        ],
+        [
+          -0.359,
+          0.03888
+        ],
+        [
+          -0.51,
+          0.51
+        ]
+      ],
+      "triangles": 1188,
+      "mesh_parts": [
+        {
+          "name": "WPN_STEEL_SHIELD_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 1188
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.424,
+          0.424
+        ],
+        [
+          -0.51,
+          0.51
+        ],
+        [
+          -0.03888,
+          0.359
+        ]
+      ],
+      "sha256": "975037cb90a317f67c7c35cfcceb637d6fc3e1ee6fd20006dc3a0a4251817855"
+    },
+    {
+      "key": "goblin_dagger",
+      "label_ko": "고블린 단검",
+      "category": "weapons",
+      "engine_id": null,
+      "target_height_m": 0.58,
+      "mount": {
+        "origin": "palm_center",
+        "hand": "right",
+        "blender_axis": "+Z length, -Y front",
+        "gltf_axis": "+Y length, +Z front",
+        "scale": 1
+      },
+      "file": "weapons/goblin_dagger.glb",
+      "root_node": "GOBLIN_DAGGER",
+      "blender_bounds_xyz_m": [
+        [
+          -0.069,
+          0.069
+        ],
+        [
+          -0.031385,
+          0.031385
+        ],
+        [
+          -0.12,
+          0.46
+        ]
+      ],
+      "triangles": 624,
+      "mesh_parts": [
+        {
+          "name": "WPN_GOBLIN_DAGGER_Mesh",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 624
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.069,
+          0.069
+        ],
+        [
+          -0.12,
+          0.46
+        ],
+        [
+          -0.031385,
+          0.031385
+        ]
+      ],
+      "sha256": "b6d510dc747af76c27036b29eef2634ecb6661eba36ffe71aea773aca903e1a6"
+    },
+    {
+      "key": "goblin",
+      "label_ko": "고블린",
+      "category": "monsters",
+      "engine_id": 0,
+      "target_height_m": 1.3,
+      "file": "monsters/goblin.glb",
+      "root_node": "GOBLIN",
+      "blender_bounds_xyz_m": [
+        [
+          -0.605817,
+          0.401
+        ],
+        [
+          -0.253,
+          0.163463
+        ],
+        [
+          0.0,
+          1.3
+        ]
+      ],
+      "triangles": 2682,
+      "mesh_parts": [
+        {
+          "name": "MON_GOBLIN_Torso",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.657
+          ],
+          "triangles": 384
+        },
+        {
+          "name": "MON_GOBLIN_Thigh_R",
+          "pivot_blender_xyz_m": [
+            -0.093,
+            0.028,
+            0.553
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GOBLIN_ShinFoot_R",
+          "pivot_blender_xyz_m": [
+            -0.143,
+            -0.081,
+            0.3668
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GOBLIN_UpperArm_R",
+          "pivot_blender_xyz_m": [
+            -0.196,
+            -0.012,
+            0.902
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GOBLIN_Forearm_R",
+          "pivot_blender_xyz_m": [
+            -0.29,
+            -0.032,
+            0.712
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GOBLIN_Hand_R",
+          "pivot_blender_xyz_m": [
+            -0.34,
+            -0.123,
+            0.585
+          ],
+          "triangles": 76
+        },
+        {
+          "name": "MON_GOBLIN_HeldDagger",
+          "pivot_blender_xyz_m": [
+            -0.34,
+            -0.146,
+            0.549
+          ],
+          "triangles": 624
+        },
+        {
+          "name": "MON_GOBLIN_Thigh_L",
+          "pivot_blender_xyz_m": [
+            0.093,
+            0.028,
+            0.553
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GOBLIN_ShinFoot_L",
+          "pivot_blender_xyz_m": [
+            0.143,
+            -0.081,
+            0.3668
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GOBLIN_UpperArm_L",
+          "pivot_blender_xyz_m": [
+            0.196,
+            -0.012,
+            0.902
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GOBLIN_Forearm_L",
+          "pivot_blender_xyz_m": [
+            0.29,
+            -0.032,
+            0.712
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GOBLIN_Hand_L",
+          "pivot_blender_xyz_m": [
+            0.34,
+            -0.123,
+            0.585
+          ],
+          "triangles": 76
+        },
+        {
+          "name": "MON_GOBLIN_Head",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.012,
+            0.948
+          ],
+          "triangles": 742
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.605817,
+          0.401
+        ],
+        [
+          0.0,
+          1.3
+        ],
+        [
+          -0.163463,
+          0.253
+        ]
+      ],
+      "sha256": "13656bdffc30c2e2facff2d184dcdc353b41aa6ca10ac8a5ff2354eb1f60c928"
+    },
+    {
+      "key": "gnome",
+      "label_ko": "노움",
+      "category": "monsters",
+      "engine_id": 1,
+      "target_height_m": 1.28,
+      "file": "monsters/gnome.glb",
+      "root_node": "GNOME",
+      "blender_bounds_xyz_m": [
+        [
+          -0.474,
+          0.474
+        ],
+        [
+          -0.2435,
+          0.210038
+        ],
+        [
+          0.0,
+          1.28
+        ]
+      ],
+      "triangles": 1992,
+      "mesh_parts": [
+        {
+          "name": "MON_GNOME_Torso",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.584
+          ],
+          "triangles": 272
+        },
+        {
+          "name": "MON_GNOME_Thigh_R",
+          "pivot_blender_xyz_m": [
+            -0.116,
+            0.028,
+            0.48
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_ShinFoot_R",
+          "pivot_blender_xyz_m": [
+            -0.166,
+            -0.081,
+            0.322
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GNOME_UpperArm_R",
+          "pivot_blender_xyz_m": [
+            -0.24,
+            -0.012,
+            0.764
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_Forearm_R",
+          "pivot_blender_xyz_m": [
+            -0.334,
+            -0.095,
+            0.617
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_Hand_R",
+          "pivot_blender_xyz_m": [
+            -0.384,
+            -0.156,
+            0.485
+          ],
+          "triangles": 208
+        },
+        {
+          "name": "MON_GNOME_Thigh_L",
+          "pivot_blender_xyz_m": [
+            0.116,
+            0.028,
+            0.48
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_ShinFoot_L",
+          "pivot_blender_xyz_m": [
+            0.166,
+            -0.081,
+            0.322
+          ],
+          "triangles": 120
+        },
+        {
+          "name": "MON_GNOME_UpperArm_L",
+          "pivot_blender_xyz_m": [
+            0.24,
+            -0.012,
+            0.764
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_Forearm_L",
+          "pivot_blender_xyz_m": [
+            0.334,
+            -0.095,
+            0.617
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GNOME_Hand_L",
+          "pivot_blender_xyz_m": [
+            0.384,
+            -0.156,
+            0.485
+          ],
+          "triangles": 208
+        },
+        {
+          "name": "MON_GNOME_Head",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.012,
+            0.737
+          ],
+          "triangles": 704
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.474,
+          0.474
+        ],
+        [
+          0.0,
+          1.28
+        ],
+        [
+          -0.210038,
+          0.2435
+        ]
+      ],
+      "sha256": "931ddc1c23f31f5a687bfb70fee9aa7fa3ae17b909a2857124a4359a74156459"
+    },
+    {
+      "key": "ghoul",
+      "label_ko": "구울",
+      "category": "monsters",
+      "engine_id": 2,
+      "target_height_m": 1.95,
+      "file": "monsters/ghoul.glb",
+      "root_node": "GHOUL",
+      "blender_bounds_xyz_m": [
+        [
+          -0.512,
+          0.512
+        ],
+        [
+          -0.346152,
+          0.163463
+        ],
+        [
+          0.0,
+          1.95
+        ]
+      ],
+      "triangles": 2768,
+      "mesh_parts": [
+        {
+          "name": "MON_GHOUL_Torso",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.986
+          ],
+          "triangles": 452
+        },
+        {
+          "name": "MON_GHOUL_Thigh_R",
+          "pivot_blender_xyz_m": [
+            -0.122,
+            0.028,
+            0.882
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_ShinFoot_R",
+          "pivot_blender_xyz_m": [
+            -0.172,
+            -0.081,
+            0.5396
+          ],
+          "triangles": 318
+        },
+        {
+          "name": "MON_GHOUL_UpperArm_R",
+          "pivot_blender_xyz_m": [
+            -0.278,
+            -0.089,
+            1.51
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_Forearm_R",
+          "pivot_blender_xyz_m": [
+            -0.372,
+            -0.149,
+            1.19
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_Hand_R",
+          "pivot_blender_xyz_m": [
+            -0.422,
+            -0.251,
+            0.887
+          ],
+          "triangles": 268
+        },
+        {
+          "name": "MON_GHOUL_Thigh_L",
+          "pivot_blender_xyz_m": [
+            0.122,
+            0.028,
+            0.882
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_ShinFoot_L",
+          "pivot_blender_xyz_m": [
+            0.172,
+            -0.081,
+            0.5396
+          ],
+          "triangles": 318
+        },
+        {
+          "name": "MON_GHOUL_UpperArm_L",
+          "pivot_blender_xyz_m": [
+            0.278,
+            -0.089,
+            1.51
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_Forearm_L",
+          "pivot_blender_xyz_m": [
+            0.372,
+            -0.149,
+            1.19
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_GHOUL_Hand_L",
+          "pivot_blender_xyz_m": [
+            0.422,
+            -0.251,
+            0.887
+          ],
+          "triangles": 268
+        },
+        {
+          "name": "MON_GHOUL_Head",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.089,
+            1.572
+          ],
+          "triangles": 784
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.512,
+          0.512
+        ],
+        [
+          0.0,
+          1.95
+        ],
+        [
+          -0.163463,
+          0.346152
+        ]
+      ],
+      "sha256": "93c7c82296563ea7d2a388d1d7964a94eab921850b0740ed76cc93620d0d97a4"
+    },
+    {
+      "key": "blade_wolf",
+      "label_ko": "칼날 늑대",
+      "category": "monsters",
+      "engine_id": 3,
+      "target_height_m": 1.65,
+      "file": "monsters/blade_wolf.glb",
+      "root_node": "BLADE_WOLF",
+      "blender_bounds_xyz_m": [
+        [
+          -0.354026,
+          0.354026
+        ],
+        [
+          -1.238,
+          1.298193
+        ],
+        [
+          0.0,
+          1.65
+        ]
+      ],
+      "triangles": 2428,
+      "mesh_parts": [
+        {
+          "name": "MON_BLADE_WOLF_Torso",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.02,
+            0.74
+          ],
+          "triangles": 116
+        },
+        {
+          "name": "MON_BLADE_WOLF_Mane",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.5,
+            0.79
+          ],
+          "triangles": 116
+        },
+        {
+          "name": "MON_BLADE_WOLF_Head",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.676,
+            0.956
+          ],
+          "triangles": 618
+        },
+        {
+          "name": "MON_BLADE_WOLF_Jaw",
+          "pivot_blender_xyz_m": [
+            0.0,
+            -0.795,
+            0.849
+          ],
+          "triangles": 76
+        },
+        {
+          "name": "MON_BLADE_WOLF_DorsalBlades",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.0,
+            0.95
+          ],
+          "triangles": 24
+        },
+        {
+          "name": "MON_BLADE_WOLF_FrontLeg_R",
+          "pivot_blender_xyz_m": [
+            -0.219,
+            -0.449,
+            0.759
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_BLADE_WOLF_FrontPaw_R",
+          "pivot_blender_xyz_m": [
+            -0.228,
+            -0.33,
+            0.451
+          ],
+          "triangles": 288
+        },
+        {
+          "name": "MON_BLADE_WOLF_RearLeg_R",
+          "pivot_blender_xyz_m": [
+            -0.183,
+            0.5,
+            0.759
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_BLADE_WOLF_RearPaw_R",
+          "pivot_blender_xyz_m": [
+            -0.253,
+            0.384,
+            0.451
+          ],
+          "triangles": 288
+        },
+        {
+          "name": "MON_BLADE_WOLF_FrontLeg_L",
+          "pivot_blender_xyz_m": [
+            0.219,
+            -0.449,
+            0.759
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_BLADE_WOLF_FrontPaw_L",
+          "pivot_blender_xyz_m": [
+            0.228,
+            -0.33,
+            0.451
+          ],
+          "triangles": 288
+        },
+        {
+          "name": "MON_BLADE_WOLF_RearLeg_L",
+          "pivot_blender_xyz_m": [
+            0.183,
+            0.5,
+            0.759
+          ],
+          "triangles": 60
+        },
+        {
+          "name": "MON_BLADE_WOLF_RearPaw_L",
+          "pivot_blender_xyz_m": [
+            0.253,
+            0.384,
+            0.451
+          ],
+          "triangles": 288
+        },
+        {
+          "name": "MON_BLADE_WOLF_Tail",
+          "pivot_blender_xyz_m": [
+            0.0,
+            0.597,
+            0.72
+          ],
+          "triangles": 86
+        }
+      ],
+      "validated_gltf_bounds_xyz_m": [
+        [
+          -0.354026,
+          0.354026
+        ],
+        [
+          0.0,
+          1.65
+        ],
+        [
+          -1.298193,
+          1.238
+        ]
+      ],
+      "sha256": "ff0c038ea1d2df8ef07a258956fca6f3146f7818fc966b26a019d4b2fce3e8cf"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "files": 11,
+    "checks": [
+      "current equipment and monster IDs",
+      "unique named roots and meshes",
+      "finite geometry, normals and UV",
+      "valid nondegenerate triangle indices",
+      "mesh pivots and metre dimensions",
+      "no camera, rig, animation or texture in exports",
+      "current axe mesh measures 2.00 m"
+    ],
+    "blender_reopened": true
+  }
+}
