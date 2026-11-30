@@ -1,0 +1,60 @@
+# 3D 모델 적용 인수인계
+
+이 문서는 게임 코드 작업을 맡는 다음 채팅의 시작점이다. 아래의 NPC·환경·전투 모델은 제작 및 GLB 검증을 마쳤다. 게임 적용, 장착 검증, 실제 장면 검증은 후속 작업이다. 요청받은 범위의 묶음만 적용한다.
+
+| 적용 범위 | 사용할 제작본 | 파일과 데이터 |
+| --- | --- | --- |
+| 미궁 몬스터 4종, 무기·방패 7종 | [전투 모델 v001](combat_lowpoly/v001/README.md) · 제작 커밋 `0fe3709d` | [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
+| 도시·미궁 NPC | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da` | [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
+| 도시 건물·자연물·소품 | 같은 라프도니아 v003 | [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
+
+각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
+
+## 공통 가져오기 기준
+
+- 1 단위는 1m다. Blender 좌표는 +Z 위, −Y 정면이고 GLB 좌표는 +Y 위, +Z 정면이다. Blender 벡터 `[x,y,z]`는 GLB에서 `[x,z,-y]`다. GLB 좌표나 노드 변환을 한 번 읽고 별도로 Blender 축 변환을 반복 적용하지 않는다.
+- GLB의 노드와 메시 이름, 노드의 부모 기준 변환과 재질 색을 보존한다. 전투 몬스터는 파츠 메시 정점이 각 파츠 피벗 기준으로 저장돼 있다. 루트 아래 자식 노드의 이동값까지 적용해야 몸이 조립된다. 검토 카탈로그의 `pivot_blender_xyz_m`은 Blender 기준 참고값이다.
+- 런타임에서 GLB를 바로 읽을지 기존 형식으로 미리 변환할지는 게임 쪽 구현에 맞춰 결정한다. 현재 도끼 로더는 `EQP1` 전용이라 GLB 파일을 복사하거나 확장자만 바꾸는 것으로 연결되지 않는다. 변환 방식을 택하면 현재 렌더러에서 면별 색을 보존할 수 있게 GLB의 PBR 기본색을 전달한다.
+- 모델은 공유 캐시로 관리한다. 기존 코드 도형은 로드 실패 시 대체 외형으로 쓸 수 있다. 모델 파일은 `Assets/Modeling`의 제작본과 실행 파일 옆 런타임 배포본을 구분하고, 필요한 런타임 파일만 [프로젝트 복사 설정](../../SimpleGame/SimpleGame.vcxproj)에 연결한다.
+
+## 무기와 방패
+
+| 현재 식별자 | 전투 모델 v001 파일 | 길이 또는 폭 × 높이 |
+| --- | --- | ---: |
+| `GearId::Axe` | 기존 [axe.mesh](../../SimpleGame/Assets/Equipment/axe.mesh) · [axe.blade](../../SimpleGame/Assets/Equipment/axe.blade) | 2.00m |
+| `GearId::Sword` | `weapons/steel_sword.glb` | 1.78m |
+| `GearId::Spear` | `weapons/steel_spear.glb` | 2.22m |
+| `GearId::Mace` | `weapons/steel_mace.glb` | 1.54m |
+| `GearId::Hammer` | `weapons/steel_hammer.glb` | 1.66m |
+| `GearId::IronShield` | `weapons/iron_shield.glb` | 0.80 × 1.00m |
+| `GearId::SteelShield` | `weapons/steel_shield.glb` | 약 0.85 × 1.02m |
+| 고블린 단검 | `weapons/goblin_dagger.glb` | 0.58m |
+
+- 첫 연결 지점은 [장비 렌더러 `DrawPlayerEquipment`와 `PrepareTestEquipment`](../../SimpleGame/PrototypeEquipment.cpp), 호출부는 [플레이어 장착 렌더](../../SimpleGame/PrototypeScene.cpp)다. 두 방패의 공통 `EquipmentKind::Shield`를 구분하려면 [`GearId` 또는 보조손의 방패 재질](../../SimpleGame/PlayerStats.h)을 전달한다.
+- GLB의 `(0,0,0)`은 손바닥 파지 중심이다. 축은 +Y가 자루 및 길이 방향이며, 방패의 앞면은 +Z다. 주무기는 오른손, 방패는 왼손이 기준이다. 기존 `EquipmentTransform`이 손 본과 파지 위치를 담당한다. 플레이어 키 2.10m는 손 위치 계산에만 들어가며, 새 모델 자체에는 **추가 배율 1.0**을 쓴다. 도끼 원본 전용 2.25배를 곱하면 지나치게 커진다.
+- 새 무기의 끝 위치와 기존 임시 모델용 `PlayerBlade` 좌표는 다르다. 예를 들어 GLB에서 검 끝은 파지점 기준 +Y 1.48m이며 현재 검 판정 표본은 +Y 1.18m까지다. 우선 외형만 연결하고 기존 공격 판정과 도끼 `axe.blade`는 유지한다. 잔상과 날을 정렬할 필요가 있으면 화면용 표본과 피해 판정 표본을 구분해 검토한다.
+
+## 미궁 몬스터
+
+| `CrystalCaveLayout::Monster` | 전투 모델 v001 파일 | 전체 높이 |
+| --- | --- | ---: |
+| `Goblin` (0) | `monsters/goblin.glb` | 1.30m |
+| `Gnome` (1) | `monsters/gnome.glb` | 1.28m, 머리 덮개 포함 |
+| `Ghoul` (2) | `monsters/ghoul.glb` | 1.95m |
+| `BladeWolf` (3) | `monsters/blade_wolf.glb` | 1.65m, 등 칼날 포함 |
+
+- 연결 지점은 [`BuildCaveMonsters`](../../SimpleGame/PrototypeCrystalCave.cpp)다. 위치·방향·조명·은폐·피격·사망 연출을 쓰는 기존 Actor에서 도형이 그려지는 부분을 교체한다. 분리 메시와 로컬 피벗은 제공되며 본, 피부 가중치, 애니메이션 클립은 없다. 기존 [`MonsterAttack::Sample`](../../SimpleGame/MonsterAttack.h)의 포즈를 연결할 때 몸통과 팔다리, 아래턱의 피벗으로 변형을 확인한다.
+- 루트 원점은 지면 중앙이다. 노움의 몸 높이와 덮개, 늑대의 몸 높이와 등 칼날은 구분한다. 치수 근거는 [`CharacterDimensions.h`](../../SimpleGame/CharacterDimensions.h)다. 외형 높이를 기존 충돌이나 공격 범위로 자동 환산하지 않는다.
+- 고블린 모델에 `MON_GOBLIN_HeldDagger`가 별도 노드로 들어 있다. 그 노드를 쓰거나 독립 단검 GLB를 손에 붙이는 방식 중 하나를 선택한다. 움직임을 붙일 때는 오른손 노드와 함께 따라가도록 한다.
+
+## 조립식 NPC와 환경
+
+- NPC의 렌더 경로는 [도시 `DrawNpcs`](../../SimpleGame/PrototypeNpcs.cpp)와 [미궁 `DrawCaveExplorers`](../../SimpleGame/PrototypeCavePopulation.cpp)다. 기존 `appearance` 0~7과 `female` 값을 `appearance_index`와 `gender_index`에 대응시킨다. 직업과 외형을 분리하고 예시의 `npc_id`는 샘플 식별자로만 쓴다.
+- `parts`의 번호는 슬롯 안의 안정 인덱스다. `(slot,index)`로 카탈로그를 조회하고 0은 미착용으로 해석한다. 투구 1·2는 머리카락 0을 쓴다. `npc_parts.glb`를 카탈로그로 사용할 때 개별 GLB와 중복 로드하지 않는다. 발밑 원점으로 정렬된 파츠를 겹쳐 조립하고 모든 파츠에 같은 `scale_xyz`를 적용한다. 배열은 Blender 기준이므로 GLB 배율은 `[x,z,y]`다. 기존 Actor의 키 보정과 같은 배율을 두 번 적용하지 않는다.
+- 상의·하의의 `BodyFit_F` 모프는 예시에서 남성 0, 여성 1이다. GLB 기본 가중치는 0이므로 모프를 실행 시 처리하거나 필요한 두 형상을 미리 구워 변환한다. 피부·의복 팔레트 번호도 레시피에 따로 있다. 머리카락·모자·꼬리는 카탈로그 호환 조건을 따른다.
+- 환경의 연결 지점은 [`PrototypeBuildingLibrary`와 `BuildingPlacement`](../../SimpleGame/PrototypeBuildingLibrary.h)다. 환경 카탈로그의 키 또는 메시 이름에서 기존 건물 배치 키로 대응표를 만든다. 상점·주택 1개를 먼저 대조해 발밑 원점, 문 방향·폭, 바닥과 지붕 높이를 확인한다. 기존 건물 배치·보행·가림에 영향을 주는 충돌 경계를 함께 대조한 뒤 해당 모델의 나머지 인스턴스를 교체한다.
+- 일반 건물은 목재 널 지붕, 신전·마탑은 별도 석조 모델이다. 완성 건물과 독립 지붕 모듈을 선택할 때 이미 포함된 지붕을 겹쳐 올리지 않는다. 환경 전체 GLB와 개별 에셋 중 하나를 기준으로 읽으며, 배치는 기존 게임 데이터에서 가져온다.
+
+## 다음 채팅에 붙여넣을 요청 예시
+
+> `Assets/Modeling/INTEGRATION.md`를 기준으로 전투 모델 v001의 몬스터 4종과 무기·방패를 게임에 적용해줘. 기존 도끼, 전투 수치와 판정, NPC 및 도시 모델은 이번 범위에서 유지해줘. 기존 게임 외형은 로드 실패 시 대체용으로 남기고, C++ 빌드와 게임 실행은 내가 하니 적용한 파일과 화면에서 확인할 항목을 알려줘.
