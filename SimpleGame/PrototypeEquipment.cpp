@@ -250,14 +250,14 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     const GLint rigid = glGetUniformLocation(m_program, "u_RigidEquipment");
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");
     glUniform1i(rigid, 1);
-    glUniform1i(colored, axe || !m_testEquipment[model].hasBakedColor);
+    glUniform1i(colored, axe);
     glUniformMatrix4fv(glGetUniformLocation(m_program, "u_EquipmentTransform"), 1, GL_FALSE, transform.data());
     glUniform4f(glGetUniformLocation(m_program, "u_ModelTint"), tint.r, tint.g, tint.b, tint.a);
     glUniform3f(m_buildingCamera, camera.x, camera.y, camera.z);
     glUniform4f(m_buildingBasis, camera.yawCos, camera.yawSin, camera.pitchCos, camera.pitchSin);
     glUniform1f(m_buildingScale, camera.scale);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, axe ? m_equipmentTexture : m_playerTexture);
+    glBindTexture(GL_TEXTURE_2D, axe ? m_equipmentTexture : 0);
     glBindVertexArray(axe ? m_equipmentVao : m_testEquipment[model].vao);
     glVertexAttrib3f(4, x, y, z);
     glVertexAttrib3f(5, actorScale, actorScale, actorScale);

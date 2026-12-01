@@ -5,10 +5,13 @@
 void PrototypeWorld::MarketLamp(V p)
 {
     ActorScope actor(*this, "Lamp");
-    Box(p, .45f, .45f, .25f, {.35f, .37f, .36f, 1});
-    Box({p.x, p.y + .25f, p.z}, .12f, .12f, 2.4f, {.17f, .19f, .18f, 1});
-    Box({p.x, p.y + 2.65f, p.z}, .4f, .4f, .5f, {.76f, .54f, .28f, 1});
-    Box({p.x, p.y + 3.15f, p.z}, .55f, .55f, .12f, {.22f, .25f, .23f, 1});
+    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Lantern,p,{.55f,3.27f,.55f}))
+    {
+        Box(p, .45f, .45f, .25f, {.35f, .37f, .36f, 1});
+        Box({p.x, p.y + .25f, p.z}, .12f, .12f, 2.4f, {.17f, .19f, .18f, 1});
+        Box({p.x, p.y + 2.65f, p.z}, .4f, .4f, .5f, {.76f, .54f, .28f, 1});
+        Box({p.x, p.y + 3.15f, p.z}, .55f, .55f, .12f, {.22f, .25f, .23f, 1});
+    }
     Block(p, .55f, .55f, 3.27f);
     m_marketLamps.push_back({p.x, p.y + 2.8f, p.z});
     m_lampActors.push_back(actor.id);
@@ -55,13 +58,18 @@ void PrototypeWorld::BuildWorkshopBlock()
     SetBuildingServicePlaza({-18.5f, 0, -70}, 19, 17);
 
     // Public well, a few benches and a muted red awning identify the inn court.
-    Cylinder({-20, 0, -70}, 1.1f, .8f, stone, 12);
-    Cylinder({-20, .81f, -70}, .87f, .025f, {.13f, .23f, .25f, 1}, 12);
+    using Environment = RafdoniaModels::Environment;
+    if (!PlaceRafdoniaProp(Environment::Well,{-20,0,-70},{2.2f,2.8f,2.2f}))
+    {
+        Cylinder({-20, 0, -70}, 1.1f, .8f, stone, 12);
+        Cylinder({-20, .81f, -70}, .87f, .025f, {.13f, .23f, .25f, 1}, 12);
+    }
     Block({-20, 0, -70}, 2.2f, 2.2f, .84f);
 
     for (float z : {-65.f, -75.f})
     {
-        Box({-23, 0, z}, .8f, 2.4f, .5f, wood);
+        if (!PlaceRafdoniaProp(Environment::Bench,{-23,0,z},{2.4f,.5f,.8f},Pi/2))
+            Box({-23, 0, z}, .8f, 2.4f, .5f, wood);
         Block({-23, 0, z}, .8f, 2.4f, .5f);
     }
 
@@ -110,10 +118,14 @@ void PrototypeWorld::BuildWorkshopBlock()
         Block({19.4f, 0, z}, .14f, .14f, 2.6f);
     }
 
-    Box({18.3f, 0, -72}, 1.6f, 2.8f, .86f, wood);
+    if (!PlaceRafdoniaProp(Environment::Worktable,{18.3f,0,-72},{2.8f,.86f,1.6f},Pi/2))
+        Box({18.3f, 0, -72}, 1.6f, 2.8f, .86f, wood);
     Block({18.3f, 0, -72}, 1.6f, 2.8f, .86f);
-    Box({18.3f, .86f, -72}, .8f, .6f, .22f, iron);
-    Box({18.3f, 1.08f, -72}, 1.25f, .45f, .14f, iron);
+    if (!PlaceRafdoniaProp(Environment::Anvil,{18.3f,.86f,-72},{1.25f,.36f,.6f}))
+    {
+        Box({18.3f, .86f, -72}, .8f, .6f, .22f, iron);
+        Box({18.3f, 1.08f, -72}, 1.25f, .45f, .14f, iron);
+    }
     Box({18.3f, 0, -75.4f}, 1.5f, 1.6f, 1.1f, stone);
     Box({18.3f, 1.11f, -75.4f}, 1, .9f, .025f, {.76f, .37f, .14f, 1});
     Block({18.3f, 0, -75.4f}, 1.5f, 1.6f, 1.15f);
@@ -129,7 +141,8 @@ void PrototypeWorld::BuildWorkshopBlock()
 
     for (int i = 0; i < 3; ++i)
     {
-        Box({31.2f, 0, -68 + i * 1.1f}, 1.1f, .9f, .9f, Tint(wood, .9f + i * .08f));
+        if (!PlaceRafdoniaProp(i==1 ? Environment::Barrel : Environment::Crate,{31.2f,0,-68+i*1.1f},{1.1f,.9f,.9f}))
+            Box({31.2f, 0, -68 + i * 1.1f}, 1.1f, .9f, .9f, Tint(wood, .9f + i * .08f));
         Block({31.2f, 0, -68 + i * 1.1f}, 1.1f, .9f, .9f);
     }
 

@@ -602,7 +602,8 @@ void PrototypeWorld::Render()
         }
 
         if (instance < m_buildingInstances.size() && i == m_buildingInstances[instance].faceBegin &&
-            m_renderer.QueueBuildingInstance(m_buildingInstances[instance].placement, opacity))
+            (DrawRafdoniaBuilding(m_buildingInstances[instance].placement, opacity) ||
+             m_renderer.QueueBuildingInstance(m_buildingInstances[instance].placement, opacity)))
         {
             // Cull happened above. Skip only shared model faces; unique signs and porches
             // still use this building's opacity in the CPU pass. Fading buildings queue nothing.

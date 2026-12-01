@@ -1,16 +1,33 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include <algorithm>
 #include <cmath>
 
 // Static, metre-scale blockout props. Generate once when the scene is built;
 
 // each team is one culling/fade group, independent of the building GPU catalog.
-void PrototypeWorld::StationAttendant(V p, float angle, bool seated)
+void PrototypeWorld::StationAttendant(V p, float angle, bool seated, RafdoniaModels::LegacyNpc visualOccupation)
 {
     // Human-only service/guard geometry, excluded from random ancestry assignment.
     ActorScope actor(*this, seated ? "Carriage driver" : "Attendant", false);
     const float c = std::cos(angle), s = std::sin(angle);
     const auto at = [&](float x, float y, float z) -> V { return {p.x + x * c - z * s, p.y + y, p.z + x * s + z * c}; };
+    const auto job = seated ? RafdoniaModels::LegacyNpc::Coachman : visualOccupation;
+    const auto visual = m_buildingLibrary.RafdoniaNpc(0,false,static_cast<int>(job),0,0);
+    if (visual.mesh)
+    {
+        const auto place = [&](V v) {
+            if (seated)
+            {
+                v.z += (std::clamp)((.72f-v.y)*1.1f,0.f,.45f);
+                v.y -= (std::clamp)(v.y*.4f,0.f,.28f);
+            }
+            return at(v.x,v.y,v.z);
+        };
+        for (const auto &face : visual.mesh->faces)
+            Tri(place(face.vertices[0]),place(face.vertices[1]),place(face.vertices[2]),face.color,false);
+        return;
+    }
     const auto box = [&](V q, float w, float d, float h, Color color) {
         Box(at(q.x, q.y, q.z), w, d, h, color, angle);
     };
@@ -268,7 +285,7 @@ void PrototypeWorld::BuildStationBlock()
     Block({182.5f, 0, 15}, 3.6f, .4f, 3);
     RegisterFadeBuilding(board);
     const size_t npc = m_faces.size();
-    StationAttendant({178, 0, 9}, Pi);
+    StationAttendant({178, 0, 9}, Pi, false, RafdoniaModels::LegacyNpc::TicketClerk);
     Block({178, 0, 9}, .85f, .8f, 1.8f);
     RegisterFadeBuilding(npc);
 

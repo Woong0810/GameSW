@@ -195,11 +195,13 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
         else if (kind == 1)
         {
             ActorScope actor(*this, "Street bench");
-            Box(at(0, .45f, 0), 1.8f, .45f, .12f, wood, site.angle);
-            Box(at(0, .63f, .18f), 1.8f, .10f, .43f, wood, site.angle);
-
-            for (float x : {-.65f, .65f})
-                Box(at(x, 0, 0), .12f, .38f, .45f, iron, site.angle);
+            if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,site.p,{1.8f,1.06f,.5f},site.angle))
+            {
+                Box(at(0, .45f, 0), 1.8f, .45f, .12f, wood, site.angle);
+                Box(at(0, .63f, .18f), 1.8f, .10f, .43f, wood, site.angle);
+                for (float x : {-.65f, .65f})
+                    Box(at(x, 0, 0), .12f, .38f, .45f, iron, site.angle);
+            }
             Block(site.p, 1.8f, .5f, 1.06f, site.angle);
         }
         else

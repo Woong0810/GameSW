@@ -423,9 +423,13 @@ void PrototypeWorld::DrawCaveExplorers()
         const int pose=dead ? 0 : npc.attackPhase ? 3 : npc.profile.moving ? 1+static_cast<int>(npc.profile.stride)%2 : 0;
         const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(NpcRole::Explorer),pose,
             npc.profile.appearance,npc.profile.female,npc.profile.outfit},npc.position,npc.profile.yaw,{1,1,1}};
+        const auto visual = m_buildingLibrary.RafdoniaNpc(npc.profile.appearance, npc.profile.female,
+            static_cast<int>(NpcOccupation::Explorer), npc.profile.outfit, pose);
+        const auto &mesh = visual.mesh ? *visual.mesh : m_buildingLibrary.Get(placement.model);
+        const auto model = visual.mesh ? visual.modelId : PrototypeBuildingLibrary::ModelIndex(placement.model);
         // CPU transform supports a rigid recline and a visible mace using the same root.
         if (!dead && npc.sleepBlend<=0 && !npc.hostile && !companion &&
-            m_renderer.QueueBuildingInstance(placement,1)) continue;
+            m_renderer.PrepareBuildingModel(model,mesh) && m_renderer.QueueBuildingMesh(model,placement,1)) continue;
         ActorTransform transform;
         transform.position={npc.position.x,npc.position.y,npc.position.z};
         transform.yaw=npc.profile.yaw;
@@ -450,17 +454,18 @@ void PrototypeWorld::DrawCaveExplorers()
             else
                 m_renderer.DepthTriangle(pa, pb, pc, da, db, dc, color);
         };
-        for (const auto &face:m_buildingLibrary.Get(placement.model).faces)
+        for (const auto &face:mesh.faces)
         {
             triangle(face.vertices[0],face.vertices[1],face.vertices[2],face.color);
         }
         if (companion || npc.hostile || npc.returning)
         {
             const float height=NpcHeight(npc.profile.appearance);
+            const V grip=visual.mesh ? visual.weaponGrip : V{.28f*height,.43f*height,.06f};
             const float tilt=npc.attackPhase==1 ? -1.1f : npc.attackPhase==2 ? .8f : .1f;
             const auto weapon=[&](BuildingVector v) -> BuildingVector {
-                return {.28f*height+v.x,.43f*height+v.y*std::cos(tilt)-v.z*std::sin(tilt),
-                    .06f+v.y*std::sin(tilt)+v.z*std::cos(tilt)};
+                return {grip.x+v.x,grip.y+v.y*std::cos(tilt)-v.z*std::sin(tilt),
+                    grip.z+v.y*std::sin(tilt)+v.z*std::cos(tilt)};
             };
             const auto box=[&](float y,float width,float length,Color color) {
                 BuildingVector v[8];

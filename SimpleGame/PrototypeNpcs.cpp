@@ -885,12 +885,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             continue;
         ++actual[npc.occupation == NpcOccupation::None ? 0 : npc.occupation == NpcOccupation::Explorer ? 1 :
                  npc.occupation == NpcOccupation::Mage ? 2 : 3];
-        for (int pose = 0; pose < 4; ++pose)
-        {
-            const BuildingModelKey key = {1, 0, InteriorProp::None, static_cast<int>(npc.role), pose,
-                                          npc.appearance, npc.female, npc.outfit};
-            m_renderer.PrepareBuildingModel(PrototypeBuildingLibrary::ModelIndex(key), m_buildingLibrary.Get(key));
-        }
     }
 
     m_sceneGraph.Update();
@@ -974,11 +968,15 @@ void PrototypeWorld::DrawNpcs()
             transform.yaw,
             {transform.scale, transform.scale, transform.scale}};
 
-        if (m_renderer.QueueBuildingInstance(placement, 1))
+        const auto visual = m_buildingLibrary.RafdoniaNpc(npc.appearance, npc.female,
+            static_cast<int>(npc.occupation), npc.outfit, placement.model.pose);
+        const auto &mesh = visual.mesh ? *visual.mesh : m_buildingLibrary.Get(placement.model);
+        const auto model = visual.mesh ? visual.modelId : PrototypeBuildingLibrary::ModelIndex(placement.model);
+        if (m_renderer.PrepareBuildingModel(model,mesh) && m_renderer.QueueBuildingMesh(model,placement,1))
             continue;
 
         // F9-key and unavailable GPU instancing retain the same immutable mesh and depth.
-        for (const auto &face : m_buildingLibrary.Get(placement.model).faces)
+        for (const auto &face : mesh.faces)
         {
             Point points[3];
             float depths[3];

@@ -26,9 +26,13 @@ void PrototypeWorld::AddShopfrontDetails(const BuildingPlacement &placement, uns
 
     // Offset the selling area beside the door (u=0). All additions stay inside
     // the existing mesh envelope used by the infill clearance calculation.
-    Quad(at(1.95f, 2.8f, -1.05f), at(3.9f, 2.8f, -1.05f), at(3.9f, 3.1f, -.16f), at(1.95f, 3.1f, -.16f), cloth, false);
-    Quad(at(1.95f, 2.63f, -1.05f), at(3.9f, 2.63f, -1.05f), at(3.9f, 2.8f, -1.05f), at(1.95f, 2.8f, -1.05f), cloth,
-         false);
+    if (!m_buildingLibrary.EnvironmentVisual(RafdoniaModels::Environment::Shop))
+    {
+        Quad(at(1.95f, 2.8f, -1.05f), at(3.9f, 2.8f, -1.05f), at(3.9f, 3.1f, -.16f), at(1.95f, 3.1f, -.16f),
+             cloth, false);
+        Quad(at(1.95f, 2.63f, -1.05f), at(3.9f, 2.63f, -1.05f), at(3.9f, 2.8f, -1.05f), at(1.95f, 2.8f, -1.05f),
+             cloth, false);
+    }
     box(2.9f, .68f, -.64f, 1.75f, .88f, .13f, edge);
 
     for (float u : {2.2f, 3.6f})

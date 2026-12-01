@@ -98,7 +98,7 @@ void PrototypeWorld::BuildExchangeBlock()
     ActorScope clerk(*this, "Exchange clerk", true);
     m_exchangeActor = clerk.id;
     m_exchangeApproach = {122, .04f, -74.5f};
-    StationAttendant({122, 0, -77}, 0);
+    StationAttendant({122, 0, -77}, 0, false, RafdoniaModels::LegacyNpc::Exchanger);
     Block({122, 0, -77}, .85f, .8f, 1.8f);
     AddLandmark({{122, 2.6f, -77}, L"환전소 직원 · F 마석 환전"});
 }

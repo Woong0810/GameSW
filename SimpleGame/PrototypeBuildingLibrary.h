@@ -4,6 +4,7 @@
 #include "NpcSimulation.h"
 #include <array>
 #include <cstddef>
+#include <map>
 #include <vector>
 
 // Game-scale dimensions, not a canon measurement. The novel describes a black,
@@ -103,6 +104,20 @@ struct BuildingMesh
     BuildingEntrance entrance;
 };
 
+struct RafdoniaAsset
+{
+    BuildingMesh mesh;
+    std::vector<unsigned> materialSlots;
+    BuildingVector minimum{}, maximum{};
+};
+
+struct NpcVisual
+{
+    const BuildingMesh *mesh = nullptr;
+    size_t modelId = 0;
+    BuildingVector weaponGrip{};
+};
+
 struct BuildingPlacement
 {
     BuildingModelKey model;
@@ -138,7 +153,13 @@ public:
     static std::vector<BuildingVector> EntranceSidePositions(const BuildingEntrance &entrance, float radius);
     static std::vector<BuildingVector> PlazaEdgePositions(const BuildingPlacement &placement, float radius);
     size_t CachedModelCount() const;
+    const RafdoniaAsset *EnvironmentVisual(RafdoniaModels::Environment id);
+    NpcVisual RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose);
 
 private:
     std::array<BuildingMesh, SharedModelCount> m_models;
+    void LoadRafdonia();
+    bool m_rafdoniaAttempted = false;
+    std::map<unsigned, RafdoniaAsset> m_rafdoniaParts;
+    std::map<size_t, BuildingMesh> m_rafdoniaNpcs;
 };

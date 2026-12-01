@@ -92,19 +92,21 @@ void PrototypeWorld::BuildLogisticsBlock()
     for (float x : {231.f, 279.f})
     {
         const size_t begin = m_faces.size();
-        Box({x, .65f, -14}, 2.2f, 1.3f, .18f, wood);
-        Box({x, .83f, -14}, 1.5f, 1.05f, .85f, Tint(wood, 1.1f));
-
-        for (float dz : {-.53f, .53f})
+        if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Handcart,{x+.65f,0,-14},{1.8f,1.7f,3.7f},-Pi/2))
         {
-            Box({x + 1.65f, .75f, -14 + dz}, 1.5f, .10f, .12f, wood);
-            const float z = -14 + dz * 1.5f;
+            Box({x, .65f, -14}, 2.2f, 1.3f, .18f, wood);
+            Box({x, .83f, -14}, 1.5f, 1.05f, .85f, Tint(wood, 1.1f));
 
-            for (int i = 0; i < 10; ++i)
+            for (float dz : {-.53f, .53f})
             {
-                const float a = 2 * Pi * i / 10, b = 2 * Pi * (i + 1) / 10;
-                Tri({x, .48f, z}, {x + .46f * std::cos(a), .48f + .46f * std::sin(a), z},
-                    {x + .46f * std::cos(b), .48f + .46f * std::sin(b), z}, iron, false);
+                Box({x + 1.65f, .75f, -14 + dz}, 1.5f, .10f, .12f, wood);
+                const float z = -14 + dz * 1.5f;
+                for (int i = 0; i < 10; ++i)
+                {
+                    const float a = 2 * Pi * i / 10, b = 2 * Pi * (i + 1) / 10;
+                    Tri({x, .48f, z}, {x + .46f * std::cos(a), .48f + .46f * std::sin(a), z},
+                        {x + .46f * std::cos(b), .48f + .46f * std::sin(b), z}, iron, false);
+                }
             }
         }
 

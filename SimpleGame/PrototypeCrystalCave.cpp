@@ -504,8 +504,13 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             else
             {
                 const size_t begin = m_faces.size();
-                Cylinder({p.x, 0, p.z}, landmark.radius, landmark.radius * .85f, rockColor(p.x, p.z, 1.3f), 7,
-                         landmark.radius * .35f);
+                using Environment = RafdoniaModels::Environment;
+                constexpr Environment rocks[] = {Environment::Rock01,Environment::Rock02,Environment::Rock03};
+                const auto kind = rocks[Hash(static_cast<int>(p.x)*31+static_cast<int>(p.z))%std::size(rocks)];
+                if (!PlaceRafdoniaProp(kind,{p.x,0,p.z},{landmark.radius*1.4f,landmark.radius*.85f,landmark.radius*1.4f},
+                                       0,rockColor(p.x,p.z,1.6f)))
+                    Cylinder({p.x, 0, p.z}, landmark.radius, landmark.radius * .85f, rockColor(p.x, p.z, 1.3f), 7,
+                             landmark.radius * .35f);
                 RegisterFadeBuilding(begin);
             }
         }

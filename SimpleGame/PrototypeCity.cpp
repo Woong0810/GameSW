@@ -104,15 +104,17 @@ void PrototypeWorld::CityWall(V a, V b, float height)
     {
         const float t = (i + .5f) / count;
         const V p = {a.x + (b.x - a.x) * t, 0, a.z + (b.z - a.z) * t};
-        Box(p, length / count + .1f, 3.8f, height, Stone, angle);
         Block(p, length / count + .1f, 3.8f, height, angle);
-        Box({p.x, height, p.z}, length / count + .3f, 4.7f, .8f, Trim, angle);
-
-        for (int k = 0; k < 3; ++k)
+        if (!PlaceRafdoniaProp(RafdoniaModels::Environment::CityWall,p,{length/count+.3f,height+2.4f,4.7f},angle))
         {
-            const float offset = (k - 1) * length / count / 3;
-            Box({p.x + offset * std::cos(angle), height + .8f, p.z + offset * std::sin(angle)}, 1.5f, 4.2f, 1.6f, Stone,
-                angle);
+            Box(p, length / count + .1f, 3.8f, height, Stone, angle);
+            Box({p.x, height, p.z}, length / count + .3f, 4.7f, .8f, Trim, angle);
+            for (int k = 0; k < 3; ++k)
+            {
+                const float offset = (k - 1) * length / count / 3;
+                Box({p.x + offset * std::cos(angle), height + .8f, p.z + offset * std::sin(angle)}, 1.5f, 4.2f, 1.6f,
+                    Stone, angle);
+            }
         }
 
         if (height >= 25 && i % 5 == 2)
@@ -500,7 +502,11 @@ void PrototypeWorld::BuildNoumtree()
 
             if (type == 0)
                 for (int row = -4; row <= 4; ++row)
-                    Box({x + row * 2.5f, .22f, z}, 1.1f, 21, .15f, {.37f, .57f, .22f, 1});
+                {
+                    const V bed{x + row*2.5f,.22f,z};
+                    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::CropPatch,bed,{1.1f,.15f,21}))
+                        Box(bed, 1.1f, 21, .15f, {.37f, .57f, .22f, 1});
+                }
             else if (type == 1)
                 for (int a : {-1, 0, 1})
                     for (int b : {-1, 1})

@@ -161,7 +161,7 @@ void PrototypeWorld::BuildTransportStop(size_t index)
     if (index != 17)
     {
         StationCarriage(center, false, yaw);
-        StationAttendant(driver, yaw);
+        StationAttendant(driver, yaw, false, RafdoniaModels::LegacyNpc::Coachman);
         Block(driver, .8f, .8f, 1.8f, yaw);
         AddLandmark({{boarding.x, 3, boarding.z}, L"마부 · F 마차 이용"});
     }

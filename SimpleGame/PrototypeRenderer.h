@@ -5,9 +5,11 @@
 #include "PlayerAttack.h"
 #include "PlayerStats.h"
 #include "CombatModels.h"
+#include "RafdoniaModels.generated.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
@@ -26,6 +28,9 @@ inline constexpr size_t SharedBuildingModelCount = 6;
 inline constexpr size_t SharedTempleModelBegin = 10 + 8 * 2 * 4 * 3 * 4;
 inline constexpr size_t SharedMageTowerModelBegin = SharedTempleModelBegin + 2;
 inline constexpr size_t SharedModelCount = SharedMageTowerModelBegin + 2; // Preserve existing cached indices.
+inline constexpr size_t RafdoniaEnvironmentBegin = SharedModelCount;
+inline constexpr size_t RafdoniaNpcBegin = RafdoniaEnvironmentBegin + static_cast<size_t>(RafdoniaModels::Environment::Count);
+inline constexpr size_t RenderModelCount = RafdoniaNpcBegin + std::size(RafdoniaModels::Recipes) * 16;
 struct BuildingPlacement;
 
 struct BuildingCamera
@@ -122,6 +127,7 @@ public:
 
     bool PrepareBuildingModel(size_t modelId, const BuildingMesh &mesh);
     bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
+    bool QueueBuildingMesh(size_t modelId, const BuildingPlacement &placement, float opacity);
     void DrawBuildingInstances(const BuildingCamera &camera);
     const std::vector<CombatModels::Vertex> &CombatMesh(CombatModels::Id asset);
     bool QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance);
@@ -256,7 +262,7 @@ private:
     void ReleaseBuildingModel(BuildingGpuMesh &model);
     bool ReserveBuildingInstances(BuildingGpuMesh &model, size_t count);
 
-    std::array<BuildingGpuMesh, SharedModelCount> m_buildingMeshes;
+    std::array<BuildingGpuMesh, RenderModelCount> m_buildingMeshes;
     bool m_buildingInstancingEnabled = true, m_buildingInstancingSupported = false;
     GLint m_instanced = -1, m_buildingCamera = -1, m_buildingBasis = -1, m_buildingScale = -1;
     size_t m_instancedBuildings = 0, m_buildingDraws = 0;

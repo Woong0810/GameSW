@@ -1,12 +1,12 @@
 # 3D 모델 적용 인수인계
 
-이 문서는 게임 코드에 연결할 모델, 좌표와 피벗 기준을 정리한다. **남은 적용 대상은 플레이어 상세 모델, 도시·미궁 NPC, 도시 건물·소품과 자연 애셋이다.** 전투 v001은 렌더러와 빌드 복사 설정에 연결돼 있으며 C++ 빌드와 실제 장면 검증은 사용자 확인 단계다.
+이 문서는 게임 코드에 연결한 모델, 좌표와 피벗 기준을 정리한다. 플레이어 상세 모델, 라프도니아 v003, 전투 v001을 렌더러와 빌드 복사 설정에 연결했다. C++ 빌드와 실제 장면 검증은 사용자 확인 단계다.
 
 | 적용 범위 | 현재 상태 | 사용할 파일과 데이터 |
 | --- | --- | --- |
-| 플레이어 상세 3D 모델 | 적용 예정. 현재 몸은 코드로 만든 상자형 모델이다. | [player.mesh](../../SimpleGame/Assets/Characters/player.mesh), [텍스처 GLB 원본](../Characters/player_hunyuan/uv_rebuild_v012/character.glb), [리그·걷기·달리기 원본](../Characters/player_hunyuan/rig_v005/README.md) |
-| 도시·미궁 NPC | 적용 예정. 조립식 파츠 87개와 남녀 조합이 준비됐다. | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da`, [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
-| 도시 건물·소품과 자연물 | 적용 예정. 건물·모듈·소품 32개와 자연물 14개가 준비됐다. | 라프도니아 v003 [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
+| 플레이어 상세 3D 모델 | PLY2 몸체·텍스처를 기존 리그에 연결했다. | [player.mesh](../../SimpleGame/Assets/Characters/player.mesh), [텍스처 GLB 원본](../Characters/player_hunyuan/uv_rebuild_v012/character.glb), [리그·걷기·달리기 원본](../Characters/player_hunyuan/rig_v005/README.md) |
+| 도시·미궁 NPC | 파츠와 남녀·직업 레시피를 게임에서 조합한다. | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da`, [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
+| 도시 건물·소품과 자연물 | 기존 배치를 사용하는 위치에 v003 외형을 연결했다. | 라프도니아 v003 [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
 | 미궁 몬스터 4종, 무기·방패 7종 | 게임 코드 연결 완료. | [전투 모델 v001](combat_lowpoly/v001/README.md) · 제작 커밋 `0fe3709d`, [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
 
 각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
@@ -20,7 +20,7 @@
 
 ## 플레이어 상세 3D 모델
 
-- [`PreparePlayerModel`](../../SimpleGame/PrototypePlayerModel.cpp)에서 현재 몸 지오메트리를 `BoxPlayerModel::Vertices()`로 만들고 흰색 텍스처 한 장을 사용한다. 교체 대상은 이 몸이다. 이미 실행 파일 옆에 복사하도록 설정된 [`player.mesh`](../../SimpleGame/Assets/Characters/player.mesh)의 `PLY2` 메시와 RGBA 텍스처를 읽어 연결한다. [플레이어 제작·런타임 기록](../../SimpleGame/Assets/Characters/README.md)의 상세 몸체 항목에 포맷과 재생성 방법이 있다.
+- [`PreparePlayerModel`](../../SimpleGame/PrototypePlayerModel.cpp)이 [`player.mesh`](../../SimpleGame/Assets/Characters/player.mesh)의 `PLY2` 메시와 RGBA 텍스처를 읽는다. 본과 가중치 검사를 통과한 몸체를 기존 애니메이션에 연결하고, 파일이 없거나 호환되지 않으면 `BoxPlayerModel::Vertices()`로 대체한다. [플레이어 제작·런타임 기록](../../SimpleGame/Assets/Characters/README.md)에 포맷과 재생성 방법이 있다.
 - `player.mesh`는 +Y 위·+Z 정면에 발이 원점인 **단위 키** 모델이다. 기존 플레이어 렌더에서 2.10m를 한 번 적용한다. 메시의 11개 본 테이블을 현재 `player.walk`, `player.run`, `player.attack`과 대조하고, 본 순서·가중치·UV를 보존한다.
 - 기존 손 장착과 애니메이션을 이어 쓸 수 있는지 확인한다. 도끼 등 주무기는 오른손, 방패는 왼손이다. 몸 텍스처를 장착 무기 쪽에 공유하지 않도록 몸과 무기의 텍스처 경로를 확인한다. 메시 로드에 실패하면 기존 상자형 외형으로 표시한다.
 - 대기, 걷기, 달리기, 좌·우 공격, 방패 착용, 피격·수면에서 발이 바닥에 닿고 무기가 손에 붙는지 확인한다. 플레이어 충돌, 공격 판정, 장비 크기는 기존 값을 유지한다.
@@ -74,6 +74,12 @@
 - 일반 건물에는 목재 널 지붕을 적용한다. [신전](../../SimpleGame/PrototypeTempleBlock.cpp)과 [마탑](../../SimpleGame/PrototypeMageTowerBlock.cpp)은 각 시설의 전용 석조 모델을 해당 블록에 연결한다. 완성 건물의 기존 지붕·간판·차양이 새 메시와 겹치지 않는지 확인하고, 문과 상호작용 위치를 유지한다.
 - 자연물 14개는 `Rock01~03`, `GrassClump01~02`, `Shrub01~02`, 나무 5종, `CropPatch`, `Hedge`다. 도시 나무 생성은 [`PrototypeWorld::Tree`](../../SimpleGame/PrototypeWorld.cpp), 신전 정형수는 [신전 블록](../../SimpleGame/PrototypeTempleBlock.cpp), 미궁 장식 바위는 [`BuildCaveChunk`](../../SimpleGame/PrototypeCrystalCave.cpp)가 확인 지점이다. 실제 사용하는 장면의 배치 위치·높이·밀도를 따라 연결하고, 지형·미궁 통로와 자원이나 충돌 판정은 기존 값을 유지한다.
 - 소품은 기존 배치와 동일한 발밑 기준으로 우물·벤치·상자·수레 등을 대응시킨다. `environment_library.glb` 또는 개별 GLB 중 하나를 사용하고, 새 배치가 필요한 자연물·소품은 기존 장면의 동선을 확인한다.
+
+### 플레이어·라프도니아 적용 확인
+
+- [변환 도구](../../Tools/Blender/prepare_rafdonia_models.py)가 개별 GLB에서 환경 모델 46개와 NPC 파츠 87개를 읽고, 상의·하의는 여성 체형의 변형까지 구운다. [런타임 매니페스트](../../SimpleGame/Assets/Rafdonia/v003/manifest.json)에 원본과 변환 결과의 해시를 남긴다. `python Tools/Blender/prepare_rafdonia_models.py --check`로 다시 검증할 수 있다.
+- 빌드는 `Assets/Rafdonia/v003/geometry.pack`을 실행 파일 옆에 복사한다. 파츠·환경 메시를 공유하고, 화면에 보이는 NPC의 조합과 자세를 캐시한다. 일반 건물, 신전, 마탑에는 완성된 외형을 쓰므로 별도의 지붕·문·창문 모듈을 한 번 더 얹지 않는다. 이동과 상호작용은 기존 장애물과 출입구를 기준으로 한다.
+- 새 빌드에서 콘솔의 `[PLAYER] Loaded PLY2 body`와 `[RAFDONIA] Loaded v003 geometry`를 확인한다. 대기·걷기·달리기·공격에서 손과 발을 확인하고, 5·7구역의 상점·길드·여관·신전·마탑에서 문과 NPC의 상호작용 위치를 살핀다. 미궁에서는 탐험가의 이동·수면·사망 자세와 암석을 확인한다.
 
 ## 다음 채팅에 붙여넣을 요청 예시
 

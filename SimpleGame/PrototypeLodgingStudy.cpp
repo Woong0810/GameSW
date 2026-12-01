@@ -119,11 +119,13 @@ void PrototypeWorld::BuildLodgingBlock()
 
     for (float x : {85.f, 93.f})
     {
-        Box({x, 0, -19}, .6f, 2.4f, .5f, wood);
+        if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{x,0,-19},{2.4f,.5f,.6f},Pi/2))
+            Box({x, 0, -19}, .6f, 2.4f, .5f, wood);
         Block({x, 0, -19}, .6f, 2.4f, .5f);
     }
 
-    Box({86, 0, 27}, 1, 1, .8f, wood);
+    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Crate,{86,0,27},{1,.8f,1}))
+        Box({86, 0, 27}, 1, 1, .8f, wood);
     Block({86, 0, 27}, 1, 1, .8f);
     RegisterFadeBuilding(furniture);
 

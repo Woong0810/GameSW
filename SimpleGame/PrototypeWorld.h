@@ -281,7 +281,8 @@ private:
     void GuildBranchSign(V base, float angle = 0);
     bool m_lodgingStudy = false;
     void StationCarriage(V base, bool noble, float angle);
-    void StationAttendant(V base, float angle, bool seated = false);
+    void StationAttendant(V base, float angle, bool seated = false,
+                          RafdoniaModels::LegacyNpc visualOccupation = RafdoniaModels::LegacyNpc::Guard);
     void PaveStudy(float x, float z, float width, float depth, float y, Color color, bool walkable = true);
     void MarketLamp(V base);
     std::vector<V> m_marketLamps;
@@ -893,6 +894,11 @@ private:
     void StreetBuilding(V center, int side, int variant, float angle = 0, V stretch = {1, 1, 1},
                         BuildingUse use = BuildingUse::Unassigned);
     void PlaceBuilding(const BuildingPlacement &placement);
+    bool DrawRafdoniaBuilding(const BuildingPlacement &placement, float opacity);
+    void DrawRafdoniaGeometry(RafdoniaModels::Environment id, const RafdoniaAsset &asset,
+                               const BuildingPlacement &placement, float opacity);
+    bool PlaceRafdoniaProp(RafdoniaModels::Environment asset, V base, V size, float angle = 0,
+                           Color light = {1, 1, 1, 1});
     void SetBuildingServicePlaza(V center, float width, float depth);
     void FinishBuildingAttachments();
     void AddShopfrontDetails(const BuildingPlacement &placement, unsigned seed);

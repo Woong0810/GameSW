@@ -22,8 +22,7 @@ bool PrototypeRenderer::PreparePlayerModel()
     const DWORD length = GetModuleFileNameW(nullptr, module, 32768);
     if (!length || length >= 32768) return false;
     const auto path = std::filesystem::path(module).parent_path() / L"Assets/Characters";
-    // Read only the clip's rig table, then generate a compact box body. The
-    // detailed player.mesh and its texture are no longer loaded for gameplay.
+    // The existing clip rig stays authoritative for pose sampling and equipment sockets.
     std::ifstream animation(path / L"player.walk", std::ios::binary);
     char magic[4] = {};
     uint32_t bones = 0, samples = 0;
@@ -71,8 +70,67 @@ bool PrototypeRenderer::PreparePlayerModel()
         std::cerr << "[PLAYER] Missing/invalid player.attack; attacks disabled.\n";
     }
 
-    const size_t stride = 17;
-    const auto vertices = BoxPlayerModel::Vertices();
+    constexpr size_t stride = 17;
+    std::vector<float> vertices;
+    std::vector<unsigned char> pixels;
+    uint32_t width = 0, height = 0;
+    const auto loadBody = [&] {
+        std::ifstream mesh(path / L"player.mesh", std::ios::binary | std::ios::ate);
+        const auto bytes = mesh.tellg();
+        mesh.seekg(0);
+        char tag[4]{};
+        uint32_t count = 0, meshBones = 0;
+        mesh.read(tag, 4);
+        mesh.read(reinterpret_cast<char *>(&count), 4);
+        mesh.read(reinterpret_cast<char *>(&width), 4);
+        mesh.read(reinterpret_cast<char *>(&height), 4);
+        mesh.read(reinterpret_cast<char *>(&meshBones), 4);
+        if (!mesh || std::memcmp(tag, "PLY2", 4) || meshBones != bones ||
+            count == 0 || count % 3 != 0 || count > 150000 ||
+            width == 0 || height == 0 || width > 4096 || height > 4096)
+            return false;
+        const size_t vertexBytes = static_cast<size_t>(count) * stride * sizeof(float);
+        const size_t pixelBytes = static_cast<size_t>(width) * height * 4;
+        if (bytes != static_cast<std::streamoff>(20 + meshBones * 16 + vertexBytes + pixelBytes))
+            return false;
+        for (const auto &bone : m_playerBones)
+        {
+            int32_t parent = -1;
+            std::array<float, 3> pivot{};
+            mesh.read(reinterpret_cast<char *>(&parent), 4);
+            mesh.read(reinterpret_cast<char *>(pivot.data()), 12);
+            if (!mesh || parent != bone.parent || pivot != std::array<float,3>{bone.x, bone.y, bone.z})
+                return false;
+        }
+        vertices.resize(static_cast<size_t>(count) * stride);
+        pixels.resize(pixelBytes);
+        mesh.read(reinterpret_cast<char *>(vertices.data()), static_cast<std::streamsize>(vertexBytes));
+        mesh.read(reinterpret_cast<char *>(pixels.data()), static_cast<std::streamsize>(pixelBytes));
+        if (!mesh || !std::all_of(vertices.begin(), vertices.end(), [](float v) { return std::isfinite(v); }))
+            return false;
+        for (size_t first = 0; first < vertices.size(); first += stride)
+        {
+            float sum = 0;
+            for (size_t i = 0; i < 4; ++i)
+            {
+                const float joint = vertices[first + 9 + i], weight = vertices[first + 13 + i];
+                if (joint < 0 || joint >= static_cast<float>(bones) || joint != std::floor(joint) || weight < 0 || weight > 1)
+                    return false;
+                sum += weight;
+            }
+            if (std::abs(sum - 1) > .001f)
+                return false;
+        }
+        return true;
+    };
+    const bool detailed = loadBody();
+    if (!detailed)
+    {
+        vertices = BoxPlayerModel::Vertices();
+        pixels = {255, 255, 255, 255};
+        width = height = 1;
+        std::cerr << "[PLAYER] Missing/invalid PLY2 body; using the existing skinned box body.\n";
+    }
 
     glGenVertexArrays(1, &m_playerVao);
     glGenBuffers(1, &m_playerVbo);
@@ -94,15 +152,15 @@ bool PrototypeRenderer::PreparePlayerModel()
     glGenTextures(1, &m_playerTexture);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, m_playerTexture);
-    // White texel keeps the existing tint/shader contract; cuboid colours are vertex data.
-    constexpr std::array<unsigned char, 4> white{255, 255, 255, 255};
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(width), static_cast<GLsizei>(height),
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, detailed ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    if (detailed) glGenerateMipmap(GL_TEXTURE_2D);
     m_playerVertices = static_cast<GLsizei>(vertices.size() / stride);
-    std::cout << "[PLAYER] Generated box body: " << m_playerVertices/3
+    std::cout << "[PLAYER] " << (detailed ? "Loaded PLY2 body: " : "Generated box body: ") << m_playerVertices/3
               << " triangles, one draw call, existing Walk/Run/Attack rig.\n";
     return true;
 }

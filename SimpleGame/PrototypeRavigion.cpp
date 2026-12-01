@@ -58,8 +58,11 @@ void PrototypeWorld::BuildRavigionPlaza()
         for (float z : {-12.f, 12.f})
         {
             ActorScope bench(*this, "Expedition waiting bench");
-            Box({x, .45f, z}, 4, .6f, .15f, wood);
-            Box({x, .6f, z + .25f}, 4, .15f, .55f, wood);
+            if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{x,0,z},{4,1.15f,.8f}))
+            {
+                Box({x, .45f, z}, 4, .6f, .15f, wood);
+                Box({x, .6f, z + .25f}, 4, .15f, .55f, wood);
+            }
             Block({x, 0, z}, 4, .8f, 1.15f);
         }
 

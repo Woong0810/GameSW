@@ -180,6 +180,7 @@
     <ClInclude Include="ShieldDefense.h" />
     <ClInclude Include="PrototypeGearModel.h" />
     <ClInclude Include="CombatModels.h" />
+    <ClInclude Include="RafdoniaModels.generated.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />
     <ClInclude Include="MonsterAttack.h" />
@@ -280,6 +281,7 @@
     <ClCompile Include="PrototypeShield.cpp" />
     <ClCompile Include="PrototypeEquipment.cpp" />
     <ClCompile Include="PrototypeCombatModels.cpp" />
+    <ClCompile Include="PrototypeRafdoniaModels.cpp" />
     <ClCompile Include="PrototypeHud.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -301,6 +303,7 @@
     <None Include="Assets\UI\runtime\*.png" />
     <None Include="Assets\UI\runtime\manifest.json" />
     <None Include="Assets\Combat\v001\*.mesh" />
+    <None Include="Assets\Rafdonia\v003\geometry.pack" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
@@ -323,6 +326,7 @@
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
       <PrototypeCombat Include="$(ProjectDir)Assets\Combat\v001\*.mesh" />
+      <PrototypeRafdonia Include="$(ProjectDir)Assets\Rafdonia\v003\geometry.pack" />
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
       <PrototypeUiRuntime Include="$(ProjectDir)Assets\UI\runtime\*.png;$(ProjectDir)Assets\UI\runtime\manifest.json" />
       <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
@@ -342,6 +346,8 @@
     <Copy SourceFiles="@(PrototypeEquipment)" DestinationFolder="$(OutDir)Assets\Equipment" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Combat\v001" />
     <Copy SourceFiles="@(PrototypeCombat)" DestinationFolder="$(OutDir)Assets\Combat\v001" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\Rafdonia\v003" />
+    <Copy SourceFiles="@(PrototypeRafdonia)" DestinationFolder="$(OutDir)Assets\Rafdonia\v003" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeShaders)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Environment" />

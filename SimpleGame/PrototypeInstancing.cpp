@@ -140,10 +140,17 @@ bool PrototypeRenderer::PrepareBuildingModel(size_t modelId, const BuildingMesh 
 
 bool PrototypeRenderer::QueueBuildingInstance(const BuildingPlacement &placement, float opacity)
 {
+    return QueueBuildingMesh(PrototypeBuildingLibrary::ModelIndex(placement.model), placement, opacity);
+}
+
+bool PrototypeRenderer::QueueBuildingMesh(size_t modelId, const BuildingPlacement &placement, float opacity)
+{
     if (!m_buildingInstancingEnabled || !m_buildingInstancingSupported || opacity < .999f)
         return false;
 
-    auto &model = m_buildingMeshes[PrototypeBuildingLibrary::ModelIndex(placement.model)];
+    if (modelId >= m_buildingMeshes.size())
+        return false;
+    auto &model = m_buildingMeshes[modelId];
 
     if (model.failed || !model.vertexCount)
         return false;

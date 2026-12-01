@@ -121,6 +121,11 @@ void PrototypeWorld::House(V p, float w, float d, float h, Color roof, float ang
     ActorScope actor(*this, "House", false);
     ++m_houses;
     Block(p, w, d, h, angle);
+    using Environment = RafdoniaModels::Environment;
+    const auto estate = condition >= 1.1f && w >= 20 ? Environment::NobleHouse :
+        DistrictAt(p.x,p.z) == 5 && h <= 7 ? Environment::FarmHouse : Environment::None;
+    if (PlaceRafdoniaProp(estate,p,{w,h+w*.58f,d},angle))
+        return;
     const Color facade = Tint(Stone, condition * (.85f + (Hash(m_houses) % 17) * .008f));
     Box(p, w, d, h, facade, angle);
     const auto at = [&](float x, float y, float z) -> V {
@@ -174,6 +179,12 @@ void PrototypeWorld::Tree(V p, float h)
 {
     ActorScope actor(*this, "Tree", false);
     Block(p, .65f, .65f, h * .4f);
+    using Environment = RafdoniaModels::Environment;
+    constexpr Environment trees[] = {Environment::TreeBroadleaf,Environment::TreePine,
+                                     Environment::TreeBare,Environment::TreeOrchard};
+    const unsigned choice = Hash(static_cast<int>(p.x)*131 + static_cast<int>(p.z));
+    if (PlaceRafdoniaProp(trees[choice%std::size(trees)],p,{h*.60f,h*1.05f,h*.60f}))
+        return;
     Box(p, .65f, .65f, h * .4f, {.30f, .24f, .16f, 1});
     Cylinder({p.x, p.y + h * .2f, p.z}, h * .3f, h * .65f, Green, 7, 0);
     Cylinder({p.x, p.y + h * .5f, p.z}, h * .22f, h * .55f, Tint(Green, 1.15f), 7, 0);
