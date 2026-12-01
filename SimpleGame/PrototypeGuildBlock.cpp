@@ -35,6 +35,11 @@ void PrototypeWorld::BuildGuildBlock()
     // Flat threshold: the study's walking surface has no stairs or interior navigation.
     PaveStudy(66, -74.2f, 20, 3.6f, .033f, {.56f, .54f, .47f, 1});
 
+    // Shared by the fallback facade and the courtyard notice boards.
+    const auto panel = [&](float x, float y, float z, float w, float h, Color color) {
+        Quad({x - w / 2, y, z}, {x + w / 2, y, z}, {x + w / 2, y + h, z}, {x - w / 2, y + h, z}, color, false);
+    };
+
     const size_t hallBegin = m_faces.size();
     ++m_houses;
     Block({66, 0, -86}, 30.2f, 20.2f, 21.2f);
@@ -61,11 +66,6 @@ void PrototypeWorld::BuildGuildBlock()
         for (float x : {50.9f, 81.1f})
             Tri({x, 14, -96.3f}, {x, 21, -86}, {x, 14, -75.7f}, stone, false);
         Box({66, 20.96f, -86}, 31.2f, .22f, .18f, wood);
-
-        // Flat facade panels replace individual stone blocks and window frames.
-        const auto panel = [&](float x, float y, float z, float w, float h, Color color) {
-            Quad({x - w / 2, y, z}, {x + w / 2, y, z}, {x + w / 2, y + h, z}, {x - w / 2, y + h, z}, color, false);
-        };
 
         for (int back = 0; back < 2; ++back)
             for (int floor = 0; floor < 3; ++floor)

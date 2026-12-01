@@ -35,7 +35,7 @@ Environment Exterior(const BuildingPlacement &p)
     case BuildingUse::GuildWing: case BuildingUse::GuildBranch: return Environment::BranchGuild;
     case BuildingUse::Administration: return Environment::Administration;
     case BuildingUse::Exchange: return Environment::Exchange;
-    case BuildingUse::Warehouse: case BuildingUse::Wholesale: case BuildingUse::Logistics: return Environment::Warehouse;
+    case BuildingUse::Warehouse: case BuildingUse::Wholesale: return Environment::Warehouse;
     default:
         constexpr Environment houses[] = {Environment::HouseNarrow, Environment::HouseWorn, Environment::HouseTall};
         return houses[(std::clamp)(p.model.variant,0,2)];
