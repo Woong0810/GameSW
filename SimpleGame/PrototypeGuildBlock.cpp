@@ -136,25 +136,30 @@ void PrototypeWorld::BuildGuildBlock()
     StreetBuilding({46, 0, -56}, -1, 0);
     StreetBuilding({86, 0, -56}, 1, 1);
 
+    using Asset = RemainingModels::Asset;
     // Notice boards represent guild information points visually; no interaction yet.
     for (float x : {55.f, 77.f})
     {
         const size_t begin = m_faces.size();
 
-        for (float dx : {-1.3f, 1.3f})
-            Box({x + dx, 0, -59}, .14f, .18f, 2.4f, wood);
-        Box({x, 1.05f, -59}, 3, .24f, 1.4f, wood);
-        Block({x, 0, -59}, 3, .3f, 2.45f);
+        if (!PlaceRemainingBoard(Asset::guild_board,Asset::board_face_guild,{x,0,-59},{1,1,1},{0,1.05f,.1296f}))
+        {
+            for (float dx : {-1.3f, 1.3f})
+                Box({x + dx, 0, -59}, .14f, .18f, 2.4f, wood);
+            Box({x, 1.05f, -59}, 3, .24f, 1.4f, wood);
 
-        for (float dx : {-.8f, 0.f, .8f})
-            panel(x + dx, 1.3f, -58.85f, .55f, .9f, {.67f, .62f, .48f, 1});
+            for (float dx : {-.8f, 0.f, .8f})
+                panel(x + dx, 1.3f, -58.85f, .55f, .9f, {.67f, .62f, .48f, 1});
+        }
+        Block({x, 0, -59}, 3, .3f, 2.45f);
         RegisterFadeBuilding(begin);
     }
 
     for (float x : {55.f, 77.f})
     {
         const size_t begin = m_faces.size();
-        Box({x, 0, -67}, .75f, 3, .5f, wood);
+        if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{x,0,-67},{3,.5f,.75f},1.5707963f))
+            Box({x, 0, -67}, .75f, 3, .5f, wood);
         Block({x, 0, -67}, .75f, 3, .5f);
         RegisterFadeBuilding(begin);
     }

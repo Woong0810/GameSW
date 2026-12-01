@@ -6,6 +6,7 @@
 #include "PlayerStats.h"
 #include "CombatModels.h"
 #include "RafdoniaModels.generated.h"
+#include "RemainingModels.generated.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -30,7 +31,8 @@ inline constexpr size_t SharedMageTowerModelBegin = SharedTempleModelBegin + 2;
 inline constexpr size_t SharedModelCount = SharedMageTowerModelBegin + 2; // Preserve existing cached indices.
 inline constexpr size_t RafdoniaEnvironmentBegin = SharedModelCount;
 inline constexpr size_t RafdoniaNpcBegin = RafdoniaEnvironmentBegin + static_cast<size_t>(RafdoniaModels::Environment::Count);
-inline constexpr size_t RenderModelCount = RafdoniaNpcBegin + std::size(RafdoniaModels::Recipes) * 16;
+inline constexpr size_t RemainingModelBegin = RafdoniaNpcBegin + std::size(RafdoniaModels::Recipes) * 16;
+inline constexpr size_t RenderModelCount = RemainingModelBegin + RemainingModels::Count;
 struct BuildingPlacement;
 
 struct BuildingCamera

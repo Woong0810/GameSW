@@ -7,6 +7,7 @@ void PrototypeWorld::BuildRavigionPlaza()
 {
     ActorScope plaza(*this, "District 7 dimension square", true);
     m_buildingBlock = BuildingBlock::Market;
+    using Asset = RemainingModels::Asset;
     const Color paving = {.42f, .43f, .42f, 1}, border = {.58f, .57f, .51f, 1};
     const Color iron = {.18f, .21f, .22f, 1}, wood = {.31f, .23f, .16f, 1};
 
@@ -17,13 +18,16 @@ void PrototypeWorld::BuildRavigionPlaza()
     // Navigation lanes share the flat square; their surfaces are already paved.
     RoadStrip({{0, 0, -41}, {0, 0, 41}}, 12, .03f, border, false);
     RoadStrip({{-33, 0, 0}, {33, 0, 0}}, 12, .032f, border, false);
-    Cylinder({0, .035f, 0}, 14, .015f, border, 48);
-    Cylinder({0, .055f, 0}, 12.6f, .015f, {.27f, .31f, .33f, 1}, 48);
-    Cylinder({0, .075f, 0}, 10.9f, .015f, paving, 48);
-    for (int i = 0; i < 8; ++i)
+    if (!PlaceRemaining(Asset::city_portal_inlay,{0,.085f,0}))
     {
-        const float a = i * .78539816339f;
-        Box({std::cos(a) * 11.6f, .095f, std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
+        Cylinder({0, .035f, 0}, 14, .015f, border, 48);
+        Cylinder({0, .055f, 0}, 12.6f, .015f, {.27f, .31f, .33f, 1}, 48);
+        Cylinder({0, .075f, 0}, 10.9f, .015f, paving, 48);
+        for (int i = 0; i < 8; ++i)
+        {
+            const float a = i * .78539816339f;
+            Box({std::cos(a) * 11.6f, .095f, std::sin(a) * 11.6f}, .7f, .7f, .02f, {.48f, .55f, .57f, 1}, a);
+        }
     }
     PortalVisual({0, .1f, 0});
     m_portalApproach = {0, .04f, 0};
@@ -33,10 +37,28 @@ void PrototypeWorld::BuildRavigionPlaza()
     {
         ActorScope guard(*this, "Dimension square guard", true);
         StationAttendant({x, 0, 5}, 0);
-        Box({x, .8f, 5}, .8f, .6f, .6f, {.35f, .40f, .44f, 1});
-        Box({x, 1.65f, 5}, .6f, .55f, .35f, {.44f, .47f, .49f, 1});
-        Box({x + .7f, 0, 5}, .08f, .08f, 3, wood);
-        Cylinder({x + .7f, 3, 5}, .15f, .45f, border, 4, 0);
+        if (!m_buildingLibrary.RafdoniaNpc(0,false,static_cast<int>(RafdoniaModels::LegacyNpc::Guard),0,0).mesh)
+        {
+            Box({x, .8f, 5}, .8f, .6f, .6f, {.35f, .40f, .44f, 1});
+            Box({x, 1.65f, 5}, .6f, .55f, .35f, {.44f, .47f, .49f, 1});
+        }
+        const auto &spear = m_renderer.CombatMesh(CombatModels::Spear);
+        if (spear.empty())
+        {
+            Box({x + .7f, 0, 5}, .08f, .08f, 3, wood);
+            Cylinder({x + .7f, 3, 5}, .15f, .45f, border, 4, 0);
+        }
+        else
+        {
+            const auto at = [x](const auto &v) -> V {
+                return {x + .425f + v.position[0], .93f + v.position[1] * 1.55f, 5.045f + v.position[2]};
+            };
+            for (size_t i = 0; i < spear.size(); i += 3)
+            {
+                const auto &c = spear[i].color;
+                Tri(at(spear[i]),at(spear[i+1]),at(spear[i+2]),{c[0],c[1],c[2],c[3]},false);
+            }
+        }
         Block({x, 0, 5}, 1.7f, .8f, 3.5f);
         AddLandmark({{x, 2.6f, 5}, L"차원광장 경비병"});
     }
@@ -69,12 +91,14 @@ void PrototypeWorld::BuildRavigionPlaza()
     for (float x : {-22.f, 22.f})
     {
         ActorScope notice(*this, "Expedition notice board");
+        const bool imported = PlaceRemainingBoard(Asset::notice_stand,
+            x < 0 ? Asset::board_face_party : Asset::board_face_cave,{x,0,35},{1,1,1},{0,1.1f,.0972f});
         for (float side : {-1.4f, 1.4f})
         {
-            Box({x + side, 0, 35}, .18f, .18f, 2.5f, iron);
+            if (!imported) Box({x + side, 0, 35}, .18f, .18f, 2.5f, iron);
             Block({x + side, 0, 35}, .25f, .25f, 2.5f);
         }
-        Box({x, 1.1f, 35}, 3.2f, .18f, 1.3f, wood);
+        if (!imported) Box({x, 1.1f, 35}, 3.2f, .18f, 1.3f, wood);
         Block({x, 0, 35}, 3.2f, .3f, 2.4f);
     }
     AddLandmark({{-22, 3, 35}, L"파티 모집 게시판"});

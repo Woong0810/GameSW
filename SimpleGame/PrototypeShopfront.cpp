@@ -33,25 +33,35 @@ void PrototypeWorld::AddShopfrontDetails(const BuildingPlacement &placement, uns
         Quad(at(1.95f, 2.63f, -1.05f), at(3.9f, 2.63f, -1.05f), at(3.9f, 2.8f, -1.05f), at(1.95f, 2.8f, -1.05f),
              cloth, false);
     }
-    box(2.9f, .68f, -.64f, 1.75f, .88f, .13f, edge);
-
-    for (float u : {2.2f, 3.6f})
-        box(u, 0, -.64f, .12f, .65f, .68f, wood);
+    using Asset = RemainingModels::Asset;
+    const float frontAngle = placement.angle + static_cast<float>(placement.model.side) * 1.5707963f;
+    const V furnitureScale{placement.scale.z,placement.scale.y,placement.scale.x};
+    const bool detailed = PlaceRemaining(Asset::shop_display_table,at(2.9f,0,-.64f),furnitureScale,frontAngle);
+    if (!detailed)
+    {
+        box(2.9f, .68f, -.64f, 1.75f, .88f, .13f, edge);
+        for (float u : {2.2f, 3.6f})
+            box(u, 0, -.64f, .12f, .65f, .68f, wood);
+    }
     Block(at(2.9f, 0, -.64f), .88f * placement.scale.x, 1.75f * placement.scale.z, 1.1f * placement.scale.y,
           placement.angle);
 
-    // Three coarse merchandise bundles, not individual high-detail items.
+    constexpr Asset produce[] = {Asset::produce_bread,Asset::produce_herbs,Asset::produce_apples};
     const Color goods = seed % 3 == 0   ? Color{.54f, .41f, .24f, 1}
                         : seed % 3 == 1 ? Color{.34f, .40f, .25f, 1}
                                         : Color{.49f, .30f, .24f, 1};
 
-    for (float u : {2.3f, 2.9f, 3.5f})
-        box(u, .81f, -.64f, .42f, .5f, .23f, goods);
-    box(-2.8f, 0, -.6f, 1.05f, .7f, .63f, wood);
-    box(-2.8f, .63f, -.6f, 1.1f, .73f, .08f, edge);
-
-    for (float u : {-3.18f, -2.42f})
-        box(u, .05f, -.965f, .07f, .02f, .53f, edge);
+    if (!detailed || !PlaceRemaining(produce[seed % std::size(produce)],at(2.9f,.81f,-.64f),
+        {furnitureScale.x*1.65f,furnitureScale.y*.72f,furnitureScale.z*.48f},frontAngle))
+        for (float u : {2.3f, 2.9f, 3.5f})
+            box(u, .81f, -.64f, .42f, .5f, .23f, goods);
+    if (!PlaceRemaining(Asset::shop_display_chest,at(-2.8f,0,-.6f),furnitureScale,frontAngle))
+    {
+        box(-2.8f, 0, -.6f, 1.05f, .7f, .63f, wood);
+        box(-2.8f, .63f, -.6f, 1.1f, .73f, .08f, edge);
+        for (float u : {-3.18f, -2.42f})
+            box(u, .05f, -.965f, .07f, .02f, .53f, edge);
+    }
     Block(at(-2.8f, 0, -.6f), .73f * placement.scale.x, 1.1f * placement.scale.z, .71f * placement.scale.y,
           placement.angle);
 

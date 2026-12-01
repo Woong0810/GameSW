@@ -337,8 +337,9 @@ void PrototypeWorld::SyncActors()
             instance.placement.angle += transform.yaw - binding.authored.yaw;
             auto &scale = instance.placement.scale;
             scale = {scale.x * ratio, scale.y * ratio, scale.z * ratio};
-            const auto &mesh = m_buildingLibrary.Get(instance.placement.model);
             const auto &placement = instance.placement;
+            const auto *supplemental = m_buildingLibrary.RemainingVisual(placement.remainingAsset);
+            const auto &mesh = supplemental ? supplemental->mesh : m_buildingLibrary.Get(placement.model);
             const float c = std::cos(placement.angle), s = std::sin(placement.angle);
 
             for (size_t f = 0; f < mesh.faces.size(); ++f)

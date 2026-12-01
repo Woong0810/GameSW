@@ -70,91 +70,103 @@ void PrototypeWorld::StationCarriage(V p, bool noble, float angle)
     const Color wood = {.39f, .27f, .17f, 1}, iron = {.17f, .18f, .17f, 1}, trim = {.63f, .49f, .26f, 1};
     const Color body = noble ? Color{.23f, .16f, .19f, 1} : wood;
 
-    // Four open-spoked wheels with low-sided iron rims, rotating about the axle (X).
-    for (int side : {-1, 1})
-        for (float z : {-1.6f, 1.6f})
-        {
-            const float x = side * (half + .18f);
-            const auto ring = [&](float dx, float radius, float a) -> V {
-                return {x + dx, .76f + radius * std::cos(a), z + radius * std::sin(a)};
-            };
+    using Asset = RemainingModels::Asset;
+    const auto carriage = noble ? Asset::carriage_noble : Asset::carriage_ordinary;
+    const bool detailed = m_buildingLibrary.RemainingVisual(carriage) &&
+        m_buildingLibrary.RemainingVisual(Asset::carriage_horse) &&
+        m_buildingLibrary.RemainingVisual(Asset::carriage_harness);
+    if (detailed)
+        PlaceRemainingInstance(carriage,p,{1,1,1},angle);
 
-            for (int i = 0; i < 12; ++i)
-            {
-                const float a = 2 * Pi * i / 12, b = 2 * Pi * (i + 1) / 12;
-
-                for (float dx : {-.09f, .09f})
-                    quad(ring(dx, .72f, a), ring(dx, .72f, b), ring(dx, .54f, b), ring(dx, .54f, a), iron);
-                quad(ring(-.09f, .72f, a), ring(.09f, .72f, a), ring(.09f, .72f, b), ring(-.09f, .72f, b), iron);
-                quad(ring(.09f, .54f, a), ring(-.09f, .54f, a), ring(-.09f, .54f, b), ring(.09f, .54f, b), wood);
-            }
-
-            for (int i = 0; i < 4; ++i)
-            {
-                const float a = Pi * i / 4, dy = .53f * std::cos(a), dz = .53f * std::sin(a);
-                const float ey = -.04f * std::sin(a), ez = .04f * std::cos(a);
-
-                for (float dx : {-.095f, .095f})
-                    quad({x + dx, .76f - dy + ey, z - dz + ez}, {x + dx, .76f + dy + ey, z + dz + ez},
-                         {x + dx, .76f + dy - ey, z + dz - ez}, {x + dx, .76f - dy - ey, z - dz - ez}, wood);
-            }
-
-            box({x, .64f, z}, .30f, .24f, .24f, trim);
-        }
-
-    for (float z : {-1.6f, 1.6f})
-        box({0, .68f, z}, 2 * half + .5f, .18f, .18f, iron);
-    box({0, .85f, -.15f}, half * 2, 4.7f, .24f, wood);
-    box({0, 1.09f, -2.4f}, half * 2, .15f, .8f, body);
-
-    for (int side : {-1, 1})
+    if (!detailed)
     {
-        box({side * half, 1.09f, -.55f}, .12f, 3.6f, .85f, body);
+        // Four open-spoked wheels with low-sided iron rims, rotating about the axle (X).
+        for (int side : {-1, 1})
+            for (float z : {-1.6f, 1.6f})
+            {
+                const float x = side * (half + .18f);
+                const auto ring = [&](float dx, float radius, float a) -> V {
+                    return {x + dx, .76f + radius * std::cos(a), z + radius * std::sin(a)};
+                };
 
-        // The side door and footboard give a readable boarding point.
-        box({side * (half + .2f), .42f, -.2f}, .5f, 1.05f, .12f, wood);
+                for (int i = 0; i < 12; ++i)
+                {
+                    const float a = 2 * Pi * i / 12, b = 2 * Pi * (i + 1) / 12;
+
+                    for (float dx : {-.09f, .09f})
+                        quad(ring(dx, .72f, a), ring(dx, .72f, b), ring(dx, .54f, b), ring(dx, .54f, a), iron);
+                    quad(ring(-.09f, .72f, a), ring(.09f, .72f, a), ring(.09f, .72f, b), ring(-.09f, .72f, b), iron);
+                    quad(ring(.09f, .54f, a), ring(-.09f, .54f, a), ring(-.09f, .54f, b), ring(.09f, .54f, b), wood);
+                }
+
+                for (int i = 0; i < 4; ++i)
+                {
+                    const float a = Pi * i / 4, dy = .53f * std::cos(a), dz = .53f * std::sin(a);
+                    const float ey = -.04f * std::sin(a), ez = .04f * std::cos(a);
+
+                    for (float dx : {-.095f, .095f})
+                        quad({x + dx, .76f - dy + ey, z - dz + ez}, {x + dx, .76f + dy + ey, z + dz + ez},
+                             {x + dx, .76f + dy - ey, z + dz - ez}, {x + dx, .76f - dy - ey, z - dz - ez}, wood);
+                }
+
+                box({x, .64f, z}, .30f, .24f, .24f, trim);
+            }
+
+        for (float z : {-1.6f, 1.6f})
+            box({0, .68f, z}, 2 * half + .5f, .18f, .18f, iron);
+        box({0, .85f, -.15f}, half * 2, 4.7f, .24f, wood);
+        box({0, 1.09f, -2.4f}, half * 2, .15f, .8f, body);
+
+        for (int side : {-1, 1})
+        {
+            box({side * half, 1.09f, -.55f}, .12f, 3.6f, .85f, body);
+
+            // The side door and footboard give a readable boarding point.
+            box({side * (half + .2f), .42f, -.2f}, .5f, 1.05f, .12f, wood);
+
+            if (noble)
+            {
+                box({side * half, 1.94f, -.55f}, .12f, 3.6f, .85f, body);
+
+                for (float z : {-1.65f, .55f})
+                    quad({side * (half + .067f), 2, z - .36f}, {side * (half + .067f), 2.63f, z - .36f},
+                         {side * (half + .067f), 2.63f, z + .36f}, {side * (half + .067f), 2, z + .36f},
+                         {.13f, .18f, .19f, 1});
+                box({side * (half + .08f), 1.12f, -.55f}, .04f, 3.6f, .09f, trim);
+                quad({side * (half + .08f), 1.5f, -.55f}, {side * (half + .08f), 1.85f, -.25f},
+                     {side * (half + .08f), 2.2f, -.55f}, {side * (half + .08f), 1.85f, -.85f}, trim);
+            }
+            else
+            {
+                box({side * .72f, 1.1f, -.55f}, .48f, 3.1f, .40f, wood);
+
+                for (float z : {-2.3f, 1.2f})
+                    box({side * half, 1.94f, z}, .09f, .09f, .81f, wood);
+            }
+
+            // Two thin shafts; the horse stands between them.
+            box({side * .62f, 1.1f, 3.5f}, .09f, 4.3f, .09f, wood);
+        }
 
         if (noble)
         {
-            box({side * half, 1.94f, -.55f}, .12f, 3.6f, .85f, body);
-
-            for (float z : {-1.65f, .55f})
-                quad({side * (half + .067f), 2, z - .36f}, {side * (half + .067f), 2.63f, z - .36f},
-                     {side * (half + .067f), 2.63f, z + .36f}, {side * (half + .067f), 2, z + .36f},
-                     {.13f, .18f, .19f, 1});
-            box({side * (half + .08f), 1.12f, -.55f}, .04f, 3.6f, .09f, trim);
-            quad({side * (half + .08f), 1.5f, -.55f}, {side * (half + .08f), 1.85f, -.25f},
-                 {side * (half + .08f), 2.2f, -.55f}, {side * (half + .08f), 1.85f, -.85f}, trim);
+            box({0, 1.1f, 1.25f}, half * 2, .12f, 1.68f, body);
+            box({0, 1.89f, -2.4f}, half * 2, .15f, .9f, body);
+            box({0, 2.79f, -.55f}, half * 2 + .2f, 3.95f, .20f, iron);
+            box({0, 2.99f, -.55f}, half * 2 - .3f, 3.45f, .17f, body);
         }
         else
         {
-            box({side * .72f, 1.1f, -.55f}, .48f, 3.1f, .40f, wood);
-
-            for (float z : {-2.3f, 1.2f})
-                box({side * half, 1.94f, z}, .09f, .09f, .81f, wood);
+            const Color canvas = {.51f, .46f, .35f, 1};
+            quad({-half - .12f, 2.7f, -2.5f}, {-half - .12f, 2.7f, 1.35f}, {0, 3.05f, 1.35f}, {0, 3.05f, -2.5f}, canvas);
+            quad({0, 3.05f, -2.5f}, {0, 3.05f, 1.35f}, {half + .12f, 2.7f, 1.35f}, {half + .12f, 2.7f, -2.5f}, canvas);
         }
 
-        // Two thin shafts; the horse stands between them.
-        box({side * .62f, 1.1f, 3.5f}, .09f, 4.3f, .09f, wood);
+        box({0, 1.1f, 1.82f}, 1.7f, .62f, .38f, wood);
+        box({0, 1.48f, 1.57f}, 1.7f, .1f, .48f, wood);
     }
-
-    if (noble)
-    {
-        box({0, 1.1f, 1.25f}, half * 2, .12f, 1.68f, body);
-        box({0, 1.89f, -2.4f}, half * 2, .15f, .9f, body);
-        box({0, 2.79f, -.55f}, half * 2 + .2f, 3.95f, .20f, iron);
-        box({0, 2.99f, -.55f}, half * 2 - .3f, 3.45f, .17f, body);
-    }
-    else
-    {
-        const Color canvas = {.51f, .46f, .35f, 1};
-        quad({-half - .12f, 2.7f, -2.5f}, {-half - .12f, 2.7f, 1.35f}, {0, 3.05f, 1.35f}, {0, 3.05f, -2.5f}, canvas);
-        quad({0, 3.05f, -2.5f}, {0, 3.05f, 1.35f}, {half + .12f, 2.7f, 1.35f}, {half + .12f, 2.7f, -2.5f}, canvas);
-    }
-
-    box({0, 1.1f, 1.82f}, 1.7f, .62f, .38f, wood);
-    box({0, 1.48f, 1.57f}, 1.7f, .1f, .48f, wood);
-    StationAttendant(at(0, .94f, 2.05f), angle, true);
+    // The seated pose puts the hips about .44 m above its origin.
+    StationAttendant(detailed ? at(0,1.08f,1.86f) : at(0,.94f,2.05f),angle,true);
     Block(at(0, 0, -.1f), 2 * half + .65f, 5.2f, 3.2f, angle);
     Block(at(0, 0, 3.1f), 1.45f, 1.5f, 1.3f, angle);
 
@@ -164,29 +176,37 @@ void PrototypeWorld::StationCarriage(V p, bool noble, float angle)
     for (int i = 0; i < horses; ++i)
     {
         const float x = noble ? (i == 0 ? -.7f : .7f) : 0;
-        const Color coat = noble ? Color{.36f, .34f, .31f, 1} : Color{.38f, .25f, .17f, 1};
-        box({x, 1.02f, 5.1f}, .64f, 1.75f, .64f, coat);
+        if (detailed)
+        {
+            PlaceRemainingInstance(Asset::carriage_horse,at(x,0,5.35f),{1,1,1},angle);
+            PlaceRemainingInstance(Asset::carriage_harness,at(x,0,5.35f),{1,1,1},angle);
+        }
+        else
+        {
+            const Color coat = noble ? Color{.36f, .34f, .31f, 1} : Color{.38f, .25f, .17f, 1};
+            box({x, 1.02f, 5.1f}, .64f, 1.75f, .64f, coat);
 
-        for (float side : {-.23f, .23f})
-            for (float z : {4.45f, 5.73f})
-            {
-                box({x + side, .13f, z}, .15f, .20f, .98f, coat);
-                box({x + side, .04f, z + .035f}, .19f, .28f, .15f, iron);
-            }
+            for (float side : {-.23f, .23f})
+                for (float z : {4.45f, 5.73f})
+                {
+                    box({x + side, .13f, z}, .15f, .20f, .98f, coat);
+                    box({x + side, .04f, z + .035f}, .19f, .28f, .15f, iron);
+                }
 
-        // Slanted neck silhouette, square muzzle and two ears.
-        for (float side : {-.22f, .22f})
-            quad({x + side, 1.1f, 5.52f}, {x + side, 1.52f, 5.15f}, {x + side, 2.12f, 5.75f}, {x + side, 1.88f, 6.05f},
+            // Slanted neck silhouette, square muzzle and two ears.
+            for (float side : {-.22f, .22f})
+                quad({x + side, 1.1f, 5.52f}, {x + side, 1.52f, 5.15f}, {x + side, 2.12f, 5.75f}, {x + side, 1.88f, 6.05f},
+                     coat);
+            quad({x - .22f, 2.12f, 5.75f}, {x + .22f, 2.12f, 5.75f}, {x + .22f, 1.88f, 6.05f}, {x - .22f, 1.88f, 6.05f},
                  coat);
-        quad({x - .22f, 2.12f, 5.75f}, {x + .22f, 2.12f, 5.75f}, {x + .22f, 1.88f, 6.05f}, {x - .22f, 1.88f, 6.05f},
-             coat);
-        box({x, 1.85f, 6.05f}, .4f, .78f, .36f, coat);
+            box({x, 1.85f, 6.05f}, .4f, .78f, .36f, coat);
 
-        for (float side : {-.13f, .13f})
-            box({x + side, 2.2f, 5.82f}, .10f, .16f, .24f, coat);
-        box({x, 1.82f, 6.3f}, .42f, .08f, .32f, iron);
-        box({x, 1.01f, 5.4f}, .67f, .12f, .67f, iron);
-        box({x, .6f, 4.19f}, .18f, .17f, .75f, iron);
+            for (float side : {-.13f, .13f})
+                box({x + side, 2.2f, 5.82f}, .10f, .16f, .24f, coat);
+            box({x, 1.82f, 6.3f}, .42f, .08f, .32f, iron);
+            box({x, 1.01f, 5.4f}, .67f, .12f, .67f, iron);
+            box({x, .6f, 4.19f}, .18f, .17f, .75f, iron);
+        }
         Block(at(x, 0, 5.35f), .8f, 2.45f, 2.45f, angle);
     }
 
@@ -254,34 +274,45 @@ void PrototypeWorld::BuildStationBlock()
     AddLandmark({{201, 3.8f, 17}, L"귀족칸 · 평민 이용 불가"});
 
     // Sheltered pedestrian waiting area. Only posts/furniture collide, never the roof footprint.
+    using Asset = RemainingModels::Asset;
     const size_t shelter = m_faces.size();
+    const bool detailed = PlaceRemaining(Asset::station_shelter,{168,0,16});
 
     for (float x : {161.f, 175.f})
         for (float z : {13.f, 19.f})
         {
-            Box({x, 0, z}, .2f, .2f, 3.1f, wood);
+            if (!detailed) Box({x, 0, z}, .2f, .2f, 3.1f, wood);
             Block({x, 0, z}, .24f, .24f, 3.1f);
         }
 
-    Quad({160, 3.1f, 12}, {160, 3.1f, 20}, {168, 3.8f, 20}, {168, 3.8f, 12}, wood);
-    Quad({168, 3.8f, 12}, {168, 3.8f, 20}, {176, 3.1f, 20}, {176, 3.1f, 12}, wood);
+    if (!detailed)
+    {
+        Quad({160, 3.1f, 12}, {160, 3.1f, 20}, {168, 3.8f, 20}, {168, 3.8f, 12}, wood);
+        Quad({168, 3.8f, 12}, {168, 3.8f, 20}, {176, 3.1f, 20}, {176, 3.1f, 12}, wood);
 
+    }
     for (float x : {164.f, 172.f})
     {
-        Box({x, 0, 18.5f}, 3.5f, .6f, .5f, wood);
-        Box({x, .5f, 18.75f}, 3.5f, .12f, .45f, wood);
+        if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{x,0,18.5f},{3.5f,.95f,.8f},3.14159265f))
+        {
+            Box({x, 0, 18.5f}, 3.5f, .6f, .5f, wood);
+            Box({x, .5f, 18.75f}, 3.5f, .12f, .45f, wood);
+        }
         Block({x, 0, 18.5f}, 3.5f, .8f, .95f);
     }
 
     RegisterFadeBuilding(shelter);
     const size_t board = m_faces.size();
 
-    for (float x : {181.f, 184.f})
-        Box({x, 0, 15}, .18f, .18f, 2.9f, wood);
-    Box({182.5f, 1.2f, 15}, 3.4f, .18f, 1.8f, wood);
+    if (!PlaceRemainingBoard(Asset::station_board,Asset::board_face_fares,{182.5f,0,15},{1,1,1},{0,1.2f,.0972f}))
+    {
+        for (float x : {181.f, 184.f})
+            Box({x, 0, 15}, .18f, .18f, 2.9f, wood);
+        Box({182.5f, 1.2f, 15}, 3.4f, .18f, 1.8f, wood);
 
-    for (int i = 0; i < 3; ++i)
-        Box({182.5f, 1.55f + i * .45f, 14.895f}, 2.8f, .025f, .12f, {.67f, .61f, .47f, 1});
+        for (int i = 0; i < 3; ++i)
+            Box({182.5f, 1.55f + i * .45f, 14.895f}, 2.8f, .025f, .12f, {.67f, .61f, .47f, 1});
+    }
     Block({182.5f, 0, 15}, 3.6f, .4f, 3);
     RegisterFadeBuilding(board);
     const size_t npc = m_faces.size();
@@ -294,8 +325,14 @@ void PrototypeWorld::BuildStationBlock()
 
     for (int i = 0; i < 3; ++i)
     {
-        Box({154.f + i * 1.2f, 0, 18}, 1, .8f, .7f, wood);
-        Box({154.f + i * 1.2f, .3f, 18}, 1.04f, .84f, .09f, iron);
+        const V base{154.f + i * 1.2f,0,18};
+        const bool placed = i == 2 ? PlaceRemaining(Asset::station_luggage_bag,base) :
+            PlaceRafdoniaProp(RafdoniaModels::Environment::Crate,base,{1,.7f,.8f});
+        if (!placed)
+        {
+            Box(base, 1, .8f, .7f, wood);
+            Box({base.x, .3f, 18}, 1.04f, .84f, .09f, iron);
+        }
         Block({154.f + i * 1.2f, 0, 18}, 1.05f, .85f, .8f);
     }
 

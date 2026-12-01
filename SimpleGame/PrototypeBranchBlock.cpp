@@ -69,19 +69,25 @@ void PrototypeWorld::BuildBranchBlock()
     FinishBuildingAttachments();
 
     // A single board and bench stay inside the vacant plot, clear of every through lane.
+    using Asset = RemainingModels::Asset;
     const size_t boardBegin = m_faces.size();
 
-    for (float x : {119.9f, 122.1f})
-        Box({x, 0, -5.7f}, .14f, .18f, 2.3f, wood);
-    Box({121, 1, -5.7f}, 2.6f, .24f, 1.4f, wood);
+    if (!PlaceRemainingBoard(Asset::guild_board,Asset::board_face_guild,{121,0,-5.7f},
+                             {.844f,.98f,1},{0,1.03f,.1296f},{.86f,.95f,1}))
+    {
+        for (float x : {119.9f, 122.1f})
+            Box({x, 0, -5.7f}, .14f, .18f, 2.3f, wood);
+        Box({121, 1, -5.7f}, 2.6f, .24f, 1.4f, wood);
 
-    for (float x : {120.2f, 121.f, 121.8f})
-        Quad({x - .28f, 1.2f, -5.55f}, {x + .28f, 1.2f, -5.55f}, {x + .28f, 2.15f, -5.55f}, {x - .28f, 2.15f, -5.55f},
-             {.64f, .59f, .46f, 1}, false);
+        for (float x : {120.2f, 121.f, 121.8f})
+            Quad({x - .28f, 1.2f, -5.55f}, {x + .28f, 1.2f, -5.55f}, {x + .28f, 2.15f, -5.55f}, {x - .28f, 2.15f, -5.55f},
+                 {.64f, .59f, .46f, 1}, false);
+    }
     Block({121, 0, -5.7f}, 2.6f, .3f, 2.4f);
     RegisterFadeBuilding(boardBegin);
     const size_t benchBegin = m_faces.size();
-    Box({118, 0, 1}, .65f, 2.8f, .5f, wood);
+    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{118,0,1},{2.8f,.5f,.65f},1.5707963f))
+        Box({118, 0, 1}, .65f, 2.8f, .5f, wood);
     Block({118, 0, 1}, .65f, 2.8f, .5f);
     RegisterFadeBuilding(benchBegin);
     MarketLamp({124, 0, 1.8f});

@@ -30,6 +30,7 @@ void PrototypeWorld::BuildTempleBlock()
     AddLandmark({{0, 5, 5}, m_activeDistrict == 7 ? L"7구역 신전 · 안내" : L"5구역 신전 · 안내"});
 
     using Environment = RafdoniaModels::Environment;
+    using Asset = RemainingModels::Asset;
     const auto bench = [&](V p) {
         ActorScope prop(*this, "Temple garden bench");
         const size_t begin = m_faces.size();
@@ -46,9 +47,13 @@ void PrototypeWorld::BuildTempleBlock()
     const auto flowerbed = [&](V p, float width, float depth) {
         ActorScope prop(*this, "Temple flower bed");
         const size_t begin = m_faces.size();
-        Box(p, width, depth, .35f, stone);
-        Box({p.x, .35f, p.z}, width - .3f, depth - .3f, .08f, soil);
-        Box({p.x, .43f, p.z}, width - .6f, depth - .6f, .12f, foliage);
+        const bool detailed = PlaceRemaining(width < 10 ? Asset::temple_flowerbed_short : Asset::temple_flowerbed_long,p);
+        if (!detailed)
+        {
+            Box(p, width, depth, .35f, stone);
+            Box({p.x, .35f, p.z}, width - .3f, depth - .3f, .08f, soil);
+            Box({p.x, .43f, p.z}, width - .6f, depth - .6f, .12f, foliage);
+        }
         // Eight broad clusters per bed rather than individual stems/petals.
         for (int i = 0; i < 8; ++i)
         {
@@ -56,7 +61,7 @@ void PrototypeWorld::BuildTempleBlock()
             const float z = p.z + (i < 4 ? -.25f : .25f) * (depth - 1);
             constexpr Environment plants[] = {Environment::Shrub01,Environment::Shrub02,
                                                Environment::GrassClump01,Environment::GrassClump02};
-            if (!PlaceRafdoniaProp(plants[i%4],{x,.55f,z},{.85f,.32f,.65f}))
+            if (!PlaceRafdoniaProp(plants[i%4],{x,detailed ? .35f : .55f,z},{.85f,.32f,.65f}))
                 Box({x, .71f, z}, .45f, .45f, .16f,
                     i % 3 == 0 ? Color{.72f, .62f, .35f, 1} : Color{.85f, .82f, .70f, 1});
         }
@@ -109,7 +114,8 @@ void PrototypeWorld::BuildTempleBlock()
             ActorScope prop(*this, "Temple garden clipped tree");
             const size_t begin = m_faces.size();
             constexpr float TreeZ = -24; // Leave clearance from the rear path centred at Z=-28.
-            Box({x, 0, TreeZ}, 2.2f, 2.2f, .4f, stone);
+            if (!PlaceRemaining(Asset::temple_topiary_plinth,{x,0,TreeZ}))
+                Box({x, 0, TreeZ}, 2.2f, 2.2f, .4f, stone);
             if (!PlaceRafdoniaProp(Environment::TreeTopiary,{x,.4f,TreeZ},{3.8f,6,3.8f}))
             {
                 Cylinder({x, .4f, TreeZ}, .25f, 2.1f, wood, 6);
@@ -136,15 +142,22 @@ void PrototypeWorld::BuildTempleBlock()
         {
             ActorScope prop(*this, "Temple garden open stone portal");
             const size_t begin = m_faces.size();
+            const bool detailed = PlaceRemaining(Asset::temple_garden_gate,{side * 21,0,9});
             for (float dx : {-2.2f, 2.2f})
             {
                 const V p = {side * 21 + dx, 0, 9};
-                Box(p, .9f, 1.1f, .35f, trim);
-                Box({p.x, .35f, p.z}, .55f, .75f, 3.25f, stone);
+                if (!detailed)
+                {
+                    Box(p, .9f, 1.1f, .35f, trim);
+                    Box({p.x, .35f, p.z}, .55f, .75f, 3.25f, stone);
+                }
                 Block(p, .9f, 1.1f, 3.6f);
             }
-            Box({side * 21, 3.6f, 9}, 5.2f, 1.15f, .45f, trim);
-            Box({side * 21, 3.78f, 9.59f}, 1.4f, .05f, .12f, bronze);
+            if (!detailed)
+            {
+                Box({side * 21, 3.6f, 9}, 5.2f, 1.15f, .45f, trim);
+                Box({side * 21, 3.78f, 9.59f}, 1.4f, .05f, .12f, bronze);
+            }
             // Header is above every current character. Only posts enter the ground nav graph.
             RegisterFadeBuilding(begin);
         }
@@ -168,11 +181,14 @@ void PrototypeWorld::BuildTempleBlock()
         {
             ActorScope prop(*this, "Temple forecourt lantern pillar");
             const size_t begin = m_faces.size();
-            Box({side * 7, 0, 29}, 1.3f, 1.3f, .35f, trim);
-            Box({side * 7, .35f, 29}, .8f, .8f, 2.2f, stone);
-            Box({side * 7, 2.55f, 29}, 1.1f, 1.1f, .2f, trim);
-            Box({side * 7, 2.75f, 29}, .55f, .55f, .65f, {.73f, .59f, .32f, 1});
-            Box({side * 7, 3.4f, 29}, .85f, .85f, .15f, bronze);
+            if (!PlaceRemaining(Asset::temple_lantern_pillar,{side * 7,0,29}))
+            {
+                Box({side * 7, 0, 29}, 1.3f, 1.3f, .35f, trim);
+                Box({side * 7, .35f, 29}, .8f, .8f, 2.2f, stone);
+                Box({side * 7, 2.55f, 29}, 1.1f, 1.1f, .2f, trim);
+                Box({side * 7, 2.75f, 29}, .55f, .55f, .65f, {.73f, .59f, .32f, 1});
+                Box({side * 7, 3.4f, 29}, .85f, .85f, .15f, bronze);
+            }
             Block({side * 7, 0, 29}, 1.3f, 1.3f, 3.55f);
             RegisterFadeBuilding(begin);
         }
@@ -182,13 +198,16 @@ void PrototypeWorld::BuildTempleBlock()
     {
         ActorScope prop(*this, "Temple forecourt stone inlay");
         const size_t begin = m_faces.size();
-        Cylinder({0, .075f, 13}, 2.6f, .008f, trim, 24);
-        Cylinder({0, .084f, 13}, 2.35f, .008f, paving, 24);
-        for (int i = 0; i < 8; ++i)
+        if (!PlaceRemaining(Asset::temple_inlay,{0,.075f,13}))
         {
-            const float a = i * Pi / 4, b = a + Pi / 8;
-            Tri({0, .094f, 13}, {2 * std::cos(a), .094f, 13 + 2 * std::sin(a)},
-                {.8f * std::cos(b), .094f, 13 + .8f * std::sin(b)}, bronze, false);
+            Cylinder({0, .075f, 13}, 2.6f, .008f, trim, 24);
+            Cylinder({0, .084f, 13}, 2.35f, .008f, paving, 24);
+            for (int i = 0; i < 8; ++i)
+            {
+                const float a = i * Pi / 4, b = a + Pi / 8;
+                Tri({0, .094f, 13}, {2 * std::cos(a), .094f, 13 + 2 * std::sin(a)},
+                    {.8f * std::cos(b), .094f, 13 + .8f * std::sin(b)}, bronze, false);
+            }
         }
         RegisterFadeBuilding(begin);
     }

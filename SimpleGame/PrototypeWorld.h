@@ -895,10 +895,16 @@ private:
                         BuildingUse use = BuildingUse::Unassigned);
     void PlaceBuilding(const BuildingPlacement &placement);
     bool DrawRafdoniaBuilding(const BuildingPlacement &placement, float opacity);
-    void DrawRafdoniaGeometry(RafdoniaModels::Environment id, const RafdoniaAsset &asset,
+    void DrawRafdoniaGeometry(size_t model, const RafdoniaAsset &asset,
                                const BuildingPlacement &placement, float opacity);
     bool PlaceRafdoniaProp(RafdoniaModels::Environment asset, V base, V size, float angle = 0,
                            Color light = {1, 1, 1, 1});
+    bool PlaceRemaining(RemainingModels::Asset asset, V origin, V scale = {1, 1, 1}, float angle = 0,
+                        Color light = {1, 1, 1, 1}, float wave = 0);
+    bool PlaceRemainingInstance(RemainingModels::Asset asset, V origin, V scale = {1, 1, 1}, float angle = 0);
+    bool PlaceRemainingBoard(RemainingModels::Asset stand, RemainingModels::Asset face, V origin,
+                             V standScale, V faceOffset, V faceScale = {1, 1, 1});
+    Color RemainingSurfaceColor(RemainingModels::Asset asset, Color color, int cell);
     void SetBuildingServicePlaza(V center, float width, float depth);
     void FinishBuildingAttachments();
     void AddShopfrontDetails(const BuildingPlacement &placement, unsigned seed);

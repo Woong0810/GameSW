@@ -140,6 +140,7 @@ bool PrototypeRenderer::PrepareBuildingModel(size_t modelId, const BuildingMesh 
 
 bool PrototypeRenderer::QueueBuildingInstance(const BuildingPlacement &placement, float opacity)
 {
+    if (placement.remainingAsset != RemainingModels::Asset::None) return false;
     return QueueBuildingMesh(PrototypeBuildingLibrary::ModelIndex(placement.model), placement, opacity);
 }
 

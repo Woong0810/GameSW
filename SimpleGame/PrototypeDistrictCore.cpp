@@ -25,6 +25,7 @@ void PrototypeWorld::OrientDistrictFrontages(size_t instanceBegin, size_t labelB
         for (size_t i = instanceBegin; i < m_buildingInstances.size(); ++i)
         {
             const auto &p = m_buildingInstances[i].placement;
+            if (p.remainingAsset != RemainingModels::Asset::None) continue;
             const float front = -p.model.side * 4.25f * p.scale.x;
             const float x = p.position.x + front * std::cos(p.angle);
             const float z = p.position.z + front * std::sin(p.angle);

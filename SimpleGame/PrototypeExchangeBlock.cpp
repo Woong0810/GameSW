@@ -6,6 +6,7 @@ void PrototypeWorld::BuildExchangeBlock()
 {
     ActorScope actor(*this, "Exchange block", true);
     m_buildingBlock = BuildingBlock::Exchange;
+    using Asset = RemainingModels::Asset;
 
     // Fifth local block, east of the guild: X [98,146], Z [-110,-42].
     // Transactions and inventory are controlled by PrototypeEconomy.cpp.
@@ -39,20 +40,26 @@ void PrototypeWorld::BuildExchangeBlock()
     // Iron-framed counting windows and a low stone counter distinguish the frontage.
     for (float x : {117.f, 127.f})
     {
-        panel(x, 1.05f, -82.43f, 2.6f, 1.8f, wood);
-        panel(x, 1.20f, -82.40f, 2.3f, 1.5f, {.24f, .27f, .23f, 1});
+        if (!PlaceRemaining(Asset::exchange_counter,{x,0,-82}))
+        {
+            panel(x, 1.05f, -82.43f, 2.6f, 1.8f, wood);
+            panel(x, 1.20f, -82.40f, 2.3f, 1.5f, {.24f, .27f, .23f, 1});
 
-        for (float dx : {-.75f, 0.f, .75f})
-            panel(x + dx, 1.20f, -82.36f, .09f, 1.5f, iron);
-        panel(x, 1.88f, -82.35f, 2.3f, .10f, iron);
-        Box({x, .8f, -82}, 2.6f, .8f, .25f, stone);
+            for (float dx : {-.75f, 0.f, .75f})
+                panel(x + dx, 1.20f, -82.36f, .09f, 1.5f, iron);
+            panel(x, 1.88f, -82.35f, 2.3f, .10f, iron);
+            Box({x, .8f, -82}, 2.6f, .8f, .25f, stone);
+        }
         Block({x, 0, -82}, 2.6f, .8f, 1.05f);
     }
 
-    Quad({113.5f, 3.8f, -82.7f}, {130.5f, 3.8f, -82.7f}, {130.5f, 3.2f, -80.5f}, {113.5f, 3.2f, -80.5f},
-         {.32f, .29f, .22f, 1}, false);
-    Box({122, 3.1f, -80.5f}, 17, .12f, .15f, wood);
+    if (!PlaceRemaining(Asset::exchange_awning,{122,0,-81.6f}))
+    {
+        Quad({113.5f, 3.8f, -82.7f}, {130.5f, 3.8f, -82.7f}, {130.5f, 3.2f, -80.5f}, {113.5f, 3.2f, -80.5f},
+             {.32f, .29f, .22f, 1}, false);
+        Box({122, 3.1f, -80.5f}, 17, .12f, .15f, wood);
 
+    }
     // Flat magic-stone / coin pictogram; no new currency denomination or exchange rate.
     panel(122, 4.55f, -82.40f, 4.8f, 1.6f, wood);
     Quad({120.5f, 5.9f, -82.35f}, {121, 5.35f, -82.35f}, {120.5f, 4.8f, -82.35f}, {120, 5.35f, -82.35f},
@@ -77,14 +84,19 @@ void PrototypeWorld::BuildExchangeBlock()
     // A rate board is a visual placeholder, with no invented prices or interaction.
     const size_t noticeBegin = m_faces.size();
 
-    for (float x : {127.7f, 129.3f})
-        Box({x, 0, -73.5f}, .14f, .18f, 2.2f, wood);
-    Box({128.5f, 1, -73.5f}, 2, .25f, 1.3f, wood);
-    panel(128.5f, 1.15f, -73.35f, 1.7f, 1, {.63f, .58f, .44f, 1});
+    if (!PlaceRemainingBoard(Asset::guild_board,Asset::board_face_guild,{128.5f,0,-73.5f},
+                             {.65f,.935f,1},{0,1,.1296f},{.68f,.90f,1}))
+    {
+        for (float x : {127.7f, 129.3f})
+            Box({x, 0, -73.5f}, .14f, .18f, 2.2f, wood);
+        Box({128.5f, 1, -73.5f}, 2, .25f, 1.3f, wood);
+        panel(128.5f, 1.15f, -73.35f, 1.7f, 1, {.63f, .58f, .44f, 1});
+    }
     Block({128.5f, 0, -73.5f}, 2, .3f, 2.3f);
     RegisterFadeBuilding(noticeBegin);
     const size_t benchBegin = m_faces.size();
-    Box({115, 0, -74}, .7f, 2.5f, .5f, wood);
+    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{115,0,-74},{2.5f,.5f,.7f},Pi/2))
+        Box({115, 0, -74}, .7f, 2.5f, .5f, wood);
     Block({115, 0, -74}, .7f, 2.5f, .5f);
     RegisterFadeBuilding(benchBegin);
     MarketLamp({117, 0, -66.5f});

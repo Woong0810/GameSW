@@ -66,21 +66,32 @@ void PrototypeWorld::BuildLogisticsBlock()
             StreetBuilding({x, 0, 31.5f}, 1, col % 3, Pi / 2, {1, .9f, 1}, BuildingUse::Workshop);
     }
 
+    using Asset = RemainingModels::Asset;
+    using Environment = RafdoniaModels::Environment;
     // Three cargo stacks, each with its own fade/culling range and collision.
     for (float x : {224.f, 248.f, 272.f})
     {
         const size_t begin = m_faces.size();
-        Box({x, 0, -20}, 3.8f, 1.6f, .16f, wood);
-
-        for (float dx : {-1.2f, 0.f, 1.2f})
+        const bool detailed = m_buildingLibrary.EnvironmentVisual(Environment::Crate) &&
+            PlaceRemaining(Asset::cargo_pallet,{x,0,-20});
+        if (detailed)
         {
-            Box({x + dx, .16f, -20}, 1.08f, 1.35f, 1.1f, wood);
-
-            for (float y : {.38f, .96f})
-                Box({x + dx, y, -19.31f}, 1.1f, .04f, .10f, iron);
+            for (float dx : {-1.2f,0.f,1.2f})
+                PlaceRafdoniaProp(Environment::Crate,{x + dx,.16f,-20},{1.08f,1.1f,1.35f});
+            PlaceRafdoniaProp(Environment::Crate,{x,1.26f,-20},{1.08f,.8f,1.35f});
         }
+        else
+        {
+            Box({x, 0, -20}, 3.8f, 1.6f, .16f, wood);
 
-        Box({x, .16f + 1.1f, -20}, 1.08f, 1.35f, .8f, Tint(wood, 1.12f));
+            for (float dx : {-1.2f, 0.f, 1.2f})
+            {
+                Box({x + dx, .16f, -20}, 1.08f, 1.35f, 1.1f, wood);
+                for (float y : {.38f, .96f})
+                    Box({x + dx, y, -19.31f}, 1.1f, .04f, .10f, iron);
+            }
+            Box({x, .16f + 1.1f, -20}, 1.08f, 1.35f, .8f, Tint(wood, 1.12f));
+        }
         Block({x, 0, -20}, 3.8f, 1.6f, 2.06f);
         RegisterFadeBuilding(begin);
 

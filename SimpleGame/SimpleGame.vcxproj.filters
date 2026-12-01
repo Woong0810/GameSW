@@ -46,6 +46,7 @@
     <ClInclude Include="PrototypeGearModel.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CombatModels.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="RafdoniaModels.generated.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="RemainingModels.generated.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeCombatModels.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeRafdoniaModels.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerAttack.h"><Filter>헤더 파일</Filter></ClInclude>

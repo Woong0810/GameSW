@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "catalog_sha256": "8f69e2a8680bb5dbfd6352794b2656ae6fa794b7605ab7ce2369493f35cbc672",
+  "pack_sha256": "8aa15429ddad617cb8b10d7ae68b846ef80de1379a972fd374e43c4c637573ab",
+  "assets": [
+    {
+      "id": 1000,
+      "key": "city_outer_wall",
+      "source": "city/city_outer_wall.glb",
+      "sha256": "0fc8bd21dde004811be606daf366aa8c28ee3793740a3f9e67b5ebc0ac3ad02b",
+      "triangles": 1920,
+      "representation": "mesh"
+    },
+    {
+      "id": 1001,
+      "key": "city_dimension_gate",
+      "source": "city/city_dimension_gate.glb",
+      "sha256": "4a851c7a5b9f22479edddee29905815480e98d3b9ee5aebfa719b10fbf36136d",
+      "triangles": 2868,
+      "representation": "mesh"
+    },
+    {
+      "id": 1002,
+      "key": "city_portal_inlay",
+      "source": "city/city_portal_inlay.glb",
+      "sha256": "2c565dde8b20e5a39a2fbbd1fef70e04bb20606cf45790034e116d51e43392a3",
+      "triangles": 368,
+      "representation": "mesh"
+    },
+    {
+      "id": 1003,
+      "key": "temple_inlay",
+      "source": "city/temple_inlay.glb",
+      "sha256": "0cb93710ba7c9b752eff5646b13b78dc4405fef518a593ee190737d40e456f72",
+      "triangles": 352,
+      "representation": "mesh"
+    },
+    {
+      "id": 1004,
+      "key": "notice_stand",
+      "source": "city/notice_stand.glb",
+      "sha256": "163e4a44d394d2c661b576797ff4e01a179b77a4f7e2180a66e0fb153551161f",
+      "triangles": 528,
+      "representation": "mesh"
+    },
+    {
+      "id": 1005,
+      "key": "station_board",
+      "source": "city/station_board.glb",
+      "sha256": "da373b4d90766f4a982bc1b875fd958d298cff6754ae2fdb4b918ed68beb9b0b",
+      "triangles": 528,
+      "representation": "mesh"
+    },
+    {
+      "id": 1006,
+      "key": "guild_board",
+      "source": "city/guild_board.glb",
+      "sha256": "e9417fcf9bcec538e8280afc16dc713786f5a3560344de81ba31f7855715c91d",
+      "triangles": 528,
+      "representation": "mesh"
+    },
+    {
+      "id": 1007,
+      "key": "board_face_party",
+      "source": "city/board_face_party.glb",
+      "sha256": "c987104d96c6d06719feff6ab1405061ebb28bf62f71d8f5653f340356376810",
+      "triangles": 240,
+      "representation": "mesh"
+    },
+    {
+      "id": 1008,
+      "key": "board_face_cave",
+      "source": "city/board_face_cave.glb",
+      "sha256": "080b04cfdd1084715e67ad5832caad2f11fd7cc9d07505d6c5cc31c143f278df",
+      "triangles": 60,
+      "representation": "mesh"
+    },
+    {
+      "id": 1009,
+      "key": "board_face_fares",
+      "source": "city/board_face_fares.glb",
+      "sha256": "8f1f853fc2426e7589fdc50146b528e832f853038a511e2bca96787096c1893f",
+      "triangles": 300,
+      "representation": "mesh"
+    },
+    {
+      "id": 1010,
+      "key": "board_face_guild",
+      "source": "city/board_face_guild.glb",
+      "sha256": "46e3e44a589efac92e5d09fc8454ee55399b5800b19e3fd43c46a97ae1bc5d71",
+      "triangles": 504,
+      "representation": "mesh"
+    },
+    {
+      "id": 1011,
+      "key": "temple_garden_gate",
+      "source": "city/temple_garden_gate.glb",
+      "sha256": "57e902ccd433d4b9c681b3fc0ab5f4fdf6048b2435514a9df2650954834d2905",
+      "triangles": 1092,
+      "representation": "mesh"
+    },
+    {
+      "id": 1012,
+      "key": "temple_lantern_pillar",
+      "source": "city/temple_lantern_pillar.glb",
+      "sha256": "8e649cd24ff019bbe1dce15329b2e2f2de571a3f860f23b81a3bd05438f35e21",
+      "triangles": 660,
+      "representation": "mesh"
+    },
+    {
+      "id": 1013,
+      "key": "temple_flowerbed_short",
+      "source": "city/temple_flowerbed_short.glb",
+      "sha256": "b4abc08d7f69b6e5cc5ef08a9d794d2150601647db11855ccc6b391b40137c11",
+      "triangles": 312,
+      "representation": "mesh"
+    },
+    {
+      "id": 1014,
+      "key": "temple_flowerbed_long",
+      "source": "city/temple_flowerbed_long.glb",
+      "sha256": "d705ccbe779111a8771181f066e9a030e86816d8adf6200beb6a1c1643766484",
+      "triangles": 312,
+      "representation": "mesh"
+    },
+    {
+      "id": 1015,
+      "key": "temple_topiary_plinth",
+      "source": "city/temple_topiary_plinth.glb",
+      "sha256": "c63db2fc16a179f83518ce03e5a044b2d411d9ba2870b570487a127fd06e1da6",
+      "triangles": 312,
+      "representation": "mesh"
+    },
+    {
+      "id": 1016,
+      "key": "mage_forecourt_pillar",
+      "source": "city/mage_forecourt_pillar.glb",
+      "sha256": "ed2521a59867b452957efc9b924b354cbc4f36bb95123d3ef4bf66a28deaecd6",
+      "triangles": 444,
+      "representation": "mesh"
+    },
+    {
+      "id": 1017,
+      "key": "mage_forecourt_bench",
+      "source": "city/mage_forecourt_bench.glb",
+      "sha256": "8f462f93c38f70668e1828c5a0899e4323240a47f8a0f7a31b2a83e8c8295f3c",
+      "triangles": 300,
+      "representation": "mesh"
+    },
+    {
+      "id": 1018,
+      "key": "guild_sign",
+      "source": "city/guild_sign.glb",
+      "sha256": "cebbe08d3242d36d40f291573f98896d993f3a67b5798dcad91998794f12ed8f",
+      "triangles": 128,
+      "representation": "mesh"
+    },
+    {
+      "id": 1019,
+      "key": "exchange_awning",
+      "source": "city/exchange_awning.glb",
+      "sha256": "ceba97720ccd9441fc05b69bd962d03169aa9efba360d67fc7730c661f64cd56",
+      "triangles": 500,
+      "representation": "mesh"
+    },
+    {
+      "id": 1020,
+      "key": "exchange_counter",
+      "source": "city/exchange_counter.glb",
+      "sha256": "40012b1faf4347d35621f4e72afa744e456fecf06bb2a0c79640d3393a9b5065",
+      "triangles": 380,
+      "representation": "mesh"
+    },
+    {
+      "id": 1021,
+      "key": "civic_shelter",
+      "source": "city/civic_shelter.glb",
+      "sha256": "c88ff7df422533d27b8a282199dff02d806405665586a1a23f8269e5d5bab1ee",
+      "triangles": 1100,
+      "representation": "mesh"
+    },
+    {
+      "id": 1022,
+      "key": "workshop_lean_to",
+      "source": "city/workshop_lean_to.glb",
+      "sha256": "38872765632e702f09b39f22069c5897d977b35ece159112a6160e2f46f4b91e",
+      "triangles": 620,
+      "representation": "mesh"
+    },
+    {
+      "id": 1023,
+      "key": "workshop_forge",
+      "source": "city/workshop_forge.glb",
+      "sha256": "5a724c98aa99b07c8b105b6604295f94f0293b1bf1d81e2bfb7ad5cbe2ac24b9",
+      "triangles": 780,
+      "representation": "mesh"
+    },
+    {
+      "id": 1024,
+      "key": "stacked_firewood",
+      "source": "city/stacked_firewood.glb",
+      "sha256": "5856e915f9aa920a418768f1c5fac90a3daf39d41a26332ea12b5d881eeffa42",
+      "triangles": 552,
+      "representation": "mesh"
+    },
+    {
+      "id": 1025,
+      "key": "laundry_line",
+      "source": "city/laundry_line.glb",
+      "sha256": "e4ae3a4a106f2783d69b5a28f850c73946e06e4a762eadc612cfe2e733620eee",
+      "triangles": 352,
+      "representation": "mesh"
+    },
+    {
+      "id": 1026,
+      "key": "shop_display_table",
+      "source": "city/shop_display_table.glb",
+      "sha256": "4b771b45b84e69221787b5235faa37f549c17222ea5ec680edc5356d0bbcd8e1",
+      "triangles": 492,
+      "representation": "mesh"
+    },
+    {
+      "id": 1027,
+      "key": "shop_display_chest",
+      "source": "city/shop_display_chest.glb",
+      "sha256": "4f1dc089a81bd158476c6e4a65a33692457ffe2add67926a795c850fedc3515e",
+      "triangles": 276,
+      "representation": "mesh"
+    },
+    {
+      "id": 1028,
+      "key": "market_stall_counter",
+      "source": "city/market_stall_counter.glb",
+      "sha256": "3711f18d8c045115dfdcbc789574d85013b9ac21f503257124d42faf24b88814",
+      "triangles": 492,
+      "representation": "mesh"
+    },
+    {
+      "id": 1029,
+      "key": "market_stall_canopy",
+      "source": "city/market_stall_canopy.glb",
+      "sha256": "f50c416d4dd4db1a9939f50285af4b80c57a94679564a67edf7cd39d2a646b0f",
+      "triangles": 427,
+      "representation": "mesh"
+    },
+    {
+      "id": 1030,
+      "key": "produce_apples",
+      "source": "city/produce_apples.glb",
+      "sha256": "8992991a52a96305b4e97e6b0e244ffed64ef767d7d018ed4e6efd899a617aa5",
+      "triangles": 912,
+      "representation": "mesh"
+    },
+    {
+      "id": 1031,
+      "key": "produce_bread",
+      "source": "city/produce_bread.glb",
+      "sha256": "3398a5f78d4d1de74769bd36aa6be104891c0fd5a0f3afbf6590ac2616e2612d",
+      "triangles": 984,
+      "representation": "mesh"
+    },
+    {
+      "id": 1032,
+      "key": "produce_herbs",
+      "source": "city/produce_herbs.glb",
+      "sha256": "03ca0d21a2a77b1659f79db88755da041abae87bec392d1a34c5cab5d6ea8bc7",
+      "triangles": 1056,
+      "representation": "mesh"
+    },
+    {
+      "id": 1033,
+      "key": "cargo_pallet",
+      "source": "city/cargo_pallet.glb",
+      "sha256": "70cf641a484dd0a910f63dcad76b0e9847deea16b5e4f4add5153a5fa62732e4",
+      "triangles": 540,
+      "representation": "mesh"
+    },
+    {
+      "id": 1034,
+      "key": "carriage_ordinary",
+      "source": "city/carriage_ordinary.glb",
+      "sha256": "9ffc5724ee172426e0a658a33c4ec1cbd858bf90c3a72da4f4cabe3ee6aeb998",
+      "triangles": 5380,
+      "representation": "mesh"
+    },
+    {
+      "id": 1035,
+      "key": "carriage_noble",
+      "source": "city/carriage_noble.glb",
+      "sha256": "dd3a1e74e7f6d3306e15096179f073567295c96b78d61f73a867032f3de2e5a5",
+      "triangles": 6532,
+      "representation": "mesh"
+    },
+    {
+      "id": 1036,
+      "key": "carriage_horse",
+      "source": "city/carriage_horse.glb",
+      "sha256": "b63d7e889189a80dc0dff3bff38287005b02ed229435fbe74cec97ac00af26b2",
+      "triangles": 1552,
+      "representation": "mesh"
+    },
+    {
+      "id": 1037,
+      "key": "carriage_harness",
+      "source": "city/carriage_harness.glb",
+      "sha256": "9cf1bfa1c3120969465bf7c0367bf54d92cf5dbb9244784273ecd6b0af5214ab",
+      "triangles": 456,
+      "representation": "mesh"
+    },
+    {
+      "id": 1038,
+      "key": "station_shelter",
+      "source": "city/station_shelter.glb",
+      "sha256": "4d3ffa1708a56b0a3e37d3528cc982c1f5beb0eff21876fa6598f54fecc62630",
+      "triangles": 2268,
+      "representation": "mesh"
+    },
+    {
+      "id": 1039,
+      "key": "station_luggage_bag",
+      "source": "city/station_luggage_bag.glb",
+      "sha256": "082b1521f11ecfdcfa8795f6703c67ce4898591c1097aea8222caccf42893875",
+      "triangles": 132,
+      "representation": "mesh"
+    },
+    {
+      "id": 1040,
+      "key": "cave_obelisk",
+      "source": "cave/cave_obelisk.glb",
+      "sha256": "98fb09699ae9b2e92654b1375276509ed2ea88ff55c2a5672f0ecf4845516c90",
+      "triangles": 414,
+      "representation": "mesh"
+    },
+    {
+      "id": 1041,
+      "key": "cave_crystal_cluster",
+      "source": "cave/cave_crystal_cluster.glb",
+      "sha256": "153b71912c6a33880c633eb9c9122e4cb0ec24fa26a3484dffea4814552346a7",
+      "triangles": 297,
+      "representation": "mesh"
+    },
+    {
+      "id": 1042,
+      "key": "cave_pool_bank_arc",
+      "source": "cave/cave_pool_bank_arc.glb",
+      "sha256": "aac587591f6dc22fa6d9ff7917b4271c1f63cb9136896c42519689251da0b21c",
+      "triangles": 56,
+      "representation": "mesh"
+    },
+    {
+      "id": 1043,
+      "key": "cave_pool_surface",
+      "source": "cave/cave_pool_surface.glb",
+      "sha256": "58cfb074cad33795ed0f2043122e6b593d2bed9b2328432ee415af110ea1d7a5",
+      "triangles": 240,
+      "representation": "mesh"
+    },
+    {
+      "id": 1044,
+      "key": "cave_floor2_portal",
+      "source": "cave/cave_floor2_portal.glb",
+      "sha256": "87a5536a5b9b4caf3a95d96282ebeccf6758e4ddb71c7b1b6a77acc6269ccb4b",
+      "triangles": 2002,
+      "representation": "mesh"
+    },
+    {
+      "id": 1045,
+      "key": "cave_goblin_trap",
+      "source": "cave/cave_goblin_trap.glb",
+      "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2",
+      "triangles": 548,
+      "representation": "mesh"
+    },
+    {
+      "id": 1046,
+      "key": "cave_magic_stone",
+      "source": "cave/cave_magic_stone.glb",
+      "sha256": "0a540a13420b03f2ffd8a0907ab2d68062842ca03c692c2ce7c8f793361405c7",
+      "triangles": 48,
+      "representation": "mesh"
+    },
+    {
+      "id": 1047,
+      "key": "cave_essence_wisp",
+      "source": "cave/cave_essence_wisp.glb",
+      "sha256": "6c025889f09ade7f6d2b906d46f1dc4f916af02a8b33a66124a52c098ba4c463",
+      "triangles": 896,
+      "representation": "mesh"
+    },
+    {
+      "id": 1048,
+      "key": "city_road_repeat",
+      "source": "city/city_road_repeat.glb",
+      "sha256": "095c8f6f95bcdc425dd43a00e6526341794cabb90e02b81a4ed916a902fcd556",
+      "triangles": 1572,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1049,
+      "key": "city_sidewalk_repeat",
+      "source": "city/city_sidewalk_repeat.glb",
+      "sha256": "8e3ad2ee2428dc037e72737f5d69ab13518d953985553a7e4bf9703a391685fb",
+      "triangles": 708,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1050,
+      "key": "city_crossing_paving",
+      "source": "city/city_crossing_paving.glb",
+      "sha256": "36c896c47c15a6bfa0a2df9aedb33872f8a7e0f107df1d4d81e7b71447a90684",
+      "triangles": 912,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1051,
+      "key": "city_plaza_tile",
+      "source": "city/city_plaza_tile.glb",
+      "sha256": "0747b74e89416e8836e0578839bed683653d6c60454ed1214093604de55b0d95",
+      "triangles": 246,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1052,
+      "key": "cave_floor_repeat",
+      "source": "cave/cave_floor_repeat.glb",
+      "sha256": "ff6f515b81a901c723b7d9060937314888e5a402edff4d3bf8dbbf92699a8433",
+      "triangles": 977,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1053,
+      "key": "cave_wall_repeat",
+      "source": "cave/cave_wall_repeat.glb",
+      "sha256": "d331d3453ef645d0b89822885ef8045b4343d18b962dc43f83c2ef8589922815",
+      "triangles": 126,
+      "representation": "surface palette"
+    },
+    {
+      "id": 1054,
+      "key": "cave_goblin_trap_triggered",
+      "source": "cave/cave_goblin_trap.glb",
+      "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2",
+      "triangles": 548,
+      "representation": "mesh"
+    }
+  ]
+}

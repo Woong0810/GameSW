@@ -22,9 +22,12 @@ void PrototypeWorld::BuildMageTowerBlock()
     {
         ActorScope prop(*this, "Mage tower forecourt pillar");
         const size_t begin = m_faces.size();
-        Box({x, 0, 11}, 1.8f, 1.8f, .35f, trim);
-        Box({x, .35f, 11}, 1, 1, 2.4f, stone);
-        Box({x, 2.75f, 11}, 1.4f, 1.4f, .25f, trim);
+        if (!PlaceRemaining(RemainingModels::Asset::mage_forecourt_pillar,{x,0,11}))
+        {
+            Box({x, 0, 11}, 1.8f, 1.8f, .35f, trim);
+            Box({x, .35f, 11}, 1, 1, 2.4f, stone);
+            Box({x, 2.75f, 11}, 1.4f, 1.4f, .25f, trim);
+        }
         Block({x, 0, 11}, 1.8f, 1.8f, 3);
         RegisterFadeBuilding(begin);
     }
@@ -32,9 +35,12 @@ void PrototypeWorld::BuildMageTowerBlock()
     {
         ActorScope prop(*this, "Mage tower forecourt bench");
         const size_t begin = m_faces.size();
-        Box({x, .5f, 16}, 4, .8f, .18f, wood);
-        for (float dx : {-1.5f, 1.5f})
-            Box({x + dx, 0, 16}, .25f, .65f, .5f, stone);
+        if (!PlaceRemaining(RemainingModels::Asset::mage_forecourt_bench,{x,0,16}))
+        {
+            Box({x, .5f, 16}, 4, .8f, .18f, wood);
+            for (float dx : {-1.5f, 1.5f})
+                Box({x + dx, 0, 16}, .25f, .65f, .5f, stone);
+        }
         Block({x, 0, 16}, 4, .8f, .7f);
         RegisterFadeBuilding(begin);
     }

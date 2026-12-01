@@ -109,6 +109,7 @@ struct RafdoniaAsset
     BuildingMesh mesh;
     std::vector<unsigned> materialSlots;
     BuildingVector minimum{}, maximum{};
+    bool opaque = true;
 };
 
 struct NpcVisual
@@ -133,6 +134,7 @@ struct BuildingPlacement
     bool hasServicePlaza = false;
     NpcOccupation serviceOccupation = NpcOccupation::Count; // Count: infer from facility use.
     ShopKind shop = ShopKind::None;
+    RemainingModels::Asset remainingAsset = RemainingModels::Asset::None; // Render-only placement.
 };
 
 struct BuildingInstance
@@ -154,6 +156,7 @@ public:
     static std::vector<BuildingVector> PlazaEdgePositions(const BuildingPlacement &placement, float radius);
     size_t CachedModelCount() const;
     const RafdoniaAsset *EnvironmentVisual(RafdoniaModels::Environment id);
+    const RafdoniaAsset *RemainingVisual(RemainingModels::Asset id);
     NpcVisual RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose);
 
 private:

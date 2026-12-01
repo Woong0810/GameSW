@@ -142,20 +142,27 @@ void PrototypeWorld::BuildServiceBlock()
     // carriage station has moved to BuildStationBlock, with room for waiting teams.
     // Low paving stays walkable; only the bench, posts and notice board block movement.
     PaveStudy(68, -13, 3.6f, 8, .033f, {.51f, .48f, .40f, 1});
+    using Asset = RemainingModels::Asset;
     const size_t stopBegin = m_faces.size();
+    const bool detailed = PlaceRemaining(Asset::civic_shelter,{68,0,-13});
 
     for (float x : {66.6f, 69.4f})
         for (float z : {-16.5f, -9.5f})
         {
-            Box({x, 0, z}, .14f, .14f, 2.8f, wood);
+            if (!detailed) Box({x, 0, z}, .14f, .14f, 2.8f, wood);
             Block({x, 0, z}, .16f, .16f, 2.8f);
         }
 
-    Quad({66.3f, 2.8f, -17}, {69.7f, 3.1f, -17}, {69.7f, 3.1f, -9}, {66.3f, 2.8f, -9}, wood, false);
-    Box({69, 0, -13}, .65f, 3.4f, .5f, wood);
+    if (!detailed)
+        Quad({66.3f, 2.8f, -17}, {69.7f, 3.1f, -17}, {69.7f, 3.1f, -9}, {66.3f, 2.8f, -9}, wood, false);
+    if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Bench,{69,0,-13},{3.4f,.5f,.65f},Pi/2))
+        Box({69, 0, -13}, .65f, 3.4f, .5f, wood);
     Block({69, 0, -13}, .65f, 3.4f, .5f);
-    Box({68, 0, -18}, .18f, .18f, 2.5f, wood);
-    Box({68, 1.6f, -18}, 1.35f, .16f, .75f, stone);
+    if (!PlaceRemaining(Asset::notice_stand,{68,0,-18},{.45f,1,.72f}))
+    {
+        Box({68, 0, -18}, .18f, .18f, 2.5f, wood);
+        Box({68, 1.6f, -18}, 1.35f, .16f, .75f, stone);
+    }
     Block({68, 0, -18}, .3f, .3f, 2.5f);
     RegisterFadeBuilding(stopBegin);
     AddLandmark({{68, 3.5f, -13}, L"행정청 앞 쉼터"});

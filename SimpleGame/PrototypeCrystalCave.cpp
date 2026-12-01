@@ -52,12 +52,14 @@ bool PrototypeWorld::CaveGround(float x, float z) const
 void PrototypeWorld::PortalVisual(V p)
 {
     ActorScope portal(*this, "Portal surface", true);
+    const bool imported = PlaceRemaining(RemainingModels::Asset::city_dimension_gate,{p.x,p.y + .019f,p.z});
     const Color stone = {.27f, .33f, .39f, 1};
     for (float x : {-3.8f, 3.8f})
     {
-        Box({p.x + x, p.y, p.z}, .8f, 1, 6.8f, stone);
+        if (!imported) Box({p.x + x, p.y, p.z}, .8f, 1, 6.8f, stone);
         Block({p.x + x, p.y, p.z}, .8f, 1, 6.8f);
     }
+    if (imported) return;
     Box({p.x, p.y + 6.5f, p.z}, 8.4f, 1, .6f, stone);
     Quad({p.x - 3.4f, p.y, p.z}, {p.x + 3.4f, p.y, p.z}, {p.x + 3.4f, p.y + 6.5f, p.z}, {p.x - 3.4f, p.y + 6.5f, p.z},
          {.17f, .65f, .86f, .65f}, false);
@@ -299,7 +301,8 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     };
     const auto floorFacet = [&](V a, V b, V c) {
         const float x = (a.x + b.x + c.x) / 3.f, z = (a.z + b.z + c.z) / 3.f;
-        Tri(a, b, c, rockColor(x, z, 1), false);
+        Tri(a, b, c, RemainingSurfaceColor(RemainingModels::Asset::cave_floor_repeat,rockColor(x,z,1),
+                                          static_cast<int>(x * 11 + z * 251)), false);
         const float area = std::abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
         if (area < .35f || RockNoise(x, z, 21) < .58f)
             return;
@@ -379,7 +382,9 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 const float x = (a.x + b.x) * .5f, z = (a.z + b.z) * .5f;
                 for (int layer = 0; layer < 3; ++layer)
                 {
-                    Tri(left[layer], right[layer], right[layer + 1], rockColor(x, z, .68f + layer * .09f), false);
+                    Tri(left[layer], right[layer], right[layer + 1], RemainingSurfaceColor(
+                        RemainingModels::Asset::cave_wall_repeat,rockColor(x,z,.68f + layer * .09f),
+                        static_cast<int>(x + z * 251) + layer), false);
                     Tri(left[layer], right[layer + 1], left[layer + 1],
                         rockColor(x + .31f, z + .17f, .96f - layer * .09f), false);
                 }
@@ -388,8 +393,13 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 if (length > 1.5f)
                 {
                     const V rock{x + nx * .75f, 0, z + nz * .75f};
-                    Cylinder(rock, .65f + RockNoise(x, z, 9) * .35f, .7f + RockNoise(x, z, 10) * 1.1f,
-                             rockColor(x, z, .88f), 5, .22f);
+                    using Environment = RafdoniaModels::Environment;
+                    constexpr Environment rocks[] = {Environment::Rock01,Environment::Rock02,Environment::Rock03};
+                    const auto kind = rocks[Hash(static_cast<int>(x * 5 + z * 251)) % std::size(rocks)];
+                    const float radius = .65f + RockNoise(x,z,9) * .35f;
+                    const float height = .7f + RockNoise(x,z,10) * 1.1f;
+                    if (!PlaceRafdoniaProp(kind,rock,{radius * 2,height,radius * 2},0,rockColor(x,z,1.4f)))
+                        Cylinder(rock,radius,height,rockColor(x,z,.88f),5,.22f);
                 }
             }
             RegisterFadeBuilding(begin);
@@ -420,6 +430,10 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             ActorScope actor(*this, "Luminous blue violet crystal");
             const V p{crystal.position.x, crystal.baseHeight, crystal.position.z};
             const float nx = crystal.inward.x, nz = crystal.inward.z;
+            if (PlaceRemaining(RemainingModels::Asset::cave_crystal_cluster,p,
+                               {.84f,crystal.height / 2.3f,.84f},std::atan2(-nx,nz),
+                               {.84f + crystal.hue * .12f,.87f,1,1}))
+                continue;
             // A visible stone socket joins each cluster to the wall or central bedrock.
             Cylinder({p.x, p.y - .1f, p.z}, .53f, .35f, rockColor(p.x, p.z, .85f), 5, .35f);
             constexpr float crystalBrightness = .6048f;
@@ -466,6 +480,31 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             const auto p = landmark.position;
             if (landmark.kind == CrystalCaveLayout::LandmarkKind::Pool)
             {
+                using Asset = RemainingModels::Asset;
+                const auto *water = m_buildingLibrary.RemainingVisual(Asset::cave_pool_surface);
+                const auto *bank = m_buildingLibrary.RemainingVisual(Asset::cave_pool_bank_arc);
+                if (water && bank)
+                {
+                    const auto shape = [&](V v, float angle) -> V {
+                        const float bearing = std::atan2(v.z,v.x) + angle;
+                        const float radius = std::hypot(v.x,v.z);
+                        const float wet = .82f + .10f * std::sin(bearing * 3 + p.x) + .05f * std::cos(bearing * 5 + p.z);
+                        const float distance = landmark.radius * (radius <= 4.12f ? radius / 4.12f * wet :
+                            wet + (1 - wet) * (std::min)(1.f,(radius - 4.12f) / .38f));
+                        return {p.x + std::cos(bearing) * distance,v.y,p.z + std::sin(bearing) * distance};
+                    };
+                    const auto draw = [&](const RafdoniaAsset &mesh, float angle, Color light) {
+                        for (const auto &face : mesh.mesh.faces)
+                            Tri(shape(face.vertices[0],angle),shape(face.vertices[1],angle),shape(face.vertices[2],angle),
+                                {face.color.r * light.r,face.color.g * light.g,face.color.b * light.b,face.color.a},false);
+                    };
+                    const float glow = .13f + .85f * m_caveLayout.Illumination(p.x,p.z);
+                    draw(*water,0,{glow,glow,glow,1});
+                    const Color stone = rockColor(p.x,p.z,1.4f);
+                    for (int sector = 0; sector < 12; ++sector)
+                        draw(*bank,static_cast<float>(sector) * .5235988f,stone);
+                    continue;
+                }
                 // Keep the rocky bank inside the existing circular collision footprint.
                 // An uneven waterline and locally lit ripples distinguish water from a void.
                 const auto edge = [&](int index, float scale, float height) -> V {
@@ -519,9 +558,12 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     {
         ActorScope monument(*this, "Diflan Groundel Gavrilius monument");
         const size_t begin = m_faces.size();
-        Cylinder({0, 0, 0}, 3, 1.2f, rockColor(0, 0, 1.5f), 8);
-        Cylinder({0, 1.2f, 0}, 1.7f, 7, rockColor(0, 0, 1.7f), 4, .9f);
-        Cylinder({0, 8.2f, 0}, .9f, 2, rockColor(0, 0, 1.7f), 4, 0);
+        if (!PlaceRemaining(RemainingModels::Asset::cave_obelisk,{0,0,0},{1,1,1},0,rockColor(0,0,1.7f)))
+        {
+            Cylinder({0, 0, 0}, 3, 1.2f, rockColor(0, 0, 1.5f), 8);
+            Cylinder({0, 1.2f, 0}, 1.7f, 7, rockColor(0, 0, 1.7f), 4, .9f);
+            Cylinder({0, 8.2f, 0}, .9f, 2, rockColor(0, 0, 1.7f), 4, 0);
+        }
         RegisterFadeBuilding(begin);
         AddLandmark({{0, 11, 0}, L"디플란 그라운델 가브릴리우스 기념비"});
     }
@@ -532,14 +574,19 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             continue;
         // A suspended portal, without an invented architectural gate or altar.
         ActorScope portal(*this, "Floor two portal reservation");
-        for (int segment = 0; segment < 24; ++segment)
+        const size_t begin = m_faces.size();
+        if (!PlaceRemaining(RemainingModels::Asset::cave_floor2_portal,{p.x,0,p.z}))
         {
-            const float a = segment * .2617994f, b = (segment + 1) * .2617994f;
-            Quad({p.x + std::cos(a) * 2.3f, 3 + std::sin(a) * 3, p.z},
-                 {p.x + std::cos(b) * 2.3f, 3 + std::sin(b) * 3, p.z},
-                 {p.x + std::cos(b) * 1.9f, 3 + std::sin(b) * 2.6f, p.z},
-                 {p.x + std::cos(a) * 1.9f, 3 + std::sin(a) * 2.6f, p.z}, {.18f, .52f, .85f, 1}, false);
+            for (int segment = 0; segment < 24; ++segment)
+            {
+                const float a = segment * .2617994f, b = (segment + 1) * .2617994f;
+                Quad({p.x + std::cos(a) * 2.3f, 3 + std::sin(a) * 3, p.z},
+                     {p.x + std::cos(b) * 2.3f, 3 + std::sin(b) * 3, p.z},
+                     {p.x + std::cos(b) * 1.9f, 3 + std::sin(b) * 2.6f, p.z},
+                     {p.x + std::cos(a) * 1.9f, 3 + std::sin(a) * 2.6f, p.z}, {.18f, .52f, .85f, 1}, false);
+            }
         }
+        RegisterFadeBuilding(begin);
         AddLandmark({{p.x, 7.5f, p.z}, PortalNames[i]});
     }
     CaptureActors();
@@ -1553,6 +1600,10 @@ void PrototypeWorld::BuildCaveTraps()
         if (screen.x < -margin || screen.x > m_renderer.Width() + margin ||
             screen.y < -margin || screen.y > m_renderer.Height() + margin) continue;
         const float brightness = (std::min)(1.f, .08f + m_caveLayout.Illumination(p.x, p.z) + TorchIllumination(p.x, p.z));
+        using Asset = RemainingModels::Asset;
+        if (PlaceRemaining(trap.triggered ? Asset::cave_goblin_trap_triggered : Asset::cave_goblin_trap,
+                           p,{1,1,1},0,{brightness,brightness,brightness,1}))
+            continue;
         const Color metal{.60f * brightness, .49f * brightness, .35f * brightness, 1};
         const float jaw = trap.triggered ? .22f : .03f;
         Box({p.x, .045f, p.z}, .9f, .75f, .06f, metal);
@@ -1587,6 +1638,10 @@ void PrototypeWorld::BuildCaveLoot()
 
         const float brightness = (std::clamp)(.3f + m_caveLayout.Illumination(loot.position.x, loot.position.z),
                                               .3f, 1.f);
+        if (PlaceRemaining(RemainingModels::Asset::cave_magic_stone,
+                           {loot.position.x,loot.position.y + .015f,loot.position.z}, {1,1,1},0,
+                           {brightness,brightness,brightness,1}))
+            continue;
         const auto at = [&](int index) -> V {
             const auto &v = vertices[index];
             return {loot.position.x + v.x * LootVisualScale,

@@ -66,8 +66,12 @@ void PrototypeWorld::SelectDistrictWorld(int district)
             const V center = {(p.x + q.x) * .5f, 0, (p.z + q.z) * .5f};
             const float angle = std::atan2(q.z - p.z, q.x - p.x), length = std::hypot(q.x - p.x, q.z - p.z);
             const size_t begin = m_faces.size();
-            Box(center, length + .1f, 4, 30, {.30f, .32f, .33f, 1}, angle);
-            Box({center.x, 29, center.z}, length + .1f, 5, 1.5f, {.39f, .40f, .39f, 1}, angle);
+            if (!PlaceRemainingInstance(RemainingModels::Asset::city_outer_wall, center,
+                                        {(length + .1f) / 18.251194f, 1, 1}, angle))
+            {
+                Box(center, length + .1f, 4, 30, {.30f, .32f, .33f, 1}, angle);
+                Box({center.x, 29, center.z}, length + .1f, 5, 1.5f, {.39f, .40f, .39f, 1}, angle);
+            }
             Block(center, length + .1f, 4, 30, angle);
             RegisterFadeBuilding(begin);
         }
@@ -166,7 +170,9 @@ void PrototypeWorld::RoadStrip(const std::vector<V> &path, float width, float y,
     }
 
     for (size_t i = 1; i < points.size(); ++i)
-        Quad(left[i - 1], right[i - 1], right[i], left[i], color, false);
+        Quad(left[i - 1], right[i - 1], right[i], left[i],
+             RemainingSurfaceColor(RemainingModels::Asset::city_road_repeat, color,
+                                   static_cast<int>(points[i].x + points[i].z * 251)), false);
 
     if (sidewalks)
     {
@@ -186,7 +192,8 @@ void PrototypeWorld::RoadStrip(const std::vector<V> &path, float width, float y,
                 const auto &edge = side == 0 ? left : right;
                 const V a = inset(edge[i - 1], points[i - 1], 0), b = inset(edge[i], points[i], 0);
                 const V c = inset(edge[i], points[i], walkWidth), d = inset(edge[i - 1], points[i - 1], walkWidth);
-                Quad(a, b, c, d, paving, false);
+                Quad(a, b, c, d, RemainingSurfaceColor(RemainingModels::Asset::city_sidewalk_repeat, paving,
+                     static_cast<int>(a.x + a.z * 251)), false);
                 const V e = inset(edge[i], points[i], walkWidth + kerbWidth);
                 const V f = inset(edge[i - 1], points[i - 1], walkWidth + kerbWidth);
                 Quad(d, c, e, f, kerb, false);
@@ -292,7 +299,8 @@ void PrototypeWorld::RoadJunctions(size_t firstRoad)
             const Color color = a.width >= b.width ? a.color : b.color;
 
             for (size_t k = 1; k + 1 < hull.size(); ++k)
-                Tri(hull[0], hull[k], hull[k + 1], color, false);
+                Tri(hull[0], hull[k], hull[k + 1], RemainingSurfaceColor(
+                    RemainingModels::Asset::city_crossing_paving, color, static_cast<int>(k)), false);
         }
 }
 

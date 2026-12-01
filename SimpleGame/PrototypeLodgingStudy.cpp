@@ -9,6 +9,11 @@ void PrototypeWorld::GuildBranchSign(V base, float angle)
     const auto at = [&](float x, float y, float z) -> V {
         return {base.x + x * c - z * s, base.y + y, base.z + x * s + z * c};
     };
+    if (PlaceRemaining(RemainingModels::Asset::guild_sign,at(-4.28f,3.3f,0),{1,1,1},angle + 1.5707963f))
+    {
+        FinishBuildingAttachments();
+        return;
+    }
     const Color wood = {.28f, .22f, .17f, 1}, ink = {.71f, .61f, .41f, 1};
     Box(at(-4.28f, 3.7f, 0), .12f, 2.4f, 2.2f, wood, angle);
     Quad(at(-4.36f, 5.7f, 0), at(-4.36f, 4.8f, .9f), at(-4.36f, 3.9f, 0), at(-4.36f, 4.8f, -.9f), ink, false);

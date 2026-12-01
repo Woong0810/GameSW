@@ -379,7 +379,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         const auto &instance = m_buildingInstances[i];
         const auto &p = instance.placement;
 
-        if (p.model.prop != InteriorProp::None)
+        if (p.model.prop != InteriorProp::None || p.remainingAsset != RemainingModels::Asset::None)
             continue;
 
         const auto entrance = m_buildingLibrary.GetEntrance(p);

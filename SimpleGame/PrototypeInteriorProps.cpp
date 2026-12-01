@@ -35,7 +35,8 @@ void PrototypeWorld::FillInteriorProps(size_t index)
     std::vector<BuildingPlacement> buildings;
 
     for (size_t i = chunk.instanceBegin; i < m_buildingInstances.size(); ++i)
-        if (m_buildingInstances[i].placement.model.prop == InteriorProp::None)
+        if (m_buildingInstances[i].placement.model.prop == InteriorProp::None &&
+            m_buildingInstances[i].placement.remainingAsset == RemainingModels::Asset::None)
             buildings.push_back(m_buildingInstances[i].placement);
     const auto distanceToSegment = [](V p, V a, V b) {
         const float dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;

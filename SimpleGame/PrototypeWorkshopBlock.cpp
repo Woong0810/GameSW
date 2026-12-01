@@ -108,13 +108,16 @@ void PrototypeWorld::BuildWorkshopBlock()
         PaveStudy(side * 20.f, -100, 3.8f, 18, .027f, lane);
 
     // Smithy's working porch: a simple canopy, posts, bench and anvil.
+    using Asset = RemainingModels::Asset;
     const size_t forgeBegin = m_faces.size();
-    Quad({17.2f, 3.1f, -74.5f}, {17.2f, 3.1f, -69.5f}, {19.5f, 2.6f, -69.5f}, {19.5f, 2.6f, -74.5f},
+    const bool detailed = PlaceRemaining(Asset::workshop_lean_to,{18.35f,0,-72});
+    if (!detailed)
+        Quad({17.2f, 3.1f, -74.5f}, {17.2f, 3.1f, -69.5f}, {19.5f, 2.6f, -69.5f}, {19.5f, 2.6f, -74.5f},
          {.37f, .28f, .22f, 1}, false);
 
     for (float z : {-74.2f, -69.8f})
     {
-        Box({19.4f, 0, z}, .12f, .12f, 2.6f, wood);
+        if (!detailed) Box({19.4f, 0, z}, .12f, .12f, 2.6f, wood);
         Block({19.4f, 0, z}, .14f, .14f, 2.6f);
     }
 
@@ -126,8 +129,11 @@ void PrototypeWorld::BuildWorkshopBlock()
         Box({18.3f, .86f, -72}, .8f, .6f, .22f, iron);
         Box({18.3f, 1.08f, -72}, 1.25f, .45f, .14f, iron);
     }
-    Box({18.3f, 0, -75.4f}, 1.5f, 1.6f, 1.1f, stone);
-    Box({18.3f, 1.11f, -75.4f}, 1, .9f, .025f, {.76f, .37f, .14f, 1});
+    if (!PlaceRemaining(Asset::workshop_forge,{18.3f,0,-75.4f}))
+    {
+        Box({18.3f, 0, -75.4f}, 1.5f, 1.6f, 1.1f, stone);
+        Box({18.3f, 1.11f, -75.4f}, 1, .9f, .025f, {.76f, .37f, .14f, 1});
+    }
     Block({18.3f, 0, -75.4f}, 1.5f, 1.6f, 1.15f);
     RegisterFadeBuilding(forgeBegin);
     MarketLamp({8, 0, -62.8f});

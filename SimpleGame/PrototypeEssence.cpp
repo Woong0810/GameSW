@@ -417,6 +417,15 @@ void PrototypeWorld::BuildCaveEssences()
         const Color color = EssenceColor(drop.kind);
         const float phase = m_essenceTime * 2.6f + static_cast<float>(drop.id % 31);
         const float hover = .14f * std::sin(phase);
+        const Point screen = Project(drop.position);
+        const float margin = Scale() * 2;
+        if (screen.x < -margin || screen.x > static_cast<float>(m_renderer.Width()) + margin ||
+            screen.y < -margin || screen.y > static_cast<float>(m_renderer.Height()) + margin)
+            continue;
+        if (PlaceRemaining(RemainingModels::Asset::cave_essence_wisp,
+                           {drop.position.x,drop.position.y + hover,drop.position.z},{1,1,1},0,
+                           {.85f + .15f*color.r,.85f + .15f*color.g,.85f + .15f*color.b,1},phase))
+            continue;
         const auto point = [&](float x, float y) -> V {
             return {drop.position.x + x * m_yawCos, drop.position.y + y + hover,
                     drop.position.z - x * m_yawSin};

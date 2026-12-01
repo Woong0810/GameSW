@@ -467,6 +467,21 @@ void PrototypeWorld::DrawCaveExplorers()
                 return {grip.x+v.x,grip.y+v.y*std::cos(tilt)-v.z*std::sin(tilt),
                     grip.z+v.y*std::sin(tilt)+v.z*std::cos(tilt)};
             };
+            const auto &mace = m_renderer.CombatMesh(CombatModels::Mace);
+            if (!mace.empty())
+            {
+                const float relativeHeight = height / NpcHeight(0);
+                const auto at = [&](const auto &v) {
+                    return weapon({v.position[0] * .76f * relativeHeight, v.position[1] * .61f * relativeHeight,
+                                   v.position[2] * .76f * relativeHeight});
+                };
+                for (size_t i = 0; i < mace.size(); i += 3)
+                {
+                    const auto &c = mace[i].color;
+                    triangle(at(mace[i]),at(mace[i+1]),at(mace[i+2]),{c[0],c[1],c[2],c[3]});
+                }
+                continue;
+            }
             const auto box=[&](float y,float width,float length,Color color) {
                 BuildingVector v[8];
                 for (int i=0;i<8;++i) v[i]=weapon({(i&1 ? .5f : -.5f)*width,

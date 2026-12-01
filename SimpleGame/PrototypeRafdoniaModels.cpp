@@ -77,21 +77,14 @@ void NpcPose(BuildingVector &point, int pose)
 }
 }
 
-void PrototypeBuildingLibrary::LoadRafdonia()
+namespace
 {
-    if (m_rafdoniaAttempted) return;
-    m_rafdoniaAttempted = true;
-    wchar_t module[32768]{};
-    const DWORD length = GetModuleFileNameW(nullptr,module,32768);
-    if (!length || length >= 32768) return;
-    const auto path = std::filesystem::path(module).parent_path() / L"Assets/Rafdonia/v003/geometry.pack";
+std::map<unsigned, RafdoniaAsset> ReadGeometry(const std::filesystem::path &path, bool remaining)
+{
     std::ifstream file(path,std::ios::binary | std::ios::ate);
     const auto size = file.tellg();
     if (size < std::streamoff{8} || size > std::streamoff{16*1024*1024})
-    {
-        std::cerr << "[RAFDONIA] Missing/invalid geometry.pack; using the existing models.\n";
-        return;
-    }
+        return {};
     file.seekg(0);
     char magic[4]{};
     uint32_t assets = 0;
@@ -99,13 +92,15 @@ void PrototypeBuildingLibrary::LoadRafdonia()
     file.read(reinterpret_cast<char *>(&assets),4);
     std::map<unsigned,RafdoniaAsset> loaded;
     const auto readModels = [&] {
-        if (!file || std::memcmp(magic,"RFV1",4) || !assets || assets > 300) return false;
+        if (!file || std::memcmp(magic,remaining ? "RMV1" : "RFV1",4) || !assets || assets > 300) return false;
         for (uint32_t a=0; a<assets; ++a)
         {
             uint32_t id=0, count=0;
             file.read(reinterpret_cast<char *>(&id),4);
             file.read(reinterpret_cast<char *>(&count),4);
-            if (!file || !id || id > 900 || !count || count > 15000 || loaded.count(id)) return false;
+            const bool validId = remaining ? id >= RemainingModels::FirstId &&
+                id < RemainingModels::FirstId + RemainingModels::Count : id > 0 && id <= 900;
+            if (!file || !validId || !count || count > 15000 || loaded.count(id)) return false;
             std::vector<PackedFace> source(count);
             file.read(reinterpret_cast<char *>(source.data()),static_cast<std::streamsize>(count*sizeof(PackedFace)));
             if (!file) return false;
@@ -115,7 +110,8 @@ void PrototypeBuildingLibrary::LoadRafdonia()
             asset.minimum = asset.maximum = source.front().points.front();
             for (const auto &face : source)
             {
-                if (face.material > 4 || face.color.a != 1 ||
+                if (face.material > (remaining ? 1u : 4u) ||
+                    !(remaining ? face.color.a >= 0 && face.color.a <= 1 : face.color.a == 1) ||
                     !(face.color.r >= 0 && face.color.r <= 1 && face.color.g >= 0 && face.color.g <= 1 &&
                       face.color.b >= 0 && face.color.b <= 1)) return false;
                 for (const auto &p : face.points)
@@ -126,6 +122,7 @@ void PrototypeBuildingLibrary::LoadRafdonia()
                 }
                 asset.mesh.faces.push_back({face.points,face.color});
                 asset.materialSlots.push_back(face.material);
+                asset.opaque = asset.opaque && face.color.a >= .999f;
             }
             if (id < static_cast<unsigned>(Environment::Count) &&
                 (asset.minimum.x == asset.maximum.x || asset.minimum.y == asset.maximum.y ||
@@ -133,18 +130,43 @@ void PrototypeBuildingLibrary::LoadRafdonia()
         }
         return file.peek() == std::char_traits<char>::eof();
     };
-    if (!readModels())
-    {
+    if (!readModels()) return {};
+    return loaded;
+}
+}
+
+void PrototypeBuildingLibrary::LoadRafdonia()
+{
+    if (m_rafdoniaAttempted) return;
+    m_rafdoniaAttempted = true;
+    wchar_t module[32768]{};
+    const DWORD length = GetModuleFileNameW(nullptr,module,32768);
+    if (!length || length >= 32768) return;
+    const auto root = std::filesystem::path(module).parent_path();
+    m_rafdoniaParts = ReadGeometry(root / L"Assets/Rafdonia/v003/geometry.pack", false);
+    if (m_rafdoniaParts.empty())
         std::cerr << "[RAFDONIA] Missing/invalid geometry.pack; using the existing models.\n";
-        return;
-    }
-    m_rafdoniaParts = std::move(loaded);
-    std::cout << "[RAFDONIA] Loaded v003 geometry, " << m_rafdoniaParts.size() << " shared source meshes.\n";
+    else
+        std::cout << "[RAFDONIA] Loaded v003 geometry, " << m_rafdoniaParts.size() << " shared source meshes.\n";
+    auto supplemental = ReadGeometry(root / L"Assets/Remaining/v001/geometry.pack", true);
+    if (supplemental.empty())
+        std::cerr << "[REMAINING] Missing/invalid v001 geometry.pack; using the existing models.\n";
+    else
+        std::cout << "[REMAINING] Loaded v001 geometry, " << supplemental.size() << " shared source meshes.\n";
+    m_rafdoniaParts.merge(supplemental);
 }
 
 const RafdoniaAsset *PrototypeBuildingLibrary::EnvironmentVisual(Environment id)
 {
     if (id == Environment::None) return nullptr;
+    LoadRafdonia();
+    const auto found = m_rafdoniaParts.find(static_cast<unsigned>(id));
+    return found == m_rafdoniaParts.end() ? nullptr : &found->second;
+}
+
+const RafdoniaAsset *PrototypeBuildingLibrary::RemainingVisual(RemainingModels::Asset id)
+{
+    if (id == RemainingModels::Asset::None) return nullptr;
     LoadRafdonia();
     const auto found = m_rafdoniaParts.find(static_cast<unsigned>(id));
     return found == m_rafdoniaParts.end() ? nullptr : &found->second;
@@ -212,6 +234,22 @@ NpcVisual PrototypeBuildingLibrary::RafdoniaNpc(int ancestry, bool female, int o
 
 bool PrototypeWorld::DrawRafdoniaBuilding(const BuildingPlacement &placement, float opacity)
 {
+    if (placement.remainingAsset != RemainingModels::Asset::None)
+    {
+        const auto *asset = m_buildingLibrary.RemainingVisual(placement.remainingAsset);
+        const size_t model = RemainingModelBegin + static_cast<unsigned>(placement.remainingAsset) - RemainingModels::FirstId;
+        return opacity >= .999f && asset && asset->opaque && m_renderer.PrepareBuildingModel(model,asset->mesh) &&
+               m_renderer.QueueBuildingMesh(model,placement,opacity);
+    }
+    using Asset = RemainingModels::Asset;
+    const Asset looseProp = placement.model.prop == InteriorProp::Timber ? Asset::stacked_firewood :
+                            placement.model.prop == InteriorProp::Laundry ? Asset::laundry_line : Asset::None;
+    if (const auto *asset = m_buildingLibrary.RemainingVisual(looseProp))
+    {
+        DrawRafdoniaGeometry(RemainingModelBegin + static_cast<unsigned>(looseProp) - RemainingModels::FirstId,
+                             *asset,placement,opacity);
+        return true;
+    }
     const Environment id = Exterior(placement);
     const auto *asset = m_buildingLibrary.EnvironmentVisual(id);
     if (!asset) return false;
@@ -227,7 +265,7 @@ bool PrototypeWorld::DrawRafdoniaBuilding(const BuildingPlacement &placement, fl
         {
             visual.position = ApplyVisual(offset,placement.position,placement.scale,c,s);
             visual.position.y -= asset->minimum.y*visual.scale.y;
-            DrawRafdoniaGeometry(id,*asset,visual,opacity);
+            DrawRafdoniaGeometry(RafdoniaEnvironmentBegin + static_cast<unsigned>(id),*asset,visual,opacity);
         }
         return true;
     }
@@ -252,15 +290,14 @@ bool PrototypeWorld::DrawRafdoniaBuilding(const BuildingPlacement &placement, fl
         visual.position.z += std::cos(visual.angle)*depth;
         visual.position.y -= asset->minimum.y*visual.scale.y;
     }
-    DrawRafdoniaGeometry(id,*asset,visual,opacity);
+    DrawRafdoniaGeometry(RafdoniaEnvironmentBegin + static_cast<unsigned>(id),*asset,visual,opacity);
     return true;
 }
 
-void PrototypeWorld::DrawRafdoniaGeometry(Environment id, const RafdoniaAsset &asset,
+void PrototypeWorld::DrawRafdoniaGeometry(size_t model, const RafdoniaAsset &asset,
                                           const BuildingPlacement &visual, float opacity)
 {
-    const size_t model = RafdoniaEnvironmentBegin + static_cast<unsigned>(id);
-    if (opacity >= .999f && m_renderer.PrepareBuildingModel(model,asset.mesh) &&
+    if (opacity >= .999f && asset.opaque && m_renderer.PrepareBuildingModel(model,asset.mesh) &&
         m_renderer.QueueBuildingMesh(model,visual,opacity)) return;
     const float c=std::cos(visual.angle),s=std::sin(visual.angle),scale=Scale();
     const float w=static_cast<float>(m_renderer.Width()),h=static_cast<float>(m_renderer.Height());
@@ -276,7 +313,7 @@ void PrototypeWorld::DrawRafdoniaGeometry(Environment id, const RafdoniaAsset &a
             result.depth[i] = -v.z/1200.f;
             result.sortDepth += v.z;
         }
-        if (opacity < .999f)
+        if (result.color.a < .999f)
             m_transparentFaces.push_back(result);
         else
             m_renderer.DepthTriangle(result.points[0],result.points[1],result.points[2],
@@ -300,4 +337,70 @@ bool PrototypeWorld::PlaceRafdoniaProp(Environment id, V base, V size, float ang
             {face.color.r*light.r,face.color.g*light.g,face.color.b*light.b,face.color.a*light.a},false);
     }
     return true;
+}
+
+bool PrototypeWorld::PlaceRemaining(RemainingModels::Asset id, V origin, V scale, float angle, Color light, float wave)
+{
+    const auto *asset = m_buildingLibrary.RemainingVisual(id);
+    if (!asset) return false;
+    const float c = std::cos(angle), s = std::sin(angle);
+    const bool essence = id == RemainingModels::Asset::cave_essence_wisp;
+    const bool crystal = id == RemainingModels::Asset::cave_crystal_cluster;
+    const auto point = [&](V p) {
+        if (essence && p.y > .84f)
+            p.x += (p.y - .84f) * .30f * std::sin(wave - p.y * 6.f);
+        if (crystal)
+        {
+            // Keep the rock socket at the authored height as the crystals grow above it.
+            constexpr float socketTop = .26f;
+            p.y = (std::min)(socketTop,p.y) / scale.y + (std::max)(0.f,p.y - socketTop);
+        }
+        return ApplyVisual(p,origin,scale,c,s);
+    };
+    for (size_t i = 0; i < asset->mesh.faces.size(); ++i)
+    {
+        const auto &face = asset->mesh.faces[i];
+        const Color color = face.color;
+        const bool glow = asset->materialSlots[i] != 0;
+        const auto channel = [glow](float factor) { return glow ? (std::max)(.75f,factor) : factor; };
+        Tri(point(face.vertices[0]),point(face.vertices[1]),point(face.vertices[2]),
+            {color.r*channel(light.r),color.g*channel(light.g),color.b*channel(light.b),color.a*light.a},false);
+    }
+    return true;
+}
+
+bool PrototypeWorld::PlaceRemainingInstance(RemainingModels::Asset id, V origin, V scale, float angle)
+{
+    const size_t begin = m_faces.size();
+    if (!PlaceRemaining(id,origin,scale,angle)) return false;
+    BuildingPlacement placement{};
+    placement.remainingAsset = id;
+    placement.position = origin;
+    placement.angle = angle;
+    placement.scale = scale;
+    m_buildingInstances.push_back({placement, begin, m_faces.size(), m_faces.size(), m_obstacles.size(),
+                                   m_obstacles.size(), 0});
+    return true;
+}
+
+bool PrototypeWorld::PlaceRemainingBoard(RemainingModels::Asset stand, RemainingModels::Asset face, V origin,
+                                         V standScale, V faceOffset, V faceScale)
+{
+    if (!m_buildingLibrary.RemainingVisual(stand) || !m_buildingLibrary.RemainingVisual(face)) return false;
+    PlaceRemaining(stand,origin,standScale);
+    PlaceRemaining(face,{origin.x + faceOffset.x, origin.y + faceOffset.y, origin.z + faceOffset.z},faceScale);
+    return true;
+}
+
+Color PrototypeWorld::RemainingSurfaceColor(RemainingModels::Asset id, Color color, int cell)
+{
+    for (const auto &surface : RemainingModels::Surfaces)
+        if (surface.asset == id)
+        {
+            const auto &sample = surface.colors[Hash(cell) % std::size(surface.colors)];
+            const float luminance = .21f * sample[0] + .72f * sample[1] + .07f * sample[2];
+            const float tint = .76f + luminance * .62f;
+            return {color.r * tint, color.g * tint, color.b * tint, color.a};
+        }
+    return color;
 }
