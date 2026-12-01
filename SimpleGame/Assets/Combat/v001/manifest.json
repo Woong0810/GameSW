@@ -1,0 +1,796 @@
+{
+  "version": 1,
+  "package": "combat_lowpoly_v001",
+  "meshes": {
+    "steel_sword": {
+      "source": "weapons/steel_sword.glb",
+      "source_sha256": "36f3545e7b7c99d5da781d3b41cd68d227e3cb8d60d18be4be7a4d7c297cd1a4",
+      "mesh_sha256": "99b3b5d1c2b90d47a5b8548e1b9092c15ea170e321ab4a6e45f4395aba02d79b",
+      "triangles": 1108,
+      "bounds_m": [
+        [
+          -0.2280000001192093,
+          0.2280000001192093
+        ],
+        [
+          -0.30000001192092896,
+          1.4800000190734863
+        ],
+        [
+          -0.05516127869486809,
+          0.05516127869486809
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_STEEL_SWORD_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 1108
+        }
+      ]
+    },
+    "steel_spear": {
+      "source": "weapons/steel_spear.glb",
+      "source_sha256": "e559fb2c1ab65baa29cf4a2cb620aea8448f6b238d58cdb3219cda5ee63673b5",
+      "mesh_sha256": "c9bab48313a3fac680b71bee1063606985bdedf69455848fa45758150f126031",
+      "triangles": 996,
+      "bounds_m": [
+        [
+          -0.11800000071525574,
+          0.11800000071525574
+        ],
+        [
+          -0.6000000238418579,
+          1.6200000047683716
+        ],
+        [
+          -0.054210223257541656,
+          0.054210223257541656
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_STEEL_SPEAR_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 996
+        }
+      ]
+    },
+    "steel_mace": {
+      "source": "weapons/steel_mace.glb",
+      "source_sha256": "8e423ae51ca23a1d25d91bba3c8a1766495ac5b10f98bee05d4d29998862f503",
+      "mesh_sha256": "e485964cff74edfaa71ee5775669306b216a5b563e91cab6160d5ba123189f79",
+      "triangles": 1264,
+      "bounds_m": [
+        [
+          -0.23499999940395355,
+          0.23499999940395355
+        ],
+        [
+          -0.25999999046325684,
+          1.2799999713897705
+        ],
+        [
+          -0.22351597249507904,
+          0.22351597249507904
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_STEEL_MACE_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 1264
+        }
+      ]
+    },
+    "steel_hammer": {
+      "source": "weapons/steel_hammer.glb",
+      "source_sha256": "55a5b523d0f5e55c7341bd1c698de5d36a042977d3b28accbac6b1058e3153de",
+      "mesh_sha256": "ea636dce74cb2e17c676820df85e20915fa6ae5c29b5f886c899a2f92ba40b26",
+      "triangles": 1388,
+      "bounds_m": [
+        [
+          -0.3149999976158142,
+          0.3149999976158142
+        ],
+        [
+          -0.28999999165534973,
+          1.3700000047683716
+        ],
+        [
+          -0.13249999284744263,
+          0.13249999284744263
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_STEEL_HAMMER_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 1388
+        }
+      ]
+    },
+    "iron_shield": {
+      "source": "weapons/iron_shield.glb",
+      "source_sha256": "e55b2d7a0c0f4b7329e03d721ec0b8c74b8a90928b3314394851990dc61fd45a",
+      "mesh_sha256": "f4cadaf1bc32786dde2344eba0b5782162b750d0f1860b4a709836d6d0eac66b",
+      "triangles": 1164,
+      "bounds_m": [
+        [
+          -0.4000000059604645,
+          0.4000000059604645
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          -0.03887977451086044,
+          0.35899999737739563
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_IRON_SHIELD_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 1164
+        }
+      ]
+    },
+    "steel_shield": {
+      "source": "weapons/steel_shield.glb",
+      "source_sha256": "975037cb90a317f67c7c35cfcceb637d6fc3e1ee6fd20006dc3a0a4251817855",
+      "mesh_sha256": "2c08dc307e184b1396b9997566bf6512924ef118ed405727b74e63f37fe442b6",
+      "triangles": 1188,
+      "bounds_m": [
+        [
+          -0.42399999499320984,
+          0.42399999499320984
+        ],
+        [
+          -0.5099999904632568,
+          0.5099999904632568
+        ],
+        [
+          -0.03887977451086044,
+          0.35899999737739563
+        ]
+      ],
+      "parts": [
+        {
+          "node": "WPN_STEEL_SHIELD_Mesh",
+          "pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 1188
+        }
+      ]
+    },
+    "goblin": {
+      "source": "monsters/goblin.glb",
+      "source_sha256": "13656bdffc30c2e2facff2d184dcdc353b41aa6ca10ac8a5ff2354eb1f60c928",
+      "mesh_sha256": "82abf2fb492851a3cf95cc3902aadeeaf4d6a20fe5e5824dbff2abe0e442feae",
+      "triangles": 2682,
+      "bounds_m": [
+        [
+          -0.6058166027069092,
+          0.4009999930858612
+        ],
+        [
+          0.0,
+          1.2999999523162842
+        ],
+        [
+          -0.16346269845962524,
+          0.252999996766448
+        ]
+      ],
+      "parts": [
+        {
+          "node": "MON_GOBLIN_Forearm_L",
+          "pivot_m": [
+            0.28999999165534973,
+            0.7120000123977661,
+            0.03200000151991844
+          ],
+          "pose_group": 1,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GOBLIN_Forearm_R",
+          "pivot_m": [
+            -0.28999999165534973,
+            0.7120000123977661,
+            0.03200000151991844
+          ],
+          "pose_group": 2,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GOBLIN_Hand_L",
+          "pivot_m": [
+            0.3400000035762787,
+            0.5849999785423279,
+            0.12300000339746475
+          ],
+          "pose_group": 1,
+          "triangles": 76
+        },
+        {
+          "node": "MON_GOBLIN_Hand_R",
+          "pivot_m": [
+            -0.3400000035762787,
+            0.5849999785423279,
+            0.12300000339746475
+          ],
+          "pose_group": 2,
+          "triangles": 76
+        },
+        {
+          "node": "MON_GOBLIN_Head",
+          "pivot_m": [
+            0.0,
+            0.9480000138282776,
+            0.012000000104308128
+          ],
+          "pose_group": 0,
+          "triangles": 742
+        },
+        {
+          "node": "MON_GOBLIN_HeldDagger",
+          "pivot_m": [
+            -0.3400000035762787,
+            0.5490000247955322,
+            0.1459999978542328
+          ],
+          "pose_group": 2,
+          "triangles": 624
+        },
+        {
+          "node": "MON_GOBLIN_ShinFoot_L",
+          "pivot_m": [
+            0.14300000667572021,
+            0.3668000102043152,
+            0.08100000023841858
+          ],
+          "pose_group": 3,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GOBLIN_ShinFoot_R",
+          "pivot_m": [
+            -0.14300000667572021,
+            0.3668000102043152,
+            0.08100000023841858
+          ],
+          "pose_group": 4,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GOBLIN_Thigh_L",
+          "pivot_m": [
+            0.09300000220537186,
+            0.5529999732971191,
+            -0.02800000086426735
+          ],
+          "pose_group": 3,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GOBLIN_Thigh_R",
+          "pivot_m": [
+            -0.09300000220537186,
+            0.5529999732971191,
+            -0.02800000086426735
+          ],
+          "pose_group": 4,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GOBLIN_Torso",
+          "pivot_m": [
+            0.0,
+            0.6570000052452087,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 384
+        },
+        {
+          "node": "MON_GOBLIN_UpperArm_L",
+          "pivot_m": [
+            0.19599999487400055,
+            0.9020000100135803,
+            0.012000000104308128
+          ],
+          "pose_group": 1,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GOBLIN_UpperArm_R",
+          "pivot_m": [
+            -0.19599999487400055,
+            0.9020000100135803,
+            0.012000000104308128
+          ],
+          "pose_group": 2,
+          "triangles": 120
+        }
+      ]
+    },
+    "gnome": {
+      "source": "monsters/gnome.glb",
+      "source_sha256": "931ddc1c23f31f5a687bfb70fee9aa7fa3ae17b909a2857124a4359a74156459",
+      "mesh_sha256": "130a38b28c30edab7c489565a5d50292e88d40fbaecd89376b9d809e49cc1142",
+      "triangles": 1992,
+      "bounds_m": [
+        [
+          -0.4740000069141388,
+          0.4740000069141388
+        ],
+        [
+          0.0,
+          1.2799999713897705
+        ],
+        [
+          -0.21003750897943974,
+          0.24349999986588955
+        ]
+      ],
+      "parts": [
+        {
+          "node": "MON_GNOME_Forearm_L",
+          "pivot_m": [
+            0.33399999141693115,
+            0.6169999837875366,
+            0.0949999988079071
+          ],
+          "pose_group": 1,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GNOME_Forearm_R",
+          "pivot_m": [
+            -0.33399999141693115,
+            0.6169999837875366,
+            0.0949999988079071
+          ],
+          "pose_group": 2,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GNOME_Hand_L",
+          "pivot_m": [
+            0.3840000033378601,
+            0.48500001430511475,
+            0.15600000321865082
+          ],
+          "pose_group": 1,
+          "triangles": 208
+        },
+        {
+          "node": "MON_GNOME_Hand_R",
+          "pivot_m": [
+            -0.3840000033378601,
+            0.48500001430511475,
+            0.15600000321865082
+          ],
+          "pose_group": 2,
+          "triangles": 208
+        },
+        {
+          "node": "MON_GNOME_Head",
+          "pivot_m": [
+            0.0,
+            0.7369999885559082,
+            0.012000000104308128
+          ],
+          "pose_group": 0,
+          "triangles": 704
+        },
+        {
+          "node": "MON_GNOME_ShinFoot_L",
+          "pivot_m": [
+            0.16599999368190765,
+            0.32199999690055847,
+            0.08100000023841858
+          ],
+          "pose_group": 3,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GNOME_ShinFoot_R",
+          "pivot_m": [
+            -0.16599999368190765,
+            0.32199999690055847,
+            0.08100000023841858
+          ],
+          "pose_group": 4,
+          "triangles": 120
+        },
+        {
+          "node": "MON_GNOME_Thigh_L",
+          "pivot_m": [
+            0.11599999666213989,
+            0.47999998927116394,
+            -0.02800000086426735
+          ],
+          "pose_group": 3,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GNOME_Thigh_R",
+          "pivot_m": [
+            -0.11599999666213989,
+            0.47999998927116394,
+            -0.02800000086426735
+          ],
+          "pose_group": 4,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GNOME_Torso",
+          "pivot_m": [
+            0.0,
+            0.5839999914169312,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 272
+        },
+        {
+          "node": "MON_GNOME_UpperArm_L",
+          "pivot_m": [
+            0.23999999463558197,
+            0.7639999985694885,
+            0.012000000104308128
+          ],
+          "pose_group": 1,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GNOME_UpperArm_R",
+          "pivot_m": [
+            -0.23999999463558197,
+            0.7639999985694885,
+            0.012000000104308128
+          ],
+          "pose_group": 2,
+          "triangles": 60
+        }
+      ]
+    },
+    "ghoul": {
+      "source": "monsters/ghoul.glb",
+      "source_sha256": "93c7c82296563ea7d2a388d1d7964a94eab921850b0740ed76cc93620d0d97a4",
+      "mesh_sha256": "0d245968e7db8adade9870a5a9a4294e1f55fdf2ad0120ea9e69c98451b42e30",
+      "triangles": 2768,
+      "bounds_m": [
+        [
+          -0.5120000243186951,
+          0.5120000243186951
+        ],
+        [
+          0.0,
+          1.9500000476837158
+        ],
+        [
+          -0.16346269845962524,
+          0.34615226089954376
+        ]
+      ],
+      "parts": [
+        {
+          "node": "MON_GHOUL_Forearm_L",
+          "pivot_m": [
+            0.3720000088214874,
+            1.190000057220459,
+            0.14900000393390656
+          ],
+          "pose_group": 1,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GHOUL_Forearm_R",
+          "pivot_m": [
+            -0.3720000088214874,
+            1.190000057220459,
+            0.14900000393390656
+          ],
+          "pose_group": 2,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GHOUL_Hand_L",
+          "pivot_m": [
+            0.421999990940094,
+            0.8870000243186951,
+            0.25099998712539673
+          ],
+          "pose_group": 1,
+          "triangles": 268
+        },
+        {
+          "node": "MON_GHOUL_Hand_R",
+          "pivot_m": [
+            -0.421999990940094,
+            0.8870000243186951,
+            0.25099998712539673
+          ],
+          "pose_group": 2,
+          "triangles": 268
+        },
+        {
+          "node": "MON_GHOUL_Head",
+          "pivot_m": [
+            0.0,
+            1.5720000267028809,
+            0.08900000154972076
+          ],
+          "pose_group": 0,
+          "triangles": 784
+        },
+        {
+          "node": "MON_GHOUL_ShinFoot_L",
+          "pivot_m": [
+            0.1720000058412552,
+            0.5396000146865845,
+            0.08100000023841858
+          ],
+          "pose_group": 3,
+          "triangles": 318
+        },
+        {
+          "node": "MON_GHOUL_ShinFoot_R",
+          "pivot_m": [
+            -0.1720000058412552,
+            0.5396000146865845,
+            0.08100000023841858
+          ],
+          "pose_group": 4,
+          "triangles": 318
+        },
+        {
+          "node": "MON_GHOUL_Thigh_L",
+          "pivot_m": [
+            0.12200000137090683,
+            0.8820000290870667,
+            -0.02800000086426735
+          ],
+          "pose_group": 3,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GHOUL_Thigh_R",
+          "pivot_m": [
+            -0.12200000137090683,
+            0.8820000290870667,
+            -0.02800000086426735
+          ],
+          "pose_group": 4,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GHOUL_Torso",
+          "pivot_m": [
+            0.0,
+            0.9860000014305115,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 452
+        },
+        {
+          "node": "MON_GHOUL_UpperArm_L",
+          "pivot_m": [
+            0.27799999713897705,
+            1.5099999904632568,
+            0.08900000154972076
+          ],
+          "pose_group": 1,
+          "triangles": 60
+        },
+        {
+          "node": "MON_GHOUL_UpperArm_R",
+          "pivot_m": [
+            -0.27799999713897705,
+            1.5099999904632568,
+            0.08900000154972076
+          ],
+          "pose_group": 2,
+          "triangles": 60
+        }
+      ]
+    },
+    "blade_wolf": {
+      "source": "monsters/blade_wolf.glb",
+      "source_sha256": "ff0c038ea1d2df8ef07a258956fca6f3146f7818fc966b26a019d4b2fce3e8cf",
+      "mesh_sha256": "69bf2b6fdc3e5b1550b2fd4c273fe22e49c88186ed9968a80a69a40fe0ebc427",
+      "triangles": 2428,
+      "bounds_m": [
+        [
+          -0.3540259301662445,
+          0.3540259301662445
+        ],
+        [
+          0.0,
+          1.649999976158142
+        ],
+        [
+          -1.2981929779052734,
+          1.2380000352859497
+        ]
+      ],
+      "parts": [
+        {
+          "node": "MON_BLADE_WOLF_DorsalBlades",
+          "pivot_m": [
+            0.0,
+            0.949999988079071,
+            0.0
+          ],
+          "pose_group": 0,
+          "triangles": 24
+        },
+        {
+          "node": "MON_BLADE_WOLF_FrontLeg_L",
+          "pivot_m": [
+            0.21899999678134918,
+            0.7590000033378601,
+            0.4490000009536743
+          ],
+          "pose_group": 3,
+          "triangles": 60
+        },
+        {
+          "node": "MON_BLADE_WOLF_FrontLeg_R",
+          "pivot_m": [
+            -0.21899999678134918,
+            0.7590000033378601,
+            0.4490000009536743
+          ],
+          "pose_group": 4,
+          "triangles": 60
+        },
+        {
+          "node": "MON_BLADE_WOLF_FrontPaw_L",
+          "pivot_m": [
+            0.2280000001192093,
+            0.45100000500679016,
+            0.33000001311302185
+          ],
+          "pose_group": 3,
+          "triangles": 288
+        },
+        {
+          "node": "MON_BLADE_WOLF_FrontPaw_R",
+          "pivot_m": [
+            -0.2280000001192093,
+            0.45100000500679016,
+            0.33000001311302185
+          ],
+          "pose_group": 4,
+          "triangles": 288
+        },
+        {
+          "node": "MON_BLADE_WOLF_Head",
+          "pivot_m": [
+            0.0,
+            0.9559999704360962,
+            0.6759999990463257
+          ],
+          "pose_group": 5,
+          "triangles": 618
+        },
+        {
+          "node": "MON_BLADE_WOLF_Jaw",
+          "pivot_m": [
+            0.0,
+            0.8489999771118164,
+            0.7950000166893005
+          ],
+          "pose_group": 6,
+          "triangles": 76
+        },
+        {
+          "node": "MON_BLADE_WOLF_Mane",
+          "pivot_m": [
+            0.0,
+            0.7900000214576721,
+            0.5
+          ],
+          "pose_group": 0,
+          "triangles": 116
+        },
+        {
+          "node": "MON_BLADE_WOLF_RearLeg_L",
+          "pivot_m": [
+            0.18299999833106995,
+            0.7590000033378601,
+            -0.5
+          ],
+          "pose_group": 4,
+          "triangles": 60
+        },
+        {
+          "node": "MON_BLADE_WOLF_RearLeg_R",
+          "pivot_m": [
+            -0.18299999833106995,
+            0.7590000033378601,
+            -0.5
+          ],
+          "pose_group": 3,
+          "triangles": 60
+        },
+        {
+          "node": "MON_BLADE_WOLF_RearPaw_L",
+          "pivot_m": [
+            0.2529999911785126,
+            0.45100000500679016,
+            -0.3840000033378601
+          ],
+          "pose_group": 4,
+          "triangles": 288
+        },
+        {
+          "node": "MON_BLADE_WOLF_RearPaw_R",
+          "pivot_m": [
+            -0.2529999911785126,
+            0.45100000500679016,
+            -0.3840000033378601
+          ],
+          "pose_group": 3,
+          "triangles": 288
+        },
+        {
+          "node": "MON_BLADE_WOLF_Tail",
+          "pivot_m": [
+            0.0,
+            0.7200000286102295,
+            -0.597000002861023
+          ],
+          "pose_group": 0,
+          "triangles": 86
+        },
+        {
+          "node": "MON_BLADE_WOLF_Torso",
+          "pivot_m": [
+            0.0,
+            0.7400000095367432,
+            -0.019999999552965164
+          ],
+          "pose_group": 0,
+          "triangles": 116
+        }
+      ]
+    }
+  }
+}

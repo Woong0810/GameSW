@@ -225,12 +225,14 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
                                              float walkBlend, float runBlend, float attackElapsed,
                                              float hitRecoil, float hitSide, float hitForward,
                                              PlayerStatus::EquipmentKind kind, bool shieldEquipped, float shieldResponse,
-                                             PlayerStatus::EquipmentKind attackKind, float movementAngle, float sleepBlend)
+                                             PlayerStatus::EquipmentKind attackKind, float movementAngle, float sleepBlend,
+                                             ShieldDefense::Material shieldMaterial)
 {
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
     const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
-    const size_t model = PrototypeGearModel::ModelIndex(kind);
+    const size_t model = kind == PlayerStatus::EquipmentKind::Shield && shieldMaterial == ShieldDefense::Material::Steel
+        ? CombatModels::SteelShield - CombatModels::MonsterCount : PrototypeGearModel::ModelIndex(kind);
     if (axe ? !PreparePlayerEquipment() : !PrepareTestEquipment(model))
         return;
 
@@ -248,7 +250,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     const GLint rigid = glGetUniformLocation(m_program, "u_RigidEquipment");
     const GLint colored = glGetUniformLocation(m_program, "u_ColorTexture");
     glUniform1i(rigid, 1);
-    glUniform1i(colored, 1);
+    glUniform1i(colored, axe || !m_testEquipment[model].hasBakedColor);
     glUniformMatrix4fv(glGetUniformLocation(m_program, "u_EquipmentTransform"), 1, GL_FALSE, transform.data());
     glUniform4f(glGetUniformLocation(m_program, "u_ModelTint"), tint.r, tint.g, tint.b, tint.a);
     glUniform3f(m_buildingCamera, camera.x, camera.y, camera.z);
@@ -278,12 +280,33 @@ bool PrototypeRenderer::PrepareTestEquipment(size_t model)
     auto &mesh = m_testEquipment[model];
     if (mesh.count)
         return true;
-    const auto vertices = PrototypeGearModel::Vertices(model);
+    const auto &baked = CombatMesh(static_cast<CombatModels::Id>(CombatModels::MonsterCount + model));
     glGenVertexArrays(1, &mesh.vao);
     glGenBuffers(1, &mesh.vbo);
     glBindVertexArray(mesh.vao);
     glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+    if (!baked.empty())
+    {
+        const auto bytes = static_cast<GLsizeiptr>(baked.size() * sizeof(CombatModels::Vertex));
+        glBufferData(GL_ARRAY_BUFFER, bytes, baked.data(), GL_STATIC_DRAW);
+        GLint allocated = 0;
+        glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &allocated);
+        if (allocated == bytes)
+        {
+            const GLsizei stride = sizeof(CombatModels::Vertex);
+            glEnableVertexAttribArray(0);
+            glEnableVertexAttribArray(1);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, nullptr);
+            glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
+                                  reinterpret_cast<void *>(offsetof(CombatModels::Vertex, color)));
+            glBindVertexArray(0);
+            mesh.count = static_cast<GLsizei>(baked.size());
+            mesh.hasBakedColor = true;
+            return true;
+        }
+    }
+    const auto vertices = PrototypeGearModel::Vertices(model);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(float)), vertices.data(), GL_STATIC_DRAW);
     for (GLuint i = 0; i < 3; ++i)
         glEnableVertexAttribArray(i);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(float), nullptr);

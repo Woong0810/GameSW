@@ -1215,7 +1215,7 @@ void PrototypeWorld::CaptureCaveDeathDust(const CaveMonster &monster, size_t beg
     effect.origins.fill(effect.position);
     size_t particle = 0;
     float cumulative = 0;
-    // Stratified, area-weighted points on the ACTUAL temporary box surface.
+    // Stratified, area-weighted points on the currently rendered surface.
     // Two linear face passes; no per-particle Actor, mesh copy or heap allocation.
     for (size_t i = begin; i < end && particle < effect.origins.size(); ++i)
     {
@@ -1872,8 +1872,15 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
 
 void PrototypeWorld::BuildCaveMonsters()
 {
+    using Monster = CrystalCaveLayout::Monster;
+    static_assert(static_cast<size_t>(Monster::Goblin) == CombatModels::Goblin &&
+                  static_cast<size_t>(Monster::Gnome) == CombatModels::Gnome &&
+                  static_cast<size_t>(Monster::Ghoul) == CombatModels::Ghoul &&
+                  static_cast<size_t>(Monster::BladeWolf) == CombatModels::BladeWolf);
     const ActorId previousActor = m_currentActor;
     const bool previousCapture = m_capturingPlayer;
+    const float width = static_cast<float>(m_renderer.Width()), height = static_cast<float>(m_renderer.Height());
+    const float screenScale = Scale();
     m_capturingPlayer = true;
     for (const auto &monster : m_caveMonsters)
     {
@@ -1881,18 +1888,38 @@ void PrototypeWorld::BuildCaveMonsters()
             continue;
         if (monster.hp <= 0 && monster.hitTime <= 0)
             continue;
-        if (monster.state == CaveMonster::State::Hidden && monster.hitTime <= 0 &&
-            TorchIllumination(monster.position.x, monster.position.z) < .06f)
+        const Point screen = Project(monster.position);
+        const auto &transform = m_sceneGraph.Find(monster.actor)->WorldTransform();
+        const float margin = 3.f * screenScale * transform.scale;
+        if (screen.x < -margin || screen.x > width + margin || screen.y < -margin || screen.y > height + margin)
             continue;
+        const float torch = TorchIllumination(monster.position.x, monster.position.z);
+        if (monster.state == CaveMonster::State::Hidden && monster.hitTime <= 0 && torch < .06f)
+            continue;
+        const int type = static_cast<int>(monster.spawn.monster);
+        const auto asset = static_cast<CombatModels::Id>(type);
+        const auto pose = MonsterAttack::Sample(type, monster.hp > 0 ? monster.attackPhase : 0, monster.attackTime);
+        const float swing = monster.moving && monster.attackPhase == 0 ? std::sin(monster.stride) * .15f : 0;
+        const float light = (std::max)(m_caveLayout.Illumination(monster.position.x, monster.position.z), torch);
+        const float brightness =
+            (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
+        const float recoil = HitFeedback::Recoil(monster.hitTime);
+        const float flash = HitFeedback::Flash(monster.hitTime) * .75f;
+        if (monster.hp > 0 && m_renderer.QueueCombatMonster(asset,
+            {transform.position.x, transform.position.y, transform.position.z, transform.scale,
+             std::cos(transform.yaw), std::sin(transform.yaw),
+             {pose.lean, pose.crouch, pose.twist, swing * 1.8f},
+             {pose.leftPitch, pose.rightPitch, pose.leftRoll, pose.rightRoll},
+             {brightness, flash, recoil, pose.jaw},
+             {monster.hitDirection.x, monster.hitDirection.z, monster.attackPhase == 1 ? 1.f : 0.f}}))
+            continue;
+
         m_currentActor = monster.actor;
         const size_t begin = m_faces.size();
-        const int type = static_cast<int>(monster.spawn.monster);
         const Color colors[] = {
             {.32f, .58f, .22f, 1}, {.52f, .39f, .24f, 1}, {.53f, .59f, .57f, 1}, {.40f, .46f, .55f, 1}};
         const Color skin = monster.attackPhase == 1 ? Color{.85f, .35f, .22f, 1} : colors[type];
         const Color cloth{.25f, .20f, .16f, 1}, blade{.70f, .77f, .86f, 1};
-        const auto pose = MonsterAttack::Sample(type, monster.hp > 0 ? monster.attackPhase : 0, monster.attackTime);
-        const float swing = monster.moving && monster.attackPhase == 0 ? std::sin(monster.stride) * .15f : 0;
         const auto rotatePart = [&](size_t firstFace, V pivot, float pitch, float roll) {
             const float cp = std::cos(pitch), sp = std::sin(pitch), cr = std::cos(roll), sr = std::sin(roll);
             for (size_t i = firstFace; i < m_faces.size(); ++i)
@@ -1904,7 +1931,21 @@ void PrototypeWorld::BuildCaveMonsters()
                 }
         };
 
-        if (type == 3)
+        const auto *corpse = monster.hp <= 0 ? &m_renderer.CombatMesh(asset) : nullptr;
+        if (corpse && !corpse->empty())
+        {
+            // The short translucent death phase needs the CPU face order and dust sampler.
+            const auto point = [](const CombatModels::Vertex &vertex) -> V {
+                return {vertex.position[0], vertex.position[1], vertex.position[2]};
+            };
+            for (size_t i = 0; i < corpse->size(); i += 3)
+            {
+                const auto &vertex = (*corpse)[i];
+                const auto &rgba = vertex.color;
+                Tri(point(vertex), point((*corpse)[i+1]), point((*corpse)[i+2]), {rgba[0], rgba[1], rgba[2], rgba[3]}, false);
+            }
+        }
+        else if (type == 3)
         {
             Box({0, .55f, 0}, .65f, 1.25f, CharacterDimensions::BladeWolfBodyTop - .55f, skin);
             const size_t headBegin = m_faces.size();
@@ -1951,13 +1992,6 @@ void PrototypeWorld::BuildCaveMonsters()
             if (type == 1)
                 Cylinder({0, height, .06f}, .30f, .23f, cloth, 6, .05f);
         }
-        const auto &transform = m_sceneGraph.Find(monster.actor)->WorldTransform();
-        const float light = (std::max)(m_caveLayout.Illumination(monster.position.x, monster.position.z),
-            TorchIllumination(monster.position.x, monster.position.z));
-        const float brightness =
-            (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
-        const float recoil = HitFeedback::Recoil(monster.hitTime);
-        const float flash = HitFeedback::Flash(monster.hitTime) * .75f;
         const float ct = std::cos(pose.twist), st = std::sin(pose.twist);
         for (size_t i = begin; i < m_faces.size(); ++i)
         {

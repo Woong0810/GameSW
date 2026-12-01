@@ -261,6 +261,7 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_environmentColor = glGetUniformLocation(m_program, "u_EnvironmentColor");
     m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
     m_instanced = glGetUniformLocation(m_program, "u_Instanced");
+    m_combatMonster = glGetUniformLocation(m_program, "u_CombatMonster");
     m_buildingCamera = glGetUniformLocation(m_program, "u_BuildingCamera");
     m_buildingBasis = glGetUniformLocation(m_program, "u_BuildingBasis");
     m_buildingScale = glGetUniformLocation(m_program, "u_BuildingScale");
@@ -292,6 +293,12 @@ PrototypeRenderer::~PrototypeRenderer()
 {
     for (auto &model : m_buildingMeshes)
         ReleaseBuildingModel(model);
+    for (const auto &batch : m_combatMonsterBatches)
+    {
+        if (batch.instances) glDeleteBuffers(1, &batch.instances);
+        if (batch.vbo) glDeleteBuffers(1, &batch.vbo);
+        if (batch.vao) glDeleteVertexArrays(1, &batch.vao);
+    }
     ReleasePostTargets();
     if (m_playerTexture) glDeleteTextures(1, &m_playerTexture);
     if (m_playerVbo) glDeleteBuffers(1, &m_playerVbo);

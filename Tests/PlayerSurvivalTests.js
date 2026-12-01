@@ -131,7 +131,10 @@ for (const kind of ['Sword','Spear']) {
     assert.ok(mesh.includes(`EquipmentKind::${kind}`) && equipment.includes(`EquipmentKind::${kind}`));
     assert.ok(economy.includes(`case EquipmentKind::${kind}: return TownGoods::${kind}Value`));
 }
-assert.ok(renderer.includes('std::array<TestEquipmentMesh, 5>'));
+assert.ok(renderer.includes('std::array<TestEquipmentMesh, CombatModels::Count - CombatModels::MonsterCount>'));
 assert.ok(equipment.includes('PrototypeGearModel::ModelIndex(kind)'));
+assert.ok(equipment.includes('ShieldDefense::Material::Steel') &&
+    equipment.includes('CombatModels::SteelShield - CombatModels::MonsterCount'));
+assert.ok(equipment.includes('PrototypeGearModel::Vertices(model)')); // Procedural fallback.
 assert.ok(read('SimpleGame/PlayerShieldPose.h').includes('SpearKeys'));
 console.log('Survival/weapon audit passed: three-meal clock, inactive/dead guards, partial starvation, FPS model, food and new-weapon wiring. C++/game not executed.');

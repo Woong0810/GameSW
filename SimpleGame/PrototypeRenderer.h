@@ -4,6 +4,7 @@
 #include "PlayerAnimation.h"
 #include "PlayerAttack.h"
 #include "PlayerStats.h"
+#include "CombatModels.h"
 #include <array>
 #include <cstdint>
 #include <initializer_list>
@@ -122,6 +123,9 @@ public:
     bool PrepareBuildingModel(size_t modelId, const BuildingMesh &mesh);
     bool QueueBuildingInstance(const BuildingPlacement &placement, float opacity);
     void DrawBuildingInstances(const BuildingCamera &camera);
+    const std::vector<CombatModels::Vertex> &CombatMesh(CombatModels::Id asset);
+    bool QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance);
+    void DrawCombatMonsters(const BuildingCamera &camera);
     bool PreparePlayerModel();
     bool PreparePlayerEquipment();
     bool PlayerAttackReady(PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe)
@@ -148,7 +152,8 @@ public:
                              PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe,
                              bool shieldEquipped = false, float shieldResponse = 0,
                              PlayerStatus::EquipmentKind attackKind = PlayerStatus::EquipmentKind::Axe,
-                             float movementAngle = 0, float sleepBlend = 0);
+                             float movementAngle = 0, float sleepBlend = 0,
+                             ShieldDefense::Material shieldMaterial = ShieldDefense::Material::Iron);
     std::array<float, 3> PlayerEquipmentPoint(float x, float y, float z,
                                             float phase, float walkBlend, float runBlend, float attackElapsed = -1,
                                             float movementAngle = 0) const;
@@ -207,9 +212,25 @@ private:
     PlayerAnimation::Matrix EquipmentTransform(const PlayerAnimation::Pose &pose,
         PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe) const;
 
-    struct TestEquipmentMesh { GLuint vao = 0, vbo = 0; GLsizei count = 0; };
-    std::array<TestEquipmentMesh, 5> m_testEquipment{};
+    struct TestEquipmentMesh { GLuint vao = 0, vbo = 0; GLsizei count = 0; bool hasBakedColor = false; };
+    std::array<TestEquipmentMesh, CombatModels::Count - CombatModels::MonsterCount> m_testEquipment{};
     bool PrepareTestEquipment(size_t model);
+
+    struct CombatMeshCache
+    {
+        bool attempted = false;
+        std::vector<CombatModels::Vertex> vertices;
+    };
+    struct CombatMonsterBatch
+    {
+        GLuint vao = 0, vbo = 0, instances = 0;
+        size_t capacity = 0;
+        bool failed = false;
+        std::vector<CombatModels::Instance> pending;
+    };
+    std::array<CombatMeshCache, CombatModels::Count> m_combatMeshes;
+    std::array<CombatMonsterBatch, CombatModels::MonsterCount> m_combatMonsterBatches;
+    GLint m_combatMonster = -1;
 
     struct BuildingVertex
     {

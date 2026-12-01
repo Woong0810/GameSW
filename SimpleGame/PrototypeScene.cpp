@@ -663,6 +663,9 @@ void PrototypeWorld::Render()
         DrawCaveExplorers();
     m_renderer.DrawBuildingInstances(
         {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale});
+    if (m_crystalCave)
+        m_renderer.DrawCombatMonsters(
+            {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale});
 
     const float playerOpacity = EssencePlayerOpacity();
     const auto drawPlayerModel = [&] {
@@ -732,7 +735,7 @@ void PrototypeWorld::Render()
                     equipment.yaw, shieldTint, m_stride, m_playerWalkBlend, m_playerRunBlend,
                     PlayerAttack::Elapsed(m_playerAttackTime), hitRecoil, hitSide, hitForward,
                     PlayerStatus::EquipmentKind::Shield, true, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle,
-                    m_crystalCave ? m_playerSleepBlend : 0);
+                    m_crystalCave ? m_playerSleepBlend : 0, material);
             }
         }
     };

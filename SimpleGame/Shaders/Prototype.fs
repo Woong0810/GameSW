@@ -12,6 +12,7 @@ uniform bool u_Atmosphere;
 uniform bool u_Textured;
 uniform bool u_UiImage;
 uniform bool u_ColorTexture;
+uniform bool u_RigidEquipment;
 uniform vec4 u_ModelTint;
 uniform sampler2D u_TextMask;
 uniform bool u_HDRScene;
@@ -31,6 +32,7 @@ void main()
     }
     vec3 color = v_Color.rgb;
     if (u_ColorTexture) color *= texture(u_TextMask, v_TexCoord).rgb * u_ModelTint.rgb;
+    else if (u_RigidEquipment) color *= u_ModelTint.rgb;
     if (u_World && u_HDRScene) color = toLinear(max(color, vec3(0.0)));
     if (u_World && u_Atmosphere)
     {
