@@ -6,6 +6,8 @@ Blender 스크립트로 직접 구성했다. Hunyuan3D 변환 결과가 아니�
 `SimpleGame/Assets/Equipment/axe.mesh`로 내보낸다. 현재 장착 크기는 200cm/날 110.25cm다.
 날 방향은 장착 프리셋에서 캐릭터 정면으로 맞춘다.
 
+강철 검·창 등과 색을 맞추기 위해 도끼 머리는 회청색 강철과 밝은 날, 자루와 손잡이는 따뜻한 목재와 갈색 가죽으로 조정했다. Blender 원본·GLB·게임용 텍스처에 같은 팔레트를 쓴다. 기존 장착 파일의 형상·파지점과 `axe.blade`는 그대로다. [다른 장비와의 비교 렌더](../../../Modeling/combat_lowpoly/v001/previews/equipment_scale.png)에서 확인할 수 있다.
+
 ## 크기와 구성
 
 - 전체 길이 약 88.889cm, 날 높이 49cm, 도끼머리 전체 폭 42cm.
@@ -33,6 +35,7 @@ Blender 스크립트로 직접 구성했다. Hunyuan3D 변환 결과가 아니�
 - `preview_side.png`, `preview_front.png`, `preview_back.png`,
   `preview_three_quarter.png`: 실제 Blender 모델의 동일 조명 조건 렌더.
 - `review_sheet.png`: 위 실제 렌더 4개를 나란히 배치한 검토판.
+- `equipped_review/`: 초기 장착 각도와 손 위치를 검토한 기록. 색상은 위 최신 검토판을 기준으로 한다.
 - `concept_review.png`: 앞서 생성한 디자인 참고 이미지. 실제 모델 렌더가 아니다.
 - `manifest.json`: 치수·메시 검사 결과와 제작 원본 정보.
 

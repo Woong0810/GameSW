@@ -23,11 +23,6 @@ from axe_profile import profile as axe_profile
 TILES = ("steel", "edge", "wood", "leather", "collar", "dark_steel")
 
 
-def linear_color(value):
-    value /= 255.0
-    return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
-
-
 def make_material(config, output):
     """Single nearest-filtered palette atlas, without baked studio highlights.
 
@@ -51,7 +46,8 @@ def make_material(config, output):
                 elif role == "steel":
                     delta = ((tx // 6 + ty // 8) % 3 - 1) * 3
             base = config["palette"][role]
-            colors.extend([linear_color(max(0, min(255, c + delta))) for c in base] + [1])
+            # The byte image stores sRGB directly. The image node handles linear sampling.
+            colors.extend([max(0, min(255, c + delta)) / 255.0 for c in base] + [1])
             metallic = .85 if role in ("steel", "edge", "collar", "dark_steel") else 0
             roughness = .50 if role == "edge" else (.68 if metallic else .9)
             properties.extend((1, roughness, metallic, 1))
@@ -64,6 +60,7 @@ def make_material(config, output):
         image.file_format = "PNG"
         image.save()
         image.pack()
+        image.filepath = "//" + name + ".png"
         return image
 
     base = texture("axe_basecolor", colors, "sRGB")
