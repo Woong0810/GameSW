@@ -265,6 +265,8 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
     glVertexAttrib1f(7, tint.a);
     const GLsizei count = axe ? m_equipmentVertices : m_testEquipment[model].count;
     glDrawArrays(GL_TRIANGLES, 0, count);
+    if (!axe) ReportCombatModelDraw(static_cast<CombatModels::Id>(CombatModels::MonsterCount + model),
+                                   m_testEquipment[model].hasBakedColor);
     ++m_drawCalls;
     m_triangleCount += count / 3;
     glBindVertexArray(0);

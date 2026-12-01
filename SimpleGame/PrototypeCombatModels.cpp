@@ -52,6 +52,17 @@ const std::vector<CombatModels::Vertex> &PrototypeRenderer::CombatMesh(CombatMod
     return mesh.vertices;
 }
 
+void PrototypeRenderer::ReportCombatModelDraw(CombatModels::Id asset, bool imported)
+{
+    const unsigned flag = imported ? 1u : 2u;
+    auto &reported = m_combatMeshes[asset].reportedDraws;
+    if (reported & flag)
+        return;
+    reported |= flag;
+    std::cout << "[COMBAT MODEL] " << std::filesystem::path(CombatModels::Files[asset]).string()
+              << (imported ? " draw=v001" : " draw=procedural-fallback") << std::endl;
+}
+
 bool PrototypeRenderer::QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance)
 {
     if (!m_buildingInstancingSupported || m_combatMonster < 0 || asset >= CombatModels::MonsterCount)
@@ -149,6 +160,7 @@ void PrototypeRenderer::DrawCombatMonsters(const BuildingCamera &camera)
                         batch.pending.data());
         const auto vertices = m_combatMeshes[i].vertices.size();
         glDrawArraysInstanced(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices), static_cast<GLsizei>(batch.pending.size()));
+        ReportCombatModelDraw(static_cast<CombatModels::Id>(i), true);
         ++m_drawCalls;
         m_triangleCount += vertices / 3 * batch.pending.size();
         batch.pending.clear();

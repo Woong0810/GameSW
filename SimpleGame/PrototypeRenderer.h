@@ -126,6 +126,7 @@ public:
     const std::vector<CombatModels::Vertex> &CombatMesh(CombatModels::Id asset);
     bool QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance);
     void DrawCombatMonsters(const BuildingCamera &camera);
+    void ReportCombatModelDraw(CombatModels::Id asset, bool imported);
     bool PreparePlayerModel();
     bool PreparePlayerEquipment();
     bool PlayerAttackReady(PlayerStatus::EquipmentKind kind = PlayerStatus::EquipmentKind::Axe)
@@ -219,6 +220,7 @@ private:
     struct CombatMeshCache
     {
         bool attempted = false;
+        unsigned reportedDraws = 0;
         std::vector<CombatModels::Vertex> vertices;
     };
     struct CombatMonsterBatch

@@ -2031,6 +2031,8 @@ void PrototypeWorld::BuildCaveMonsters()
             }
         }
         CaptureCaveDeathDust(monster, begin, m_faces.size());
+        if (monster.hp > 0)
+            m_renderer.ReportCombatModelDraw(asset, false);
     }
     m_currentActor = previousActor;
     m_capturingPlayer = previousCapture;
