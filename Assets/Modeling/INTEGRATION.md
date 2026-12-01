@@ -1,12 +1,13 @@
 # 3D 모델 적용 인수인계
 
-이 문서는 게임 코드에 연결할 모델, 좌표와 피벗 기준을 정리한다. 전투 v001은 게임 렌더러와 빌드 복사 설정에 연결했다. C++ 빌드와 실제 장면 검증은 사용자 확인 단계다. 도시 NPC와 환경은 제작 및 GLB 검증을 마쳤다.
+이 문서는 게임 코드에 연결할 모델, 좌표와 피벗 기준을 정리한다. **남은 적용 대상은 플레이어 상세 모델, 도시·미궁 NPC, 도시 건물·소품과 자연 애셋이다.** 전투 v001은 렌더러와 빌드 복사 설정에 연결돼 있으며 C++ 빌드와 실제 장면 검증은 사용자 확인 단계다.
 
-| 적용 범위 | 사용할 제작본 | 파일과 데이터 |
+| 적용 범위 | 현재 상태 | 사용할 파일과 데이터 |
 | --- | --- | --- |
-| 미궁 몬스터 4종, 무기·방패 7종 | [전투 모델 v001](combat_lowpoly/v001/README.md) · 제작 커밋 `0fe3709d` | [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
-| 도시·미궁 NPC | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da` | [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
-| 도시 건물·자연물·소품 | 같은 라프도니아 v003 | [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
+| 플레이어 상세 3D 모델 | 적용 예정. 현재 몸은 코드로 만든 상자형 모델이다. | [player.mesh](../../SimpleGame/Assets/Characters/player.mesh), [텍스처 GLB 원본](../Characters/player_hunyuan/uv_rebuild_v012/character.glb), [리그·걷기·달리기 원본](../Characters/player_hunyuan/rig_v005/README.md) |
+| 도시·미궁 NPC | 적용 예정. 조립식 파츠 87개와 남녀 조합이 준비됐다. | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da`, [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
+| 도시 건물·소품과 자연물 | 적용 예정. 건물·모듈·소품 32개와 자연물 14개가 준비됐다. | 라프도니아 v003 [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
+| 미궁 몬스터 4종, 무기·방패 7종 | 게임 코드 연결 완료. | [전투 모델 v001](combat_lowpoly/v001/README.md) · 제작 커밋 `0fe3709d`, [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
 
 각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
 
@@ -16,6 +17,13 @@
 - GLB의 노드와 메시 이름, 노드의 부모 기준 변환과 재질 색을 보존한다. 전투 몬스터는 파츠 메시 정점이 각 파츠 피벗 기준으로 저장돼 있다. 루트 아래 자식 노드의 이동값까지 적용해야 몸이 조립된다. 검토 카탈로그의 `pivot_blender_xyz_m`은 Blender 기준 참고값이다.
 - 런타임에서 GLB를 바로 읽을지 기존 형식으로 미리 변환할지는 게임 쪽 구현에 맞춰 결정한다. 현재 도끼 로더는 `EQP1` 전용이라 GLB 파일을 복사하거나 확장자만 바꾸는 것으로 연결되지 않는다. 변환 방식을 택하면 현재 렌더러에서 면별 색을 보존할 수 있게 GLB의 PBR 기본색을 전달한다.
 - 모델은 공유 캐시로 관리한다. 기존 코드 도형은 로드 실패 시 대체 외형으로 쓸 수 있다. 모델 파일은 `Assets/Modeling`의 제작본과 실행 파일 옆 런타임 배포본을 구분하고, 필요한 런타임 파일만 [프로젝트 복사 설정](../../SimpleGame/SimpleGame.vcxproj)에 연결한다.
+
+## 플레이어 상세 3D 모델
+
+- [`PreparePlayerModel`](../../SimpleGame/PrototypePlayerModel.cpp)에서 현재 몸 지오메트리를 `BoxPlayerModel::Vertices()`로 만들고 흰색 텍스처 한 장을 사용한다. 교체 대상은 이 몸이다. 이미 실행 파일 옆에 복사하도록 설정된 [`player.mesh`](../../SimpleGame/Assets/Characters/player.mesh)의 `PLY2` 메시와 RGBA 텍스처를 읽어 연결한다. [플레이어 제작·런타임 기록](../../SimpleGame/Assets/Characters/README.md)의 상세 몸체 항목에 포맷과 재생성 방법이 있다.
+- `player.mesh`는 +Y 위·+Z 정면에 발이 원점인 **단위 키** 모델이다. 기존 플레이어 렌더에서 2.10m를 한 번 적용한다. 메시의 11개 본 테이블을 현재 `player.walk`, `player.run`, `player.attack`과 대조하고, 본 순서·가중치·UV를 보존한다.
+- 기존 손 장착과 애니메이션을 이어 쓸 수 있는지 확인한다. 도끼 등 주무기는 오른손, 방패는 왼손이다. 몸 텍스처를 장착 무기 쪽에 공유하지 않도록 몸과 무기의 텍스처 경로를 확인한다. 메시 로드에 실패하면 기존 상자형 외형으로 표시한다.
+- 대기, 걷기, 달리기, 좌·우 공격, 방패 착용, 피격·수면에서 발이 바닥에 닿고 무기가 손에 붙는지 확인한다. 플레이어 충돌, 공격 판정, 장비 크기는 기존 값을 유지한다.
 
 ## 무기와 방패
 
@@ -54,14 +62,19 @@
 - 새 빌드에서 `Tab`으로 검·창·메이스·망치와 철·강철 방패를 번갈아 착용해 손 위치와 크기를 확인한다. 방패는 메이스 또는 망치와 조합하거나 단독 착용할 수 있다. 미궁에서 `G`로 권역을 순회하며 고블린의 단검, 노움의 은폐와 횃불 노출, 구울의 팔 움직임, 칼날 늑대의 아래턱과 사망 먼지를 확인한다. 기존 공격 판정과 새 모델의 날 끝 위치에는 차이가 날 수 있다.
 - 외형 적용 여부는 콘솔의 `[COMBAT MODEL] steel_sword.mesh draw=v001` 같은 행에서 확인할 수 있다. 각 모델을 실제 그리기 경로에 올릴 때 한 번만 표시한다. 기존 도형 경로는 `draw=procedural-fallback`으로 표시한다.
 
-## 조립식 NPC와 환경
+## 조립식 NPC
 
 - NPC의 렌더 경로는 [도시 `DrawNpcs`](../../SimpleGame/PrototypeNpcs.cpp)와 [미궁 `DrawCaveExplorers`](../../SimpleGame/PrototypeCavePopulation.cpp)다. 기존 `appearance` 0~7과 `female` 값을 `appearance_index`와 `gender_index`에 대응시킨다. 직업과 외형을 분리하고 예시의 `npc_id`는 샘플 식별자로만 쓴다.
 - `parts`의 번호는 슬롯 안의 안정 인덱스다. `(slot,index)`로 카탈로그를 조회하고 0은 미착용으로 해석한다. 투구 1·2는 머리카락 0을 쓴다. `npc_parts.glb`를 카탈로그로 사용할 때 개별 GLB와 중복 로드하지 않는다. 발밑 원점으로 정렬된 파츠를 겹쳐 조립하고 모든 파츠에 같은 `scale_xyz`를 적용한다. 배열은 Blender 기준이므로 GLB 배율은 `[x,z,y]`다. 기존 Actor의 키 보정과 같은 배율을 두 번 적용하지 않는다.
 - 상의·하의의 `BodyFit_F` 모프는 예시에서 남성 0, 여성 1이다. GLB 기본 가중치는 0이므로 모프를 실행 시 처리하거나 필요한 두 형상을 미리 구워 변환한다. 피부·의복 팔레트 번호도 레시피에 따로 있다. 머리카락·모자·꼬리는 카탈로그 호환 조건을 따른다.
+
+## 건물·자연·소품
+
 - 환경의 연결 지점은 [`PrototypeBuildingLibrary`와 `BuildingPlacement`](../../SimpleGame/PrototypeBuildingLibrary.h)다. 환경 카탈로그의 키 또는 메시 이름에서 기존 건물 배치 키로 대응표를 만든다. 상점·주택 1개를 먼저 대조해 발밑 원점, 문 방향·폭, 바닥과 지붕 높이를 확인한다. 기존 건물 배치·보행·가림에 영향을 주는 충돌 경계를 함께 대조한 뒤 해당 모델의 나머지 인스턴스를 교체한다.
-- 일반 건물은 목재 널 지붕, 신전·마탑은 별도 석조 모델이다. 완성 건물과 독립 지붕 모듈을 선택할 때 이미 포함된 지붕을 겹쳐 올리지 않는다. 환경 전체 GLB와 개별 에셋 중 하나를 기준으로 읽으며, 배치는 기존 게임 데이터에서 가져온다.
+- 일반 건물에는 목재 널 지붕을 적용한다. [신전](../../SimpleGame/PrototypeTempleBlock.cpp)과 [마탑](../../SimpleGame/PrototypeMageTowerBlock.cpp)은 각 시설의 전용 석조 모델을 해당 블록에 연결한다. 완성 건물의 기존 지붕·간판·차양이 새 메시와 겹치지 않는지 확인하고, 문과 상호작용 위치를 유지한다.
+- 자연물 14개는 `Rock01~03`, `GrassClump01~02`, `Shrub01~02`, 나무 5종, `CropPatch`, `Hedge`다. 도시 나무 생성은 [`PrototypeWorld::Tree`](../../SimpleGame/PrototypeWorld.cpp), 신전 정형수는 [신전 블록](../../SimpleGame/PrototypeTempleBlock.cpp), 미궁 장식 바위는 [`BuildCaveChunk`](../../SimpleGame/PrototypeCrystalCave.cpp)가 확인 지점이다. 실제 사용하는 장면의 배치 위치·높이·밀도를 따라 연결하고, 지형·미궁 통로와 자원이나 충돌 판정은 기존 값을 유지한다.
+- 소품은 기존 배치와 동일한 발밑 기준으로 우물·벤치·상자·수레 등을 대응시킨다. `environment_library.glb` 또는 개별 GLB 중 하나를 사용하고, 새 배치가 필요한 자연물·소품은 기존 장면의 동선을 확인한다.
 
 ## 다음 채팅에 붙여넣을 요청 예시
 
-> `Assets/Modeling/INTEGRATION.md`를 기준으로 전투 모델 v001의 몬스터 4종과 무기·방패를 게임에 적용해줘. 기존 도끼, 전투 수치와 판정, NPC 및 도시 모델은 이번 범위에서 유지해줘. 기존 게임 외형은 로드 실패 시 대체용으로 남기고, C++ 빌드와 게임 실행은 내가 하니 적용한 파일과 화면에서 확인할 항목을 알려줘.
+> `Assets/Modeling/INTEGRATION.md`를 읽고 플레이어 상세 3D 모델과 라프도니아 v003의 도시·미궁 NPC, 건물·소품·자연 애셋을 게임에 적용해줘. 이미 연결한 몬스터·무기·방패와 기존 배치, 충돌, 전투 판정은 유지해줘. 적용할 모델의 연결 지점과 로드 실패 시 대체 외형도 확인해줘. C++ 빌드와 게임 실행은 내가 할 테니 적용한 파일과 화면에서 확인할 항목을 알려줘.

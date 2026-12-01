@@ -13,7 +13,9 @@
 - `Characters/player_hunyuan/rig_v005`: 현재 11개 뼈 리그와 걷기·달리기 원본. 기존 걷기 모양을 유지하고 달리기 다리 길이와 상체 기울기를 수정했다.
 - `Characters/player_hunyuan/rig_v003`, `rig_v004`: 이전 걷기 원본과 비교용 달리기 버전.
 - `Characters/player_hunyuan/attack_v001`: 기존 리그의 공격 액션 라이브러리와 실제 장착 렌더. 메시·텍스처는 복제하지 않는다.
-- `../SimpleGame/Assets/Characters`: 게임이 읽는 player.mesh, player.walk, player.run, player.attack.
+- `../SimpleGame/Assets/Characters`: 게임이 읽는 `player.walk`, `player.run`, `player.attack`과 재연결할 상세 몸체 `player.mesh`. 현재 플레이어 외형은 코드에서 만든 상자형 몸을 사용한다.
+
+상세 몸체, 도시·미궁 NPC, 건물·자연물의 게임 적용 기준은 [모델 적용 인수인계](Modeling/INTEGRATION.md)에 정리한다.
 
 `Characters/player_sprite/v003`와 `Characters/player_triposr/references`는
 재사용할 스타일·얼굴 참고 이미지로 남겼다. `Equipment/axe/v001`은 독립 무기 원본이다.
