@@ -1,0 +1,7360 @@
+{
+  "schema_version": 1,
+  "package": "remaining_lowpoly_v001",
+  "unit": "metre",
+  "axes": {
+    "GLB": {
+      "up": "+Y",
+      "front": "+Z"
+    },
+    "Blender": {
+      "up": "+Z",
+      "front": "-Y"
+    }
+  },
+  "scope": "modeling-only; preserve existing scene placements, collision, navigation and interactions",
+  "blend_file": "remaining_library.blend",
+  "brief": "../../REMAINING_ASSET_BRIEF.md",
+  "review_scenes": {
+    "01_station_teams": {
+      "label_ko": "마차·말·마구",
+      "scene": "REVIEW_01_station_teams",
+      "file": "previews/01_station_teams.png"
+    },
+    "02_dimension_square": {
+      "label_ko": "차원광장 포탈·포장·게시판",
+      "scene": "REVIEW_02_dimension_square",
+      "file": "previews/02_dimension_square.png"
+    },
+    "03_temple_garden": {
+      "label_ko": "신전 돌문과 정원",
+      "scene": "REVIEW_03_temple_garden",
+      "file": "previews/03_temple_garden.png"
+    },
+    "04_street_fixtures": {
+      "label_ko": "시장·승강장·길드·공방 소품",
+      "scene": "REVIEW_04_street_fixtures",
+      "file": "previews/04_street_fixtures.png"
+    },
+    "05_cave_landmarks": {
+      "label_ko": "수정동굴 기념비·수정·웅덩이·포탈",
+      "scene": "REVIEW_05_cave_landmarks",
+      "file": "previews/05_cave_landmarks.png"
+    },
+    "06_cave_drops": {
+      "label_ko": "덫·마석·정수",
+      "scene": "REVIEW_06_cave_drops",
+      "file": "previews/06_cave_drops.png"
+    },
+    "07_npc_equipment": {
+      "label_ko": "NPC 장착 기준 검토",
+      "scene": "REVIEW_07_npc_equipment",
+      "file": "previews/07_npc_equipment.png"
+    },
+    "08_tile_seams": {
+      "label_ko": "성벽 반복 접합과 상단 마감",
+      "scene": "REVIEW_08_tile_seams",
+      "file": "previews/08_tile_seams.png"
+    },
+    "09_surface_modules": {
+      "label_ko": "도로·인도·교차로·광장 포장",
+      "scene": "REVIEW_09_surface_modules",
+      "file": "previews/09_surface_modules.png"
+    },
+    "10_cave_surfaces": {
+      "label_ko": "동굴 바닥·벽 이음새",
+      "scene": "REVIEW_10_cave_surfaces",
+      "file": "previews/10_cave_surfaces.png"
+    }
+  },
+  "asset_contact_sheets": [
+    "previews/contact_city_1.png",
+    "previews/contact_city_2.png",
+    "previews/contact_city_3.png",
+    "previews/contact_cave.png",
+    "previews/contact_reuse.png"
+  ],
+  "assets": [
+    {
+      "id": "ref_CityWall",
+      "label_ko": "기존 외성",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_MODULE_CityWall_01.glb",
+      "sha256": "263012033b9eced4bf48658cc81466bde34c2e7696265ba8ead8cfe9b1a02cf3",
+      "dimensions_m": [
+        12.6,
+        30.0,
+        4.6
+      ],
+      "bounds_xyz_m": [
+        [
+          -6.3,
+          6.3
+        ],
+        [
+          0.0,
+          30.0
+        ],
+        [
+          -2.3,
+          2.3
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_MODULE_CityWall_01",
+          "mesh": "ENV_MODULE_CityWall_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 84
+        }
+      ],
+      "triangles": 84,
+      "source_ref": "7구역 성벽 몸체 원본",
+      "blender_collection": "ASSET_ref_CityWall",
+      "source_root_nodes": [
+        "ENV_MODULE_CityWall_01"
+      ],
+      "source_mesh_names": [
+        "ENV_MODULE_CityWall_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Wall4m",
+      "label_ko": "정원 낮은 담",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_MODULE_Wall4m_01.glb",
+      "sha256": "a8e71bd93e1a2404407a409b1b1bbb35299b81fec89334adb77b895686262ae4",
+      "dimensions_m": [
+        4.0,
+        2.8,
+        0.35
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.0,
+          2.0
+        ],
+        [
+          0.0,
+          2.8
+        ],
+        [
+          -0.175,
+          0.175
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_MODULE_Wall4m_01",
+          "mesh": "ENV_MODULE_Wall4m_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 12
+        }
+      ],
+      "triangles": 12,
+      "source_ref": "정원 담",
+      "blender_collection": "ASSET_ref_Wall4m",
+      "source_root_nodes": [
+        "ENV_MODULE_Wall4m_01"
+      ],
+      "source_mesh_names": [
+        "ENV_MODULE_Wall4m_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Bench",
+      "label_ko": "목재 벤치",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Bench_01.glb",
+      "sha256": "708bf02feb2e25c3fa51ba77433ce75c34df8a88f9ba3bd0c4d9be83cc9ea053",
+      "dimensions_m": [
+        1.9,
+        1.16,
+        0.52
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.95,
+          0.95
+        ],
+        [
+          0.0,
+          1.16
+        ],
+        [
+          -0.27,
+          0.25
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Bench_01",
+          "mesh": "ENV_PROP_Bench_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 112
+        }
+      ],
+      "triangles": 112,
+      "source_ref": "시장·승강장·신전",
+      "blender_collection": "ASSET_ref_Bench",
+      "source_root_nodes": [
+        "ENV_PROP_Bench_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Bench_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Barrel",
+      "label_ko": "나무통",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Barrel_01.glb",
+      "sha256": "ebb9d8edb99eeecf40834729a5ab49f95e11b6d8dc0d4d0f622696fc9e66cecb",
+      "dimensions_m": [
+        0.886384,
+        1.05,
+        0.932
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.443192,
+          0.443192
+        ],
+        [
+          0.0,
+          1.05
+        ],
+        [
+          -0.466,
+          0.466
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Barrel_01",
+          "mesh": "ENV_PROP_Barrel_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 148
+        }
+      ],
+      "triangles": 148,
+      "source_ref": "시장",
+      "blender_collection": "ASSET_ref_Barrel",
+      "source_root_nodes": [
+        "ENV_PROP_Barrel_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Barrel_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Crate",
+      "label_ko": "화물 상자",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Crate_01.glb",
+      "sha256": "ca3a93c6c2bdd589131430845e4c08380ed6b8ff5cdafd944f4da0a34c2b180f",
+      "dimensions_m": [
+        1.05,
+        1.0,
+        1.045
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.525,
+          0.525
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          -0.5,
+          0.545
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Crate_01",
+          "mesh": "ENV_PROP_Crate_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 92
+        }
+      ],
+      "triangles": 92,
+      "source_ref": "승강장 짐과 도매 팔레트",
+      "blender_collection": "ASSET_ref_Crate",
+      "source_root_nodes": [
+        "ENV_PROP_Crate_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Crate_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Handcart",
+      "label_ko": "손수레",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Handcart_01.glb",
+      "sha256": "dae054e68caa75a2fb73d3a07bb2778f5c675b02e443413d8cba8d4315716d90",
+      "dimensions_m": [
+        2.417908,
+        1.22,
+        2.890266
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.208954,
+          1.208954
+        ],
+        [
+          0.0,
+          1.22
+        ],
+        [
+          -0.88,
+          2.010266
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Handcart_01",
+          "mesh": "ENV_PROP_Handcart_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 220
+        }
+      ],
+      "triangles": 220,
+      "source_ref": "물류 기존 렌더",
+      "blender_collection": "ASSET_ref_Handcart",
+      "source_root_nodes": [
+        "ENV_PROP_Handcart_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Handcart_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Anvil",
+      "label_ko": "모루",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Anvil_01.glb",
+      "sha256": "e0950e0953ff58b21ef0d7b3bad1a575e5d90bb0e57fbef42573b038837f6a76",
+      "dimensions_m": [
+        1.85,
+        1.03,
+        0.7
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.7,
+          1.15
+        ],
+        [
+          0.0,
+          1.03
+        ],
+        [
+          -0.35,
+          0.35
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Anvil_01",
+          "mesh": "ENV_PROP_Anvil_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 106
+        }
+      ],
+      "triangles": 106,
+      "source_ref": "공방",
+      "blender_collection": "ASSET_ref_Anvil",
+      "source_root_nodes": [
+        "ENV_PROP_Anvil_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Anvil_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Worktable",
+      "label_ko": "작업대",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Worktable_01.glb",
+      "sha256": "fc39d0aa9bddcc0e15d92c8f77a6291d3d9e2e7b544ae819f8bb1d54312ead41",
+      "dimensions_m": [
+        2.1,
+        0.985,
+        0.95
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.05,
+          1.05
+        ],
+        [
+          0.0,
+          0.985
+        ],
+        [
+          -0.475,
+          0.475
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Worktable_01",
+          "mesh": "ENV_PROP_Worktable_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 92
+        }
+      ],
+      "triangles": 92,
+      "source_ref": "공방",
+      "blender_collection": "ASSET_ref_Worktable",
+      "source_root_nodes": [
+        "ENV_PROP_Worktable_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Worktable_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_TreeTopiary",
+      "label_ko": "정형수",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_TreeTopiary_01.glb",
+      "sha256": "7fbdabdbf5555bb938054e27173944656ce1e6c4f711aefa5c48612bc854a5cc",
+      "dimensions_m": [
+        1.558255,
+        3.958474,
+        1.6
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.778705,
+          0.77955
+        ],
+        [
+          -0.008474,
+          3.95
+        ],
+        [
+          -0.8,
+          0.8
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_TreeTopiary_01",
+          "mesh": "ENV_NATURE_TreeTopiary_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 144
+        }
+      ],
+      "triangles": 144,
+      "source_ref": "신전 석재 받침 위",
+      "blender_collection": "ASSET_ref_TreeTopiary",
+      "source_root_nodes": [
+        "ENV_NATURE_TreeTopiary_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_TreeTopiary_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Hedge",
+      "label_ko": "정원 생울타리",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Hedge_01.glb",
+      "sha256": "e64df34f640bb1707c45d0f3e04d10ac91380e117d7c5b62c1dd846598e8dac5",
+      "dimensions_m": [
+        3.0,
+        0.7,
+        1.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.5,
+          1.5
+        ],
+        [
+          0.0,
+          0.7
+        ],
+        [
+          -0.5,
+          0.5
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Hedge_01",
+          "mesh": "ENV_NATURE_Hedge_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 44
+        }
+      ],
+      "triangles": 44,
+      "source_ref": "신전",
+      "blender_collection": "ASSET_ref_Hedge",
+      "source_root_nodes": [
+        "ENV_NATURE_Hedge_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Hedge_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Shrub01",
+      "label_ko": "관목",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Shrub01_01.glb",
+      "sha256": "2939a8871b0f98dc6b185666b36eb1ad699a507e229d463bccea6c54f7ecbf62",
+      "dimensions_m": [
+        1.551058,
+        1.25,
+        1.24
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.825529,
+          0.725529
+        ],
+        [
+          -0.06,
+          1.19
+        ],
+        [
+          -0.57,
+          0.67
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Shrub01_01",
+          "mesh": "ENV_NATURE_Shrub01_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 320
+        }
+      ],
+      "triangles": 320,
+      "source_ref": "신전 화단",
+      "blender_collection": "ASSET_ref_Shrub01",
+      "source_root_nodes": [
+        "ENV_NATURE_Shrub01_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Shrub01_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Shrub02",
+      "label_ko": "관목 2",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Shrub02_01.glb",
+      "sha256": "c75c715568aee66f6f2fe30b1fb05aa10b7e8f9ed672b48766adb6d9ad034c81",
+      "dimensions_m": [
+        1.551058,
+        1.25,
+        1.24
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.825529,
+          0.725529
+        ],
+        [
+          -0.06,
+          1.19
+        ],
+        [
+          -0.57,
+          0.67
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Shrub02_01",
+          "mesh": "ENV_NATURE_Shrub02_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 320
+        }
+      ],
+      "triangles": 320,
+      "source_ref": "신전 화단",
+      "blender_collection": "ASSET_ref_Shrub02",
+      "source_root_nodes": [
+        "ENV_NATURE_Shrub02_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Shrub02_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_GrassClump01",
+      "label_ko": "풀 군락",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_GrassClump01_01.glb",
+      "sha256": "881415b76582652345fa31e8ec9e6f08139989f36c98d08f349dd0a9b5c0c822",
+      "dimensions_m": [
+        0.665246,
+        0.585815,
+        0.597694
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.286993,
+          0.378253
+        ],
+        [
+          -0.005508,
+          0.580307
+        ],
+        [
+          -0.198032,
+          0.399662
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_GrassClump01_01",
+          "mesh": "ENV_NATURE_GrassClump01_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 72
+        }
+      ],
+      "triangles": 72,
+      "source_ref": "신전 화단",
+      "blender_collection": "ASSET_ref_GrassClump01",
+      "source_root_nodes": [
+        "ENV_NATURE_GrassClump01_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_GrassClump01_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_GrassClump02",
+      "label_ko": "풀 군락 2",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_GrassClump02_01.glb",
+      "sha256": "aa73380e2e6c9afb012c632e59c929b41a9d699f84d6f8af88873865b19847c6",
+      "dimensions_m": [
+        0.665246,
+        0.585815,
+        0.597694
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.286993,
+          0.378253
+        ],
+        [
+          -0.005508,
+          0.580307
+        ],
+        [
+          -0.198032,
+          0.399662
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_GrassClump02_01",
+          "mesh": "ENV_NATURE_GrassClump02_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 72
+        }
+      ],
+      "triangles": 72,
+      "source_ref": "신전 화단",
+      "blender_collection": "ASSET_ref_GrassClump02",
+      "source_root_nodes": [
+        "ENV_NATURE_GrassClump02_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_GrassClump02_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Basin",
+      "label_ko": "정원 수반",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_Basin_01.glb",
+      "sha256": "4a6e9260cba59c2541ab8636854285f961a50b2feeedb6946cfa8ea7a1e52bce",
+      "dimensions_m": [
+        1.00812,
+        0.9025,
+        1.06
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.50406,
+          0.50406
+        ],
+        [
+          0.0,
+          0.9025
+        ],
+        [
+          -0.53,
+          0.53
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_Basin_01",
+          "mesh": "ENV_PROP_Basin_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 128
+        }
+      ],
+      "triangles": 128,
+      "source_ref": "신전",
+      "blender_collection": "ASSET_ref_Basin",
+      "source_root_nodes": [
+        "ENV_PROP_Basin_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_Basin_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_OfferingStone",
+      "label_ko": "봉헌석",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_PROP_OfferingStone_01.glb",
+      "sha256": "61494ca7614c5d6cde4bd6a48d4520c989416e58ed1a4a50c06d6e2bab450019",
+      "dimensions_m": [
+        1.00812,
+        1.6,
+        1.06
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.50406,
+          0.50406
+        ],
+        [
+          0.0,
+          1.6
+        ],
+        [
+          -0.53,
+          0.53
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_PROP_OfferingStone_01",
+          "mesh": "ENV_PROP_OfferingStone_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 112
+        }
+      ],
+      "triangles": 112,
+      "source_ref": "신전",
+      "blender_collection": "ASSET_ref_OfferingStone",
+      "source_root_nodes": [
+        "ENV_PROP_OfferingStone_01"
+      ],
+      "source_mesh_names": [
+        "ENV_PROP_OfferingStone_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Rock01",
+      "label_ko": "바위 1",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock01_01.glb",
+      "sha256": "1d653cedef5c795930a37abf736b5aa1786733db627a457cf290cfc9517b5fb0",
+      "dimensions_m": [
+        2.167781,
+        1.393721,
+        1.713279
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.08739,
+          1.080391
+        ],
+        [
+          -0.222753,
+          1.170968
+        ],
+        [
+          -0.832311,
+          0.880968
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Rock01_01",
+          "mesh": "ENV_NATURE_Rock01_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 80
+        }
+      ],
+      "triangles": 80,
+      "source_ref": "동굴 크기 변형",
+      "blender_collection": "ASSET_ref_Rock01",
+      "source_root_nodes": [
+        "ENV_NATURE_Rock01_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Rock01_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Rock02",
+      "label_ko": "바위 2",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock02_01.glb",
+      "sha256": "f6c0a83367c75c9ffef4912b61c06fe70db69e3f78477be286c2d96cf2dbf35a",
+      "dimensions_m": [
+        2.475927,
+        1.628232,
+        1.985989
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.219379,
+          1.256548
+        ],
+        [
+          -0.146468,
+          1.481764
+        ],
+        [
+          -1.04345,
+          0.942539
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Rock02_01",
+          "mesh": "ENV_NATURE_Rock02_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 80
+        }
+      ],
+      "triangles": 80,
+      "source_ref": "동굴 크기 변형",
+      "blender_collection": "ASSET_ref_Rock02",
+      "source_root_nodes": [
+        "ENV_NATURE_Rock02_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Rock02_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_Rock03",
+      "label_ko": "바위 3",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock03_01.glb",
+      "sha256": "bda4475012c0ea9358062690b1665432a1b1d1d918a8bcf0a720f695a22b67b7",
+      "dimensions_m": [
+        3.077347,
+        2.362102,
+        2.327121
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.563483,
+          1.513864
+        ],
+        [
+          -0.375446,
+          1.986656
+        ],
+        [
+          -1.194333,
+          1.132788
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "ENV_NATURE_Rock03_01",
+          "mesh": "ENV_NATURE_Rock03_01",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 80
+        }
+      ],
+      "triangles": 80,
+      "source_ref": "동굴 크기 변형",
+      "blender_collection": "ASSET_ref_Rock03",
+      "source_root_nodes": [
+        "ENV_NATURE_Rock03_01"
+      ],
+      "source_mesh_names": [
+        "ENV_NATURE_Rock03_01"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_guard_upper",
+      "label_ko": "경비 갑옷",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_UPPER_016_Guard.glb",
+      "sha256": "e6f408ad5cdf7199188fd2617b3da674b0576ef0123d09f128aaf7cecc1f0293",
+      "dimensions_m": [
+        0.988,
+        0.655,
+        0.457
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.494,
+          0.494
+        ],
+        [
+          0.625,
+          1.28
+        ],
+        [
+          -0.215,
+          0.242
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_UPPER_016_Guard",
+          "mesh": "NPC_UPPER_016_Guard",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 764
+        }
+      ],
+      "triangles": 764,
+      "source_ref": "v003 upper 16",
+      "blender_collection": "ASSET_ref_guard_upper",
+      "source_root_nodes": [
+        "NPC_UPPER_016_Guard"
+      ],
+      "source_mesh_names": [
+        "NPC_UPPER_016_Guard"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_guard_helm",
+      "label_ko": "경비 투구",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_HEADWEAR_002_OpenHelm.glb",
+      "sha256": "dda9ca83ac2e891dd253c90a645656874b700cf3613ba2a81f8ea3fdf109af1e",
+      "dimensions_m": [
+        0.575,
+        0.505,
+        0.505
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.2875,
+          0.2875
+        ],
+        [
+          1.34,
+          1.845
+        ],
+        [
+          -0.235,
+          0.27
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_HEADWEAR_002_OpenHelm",
+          "mesh": "NPC_HEADWEAR_002_OpenHelm",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 224
+        }
+      ],
+      "triangles": 224,
+      "source_ref": "v003 headwear 2",
+      "blender_collection": "ASSET_ref_guard_helm",
+      "source_root_nodes": [
+        "NPC_HEADWEAR_002_OpenHelm"
+      ],
+      "source_mesh_names": [
+        "NPC_HEADWEAR_002_OpenHelm"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_steel_spear",
+      "label_ko": "강철 창",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../combat_lowpoly/v001/weapons/steel_spear.glb",
+      "sha256": "e559fb2c1ab65baa29cf4a2cb620aea8448f6b238d58cdb3219cda5ee63673b5",
+      "dimensions_m": [
+        0.236,
+        2.22,
+        0.10842
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.118,
+          0.118
+        ],
+        [
+          -0.6,
+          1.62
+        ],
+        [
+          -0.05421,
+          0.05421
+        ]
+      ],
+      "origin": "palm_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "WPN_STEEL_SPEAR_Mesh",
+          "mesh": "WPN_STEEL_SPEAR_Mesh",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 996
+        }
+      ],
+      "triangles": 996,
+      "source_ref": "차원광장 경비병",
+      "blender_collection": "ASSET_ref_steel_spear",
+      "source_root_nodes": [
+        "STEEL_SPEAR"
+      ],
+      "source_mesh_names": [
+        "WPN_STEEL_SPEAR_Mesh"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "ref_steel_mace",
+      "label_ko": "강철 메이스",
+      "group": "reference",
+      "status": "reused",
+      "file": "../../combat_lowpoly/v001/weapons/steel_mace.glb",
+      "sha256": "8e423ae51ca23a1d25d91bba3c8a1766495ac5b10f98bee05d4d29998862f503",
+      "dimensions_m": [
+        0.47,
+        1.54,
+        0.447032
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.235,
+          0.235
+        ],
+        [
+          -0.26,
+          1.28
+        ],
+        [
+          -0.223516,
+          0.223516
+        ]
+      ],
+      "origin": "palm_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "WPN_STEEL_MACE_Mesh",
+          "mesh": "WPN_STEEL_MACE_Mesh",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1264
+        }
+      ],
+      "triangles": 1264,
+      "source_ref": "미궁 탐험가",
+      "blender_collection": "ASSET_ref_steel_mace",
+      "source_root_nodes": [
+        "STEEL_MACE"
+      ],
+      "source_mesh_names": [
+        "WPN_STEEL_MACE_Mesh"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "review_npc_head",
+      "label_ko": "NPC 검토용 head",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_HEAD_001_Human.glb",
+      "sha256": "3c05eb724f08a81be928f0ef1c72a9657adfbf5ab6d3e35c23ccf5ebb65e9f48",
+      "dimensions_m": [
+        0.61102,
+        0.55,
+        0.479
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.30551,
+          0.30551
+        ],
+        [
+          1.22,
+          1.77
+        ],
+        [
+          -0.216,
+          0.263
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_HEAD_001_Human",
+          "mesh": "NPC_HEAD_001_Human",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 420
+        }
+      ],
+      "triangles": 420,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_npc_head",
+      "source_root_nodes": [
+        "NPC_HEAD_001_Human"
+      ],
+      "source_mesh_names": [
+        "NPC_HEAD_001_Human"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "review_npc_lower",
+      "label_ko": "NPC 검토용 lower",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_LOWER_001_Trousers.glb",
+      "sha256": "abf21918fdb7d1dcb5da624154fc29938e6d7cad4a9a0993a113393cdc9326a2",
+      "dimensions_m": [
+        0.457644,
+        0.567049,
+        0.27
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.228822,
+          0.228822
+        ],
+        [
+          0.182951,
+          0.75
+        ],
+        [
+          -0.135,
+          0.135
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_LOWER_001_Trousers",
+          "mesh": "NPC_LOWER_001_Trousers",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 100
+        }
+      ],
+      "triangles": 100,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_npc_lower",
+      "source_root_nodes": [
+        "NPC_LOWER_001_Trousers"
+      ],
+      "source_mesh_names": [
+        "NPC_LOWER_001_Trousers"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "review_npc_hands",
+      "label_ko": "NPC 검토용 hands",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_HANDS_001_Neutral.glb",
+      "sha256": "71e6400791643736f037b3ffd3dbd4a02cde26471014c89cb273da99f80d6dc1",
+      "dimensions_m": [
+        1.015484,
+        0.21,
+        0.19
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.507742,
+          0.507742
+        ],
+        [
+          0.68,
+          0.89
+        ],
+        [
+          -0.077,
+          0.113
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_HANDS_001_Neutral",
+          "mesh": "NPC_HANDS_001_Neutral",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 160
+        }
+      ],
+      "triangles": 160,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_npc_hands",
+      "source_root_nodes": [
+        "NPC_HANDS_001_Neutral"
+      ],
+      "source_mesh_names": [
+        "NPC_HANDS_001_Neutral"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "review_npc_feet",
+      "label_ko": "NPC 검토용 feet",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_FEET_001_Boots.glb",
+      "sha256": "8e132608d8c3f6a73d7554c9dd008d5dc6478a10a3e713f7b705c1c2404df9ed",
+      "dimensions_m": [
+        0.5,
+        0.28,
+        0.345
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.25,
+          0.25
+        ],
+        [
+          0.0,
+          0.28
+        ],
+        [
+          -0.1175,
+          0.2275
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_FEET_001_Boots",
+          "mesh": "NPC_FEET_001_Boots",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 232
+        }
+      ],
+      "triangles": 232,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_npc_feet",
+      "source_root_nodes": [
+        "NPC_FEET_001_Boots"
+      ],
+      "source_mesh_names": [
+        "NPC_FEET_001_Boots"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "city_outer_wall",
+      "label_ko": "7구역 외곽 성벽",
+      "group": "city",
+      "status": "adapted",
+      "file": "city/city_outer_wall.glb",
+      "sha256": "0fc8bd21dde004811be606daf366aa8c28ee3793740a3f9e67b5ebc0ac3ad02b",
+      "dimensions_m": [
+        18.251194,
+        30.5,
+        5.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -9.125597,
+          9.125597
+        ],
+        [
+          0.0,
+          30.5
+        ],
+        [
+          -2.5,
+          2.5
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_outer_wall__stone_body",
+          "mesh": "city_outer_wall__stone_body",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1884
+        },
+        {
+          "node": "city_outer_wall__continuous_crown",
+          "mesh": "city_outer_wall__continuous_crown",
+          "pivot_xyz_m": [
+            0.0,
+            29.0,
+            -0.0
+          ],
+          "triangles": 36
+        }
+      ],
+      "triangles": 1920,
+      "source_ref": "SimpleGame/PrototypeDistrictWorld.cpp:60",
+      "blender_collection": "ASSET_city_outer_wall",
+      "root_node": "city_outer_wall",
+      "adapted_from": "ref_CityWall",
+      "module": {
+        "axis": "X",
+        "ring_radius_m": 1040,
+        "chord_angle_deg": 1,
+        "pitch_m": 18.151194,
+        "end_overlap_m": 0.1,
+        "crown_miter_each_end_deg": 0.5,
+        "join_note": "Mitered crown meet at 1 degree; overlapping lower body remains under crown."
+      },
+      "anchors": {
+        "join_negative_x": {
+          "position_m": [
+            -9.075597,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "join_positive_x": {
+          "position_m": [
+            9.075597,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "city_dimension_gate",
+      "label_ko": "차원광장 포탈",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_dimension_gate.glb",
+      "sha256": "151a09764d240928c9a354257325de44c84e177e7a604736f50941cc335e28b3",
+      "dimensions_m": [
+        8.4,
+        7.1,
+        1.003
+      ],
+      "bounds_xyz_m": [
+        [
+          -4.2,
+          4.2
+        ],
+        [
+          0.0,
+          7.1
+        ],
+        [
+          -0.5,
+          0.503
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_dimension_gate__stone_frame",
+          "mesh": "city_dimension_gate__stone_frame",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1092
+        },
+        {
+          "node": "city_dimension_gate__energy_surface",
+          "mesh": "city_dimension_gate__energy_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 20,
+          "effect_role": "transparent_portal"
+        },
+        {
+          "node": "city_dimension_gate__energy_streams",
+          "mesh": "city_dimension_gate__energy_streams",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 80,
+          "effect_role": "emissive"
+        }
+      ],
+      "triangles": 1192,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:52",
+      "blender_collection": "ASSET_city_dimension_gate",
+      "root_node": "city_dimension_gate",
+      "opening_m": {
+        "clear_width": 6.8,
+        "underside": 6.5
+      },
+      "recommended_offset_y_m": 0.1,
+      "anchors": {
+        "portal_plane_center": {
+          "position_m": [
+            0,
+            3.25,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "city_portal_inlay",
+      "label_ko": "차원광장 원형 포장",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_portal_inlay.glb",
+      "sha256": "2c565dde8b20e5a39a2fbbd1fef70e04bb20606cf45790034e116d51e43392a3",
+      "dimensions_m": [
+        28.0,
+        0.009,
+        28.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -14.0,
+          14.0
+        ],
+        [
+          0.004,
+          0.013
+        ],
+        [
+          -14.0,
+          14.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_portal_inlay__stone_inlay",
+          "mesh": "city_portal_inlay__stone_inlay",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 336
+        },
+        {
+          "node": "city_portal_inlay__compass_mark",
+          "mesh": "city_portal_inlay__compass_mark",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 32
+        }
+      ],
+      "triangles": 368,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:13",
+      "blender_collection": "ASSET_city_portal_inlay",
+      "root_node": "city_portal_inlay",
+      "visual_only": true,
+      "nominal_diameter_m": 28
+    },
+    {
+      "id": "temple_inlay",
+      "label_ko": "신전 앞마당 석재 문양",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_inlay.glb",
+      "sha256": "0cb93710ba7c9b752eff5646b13b78dc4405fef518a593ee190737d40e456f72",
+      "dimensions_m": [
+        5.2,
+        0.009,
+        5.2
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.6,
+          2.6
+        ],
+        [
+          0.004,
+          0.013
+        ],
+        [
+          -2.6,
+          2.6
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_inlay__stone_inlay",
+          "mesh": "temple_inlay__stone_inlay",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 336
+        },
+        {
+          "node": "temple_inlay__compass_mark",
+          "mesh": "temple_inlay__compass_mark",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 16
+        }
+      ],
+      "triangles": 352,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:181",
+      "blender_collection": "ASSET_temple_inlay",
+      "root_node": "temple_inlay",
+      "visual_only": true,
+      "nominal_diameter_m": 5.2
+    },
+    {
+      "id": "notice_stand",
+      "label_ko": "광장 공용 게시판 받침",
+      "group": "city",
+      "status": "new",
+      "file": "city/notice_stand.glb",
+      "sha256": "163e4a44d394d2c661b576797ff4e01a179b77a4f7e2180a66e0fb153551161f",
+      "dimensions_m": [
+        3.28,
+        2.5,
+        0.228
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.64,
+          1.64
+        ],
+        [
+          0.0,
+          2.5
+        ],
+        [
+          -0.11,
+          0.118
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "notice_stand__common_stand",
+          "mesh": "notice_stand__common_stand",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 528
+        }
+      ],
+      "triangles": 528,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:75",
+      "blender_collection": "ASSET_notice_stand",
+      "root_node": "notice_stand",
+      "face_mount_m": [
+        0,
+        1.1,
+        0.06659999999999999
+      ],
+      "anchors": {
+        "face": {
+          "position_m": [
+            0,
+            1.1,
+            0.09720000000000001
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "station_board",
+      "label_ko": "승강장 요금 게시판 받침",
+      "group": "city",
+      "status": "new",
+      "file": "city/station_board.glb",
+      "sha256": "da373b4d90766f4a982bc1b875fd958d298cff6754ae2fdb4b918ed68beb9b0b",
+      "dimensions_m": [
+        3.48,
+        3.0,
+        0.228
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.74,
+          1.74
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          -0.11,
+          0.118
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "station_board__common_stand",
+          "mesh": "station_board__common_stand",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 528
+        }
+      ],
+      "triangles": 528,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:263",
+      "blender_collection": "ASSET_station_board",
+      "root_node": "station_board",
+      "face_mount_m": [
+        0,
+        1.2,
+        0.06659999999999999
+      ],
+      "anchors": {
+        "face": {
+          "position_m": [
+            0,
+            1.2,
+            0.09720000000000001
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "guild_board",
+      "label_ko": "길드 게시판 받침",
+      "group": "city",
+      "status": "new",
+      "file": "city/guild_board.glb",
+      "sha256": "e9417fcf9bcec538e8280afc16dc713786f5a3560344de81ba31f7855715c91d",
+      "dimensions_m": [
+        3.08,
+        2.45,
+        0.28
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.54,
+          1.54
+        ],
+        [
+          0.0,
+          2.45
+        ],
+        [
+          -0.132,
+          0.148
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "guild_board__common_stand",
+          "mesh": "guild_board__common_stand",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 528
+        }
+      ],
+      "triangles": 528,
+      "source_ref": "SimpleGame/PrototypeGuildBlock.cpp:145",
+      "blender_collection": "ASSET_guild_board",
+      "root_node": "guild_board",
+      "face_mount_m": [
+        0,
+        1.05,
+        0.08879999999999999
+      ],
+      "anchors": {
+        "face": {
+          "position_m": [
+            0,
+            1.05,
+            0.1296
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "board_face_party",
+      "label_ko": "파티 모집 표면",
+      "group": "city",
+      "status": "new",
+      "file": "city/board_face_party.glb",
+      "sha256": "c987104d96c6d06719feff6ab1405061ebb28bf62f71d8f5653f340356376810",
+      "dimensions_m": [
+        2.595,
+        1.02,
+        0.045
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.37,
+          1.225
+        ],
+        [
+          0.06,
+          1.08
+        ],
+        [
+          -0.009,
+          0.036
+        ]
+      ],
+      "origin": "board_face_bottom_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "board_face_party__replaceable_surface",
+          "mesh": "board_face_party__replaceable_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 240
+        }
+      ],
+      "triangles": 240,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:75",
+      "blender_collection": "ASSET_board_face_party",
+      "root_node": "board_face_party",
+      "origin_exception": "Interchangeable panel is elevated by stand face anchor."
+    },
+    {
+      "id": "board_face_cave",
+      "label_ko": "미궁 개방 안내 표면",
+      "group": "city",
+      "status": "new",
+      "file": "city/board_face_cave.glb",
+      "sha256": "080b04cfdd1084715e67ad5832caad2f11fd7cc9d07505d6c5cc31c143f278df",
+      "dimensions_m": [
+        2.16,
+        0.93,
+        0.033
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.08,
+          1.08
+        ],
+        [
+          0.12,
+          1.05
+        ],
+        [
+          -0.008,
+          0.025
+        ]
+      ],
+      "origin": "board_face_bottom_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "board_face_cave__replaceable_surface",
+          "mesh": "board_face_cave__replaceable_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "triangles": 60,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:75",
+      "blender_collection": "ASSET_board_face_cave",
+      "root_node": "board_face_cave",
+      "origin_exception": "Interchangeable panel is elevated by stand face anchor."
+    },
+    {
+      "id": "board_face_fares",
+      "label_ko": "요금·목적지 표면",
+      "group": "city",
+      "status": "new",
+      "file": "city/board_face_fares.glb",
+      "sha256": "8f1f853fc2426e7589fdc50146b528e832f853038a511e2bca96787096c1893f",
+      "dimensions_m": [
+        2.8,
+        1.14,
+        0.0495
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.4,
+          1.4
+        ],
+        [
+          0.23,
+          1.37
+        ],
+        [
+          -0.0145,
+          0.035
+        ]
+      ],
+      "origin": "board_face_bottom_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "board_face_fares__replaceable_surface",
+          "mesh": "board_face_fares__replaceable_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        }
+      ],
+      "triangles": 300,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:75",
+      "blender_collection": "ASSET_board_face_fares",
+      "root_node": "board_face_fares",
+      "origin_exception": "Interchangeable panel is elevated by stand face anchor."
+    },
+    {
+      "id": "board_face_guild",
+      "label_ko": "길드 공지 표면",
+      "group": "city",
+      "status": "new",
+      "file": "city/board_face_guild.glb",
+      "sha256": "46e3e44a589efac92e5d09fc8454ee55399b5800b19e3fd43c46a97ae1bc5d71",
+      "dimensions_m": [
+        2.35,
+        0.91,
+        0.021
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.175,
+          1.175
+        ],
+        [
+          0.13,
+          1.04
+        ],
+        [
+          -0.0075,
+          0.0135
+        ]
+      ],
+      "origin": "board_face_bottom_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "board_face_guild__replaceable_surface",
+          "mesh": "board_face_guild__replaceable_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 504
+        }
+      ],
+      "triangles": 504,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:75",
+      "blender_collection": "ASSET_board_face_guild",
+      "root_node": "board_face_guild",
+      "origin_exception": "Interchangeable panel is elevated by stand face anchor."
+    },
+    {
+      "id": "temple_garden_gate",
+      "label_ko": "신전 정원 돌문",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_garden_gate.glb",
+      "sha256": "57e902ccd433d4b9c681b3fc0ab5f4fdf6048b2435514a9df2650954834d2905",
+      "dimensions_m": [
+        5.3,
+        4.05,
+        1.159
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.65,
+          2.65
+        ],
+        [
+          0.0,
+          4.05
+        ],
+        [
+          -0.575,
+          0.584
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_garden_gate__paired_posts",
+          "mesh": "temple_garden_gate__paired_posts",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 960
+        },
+        {
+          "node": "temple_garden_gate__lintel",
+          "mesh": "temple_garden_gate__lintel",
+          "pivot_xyz_m": [
+            0.0,
+            3.6,
+            -0.0
+          ],
+          "triangles": 132
+        }
+      ],
+      "triangles": 1092,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:134",
+      "blender_collection": "ASSET_temple_garden_gate",
+      "root_node": "temple_garden_gate",
+      "opening_m": {
+        "post_center_spacing": 4.4,
+        "clear_width_at_foot": 3.5,
+        "underside": 3.6
+      }
+    },
+    {
+      "id": "temple_lantern_pillar",
+      "label_ko": "신전 앞마당 석조 등불",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_lantern_pillar.glb",
+      "sha256": "8e649cd24ff019bbe1dce15329b2e2f2de571a3f860f23b81a3bd05438f35e21",
+      "dimensions_m": [
+        1.3,
+        3.55,
+        1.3
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.65,
+          0.65
+        ],
+        [
+          0.0,
+          3.55
+        ],
+        [
+          -0.65,
+          0.65
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_lantern_pillar__stone_pedestal",
+          "mesh": "temple_lantern_pillar__stone_pedestal",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 480
+        },
+        {
+          "node": "temple_lantern_pillar__lantern_cage",
+          "mesh": "temple_lantern_pillar__lantern_cage",
+          "pivot_xyz_m": [
+            0.0,
+            2.75,
+            -0.0
+          ],
+          "triangles": 168
+        },
+        {
+          "node": "temple_lantern_pillar__lamp_glass",
+          "mesh": "temple_lantern_pillar__lamp_glass",
+          "pivot_xyz_m": [
+            0.0,
+            2.75,
+            -0.0
+          ],
+          "triangles": 12,
+          "effect_role": "emissive"
+        }
+      ],
+      "triangles": 660,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:169",
+      "blender_collection": "ASSET_temple_lantern_pillar",
+      "root_node": "temple_lantern_pillar"
+    },
+    {
+      "id": "temple_flowerbed_short",
+      "label_ko": "신전 화단 9m",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_flowerbed_short.glb",
+      "sha256": "b4abc08d7f69b6e5cc5ef08a9d794d2150601647db11855ccc6b391b40137c11",
+      "dimensions_m": [
+        9.0,
+        0.35,
+        3.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -4.5,
+          4.5
+        ],
+        [
+          0.0,
+          0.35
+        ],
+        [
+          -1.5,
+          1.5
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_flowerbed_short__stone_border",
+          "mesh": "temple_flowerbed_short__stone_border",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "temple_flowerbed_short__soil_bed",
+          "mesh": "temple_flowerbed_short__soil_bed",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 12
+        }
+      ],
+      "triangles": 312,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:47",
+      "blender_collection": "ASSET_temple_flowerbed_short",
+      "root_node": "temple_flowerbed_short"
+    },
+    {
+      "id": "temple_flowerbed_long",
+      "label_ko": "신전 화단 18m",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_flowerbed_long.glb",
+      "sha256": "d705ccbe779111a8771181f066e9a030e86816d8adf6200beb6a1c1643766484",
+      "dimensions_m": [
+        18.0,
+        0.35,
+        2.6
+      ],
+      "bounds_xyz_m": [
+        [
+          -9.0,
+          9.0
+        ],
+        [
+          0.0,
+          0.35
+        ],
+        [
+          -1.3,
+          1.3
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_flowerbed_long__stone_border",
+          "mesh": "temple_flowerbed_long__stone_border",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "temple_flowerbed_long__soil_bed",
+          "mesh": "temple_flowerbed_long__soil_bed",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 12
+        }
+      ],
+      "triangles": 312,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:47",
+      "blender_collection": "ASSET_temple_flowerbed_long",
+      "root_node": "temple_flowerbed_long"
+    },
+    {
+      "id": "temple_topiary_plinth",
+      "label_ko": "정형수 석재 받침",
+      "group": "city",
+      "status": "new",
+      "file": "city/temple_topiary_plinth.glb",
+      "sha256": "c63db2fc16a179f83518ce03e5a044b2d411d9ba2870b570487a127fd06e1da6",
+      "dimensions_m": [
+        2.2,
+        0.4,
+        2.2
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.1,
+          1.1
+        ],
+        [
+          0.0,
+          0.4
+        ],
+        [
+          -1.1,
+          1.1
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "temple_topiary_plinth__stone_border",
+          "mesh": "temple_topiary_plinth__stone_border",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "temple_topiary_plinth__soil_bed",
+          "mesh": "temple_topiary_plinth__soil_bed",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 12
+        }
+      ],
+      "triangles": 312,
+      "source_ref": "SimpleGame/PrototypeTempleBlock.cpp:47",
+      "blender_collection": "ASSET_temple_topiary_plinth",
+      "root_node": "temple_topiary_plinth"
+    },
+    {
+      "id": "mage_forecourt_pillar",
+      "label_ko": "마탑 앞 돌기둥",
+      "group": "city",
+      "status": "new",
+      "file": "city/mage_forecourt_pillar.glb",
+      "sha256": "ed2521a59867b452957efc9b924b354cbc4f36bb95123d3ef4bf66a28deaecd6",
+      "dimensions_m": [
+        1.8,
+        3.0,
+        1.8
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.9,
+          0.9
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          -0.9,
+          0.9
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "mage_forecourt_pillar__stone",
+          "mesh": "mage_forecourt_pillar__stone",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 444
+        }
+      ],
+      "triangles": 444,
+      "source_ref": "SimpleGame/PrototypeMageTowerBlock.cpp:23",
+      "blender_collection": "ASSET_mage_forecourt_pillar",
+      "root_node": "mage_forecourt_pillar"
+    },
+    {
+      "id": "mage_forecourt_bench",
+      "label_ko": "마탑 석재 다리 벤치",
+      "group": "city",
+      "status": "new",
+      "file": "city/mage_forecourt_bench.glb",
+      "sha256": "8f462f93c38f70668e1828c5a0899e4323240a47f8a0f7a31b2a83e8c8295f3c",
+      "dimensions_m": [
+        4.0,
+        0.68,
+        0.79
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.0,
+          2.0
+        ],
+        [
+          0.0,
+          0.68
+        ],
+        [
+          -0.395,
+          0.395
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "mage_forecourt_bench__stone_feet",
+          "mesh": "mage_forecourt_bench__stone_feet",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "mage_forecourt_bench__wood_seating",
+          "mesh": "mage_forecourt_bench__wood_seating",
+          "pivot_xyz_m": [
+            0.0,
+            0.5,
+            -0.0
+          ],
+          "triangles": 180
+        }
+      ],
+      "triangles": 300,
+      "source_ref": "SimpleGame/PrototypeMageTowerBlock.cpp:32",
+      "blender_collection": "ASSET_mage_forecourt_bench",
+      "root_node": "mage_forecourt_bench",
+      "reference_for_style": "ref_Bench",
+      "reason": "v003 Bench includes raised wood back and legs. Current tower uses 0.70 m bench with stone legs."
+    },
+    {
+      "id": "guild_sign",
+      "label_ko": "길드 벽걸이 간판",
+      "group": "city",
+      "status": "new",
+      "file": "city/guild_sign.glb",
+      "sha256": "cebbe08d3242d36d40f291573f98896d993f3a67b5798dcad91998794f12ed8f",
+      "dimensions_m": [
+        1.14,
+        1.609837,
+        1.157018
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.57,
+          0.57
+        ],
+        [
+          0.46,
+          2.069837
+        ],
+        [
+          -0.247018,
+          0.91
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "guild_sign__mount_and_frame",
+          "mesh": "guild_sign__mount_and_frame",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 92
+        },
+        {
+          "node": "guild_sign__changeable_crest",
+          "mesh": "guild_sign__changeable_crest",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 36
+        }
+      ],
+      "triangles": 128,
+      "source_ref": "SimpleGame/PrototypeBranchBlock.cpp:54",
+      "blender_collection": "ASSET_guild_sign",
+      "root_node": "guild_sign",
+      "anchors": {
+        "wall_fixing": {
+          "position_m": [
+            0,
+            1.58,
+            -0.24
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "exchange_awning",
+      "label_ko": "환전소 전면 차양",
+      "group": "city",
+      "status": "new",
+      "file": "city/exchange_awning.glb",
+      "sha256": "ceba97720ccd9441fc05b69bd962d03169aa9efba360d67fc7730c661f64cd56",
+      "dimensions_m": [
+        17.020068,
+        0.712584,
+        2.23
+      ],
+      "bounds_xyz_m": [
+        [
+          -8.510034,
+          8.510034
+        ],
+        [
+          3.143708,
+          3.856292
+        ],
+        [
+          -1.115,
+          1.115
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "exchange_awning__supports_and_rafters",
+          "mesh": "exchange_awning__supports_and_rafters",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 140
+        },
+        {
+          "node": "exchange_awning__awning",
+          "mesh": "exchange_awning__awning",
+          "pivot_xyz_m": [
+            0.0,
+            3.5,
+            -0.0
+          ],
+          "triangles": 360
+        }
+      ],
+      "triangles": 500,
+      "source_ref": "SimpleGame/PrototypeExchangeBlock.cpp:52",
+      "blender_collection": "ASSET_exchange_awning",
+      "root_node": "exchange_awning",
+      "orientation_note": "Facade width X after author rotation; higher edge toward back."
+    },
+    {
+      "id": "exchange_counter",
+      "label_ko": "환전소 석조 카운터와 철창",
+      "group": "city",
+      "status": "new",
+      "file": "city/exchange_counter.glb",
+      "sha256": "40012b1faf4347d35621f4e72afa744e456fecf06bb2a0c79640d3393a9b5065",
+      "dimensions_m": [
+        2.6,
+        2.67,
+        0.8
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.3,
+          1.3
+        ],
+        [
+          0.0,
+          2.67
+        ],
+        [
+          -0.4,
+          0.4
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "exchange_counter__counter",
+          "mesh": "exchange_counter__counter",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "exchange_counter__wicket",
+          "mesh": "exchange_counter__wicket",
+          "pivot_xyz_m": [
+            0.0,
+            1.05,
+            -0.0
+          ],
+          "triangles": 200
+        }
+      ],
+      "triangles": 380,
+      "source_ref": "SimpleGame/PrototypeExchangeBlock.cpp:48",
+      "blender_collection": "ASSET_exchange_counter",
+      "root_node": "exchange_counter"
+    },
+    {
+      "id": "civic_shelter",
+      "label_ko": "행정청 쉼터",
+      "group": "city",
+      "status": "new",
+      "file": "city/civic_shelter.glb",
+      "sha256": "c88ff7df422533d27b8a282199dff02d806405665586a1a23f8269e5d5bab1ee",
+      "dimensions_m": [
+        3.43,
+        3.156291,
+        8.020066
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.715,
+          1.715
+        ],
+        [
+          0.0,
+          3.156291
+        ],
+        [
+          -4.010033,
+          4.010033
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "civic_shelter__supports_and_rafters",
+          "mesh": "civic_shelter__supports_and_rafters",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 620
+        },
+        {
+          "node": "civic_shelter__awning",
+          "mesh": "civic_shelter__awning",
+          "pivot_xyz_m": [
+            0.0,
+            2.95,
+            -0.0
+          ],
+          "triangles": 360
+        },
+        {
+          "node": "civic_shelter__tall_post_extensions",
+          "mesh": "civic_shelter__tall_post_extensions",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        }
+      ],
+      "triangles": 1100,
+      "source_ref": "SimpleGame/PrototypeServiceBlock.cpp:144",
+      "blender_collection": "ASSET_civic_shelter",
+      "root_node": "civic_shelter"
+    },
+    {
+      "id": "workshop_lean_to",
+      "label_ko": "대장간 야외 차양",
+      "group": "city",
+      "status": "new",
+      "file": "city/workshop_lean_to.glb",
+      "sha256": "38872765632e702f09b39f22069c5897d977b35ece159112a6160e2f46f4b91e",
+      "dimensions_m": [
+        2.33,
+        3.156291,
+        5.020066
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.165,
+          1.165
+        ],
+        [
+          0.0,
+          3.156291
+        ],
+        [
+          -2.510033,
+          2.510033
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "workshop_lean_to__supports_and_rafters",
+          "mesh": "workshop_lean_to__supports_and_rafters",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 140
+        },
+        {
+          "node": "workshop_lean_to__awning",
+          "mesh": "workshop_lean_to__awning",
+          "pivot_xyz_m": [
+            0.0,
+            2.85,
+            -0.0
+          ],
+          "triangles": 360
+        },
+        {
+          "node": "workshop_lean_to__street_side_posts",
+          "mesh": "workshop_lean_to__street_side_posts",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        }
+      ],
+      "triangles": 620,
+      "source_ref": "SimpleGame/PrototypeWorkshopBlock.cpp:112",
+      "blender_collection": "ASSET_workshop_lean_to",
+      "root_node": "workshop_lean_to"
+    },
+    {
+      "id": "workshop_forge",
+      "label_ko": "대장간 석조 화덕",
+      "group": "city",
+      "status": "new",
+      "file": "city/workshop_forge.glb",
+      "sha256": "5a724c98aa99b07c8b105b6604295f94f0293b1bf1d81e2bfb7ad5cbe2ac24b9",
+      "dimensions_m": [
+        1.5,
+        1.1,
+        1.6
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.75,
+          0.75
+        ],
+        [
+          0.0,
+          1.1
+        ],
+        [
+          -0.8,
+          0.8
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "workshop_forge__masonry_and_bowl",
+          "mesh": "workshop_forge__masonry_and_bowl",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 360
+        },
+        {
+          "node": "workshop_forge__coal_and_embers",
+          "mesh": "workshop_forge__coal_and_embers",
+          "pivot_xyz_m": [
+            0.0,
+            0.9,
+            -0.0
+          ],
+          "triangles": 420,
+          "effect_role": "emissive"
+        }
+      ],
+      "triangles": 780,
+      "source_ref": "SimpleGame/PrototypeWorkshopBlock.cpp:129",
+      "blender_collection": "ASSET_workshop_forge",
+      "root_node": "workshop_forge"
+    },
+    {
+      "id": "stacked_firewood",
+      "label_ko": "장작 더미",
+      "group": "city",
+      "status": "new",
+      "file": "city/stacked_firewood.glb",
+      "sha256": "5856e915f9aa920a418768f1c5fac90a3daf39d41a26332ea12b5d881eeffa42",
+      "dimensions_m": [
+        2.8,
+        0.943759,
+        1.65
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.4,
+          1.4
+        ],
+        [
+          0.0,
+          0.943759
+        ],
+        [
+          -0.825,
+          0.825
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "stacked_firewood__ground_skids",
+          "mesh": "stacked_firewood__ground_skids",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "stacked_firewood__logs",
+          "mesh": "stacked_firewood__logs",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 432
+        }
+      ],
+      "triangles": 552,
+      "source_ref": "SimpleGame/PrototypeBuildingLibrary.cpp:247",
+      "blender_collection": "ASSET_stacked_firewood",
+      "root_node": "stacked_firewood"
+    },
+    {
+      "id": "laundry_line",
+      "label_ko": "빨랫줄과 천",
+      "group": "city",
+      "status": "new",
+      "file": "city/laundry_line.glb",
+      "sha256": "e4ae3a4a106f2783d69b5a28f850c73946e06e4a762eadc612cfe2e733620eee",
+      "dimensions_m": [
+        2.72,
+        2.1,
+        0.12
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.36,
+          1.36
+        ],
+        [
+          0.0,
+          2.1
+        ],
+        [
+          -0.06,
+          0.06
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "laundry_line__posts_and_rope",
+          "mesh": "laundry_line__posts_and_rope",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 280
+        },
+        {
+          "node": "laundry_line__hanging_cloth",
+          "mesh": "laundry_line__hanging_cloth",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 72,
+          "effect_role": "movable_cloth"
+        }
+      ],
+      "triangles": 352,
+      "source_ref": "SimpleGame/PrototypeBuildingLibrary.cpp:269",
+      "blender_collection": "ASSET_laundry_line",
+      "root_node": "laundry_line"
+    },
+    {
+      "id": "shop_display_table",
+      "label_ko": "상점 앞 상품 진열대",
+      "group": "city",
+      "status": "new",
+      "file": "city/shop_display_table.glb",
+      "sha256": "4b771b45b84e69221787b5235faa37f549c17222ea5ec680edc5356d0bbcd8e1",
+      "dimensions_m": [
+        1.75,
+        0.81,
+        0.872
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.875,
+          0.875
+        ],
+        [
+          0.0,
+          0.81
+        ],
+        [
+          -0.436,
+          0.436
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "shop_display_table__wood_fixture",
+          "mesh": "shop_display_table__wood_fixture",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 492
+        }
+      ],
+      "triangles": 492,
+      "source_ref": "SimpleGame/PrototypeShopfront.cpp:38",
+      "blender_collection": "ASSET_shop_display_table",
+      "root_node": "shop_display_table",
+      "anchors": {
+        "display_surface": {
+          "position_m": [
+            0,
+            0.81,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "shop_display_chest",
+      "label_ko": "상점 앞 뚜껑 상자",
+      "group": "city",
+      "status": "new",
+      "file": "city/shop_display_chest.glb",
+      "sha256": "4f1dc089a81bd158476c6e4a65a33692457ffe2add67926a795c850fedc3515e",
+      "dimensions_m": [
+        1.1,
+        0.71,
+        0.7465
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.55,
+          0.55
+        ],
+        [
+          0.0,
+          0.71
+        ],
+        [
+          -0.365,
+          0.3815
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "shop_display_chest__chest_body",
+          "mesh": "shop_display_chest__chest_body",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 216
+        },
+        {
+          "node": "shop_display_chest__lid",
+          "mesh": "shop_display_chest__lid",
+          "pivot_xyz_m": [
+            0.0,
+            0.63,
+            -0.31
+          ],
+          "triangles": 60
+        }
+      ],
+      "triangles": 276,
+      "source_ref": "SimpleGame/PrototypeShopfront.cpp:57",
+      "blender_collection": "ASSET_shop_display_chest",
+      "root_node": "shop_display_chest"
+    },
+    {
+      "id": "market_stall_counter",
+      "label_ko": "시장 가판대",
+      "group": "city",
+      "status": "new",
+      "file": "city/market_stall_counter.glb",
+      "sha256": "3711f18d8c045115dfdcbc789574d85013b9ac21f503257124d42faf24b88814",
+      "dimensions_m": [
+        3.5,
+        1.14,
+        2.692
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.75,
+          1.75
+        ],
+        [
+          0.0,
+          1.14
+        ],
+        [
+          -1.346,
+          1.346
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "market_stall_counter__wood_fixture",
+          "mesh": "market_stall_counter__wood_fixture",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 492
+        }
+      ],
+      "triangles": 492,
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:118",
+      "blender_collection": "ASSET_market_stall_counter",
+      "root_node": "market_stall_counter",
+      "anchors": {
+        "display_surface": {
+          "position_m": [
+            0,
+            1.14,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "market_stall_canopy",
+      "label_ko": "시장 노점 천막",
+      "group": "city",
+      "status": "new",
+      "file": "city/market_stall_canopy.glb",
+      "sha256": "f50c416d4dd4db1a9939f50285af4b80c57a94679564a67edf7cd39d2a646b0f",
+      "dimensions_m": [
+        3.7,
+        2.933869,
+        2.806
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.85,
+          1.85
+        ],
+        [
+          0.0,
+          2.933869
+        ],
+        [
+          -1.4,
+          1.406
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "market_stall_canopy__frame",
+          "mesh": "market_stall_canopy__frame",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 320
+        },
+        {
+          "node": "market_stall_canopy__cloth_canopy",
+          "mesh": "market_stall_canopy__cloth_canopy",
+          "pivot_xyz_m": [
+            0.0,
+            2.5,
+            -0.0
+          ],
+          "triangles": 107,
+          "effect_role": "movable_cloth"
+        }
+      ],
+      "triangles": 427,
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:129",
+      "blender_collection": "ASSET_market_stall_canopy",
+      "root_node": "market_stall_canopy"
+    },
+    {
+      "id": "produce_apples",
+      "label_ko": "진열용 사과",
+      "group": "city",
+      "status": "new",
+      "file": "city/produce_apples.glb",
+      "sha256": "8992991a52a96305b4e97e6b0e244ffed64ef767d7d018ed4e6efd899a617aa5",
+      "dimensions_m": [
+        0.78,
+        0.304494,
+        1.4
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.39,
+          0.39
+        ],
+        [
+          0.0,
+          0.304494
+        ],
+        [
+          -0.7,
+          0.7
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "produce_apples__display_tray",
+          "mesh": "produce_apples__display_tray",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "produce_apples__produce",
+          "mesh": "produce_apples__produce",
+          "pivot_xyz_m": [
+            0.0,
+            0.08,
+            -0.0
+          ],
+          "triangles": 612
+        }
+      ],
+      "triangles": 912,
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:138",
+      "blender_collection": "ASSET_produce_apples",
+      "root_node": "produce_apples"
+    },
+    {
+      "id": "produce_bread",
+      "label_ko": "진열용 빵",
+      "group": "city",
+      "status": "new",
+      "file": "city/produce_bread.glb",
+      "sha256": "3398a5f78d4d1de74769bd36aa6be104891c0fd5a0f3afbf6590ac2616e2612d",
+      "dimensions_m": [
+        0.78,
+        0.274663,
+        1.4
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.39,
+          0.39
+        ],
+        [
+          0.0,
+          0.274663
+        ],
+        [
+          -0.7,
+          0.7
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "produce_bread__display_tray",
+          "mesh": "produce_bread__display_tray",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "produce_bread__produce",
+          "mesh": "produce_bread__produce",
+          "pivot_xyz_m": [
+            0.0,
+            0.08,
+            -0.0
+          ],
+          "triangles": 684
+        }
+      ],
+      "triangles": 984,
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:138",
+      "blender_collection": "ASSET_produce_bread",
+      "root_node": "produce_bread"
+    },
+    {
+      "id": "produce_herbs",
+      "label_ko": "진열용 허브",
+      "group": "city",
+      "status": "new",
+      "file": "city/produce_herbs.glb",
+      "sha256": "03ca0d21a2a77b1659f79db88755da041abae87bec392d1a34c5cab5d6ea8bc7",
+      "dimensions_m": [
+        0.78,
+        0.258,
+        1.4
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.39,
+          0.39
+        ],
+        [
+          0.0,
+          0.258
+        ],
+        [
+          -0.7,
+          0.7
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "produce_herbs__display_tray",
+          "mesh": "produce_herbs__display_tray",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 300
+        },
+        {
+          "node": "produce_herbs__produce",
+          "mesh": "produce_herbs__produce",
+          "pivot_xyz_m": [
+            0.0,
+            0.08,
+            -0.0
+          ],
+          "triangles": 756
+        }
+      ],
+      "triangles": 1056,
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:138",
+      "blender_collection": "ASSET_produce_herbs",
+      "root_node": "produce_herbs"
+    },
+    {
+      "id": "cargo_pallet",
+      "label_ko": "도매 화물 팔레트",
+      "group": "city",
+      "status": "new",
+      "file": "city/cargo_pallet.glb",
+      "sha256": "70cf641a484dd0a910f63dcad76b0e9847deea16b5e4f4add5153a5fa62732e4",
+      "dimensions_m": [
+        3.8,
+        0.16,
+        1.6
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.9,
+          1.9
+        ],
+        [
+          0.0,
+          0.16
+        ],
+        [
+          -0.8,
+          0.8
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cargo_pallet__timber_pallet",
+          "mesh": "cargo_pallet__timber_pallet",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 540
+        }
+      ],
+      "triangles": 540,
+      "source_ref": "SimpleGame/PrototypeLogisticsBlock.cpp:73",
+      "blender_collection": "ASSET_cargo_pallet",
+      "root_node": "cargo_pallet"
+    },
+    {
+      "id": "carriage_ordinary",
+      "label_ko": "일반 마차",
+      "group": "city",
+      "status": "new",
+      "file": "city/carriage_ordinary.glb",
+      "sha256": "9ffc5724ee172426e0a658a33c4ec1cbd858bf90c3a72da4f4cabe3ee6aeb998",
+      "dimensions_m": [
+        3.068,
+        3.082036,
+        8.151118
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.534,
+          1.534
+        ],
+        [
+          0.0,
+          3.082036
+        ],
+        [
+          -2.5,
+          5.651118
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "carriage_ordinary__body_and_axles",
+          "mesh": "carriage_ordinary__body_and_axles",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1976
+        },
+        {
+          "node": "carriage_ordinary__driver_seat",
+          "mesh": "carriage_ordinary__driver_seat",
+          "pivot_xyz_m": [
+            0.0,
+            1.48,
+            1.82
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "carriage_ordinary__canvas_canopy",
+          "mesh": "carriage_ordinary__canvas_canopy",
+          "pivot_xyz_m": [
+            0.0,
+            2.7,
+            -0.55
+          ],
+          "triangles": 752,
+          "effect_role": "movable_cloth"
+        },
+        {
+          "node": "carriage_ordinary__drawbar_or_shafts",
+          "mesh": "carriage_ordinary__drawbar_or_shafts",
+          "pivot_xyz_m": [
+            0.0,
+            1.12,
+            1.35
+          ],
+          "triangles": 56
+        },
+        {
+          "node": "carriage_ordinary__wheel_rear_left",
+          "mesh": "carriage_ordinary__wheel_rear_left",
+          "pivot_xyz_m": [
+            -1.28,
+            0.76,
+            -1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_ordinary__wheel_front_left",
+          "mesh": "carriage_ordinary__wheel_rear_left",
+          "pivot_xyz_m": [
+            -1.28,
+            0.76,
+            1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_ordinary__wheel_rear_right",
+          "mesh": "carriage_ordinary__wheel_rear_left",
+          "pivot_xyz_m": [
+            1.28,
+            0.76,
+            -1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_ordinary__wheel_front_right",
+          "mesh": "carriage_ordinary__wheel_rear_left",
+          "pivot_xyz_m": [
+            1.28,
+            0.76,
+            1.6
+          ],
+          "triangles": 604
+        }
+      ],
+      "triangles": 5380,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:57",
+      "blender_collection": "ASSET_carriage_ordinary",
+      "root_node": "carriage_ordinary",
+      "code_body_box_m": [
+        2.85,
+        3.2,
+        5.2
+      ],
+      "wheel_radius_m": 0.76,
+      "code_wheel_radius_m": 0.72,
+      "team_count": 1,
+      "anchors": {
+        "driver_hips": {
+          "position_m": [
+            0,
+            1.52,
+            1.86
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "boarding_left": {
+          "position_m": [
+            -1.284,
+            0.54,
+            -0.2
+          ]
+        },
+        "boarding_right": {
+          "position_m": [
+            1.284,
+            0.54,
+            -0.2
+          ]
+        },
+        "wheel_rear_left_axis": {
+          "position_m": [
+            -1.28,
+            0.76,
+            -1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_front_left_axis": {
+          "position_m": [
+            -1.28,
+            0.76,
+            1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_rear_right_axis": {
+          "position_m": [
+            1.28,
+            0.76,
+            -1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_front_right_axis": {
+          "position_m": [
+            1.28,
+            0.76,
+            1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "horse_1_ground": {
+          "position_m": [
+            0,
+            0,
+            5.35
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "trace_1": {
+          "position_m": [
+            0,
+            1.1,
+            4.32
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "carriage_noble",
+      "label_ko": "귀족 마차",
+      "group": "city",
+      "status": "new",
+      "file": "city/carriage_noble.glb",
+      "sha256": "dd3a1e74e7f6d3306e15096179f073567295c96b78d61f73a867032f3de2e5a5",
+      "dimensions_m": [
+        3.568,
+        3.175517,
+        8.136248
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.784,
+          1.784
+        ],
+        [
+          0.0,
+          3.175517
+        ],
+        [
+          -2.525,
+          5.611248
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "carriage_noble__body_and_axles",
+          "mesh": "carriage_noble__body_and_axles",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 3660
+        },
+        {
+          "node": "carriage_noble__driver_seat",
+          "mesh": "carriage_noble__driver_seat",
+          "pivot_xyz_m": [
+            0.0,
+            1.48,
+            1.82
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "carriage_noble__rigid_roof",
+          "mesh": "carriage_noble__rigid_roof",
+          "pivot_xyz_m": [
+            0.0,
+            2.7,
+            -0.55
+          ],
+          "triangles": 220
+        },
+        {
+          "node": "carriage_noble__drawbar_or_shafts",
+          "mesh": "carriage_noble__drawbar_or_shafts",
+          "pivot_xyz_m": [
+            0.0,
+            1.12,
+            1.35
+          ],
+          "triangles": 56
+        },
+        {
+          "node": "carriage_noble__wheel_rear_left",
+          "mesh": "carriage_noble__wheel_rear_left",
+          "pivot_xyz_m": [
+            -1.53,
+            0.76,
+            -1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_noble__wheel_front_left",
+          "mesh": "carriage_noble__wheel_rear_left",
+          "pivot_xyz_m": [
+            -1.53,
+            0.76,
+            1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_noble__wheel_rear_right",
+          "mesh": "carriage_noble__wheel_rear_left",
+          "pivot_xyz_m": [
+            1.53,
+            0.76,
+            -1.6
+          ],
+          "triangles": 604
+        },
+        {
+          "node": "carriage_noble__wheel_front_right",
+          "mesh": "carriage_noble__wheel_rear_left",
+          "pivot_xyz_m": [
+            1.53,
+            0.76,
+            1.6
+          ],
+          "triangles": 604
+        }
+      ],
+      "triangles": 6532,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:57",
+      "blender_collection": "ASSET_carriage_noble",
+      "root_node": "carriage_noble",
+      "code_body_box_m": [
+        3.35,
+        3.2,
+        5.2
+      ],
+      "wheel_radius_m": 0.76,
+      "code_wheel_radius_m": 0.72,
+      "team_count": 2,
+      "anchors": {
+        "driver_hips": {
+          "position_m": [
+            0,
+            1.52,
+            1.86
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "boarding_left": {
+          "position_m": [
+            -1.534,
+            0.54,
+            -0.2
+          ]
+        },
+        "boarding_right": {
+          "position_m": [
+            1.534,
+            0.54,
+            -0.2
+          ]
+        },
+        "wheel_rear_left_axis": {
+          "position_m": [
+            -1.53,
+            0.76,
+            -1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_front_left_axis": {
+          "position_m": [
+            -1.53,
+            0.76,
+            1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_rear_right_axis": {
+          "position_m": [
+            1.53,
+            0.76,
+            -1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "wheel_front_right_axis": {
+          "position_m": [
+            1.53,
+            0.76,
+            1.6
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "horse_1_ground": {
+          "position_m": [
+            -0.7,
+            0,
+            5.35
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "trace_1": {
+          "position_m": [
+            -0.7,
+            1.1,
+            4.32
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "horse_2_ground": {
+          "position_m": [
+            0.7,
+            0,
+            5.35
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "trace_2": {
+          "position_m": [
+            0.7,
+            1.1,
+            4.32
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "carriage_horse",
+      "label_ko": "마차용 말",
+      "group": "city",
+      "status": "new",
+      "file": "city/carriage_horse.glb",
+      "sha256": "b63d7e889189a80dc0dff3bff38287005b02ed229435fbe74cec97ac00af26b2",
+      "dimensions_m": [
+        0.722628,
+        2.387421,
+        2.424986
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.361314,
+          0.361314
+        ],
+        [
+          0.0,
+          2.387421
+        ],
+        [
+          -1.260575,
+          1.164411
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "carriage_horse__trunk_and_neck",
+          "mesh": "carriage_horse__trunk_and_neck",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 216
+        },
+        {
+          "node": "carriage_horse__head_ears",
+          "mesh": "carriage_horse__head_ears",
+          "pivot_xyz_m": [
+            0.0,
+            1.91,
+            0.49
+          ],
+          "triangles": 304
+        },
+        {
+          "node": "carriage_horse__mane",
+          "mesh": "carriage_horse__mane",
+          "pivot_xyz_m": [
+            0.0,
+            1.69,
+            0.13
+          ],
+          "triangles": 172
+        },
+        {
+          "node": "carriage_horse__rear_left_upper",
+          "mesh": "carriage_horse__rear_left_upper",
+          "pivot_xyz_m": [
+            -0.207,
+            1.38,
+            -0.782
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "carriage_horse__rear_left_shin_hoof",
+          "mesh": "carriage_horse__rear_left_shin_hoof",
+          "pivot_xyz_m": [
+            -0.243,
+            0.62,
+            -0.903
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "carriage_horse__front_left_upper",
+          "mesh": "carriage_horse__front_left_upper",
+          "pivot_xyz_m": [
+            -0.194,
+            1.38,
+            0.389
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "carriage_horse__front_left_shin_hoof",
+          "mesh": "carriage_horse__front_left_shin_hoof",
+          "pivot_xyz_m": [
+            -0.23,
+            0.62,
+            0.467
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "carriage_horse__rear_right_upper",
+          "mesh": "carriage_horse__rear_right_upper",
+          "pivot_xyz_m": [
+            0.207,
+            1.38,
+            -0.782
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "carriage_horse__rear_right_shin_hoof",
+          "mesh": "carriage_horse__rear_right_shin_hoof",
+          "pivot_xyz_m": [
+            0.243,
+            0.62,
+            -0.903
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "carriage_horse__front_right_upper",
+          "mesh": "carriage_horse__front_right_upper",
+          "pivot_xyz_m": [
+            0.194,
+            1.38,
+            0.389
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "carriage_horse__front_right_shin_hoof",
+          "mesh": "carriage_horse__front_right_shin_hoof",
+          "pivot_xyz_m": [
+            0.23,
+            0.62,
+            0.467
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "carriage_horse__tail",
+          "mesh": "carriage_horse__tail",
+          "pivot_xyz_m": [
+            0.0,
+            1.4,
+            -1.004
+          ],
+          "triangles": 76
+        }
+      ],
+      "triangles": 1552,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:170",
+      "blender_collection": "ASSET_carriage_horse",
+      "root_node": "carriage_horse",
+      "design": "Ground origin aligns with existing horse obstacle center z=5.35 in carriage space.",
+      "length_reference_m": 2.45,
+      "anchors": {
+        "rear_left_hoof_contact": {
+          "position_m": [
+            -0.251,
+            0,
+            -0.747
+          ]
+        },
+        "front_left_hoof_contact": {
+          "position_m": [
+            -0.238,
+            0,
+            0.43100000000000005
+          ]
+        },
+        "rear_right_hoof_contact": {
+          "position_m": [
+            0.251,
+            0,
+            -0.747
+          ]
+        },
+        "front_right_hoof_contact": {
+          "position_m": [
+            0.238,
+            0,
+            0.43100000000000005
+          ]
+        },
+        "breastband": {
+          "position_m": [
+            0,
+            1.19,
+            0.567
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "bit": {
+          "position_m": [
+            0,
+            1.873,
+            1.04
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "back_harness": {
+          "position_m": [
+            0,
+            1.688,
+            0.09
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "carriage_harness",
+      "label_ko": "말 마구·고삐",
+      "group": "city",
+      "status": "new",
+      "file": "city/carriage_harness.glb",
+      "sha256": "9cf1bfa1c3120969465bf7c0367bf54d92cf5dbb9244784273ecd6b0af5214ab",
+      "dimensions_m": [
+        0.745532,
+        1.003978,
+        2.137887
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.372766,
+          0.372766
+        ],
+        [
+          1.002,
+          2.005978
+        ],
+        [
+          -1.052887,
+          1.085
+        ]
+      ],
+      "origin": "horse_ground_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "carriage_harness__breastband_and_belly_straps",
+          "mesh": "carriage_harness__breastband_and_belly_straps",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 184
+        },
+        {
+          "node": "carriage_harness__bridle",
+          "mesh": "carriage_harness__bridle",
+          "pivot_xyz_m": [
+            0.0,
+            1.93,
+            0.59
+          ],
+          "triangles": 176
+        },
+        {
+          "node": "carriage_harness__reins",
+          "mesh": "carriage_harness__reins",
+          "pivot_xyz_m": [
+            0.0,
+            1.865,
+            1.025
+          ],
+          "triangles": 96,
+          "effect_role": "movable_reins"
+        }
+      ],
+      "triangles": 456,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:213",
+      "blender_collection": "ASSET_carriage_harness",
+      "root_node": "carriage_harness",
+      "mount_asset": "carriage_horse",
+      "anchors": {
+        "trace_end": {
+          "position_m": [
+            0,
+            1.34,
+            -1.05
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "station_shelter",
+      "label_ko": "승강장 대기 차양",
+      "group": "city",
+      "status": "new",
+      "file": "city/station_shelter.glb",
+      "sha256": "4d3ffa1708a56b0a3e37d3528cc982c1f5beb0eff21876fa6598f54fecc62630",
+      "dimensions_m": [
+        16.025,
+        3.852,
+        8.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -8.0125,
+          8.0125
+        ],
+        [
+          0.0,
+          3.852
+        ],
+        [
+          -4.0,
+          4.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "station_shelter__posts_and_braces",
+          "mesh": "station_shelter__posts_and_braces",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 800
+        },
+        {
+          "node": "station_shelter__wood_shingle_roof",
+          "mesh": "station_shelter__wood_shingle_roof",
+          "pivot_xyz_m": [
+            0.0,
+            3.1,
+            -0.0
+          ],
+          "triangles": 1468
+        }
+      ],
+      "triangles": 2268,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:235",
+      "blender_collection": "ASSET_station_shelter",
+      "root_node": "station_shelter",
+      "post_centers_m": [
+        [
+          -7,
+          0,
+          -3
+        ],
+        [
+          -7,
+          0,
+          3
+        ],
+        [
+          7,
+          0,
+          -3
+        ],
+        [
+          7,
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "station_luggage_bag",
+      "label_ko": "승강장 포대와 가죽 여밈",
+      "group": "city",
+      "status": "new",
+      "file": "city/station_luggage_bag.glb",
+      "sha256": "082b1521f11ecfdcfa8795f6703c67ce4898591c1097aea8222caccf42893875",
+      "dimensions_m": [
+        0.718,
+        0.638,
+        0.559222
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.359,
+          0.359
+        ],
+        [
+          0.0,
+          0.638
+        ],
+        [
+          -0.279611,
+          0.279611
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "station_luggage_bag__luggage",
+          "mesh": "station_luggage_bag__luggage",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 132
+        }
+      ],
+      "triangles": 132,
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:278",
+      "blender_collection": "ASSET_station_luggage_bag",
+      "root_node": "station_luggage_bag"
+    },
+    {
+      "id": "cave_obelisk",
+      "label_ko": "디플란 그라운델 가브릴리우스 기념비",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_obelisk.glb",
+      "sha256": "98fb09699ae9b2e92654b1375276509ed2ea88ff55c2a5672f0ecf4845516c90",
+      "dimensions_m": [
+        6.0,
+        10.2,
+        6.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.0,
+          3.0
+        ],
+        [
+          0.0,
+          10.2
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_obelisk__octagonal_stone_plinth",
+          "mesh": "cave_obelisk__octagonal_stone_plinth",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "cave_obelisk__tapered_shaft_and_finial",
+          "mesh": "cave_obelisk__tapered_shaft_and_finial",
+          "pivot_xyz_m": [
+            0.0,
+            1.2,
+            -0.0
+          ],
+          "triangles": 162
+        },
+        {
+          "node": "cave_obelisk__incised_plaque",
+          "mesh": "cave_obelisk__incised_plaque",
+          "pivot_xyz_m": [
+            0.0,
+            1.9,
+            1.06
+          ],
+          "triangles": 132
+        }
+      ],
+      "triangles": 414,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:518",
+      "blender_collection": "ASSET_cave_obelisk",
+      "root_node": "cave_obelisk",
+      "lower_nominal_diameter_m": 6,
+      "nominal_height_m": 10.2,
+      "design_origin": "prototyped obelisk, decorative marks are invented"
+    },
+    {
+      "id": "cave_crystal_cluster",
+      "label_ko": "수정동굴 수정 군집",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_crystal_cluster.glb",
+      "sha256": "153b71912c6a33880c633eb9c9122e4cb0ec24fa26a3484dffea4814552346a7",
+      "dimensions_m": [
+        1.270864,
+        2.56,
+        1.213092
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.644242,
+          0.626622
+        ],
+        [
+          0.0,
+          2.56
+        ],
+        [
+          -0.529715,
+          0.683377
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_crystal_cluster__bedrock_socket",
+          "mesh": "cave_crystal_cluster__bedrock_socket",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 152
+        },
+        {
+          "node": "cave_crystal_cluster__faceted_shards",
+          "mesh": "cave_crystal_cluster__faceted_shards",
+          "pivot_xyz_m": [
+            0.0,
+            0.26,
+            -0.0
+          ],
+          "triangles": 140
+        },
+        {
+          "node": "cave_crystal_cluster__luminous_streaks",
+          "mesh": "cave_crystal_cluster__luminous_streaks",
+          "pivot_xyz_m": [
+            0.0,
+            0.26,
+            -0.0
+          ],
+          "triangles": 5,
+          "effect_role": "emissive"
+        }
+      ],
+      "triangles": 297,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:418",
+      "blender_collection": "ASSET_cave_crystal_cluster",
+      "root_node": "cave_crystal_cluster",
+      "main_shard_height_m": 2.3,
+      "scale_main_shards_from_layout": "Scale Y about the shards anchor by generated crystal.height / 2.3. Set yaw toward inward; preserve base and approximate lean.",
+      "vary_hue_in_runtime": true,
+      "layer_separation": [
+        "bedrock_socket",
+        "faceted_shards",
+        "luminous_streaks"
+      ],
+      "anchors": {
+        "shard_scale_origin": {
+          "position_m": [
+            0,
+            0.26,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "cave_pool_bank_arc",
+      "label_ko": "지하 웅덩이 돌 경계 30° 구간",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_pool_bank_arc.glb",
+      "sha256": "aac587591f6dc22fa6d9ff7917b4271c1f63cb9136896c42519689251da0b21c",
+      "dimensions_m": [
+        2.329372,
+        0.175,
+        0.636297
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.164686,
+          1.164686
+        ],
+        [
+          0.0,
+          0.175
+        ],
+        [
+          3.863703,
+          4.5
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_pool_bank_arc__rock_arc",
+          "mesh": "cave_pool_bank_arc__rock_arc",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 56
+        }
+      ],
+      "triangles": 56,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:466",
+      "blender_collection": "ASSET_cave_pool_bank_arc",
+      "root_node": "cave_pool_bank_arc",
+      "radius_m": 4.5,
+      "arc_deg": 30,
+      "seam": true,
+      "fit_note": "Place at pool center. Repeat 12 times, rotate in 30 degree increments and scale X/Z to generated radius. Use existing irregular shoreline or author a deformation before binding water.",
+      "anchors": {
+        "arc_start": {
+          "position_m": [
+            -1.0948045607836627,
+            0.175,
+            4.08586624520276
+          ]
+        },
+        "arc_end": {
+          "position_m": [
+            1.0948045607836627,
+            0.175,
+            4.08586624520276
+          ]
+        }
+      }
+    },
+    {
+      "id": "cave_pool_surface",
+      "label_ko": "지하 웅덩이 수면",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_pool_surface.glb",
+      "sha256": "58cfb074cad33795ed0f2043122e6b593d2bed9b2328432ee415af110ea1d7a5",
+      "dimensions_m": [
+        8.24,
+        0.008,
+        8.24
+      ],
+      "bounds_xyz_m": [
+        [
+          -4.12,
+          4.12
+        ],
+        [
+          0.062,
+          0.07
+        ],
+        [
+          -4.12,
+          4.12
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_pool_surface__water",
+          "mesh": "cave_pool_surface__water",
+          "pivot_xyz_m": [
+            0.0,
+            0.062,
+            -0.0
+          ],
+          "triangles": 48,
+          "effect_role": "water"
+        },
+        {
+          "node": "cave_pool_surface__ripples",
+          "mesh": "cave_pool_surface__ripples",
+          "pivot_xyz_m": [
+            0.0,
+            0.062,
+            -0.0
+          ],
+          "triangles": 192,
+          "effect_role": "water_ripples"
+        }
+      ],
+      "triangles": 240,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:466",
+      "blender_collection": "ASSET_cave_pool_surface",
+      "root_node": "cave_pool_surface",
+      "radius_m": 4.1,
+      "fit_note": "Scale X/Z together to match bank; keep optical water and ripple meshes separate. For per-seed irregular bank use runtime boundary points."
+    },
+    {
+      "id": "cave_floor2_portal",
+      "label_ko": "2층 포탈 표시 고리",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_floor2_portal.glb",
+      "sha256": "5459a5b5c9f1b178c317ba0d4e282a5adfadfb365ee21b69c2217df3bee080ae",
+      "dimensions_m": [
+        4.6,
+        6.0,
+        0.14
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.3,
+          2.3
+        ],
+        [
+          0.0,
+          6.0
+        ],
+        [
+          -0.07,
+          0.07
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_floor2_portal__suspended_ring",
+          "mesh": "cave_floor2_portal__suspended_ring",
+          "pivot_xyz_m": [
+            0.0,
+            3.0,
+            -0.0
+          ],
+          "triangles": 384,
+          "effect_role": "emissive_border"
+        },
+        {
+          "node": "cave_floor2_portal__inner_energy",
+          "mesh": "cave_floor2_portal__inner_energy",
+          "pivot_xyz_m": [
+            0.0,
+            3.0,
+            -0.0
+          ],
+          "triangles": 248,
+          "effect_role": "transparent_portal"
+        }
+      ],
+      "triangles": 632,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:527",
+      "blender_collection": "ASSET_cave_floor2_portal",
+      "root_node": "cave_floor2_portal",
+      "nominal_dims_m": [
+        4.6,
+        6,
+        0.14
+      ],
+      "portal_plane_center_y_m": 3,
+      "architecture": "suspended effect, no floor frame",
+      "anchors": {
+        "effect_center": {
+          "position_m": [
+            0,
+            3,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "cave_goblin_trap",
+      "label_ko": "고블린 덫",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_goblin_trap.glb",
+      "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2",
+      "dimensions_m": [
+        0.9,
+        0.209,
+        0.75
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.45,
+          0.45
+        ],
+        [
+          0.0,
+          0.209
+        ],
+        [
+          -0.375,
+          0.375
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_goblin_trap__base",
+          "mesh": "cave_goblin_trap__base",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 292
+        },
+        {
+          "node": "cave_goblin_trap__jaw_left",
+          "mesh": "cave_goblin_trap__jaw_left",
+          "pivot_xyz_m": [
+            -0.34,
+            0.099,
+            -0.0
+          ],
+          "triangles": 88
+        },
+        {
+          "node": "cave_goblin_trap__teeth_left",
+          "mesh": "cave_goblin_trap__teeth_left",
+          "pivot_xyz_m": [
+            -0.34,
+            0.099,
+            -0.0
+          ],
+          "triangles": 40
+        },
+        {
+          "node": "cave_goblin_trap__jaw_right",
+          "mesh": "cave_goblin_trap__jaw_right",
+          "pivot_xyz_m": [
+            0.34,
+            0.099,
+            -0.0
+          ],
+          "triangles": 88
+        },
+        {
+          "node": "cave_goblin_trap__teeth_right",
+          "mesh": "cave_goblin_trap__teeth_right",
+          "pivot_xyz_m": [
+            0.34,
+            0.099,
+            -0.0
+          ],
+          "triangles": 40
+        }
+      ],
+      "triangles": 548,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:1541",
+      "blender_collection": "ASSET_cave_goblin_trap",
+      "root_node": "cave_goblin_trap",
+      "footprint_m": [
+        0.9,
+        0.75
+      ],
+      "declared_state_space": "rotate around each jaw pivot, in glTF Z axis",
+      "states": {
+        "set": {
+          "jaw_left": 0,
+          "jaw_right": 0
+        },
+        "triggered": {
+          "jaw_left": 66,
+          "jaw_right": -66
+        }
+      },
+      "gameplay": "Visual states only; use current trigger position and radius.",
+      "state_followers": {
+        "teeth_left": "jaw_left",
+        "teeth_right": "jaw_right"
+      },
+      "anchors": {
+        "pivot_left": {
+          "position_m": [
+            -0.34,
+            0.099,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "pivot_right": {
+          "position_m": [
+            0.34,
+            0.099,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "cave_magic_stone",
+      "label_ko": "바닥 마석 결정",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_magic_stone.glb",
+      "sha256": "b9c141ac926850d6739b897485bec5151ae47ce027e89d1b63cb7d6aff64734d",
+      "dimensions_m": [
+        0.72,
+        0.76,
+        0.72
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.3558,
+          0.3642
+        ],
+        [
+          0.0,
+          0.76
+        ],
+        [
+          -0.3564,
+          0.3636
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_magic_stone__cut_crystal",
+          "mesh": "cave_magic_stone__cut_crystal",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 46
+        }
+      ],
+      "triangles": 46,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:1570",
+      "blender_collection": "ASSET_cave_magic_stone",
+      "root_node": "cave_magic_stone",
+      "nominal_width_m": 0.72,
+      "nominal_height_m": 0.76,
+      "source_visual_scale_already_applied": 2
+    },
+    {
+      "id": "cave_essence_wisp",
+      "label_ko": "정수 코어와 상승 꼬리",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_essence_wisp.glb",
+      "sha256": "397407dbaea12abc260946a93f363c0c7901a9a85a956f31e7563ba377704d6a",
+      "dimensions_m": [
+        0.563879,
+        1.31,
+        0.372
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.281879,
+          0.282
+        ],
+        [
+          0.57,
+          1.88
+        ],
+        [
+          -0.186,
+          0.186
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_essence_wisp__luminous_core",
+          "mesh": "cave_essence_wisp__luminous_core",
+          "pivot_xyz_m": [
+            0.0,
+            0.84,
+            -0.0
+          ],
+          "triangles": 116,
+          "effect_role": "emissive_core"
+        },
+        {
+          "node": "cave_essence_wisp__rising_tail",
+          "mesh": "cave_essence_wisp__rising_tail",
+          "pivot_xyz_m": [
+            0.0,
+            0.92,
+            -0.0
+          ],
+          "triangles": 312,
+          "effect_role": "translucent_tail"
+        }
+      ],
+      "triangles": 428,
+      "source_ref": "SimpleGame/PrototypeEssence.cpp:415",
+      "blender_collection": "ASSET_cave_essence_wisp",
+      "root_node": "cave_essence_wisp",
+      "nominal_core_center_y_m": 0.84,
+      "animation_note": "Root stays at drop location. Apply existing hover to all parts; rising modulation travels toward +Y. Tint by Essence kind.",
+      "anchors": {
+        "hover_axis": {
+          "position_m": [
+            0,
+            0.84,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "city_road_repeat",
+      "label_ko": "도시 대로 반복 포장",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_road_repeat.glb",
+      "sha256": "095c8f6f95bcdc425dd43a00e6526341794cabb90e02b81a4ed916a902fcd556",
+      "dimensions_m": [
+        12.0,
+        0.064,
+        6.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -6.0,
+          6.0
+        ],
+        [
+          0.0,
+          0.064
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_road_repeat__cobble_and_edge",
+          "mesh": "city_road_repeat__cobble_and_edge",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1572
+        }
+      ],
+      "triangles": 1572,
+      "source_ref": "SimpleGame/PrototypeDistrictWorld.cpp:127",
+      "blender_collection": "ASSET_city_road_repeat",
+      "root_node": "city_road_repeat",
+      "repeat_pitch_m": [
+        12,
+        6
+      ],
+      "application": "Scale X to RoadStrip width and Z to segment length; preserve road centerline."
+    },
+    {
+      "id": "city_sidewalk_repeat",
+      "label_ko": "도시 인도 반복 포장",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_sidewalk_repeat.glb",
+      "sha256": "8e3ad2ee2428dc037e72737f5d69ab13518d953985553a7e4bf9703a391685fb",
+      "dimensions_m": [
+        2.5,
+        0.091,
+        4.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          0.0,
+          0.091
+        ],
+        [
+          -2.0,
+          2.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_sidewalk_repeat__sidewalk_and_curb",
+          "mesh": "city_sidewalk_repeat__sidewalk_and_curb",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 708
+        }
+      ],
+      "triangles": 708,
+      "source_ref": "SimpleGame/PrototypeDistrictWorld.cpp:127",
+      "blender_collection": "ASSET_city_sidewalk_repeat",
+      "root_node": "city_sidewalk_repeat",
+      "repeat_pitch_m": [
+        2.5,
+        4
+      ],
+      "application": "One curb edge, +X. Align this edge with road; no new collision."
+    },
+    {
+      "id": "city_crossing_paving",
+      "label_ko": "도시 교차로 포장",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_crossing_paving.glb",
+      "sha256": "36c896c47c15a6bfa0a2df9aedb33872f8a7e0f107df1d4d81e7b71447a90684",
+      "dimensions_m": [
+        12.0,
+        0.04,
+        12.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -6.0,
+          6.0
+        ],
+        [
+          0.0,
+          0.04
+        ],
+        [
+          -6.0,
+          6.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_crossing_paving__intersection_surface",
+          "mesh": "city_crossing_paving__intersection_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 912
+        }
+      ],
+      "triangles": 912,
+      "source_ref": "SimpleGame/PrototypeDistrictWorld.cpp:127",
+      "blender_collection": "ASSET_city_crossing_paving",
+      "root_node": "city_crossing_paving",
+      "repeat_pitch_m": [
+        12,
+        12
+      ]
+    },
+    {
+      "id": "city_plaza_tile",
+      "label_ko": "도시 광장 반복 석재 포장",
+      "group": "city",
+      "status": "new",
+      "file": "city/city_plaza_tile.glb",
+      "sha256": "0747b74e89416e8836e0578839bed683653d6c60454ed1214093604de55b0d95",
+      "dimensions_m": [
+        4.0,
+        0.04,
+        4.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.0,
+          2.0
+        ],
+        [
+          0.0,
+          0.04
+        ],
+        [
+          -2.0,
+          2.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "city_plaza_tile__flagstones",
+          "mesh": "city_plaza_tile__flagstones",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 246
+        }
+      ],
+      "triangles": 246,
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:12",
+      "blender_collection": "ASSET_city_plaza_tile",
+      "root_node": "city_plaza_tile",
+      "repeat_pitch_m": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "cave_floor_repeat",
+      "label_ko": "동굴 반복 바닥 암반",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_floor_repeat.glb",
+      "sha256": "ff6f515b81a901c723b7d9060937314888e5a402edff4d3bf8dbbf92699a8433",
+      "dimensions_m": [
+        6.0,
+        0.0572,
+        6.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.0,
+          3.0
+        ],
+        [
+          0.0,
+          0.0572
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_floor_repeat__ground_surface",
+          "mesh": "cave_floor_repeat__ground_surface",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 977
+        }
+      ],
+      "triangles": 977,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:323",
+      "blender_collection": "ASSET_cave_floor_repeat",
+      "root_node": "cave_floor_repeat",
+      "repeat_pitch_m": [
+        6,
+        6
+      ],
+      "application": "Keep carved floor boundaries; sample/deform or trim the tile. Surface only."
+    },
+    {
+      "id": "cave_wall_repeat",
+      "label_ko": "동굴 통로 반복 벽면",
+      "group": "cave",
+      "status": "new",
+      "file": "cave/cave_wall_repeat.glb",
+      "sha256": "d331d3453ef645d0b89822885ef8045b4343d18b962dc43f83c2ef8589922815",
+      "dimensions_m": [
+        6.0,
+        6.596839,
+        2.5
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.0,
+          3.0
+        ],
+        [
+          -0.069106,
+          6.527733
+        ],
+        [
+          -2.5,
+          -0.0
+        ]
+      ],
+      "origin": "ground_contact_center",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "cave_wall_repeat__terrain_facing",
+          "mesh": "cave_wall_repeat__terrain_facing",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 112
+        },
+        {
+          "node": "cave_wall_repeat__solid_side_upper_lip",
+          "mesh": "cave_wall_repeat__solid_side_upper_lip",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 14
+        }
+      ],
+      "triangles": 126,
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:329",
+      "blender_collection": "ASSET_cave_wall_repeat",
+      "root_node": "cave_wall_repeat",
+      "repeat_pitch_m": [
+        6,
+        0
+      ],
+      "application": "Use along existing carved contour; front is +Z into the passage. Neighbor modules share end section.",
+      "anchors": {
+        "wall_edge_left": {
+          "position_m": [
+            -3,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "wall_edge_right": {
+          "position_m": [
+            3,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "review_explorer_upper",
+      "label_ko": "탐험가 상의 검토용",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_UPPER_002_Explorer.glb",
+      "sha256": "985674d9a2ca0e31672950087500e797df45cf759702d0e157cbd551c19e7ebe",
+      "dimensions_m": [
+        0.988,
+        0.59,
+        0.5305
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.494,
+          0.494
+        ],
+        [
+          0.69,
+          1.28
+        ],
+        [
+          -0.31,
+          0.2205
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_UPPER_002_Explorer",
+          "mesh": "NPC_UPPER_002_Explorer",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 476
+        }
+      ],
+      "triangles": 476,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_explorer_upper",
+      "source_root_nodes": [
+        "NPC_UPPER_002_Explorer"
+      ],
+      "source_mesh_names": [
+        "NPC_UPPER_002_Explorer"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    },
+    {
+      "id": "review_explorer_hair",
+      "label_ko": "탐험가 머리 검토용",
+      "group": "reference",
+      "status": "review_only",
+      "file": "../../rafdonia_lowpoly/v003/parts/NPC_HAIR_001_Cropped.glb",
+      "sha256": "c80be408c756fd98c851aac3f2284b126b57e38163b2670e2fceca564e6cb7b5",
+      "dimensions_m": [
+        0.5589,
+        0.257,
+        0.46928
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.27945,
+          0.27945
+        ],
+        [
+          1.568,
+          1.825
+        ],
+        [
+          -0.22563,
+          0.24365
+        ]
+      ],
+      "origin": "npc_feet",
+      "front": "+Z",
+      "up": "+Y",
+      "parts": [
+        {
+          "node": "NPC_HAIR_001_Cropped",
+          "mesh": "NPC_HAIR_001_Cropped",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 252
+        }
+      ],
+      "triangles": 252,
+      "source_ref": "review_only",
+      "blender_collection": "ASSET_review_explorer_hair",
+      "source_root_nodes": [
+        "NPC_HAIR_001_Cropped"
+      ],
+      "source_mesh_names": [
+        "NPC_HAIR_001_Cropped"
+      ],
+      "parts_note": "Parts are Blender reference-copy names. Use source node names in the GLB."
+    }
+  ],
+  "assembly_recipes": [
+    {
+      "id": "notice_party",
+      "label_ko": "파티 모집 게시판",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "notice_stand",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_party",
+          "translation_m": [
+            0,
+            1.1,
+            0.0972
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "notice_cave",
+      "label_ko": "미궁 개방 게시판",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "notice_stand",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_cave",
+          "translation_m": [
+            0,
+            1.1,
+            0.0972
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "notice_fares",
+      "label_ko": "승강장 요금 안내",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "station_board",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_fares",
+          "translation_m": [
+            0,
+            1.2,
+            0.0972
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "notice_guild",
+      "label_ko": "길드 공지 게시판",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "guild_board",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_guild",
+          "translation_m": [
+            0,
+            1.05,
+            0.1296
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "notice_branch",
+      "label_ko": "지부 폭 2.6m 게시판",
+      "source_ref": "SimpleGame/PrototypeBranchBlock.cpp:73",
+      "instances": [
+        {
+          "asset_id": "guild_board",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            0.8441558441558442,
+            0.9795918367346937,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_guild",
+          "translation_m": [
+            0,
+            1.03,
+            0.1296
+          ],
+          "scale_xyz": [
+            0.86,
+            0.95,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "temple_topiary_assembled",
+      "label_ko": "신전 정형수와 받침",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "temple_topiary_plinth",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_TreeTopiary",
+          "translation_m": [
+            0,
+            0.4,
+            0
+          ],
+          "scale_xyz": [
+            2.4390243902439024,
+            1.5159171298635674,
+            2.3749999999999996
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "temple_flowers_short",
+      "label_ko": "화단 조합 short",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "temple_flowerbed_short",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub01",
+          "translation_m": [
+            -3.0,
+            0.35,
+            -0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub02",
+          "translation_m": [
+            -1.0,
+            0.35,
+            -0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump01",
+          "translation_m": [
+            1.0,
+            0.35,
+            -0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump02",
+          "translation_m": [
+            3.0,
+            0.35,
+            -0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub01",
+          "translation_m": [
+            -3.0,
+            0.35,
+            0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub02",
+          "translation_m": [
+            -1.0,
+            0.35,
+            0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump01",
+          "translation_m": [
+            1.0,
+            0.35,
+            0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump02",
+          "translation_m": [
+            3.0,
+            0.35,
+            0.5
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "temple_flowers_long",
+      "label_ko": "화단 조합 long",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "temple_flowerbed_long",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub01",
+          "translation_m": [
+            -6.375,
+            0.35,
+            -0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub02",
+          "translation_m": [
+            -2.125,
+            0.35,
+            -0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump01",
+          "translation_m": [
+            2.125,
+            0.35,
+            -0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump02",
+          "translation_m": [
+            6.375,
+            0.35,
+            -0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub01",
+          "translation_m": [
+            -6.375,
+            0.35,
+            0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Shrub02",
+          "translation_m": [
+            -2.125,
+            0.35,
+            0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump01",
+          "translation_m": [
+            2.125,
+            0.35,
+            0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_GrassClump02",
+          "translation_m": [
+            6.375,
+            0.35,
+            0.4
+          ],
+          "scale_xyz": [
+            0.55,
+            0.32,
+            0.52
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "civic_shelter_with_bench",
+      "label_ko": "행정청 쉼터와 벤치",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "civic_shelter",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Bench",
+          "translation_m": [
+            -1.04,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1.7894736842105263,
+            0.48275862068965525,
+            1.25
+          ],
+          "yaw_deg": 90
+        }
+      ]
+    },
+    {
+      "id": "workshop_assembly",
+      "label_ko": "대장간 차양·작업대·모루",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "workshop_lean_to",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Worktable",
+          "translation_m": [
+            -0.1,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            0.74,
+            0.87,
+            1.75
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Anvil",
+          "translation_m": [
+            -0.1,
+            0.86,
+            0
+          ],
+          "scale_xyz": [
+            0.57,
+            0.36,
+            0.8
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "market_stall_assembled",
+      "label_ko": "천막 노점과 진열 상품",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "market_stall_counter",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "market_stall_canopy",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_apples",
+          "translation_m": [
+            -0.94,
+            1.14,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_bread",
+          "translation_m": [
+            0,
+            1.14,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_herbs",
+          "translation_m": [
+            0.94,
+            1.14,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "shop_display_assembled",
+      "label_ko": "상점 진열 예시",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "shop_display_table",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_apples",
+          "translation_m": [
+            -0.56,
+            0.81,
+            0
+          ],
+          "scale_xyz": [
+            0.63,
+            0.72,
+            0.48
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_herbs",
+          "translation_m": [
+            0,
+            0.81,
+            0
+          ],
+          "scale_xyz": [
+            0.63,
+            0.72,
+            0.48
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "produce_bread",
+          "translation_m": [
+            0.56,
+            0.81,
+            0
+          ],
+          "scale_xyz": [
+            0.63,
+            0.72,
+            0.48
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cargo_pallet_stack",
+      "label_ko": "팔레트 위 상자 더미",
+      "source_ref": "SimpleGame/PrototypeLogisticsBlock.cpp:73",
+      "instances": [
+        {
+          "asset_id": "cargo_pallet",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            -1.19,
+            0.16,
+            0
+          ],
+          "scale_xyz": [
+            1.0285714285714287,
+            1.1,
+            1.291866028708134
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            0,
+            0.16,
+            0
+          ],
+          "scale_xyz": [
+            1.0285714285714287,
+            1.1,
+            1.291866028708134
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            1.19,
+            0.16,
+            0
+          ],
+          "scale_xyz": [
+            1.0285714285714287,
+            1.1,
+            1.291866028708134
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            0,
+            1.26,
+            0
+          ],
+          "scale_xyz": [
+            1.0285714285714287,
+            0.8,
+            1.291866028708134
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "market_bench_barrel",
+      "label_ko": "시장 벤치와 통",
+      "source_ref": "SimpleGame/PrototypeMarketStudy.cpp:154",
+      "instances": [
+        {
+          "asset_id": "ref_Bench",
+          "translation_m": [
+            -1.15,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1.4736842105263157,
+            0.78,
+            1.5384615384615385
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Barrel",
+          "translation_m": [
+            1,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            0.99,
+            0.91,
+            0.94
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "carriage_team_ordinary",
+      "label_ko": "일반 마차 한 필",
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:57",
+      "instances": [
+        {
+          "asset_id": "carriage_ordinary",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_horse",
+          "translation_m": [
+            0,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_harness",
+          "translation_m": [
+            0,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ],
+      "boarding_origin": "carriage root",
+      "active_transport": true
+    },
+    {
+      "id": "carriage_team_noble",
+      "label_ko": "귀족 마차 두 필",
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:57",
+      "instances": [
+        {
+          "asset_id": "carriage_noble",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_horse",
+          "translation_m": [
+            -0.7,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_harness",
+          "translation_m": [
+            -0.7,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_horse",
+          "translation_m": [
+            0.7,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "carriage_harness",
+          "translation_m": [
+            0.7,
+            0,
+            5.35
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ],
+      "boarding_origin": "carriage root",
+      "active_transport": false
+    },
+    {
+      "id": "station_waiting",
+      "label_ko": "승강장 차양·벤치·요금표",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "station_shelter",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Bench",
+          "translation_m": [
+            -4,
+            0,
+            2.5
+          ],
+          "scale_xyz": [
+            1.842105263157895,
+            0.8189655172413793,
+            1.5384615384615385
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Bench",
+          "translation_m": [
+            4,
+            0,
+            2.5
+          ],
+          "scale_xyz": [
+            1.842105263157895,
+            0.8189655172413793,
+            1.5384615384615385
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "station_board",
+          "translation_m": [
+            10.3,
+            0,
+            -0.8
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "board_face_fares",
+          "translation_m": [
+            10.3,
+            1.2,
+            -0.7028
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "station_luggage_stack",
+      "label_ko": "승강장 짐 더미",
+      "source_ref": "SimpleGame/PrototypeStationBlock.cpp:278",
+      "instances": [
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            -1.2,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            0.9523809523809523,
+            0.7,
+            0.7655502392344499
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_Crate",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            0.9523809523809523,
+            0.7,
+            0.7655502392344499
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "station_luggage_bag",
+          "translation_m": [
+            1.2,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cave_small_rock_1",
+      "label_ko": "동굴 벽 아래 작은 돌 1",
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:391",
+      "instances": [
+        {
+          "asset_id": "ref_Rock01",
+          "translation_m": [
+            0,
+            0.11187817963988678,
+            0
+          ],
+          "scale_xyz": [
+            0.5996914433801352,
+            0.5022526085246231,
+            0.7004110936168693
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cave_small_rock_2",
+      "label_ko": "동굴 벽 아래 작은 돌 2",
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:391",
+      "instances": [
+        {
+          "asset_id": "ref_Rock02",
+          "translation_m": [
+            0,
+            0.10074957761041232,
+            0
+          ],
+          "scale_xyz": [
+            0.6139114775594173,
+            0.6878627127130682,
+            0.6545858656700408
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cave_small_rock_3",
+      "label_ko": "동굴 벽 아래 작은 돌 3",
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:391",
+      "instances": [
+        {
+          "asset_id": "ref_Rock03",
+          "translation_m": [
+            0,
+            0.25113426927739824,
+            0
+          ],
+          "scale_xyz": [
+            0.5979175909315712,
+            0.6688955938258628,
+            0.6875446076575181
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cave_pool_assembled",
+      "label_ko": "반복 돌 경계와 수면",
+      "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:466",
+      "instances": [
+        {
+          "asset_id": "cave_pool_surface",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 30
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 60
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 120
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 150
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 210
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 240
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 270
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 300
+        },
+        {
+          "asset_id": "cave_pool_bank_arc",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 330
+        }
+      ],
+      "reference_radius_m": 4.5,
+      "recommended_radius_range_m": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "city_paving_review",
+      "label_ko": "직선 도로와 인도 접합",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "city_road_repeat",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_road_repeat",
+          "translation_m": [
+            0,
+            0,
+            6
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_sidewalk_repeat",
+          "translation_m": [
+            -7.25,
+            0,
+            -1
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_sidewalk_repeat",
+          "translation_m": [
+            -7.25,
+            0,
+            3
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_crossing_paving",
+          "translation_m": [
+            0,
+            0,
+            -9
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_plaza_tile",
+          "translation_m": [
+            8,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "cave_corridor_review",
+      "label_ko": "동굴 벽·바닥 모듈 접합",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "cave_floor_repeat",
+          "translation_m": [
+            -3,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "cave_floor_repeat",
+          "translation_m": [
+            3,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "cave_wall_repeat",
+          "translation_m": [
+            -3,
+            0,
+            -3
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "cave_wall_repeat",
+          "translation_m": [
+            3,
+            0,
+            -3
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    {
+      "id": "guard_kit",
+      "label_ko": "차원광장 경비 갑옷·투구·창",
+      "source_ref": "SimpleGame/PrototypeRavigion.cpp:33",
+      "instances": [
+        {
+          "asset_id": "ref_guard_upper",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_guard_helm",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_steel_spear",
+          "translation_m": [
+            0.425,
+            0.93,
+            0.045
+          ],
+          "scale_xyz": [
+            1,
+            1.55,
+            1
+          ],
+          "yaw_deg": 0,
+          "attachment": "planted; shaft crosses palm"
+        }
+      ],
+      "npc_fit_profile": "CHIBI_3H_180",
+      "npc_feet_to_hand_m": [
+        0.425,
+        0.785,
+        0.045
+      ],
+      "hair_slot": 0,
+      "testing_note": "Nominal 2.22 m spear GLB. Display recipe scales Y only to ~3.44 m to match existing guard prop; visible shaft still crosses the hand."
+    },
+    {
+      "id": "explorer_kit",
+      "label_ko": "미궁 탐험가 오른손 메이스",
+      "source_ref": "SimpleGame/PrototypeCavePopulation.cpp:460",
+      "instances": [
+        {
+          "asset_id": "ref_steel_mace",
+          "translation_m": [
+            0.425,
+            0.785,
+            0.045
+          ],
+          "scale_xyz": [
+            0.76,
+            0.61,
+            0.76
+          ],
+          "yaw_deg": 0,
+          "rotation_x_deg": 5.73,
+          "attachment": "weaponGrip"
+        }
+      ],
+      "npc_fit_profile": "CHIBI_3H_180",
+      "right_hand_anchor": "RafdoniaNpc visual.weaponGrip (posed and ancestry-scaled); nominal +X hand",
+      "testing_note": "Sample scale matches the existing visual reach about 0.78 m from palm to tip. Apply existing phase rotation without moving the palm. No changes to attack range."
+    },
+    {
+      "id": "guard_review",
+      "label_ko": "경비병 장비 조립 검토",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "review_npc_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_lower",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_hands",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_feet",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_guard_upper",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_guard_helm",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_steel_spear",
+          "translation_m": [
+            0.425,
+            0.93,
+            0.045
+          ],
+          "scale_xyz": [
+            1,
+            1.55,
+            1
+          ],
+          "yaw_deg": 0,
+          "attachment": "planted; shaft crosses palm"
+        }
+      ]
+    },
+    {
+      "id": "explorer_review",
+      "label_ko": "탐험가 메이스 조립 검토",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "review_npc_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_lower",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_hands",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_npc_feet",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_explorer_upper",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "review_explorer_hair",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "ref_steel_mace",
+          "translation_m": [
+            0.425,
+            0.785,
+            0.045
+          ],
+          "scale_xyz": [
+            0.76,
+            0.61,
+            0.76
+          ],
+          "yaw_deg": 0,
+          "rotation_x_deg": 5.73,
+          "attachment": "weaponGrip"
+        }
+      ]
+    },
+    {
+      "id": "cave_trap_triggered",
+      "label_ko": "덫 발동 상태",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "cave_goblin_trap",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0,
+          "state": "triggered"
+        }
+      ]
+    },
+    {
+      "id": "wall_three_modules",
+      "label_ko": "외곽 성벽 곡선 접합 검토",
+      "source_ref": "SimpleGame/PrototypeDistrictWorld.cpp:60",
+      "instances": [
+        {
+          "asset_id": "city_outer_wall",
+          "translation_m": [
+            -18.149811579248485,
+            0,
+            0.15839100607925288
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 1
+        },
+        {
+          "asset_id": "city_outer_wall",
+          "translation_m": [
+            0.0,
+            0,
+            0.0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_outer_wall",
+          "translation_m": [
+            18.149811579248485,
+            0,
+            0.15839100607925288
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": -1
+        }
+      ]
+    },
+    {
+      "id": "portal_plaza_assembly",
+      "label_ko": "차원광장 문양과 포탈",
+      "source_ref": "",
+      "instances": [
+        {
+          "asset_id": "city_portal_inlay",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "asset_id": "city_dimension_gate",
+          "translation_m": [
+            0,
+            0.1,
+            0
+          ],
+          "scale_xyz": [
+            1,
+            1,
+            1
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "file_count_by_status": {
+      "reused": 23,
+      "review_only": 6,
+      "adapted": 1,
+      "new": 53
+    },
+    "tests": [
+      "GLB path/hash, named roots, nodes and pivots, triangles/normals/UVs and world metre bounds",
+      "source references and assembly instances resolve",
+      "city portal, garden gate, monument, cave portal and trap dimensions",
+      "curve crown miter endpoints, pool repeat seam and cave relief on solid side",
+      "carriage axle pivots, geometry reuse, hitch team count and NPC equipment reuse",
+      "Blender source reopened; 83 collections and 10 review cameras, named mesh and anchor pivots, two visual trap states",
+      "All 15 PNGs readable; README and handoff links resolve"
+    ]
+  }
+}

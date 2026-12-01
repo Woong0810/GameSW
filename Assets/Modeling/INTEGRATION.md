@@ -8,6 +8,7 @@
 | 도시·미궁 NPC | 파츠와 남녀·직업 레시피를 게임에서 조합한다. | [라프도니아 v003](rafdonia_lowpoly/v003/README.md) · 복원 커밋 `966083da`, [파츠 카탈로그](rafdonia_lowpoly/v003/part_catalog.json), [조합 예시](rafdonia_lowpoly/v003/npc_examples.json), `parts/*.glb` |
 | 도시 건물·소품과 자연물 | 기존 배치를 사용하는 위치에 v003 외형을 연결했다. | 라프도니아 v003 [환경 카탈로그](rafdonia_lowpoly/v003/environment_catalog.json), `environment/*.glb` |
 | 미궁 몬스터 4종, 무기·방패 7종 | 게임 코드 연결 완료. | [전투 모델 v001](combat_lowpoly/v001/README.md) · 제작 커밋 `0fe3709d`, [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
+| 5·7구역 추가 구조물·소품, NPC 장비 조합, 1층 수정동굴 구조물·표면·드롭 | 모델 제작 완료, 게임 미적용. | [추가 애셋 v001](remaining_lowpoly/v001/README.md), [카탈로그와 조합](remaining_lowpoly/v001/catalog.json) |
 
 각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
 
