@@ -18,6 +18,7 @@ public:
         int nodeRows = 23;
         float loopChance = .57f;
         float centralRadius = 30.f;
+        bool goblinForest = false;
     };
 
     struct Point
@@ -40,7 +41,8 @@ public:
     enum class LandmarkKind
     {
         Pool,
-        Boulder
+        Boulder,
+        Tree
     };
 
     struct Landmark
@@ -76,6 +78,7 @@ public:
     };
 
     void Generate(const Config &config);
+    void GenerateGoblinForest();
     std::vector<Spawn> MonsterPopulation() const;
     bool ClearSight(Point from, Point to) const;
     bool ClearWalk(Point from, Point to, float radius = 1.25f) const;

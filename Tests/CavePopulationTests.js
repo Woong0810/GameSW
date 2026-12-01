@@ -81,8 +81,10 @@ assert.ok(sync.includes('SetEnabled(npc.profile.actor,true)'),'HP zero does not 
 assert.ok(!drawExplorers.includes('if (npc.hp<=0) continue'));
 assert.ok(drawExplorers.includes('const bool dead=npc.hp<=0')&&drawExplorers.includes('t=dead ? 1.f'));
 assert.ok(drawExplorers.includes('if (!dead && npc.sleepBlend<=0'),'corpses use the reclined transform, not upright instancing');
-assert.ok(create.includes('for (const auto &saved : m_caveExplorerMemory)')&&create.includes('saved.second.hp>0'));
-assert.ok(create.includes('npc.profile.identity==saved.first'),'corpse restoration rejects duplicate identities');
+assert.ok(create.includes('RestoreCaveCorpses();'));
+const restoreCorpses = body(cpp, 'void PrototypeWorld::RestoreCaveCorpses(');
+assert.match(restoreCorpses, /for \(const auto &saved : m_caveExplorerMemory\)[\s\S]*?saved.second.hp>0 \|\| saved.second.floor != m_caveFloor/);
+assert.ok(restoreCorpses.includes('npc.profile.identity==saved.first'),'corpse restoration rejects duplicate identities');
 const npcHit=body(read('SimpleGame/PrototypeNightCompanion.cpp'),'void PrototypeWorld::HitNightNpc(');
 assert.ok(npcHit.includes('npc.attackPhase=0')&&npcHit.includes('npc.route.clear()'));
 assert.ok(!npcHit.includes('StartCaveDeathDust')&&!npcHit.includes('DropCaveMagicStone'),'NPC death has no monster dissolve/drop');
@@ -157,24 +159,46 @@ assert.ok(!monitor.includes('explorer->kills')&&!monitor.includes('explorer->goa
 
 // Use the production duration and rate table to model a deadline crossed mid-frame.
 assert.match(cave, /MinutesPerDay = 24 \* 60/);
-const duration = +cave.match(/CaveOpenMinutes = (\d+) \* MinutesPerDay/)[1] * 24 * 60;
+const expeditionHeader = read('SimpleGame/LabyrinthExpedition.h');
+const duration = +expeditionHeader.match(/FirstFloorMinutes = (\d+) \* 60/)[1] * 60;
+const forestDuration = +expeditionHeader.match(/SecondFloorMinutes = (\d+) \* 60/)[1] * 60;
 const worldHeader = read('SimpleGame/PrototypeWorld.h');
 const rates = worldHeader.match(/ClockRates\{([^}]+)\}/)[1].split(',').map(Number);
 assert.equal(duration, 10080);
+assert.equal(forestDuration, 14400);
 assert.deepEqual(rates, [1, 5, 20, 60, 120, 240]);
-for (const rate of rates) {
-    const deadline = 410 + duration;
+for (const rate of rates) for (const floorDuration of [duration, forestDuration]) {
+    const deadline = 410 + floorDuration;
     const step = 2 * rate / 30;
     assert.ok(Math.min(deadline, deadline - 2 * step + step) < deadline);
     assert.equal(Math.min(deadline, deadline - step / 2 + step), deadline);
 }
+const entryMinute = 410;
+const forestEntry = entryMinute + 40 * 60;
+const closesAt = (floor) => entryMinute + floor;
+assert.equal(closesAt(forestDuration) - forestEntry, 200 * 60);
+assert.equal(closesAt(duration) - forestEntry, 128 * 60);
+const firstFloorOpen = (minute) => minute < closesAt(duration);
+assert.equal(firstFloorOpen(closesAt(duration) - .001), true);
+assert.equal(firstFloorOpen(closesAt(duration)), false);
+assert.equal(closesAt(forestDuration) - closesAt(duration), 72 * 60);
+assert.match(expeditionHeader, /return \(std::floor\(started \/ day\) \+ 1\) \* day \+ 12 \* 60/);
+assert.equal((Math.floor(entryMinute / 1440) + 1) * 1440 + 12 * 60, 2160);
 const update = body(world, 'void PrototypeWorld::Update(');
 const close = update.indexOf('BeginSceneTransition(SceneTransition::CaveReturn)');
 assert.ok(update.includes('(std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt))'));
 const deathAfterAilments = update.indexOf('if (ExpeditionFailed())', update.indexOf('UpdatePlayerAilments(dt)'));
 assert.ok(deathAfterAilments >= 0 && deathAfterAilments < close);
 assert.ok(close < update.indexOf('UpdateCaveMonsters(dt)'));
-assert.ok(body(cave, 'void PrototypeWorld::EnterCrystalCave(').includes('m_caveClosesAt = m_gameMinutes + CaveOpenMinutes'));
+assert.match(body(cave, 'void PrototypeWorld::EnterCrystalCave('), /m_caveStartedAt = m_gameMinutes;\s*m_caveClosesAt = LabyrinthExpedition::ClosesAt/);
+const floorChange = body(cave, 'void PrototypeWorld::ChangeCaveFloor(');
+assert.match(floorChange, /FirstFloorOpen\(m_caveStartedAt,m_gameMinutes\)[\s\S]*?GenerateGoblinForest/);
+for (const state of ['Layout', 'Monsters', 'Explorers', 'Loot', 'Traps', 'TrapGrid', 'RespawnCursor']) {
+    assert.ok(floorChange.includes(`swap(m_cave${state},destination.`), state);
+}
+assert.match(floorChange, /npc.hp > 0 && !npc.hostile && \(npc.guildPartySlot \|\| npc.profile.identity == m_night.identity\)/);
+assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence|BeginExpedition|CreateCaveExplorers/);
+assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /m_sceneGraph.SetEnabled\(m_descentPortalActor,false\)/);
 assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'"));
 assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),
     /^\s*if \(m_crystalCave\)\s*return;/);
@@ -182,6 +206,7 @@ const returnTrip = body(cave, 'void PrototypeWorld::ReturnFromCrystalCave(');
 assert.match(returnTrip, /if \(npc.hp > 0\)\s*m_caveReturnees.push_back\(npc.profile\)/);
 assert.ok(returnTrip.indexOf('m_caveReturnees.push_back') < returnTrip.indexOf('SelectDistrictWorld(7)'));
 assert.ok(returnTrip.indexOf('SelectDistrictWorld(7)') < returnTrip.indexOf('m_inventory = inventory'));
+assert.match(returnTrip, /SaveCaveExplorers\(m_inactiveCaveFloor->explorers\)[\s\S]*?CityReturnMinute\(m_caveStartedAt\)/);
 assert.match(returnTrip, /std::stable_partition\(m_caveReturnees\.begin\(\), m_caveReturnees\.end\(\),[\s\S]*?\.relation\.metPlayer/);
 const cityNpcs = read('SimpleGame/PrototypeNpcs.cpp');
 assert.ok(cityNpcs.includes('ordinal < capacity + arrivals') && cityNpcs.includes('returned.identity == npc.identity'));

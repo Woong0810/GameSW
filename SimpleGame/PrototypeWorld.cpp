@@ -470,6 +470,8 @@ void PrototypeWorld::UpdateSceneTransition(float dt)
     {
         if (m_sceneTransition == SceneTransition::CaveReturn)
             ReturnFromCrystalCave();
+        else if (m_sceneTransition == SceneTransition::CaveFloorChange)
+            ChangeCaveFloor();
         else
         {
             m_gameMinutes = m_lodgingWakeMinute;
@@ -531,6 +533,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     {
         if (!m_npcPaused)
             m_gameMinutes = (std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt));
+        UpdateCaveFloorClosure(gameMinutesBefore);
     }
     UpdateTransport();
     UpdateEconomy(dt);

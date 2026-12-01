@@ -425,7 +425,8 @@ void PrototypeWorld::DrawSceneTransition()
     const float elapsed = m_sceneTransitionTime;
     const float reveal = PlayerSleep::Ease((elapsed - SceneReveal) / (SceneTransitionEnd - SceneReveal));
     const float cover = PlayerSleep::Ease(elapsed / SceneFadeOut) * (1.f - reveal);
-    const bool portal = m_sceneTransition == SceneTransition::CaveReturn;
+    const bool floorChange = m_sceneTransition == SceneTransition::CaveFloorChange;
+    const bool portal = floorChange || m_sceneTransition == SceneTransition::CaveReturn;
     m_renderer.Rect(0, 0, w, h, {0, 0, .01f, cover});
     if (portal && elapsed >= SceneReveal)
         m_renderer.Rect(0, 0, w, h, {.48f, .81f, 1.f, .42f * (1.f - PlayerSleep::Ease((elapsed - SceneReveal) / .45f))});
@@ -436,9 +437,11 @@ void PrototypeWorld::DrawSceneTransition()
     const float x = w * .5f - 140.f * u, y = h * .5f - 35.f * u;
     const Color titleColor = portal ? Color{.78f, .93f, 1.f, titleOpacity} : Color{.97f, .88f, .67f, titleOpacity};
     m_renderer.Rect(x, y + 36.f * u, 280.f * u, u, titleColor);
-    m_renderer.Text(x, y, portal ? L"미궁이 닫힙니다" : L"여관에서 휴식 중", titleColor, 25.f * u, 280.f * u);
+    m_renderer.Text(x, y, floorChange ? L"포털을 통과합니다" : portal ? L"미궁이 닫힙니다" : L"여관에서 휴식 중",
+                    titleColor, 25.f * u, 280.f * u);
     m_renderer.Text(x, y + 45.f * u,
-        portal ? std::wstring(L"7구역 라비기온 · 차원광장") : TownHospitality::DateTime(m_lodgingWakeMinute) + L" 기상",
+        floorChange ? std::wstring(L"미궁 층 이동") : portal ? std::wstring(L"7구역 라비기온 · 차원광장") :
+            TownHospitality::DateTime(m_lodgingWakeMinute) + L" 기상",
         {.88f, .9f, .92f, titleOpacity}, 17.f * u, 280.f * u);
 }
 

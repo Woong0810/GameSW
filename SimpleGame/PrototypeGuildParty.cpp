@@ -168,11 +168,14 @@ void PrototypeWorld::DrawGuildPartyHud()
     for (size_t i = 0; i < rows; ++i)
     {
         const auto &member = m_guildPartyMembers[i];
-        const auto npc = std::find_if(m_caveExplorers.begin(),m_caveExplorers.end(),
-            [&](const CaveExplorer &entry) { return entry.profile.identity == member.identity; });
-        if (npc == m_caveExplorers.end()) continue;
+        const auto *npc = FindCaveExplorer(member.identity);
+        if (!npc && m_inactiveCaveFloor)
+            for (const auto &other : m_inactiveCaveFloor->explorers)
+                if (other.profile.identity == member.identity) { npc = &other; break; }
+        if (!npc) continue;
         const auto status = npc->hp <= 0 ? L"사망" : npc->hostile ? L"적대" :
-            L"HP " + std::to_wstring(npc->hp) + L"/" + std::to_wstring(npc->stats.MaxHp());
+            npc->floor != m_caveFloor ? L"다른 층" :
+                L"HP " + std::to_wstring(npc->hp) + L"/" + std::to_wstring(npc->stats.MaxHp());
         m_renderer.Text(x+10*scale,y+(29.f+static_cast<float>(i)*17.f)*scale,member.name+L" · "+status,
             {.89f,.92f,.88f,1},12*scale,width-20*scale);
     }

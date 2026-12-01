@@ -70,11 +70,15 @@ bool CrystalCaveLayout::Walkable(float x, float z, float radius) const
         if (Sample(x + std::cos(angle) * radius, z + std::sin(angle) * radius) <= 0)
             return false;
     }
-    if (std::hypot(x, z) < 3.f + radius)
+    if (!m_config.goblinForest && std::hypot(x, z) < 3.f + radius)
         return false; // Central monument footprint, also used by spawn validation.
     for (const auto &landmark : m_landmarks)
-        if (Distance({x, z}, landmark.position) < landmark.radius + radius)
+    {
+        const float dx = x - landmark.position.x, dz = z - landmark.position.z;
+        const float clearance = landmark.radius + radius;
+        if (dx * dx + dz * dz < clearance * clearance)
             return false;
+    }
     return true;
 }
 
@@ -93,6 +97,11 @@ void CrystalCaveLayout::Carve(Point p, float radius)
 
 float CrystalCaveLayout::Darkness(float x, float z) const
 {
+    if (m_config.goblinForest)
+    {
+        const float canopy = .5f + .5f * std::sin(x * .027f + z * .016f) * std::cos(z * .031f);
+        return (.34f + .49f * canopy) * (std::clamp)(std::hypot(x, z) / 32.f, 0.f, 1.f);
+    }
     // Broad, irregular outer belt. No dependence on monster direction/region.
     const float extent = -Origin();
     const float edge = (std::max)(std::abs(x), std::abs(z));
@@ -120,7 +129,7 @@ float CrystalCaveLayout::Illumination(float x, float z) const
 
 void CrystalCaveLayout::Generate(const Config &config)
 {
-    if (config.cells < 129 || config.cells > 1025 || config.cells % 2 == 0 || !std::isfinite(config.cellSize) ||
+    if (config.goblinForest || config.cells < 129 || config.cells > 1025 || config.cells % 2 == 0 || !std::isfinite(config.cellSize) ||
         config.cellSize < 2 || config.cellSize > 8 || config.nodeRows < 7 || config.nodeRows > 45 ||
         config.nodeRows % 2 == 0 || !std::isfinite(config.centralRadius) || config.centralRadius < 16 ||
         !std::isfinite(config.loopChance) || config.loopChance < 0 || config.loopChance > 1)
@@ -303,6 +312,59 @@ void CrystalCaveLayout::Generate(const Config &config)
     }
 }
 
+void CrystalCaveLayout::GenerateGoblinForest()
+{
+    m_config = {};
+    m_config.seed = 270103;
+    m_config.version = 1;
+    m_config.cells = 129;
+    m_config.cellSize = 3.f;
+    m_config.goblinForest = true;
+    const int cells = m_config.cells;
+    m_density.resize(cells * cells);
+    m_light.resize(cells * cells);
+    m_crystals.clear();
+    m_darkPatches.clear();
+    m_landmarks.clear();
+    m_spawns.clear();
+    m_entries = {{0, 5}};
+    m_portals.fill({0, 0});
+    for (int z = 0; z < cells; ++z)
+        for (int x = 0; x < cells; ++x)
+        {
+            const auto p = Vertex(x, z);
+            const float angle = std::atan2(p.z, p.x);
+            const float edge = 161.f + 15.f * std::cos(3.f * angle) + 9.f * std::sin(7.f * angle);
+            m_density[z * cells + x] = edge - Distance(p, {});
+            m_light[z * cells + x] = .14f + .36f * (1.f - Darkness(p.x, p.z));
+        }
+
+    Random rng{m_config.seed};
+    for (int z = -144; z <= 144; z += 18)
+        for (int x = -144; x <= 144; x += 18)
+        {
+            const Point p{static_cast<float>(x) + rng.Range(-7, 7), static_cast<float>(z) + rng.Range(-7, 7)};
+            // The portal clearing and two crooked crossings stay free of trunks.
+            if (Distance(p, {}) < 25.f || std::abs(p.x - 8.f * std::sin(p.z * .039f)) < 5.f ||
+                std::abs(p.z + 9.f * std::sin(p.x * .044f)) < 5.f || Sample(p.x, p.z) < 5.f)
+                continue;
+            m_landmarks.push_back({p, rng.Range(.7f, 1.25f), LandmarkKind::Tree});
+        }
+
+    std::vector<Point> routes{m_entries.front()};
+    for (int z = -132; z <= 132; z += 33)
+        for (int x = -132; x <= 132; x += 33)
+        {
+            const Point p{static_cast<float>(x) + rng.Range(-8, 8), static_cast<float>(z) + rng.Range(-8, 8)};
+            if (Distance(p, {}) < 46.f || !Walkable(p.x, p.z, 1.25f)) continue;
+            m_spawns.push_back({10000u + static_cast<uint32_t>(m_spawns.size()), p, Monster::Goblin});
+            routes.push_back(p);
+        }
+    m_connected = !m_spawns.empty() && ValidateConnections(routes);
+    if (!m_connected)
+        throw std::runtime_error("Goblin forest passage connectivity validation failed");
+}
+
 std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() const
 {
     std::vector<Spawn> population;
@@ -375,6 +437,19 @@ std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() con
 
 bool CrystalCaveLayout::ClearSight(Point from, Point to) const
 {
+    if (m_config.goblinForest)
+    {
+        const float x = to.x - from.x, z = to.z - from.z, lengthSquared = x * x + z * z;
+        if (lengthSquared > 0.f)
+            for (const auto &tree : m_landmarks)
+            {
+                const float dx = tree.position.x - from.x, dz = tree.position.z - from.z;
+                const float along = dx * x + dz * z;
+                if (along <= 0.f || along >= lengthSquared) continue;
+                const float across = dx * z - dz * x;
+                if (across * across < tree.radius * tree.radius * lengthSquared) return false;
+            }
+    }
     const int steps = (std::max)(1, static_cast<int>(std::ceil(Distance(from, to) / .5f)));
     for (int i = 0; i <= steps; ++i)
     {

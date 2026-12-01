@@ -12,7 +12,6 @@ namespace
 {
 constexpr int ChunkCells = 16;
 constexpr int MinutesPerDay = 24 * 60;
-constexpr int CaveOpenMinutes = 7 * MinutesPerDay;
 uint64_t TrapCell(int x, int z)
 {
     return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
@@ -20,6 +19,12 @@ uint64_t TrapCell(int x, int z)
 constexpr float LootPickupRadius = 2.f;
 constexpr float LootRevealDelay = .3f;
 constexpr float LootVisualScale = 2.f;
+std::wstring MinutesRemaining(double now,double deadline)
+{
+    const int minutes = static_cast<int>(std::ceil((std::max)(0.,deadline-now)));
+    return std::to_wstring(minutes / MinutesPerDay) + L"일 " +
+        std::to_wstring(minutes % MinutesPerDay / 60) + L"시간 " + std::to_wstring(minutes % 60) + L"분";
+}
 
 struct CaveVisionProfile
 {
@@ -31,7 +36,7 @@ constexpr CaveVisionProfile VisionProfiles[] = {
 const wchar_t *MonsterNames[] = {L"고블린", L"노움", L"구울", L"칼날 늑대"};
 const wchar_t *RegionNames[] = {L"중앙 혼합권역",  L"북쪽 고블린 권역",    L"남쪽 구울 권역",
                                 L"서쪽 노움 권역", L"동쪽 칼날 늑대 권역", L"암흑지대"};
-const wchar_t *PortalNames[] = {L"북 포탈 · 2층 연결 준비 중", L"동 포탈 · 2층 연결 준비 중",
+const wchar_t *PortalNames[] = {L"북 포탈 · 2층 고블린 숲", L"동 포탈 · 2층 연결 준비 중",
                                 L"남 포탈 · 2층 연결 준비 중", L"서 포탈 · 2층 연결 준비 중"};
 
 float RockNoise(float x, float z, uint32_t salt = 0)
@@ -106,6 +111,7 @@ void PrototypeWorld::ClearCaveGeometry()
     }
     m_crystalCave = m_scaleStudy = true;
     m_caveBuiltChunks = 0;
+    m_descentPortalActor = 0;
     m_houses = 0;
     m_inventory = inventory;
     m_playerStats = stats;
@@ -131,14 +137,50 @@ void PrototypeWorld::ClearCaveGeometry()
     SyncPlayerActor();
 }
 
+std::vector<PrototypeWorld::CaveMonster> PrototypeWorld::MakeCaveMonsters(const CrystalCaveLayout &layout)
+{
+    const auto population = layout.MonsterPopulation();
+    std::vector<CaveMonster> monsters;
+    monsters.reserve(population.size());
+    for (const auto &spawn : population)
+        if (layout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
+        {
+            CaveMonster monster;
+            monster.spawn = spawn;
+            monster.stats = MonsterStatus::For(spawn.monster);
+            monster.hp = monster.stats.MaxHp();
+            monster.position = {spawn.position.x, .04f, spawn.position.z};
+            monster.heading = static_cast<float>(spawn.id) * 2.399963f;
+            monster.timer = .7f + static_cast<float>(spawn.id % 11) * .23f;
+            monster.decision = static_cast<float>(spawn.id % 13) * .03f;
+            monsters.push_back(std::move(monster));
+        }
+    for (size_t begin = 0; begin < monsters.size();)
+    {
+        size_t end = begin + 1;
+        while (end < monsters.size() && monsters[end].spawn.groupId == monsters[begin].spawn.groupId)
+            ++end;
+        for (size_t i = begin; i < end; ++i)
+        {
+            auto &monster = monsters[i];
+            monster.groupBegin = begin;
+            monster.groupEnd = end;
+            monster.nextJudgment = static_cast<float>(monster.spawn.id % 17) * .035f;
+            monster.nextGroupSample = monster.nextJudgment;
+        }
+        begin = end;
+    }
+    return monsters;
+}
+
 void PrototypeWorld::EnterCrystalCave()
 {
-    std::vector<CrystalCaveLayout::Spawn> population;
+    std::vector<CaveMonster> population;
     // Generate/validate before destroying the city, so invalid content leaves it intact.
     try
     {
         m_caveLayout.Generate(CrystalCaveLayout::Config{});
-        population = m_caveLayout.MonsterPopulation();
+        population = MakeCaveMonsters(m_caveLayout);
     }
     catch (const std::exception &error)
     {
@@ -146,7 +188,8 @@ void PrototypeWorld::EnterCrystalCave()
         m_systemMessages.Push(L"수정동굴 연결 검증에 실패했습니다. 도시에서 진입을 중단합니다.");
         return;
     }
-    m_caveMonsters.clear();
+    m_caveFloor = CaveFloor::CrystalCave;
+    m_inactiveCaveFloor.reset();
     ResetCaveEssence();
     m_playerSleepBlend = 0;
     m_sleepAmbush.Cancel();
@@ -159,34 +202,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveProtection = 5.f;
     m_caveInvulnerability = 0;
     CancelPlayerAttack();
-    for (const auto &spawn : population)
-        if (m_caveLayout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
-        {
-            CaveMonster monster;
-            monster.spawn = spawn;
-            monster.stats = MonsterStatus::For(spawn.monster);
-            monster.hp = monster.stats.MaxHp();
-            monster.position = {spawn.position.x, .04f, spawn.position.z};
-            monster.heading = spawn.id * 2.399963f;
-            monster.timer = .7f + (spawn.id % 11) * .23f;
-            monster.decision = (spawn.id % 13) * .03f;
-            m_caveMonsters.push_back(monster);
-        }
-    for (size_t begin = 0; begin < m_caveMonsters.size();)
-    {
-        size_t end = begin + 1;
-        while (end < m_caveMonsters.size() && m_caveMonsters[end].spawn.groupId == m_caveMonsters[begin].spawn.groupId)
-            ++end;
-        for (size_t i = begin; i < end; ++i)
-        {
-            auto &monster = m_caveMonsters[i];
-            monster.groupBegin = begin;
-            monster.groupEnd = end;
-            monster.nextJudgment = (monster.spawn.id % 17) * .035f;
-            monster.nextGroupSample = monster.nextJudgment;
-        }
-        begin = end;
-    }
+    m_caveMonsters = std::move(population);
     CreateCaveTraps();
     std::printf("[CAVE] monsters=%zu traps=%zu group-size=1..4\n", m_caveMonsters.size(), m_caveTraps.size());
 
@@ -252,7 +268,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveLoot.clear();
     ClearCaveGeometry();
     m_worldHistory.BeginExpedition();
-    m_caveClosesAt = m_gameMinutes + CaveOpenMinutes;
+    m_caveStartedAt = m_gameMinutes;
+    m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
     m_caveStonesCollected = 0;
     m_caveClockSetting = 0;
     m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
@@ -284,6 +301,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     chunk.actor = scope.id;
     ++m_caveBuiltChunks;
     const auto &config = m_caveLayout.Settings();
+    const bool forest = config.goblinForest;
     const auto owns = [&](float x, float z) {
         const auto low = m_caveLayout.Vertex(chunk.x, chunk.z);
         return x >= low.x && z >= low.z && x < low.x + ChunkCells * config.cellSize &&
@@ -291,6 +309,13 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     };
     const auto rockColor = [&](float x, float z, float factor) -> Color {
         const float light = m_caveLayout.Illumination(x, z);
+        if (forest)
+        {
+            const bool trail = std::abs(x - 8.f * std::sin(z * .039f)) < 5.f ||
+                               std::abs(z + 9.f * std::sin(x * .044f)) < 5.f || std::hypot(x,z) < 14.f;
+            const Color soil = trail ? Color{.42f,.33f,.23f,1} : Color{.22f,.34f,.20f,1};
+            return Tint(soil,(.45f + light) * (.84f + RockNoise(x,z) * .27f) * factor);
+        }
         const float ambient = 1 - m_caveLayout.Darkness(x, z);
         const float neutral = .047f * ambient;
         const float blue = light * light;
@@ -301,8 +326,10 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     };
     const auto floorFacet = [&](V a, V b, V c) {
         const float x = (a.x + b.x + c.x) / 3.f, z = (a.z + b.z + c.z) / 3.f;
-        Tri(a, b, c, RemainingSurfaceColor(RemainingModels::Asset::cave_floor_repeat,rockColor(x,z,1),
+        const Color ground = rockColor(x,z,1);
+        Tri(a, b, c, forest ? ground : RemainingSurfaceColor(RemainingModels::Asset::cave_floor_repeat,ground,
                                           static_cast<int>(x * 11 + z * 251)), false);
+        if (forest) return;
         const float area = std::abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
         if (area < .35f || RockNoise(x, z, 21) < .58f)
             return;
@@ -356,7 +383,8 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         if (edge.size() == 2)
         {
             const V a = edge[0], b = edge[1];
-            const auto high = [](V p) -> V {
+            const auto high = [forest](V p) -> V {
+                if (forest) return {p.x,1.55f + .5f * std::sin(p.x * .22f + p.z * .37f),p.z};
                 return {p.x, 4.8f + std::sin(p.x * .37f + p.z * .24f) * 1.2f + std::cos(p.z * .31f) * .7f, p.z};
             };
             const V A = high(a), B = high(b);
@@ -390,7 +418,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 }
                 Quad(A, B, {B.x + nx * 2.5f, B.y - 1.1f, B.z + nz * 2.5f},
                      {A.x + nx * 2.5f, A.y - 1.1f, A.z + nz * 2.5f}, rockColor(x, z, .55f), false);
-                if (length > 1.5f)
+                if (length > 1.5f && !forest)
                 {
                     const V rock{x + nx * .75f, 0, z + nz * .75f};
                     using Environment = RafdoniaModels::Environment;
@@ -475,9 +503,25 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     for (const auto &landmark : m_caveLayout.Landmarks())
         if (owns(landmark.position.x, landmark.position.z))
         {
-            ActorScope actor(*this, landmark.kind == CrystalCaveLayout::LandmarkKind::Pool ? "Underground pool"
-                                                                                           : "Natural boulder");
+            ActorScope actor(*this, forest ? "Forest tree" : landmark.kind == CrystalCaveLayout::LandmarkKind::Pool ?
+                             "Underground pool" : "Natural boulder");
             const auto p = landmark.position;
+            if (landmark.kind == CrystalCaveLayout::LandmarkKind::Tree)
+            {
+                using Environment = RafdoniaModels::Environment;
+                const size_t begin = m_faces.size();
+                const float height = 7.5f + RockNoise(p.x,p.z,4) * 4.f;
+                const float light = .64f + m_caveLayout.Illumination(p.x,p.z) * .42f;
+                const float angle = RockNoise(p.x,p.z,19) * 6.2831853f;
+                if (!PlaceRafdoniaProp(Environment::TreeBroadleaf,{p.x,0,p.z},{height*.74f,height,height*.74f},
+                                       angle,{light,light,light,1}))
+                {
+                    Cylinder({p.x,0,p.z},landmark.radius*.54f,height*.7f,{.24f,.17f,.12f,1},6);
+                    Cylinder({p.x,height*.52f,p.z},height*.30f,height*.48f,{.16f,.32f,.17f,1},8,height*.12f);
+                }
+                RegisterFadeBuilding(begin);
+                continue;
+            }
             if (landmark.kind == CrystalCaveLayout::LandmarkKind::Pool)
             {
                 using Asset = RemainingModels::Asset;
@@ -554,7 +598,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             }
         }
 
-    if (owns(0, 0))
+    if (!forest && owns(0, 0))
     {
         ActorScope monument(*this, "Diflan Groundel Gavrilius monument");
         const size_t begin = m_faces.size();
@@ -567,13 +611,15 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
         RegisterFadeBuilding(begin);
         AddLandmark({{0, 11, 0}, L"디플란 그라운델 가브릴리우스 기념비"});
     }
-    for (int i = 0; i < 4; ++i)
+    const bool open = LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes);
+    for (int i = 0; i < (forest ? (open ? 1 : 0) : 4); ++i)
     {
         const auto p = m_caveLayout.Portals()[i];
         if (!owns(p.x, p.z))
             continue;
         // A suspended portal, without an invented architectural gate or altar.
-        ActorScope portal(*this, "Floor two portal reservation");
+        ActorScope portal(*this, "Labyrinth floor portal", true);
+        if (forest) m_descentPortalActor = portal.id;
         const size_t begin = m_faces.size();
         if (!PlaceRemaining(RemainingModels::Asset::cave_floor2_portal,{p.x,0,p.z}))
         {
@@ -587,7 +633,7 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             }
         }
         RegisterFadeBuilding(begin);
-        AddLandmark({{p.x, 7.5f, p.z}, PortalNames[i]});
+        AddLandmark({{p.x, 7.5f, p.z}, forest ? L"1층 수정동굴로 내려가는 포털" : PortalNames[i]});
     }
     CaptureActors();
 }
@@ -2100,12 +2146,32 @@ void PrototypeWorld::BuildCaveMonsters()
 
 void PrototypeWorld::CycleCaveTestRegion()
 {
-    const int region = (m_caveTestRegion + 1) % 6;
+    const bool forest = m_caveFloor == CaveFloor::GoblinForest;
+    if (forest && !LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes))
+    {
+        m_systemMessages.Push(L"[테스트 이동] 1층으로 내려가는 포털이 닫혔습니다.");
+        return;
+    }
+    const int region = forest ? 6 : (m_caveTestRegion + 1) % 7;
     const CrystalCaveLayout::Point targets[] = {{0, 0}, {0, -500}, {0, 500}, {-500, 0}, {500, 0}};
     bool found = false;
     V destination{};
     float best = 1.e30f;
-    if (region == 5)
+    if (region == 6)
+    {
+        const auto portal = m_caveLayout.Portals()[0];
+        for (int i = 0; i < 16; ++i)
+        {
+            const float angle = static_cast<float>(i) * .3926991f;
+            const V spot{portal.x + std::sin(angle) * 4.f,.04f,portal.z + std::cos(angle) * 4.f};
+            if (!m_caveLayout.Walkable(spot.x,spot.z,1.25f) || !m_caveLayout.ClearWalk(portal,{spot.x,spot.z}))
+                continue;
+            destination = spot;
+            found = true;
+            break;
+        }
+    }
+    else if (region == 5)
     {
         // Find an actual dark, walkable passage independently of monster spawn sites.
         const int cells = m_caveLayout.Settings().cells;
@@ -2190,7 +2256,8 @@ void PrototypeWorld::CycleCaveTestRegion()
     UpdateCaveChunks();
     UpdateCaveMonsters(0);
     SyncPlayerActor();
-    m_systemMessages.Push(std::wstring(L"[테스트 이동] ") + RegionNames[region] + L" · G로 다음 권역 이동");
+    m_systemMessages.Push(region == 6 ? L"[테스트 이동] 층 이동 포털 앞 · F로 이용" :
+        std::wstring(L"[테스트 이동] ") + RegionNames[region] + L" · G로 다음 권역 이동");
 }
 
 void PrototypeWorld::CaveFocus(int view)
@@ -2221,7 +2288,7 @@ void PrototypeWorld::CaveFocus(int view)
 void PrototypeWorld::ReturnFromCrystalCave()
 {
     EndNightContract(L"도시 복귀로 밤친구 계약을 종료했습니다.");
-    SaveCaveExplorers();
+    SaveCaveExplorers(m_caveExplorers);
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_playerSleepBlend = 0;
     m_playerHitTime = m_playerKnockbackTime = m_playerDamageNumberTime = m_shieldResponseTime = 0;
@@ -2230,6 +2297,14 @@ void PrototypeWorld::ReturnFromCrystalCave()
     for (const auto &npc : m_caveExplorers)
         if (npc.hp > 0)
             m_caveReturnees.push_back(npc.profile);
+    if (m_inactiveCaveFloor)
+    {
+        SaveCaveExplorers(m_inactiveCaveFloor->explorers);
+        for (const auto &npc : m_inactiveCaveFloor->explorers)
+            if (npc.hp > 0)
+                m_caveReturnees.push_back(npc.profile);
+        m_inactiveCaveFloor.reset();
+    }
     std::stable_partition(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
         return m_caveExplorerMemory.at(npc.identity).relation.metPlayer;
     });
@@ -2247,7 +2322,8 @@ void PrototypeWorld::ReturnFromCrystalCave()
     const auto stats = m_playerStats;
     const auto policy = m_exchangePolicy;
     const auto messages = m_systemMessages;
-    const double minutes = m_gameMinutes;
+    const double minutes = LabyrinthExpedition::CityReturnMinute(m_caveStartedAt);
+    const bool fromForest = m_caveFloor == CaveFloor::GoblinForest;
     const bool paused = m_npcPaused;
     SelectDistrictWorld(7);
     m_inventory = inventory;
@@ -2256,10 +2332,158 @@ void PrototypeWorld::ReturnFromCrystalCave()
     m_systemMessages = messages;
     m_gameMinutes = minutes;
     m_npcPaused = paused;
-    m_systemMessages.Push(L"[미궁 폐쇄] 7일 탐사 종료. 탐험가 " + std::to_wstring(returned) +
+    m_systemMessages.Push(std::wstring(fromForest ? L"[2층 폐쇄] 10일 탐사 종료. 탐험가 " : L"[1층 폐쇄] 7일 탐사 종료. 탐험가 ") +
+        std::to_wstring(returned) +
         L"명과 차원광장으로 귀환했습니다. 회수한 마석 " + std::to_wstring(m_caveStonesCollected) + L"개.",
         SystemMessageKind::Gain);
+    m_systemMessages.Push(L"[귀환] 도시 시각 " + TownHospitality::DateTime(minutes));
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
+}
+
+int PrototypeWorld::NearbyCavePortal() const
+{
+    const bool forest = m_caveFloor == CaveFloor::GoblinForest;
+    if (forest && !LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes)) return -1;
+    for (int i = 0; i < (forest ? 1 : 4); ++i)
+    {
+        const auto portal = m_caveLayout.Portals()[i];
+        if (std::hypot(m_player.x - portal.x,m_player.z - portal.z) < 7.f &&
+            m_caveLayout.ClearSight({m_player.x,m_player.z},portal))
+            return i;
+    }
+    return -1;
+}
+
+void PrototypeWorld::UpdateCaveFloorClosure(double previousMinute)
+{
+    if (m_caveFloor != CaveFloor::GoblinForest ||
+        !LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,previousMinute) ||
+        LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes)) return;
+    if (m_descentPortalActor)
+        m_sceneGraph.SetEnabled(m_descentPortalActor,false);
+    m_systemMessages.Push(L"[1층 폐쇄] 1층으로 이어지는 포털이 사라졌습니다. 2층 폐쇄 시 도시로 귀환합니다.",
+                          SystemMessageKind::Status);
+}
+
+void PrototypeWorld::ChangeCaveFloor()
+{
+    if (!LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes) || NearbyCavePortal() != 0)
+        return;
+    const bool enteringForest = m_caveFloor == CaveFloor::CrystalCave;
+    const auto destinationFloor = enteringForest ? CaveFloor::GoblinForest : CaveFloor::CrystalCave;
+    const bool firstVisit = !m_inactiveCaveFloor;
+    StoredCaveFloor newForest;
+    if (firstVisit)
+    {
+        try
+        {
+            newForest.layout.GenerateGoblinForest();
+            newForest.monsters = MakeCaveMonsters(newForest.layout);
+        }
+        catch (const std::exception &error)
+        {
+            std::printf("[CAVE] forest generation rejected: %s\n", error.what());
+            m_systemMessages.Push(L"고블린 숲의 통로를 확인하지 못해 이동을 취소했습니다.");
+            return;
+        }
+    }
+    auto &destination = firstVisit ? newForest : *m_inactiveCaveFloor;
+    const auto follows = [&](const CaveExplorer &npc) {
+        return npc.hp > 0 && !npc.hostile && (npc.guildPartySlot || npc.profile.identity == m_night.identity);
+    };
+    const size_t travellers = 1 + static_cast<size_t>(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),follows));
+    const auto portal = destination.layout.Portals()[0];
+    std::vector<V> landing;
+    for (float radius : {4.f, 6.f, 8.f})
+        for (int i = 0; i < 16 && landing.size() < travellers; ++i)
+        {
+            const float angle = static_cast<float>(i) * .3926991f;
+            const V position{portal.x + radius * std::sin(angle), .04f, portal.z + radius * std::cos(angle)};
+            const CrystalCaveLayout::Point point{position.x,position.z};
+            if (!destination.layout.Walkable(point.x,point.z,1.25f) || !destination.layout.ClearWalk(portal,point) ||
+                std::any_of(landing.begin(),landing.end(),[&](V p) {
+                    return std::hypot(p.x-point.x,p.z-point.z) < 1.8f;
+                }) || std::any_of(destination.explorers.begin(),destination.explorers.end(),[&](const CaveExplorer &npc) {
+                    return npc.hp > 0 && std::hypot(npc.position.x-point.x,npc.position.z-point.z) < 1.8f;
+                }) || std::any_of(destination.monsters.begin(),destination.monsters.end(),[&](const CaveMonster &monster) {
+                    return monster.hp > 0 && std::hypot(monster.position.x-point.x,monster.position.z-point.z) < 1.8f;
+                })) continue;
+            landing.push_back(position);
+        }
+    if (landing.size() != travellers)
+    {
+        m_systemMessages.Push(L"포털 반대편에 일행이 설 수 있는 공간이 부족합니다.");
+        return;
+    }
+
+    StopNightRest(L"층을 이동해 교대 휴식을 중단했습니다.");
+    m_sleepAmbush.Cancel();
+    m_night.ambushRolled = m_night.ambushPending = false;
+    m_nightThreat = false;
+    m_nightSenseAfter = m_nightPathAfter = 0.f;
+    if (m_essenceCamouflaged) EndEssenceCamouflage();
+    m_essenceDashRemaining = 0;
+    m_essenceTracks = {};
+    m_essenceTrackCursor = 0;
+    m_inspectedEssence = 0;
+    m_caveScents.clear();
+    m_caveHasPlayerSample = false;
+    m_caveNoiseRadius = 0;
+    m_caveTestRegion = -1;
+    m_player = landing.front();
+    m_stride = 0;
+
+    size_t slot = 1;
+    const auto firstFollower = std::stable_partition(m_caveExplorers.begin(),m_caveExplorers.end(),
+        [&](const CaveExplorer &npc) { return !follows(npc); });
+    for (auto npc = firstFollower; npc != m_caveExplorers.end(); ++npc)
+    {
+        npc->floor = destinationFloor;
+        npc->home = npc->goal = npc->position = landing[slot++];
+        npc->profile.position = {npc->position.x,npc->position.y,npc->position.z};
+        npc->profile.moving = false;
+        npc->route.clear();
+        npc->waypoint = 0;
+        npc->routeAfter = npc->senseAfter = npc->attackTime = npc->sleepBlend = 0;
+        npc->attackPhase = 0;
+        npc->attackTarget = npc->preyTarget = static_cast<size_t>(-1);
+        npc->preyNpc = npc->attackNpc = npc->corpseTarget = 0;
+        destination.explorers.push_back(std::move(*npc));
+    }
+    m_caveExplorers.erase(firstFollower,m_caveExplorers.end());
+
+    // Only the active field is rendered and simulated. The other field retains its own ground items and creatures.
+    using std::swap;
+    swap(m_caveLayout,destination.layout);
+    swap(m_caveMonsters,destination.monsters);
+    swap(m_caveExplorers,destination.explorers);
+    swap(m_caveLoot,destination.loot);
+    swap(m_groundEssences,destination.essences);
+    swap(m_essenceTrap,destination.essenceTrap);
+    swap(m_caveTraps,destination.traps);
+    swap(m_caveTrapGrid,destination.trapGrid);
+    swap(m_caveRespawnCursor,destination.respawnCursor);
+    swap(m_caveAiTime,destination.aiTime);
+    m_caveFloor = destinationFloor;
+    m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
+    if (firstVisit)
+    {
+        m_inactiveCaveFloor.emplace(std::move(newForest));
+        CreateCaveTraps();
+        RestoreCaveCorpses();
+    }
+    m_groundEssences.erase(std::remove_if(m_groundEssences.begin(),m_groundEssences.end(),
+        [&](const GroundEssence &drop) { return drop.expires <= m_essenceTime; }),m_groundEssences.end());
+    ClearCaveGeometry();
+    BuildCaveMap();
+    CaveFocus(2);
+    UpdateCaveChunks();
+    UpdateCaveExplorers(0);
+    UpdateCaveMonsters(0);
+    SyncPlayerActor();
+    SyncActors();
+    m_systemMessages.Push(enteringForest ? L"[층 이동] 2층 고블린 숲. 1층이 닫히기 전까지 이 포털로 돌아갈 수 있습니다."
+                                         : L"[층 이동] 1층 수정동굴로 돌아왔습니다.", SystemMessageKind::Status);
 }
 
 bool PrototypeWorld::LabyrinthKey(unsigned char key)
@@ -2322,12 +2546,12 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
             InteractNpc();
             return true;
         }
-        for (int i = 0; i < 4; ++i)
-            if (std::hypot(m_player.x - m_caveLayout.Portals()[i].x, m_player.z - m_caveLayout.Portals()[i].z) < 7)
-            {
-                m_systemMessages.Push(std::wstring(PortalNames[i]) + L". 연결할 2층 필드는 아직 구현하지 않았습니다.");
-                return true;
-            }
+        const int portal = NearbyCavePortal();
+        if (portal == 0 && !m_observing && m_playerSleepBlend <= .05f &&
+            LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes))
+            BeginSceneTransition(SceneTransition::CaveFloorChange);
+        else if (portal > 0)
+            m_systemMessages.Push(std::wstring(PortalNames[portal]) + L". 이 포털의 도착 권역은 준비 중입니다.");
         return true;
     }
     // Scene-rebuild shortcuts must not discard the expedition inventory.
@@ -2339,6 +2563,7 @@ void PrototypeWorld::DrawCaveHud()
     if (!m_showHud)
         return;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const bool forest = m_caveFloor == CaveFloor::GoblinForest;
     DrawNightHud();
     for (const auto &monster : m_caveMonsters)
     {
@@ -2388,16 +2613,17 @@ void PrototypeWorld::DrawCaveHud()
     }
     m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
     const float headerTextWidth = ClockButtonRect().x - 54.f;
-    const int left = static_cast<int>(std::ceil((std::max)(0., m_caveClosesAt - m_gameMinutes)));
-    const auto remaining = std::to_wstring(left / MinutesPerDay) + L"일 " +
-        std::to_wstring(left % MinutesPerDay / 60) + L"시간 " + std::to_wstring(left % 60) + L"분";
-    m_renderer.Text(36, 29, L"미궁 1층 · 수정동굴 · 폐쇄까지 " + remaining, {.75f, .91f, .96f, 1}, 23,
-        headerTextWidth);
+    const auto remaining = MinutesRemaining(m_gameMinutes,m_caveClosesAt);
+    m_renderer.Text(36,29,std::wstring(forest ? L"미궁 2층 · 고블린 숲 · 폐쇄까지 " : L"미궁 1층 · 수정동굴 · 폐쇄까지 ") +
+                    remaining,{.75f,.91f,.96f,1},23,headerTextWidth);
+    const auto lowerClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,CaveFloor::CrystalCave);
+    const std::wstring floorHint = forest ? (m_gameMinutes < lowerClosesAt ?
+        L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt) : L"1층 포털 폐쇄됨") : L"G 권역 순환 및 북 포털";
     m_renderer.Text(36, 60,
                     L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
-                        std::to_wstring(m_caveRespawnCount) + L"회 · G 권역 순환" +
+                        std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint +
                         (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
                     {.7f, .77f, .81f, 1}, 13, headerTextWidth);
     const size_t nearbyLoot = NearestCaveLoot();
@@ -2411,6 +2637,11 @@ void PrototypeWorld::DrawCaveHud()
         if (!lootHint.empty())
             lootHint += L"   /   ";
         lootHint += L"F · " + m_caveExplorers[nearbyCorpse].profile.name + L"의 시체 수색";
+    }
+    if (!m_observing && m_playerSleepBlend <= .05f && NearbyCavePortal() == 0)
+    {
+        if (!lootHint.empty()) lootHint += L"   /   ";
+        lootHint += forest ? L"F · 1층 수정동굴로 이동" : L"F · 2층 고블린 숲으로 이동";
     }
     if (!lootHint.empty())
         m_renderer.Text(36, CaveHud::LootY, lootHint, {.75f, .95f, .71f, 1}, 14, w - 72);
@@ -2467,6 +2698,7 @@ void PrototypeWorld::BuildCaveMap()
 
 void PrototypeWorld::DrawCaveMap()
 {
+    const bool forest = m_caveFloor == CaveFloor::GoblinForest;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float side = (std::max)(1.f, (std::min)(w - 60.f, h - 130.f));
     const float left = (w - side) * .5f, top = 75.f;
@@ -2483,7 +2715,7 @@ void PrototypeWorld::DrawCaveMap()
         return p.x > left + 30 && p.x < left + side - 110 && p.y > top + 25 && p.y < top + side - 25;
     };
     m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
-    m_renderer.Text(25, 18, L"미궁 1층 · 전체 지도", {.75f, .89f, 1, 1}, 24, w - 50);
+    m_renderer.Text(25, 18, forest ? L"미궁 2층 · 고블린 숲 지도" : L"미궁 1층 · 수정동굴 지도", {.75f, .89f, 1, 1}, 24, w - 50);
     m_renderer.Text(25, 48, L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 초록 점: 대기 탐험가",
                     {.65f, .75f, .86f, 1}, 14, w - 50);
     UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-8,top-8,side+16,side+16,side/760.f);
@@ -2494,6 +2726,7 @@ void PrototypeWorld::DrawCaveMap()
                                   {.54f, .60f, .70f, 1},
                                   {.35f, .64f, .79f, 1}};
     const auto regionAt = [&](int x, int z) {
+        if (forest) return 1;
         auto p = m_caveLayout.Vertex(x, z);
         p.x += m_caveLayout.Settings().cellSize * .5f;
         p.z += m_caveLayout.Settings().cellSize * .5f;
@@ -2523,17 +2756,21 @@ void PrototypeWorld::DrawCaveMap()
         }
     }
     const wchar_t *legend[] = {L"중앙: 네 종류", L"북: 고블린", L"서: 노움", L"남: 구울", L"동: 칼날 늑대"};
-    for (int i = 0; i < 5; ++i)
-        m_renderer.Text(25 + i * (w - 50) / 5, h - 22, legend[i], regionColors[i], 12, (w - 50) / 5);
-    const wchar_t *names[] = {L"북 포탈", L"동 포탈", L"남 포탈", L"서 포탈"};
-    for (int i = 0; i < 4; ++i)
+    if (forest)
+        m_renderer.Text(25,h - 22,L"고블린 숲",regionColors[1],12,w - 50);
+    else
+        for (int i = 0; i < 5; ++i)
+            m_renderer.Text(25 + i * (w - 50) / 5, h - 22, legend[i], regionColors[i], 12, (w - 50) / 5);
+    const wchar_t *names[] = {L"고블린 숲", L"동 포탈", L"남 포탈", L"서 포탈"};
+    const bool descentOpen = LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes);
+    for (int i = 0; i < (forest ? (descentOpen ? 1 : 0) : 4); ++i)
     {
         const auto location = m_caveLayout.Portals()[i];
         const Point p = project(location.x, location.z);
         if (!inside(p))
             continue;
         m_renderer.Ellipse(p, 4, 4, {.25f, .7f, 1, 1});
-        m_renderer.Text(p.x - 22, p.y - 22, names[i], {.55f, .81f, 1, 1}, 13, 70);
+        m_renderer.Text(p.x - 22, p.y - 22, forest ? L"1층 포털" : names[i], {.55f, .81f, 1, 1}, 13, 90);
     }
     const Point center = project(0, 0), player = project(m_player.x, m_player.z);
     for (const auto &npc:m_caveExplorers)
@@ -2546,15 +2783,16 @@ void PrototypeWorld::DrawCaveMap()
             m_renderer.Text(p.x+6,p.y-14,L"탐험가",{.6f,.95f,.7f,1},11,60);
         }
     }
-    if (inside(center))
+    if (!forest && inside(center))
     {
         m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});
         m_renderer.Text(center.x + 7, center.y - 17, L"중앙 기념비", {.87f, .88f, .93f, 1}, 13, 100);
     }
     m_renderer.Ellipse(player, 5, 5, {1, .77f, .24f, 1});
     m_renderer.Text(player.x + 8, player.y + 4, L"현재 위치", {1, .82f, .4f, 1}, 13, 85);
-    const float scaleWidth = 500.f / extent * side;
+    const float scaleMeters = forest ? 50.f : 500.f;
+    const float scaleWidth = scaleMeters / extent * side;
     m_renderer.Line({left, top + side + 15}, {left + scaleWidth, top + side + 15}, 2, {.7f, .8f, .9f, 1});
     m_renderer.Text(left + scaleWidth + 8, top + side + 5,
-                    std::to_wstring(static_cast<int>(500.f / m_caveMapZoom)) + L"m", {.7f, .8f, .9f, 1}, 13, 70);
+                    std::to_wstring(static_cast<int>(scaleMeters / m_caveMapZoom)) + L"m", {.7f, .8f, .9f, 1}, 13, 70);
 }

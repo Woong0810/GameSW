@@ -22,6 +22,7 @@
 #include "PlayerStats.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
+#include "LabyrinthExpedition.h"
 #include "Essence.h"
 #include "MonsterJudgment.h"
 #include <array>
@@ -329,6 +330,9 @@ private:
     bool NearDimensionPortal() const;
     void TravelDistrict();
     bool m_crystalCave = false;
+    using CaveFloor = LabyrinthExpedition::Floor;
+    CaveFloor m_caveFloor = CaveFloor::CrystalCave;
+    ActorId m_descentPortalActor = 0;
 
     struct CaveChunk
     {
@@ -530,6 +534,7 @@ private:
         int hp = 0;
         NightCompanion::Relation relation;
         PlayerStamina::State stamina;
+        CaveFloor floor = CaveFloor::CrystalCave;
         bool waitingProtected = true, hostile = false, returning = false, raider = false;
         unsigned guildPartySlot = 0;
         V home{}, goal{};
@@ -591,7 +596,8 @@ private:
     CaveExplorer *NightPartner();
     const CaveExplorer *NightPartner() const;
     CaveExplorer *FindCaveExplorer(uint64_t identity);
-    void SaveCaveExplorers();
+    void SaveCaveExplorers(const std::vector<CaveExplorer> &explorers);
+    void RestoreCaveCorpses();
     void NightEventLog(const std::wstring &text, uint64_t identity = 0);
     void EndNightContract(const wchar_t *reason, bool friendly = true, bool wakePlayer = true);
     void NightRelation(CaveExplorer &npc, int affection, int trust);
@@ -650,6 +656,20 @@ private:
 
     std::vector<CaveMonster> m_caveMonsters;
     struct GroundEssence { V position; Essence::Kind kind; uint64_t id; float expires; };
+    struct StoredCaveFloor
+    {
+        CrystalCaveLayout layout;
+        std::vector<CaveMonster> monsters;
+        std::vector<CaveExplorer> explorers;
+        std::vector<CaveLoot> loot;
+        std::vector<GroundEssence> essences;
+        std::optional<V> essenceTrap;
+        std::vector<CaveTrap> traps;
+        std::unordered_map<uint64_t, std::vector<size_t>> trapGrid;
+        size_t respawnCursor = 0;
+        float aiTime = 0;
+    };
+    std::optional<StoredCaveFloor> m_inactiveCaveFloor;
     struct EssenceTrack { V position{}; float expires = 0; };
     const Essence::Definition *m_absorbedEssence = nullptr;
     std::vector<GroundEssence> m_groundEssences;
@@ -700,9 +720,13 @@ private:
     void DrawCaveMap();
     int m_caveBuiltChunks = 0;
     void ClearCaveGeometry();
+    static std::vector<CaveMonster> MakeCaveMonsters(const CrystalCaveLayout &layout);
+    int NearbyCavePortal() const;
+    void ChangeCaveFloor();
+    void UpdateCaveFloorClosure(double previousMinute);
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
-    enum class SceneTransition { None, CaveReturn, Lodging };
+    enum class SceneTransition { None, CaveReturn, CaveFloorChange, Lodging };
     static constexpr float SceneFadeOut = .55f, SceneReveal = .95f, SceneTransitionEnd = 1.8f;
     SceneTransition m_sceneTransition = SceneTransition::None;
     float m_sceneTransitionTime = 0;
@@ -711,7 +735,7 @@ private:
     void BeginSceneTransition(SceneTransition transition);
     void UpdateSceneTransition(float dt);
     void DrawSceneTransition();
-    double m_caveClosesAt = 0.;
+    double m_caveStartedAt = 0., m_caveClosesAt = 0.;
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }

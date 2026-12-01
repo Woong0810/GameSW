@@ -188,6 +188,7 @@
     <ClInclude Include="CharacterDimensions.h" />
     <ClInclude Include="PrototypeWorld.h" />
     <ClInclude Include="CrystalCaveLayout.h" />
+    <ClInclude Include="LabyrinthExpedition.h" />
     <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="PlayerStats.h" />

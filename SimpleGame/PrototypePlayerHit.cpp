@@ -113,8 +113,8 @@ void PrototypeWorld::UpdateSleepAmbush()
     monster.spawn.id = 0x80000000u | (++m_sleepSpawnSerial);
     monster.spawn.groupId = monster.spawn.id;
     monster.spawn.position = {spawn.x, spawn.z};
-    monster.spawn.monster = CrystalCaveLayout::BiomeMonster(m_player.x, m_player.z,
-        std::uniform_int_distribution<uint32_t>(0, 3)(SleepRandom()));
+    monster.spawn.monster = m_caveFloor == CaveFloor::GoblinForest ? CrystalCaveLayout::Monster::Goblin :
+        CrystalCaveLayout::BiomeMonster(m_player.x, m_player.z, std::uniform_int_distribution<uint32_t>(0, 3)(SleepRandom()));
     monster.stats = MonsterStatus::For(monster.spawn.monster);
     monster.hp = monster.stats.MaxHp();
     monster.position = spawn;

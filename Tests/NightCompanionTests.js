@@ -116,7 +116,7 @@ assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
 assert.ok(cave.includes('HitNightNpc(*companion,CombatStats::PhysicalDamage'));
 assert.ok(cave.includes('CavePlayerAttackHits(body,contact,.30f,NpcHeight'));
 assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
-assert.ok(cave.indexOf('SaveCaveExplorers();')<cave.indexOf('m_caveExplorers.clear();'),'return preserves identities/deaths');
+assert.match(cave,/SaveCaveExplorers\(m_caveExplorers\);[\s\S]*?m_caveExplorers\.clear\(\);/,'return preserves identities/deaths');
 assert.ok(read('SimpleGame/PrototypeNpcs.cpp').includes('caveLife->second.hp<=0'),'a dead cave identity does not respawn as a city copy');
 for(const text of ['m_caveExplorerMemory.find','npc = saved->second','npc.relation = saved->second.relation','npc.profile.actor = 0','npc.stamina.Initialize',
  'NpcRace::Barbarian','NpcPersonality::Loyal','seed%100<10','npc.waitingProtected && !npc.hostile','PlayerSleep::Ease(npc.sleepBlend)'])

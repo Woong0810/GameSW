@@ -40,9 +40,9 @@ const PrototypeWorld::CaveExplorer *PrototypeWorld::NightPartner() const
     for (const auto &npc:m_caveExplorers) if (npc.profile.identity==m_night.identity) return &npc;
     return nullptr;
 }
-void PrototypeWorld::SaveCaveExplorers()
+void PrototypeWorld::SaveCaveExplorers(const std::vector<CaveExplorer> &explorers)
 {
-    for (const auto &npc:m_caveExplorers)
+    for (const auto &npc:explorers)
     {
         auto copy=npc;
         copy.profile.actor=0;
@@ -327,8 +327,9 @@ void PrototypeWorld::BeginNightRest(bool playerFirst, bool agreed)
         if (!m_caveLayout.Walkable(bed.x,bed.z,1.25f) || CaveExplorerNearby(bed,16.f) ||
             CaveExplorerNearby(m_player,16.f) || !m_caveLayout.ClearWalk({m_player.x,m_player.z},{bed.x,bed.z})) continue;
         bool invalid=false;
-        for (const auto &portal:m_caveLayout.Portals())
-            invalid=invalid || Separation(bed.x,bed.z,portal.x,portal.z)<7.f;
+        if (LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes))
+            for (const auto &portal:m_caveLayout.Portals())
+                invalid=invalid || Separation(bed.x,bed.z,portal.x,portal.z)<7.f;
         for (const auto &trap:m_caveTraps)
             invalid=invalid || (!trap.triggered && Separation(bed.x,bed.z,trap.position.x,trap.position.z)<2.f) ||
                 (!trap.triggered && Separation(m_player.x,m_player.z,trap.position.x,trap.position.z)<2.f);

@@ -94,6 +94,7 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
             spawn=candidates[chosen];
         }
         CaveExplorer npc;
+        npc.floor = m_caveFloor;
         if (i<profiles.size()) npc.profile=profiles[i];
         else
         {
@@ -146,6 +147,7 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
         {
             if (saved->second.hp <= 0)
             {
+                if (saved->second.floor != m_caveFloor) continue;
                 npc = saved->second;
                 npc.profile.actor = 0;
                 npc.route.clear();
@@ -184,11 +186,16 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
         }
         m_caveExplorers.push_back(std::move(npc));
     }
-    // Dead identities may no longer be selected as living city profiles. Restore
-    // their bodies independently, at the actual death position, once per entry.
+    RestoreCaveCorpses();
+}
+
+void PrototypeWorld::RestoreCaveCorpses()
+{
+    // Restore dead identities only in the field where they died.
     for (const auto &saved : m_caveExplorerMemory)
     {
-        if (saved.second.hp>0 || std::any_of(m_caveExplorers.begin(),m_caveExplorers.end(),
+        if (saved.second.hp>0 || saved.second.floor != m_caveFloor ||
+            std::any_of(m_caveExplorers.begin(),m_caveExplorers.end(),
             [&](const CaveExplorer &npc) { return npc.profile.identity==saved.first; })) continue;
         auto corpse=saved.second;
         corpse.profile.actor=0;
