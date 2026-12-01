@@ -1573,15 +1573,15 @@
     },
     {
       "id": "city_dimension_gate",
-      "label_ko": "차원광장 포탈",
+      "label_ko": "차원광장 포털",
       "group": "city",
       "status": "new",
       "file": "city/city_dimension_gate.glb",
-      "sha256": "151a09764d240928c9a354257325de44c84e177e7a604736f50941cc335e28b3",
+      "sha256": "4a851c7a5b9f22479edddee29905815480e98d3b9ee5aebfa719b10fbf36136d",
       "dimensions_m": [
         8.4,
         7.1,
-        1.003
+        8.4
       ],
       "bounds_xyz_m": [
         [
@@ -1593,8 +1593,8 @@
           7.1
         ],
         [
-          -0.5,
-          0.503
+          -4.2,
+          4.2
         ]
       ],
       "origin": "ground_contact_center",
@@ -1602,60 +1602,114 @@
       "up": "+Y",
       "parts": [
         {
-          "node": "city_dimension_gate__stone_frame",
-          "mesh": "city_dimension_gate__stone_frame",
+          "node": "city_dimension_gate__ground_vortex",
+          "mesh": "city_dimension_gate__ground_vortex",
           "pivot_xyz_m": [
             0.0,
             0.0,
             -0.0
           ],
-          "triangles": 1092
-        },
-        {
-          "node": "city_dimension_gate__energy_surface",
-          "mesh": "city_dimension_gate__energy_surface",
-          "pivot_xyz_m": [
-            0.0,
-            0.0,
-            -0.0
-          ],
-          "triangles": 20,
+          "triangles": 440,
           "effect_role": "transparent_portal"
         },
         {
-          "node": "city_dimension_gate__energy_streams",
-          "mesh": "city_dimension_gate__energy_streams",
+          "node": "city_dimension_gate__ground_ripples",
+          "mesh": "city_dimension_gate__ground_ripples",
           "pivot_xyz_m": [
             0.0,
             0.0,
             -0.0
           ],
-          "triangles": 80,
-          "effect_role": "emissive"
+          "triangles": 462,
+          "effect_role": "emissive_ground_ripples"
+        },
+        {
+          "node": "city_dimension_gate__rising_light_curtains",
+          "mesh": "city_dimension_gate__rising_light_curtains",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 900,
+          "effect_role": "transparent_portal"
+        },
+        {
+          "node": "city_dimension_gate__forked_lightning",
+          "mesh": "city_dimension_gate__forked_lightning",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 698,
+          "effect_role": "emissive_arcs"
+        },
+        {
+          "node": "city_dimension_gate__magenta_particles",
+          "mesh": "city_dimension_gate__magenta_particles",
+          "pivot_xyz_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 368,
+          "effect_role": "emissive_particles"
         }
       ],
-      "triangles": 1192,
+      "triangles": 2868,
       "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:52",
       "blender_collection": "ASSET_city_dimension_gate",
       "root_node": "city_dimension_gate",
-      "opening_m": {
-        "clear_width": 6.8,
-        "underside": 6.5
-      },
-      "recommended_offset_y_m": 0.1,
+      "recommended_offset_y_m": 0.019,
       "anchors": {
-        "portal_plane_center": {
+        "vortex_surface": {
           "position_m": [
             0,
-            3.25,
+            0.031,
             0
           ],
           "axis_xyz": [
             0,
+            1,
+            0
+          ]
+        },
+        "light_column_axis": {
+          "position_m": [
             0,
-            1
+            0,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
           ]
         }
+      },
+      "visual_footprint_diameter_m": 8.4,
+      "legacy_placement_reference_m": [
+        8.4,
+        7.1,
+        1
+      ],
+      "visual_reference": {
+        "work": "게임 속 바바리안으로 살아남기",
+        "publisher": "네이버웹툰",
+        "episodes": [
+          {
+            "number": 2,
+            "scene_ko": "2화 튜토리얼 (2) 후반의 광장 접근 및 입장",
+            "observed_ko": "원형으로 소용돌이치는 광장 바닥, 분홍빛 보라색 번개와 세로로 퍼지는 빛",
+            "url": "https://comic.naver.com/webtoon/detail?titleId=808482&no=2"
+          }
+        ],
+        "adaptation_ko": "장면의 원형 발광 바닥과 번개를 입체화했다. 8.4m 구경과 7.1m 이펙트 높이는 프로젝트 배치 기준이다."
+      },
+      "detail_preview": {
+        "file": "previews/details/city_dimension_gate.png",
+        "scene": "REVIEW_REFERENCE_city_dimension_gate"
       }
     },
     {
@@ -4678,15 +4732,15 @@
     },
     {
       "id": "cave_floor2_portal",
-      "label_ko": "2층 포탈 표시 고리",
+      "label_ko": "2층 포털 표시",
       "group": "cave",
       "status": "new",
       "file": "cave/cave_floor2_portal.glb",
-      "sha256": "5459a5b5c9f1b178c317ba0d4e282a5adfadfb365ee21b69c2217df3bee080ae",
+      "sha256": "87a5536a5b9b4caf3a95d96282ebeccf6758e4ddb71c7b1b6a77acc6269ccb4b",
       "dimensions_m": [
         4.6,
         6.0,
-        0.14
+        0.408311
       ],
       "bounds_xyz_m": [
         [
@@ -4698,8 +4752,8 @@
           6.0
         ],
         [
-          -0.07,
-          0.07
+          -0.194745,
+          0.213566
         ]
       ],
       "origin": "ground_contact_center",
@@ -4707,39 +4761,56 @@
       "up": "+Y",
       "parts": [
         {
-          "node": "cave_floor2_portal__suspended_ring",
-          "mesh": "cave_floor2_portal__suspended_ring",
+          "node": "cave_floor2_portal__blue_white_veil",
+          "mesh": "cave_floor2_portal__blue_white_veil",
           "pivot_xyz_m": [
             0.0,
             3.0,
             -0.0
           ],
-          "triangles": 384,
+          "triangles": 594,
+          "effect_role": "transparent_portal"
+        },
+        {
+          "node": "cave_floor2_portal__broken_energy_edge",
+          "mesh": "cave_floor2_portal__broken_energy_edge",
+          "pivot_xyz_m": [
+            0.0,
+            3.0,
+            -0.0
+          ],
+          "triangles": 308,
           "effect_role": "emissive_border"
         },
         {
-          "node": "cave_floor2_portal__inner_energy",
-          "mesh": "cave_floor2_portal__inner_energy",
+          "node": "cave_floor2_portal__folding_white_currents",
+          "mesh": "cave_floor2_portal__folding_white_currents",
           "pivot_xyz_m": [
             0.0,
             3.0,
             -0.0
           ],
-          "triangles": 248,
-          "effect_role": "transparent_portal"
+          "triangles": 844,
+          "effect_role": "emissive_currents"
+        },
+        {
+          "node": "cave_floor2_portal__ice_light_sparks",
+          "mesh": "cave_floor2_portal__ice_light_sparks",
+          "pivot_xyz_m": [
+            0.0,
+            3.0,
+            -0.0
+          ],
+          "triangles": 256,
+          "effect_role": "emissive_particles"
         }
       ],
-      "triangles": 632,
+      "triangles": 2002,
       "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:527",
       "blender_collection": "ASSET_cave_floor2_portal",
       "root_node": "cave_floor2_portal",
-      "nominal_dims_m": [
-        4.6,
-        6,
-        0.14
-      ],
       "portal_plane_center_y_m": 3,
-      "architecture": "suspended effect, no floor frame",
+      "architecture": "Free-standing energy. The ragged edge and the thickness of the layers are visual only.",
       "anchors": {
         "effect_center": {
           "position_m": [
@@ -4753,7 +4824,28 @@
             1
           ]
         }
-      }
+      },
+      "visual_reference": {
+        "work": "게임 속 바바리안으로 살아남기",
+        "publisher": "네이버웹툰",
+        "episodes": [
+          {
+            "number": 9,
+            "scene_ko": "9화 후반 비요른과 에르웬이 포털로 진입",
+            "observed_ko": "강한 청백색 광원, 위로 뻗는 밝은 물결과 작은 입자",
+            "url": "https://comic.naver.com/webtoon/detail?titleId=808482&no=9"
+          }
+        ],
+        "adaptation_ko": "외곽이 빛에 가려져 있다. 4.6×6m의 세로 범위를 기준으로 불규칙한 에너지 경계를 만들었다."
+      },
+      "detail_preview": {
+        "file": "previews/details/cave_floor2_portal.png",
+        "scene": "REVIEW_REFERENCE_cave_floor2_portal"
+      },
+      "nominal_width_height_m": [
+        4.6,
+        6
+      ]
     },
     {
       "id": "cave_goblin_trap",
@@ -4893,24 +4985,24 @@
       "group": "cave",
       "status": "new",
       "file": "cave/cave_magic_stone.glb",
-      "sha256": "b9c141ac926850d6739b897485bec5151ae47ce027e89d1b63cb7d6aff64734d",
+      "sha256": "0a540a13420b03f2ffd8a0907ab2d68062842ca03c692c2ce7c8f793361405c7",
       "dimensions_m": [
         0.72,
-        0.76,
-        0.72
+        0.355,
+        0.555
       ],
       "bounds_xyz_m": [
         [
-          -0.3558,
-          0.3642
+          -0.36,
+          0.36
         ],
         [
           0.0,
-          0.76
+          0.355
         ],
         [
-          -0.3564,
-          0.3636
+          -0.28,
+          0.275
         ]
       ],
       "origin": "ground_contact_center",
@@ -4925,16 +5017,33 @@
             0.0,
             -0.0
           ],
-          "triangles": 46
+          "triangles": 48
         }
       ],
-      "triangles": 46,
+      "triangles": 48,
       "source_ref": "SimpleGame/PrototypeCrystalCave.cpp:1570",
       "blender_collection": "ASSET_cave_magic_stone",
       "root_node": "cave_magic_stone",
       "nominal_width_m": 0.72,
-      "nominal_height_m": 0.76,
-      "source_visual_scale_already_applied": 2
+      "nominal_height_m": 0.355,
+      "source_visual_scale_already_applied": 2,
+      "visual_reference": {
+        "work": "게임 속 바바리안으로 살아남기",
+        "publisher": "네이버웹툰",
+        "episodes": [
+          {
+            "number": 3,
+            "scene_ko": "3화 후반 첫 고블린이 사라진 직후 바닥의 드롭",
+            "observed_ko": "붉은색·분홍색의 납작하고 비대칭인 다면체, 기울어진 반사면",
+            "url": "https://comic.naver.com/webtoon/detail?titleId=808482&no=3"
+          }
+        ],
+        "adaptation_ko": "모델의 높이를 낮추고 폭 0.72m를 유지했다. 반짝임은 면의 색과 거칠기로 표현했다."
+      },
+      "detail_preview": {
+        "file": "previews/details/cave_magic_stone.png",
+        "scene": "REVIEW_REFERENCE_cave_magic_stone"
+      }
     },
     {
       "id": "cave_essence_wisp",
@@ -4942,24 +5051,24 @@
       "group": "cave",
       "status": "new",
       "file": "cave/cave_essence_wisp.glb",
-      "sha256": "397407dbaea12abc260946a93f363c0c7901a9a85a956f31e7563ba377704d6a",
+      "sha256": "6c025889f09ade7f6d2b906d46f1dc4f916af02a8b33a66124a52c098ba4c463",
       "dimensions_m": [
-        0.563879,
-        1.31,
-        0.372
+        0.888947,
+        1.054894,
+        0.821333
       ],
       "bounds_xyz_m": [
         [
-          -0.281879,
-          0.282
+          -0.45286,
+          0.436088
         ],
         [
-          0.57,
-          1.88
+          0.536,
+          1.590894
         ],
         [
-          -0.186,
-          0.186
+          -0.428964,
+          0.39237
         ]
       ],
       "origin": "ground_contact_center",
@@ -4974,7 +5083,7 @@
             0.84,
             -0.0
           ],
-          "triangles": 116,
+          "triangles": 252,
           "effect_role": "emissive_core"
         },
         {
@@ -4982,14 +5091,25 @@
           "mesh": "cave_essence_wisp__rising_tail",
           "pivot_xyz_m": [
             0.0,
-            0.92,
+            0.84,
             -0.0
           ],
-          "triangles": 312,
+          "triangles": 500,
           "effect_role": "translucent_tail"
+        },
+        {
+          "node": "cave_essence_wisp__orbiting_droplets",
+          "mesh": "cave_essence_wisp__orbiting_droplets",
+          "pivot_xyz_m": [
+            0.0,
+            0.84,
+            -0.0
+          ],
+          "triangles": 144,
+          "effect_role": "emissive_particles"
         }
       ],
-      "triangles": 428,
+      "triangles": 896,
       "source_ref": "SimpleGame/PrototypeEssence.cpp:415",
       "blender_collection": "ASSET_cave_essence_wisp",
       "root_node": "cave_essence_wisp",
@@ -5008,6 +5128,23 @@
             0
           ]
         }
+      },
+      "visual_reference": {
+        "work": "게임 속 바바리안으로 살아남기",
+        "publisher": "네이버웹툰",
+        "episodes": [
+          {
+            "number": 11,
+            "scene_ko": "11화 후반 고블린 궁수의 정수를 발견한 컷",
+            "observed_ko": "공중에 뜬 푸른 덩어리, 백색 중심광, 위쪽과 둘레를 흐르는 빛의 띠",
+            "url": "https://comic.naver.com/webtoon/detail?titleId=808482&no=11"
+          }
+        ],
+        "adaptation_ko": "고블린 궁수의 색과 불꽃을 적용했다. 코어 높이 0.84m와 떠오르는 파츠 기준은 게임 배치를 따른다."
+      },
+      "detail_preview": {
+        "file": "previews/details/cave_essence_wisp.png",
+        "scene": "REVIEW_REFERENCE_cave_essence_wisp"
       }
     },
     {
@@ -7326,7 +7463,7 @@
           "asset_id": "city_dimension_gate",
           "translation_m": [
             0,
-            0.1,
+            0.019,
             0
           ],
           "scale_xyz": [
@@ -7353,8 +7490,12 @@
       "city portal, garden gate, monument, cave portal and trap dimensions",
       "curve crown miter endpoints, pool repeat seam and cave relief on solid side",
       "carriage axle pivots, geometry reuse, hitch team count and NPC equipment reuse",
-      "Blender source reopened; 83 collections and 10 review cameras, named mesh and anchor pivots, two visual trap states",
-      "All 15 PNGs readable; README and handoff links resolve"
+      "Four revised GLB exports checked for world bounds, unique mesh names, anchors and alpha/emission materials",
+      "Blender source reopened; 83 collections, 10 assembly review scenes and 4 reference detail scenes",
+      "All 20 catalog PNGs readable and README preview links resolve"
     ]
-  }
+  },
+  "asset_comparison_previews": [
+    "previews/11_webtoon_reference_assets.png"
+  ]
 }
