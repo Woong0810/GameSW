@@ -54,7 +54,9 @@ for (const effect of ['마비독 덫 설치', '일체화 발동', '할퀴기 적
     assert.ok(activation.includes('[정수·액티브] ' + effect), effect);
 assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
-assert.match(cave, /!inView && EssenceStealthActive\(\)[\s\S]*?CaveInVision\(monster, m_player\)\)[\s\S]*?if \(wouldSee\)[\s\S]*?\[정수·패시브\] 위장/);
+assert.match(cave, /!inView && !audible && \(archerStealth \|\| camouflagedWhileStill\)[\s\S]*?CaveInVision\(monster, m_player, true, true\) : CaveInVision\(monster, m_player\)[\s\S]*?if \(wouldSee\)[\s\S]*?도둑걸음 · 몬스터의 시각 탐지를 피했습니다[\s\S]*?\[정수·패시브\] 위장/);
+assert.match(cave, /const bool watched =\s*\(!archerStealth \|\| inView\)/);
+assert.match(essence, /if \(ArcherStealthActive\(\)\)\s*activeState \+= m_moving \? L" · 이동 은신" : L" · 정지 은신 강화"/);
 assert.match(essence, /DrawCaveScentSignals\(\) \? L" · 몬스터\(주황\) \/ 탐험가\(청록\)"/);
 assert.ok(value('StealthOpacity') < 1 && value('StealthOpacity') > value('CamouflageOpacity'));
 assert.match(essence, /if \(m_essenceCamouflaged\)\s*\{[\s\S]*?constexpr float radius = Essence::CamouflageRadius/);
@@ -97,6 +99,7 @@ assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEsse
 
 // Each second-floor model must use its own named species/grade, including after respawn.
 const field = read('PrototypeFieldEssence.cpp');
+assert.match(field, /if \(!ignoreArcherStealth && ArcherStealthActive\(\)\)\s*scale \*= m_moving \? \.65f : \.25f/);
 assert.doesNotMatch(field.slice(field.indexOf('void PrototypeWorld::ResetCaveEssenceEffects'),
     field.indexOf('bool PrototypeWorld::CavePlayerActionBlocked')), /m_cavePlayerDisabledUntil|m_cavePlayerBreakOnDamage/);
 const fieldModels = read('LabyrinthModels.generated.h').match(/enum class Monster : unsigned\s*\{([\s\S]*?)Count/)[1]

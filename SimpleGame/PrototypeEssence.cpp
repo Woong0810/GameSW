@@ -203,7 +203,7 @@ float PrototypeWorld::EssencePlayerOpacity() const
         return 1.f;
     if (m_essenceCamouflaged)
         return Essence::CamouflageOpacity;
-    if (HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime)
+    if (ArcherStealthActive())
         return m_moving ? .58f : .25f;
     if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
         return Essence::StealthOpacity;
@@ -644,6 +644,8 @@ void PrototypeWorld::DrawCaveEssenceHud()
     const float activeUntil = (std::max)(effect.activeUntil, effect.summonExpires);
     if (!m_essenceCamouflaged && activeUntil > m_essenceTime)
         activeState = L"발동 " + std::to_wstring(static_cast<int>(std::ceil(activeUntil - m_essenceTime))) + L"초";
+    if (ArcherStealthActive())
+        activeState += m_moving ? L" · 이동 은신" : L" · 정지 은신 강화";
     const wchar_t *passiveState = L"";
     if (m_absorbedEssence->kind == Kind::Gnome)
         passiveState = EssenceStealthActive() ? L" 적용 중 (시각 탐지 거리 -20%)" : L" 대기 (정지 시 적용)";

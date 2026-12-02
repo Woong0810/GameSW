@@ -100,12 +100,17 @@ bool PrototypeWorld::CaveCombatSight(V from, V to) const
     return m_caveLayout.ClearSight({from.x, from.z}, {to.x, to.z});
 }
 
-float PrototypeWorld::EssenceSightScale(bool playerTarget) const
+bool PrototypeWorld::ArcherStealthActive() const
+{
+    return HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime;
+}
+
+float PrototypeWorld::EssenceSightScale(bool playerTarget, bool ignoreArcherStealth) const
 {
     if (!playerTarget)
         return 1.f;
     float scale = EssenceStealthActive() ? Essence::StillSightScale : 1.f;
-    if (HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime)
+    if (!ignoreArcherStealth && ArcherStealthActive())
         scale *= m_moving ? .65f : .25f;
     if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
         scale *= .75f;

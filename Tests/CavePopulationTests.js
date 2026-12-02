@@ -209,7 +209,20 @@ assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(
 const secondLayout = body(read('SimpleGame/CrystalCaveLayout.cpp'),'void CrystalCaveLayout::GenerateSecondFloor(');
 assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);
 assert.match(secondLayout,/ValidateConnections\(routes\)/);
-assert.match(body(cave,'void PrototypeWorld::DrawCaveMap('),/SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
+const caveMap = body(cave, 'void PrototypeWorld::DrawCaveMap(');
+assert.match(caveMap, /SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
+const portalMarkers = caveMap.slice(caveMap.indexOf('const bool descentOpen'), caveMap.indexOf('const Point center'));
+const clip = portalMarkers.match(/if \((p\.x [^\n]+)\)\s*continue;/)[1];
+const portalClipped = Function('p', 'left', 'top', 'side', 'return ' + clip);
+for (const side of [450, 590, 950, 1310]) {
+    const left = 80, top = 75;
+    for (const [x, z] of [[.05,.5], [.95,.5], [.5,.05], [.5,.95]])
+        assert.equal(portalClipped({x:left+side*x, y:top+side*z}, left, top, side), false);
+    assert.equal(portalClipped({x:left+side+1, y:top+side*.5}, left, top, side), true);
+}
+assert.match(portalMarkers, /labelX = \(std::clamp\)\(p.x - 22.f, labelLeft, left \+ side - labelWidth\)/);
+const monsterDecision = body(cave, 'void PrototypeWorld::ThinkCaveMonster(');
+assert.match(monsterDecision, /Kind::Gnome\)\s*\{\s*if \(noticed\)[\s\S]*?pursuesOnSight = monster.visual == LabyrinthMonster::stone_golem \|\|\s*monster.visual == LabyrinthMonster::megalith;\s*monster.state = pursuesOnSight \|\| monster.state == State::Chase \|\| distance <= 3.f \?\s*State::Chase : State::Hidden/);
 assert.doesNotMatch(body(cave,'void PrototypeWorld::ClearCaveGeometry('),/m_secondFloorExploredChunks|m_secondFloorKnownPortals/);
 assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'"));
 assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),

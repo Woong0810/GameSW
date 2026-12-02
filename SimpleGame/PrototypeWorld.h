@@ -679,7 +679,8 @@ private:
     float m_caveNoiseRadius = 0;
     void ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget);
     const wchar_t *CaveMonsterStateName(const CaveMonster &monster) const;
-    bool CaveInVision(const CaveMonster &monster, V target, bool playerTarget = false) const;
+    bool CaveInVision(const CaveMonster &monster, V target, bool playerTarget = false,
+                      bool ignoreArcherStealth = false) const;
     void BuildCaveVision();
     bool m_showCaveVision = true;
 
@@ -741,7 +742,8 @@ private:
     void ResetCaveEssenceEffects();
     void UseFieldEssenceSkill(V forward);
     bool CaveCombatSight(V from, V to) const;
-    float EssenceSightScale(bool playerTarget) const;
+    bool ArcherStealthActive() const;
+    float EssenceSightScale(bool playerTarget, bool ignoreArcherStealth = false) const;
     void UpdateFieldEssence(float dt);
     void DrawFieldEssenceHud();
     void BuildFieldEssenceEffects();

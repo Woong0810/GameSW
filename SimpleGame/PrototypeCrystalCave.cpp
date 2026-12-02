@@ -925,14 +925,15 @@ bool PrototypeWorld::SecondFloorExplored(int gridX, int gridZ) const
     return index<m_secondFloorExploredChunks.size() && m_secondFloorExploredChunks[index]!=0;
 }
 
-bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool playerTarget) const
+bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool playerTarget,
+                                  bool ignoreArcherStealth) const
 {
     const auto profile = VisionProfiles[static_cast<int>(monster.spawn.monster)];
     const float dx = target.x - monster.position.x, dz = target.z - monster.position.z;
     const float distance = std::hypot(dx, dz);
     if (playerTarget && EssenceHides(target))
         return distance <= Essence::CamouflageRadius;
-    const float sightScale = EssenceSightScale(playerTarget);
+    const float sightScale = EssenceSightScale(playerTarget, ignoreArcherStealth);
     if (distance < 2.5f * sightScale)
         return true;
     const float dot = (-std::sin(monster.heading) * dx + std::cos(monster.heading) * dz) / distance;
@@ -1209,6 +1210,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                             (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
         const bool proximity = distance < 2.5f;
         const bool frontClose = facingDot > .65f && distance < 6.f && darkness < .95f;
+        const bool archerStealth = ArcherStealthActive();
         const bool inView = CaveInVision(monster, m_player, true);
         const bool audible = monster.spawn.monster == Kind::Goblin && distance < m_caveNoiseRadius;
         const bool knownNearby = monster.memory > 0 && distance < profile.forward * 1.15f;
@@ -1218,15 +1220,18 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             --sightBudget;
             visible = CaveCombatSight(monster.position, m_player);
         }
-        if (!m_observing && !inView && EssenceStealthActive() && m_essenceTime >= m_essenceStealthNoticeAt &&
-            (visible || (!audible && !knownNearby)) && CaveInVision(monster, m_player))
+        const bool camouflagedWhileStill = EssenceStealthActive();
+        if (!inView && !audible && (archerStealth || camouflagedWhileStill) &&
+            m_essenceTime >= m_essenceStealthNoticeAt && (visible || !knownNearby) &&
+            (archerStealth ? CaveInVision(monster, m_player, true, true) : CaveInVision(monster, m_player)))
         {
             // Keep feedback queries out of the AI's sight budget and bound extra wall rays.
             const bool wouldSee = visible || m_caveLayout.ClearSight(point(monster.position), point(m_player));
             m_essenceStealthNoticeAt = m_essenceTime + (wouldSee ? Essence::StealthFeedbackInterval : .2f);
             if (wouldSee)
-                m_systemMessages.Push(L"[정수·패시브] 위장 · 몬스터의 시각 탐지 범위에서 벗어났습니다.",
-                                      SystemMessageKind::Status);
+                m_systemMessages.Push(archerStealth ?
+                    L"[정수·액티브] 도둑걸음 · 몬스터의 시각 탐지를 피했습니다." :
+                    L"[정수·패시브] 위장 · 몬스터의 시각 탐지 범위에서 벗어났습니다.", SystemMessageKind::Status);
         }
         if (visible && inView)
         {
@@ -1261,7 +1266,10 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             {
                 monster.memory = 6.f;
                 monster.target = m_player;
-                monster.state = monster.state == State::Chase || distance <= 3.f ? State::Chase : State::Hidden;
+                const bool pursuesOnSight = monster.visual == LabyrinthMonster::stone_golem ||
+                    monster.visual == LabyrinthMonster::megalith;
+                monster.state = pursuesOnSight || monster.state == State::Chase || distance <= 3.f ?
+                    State::Chase : State::Hidden;
             }
             else if (monster.memory <= 0)
             {
@@ -1283,7 +1291,8 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                                                                 distance
                                                           : 1.f;
             const bool watched =
-                !m_inventory.Stamina().Sleeping() && visible && playerFacingDot > .4f && m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
+                (!archerStealth || inView) && !m_inventory.Stamina().Sleeping() && visible && playerFacingDot > .4f &&
+                m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
             if (sight || heard || (watched && monster.memory > 0))
             {
                 monster.target = m_player;
@@ -3156,7 +3165,7 @@ void PrototypeWorld::DrawCaveMap()
     m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
     m_renderer.Text(25, 18, secondFloor ? L"미궁 2층 · 탐험 지도" : L"미궁 1층 · 수정동굴 지도", {.75f, .89f, 1, 1}, 24, w - 50);
     m_renderer.Text(25, 48, secondFloor ? L"M 닫기 · +/- 확대/축소 · 위쪽 북 · 파란 점: 발견한 열린 포털" :
-                    L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 초록 점: 대기 탐험가",
+                    L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 파란 점: 포털 · 초록 점: 대기 탐험가",
                     {.65f, .75f, .86f, 1}, 14, w - 50);
     UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-8,top-8,side+16,side+16,side/760.f);
     m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
@@ -3211,11 +3220,15 @@ void PrototypeWorld::DrawCaveMap()
         if (secondFloor && (!descentOpen || !m_secondFloorKnownPortals[i])) continue;
         const auto location = m_caveLayout.Portals()[i];
         const Point p = project(location.x, location.z);
-        if (!inside(p))
+        if (p.x < left || p.x > left + side || p.y < top || p.y > top + side)
             continue;
         m_renderer.Ellipse(p, 4, 4, {.25f, .7f, 1, 1});
         const std::wstring text = secondFloor ? std::wstring(SecondFloorNames[i]) + L" 하행 포털" : PortalNames[i];
-        m_renderer.Text(p.x-22,p.y-22,text,{.55f,.81f,1,1},13,140);
+        const float labelWidth = (std::min)(166.f, (std::max)(1.f, side - 12.f));
+        const float labelLeft = left + (std::min)(6.f, (side - labelWidth) * .5f);
+        const float labelX = (std::clamp)(p.x - 22.f, labelLeft, left + side - labelWidth);
+        const float labelY = p.y - top >= 22.f ? p.y - 22.f : p.y + 6.f;
+        m_renderer.Text(labelX,labelY,text,{.55f,.81f,1,1},13,labelWidth);
     }
     const Point center = project(0, 0), player = project(m_player.x, m_player.z);
     for (const auto &npc:m_caveExplorers)
