@@ -206,9 +206,35 @@ for (const state of ['Layout', 'Monsters', 'Explorers', 'Loot', 'Traps', 'TrapGr
 assert.match(floorChange, /npc.hp > 0 && !npc.hostile && \(npc.guildPartySlot \|\| npc.profile.identity == m_night.identity\)/);
 assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence\(|BeginExpedition|CreateCaveExplorers/);
 assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(const ActorId portal : m_descentPortalActors\)\s*if \(portal\) m_sceneGraph.SetEnabled\(portal,false\)/);
-const secondLayout = body(read('SimpleGame/CrystalCaveLayout.cpp'),'void CrystalCaveLayout::GenerateSecondFloor(');
+const layoutSource = read('SimpleGame/CrystalCaveLayout.cpp');
+const secondLayout = body(layoutSource,'void CrystalCaveLayout::GenerateSecondFloor(');
+assert.match(secondLayout,/m_config.version = 3;/);
 assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);
 assert.match(secondLayout,/ValidateConnections\(routes\)/);
+const density = Function('p', 'Distance', body(layoutSource, 'float SecondFloorDensity(')
+    .replace(/(\d+\.\d*|\.\d+)f\b/g, '$1').replace(/std::(atan2|cos|sin|hypot)/g, 'Math.$1')
+    .replace(/const float/g, 'const').replace('float density', 'let density')
+    .replace(/struct Ridge \{ [^}]+\};\s*/, '')
+    .replace(/constexpr Ridge ridges\[\] = \{(.*)\};/, (_, list) =>
+        'const ridges = [' + list.replace(/\{([^}]+)\}/g, (_, values) => {
+            const [x,z,radius] = values.split(',');
+            return `{x:${x},z:${z},radius:${radius}}`;
+        }) + '];')
+    .replace('for (const auto &ridge : ridges)', 'for (const ridge of ridges)')
+    .replace('(std::min)', 'Math.min'));
+const surface = (x, z) => density({x,z}, p => Math.hypot(p.x,p.z));
+for (const [x,z] of [[0,-381],[381,0],[0,381],[-381,0]])
+    assert.ok(surface(x,z) > 10, 'portal approaches have clear ground');
+for (const z of [-55,0,55])
+    for (let x = 175; x <= 395; x += 3)
+        assert.ok(surface(x,z) >= 3, `open east approach ${x}, ${z}`);
+for (const [x,z] of [[295,-122],[350,110],[446,-12]])
+    assert.ok(surface(x,z) < 0, 'each ridge stays solid');
+assert.match(secondLayout, /minimumSiteSpacing = 39.f;[\s\S]*?nearPortal\(p,45.f\)[\s\S]*?dx\*dx \+ dz\*dz < minimumSiteSpacing\*minimumSiteSpacing/);
+assert.match(body(layoutSource, 'CrystalCaveLayout::MonsterPopulation('),
+    /if \(m_config.secondFloor\)\s*return population;[\s\S]*?monster != Monster::Goblin \|\| population\[i\].id % 3 != 0/);
+assert.match(body(cave, 'PrototypeWorld::MakeCaveMonsters('),
+    /visual != LabyrinthMonster::deathfiend\)\s*continue;[\s\S]*?member < 2[\s\S]*?layout.ClearWalk\(spawn.position,p\)[\s\S]*?Monster::Ghoul,9,spawn.groupId/);
 const caveMap = body(cave, 'void PrototypeWorld::DrawCaveMap(');
 assert.match(caveMap, /SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
 const portalMarkers = caveMap.slice(caveMap.indexOf('const bool descentOpen'), caveMap.indexOf('const Point center'));
@@ -222,7 +248,10 @@ for (const side of [450, 590, 950, 1310]) {
 }
 assert.match(portalMarkers, /labelX = \(std::clamp\)\(p.x - 22.f, labelLeft, left \+ side - labelWidth\)/);
 const monsterDecision = body(cave, 'void PrototypeWorld::ThinkCaveMonster(');
-assert.match(monsterDecision, /Kind::Gnome\)\s*\{\s*if \(noticed\)[\s\S]*?pursuesOnSight = monster.visual == LabyrinthMonster::stone_golem \|\|\s*monster.visual == LabyrinthMonster::megalith;\s*monster.state = pursuesOnSight \|\| monster.state == State::Chase \|\| distance <= 3.f \?\s*State::Chase : State::Hidden/);
+assert.match(body(cave, 'bool UsesGnomeAmbush('),
+    /^\s*return kind == CrystalCaveLayout::Monster::Gnome &&\s*\(visual == LabyrinthMonster::Count \|\| visual == LabyrinthMonster::corrupted_gnome\);\s*$/);
+assert.match(monsterDecision, /else if \(gnomeAmbush\)[\s\S]*?distance <= 3.f \? State::Chase : State::Hidden/);
+assert.match(monsterDecision, /else if \(monster.spawn.monster == Kind::Ghoul \|\| monster.spawn.monster == Kind::Gnome\)\s*\{\s*if \(noticed\)[\s\S]*?monster.state = State::Chase/);
 assert.doesNotMatch(body(cave,'void PrototypeWorld::ClearCaveGeometry('),/m_secondFloorExploredChunks|m_secondFloorKnownPortals/);
 assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'"));
 assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),

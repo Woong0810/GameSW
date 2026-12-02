@@ -13,6 +13,24 @@ float Distance(CrystalCaveLayout::Point a, CrystalCaveLayout::Point b)
     return std::hypot(a.x - b.x, a.z - b.z);
 }
 
+float SecondFloorDensity(CrystalCaveLayout::Point p)
+{
+    const float angle = std::atan2(p.z, p.x), distance = Distance(p, {});
+    float density = 511.f + 22.f * std::cos(3.f * angle) + 14.f * std::sin(7.f * angle) - distance;
+    // Detached ridges leave open ground on both sides. Trails only mark the surface.
+    if (p.x > 226.f)
+    {
+        struct Ridge { float x, z, radius; };
+        constexpr Ridge ridges[] = {{295.f,-122.f,39.f},{350.f,110.f,46.f},{446.f,-12.f,27.f}};
+        for (const auto &ridge : ridges)
+        {
+            const float clearance = std::hypot((p.x - ridge.x) * .72f, p.z - ridge.z) - ridge.radius;
+            density = (std::min)(density, clearance);
+        }
+    }
+    return density;
+}
+
 // Explicit integer PRNG rather than implementation-dependent uniform distributions.
 struct Random
 {
@@ -119,9 +137,10 @@ CrystalCaveLayout::Region CrystalCaveLayout::SecondFloorRegion(Point p)
 
 float CrystalCaveLayout::SecondFloorTrailDistance(Point p)
 {
-    const float axial = (std::min)(std::abs(p.x - 15.f*std::sin(p.z*.013f)),
-                                   std::abs(p.z - 17.f*std::sin((p.x-381.f)*.023f)));
-    return (std::min)(axial,std::abs(Distance(p,{})-305.f));
+    const float northSouth = 31.f * std::sin(p.z * .012f) + 12.f * std::sin(p.z * .026f);
+    const float eastWest = 29.f * std::sin(p.x * .011f) - 14.f * std::sin(p.x * .019f);
+    const float loop = 305.f + 21.f * std::sin(p.x * .014f) * std::sin(p.z * .015f);
+    return (std::min)({std::abs(p.x - northSouth), std::abs(p.z - eastWest), std::abs(Distance(p,{}) - loop)});
 }
 
 CrystalCaveLayout::Monster CrystalCaveLayout::SecondFloorMonster(Region region)
@@ -367,7 +386,7 @@ void CrystalCaveLayout::GenerateSecondFloor()
 {
     m_config = {};
     m_config.seed = 270103;
-    m_config.version = 2;
+    m_config.version = 3;
     m_config.cells = 385;
     m_config.cellSize = 3.f;
     m_config.secondFloor = true;
@@ -386,22 +405,7 @@ void CrystalCaveLayout::GenerateSecondFloor()
         for (int x = 0; x < cells; ++x)
         {
             const auto p = Vertex(x,z);
-            const float angle = std::atan2(p.z,p.x), distance = Distance(p,{});
-            const float outline = 511.f+22.f*std::cos(3.f*angle)+14.f*std::sin(7.f*angle)-distance;
-            float density = outline;
-            if (p.x > 195.f)
-            {
-                // A winding central ravine, side branches and the overland ring share the same floor.
-                const float main = 17.f*std::sin((p.x-381.f)*.023f);
-                const float fork = (p.x-212.f)*.65f;
-                const float north = -fork + 21.f*std::sin(p.x*.018f);
-                const float south = fork - 16.f*std::sin(p.x*.02f);
-                const float canyon = (std::max)({220.f-p.x+.38f*std::abs(p.z),
-                    19.f-std::abs(p.z-main),15.f-std::abs(p.z-north),15.f-std::abs(p.z-south),
-                    26.f-std::abs(distance-305.f),25.f-Distance(p,m_portals[1])});
-                density = (std::min)(outline,canyon);
-            }
-            m_density[z*cells+x] = density;
+            m_density[z*cells+x] = SecondFloorDensity(p);
             m_light[z*cells+x] = .14f+.39f*(1.f-Darkness(p.x,p.z));
         }
 
@@ -418,7 +422,11 @@ void CrystalCaveLayout::GenerateSecondFloor()
             if (nearPortal(p,26.f) || SecondFloorTrailDistance(p)<7.f || Sample(p.x,p.z)<6.f) continue;
             const auto region = SecondFloorRegion(p);
             if (region == Region::GoblinForest)
-                m_landmarks.push_back({p,rng.Range(.7f,1.25f),LandmarkKind::Tree});
+            {
+                const float grove = .68f + .26f * std::sin(p.x * .022f) * std::cos(p.z * .021f);
+                if (rng.Unit() < grove)
+                    m_landmarks.push_back({p,rng.Range(.7f,1.25f),LandmarkKind::Tree});
+            }
             else if (rng.Unit() < (region == Region::BeastsLair ? .12f : .28f))
                 m_landmarks.push_back({p,rng.Range(1.25f,3.5f),
                     region == Region::LandOfDead || region == Region::RockDesert ?
@@ -443,13 +451,27 @@ void CrystalCaveLayout::GenerateSecondFloor()
 
     std::vector<Point> routes(m_entries);
     routes.push_back({0,12});
-    for (int z = -490; z <= 490; z += 65)
-        for (int x = -490; x <= 490; x += 65)
+    // Sample a staggered grid with jitter and reject near neighbors. IDs
+    // cycle each region's species independently and remain stable on respawn.
+    constexpr int siteStep = 52;
+    constexpr float minimumSiteSpacing = 39.f;
+    std::array<uint32_t,4> regionSites{};
+    Random spawnRandom{m_config.seed ^ 0x7566fbafu};
+    for (int z = -490; z <= 490; z += siteStep)
+        for (int x = -490; x <= 490; x += siteStep)
         {
-            const Point p{static_cast<float>(x)+rng.Range(-14,14),static_cast<float>(z)+rng.Range(-14,14)};
+            const float stagger = ((z + 490) / siteStep) % 2 ? siteStep * .5f : 0.f;
+            const Point p{static_cast<float>(x) + stagger + spawnRandom.Range(-17.f,17.f),
+                          static_cast<float>(z) + spawnRandom.Range(-17.f,17.f)};
             if (nearPortal(p,45.f) || Distance(p,{})<24.f || !Walkable(p.x,p.z,3.f)) continue;
-            m_spawns.push_back({10000u+static_cast<uint32_t>(m_spawns.size()),p,
-                               SecondFloorMonster(SecondFloorRegion(p))});
+            if (std::any_of(m_spawns.begin(),m_spawns.end(),[&](const Spawn &other) {
+                    const float dx = p.x - other.position.x, dz = p.z - other.position.z;
+                    return dx*dx + dz*dz < minimumSiteSpacing*minimumSiteSpacing;
+                })) continue;
+            const auto region = SecondFloorRegion(p);
+            const auto index = static_cast<size_t>(region);
+            const uint32_t id = 10080u + static_cast<uint32_t>(index) * 420u + regionSites[index]++;
+            m_spawns.push_back({id,p,SecondFloorMonster(region),9,id});
             routes.push_back(p);
         }
     m_connected = !m_spawns.empty() && ValidateConnections(routes);
@@ -463,49 +485,35 @@ std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() con
     for (const auto &spawn : m_spawns)
         if (Walkable(spawn.position.x, spawn.position.z, 1.25f))
             population.push_back(spawn);
+    if (m_config.secondFloor)
+        return population;
 
     const size_t originalCount = population.size();
-    std::vector<int> groupSizes(originalCount);
-    const int sizes[] = {1, 2, 3, 4, 4, 4};
-    size_t total = 0;
-    for (size_t i = 0; i < originalCount; ++i)
-    {
-        population[i].groupId = population[i].id;
-        groupSizes[i] = m_config.secondFloor ?
-            (population[i].monster == Monster::Goblin ? 10 + static_cast<int>(i%5) : 4 + static_cast<int>(i%4)) :
-            sizes[i % 6];
-        total += groupSizes[i];
-    }
-    // Three individuals per original site overall: 1.5 times the previous paired population.
-    for (size_t i = 0; !m_config.secondFloor && total < originalCount * 3; i = (i + 1) % originalCount)
-        if (groupSizes[i] < 4)
-        {
-            ++groupSizes[i];
-            ++total;
-        }
     uint32_t nextId = 1;
     for (const auto &spawn : m_spawns)
         nextId = (std::max)(nextId, spawn.id + 1);
 
     for (size_t i = 0; i < originalCount; ++i)
     {
-        for (int member = 1; member < groupSizes[i]; ++member)
+        population[i].groupId = population[i].id;
+        if (population[i].monster != Monster::Goblin || population[i].id % 3 != 0)
+            continue;
+        const int companions = population[i].id % 9 == 0 ? 2 : 1;
+        for (int member = 0; member < companions; ++member)
         {
             Spawn companion = population[i];
             bool placed = false;
-            for (float radius = 2.8f; radius <= 20.f && !placed; radius += 1.4f)
+            for (float radius = 5.6f; radius <= 18.f && !placed; radius += 1.4f)
                 for (int direction = 0; direction < 32; ++direction)
                 {
                     const float angle = direction * .19634954f;
                     const Point p{population[i].position.x + std::cos(angle) * radius,
                                   population[i].position.z + std::sin(angle) * radius};
-                    if (m_config.secondFloor && SecondFloorMonster(SecondFloorRegion(p)) != companion.monster)
-                        continue;
                     if (!Walkable(p.x, p.z, 1.25f))
                         continue;
                     bool clear = true;
                     for (const auto &other : population)
-                        if (Distance(p, other.position) < 2.6f)
+                        if (Distance(p, other.position) < 5.f)
                             clear = false;
                     // Keep the new individual in the same passage as its source site.
                     for (float t = .1f; t < 1.f && clear; t += .1f)
@@ -520,7 +528,7 @@ std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() con
                     }
                 }
             if (!placed)
-                throw std::runtime_error("No safe companion spawn in crystal cave");
+                break;
             companion.id = nextId++;
             population.push_back(companion);
         }

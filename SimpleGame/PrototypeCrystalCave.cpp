@@ -44,6 +44,12 @@ LabyrinthMonster FieldMonsterVisual(const CrystalCaveLayout::Spawn &spawn)
     return LabyrinthMonster::Count;
 }
 
+bool UsesGnomeAmbush(CrystalCaveLayout::Monster kind, LabyrinthMonster visual)
+{
+    return kind == CrystalCaveLayout::Monster::Gnome &&
+           (visual == LabyrinthMonster::Count || visual == LabyrinthMonster::corrupted_gnome);
+}
+
 void PlayBansheeWail()
 {
     static const auto path = [] {
@@ -85,8 +91,8 @@ const wchar_t *PortalNames[] = {L"북 포털 · 고블린 숲", L"동 포털 · 
 const wchar_t *SecondFloorNames[] = {L"고블린 숲", L"짐승의 소굴", L"망자의 땅", L"바위 사막"};
 constexpr Color SecondFloorMapColors[] = {{.38f,.65f,.42f,1},{.62f,.44f,.35f,1},
                                           {.46f,.44f,.57f,1},{.73f,.60f,.38f,1}};
-constexpr CrystalCaveLayout::Point SecondFloorCrossings[] = {{0,-305},{306,-15},{0,305},{-305,0}};
-const wchar_t *SecondFloorCrossingNames[] = {L"숲길 갈림길",L"협곡 갈림길",L"석조 잔해 길목",L"바위 사막 길목"};
+constexpr CrystalCaveLayout::Point SecondFloorCrossings[] = {{28,-305},{306,-4},{-28,305},{-305,4}};
+const wchar_t *SecondFloorCrossingNames[] = {L"숲길 갈림길",L"짐승의 소굴 너른 고개",L"석조 잔해 길목",L"바위 사막 길목"};
 
 float RockNoise(float x, float z, uint32_t salt = 0)
 {
@@ -196,23 +202,50 @@ std::vector<PrototypeWorld::CaveMonster> PrototypeWorld::MakeCaveMonsters(const 
     const auto population = layout.MonsterPopulation();
     std::vector<CaveMonster> monsters;
     monsters.reserve(population.size());
+    const auto add = [&](const CrystalCaveLayout::Spawn &spawn, LabyrinthMonster visual) {
+        CaveMonster monster;
+        monster.spawn = spawn;
+        monster.visual = visual;
+        const auto &essence = Essence::For(Essence::MonsterKind(spawn.monster, visual));
+        monster.spawn.grade = essence.grade;
+        monster.stats = MonsterStatus::For(spawn.monster);
+        monster.stats.magicResistance = essence.grade == 8 ? 10.f : 0.f;
+        monster.hp = monster.stats.MaxHp();
+        monster.position = {spawn.position.x, .04f, spawn.position.z};
+        monster.heading = static_cast<float>(spawn.id) * 2.399963f;
+        monster.timer = .7f + static_cast<float>(spawn.id % 11) * .23f;
+        monster.decision = static_cast<float>(spawn.id % 13) * .03f;
+        monsters.push_back(std::move(monster));
+    };
     for (const auto &spawn : population)
-        if (layout.Walkable(spawn.position.x, spawn.position.z, 1.25f))
+    {
+        const auto visual = layout.Settings().secondFloor ? FieldMonsterVisual(spawn) : LabyrinthMonster::Count;
+        add(spawn, visual);
+        if (visual != LabyrinthMonster::deathfiend)
+            continue;
+
+        // Authored encounter companions are the exception to solitary 2F sites.
+        for (uint32_t member = 0; member < 2; ++member)
         {
-            CaveMonster monster;
-            monster.spawn = spawn;
-            if (layout.Settings().secondFloor) monster.visual = FieldMonsterVisual(spawn);
-            const auto &essence = Essence::For(Essence::MonsterKind(spawn.monster, monster.visual));
-            monster.spawn.grade = essence.grade;
-            monster.stats = MonsterStatus::For(spawn.monster);
-            monster.stats.magicResistance = essence.grade == 8 ? 10.f : 0.f;
-            monster.hp = monster.stats.MaxHp();
-            monster.position = {spawn.position.x, .04f, spawn.position.z};
-            monster.heading = static_cast<float>(spawn.id) * 2.399963f;
-            monster.timer = .7f + static_cast<float>(spawn.id % 11) * .23f;
-            monster.decision = static_cast<float>(spawn.id % 13) * .03f;
-            monsters.push_back(std::move(monster));
+            const float radius = member == 0 ? 7.f : 12.f;
+            for (int trial = 0; trial < 12; ++trial)
+            {
+                const float angle = static_cast<float>(spawn.id % 31) * 2.399963f +
+                    static_cast<float>(trial) * .523599f + (member == 0 ? 0.f : 3.141593f);
+                const CrystalCaveLayout::Point p{spawn.position.x + radius * std::cos(angle),
+                                                 spawn.position.z + radius * std::sin(angle)};
+                if (CrystalCaveLayout::SecondFloorRegion(p) != CrystalCaveLayout::Region::LandOfDead ||
+                    !layout.ClearWalk(spawn.position,p) ||
+                    std::any_of(layout.Portals().begin(),layout.Portals().end(),[&](auto portal) {
+                        return std::hypot(p.x - portal.x, p.z - portal.z) < 45.f;
+                    }))
+                    continue;
+                const uint32_t id = 20000u + 2u * spawn.id + member;
+                add({id,p,CrystalCaveLayout::Monster::Ghoul,9,spawn.groupId}, LabyrinthMonster::Count);
+                break;
+            }
         }
+    }
     for (size_t begin = 0; begin < monsters.size();)
     {
         size_t end = begin + 1;
@@ -291,7 +324,7 @@ void PrototypeWorld::EnterCrystalCave()
     CancelPlayerAttack();
     m_caveMonsters = std::move(population);
     CreateCaveTraps();
-    std::printf("[CAVE] monsters=%zu traps=%zu group-size=1..4\n", m_caveMonsters.size(), m_caveTraps.size());
+    std::printf("[CAVE] monsters=%zu traps=%zu group-size=1..3\n", m_caveMonsters.size(), m_caveTraps.size());
 
     static std::mt19937 entryRandom(std::random_device{}());
     const auto &entries = m_caveLayout.Entries();
@@ -1174,6 +1207,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     if (!taunted && !lured && ThinkNightTarget(monster,dt,routeBudget)) return;
     using State = CaveMonster::State;
     using Kind = CrystalCaveLayout::Monster;
+    const bool gnomeAmbush = UsesGnomeAmbush(monster.spawn.monster, monster.visual);
     const auto point = [](V p) -> CrystalCaveLayout::Point { return {p.x, p.z}; };
     const float distance = std::hypot(m_player.x - monster.position.x, m_player.z - monster.position.z);
     const float homeDistance =
@@ -1260,16 +1294,13 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             if (noticed)
                 monster.memory = 3.f;
         }
-        else if (monster.spawn.monster == Kind::Gnome)
+        else if (gnomeAmbush)
         {
             if (noticed)
             {
                 monster.memory = 6.f;
                 monster.target = m_player;
-                const bool pursuesOnSight = monster.visual == LabyrinthMonster::stone_golem ||
-                    monster.visual == LabyrinthMonster::megalith;
-                monster.state = pursuesOnSight || monster.state == State::Chase || distance <= 3.f ?
-                    State::Chase : State::Hidden;
+                monster.state = monster.state == State::Chase || distance <= 3.f ? State::Chase : State::Hidden;
             }
             else if (monster.memory <= 0)
             {
@@ -1305,7 +1336,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                                     ? State::Chase
                                     : (watched ? State::Alert : State::Stalk);
         }
-        else if (monster.spawn.monster == Kind::Ghoul)
+        else if (monster.spawn.monster == Kind::Ghoul || monster.spawn.monster == Kind::Gnome)
         {
             if (noticed)
             {
@@ -1352,7 +1383,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                 monster.state = State::Scent;
             }
         }
-        if (monster.state != State::Flee && monster.spawn.monster != Kind::Gnome &&
+        if (monster.state != State::Flee && !gnomeAmbush &&
             ((monster.memory <= 0 && monster.state != State::Roam) ||
              (homeDistance > 45.f && !noticed && monster.memory < 1.f)))
         {
@@ -2636,7 +2667,7 @@ void PrototypeWorld::CycleCaveTestRegion()
                     ++livingMembers;
             const float score = std::hypot(p.x - targets[region].x, p.z - targets[region].z) +
                                 (1 - m_caveLayout.Illumination(p.x, p.z)) * 150.f +
-                                (region == 1 && livingMembers < 4 ? 500.f : 0.f);
+                (region == 1 && livingMembers < 2 ? 500.f : 0.f);
             if (score >= best)
                 continue;
             for (int i = 0; i < 16; ++i)
