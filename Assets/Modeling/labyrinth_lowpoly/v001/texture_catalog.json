@@ -1,0 +1,354 @@
+{
+  "textures": [
+    {
+      "id": "f1_bedrock",
+      "label_ko": "청회색 암반",
+      "region": "f1",
+      "file": "textures/f1_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_wet_bedrock",
+      "label_ko": "물가 젖은 암반",
+      "region": "f1",
+      "file": "textures/f1_wet_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_leaf_floor",
+      "label_ko": "낙엽과 흙",
+      "region": "north",
+      "file": "textures/forest_leaf_floor.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_packed_path",
+      "label_ko": "다져진 흙길",
+      "region": "north",
+      "file": "textures/forest_packed_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_root_moss",
+      "label_ko": "뿌리 주변 이끼",
+      "region": "north",
+      "file": "textures/forest_root_moss.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_canyon_rock",
+      "label_ko": "협곡 드러난 암반",
+      "region": "east",
+      "file": "textures/beast_canyon_rock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_worn_path",
+      "label_ko": "밟혀 닳은 협곡 길",
+      "region": "east",
+      "file": "textures/beast_worn_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_scree",
+      "label_ko": "절벽 밑 날카로운 너덜",
+      "region": "east",
+      "file": "textures/beast_scree.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_black_mud",
+      "label_ko": "젖은 검은 진흙",
+      "region": "south",
+      "file": "textures/dead_black_mud.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_compacted_path",
+      "label_ko": "단단해진 검은 흙길",
+      "region": "south",
+      "file": "textures/dead_compacted_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_shallow_margin",
+      "label_ko": "얕은 웅덩이 가장자리",
+      "region": "south",
+      "file": "textures/dead_shallow_margin.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_fine_sand",
+      "label_ko": "고운 모래",
+      "region": "west",
+      "file": "textures/desert_fine_sand.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_gravel_track",
+      "label_ko": "자갈 섞인 모랫길",
+      "region": "west",
+      "file": "textures/desert_gravel_track.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_ruin_bedrock",
+      "label_ko": "폐허 주변의 마른 암반",
+      "region": "west",
+      "file": "textures/desert_ruin_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_buried_slate",
+      "label_ko": "파묻힌 깨진 석판",
+      "region": "f1",
+      "file": "textures/f1_buried_slate.png",
+      "kind": "surface_overlay",
+      "repeat_m": [
+        3,
+        3
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_pebble_patch",
+      "label_ko": "잔돌 군집",
+      "region": "f1",
+      "file": "textures/f1_pebble_patch.png",
+      "kind": "surface_overlay",
+      "repeat_m": [
+        3,
+        3
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "north_edge_blend",
+      "label_ko": "숲 경계 혼합 마스크",
+      "region": "north",
+      "file": "textures/north_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "east_edge_blend",
+      "label_ko": "협곡 경계 혼합 마스크",
+      "region": "east",
+      "file": "textures/east_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "south_edge_blend",
+      "label_ko": "망자의 땅 경계 혼합 마스크",
+      "region": "south",
+      "file": "textures/south_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "west_edge_blend",
+      "label_ko": "사막 경계 혼합 마스크",
+      "region": "west",
+      "file": "textures/west_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    }
+  ],
+  "audio": [
+    {
+      "id": "banshee_wail",
+      "file": "audio/banshee_wail.wav",
+      "region": "south",
+      "format": "mono PCM16",
+      "sample_rate_hz": 48000,
+      "duration_s": 2.85
+    }
+  ]
+}

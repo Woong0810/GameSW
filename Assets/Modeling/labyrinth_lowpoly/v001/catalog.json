@@ -1,0 +1,5905 @@
+{
+  "schema_version": 1,
+  "package": "labyrinth_lowpoly_v001",
+  "unit": "m",
+  "axes": {
+    "glb_up": "+Y",
+    "glb_front": "+Z",
+    "blender_up": "+Z",
+    "blender_front": "-Y"
+  },
+  "source_brief": "../../../../CRYSTAL_CAVE_IMPLEMENTATION.md",
+  "blend_file": "labyrinth_library.blend",
+  "review_scenes": {
+    "03_crystal_floor": {
+      "scene": "REVIEW_03_crystal_floor",
+      "label_ko": "1층 수정동굴 바닥·벽 접합",
+      "file": "previews/03_crystal_floor.png"
+    },
+    "04_goblin_forest": {
+      "scene": "REVIEW_04_goblin_forest",
+      "label_ko": "북쪽 고블린 숲",
+      "file": "previews/04_goblin_forest.png"
+    },
+    "05_beast_lair": {
+      "scene": "REVIEW_05_beast_lair",
+      "label_ko": "동쪽 짐승의 소굴",
+      "file": "previews/05_beast_lair.png"
+    },
+    "06_land_of_dead": {
+      "scene": "REVIEW_06_land_of_dead",
+      "label_ko": "남쪽 망자의 땅",
+      "file": "previews/06_land_of_dead.png"
+    },
+    "07_rock_desert": {
+      "scene": "REVIEW_07_rock_desert",
+      "label_ko": "서쪽 바위 사막",
+      "file": "previews/07_rock_desert.png"
+    },
+    "08_forest_star_ceiling": {
+      "scene": "REVIEW_08_forest_star_ceiling",
+      "label_ko": "고블린 숲 별무리 천장 아래에서 본 모습",
+      "file": "previews/08_forest_star_ceiling.png"
+    }
+  },
+  "textures": [
+    {
+      "id": "f1_bedrock",
+      "label_ko": "청회색 암반",
+      "region": "f1",
+      "file": "textures/f1_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_wet_bedrock",
+      "label_ko": "물가 젖은 암반",
+      "region": "f1",
+      "file": "textures/f1_wet_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_leaf_floor",
+      "label_ko": "낙엽과 흙",
+      "region": "north",
+      "file": "textures/forest_leaf_floor.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_packed_path",
+      "label_ko": "다져진 흙길",
+      "region": "north",
+      "file": "textures/forest_packed_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "forest_root_moss",
+      "label_ko": "뿌리 주변 이끼",
+      "region": "north",
+      "file": "textures/forest_root_moss.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_canyon_rock",
+      "label_ko": "협곡 드러난 암반",
+      "region": "east",
+      "file": "textures/beast_canyon_rock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_worn_path",
+      "label_ko": "밟혀 닳은 협곡 길",
+      "region": "east",
+      "file": "textures/beast_worn_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "beast_scree",
+      "label_ko": "절벽 밑 날카로운 너덜",
+      "region": "east",
+      "file": "textures/beast_scree.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_black_mud",
+      "label_ko": "젖은 검은 진흙",
+      "region": "south",
+      "file": "textures/dead_black_mud.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_compacted_path",
+      "label_ko": "단단해진 검은 흙길",
+      "region": "south",
+      "file": "textures/dead_compacted_path.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "dead_shallow_margin",
+      "label_ko": "얕은 웅덩이 가장자리",
+      "region": "south",
+      "file": "textures/dead_shallow_margin.png",
+      "kind": "base_color",
+      "repeat_m": [
+        6,
+        6
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_fine_sand",
+      "label_ko": "고운 모래",
+      "region": "west",
+      "file": "textures/desert_fine_sand.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_gravel_track",
+      "label_ko": "자갈 섞인 모랫길",
+      "region": "west",
+      "file": "textures/desert_gravel_track.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "desert_ruin_bedrock",
+      "label_ko": "폐허 주변의 마른 암반",
+      "region": "west",
+      "file": "textures/desert_ruin_bedrock.png",
+      "kind": "base_color",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_buried_slate",
+      "label_ko": "파묻힌 깨진 석판",
+      "region": "f1",
+      "file": "textures/f1_buried_slate.png",
+      "kind": "surface_overlay",
+      "repeat_m": [
+        3,
+        3
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "f1_pebble_patch",
+      "label_ko": "잔돌 군집",
+      "region": "f1",
+      "file": "textures/f1_pebble_patch.png",
+      "kind": "surface_overlay",
+      "repeat_m": [
+        3,
+        3
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "sRGB",
+      "wrap": "repeat"
+    },
+    {
+      "id": "north_edge_blend",
+      "label_ko": "숲 경계 혼합 마스크",
+      "region": "north",
+      "file": "textures/north_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "east_edge_blend",
+      "label_ko": "협곡 경계 혼합 마스크",
+      "region": "east",
+      "file": "textures/east_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "south_edge_blend",
+      "label_ko": "망자의 땅 경계 혼합 마스크",
+      "region": "south",
+      "file": "textures/south_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    },
+    {
+      "id": "west_edge_blend",
+      "label_ko": "사막 경계 혼합 마스크",
+      "region": "west",
+      "file": "textures/west_edge_blend.png",
+      "kind": "blend_mask",
+      "repeat_m": [
+        8,
+        8
+      ],
+      "resolution_px": [
+        512,
+        512
+      ],
+      "colorspace": "linear",
+      "wrap": "repeat"
+    }
+  ],
+  "audio": [
+    {
+      "id": "banshee_wail",
+      "file": "audio/banshee_wail.wav",
+      "region": "south",
+      "format": "mono PCM16",
+      "sample_rate_hz": 48000,
+      "duration_s": 2.85
+    }
+  ],
+  "references": [
+    {
+      "id": "cave_floor_repeat",
+      "file": "../../remaining_lowpoly/v001/cave/cave_floor_repeat.glb",
+      "usage": "기존 바닥 색·표면 참고",
+      "region": "f1",
+      "sha256": "ff6f515b81a901c723b7d9060937314888e5a402edff4d3bf8dbbf92699a8433"
+    },
+    {
+      "id": "cave_wall_repeat",
+      "file": "../../remaining_lowpoly/v001/cave/cave_wall_repeat.glb",
+      "usage": "1층 벽 모듈 및 밑동 재질 참고",
+      "region": "f1",
+      "sha256": "d331d3453ef645d0b89822885ef8045b4343d18b962dc43f83c2ef8589922815"
+    },
+    {
+      "id": "cave_crystal_cluster",
+      "file": "../../remaining_lowpoly/v001/cave/cave_crystal_cluster.glb",
+      "usage": "수정과 바닥 소품 조합",
+      "region": "f1",
+      "sha256": "153b71912c6a33880c633eb9c9122e4cb0ec24fa26a3484dffea4814552346a7"
+    },
+    {
+      "id": "cave_pool_bank_arc",
+      "file": "../../remaining_lowpoly/v001/cave/cave_pool_bank_arc.glb",
+      "usage": "30° 웅덩이 돌 경계",
+      "region": "f1",
+      "sha256": "aac587591f6dc22fa6d9ff7917b4271c1f63cb9136896c42519689251da0b21c"
+    },
+    {
+      "id": "cave_pool_surface",
+      "file": "../../remaining_lowpoly/v001/cave/cave_pool_surface.glb",
+      "usage": "1층 수면",
+      "region": "f1",
+      "sha256": "58cfb074cad33795ed0f2043122e6b593d2bed9b2328432ee415af110ea1d7a5"
+    },
+    {
+      "id": "cave_obelisk",
+      "file": "../../remaining_lowpoly/v001/cave/cave_obelisk.glb",
+      "usage": "중앙 공동 기념비",
+      "region": "f1",
+      "sha256": "98fb09699ae9b2e92654b1375276509ed2ea88ff55c2a5672f0ecf4845516c90"
+    },
+    {
+      "id": "cave_floor2_portal",
+      "file": "../../remaining_lowpoly/v001/cave/cave_floor2_portal.glb",
+      "usage": "층간 연출",
+      "region": "shared",
+      "sha256": "87a5536a5b9b4caf3a95d96282ebeccf6758e4ddb71c7b1b6a77acc6269ccb4b"
+    },
+    {
+      "id": "city_dimension_gate",
+      "file": "../../remaining_lowpoly/v001/city/city_dimension_gate.glb",
+      "usage": "차원광장 입구",
+      "region": "shared",
+      "sha256": "4a851c7a5b9f22479edddee29905815480e98d3b9ee5aebfa719b10fbf36136d"
+    },
+    {
+      "id": "cave_goblin_trap",
+      "file": "../../remaining_lowpoly/v001/cave/cave_goblin_trap.glb",
+      "usage": "낙엽 덮개 아래 덫 본체",
+      "region": "shared",
+      "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2"
+    },
+    {
+      "id": "cave_magic_stone",
+      "file": "../../remaining_lowpoly/v001/cave/cave_magic_stone.glb",
+      "usage": "마석 드롭",
+      "region": "shared",
+      "sha256": "0a540a13420b03f2ffd8a0907ab2d68062842ca03c692c2ce7c8f793361405c7"
+    },
+    {
+      "id": "cave_essence_wisp",
+      "file": "../../remaining_lowpoly/v001/cave/cave_essence_wisp.glb",
+      "usage": "정수 드롭",
+      "region": "shared",
+      "sha256": "6c025889f09ade7f6d2b906d46f1dc4f916af02a8b33a66124a52c098ba4c463"
+    },
+    {
+      "id": "goblin",
+      "file": "../../combat_lowpoly/v001/monsters/goblin.glb",
+      "usage": "기존 기본 몬스터",
+      "region": "shared",
+      "sha256": "13656bdffc30c2e2facff2d184dcdc353b41aa6ca10ac8a5ff2354eb1f60c928"
+    },
+    {
+      "id": "ghoul",
+      "file": "../../combat_lowpoly/v001/monsters/ghoul.glb",
+      "usage": "기존 기본 몬스터",
+      "region": "shared",
+      "sha256": "93c7c82296563ea7d2a388d1d7964a94eab921850b0740ed76cc93620d0d97a4"
+    },
+    {
+      "id": "gnome",
+      "file": "../../combat_lowpoly/v001/monsters/gnome.glb",
+      "usage": "기존 기본 몬스터",
+      "region": "shared",
+      "sha256": "931ddc1c23f31f5a687bfb70fee9aa7fa3ae17b909a2857124a4359a74156459"
+    },
+    {
+      "id": "blade_wolf",
+      "file": "../../combat_lowpoly/v001/monsters/blade_wolf.glb",
+      "usage": "기존 기본 몬스터",
+      "region": "shared",
+      "sha256": "ff0c038ea1d2df8ef07a258956fca6f3146f7818fc966b26a019d4b2fce3e8cf"
+    },
+    {
+      "id": "Rock01",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock01_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "1d653cedef5c795930a37abf736b5aa1786733db627a457cf290cfc9517b5fb0"
+    },
+    {
+      "id": "Rock02",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock02_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "f6c0a83367c75c9ffef4912b61c06fe70db69e3f78477be286c2d96cf2dbf35a"
+    },
+    {
+      "id": "Rock03",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Rock03_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "bda4475012c0ea9358062690b1665432a1b1d1d918a8bcf0a720f695a22b67b7"
+    },
+    {
+      "id": "Shrub01",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Shrub01_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "2939a8871b0f98dc6b185666b36eb1ad699a507e229d463bccea6c54f7ecbf62"
+    },
+    {
+      "id": "Shrub02",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_Shrub02_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "c75c715568aee66f6f2fe30b1fb05aa10b7e8f9ed672b48766adb6d9ad034c81"
+    },
+    {
+      "id": "TreeBare",
+      "file": "../../rafdonia_lowpoly/v003/environment/ENV_NATURE_TreeBare_01.glb",
+      "usage": "기존 작은 바위·관목 변주",
+      "region": "shared",
+      "sha256": "63662cd553458effdd0b4af0d3206aa794d7db97166554e1c010c0240593a7f5"
+    }
+  ],
+  "assets": [
+    {
+      "id": "f1_wall_foot",
+      "label_ko": "수정동굴 벽 밑동",
+      "group": "props",
+      "region": "f1",
+      "origin": "ground_contact_center",
+      "file": "props/f1_wall_foot.glb",
+      "sha256": "27d280d4042633838516d7c72ee1ddb447ee278e57c4a1d26bb04a423641259f",
+      "dimensions_m": [
+        6.0,
+        0.86954,
+        1.602941
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.0,
+          3.0
+        ],
+        [
+          -0.01954,
+          0.85
+        ],
+        [
+          -1.517701,
+          0.08524
+        ]
+      ],
+      "parts": [
+        {
+          "node": "f1_wall_foot__broken_foot",
+          "mesh": "f1_wall_foot__broken_foot",
+          "parent": "f1_wall_foot",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "f1_wall_foot__embedded_fragments",
+          "mesh": "f1_wall_foot__embedded_fragments",
+          "parent": "f1_wall_foot",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 616
+        }
+      ],
+      "anchors": {
+        "join_left": {
+          "node": "f1_wall_foot__anchor_join_left",
+          "parent": "f1_wall_foot",
+          "local_position_m": [
+            -3,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "join_right": {
+          "node": "f1_wall_foot__anchor_join_right",
+          "parent": "f1_wall_foot",
+          "local_position_m": [
+            3,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "triangle_count": 736,
+      "root_node": "f1_wall_foot",
+      "collection": "ASSET_f1_wall_foot",
+      "nominal_module_m": [
+        6,
+        0.85,
+        1.45
+      ],
+      "solid_side": "-Z"
+    },
+    {
+      "id": "f1_wall_pebbles",
+      "label_ko": "수정 받침과 벽 가장자리 잔돌",
+      "group": "props",
+      "region": "f1",
+      "origin": "ground_contact_center",
+      "file": "props/f1_wall_pebbles.glb",
+      "sha256": "760c7a131965bd2a9bd2b07e3cdfff44ee08cdd6db573422d07b9717489802c0",
+      "dimensions_m": [
+        1.792728,
+        0.254133,
+        1.040237
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.823581,
+          0.969147
+        ],
+        [
+          -0.01646,
+          0.237673
+        ],
+        [
+          -0.583752,
+          0.456485
+        ]
+      ],
+      "parts": [
+        {
+          "node": "f1_wall_pebbles__slate_fragments",
+          "mesh": "f1_wall_pebbles__slate_fragments",
+          "parent": "f1_wall_pebbles",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 840
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 840,
+      "root_node": "f1_wall_pebbles",
+      "collection": "ASSET_f1_wall_pebbles"
+    },
+    {
+      "id": "forest_star_ceiling",
+      "label_ko": "고블린 숲 별무리 천장",
+      "group": "props",
+      "region": "north",
+      "origin": "ceiling_dome_equator",
+      "file": "props/forest_star_ceiling.glb",
+      "sha256": "4f2cf1bd79aa827c3b32b3ef2ef626b3d03189ddf1d1c79513fa292a3da452ca",
+      "dimensions_m": [
+        96.0,
+        48.0,
+        96.0
+      ],
+      "bounds_xyz_m": [
+        [
+          -48.0,
+          48.0
+        ],
+        [
+          0.0,
+          48.0
+        ],
+        [
+          -48.0,
+          48.0
+        ]
+      ],
+      "parts": [
+        {
+          "node": "forest_star_ceiling__dome",
+          "mesh": "forest_star_ceiling__dome",
+          "parent": "forest_star_ceiling",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 540
+        },
+        {
+          "node": "forest_star_ceiling__pinpoint_starlight",
+          "mesh": "forest_star_ceiling__pinpoint_starlight",
+          "parent": "forest_star_ceiling",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 430,
+          "effect_role": "faint_emissive_points"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 970,
+      "root_node": "forest_star_ceiling",
+      "collection": "ASSET_forest_star_ceiling",
+      "recommended_y_m": 34,
+      "render_note": "Background shell. Stars have restrained emissive material, not gameplay light sources."
+    },
+    {
+      "id": "forest_canopy_tree",
+      "label_ko": "뿌리가 드러난 숲 큰 나무",
+      "group": "props",
+      "region": "north",
+      "origin": "ground_contact_center",
+      "file": "props/forest_canopy_tree.glb",
+      "sha256": "f702f7866cdaf2ec32ff90338011e62fa9938b430716056a74f34c1062328207",
+      "dimensions_m": [
+        8.712231,
+        11.127607,
+        7.822785
+      ],
+      "bounds_xyz_m": [
+        [
+          -4.612807,
+          4.099424
+        ],
+        [
+          -0.057188,
+          11.070419
+        ],
+        [
+          -3.871811,
+          3.950974
+        ]
+      ],
+      "parts": [
+        {
+          "node": "forest_canopy_tree__trunks_branches_and_roots",
+          "mesh": "forest_canopy_tree__trunks_branches_and_roots",
+          "parent": "forest_canopy_tree",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 292
+        },
+        {
+          "node": "forest_canopy_tree__dense_canopies",
+          "mesh": "forest_canopy_tree__dense_canopies",
+          "parent": "forest_canopy_tree",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 704
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 996,
+      "root_node": "forest_canopy_tree",
+      "collection": "ASSET_forest_canopy_tree"
+    },
+    {
+      "id": "forest_canopy_grove",
+      "label_ko": "수관이 이어진 숲 무리",
+      "group": "props",
+      "region": "north",
+      "origin": "ground_contact_center",
+      "file": "props/forest_canopy_grove.glb",
+      "sha256": "044b380324660a489ebc6fb37585d15a27b4d0f364beccbf2a3c64ff7ac91090",
+      "dimensions_m": [
+        14.113328,
+        12.201254,
+        10.889935
+      ],
+      "bounds_xyz_m": [
+        [
+          -7.288269,
+          6.825059
+        ],
+        [
+          -0.06368,
+          12.137574
+        ],
+        [
+          -6.268103,
+          4.621832
+        ]
+      ],
+      "parts": [
+        {
+          "node": "forest_canopy_grove__trunks_branches_and_roots",
+          "mesh": "forest_canopy_grove__trunks_branches_and_roots",
+          "parent": "forest_canopy_grove",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 876
+        },
+        {
+          "node": "forest_canopy_grove__dense_canopies",
+          "mesh": "forest_canopy_grove__dense_canopies",
+          "parent": "forest_canopy_grove",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 2112
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2988,
+      "root_node": "forest_canopy_grove",
+      "collection": "ASSET_forest_canopy_grove"
+    },
+    {
+      "id": "forest_underbrush",
+      "label_ko": "숲 덤불과 고사리",
+      "group": "props",
+      "region": "north",
+      "origin": "ground_contact_center",
+      "file": "props/forest_underbrush.glb",
+      "sha256": "87b5bb7101948550563d89a74c24476a8ce30d1dde93b9c216d4c85d779ff5a7",
+      "dimensions_m": [
+        3.303406,
+        0.891899,
+        1.782191
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.697715,
+          1.605691
+        ],
+        [
+          0.0,
+          0.891899
+        ],
+        [
+          -0.844811,
+          0.93738
+        ]
+      ],
+      "parts": [
+        {
+          "node": "forest_underbrush__foliage",
+          "mesh": "forest_underbrush__foliage",
+          "parent": "forest_underbrush",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 594
+        },
+        {
+          "node": "forest_underbrush__fern_fronds",
+          "mesh": "forest_underbrush__fern_fronds",
+          "parent": "forest_underbrush",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 104
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 698,
+      "root_node": "forest_underbrush",
+      "collection": "ASSET_forest_underbrush"
+    },
+    {
+      "id": "forest_trap_leaf_cover",
+      "label_ko": "고블린 덫 낙엽 덮개",
+      "group": "props",
+      "region": "north",
+      "origin": "trap_ground_center",
+      "file": "props/forest_trap_leaf_cover.glb",
+      "sha256": "8441f08f5eb74d38e95d7bcba39c495f9db677efdfb0157060ea73b421403539",
+      "dimensions_m": [
+        0.932615,
+        0.063037,
+        0.717992
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.458893,
+          0.473722
+        ],
+        [
+          0.215775,
+          0.278812
+        ],
+        [
+          -0.373192,
+          0.3448
+        ]
+      ],
+      "parts": [
+        {
+          "node": "forest_trap_leaf_cover__loose_leaves",
+          "mesh": "forest_trap_leaf_cover__loose_leaves",
+          "parent": "forest_trap_leaf_cover",
+          "local_pivot_m": [
+            0.0,
+            0.22,
+            -0.0
+          ],
+          "triangles": 160,
+          "effect_role": "hide_or_scatter_when_trap_fires"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 160,
+      "root_node": "forest_trap_leaf_cover",
+      "collection": "ASSET_forest_trap_leaf_cover",
+      "fits": "cave_goblin_trap",
+      "footprint_m": [
+        0.9,
+        0.75
+      ]
+    },
+    {
+      "id": "beast_cliff_straight",
+      "label_ko": "협곡 직선 절벽",
+      "group": "props",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "props/beast_cliff_straight.glb",
+      "sha256": "c959671ac748805d9eb755eb2c214f7860c46c397d157c477c0f042e8705e50f",
+      "dimensions_m": [
+        18.0,
+        13.39951,
+        3.307182
+      ],
+      "bounds_xyz_m": [
+        [
+          -9.0,
+          9.0
+        ],
+        [
+          0.0,
+          13.39951
+        ],
+        [
+          -3.0,
+          0.307182
+        ]
+      ],
+      "parts": [
+        {
+          "node": "beast_cliff_straight__stratified_rock",
+          "mesh": "beast_cliff_straight__stratified_rock",
+          "parent": "beast_cliff_straight",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 168
+        }
+      ],
+      "anchors": {
+        "join_left": {
+          "node": "beast_cliff_straight__anchor_join_left",
+          "parent": "beast_cliff_straight",
+          "local_position_m": [
+            -9,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "join_right": {
+          "node": "beast_cliff_straight__anchor_join_right",
+          "parent": "beast_cliff_straight",
+          "local_position_m": [
+            9,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "triangle_count": 168,
+      "root_node": "beast_cliff_straight",
+      "collection": "ASSET_beast_cliff_straight",
+      "module": "cliff_face",
+      "height_reference_m": 13.0
+    },
+    {
+      "id": "beast_cliff_curve",
+      "label_ko": "협곡 굽은 절벽 45°",
+      "group": "props",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "props/beast_cliff_curve.glb",
+      "sha256": "f118bedee12eb7b06e7947848372a441a6c72e38b610409d84cebd9632e71ffc",
+      "dimensions_m": [
+        12.727922,
+        13.398668,
+        7.428754
+      ],
+      "bounds_xyz_m": [
+        [
+          0.0,
+          12.727922
+        ],
+        [
+          0.0,
+          13.398668
+        ],
+        [
+          -3.0,
+          4.428754
+        ]
+      ],
+      "parts": [
+        {
+          "node": "beast_cliff_curve__stratified_rock",
+          "mesh": "beast_cliff_curve__stratified_rock",
+          "parent": "beast_cliff_curve",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 168
+        }
+      ],
+      "anchors": {
+        "join_left": {
+          "node": "beast_cliff_curve__anchor_join_left",
+          "parent": "beast_cliff_curve",
+          "local_position_m": [
+            0,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "join_right": {
+          "node": "beast_cliff_curve__anchor_join_right",
+          "parent": "beast_cliff_curve",
+          "local_position_m": [
+            10.606601717798213,
+            0,
+            4.393398282201787
+          ],
+          "axis_xyz": [
+            0.7071067811865476,
+            0,
+            0.7071067811865476
+          ]
+        }
+      },
+      "triangle_count": 168,
+      "root_node": "beast_cliff_curve",
+      "collection": "ASSET_beast_cliff_curve",
+      "module": "cliff_face",
+      "height_reference_m": 13.0
+    },
+    {
+      "id": "beast_cliff_junction",
+      "label_ko": "협곡 T자 갈림길 절벽 세트",
+      "group": "props",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "props/beast_cliff_junction.glb",
+      "sha256": "ab0d3d8e0e6186df960f0dab4de14022c0e80039d004c734c0c434f23c45f4bd",
+      "dimensions_m": [
+        22.0,
+        13.270883,
+        18.8
+      ],
+      "bounds_xyz_m": [
+        [
+          -11.0,
+          11.0
+        ],
+        [
+          0.0,
+          13.270883
+        ],
+        [
+          -7.8,
+          11.0
+        ]
+      ],
+      "parts": [
+        {
+          "node": "beast_cliff_junction__stratified_rock",
+          "mesh": "beast_cliff_junction__stratified_rock",
+          "parent": "beast_cliff_junction",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 420
+        }
+      ],
+      "anchors": {
+        "exit_west": {
+          "node": "beast_cliff_junction__anchor_exit_west",
+          "parent": "beast_cliff_junction",
+          "local_position_m": [
+            -11,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "exit_east": {
+          "node": "beast_cliff_junction__anchor_exit_east",
+          "parent": "beast_cliff_junction",
+          "local_position_m": [
+            11,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        },
+        "exit_branch": {
+          "node": "beast_cliff_junction__anchor_exit_branch",
+          "parent": "beast_cliff_junction",
+          "local_position_m": [
+            0,
+            0,
+            11
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 420,
+      "root_node": "beast_cliff_junction",
+      "collection": "ASSET_beast_cliff_junction",
+      "module": "cliff_face",
+      "height_reference_m": 13.0
+    },
+    {
+      "id": "beast_cave_entrance",
+      "label_ko": "협곡 굴 입구",
+      "group": "props",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "props/beast_cave_entrance.glb",
+      "sha256": "02e19df87b03b2f97d1359e302fe53c109676e7e78ab19375200b99a5f3dab98",
+      "dimensions_m": [
+        8.51,
+        6.1,
+        4.02
+      ],
+      "bounds_xyz_m": [
+        [
+          -4.3,
+          4.21
+        ],
+        [
+          0.0,
+          6.1
+        ],
+        [
+          -2.9,
+          1.12
+        ]
+      ],
+      "parts": [
+        {
+          "node": "beast_cave_entrance__rock_opening_and_lining",
+          "mesh": "beast_cave_entrance__rock_opening_and_lining",
+          "parent": "beast_cave_entrance",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 64
+        }
+      ],
+      "anchors": {
+        "inner_passage": {
+          "node": "beast_cave_entrance__anchor_inner_passage",
+          "parent": "beast_cave_entrance",
+          "local_position_m": [
+            0,
+            0,
+            -2.9
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            -1
+          ]
+        },
+        "outer_passage": {
+          "node": "beast_cave_entrance__anchor_outer_passage",
+          "parent": "beast_cave_entrance",
+          "local_position_m": [
+            0,
+            0,
+            1.12
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 64,
+      "root_node": "beast_cave_entrance",
+      "collection": "ASSET_beast_cave_entrance",
+      "clear_span_m": 4.3,
+      "clear_height_m": 4.06,
+      "axis_opening": "+Z"
+    },
+    {
+      "id": "beast_cave_inner_rocks",
+      "label_ko": "굴 안쪽 암석과 자갈",
+      "group": "props",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "props/beast_cave_inner_rocks.glb",
+      "sha256": "a9ad55fb8ad926f5fecb2d22afe31c5c73c99da4f838ab42d7deb134fbc47972",
+      "dimensions_m": [
+        6.956854,
+        1.369158,
+        3.978848
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.362401,
+          3.594453
+        ],
+        [
+          -0.08531,
+          1.283848
+        ],
+        [
+          -2.173869,
+          1.804979
+        ]
+      ],
+      "parts": [
+        {
+          "node": "beast_cave_inner_rocks__loose_rock",
+          "mesh": "beast_cave_inner_rocks__loose_rock",
+          "parent": "beast_cave_inner_rocks",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1288
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1288,
+      "root_node": "beast_cave_inner_rocks",
+      "collection": "ASSET_beast_cave_inner_rocks"
+    },
+    {
+      "id": "dead_ruin_wall",
+      "label_ko": "망자의 땅 무너진 석벽",
+      "group": "props",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "props/dead_ruin_wall.glb",
+      "sha256": "8d2248cc03089c431c7f80d4af0447eb241e423857ecdeec5595e821f01a05be",
+      "dimensions_m": [
+        7.827741,
+        3.54502,
+        2.608318
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.83043,
+          3.997311
+        ],
+        [
+          -0.06252,
+          3.4825
+        ],
+        [
+          -1.085742,
+          1.522576
+        ]
+      ],
+      "parts": [
+        {
+          "node": "dead_ruin_wall__remaining_masonry",
+          "mesh": "dead_ruin_wall__remaining_masonry",
+          "parent": "dead_ruin_wall",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1320
+        },
+        {
+          "node": "dead_ruin_wall__rubble",
+          "mesh": "dead_ruin_wall__rubble",
+          "parent": "dead_ruin_wall",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 840
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2160,
+      "root_node": "dead_ruin_wall",
+      "collection": "ASSET_dead_ruin_wall"
+    },
+    {
+      "id": "dead_ruin_rubble",
+      "label_ko": "망자의 땅 석조 잔해",
+      "group": "props",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "props/dead_ruin_rubble.glb",
+      "sha256": "4120532c4a7347b7f711be8f413d89e5698a59aaac0742e0f4b2dda90adfb756",
+      "dimensions_m": [
+        7.067338,
+        0.991086,
+        3.576291
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.244122,
+          3.823216
+        ],
+        [
+          -0.063207,
+          0.927879
+        ],
+        [
+          -1.698362,
+          1.877929
+        ]
+      ],
+      "parts": [
+        {
+          "node": "dead_ruin_rubble__broken_masonry",
+          "mesh": "dead_ruin_rubble__broken_masonry",
+          "parent": "dead_ruin_rubble",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1344
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1344,
+      "root_node": "dead_ruin_rubble",
+      "collection": "ASSET_dead_ruin_rubble"
+    },
+    {
+      "id": "dead_shallow_pool",
+      "label_ko": "망자의 땅 얕은 물막",
+      "group": "props",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "props/dead_shallow_pool.glb",
+      "sha256": "a6c2a796187cd7062187b1fa9d558d0add2055d1e6a745619129099895c1dbbe",
+      "dimensions_m": [
+        5.762983,
+        0.002,
+        3.297091
+      ],
+      "bounds_xyz_m": [
+        [
+          -2.933208,
+          2.829775
+        ],
+        [
+          0.021,
+          0.023
+        ],
+        [
+          -1.632012,
+          1.665079
+        ]
+      ],
+      "parts": [
+        {
+          "node": "dead_shallow_pool__surface",
+          "mesh": "dead_shallow_pool__surface",
+          "parent": "dead_shallow_pool",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 25,
+          "effect_role": "thin_water_overlay"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 25,
+      "root_node": "dead_shallow_pool",
+      "collection": "ASSET_dead_shallow_pool"
+    },
+    {
+      "id": "dead_ground_mist",
+      "label_ko": "망자의 땅 낮은 안개",
+      "group": "props",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "props/dead_ground_mist.glb",
+      "sha256": "f46abb80e3c9de42b7bcf32b750aa0475ab61029ba027d1319cb165238ec06f2",
+      "dimensions_m": [
+        11.379414,
+        1.120308,
+        3.779399
+      ],
+      "bounds_xyz_m": [
+        [
+          -6.013138,
+          5.366276
+        ],
+        [
+          0.05046,
+          1.170768
+        ],
+        [
+          -0.670449,
+          3.10895
+        ]
+      ],
+      "parts": [
+        {
+          "node": "dead_ground_mist__soft_mist_bands",
+          "mesh": "dead_ground_mist__soft_mist_bands",
+          "parent": "dead_ground_mist",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 336,
+          "effect_role": "low_translucent_scroll"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 336,
+      "root_node": "dead_ground_mist",
+      "collection": "ASSET_dead_ground_mist"
+    },
+    {
+      "id": "desert_rock_spire",
+      "label_ko": "바위 사막 풍화 암봉",
+      "group": "props",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "props/desert_rock_spire.glb",
+      "sha256": "f11760c5076c6671a903434d92dd762037f8f38111cd839e57dd9df70e91820a",
+      "dimensions_m": [
+        6.809135,
+        9.4,
+        4.713739
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.72909,
+          3.080045
+        ],
+        [
+          0.0,
+          9.4
+        ],
+        [
+          -2.456263,
+          2.257476
+        ]
+      ],
+      "parts": [
+        {
+          "node": "desert_rock_spire__stratified_spires",
+          "mesh": "desert_rock_spire__stratified_spires",
+          "parent": "desert_rock_spire",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 372
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 372,
+      "root_node": "desert_rock_spire",
+      "collection": "ASSET_desert_rock_spire"
+    },
+    {
+      "id": "desert_ruin_wall",
+      "label_ko": "바위 사막의 무너진 석벽",
+      "group": "props",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "props/desert_ruin_wall.glb",
+      "sha256": "3628cef119fd44574cecca9bf8e3c8b8d46c71c7f1dc9c0684175d481c06ce50",
+      "dimensions_m": [
+        8.836834,
+        3.545227,
+        2.710708
+      ],
+      "bounds_xyz_m": [
+        [
+          -3.964766,
+          4.872068
+        ],
+        [
+          -0.062727,
+          3.4825
+        ],
+        [
+          -1.119207,
+          1.591501
+        ]
+      ],
+      "parts": [
+        {
+          "node": "desert_ruin_wall__remaining_masonry",
+          "mesh": "desert_ruin_wall__remaining_masonry",
+          "parent": "desert_ruin_wall",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1860
+        },
+        {
+          "node": "desert_ruin_wall__rubble",
+          "mesh": "desert_ruin_wall__rubble",
+          "parent": "desert_ruin_wall",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 840
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2700,
+      "root_node": "desert_ruin_wall",
+      "collection": "ASSET_desert_ruin_wall"
+    },
+    {
+      "id": "desert_ruin_column",
+      "label_ko": "바위 사막의 부러진 기둥과 받침",
+      "group": "props",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "props/desert_ruin_column.glb",
+      "sha256": "da986f6f6da38acbc07170e239408e2252b9943779d51e2a96305cd236c31f05",
+      "dimensions_m": [
+        2.504272,
+        3.194957,
+        2.663354
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.903162,
+          1.60111
+        ],
+        [
+          -0.034101,
+          3.160856
+        ],
+        [
+          -0.865,
+          1.798354
+        ]
+      ],
+      "parts": [
+        {
+          "node": "desert_ruin_column__fractured_column",
+          "mesh": "desert_ruin_column__fractured_column",
+          "parent": "desert_ruin_column",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 188
+        },
+        {
+          "node": "desert_ruin_column__fallen_stones",
+          "mesh": "desert_ruin_column__fallen_stones",
+          "parent": "desert_ruin_column",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 392
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 580,
+      "root_node": "desert_ruin_column",
+      "collection": "ASSET_desert_ruin_column"
+    },
+    {
+      "id": "desert_ground_dust",
+      "label_ko": "바위 사막 지면 먼지",
+      "group": "props",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "props/desert_ground_dust.glb",
+      "sha256": "a17b2c4b93f5105857c7936e83435b4ad4fc9c272fe74318ef537823dd4e5a19",
+      "dimensions_m": [
+        10.114767,
+        0.717714,
+        3.410274
+      ],
+      "bounds_xyz_m": [
+        [
+          -5.344928,
+          4.769839
+        ],
+        [
+          0.003111,
+          0.720825
+        ],
+        [
+          -0.61677,
+          2.793504
+        ]
+      ],
+      "parts": [
+        {
+          "node": "desert_ground_dust__windblown_dust_bands",
+          "mesh": "desert_ground_dust__windblown_dust_bands",
+          "parent": "desert_ground_dust",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 336,
+          "effect_role": "low_translucent_scroll"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 336,
+      "root_node": "desert_ground_dust",
+      "collection": "ASSET_desert_ground_dust"
+    },
+    {
+      "id": "goblin_scimitar",
+      "label_ko": "고블린 검사 굽은 칼",
+      "group": "equipment",
+      "region": "north",
+      "origin": "hand_grip_center",
+      "file": "equipment/goblin_scimitar.glb",
+      "sha256": "b20bb7313bccc6f9aa980d453066efabb5c7c5f96282ac587ceea7fb713bf3c6",
+      "dimensions_m": [
+        0.287,
+        0.772,
+        0.076
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.082,
+          0.205
+        ],
+        [
+          -0.112,
+          0.66
+        ],
+        [
+          -0.038,
+          0.038
+        ]
+      ],
+      "parts": [
+        {
+          "node": "goblin_scimitar__grip_and_guard",
+          "mesh": "goblin_scimitar__grip_and_guard",
+          "parent": "goblin_scimitar",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 88
+        },
+        {
+          "node": "goblin_scimitar__curved_edge",
+          "mesh": "goblin_scimitar__curved_edge",
+          "parent": "goblin_scimitar",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 50
+        }
+      ],
+      "anchors": {
+        "right_grip": {
+          "node": "goblin_scimitar__anchor_right_grip",
+          "parent": "goblin_scimitar",
+          "local_position_m": [
+            0,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "triangle_count": 138,
+      "root_node": "goblin_scimitar",
+      "collection": "ASSET_goblin_scimitar",
+      "blade_length_m": 0.6,
+      "fit": "goblin right grip"
+    },
+    {
+      "id": "goblin_shortbow",
+      "label_ko": "고블린 궁수 짧은 활",
+      "group": "equipment",
+      "region": "north",
+      "origin": "hand_grip_center",
+      "file": "equipment/goblin_shortbow.glb",
+      "sha256": "4c745b932aa2414927328c9b94b68e54be8533f41eaccebeea77345c490de88f",
+      "dimensions_m": [
+        0.213194,
+        1.173505,
+        0.084
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.042,
+          0.171194
+        ],
+        [
+          -0.586401,
+          0.587104
+        ],
+        [
+          -0.042,
+          0.042
+        ]
+      ],
+      "parts": [
+        {
+          "node": "goblin_shortbow__wood_limbs",
+          "mesh": "goblin_shortbow__wood_limbs",
+          "parent": "goblin_shortbow",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 316
+        },
+        {
+          "node": "goblin_shortbow__bowstring",
+          "mesh": "goblin_shortbow__bowstring",
+          "parent": "goblin_shortbow",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 16
+        }
+      ],
+      "anchors": {
+        "left_grip": {
+          "node": "goblin_shortbow__anchor_left_grip",
+          "parent": "goblin_shortbow",
+          "local_position_m": [
+            0,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            1,
+            0
+          ]
+        },
+        "nock": {
+          "node": "goblin_shortbow__anchor_nock",
+          "parent": "goblin_shortbow",
+          "local_position_m": [
+            0.111,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "triangle_count": 332,
+      "root_node": "goblin_shortbow",
+      "collection": "ASSET_goblin_shortbow",
+      "fit": "goblin left grip"
+    },
+    {
+      "id": "goblin_quiver",
+      "label_ko": "고블린 궁수 화살통",
+      "group": "equipment",
+      "region": "north",
+      "origin": "back_mount_center",
+      "file": "equipment/goblin_quiver.glb",
+      "sha256": "f024751b4efc33289f35e26819504d1e031408109e9e7ba7af0f385698de6ce7",
+      "dimensions_m": [
+        0.248281,
+        0.804,
+        0.25211
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.120281,
+          0.128
+        ],
+        [
+          -0.22,
+          0.584
+        ],
+        [
+          -0.126055,
+          0.126055
+        ]
+      ],
+      "parts": [
+        {
+          "node": "goblin_quiver__quiver_case",
+          "mesh": "goblin_quiver__quiver_case",
+          "parent": "goblin_quiver",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 164
+        },
+        {
+          "node": "goblin_quiver__arrows",
+          "mesh": "goblin_quiver__arrows",
+          "parent": "goblin_quiver",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 160
+        }
+      ],
+      "anchors": {
+        "shoulder_mount": {
+          "node": "goblin_quiver__anchor_shoulder_mount",
+          "parent": "goblin_quiver",
+          "local_position_m": [
+            0,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "triangle_count": 324,
+      "root_node": "goblin_quiver",
+      "collection": "ASSET_goblin_quiver",
+      "fit": "goblin upper back"
+    },
+    {
+      "id": "kobold_shield",
+      "label_ko": "코볼트 방패병 방패",
+      "group": "equipment",
+      "region": "west",
+      "origin": "hand_grip_center",
+      "file": "equipment/kobold_shield.glb",
+      "sha256": "b1994def0181513743d7b9080d01d0e6b1dd8fafcc18a50ab521495f7f089b1a",
+      "dimensions_m": [
+        0.707917,
+        0.946265,
+        0.225138
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.338922,
+          0.368995
+        ],
+        [
+          -0.487538,
+          0.458727
+        ],
+        [
+          -0.020122,
+          0.205016
+        ]
+      ],
+      "parts": [
+        {
+          "node": "kobold_shield__shield_face",
+          "mesh": "kobold_shield__shield_face",
+          "parent": "kobold_shield",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 376
+        },
+        {
+          "node": "kobold_shield__grip_and_boss",
+          "mesh": "kobold_shield__grip_and_boss",
+          "parent": "kobold_shield",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 100
+        }
+      ],
+      "anchors": {
+        "left_grip": {
+          "node": "kobold_shield__anchor_left_grip",
+          "parent": "kobold_shield",
+          "local_position_m": [
+            0,
+            0,
+            0
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 476,
+      "root_node": "kobold_shield",
+      "collection": "ASSET_kobold_shield"
+    },
+    {
+      "id": "goblin_swordsman",
+      "label_ko": "고블린 검사",
+      "group": "monsters",
+      "region": "north",
+      "origin": "ground_contact_center",
+      "file": "monsters/goblin_swordsman.glb",
+      "sha256": "c0cf02e95826b55c6a3e20afb35eeaede34fae8b967bde01670464c346a81df7",
+      "dimensions_m": [
+        0.827185,
+        1.3,
+        0.416463
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.426185,
+          0.401
+        ],
+        [
+          0.0,
+          1.3
+        ],
+        [
+          -0.163463,
+          0.253
+        ]
+      ],
+      "parts": [
+        {
+          "node": "goblin_swordsman__Torso",
+          "mesh": "MON_GOBLIN_Torso",
+          "parent": "goblin_swordsman__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 384
+        },
+        {
+          "node": "goblin_swordsman__UpperArm_R",
+          "mesh": "MON_GOBLIN_UpperArm_R",
+          "parent": "goblin_swordsman__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_swordsman__Forearm_R",
+          "mesh": "MON_GOBLIN_Forearm_R",
+          "parent": "goblin_swordsman__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_swordsman__Hand_R",
+          "mesh": "MON_GOBLIN_Hand_R",
+          "parent": "goblin_swordsman__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "goblin_swordsman__Thigh_R",
+          "mesh": "MON_GOBLIN_Thigh_R",
+          "parent": "goblin_swordsman__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_swordsman__Head",
+          "mesh": "MON_GOBLIN_Head",
+          "parent": "goblin_swordsman__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 742
+        },
+        {
+          "node": "goblin_swordsman__Thigh_L",
+          "mesh": "MON_GOBLIN_Thigh_L",
+          "parent": "goblin_swordsman__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_swordsman__ShinFoot_L",
+          "mesh": "MON_GOBLIN_ShinFoot_L",
+          "parent": "goblin_swordsman__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_swordsman__UpperArm_L",
+          "mesh": "MON_GOBLIN_UpperArm_L",
+          "parent": "goblin_swordsman__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_swordsman__Forearm_L",
+          "mesh": "MON_GOBLIN_Forearm_L",
+          "parent": "goblin_swordsman__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_swordsman__Hand_L",
+          "mesh": "MON_GOBLIN_Hand_L",
+          "parent": "goblin_swordsman__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "goblin_swordsman__ShinFoot_R",
+          "mesh": "MON_GOBLIN_ShinFoot_R",
+          "parent": "goblin_swordsman__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_swordsman__goblin_scimitar__grip_and_guard",
+          "mesh": "goblin_scimitar__grip_and_guard",
+          "parent": "goblin_swordsman__anchor_right_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 88
+        },
+        {
+          "node": "goblin_swordsman__goblin_scimitar__curved_edge",
+          "mesh": "goblin_scimitar__curved_edge",
+          "parent": "goblin_swordsman__anchor_right_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 50
+        }
+      ],
+      "anchors": {
+        "right_grip": {
+          "node": "goblin_swordsman__anchor_right_grip",
+          "parent": "goblin_swordsman__joint_Hand_R",
+          "local_position_m": [
+            0,
+            -0.028,
+            0.037
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 2196,
+      "root_node": "goblin_swordsman",
+      "collection": "ASSET_goblin_swordsman",
+      "source_model": "../../combat_lowpoly/v001/monsters/goblin.glb",
+      "visual_source": "웹툰 10·11화 및 소설 13화",
+      "motion_profile": "goblin_swordsman",
+      "gear_ids": [
+        "goblin_scimitar"
+      ],
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "goblin_swordsman__joint_Head",
+            "goblin_swordsman__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "goblin_swordsman__joint_Forearm_L",
+            "goblin_swordsman__joint_Forearm_R",
+            "goblin_swordsman__joint_Head",
+            "goblin_swordsman__joint_ShinFoot_L",
+            "goblin_swordsman__joint_ShinFoot_R",
+            "goblin_swordsman__joint_Thigh_L",
+            "goblin_swordsman__joint_Thigh_R",
+            "goblin_swordsman__joint_Torso",
+            "goblin_swordsman__joint_UpperArm_L",
+            "goblin_swordsman__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "goblin_swordsman__joint_Forearm_R",
+            "goblin_swordsman__joint_Head",
+            "goblin_swordsman__joint_Torso",
+            "goblin_swordsman__joint_UpperArm_L",
+            "goblin_swordsman__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "goblin_archer",
+      "label_ko": "고블린 궁수",
+      "group": "monsters",
+      "region": "north",
+      "origin": "ground_contact_center",
+      "file": "monsters/goblin_archer.glb",
+      "sha256": "05c6451ac5101bf7bdc936ba7651bfd8c6729f2897c47970dc12558530d419b2",
+      "dimensions_m": [
+        0.920994,
+        1.324221,
+        0.602932
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.401,
+          0.519994
+        ],
+        [
+          -0.007241,
+          1.31698
+        ],
+        [
+          -0.296027,
+          0.306905
+        ]
+      ],
+      "parts": [
+        {
+          "node": "goblin_archer__Torso",
+          "mesh": "MON_GOBLIN_Torso",
+          "parent": "goblin_archer__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 384
+        },
+        {
+          "node": "goblin_archer__Head",
+          "mesh": "MON_GOBLIN_Head",
+          "parent": "goblin_archer__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 742
+        },
+        {
+          "node": "goblin_archer__UpperArm_L",
+          "mesh": "MON_GOBLIN_UpperArm_L",
+          "parent": "goblin_archer__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_archer__Thigh_R",
+          "mesh": "MON_GOBLIN_Thigh_R",
+          "parent": "goblin_archer__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_archer__ShinFoot_R",
+          "mesh": "MON_GOBLIN_ShinFoot_R",
+          "parent": "goblin_archer__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_archer__Forearm_L",
+          "mesh": "MON_GOBLIN_Forearm_L",
+          "parent": "goblin_archer__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_archer__UpperArm_R",
+          "mesh": "MON_GOBLIN_UpperArm_R",
+          "parent": "goblin_archer__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_archer__Hand_L",
+          "mesh": "MON_GOBLIN_Hand_L",
+          "parent": "goblin_archer__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "goblin_archer__Thigh_L",
+          "mesh": "MON_GOBLIN_Thigh_L",
+          "parent": "goblin_archer__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "goblin_archer__ShinFoot_L",
+          "mesh": "MON_GOBLIN_ShinFoot_L",
+          "parent": "goblin_archer__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_archer__Forearm_R",
+          "mesh": "MON_GOBLIN_Forearm_R",
+          "parent": "goblin_archer__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "goblin_archer__Hand_R",
+          "mesh": "MON_GOBLIN_Hand_R",
+          "parent": "goblin_archer__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "goblin_archer__goblin_shortbow__wood_limbs",
+          "mesh": "goblin_shortbow__wood_limbs",
+          "parent": "goblin_archer__anchor_left_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 316
+        },
+        {
+          "node": "goblin_archer__goblin_shortbow__bowstring",
+          "mesh": "goblin_shortbow__bowstring",
+          "parent": "goblin_archer__anchor_left_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 16
+        },
+        {
+          "node": "goblin_archer__goblin_quiver__quiver_case",
+          "mesh": "goblin_quiver__quiver_case",
+          "parent": "goblin_archer__anchor_upper_back",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 164
+        },
+        {
+          "node": "goblin_archer__goblin_quiver__arrows",
+          "mesh": "goblin_quiver__arrows",
+          "parent": "goblin_archer__anchor_upper_back",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 160
+        }
+      ],
+      "anchors": {
+        "left_grip": {
+          "node": "goblin_archer__anchor_left_grip",
+          "parent": "goblin_archer__joint_Hand_L",
+          "local_position_m": [
+            0,
+            -0.015,
+            0.045
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "upper_back": {
+          "node": "goblin_archer__anchor_upper_back",
+          "parent": "goblin_archer__joint_Torso",
+          "local_position_m": [
+            -0.04,
+            0.13,
+            -0.175
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 2714,
+      "root_node": "goblin_archer",
+      "collection": "ASSET_goblin_archer",
+      "source_model": "../../combat_lowpoly/v001/monsters/goblin.glb",
+      "visual_source": "웹툰 10·11화 및 소설 13화",
+      "motion_profile": "goblin_archer",
+      "gear_ids": [
+        "goblin_shortbow",
+        "goblin_quiver"
+      ],
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "goblin_archer__joint_Head",
+            "goblin_archer__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "goblin_archer__joint_Forearm_L",
+            "goblin_archer__joint_Forearm_R",
+            "goblin_archer__joint_Head",
+            "goblin_archer__joint_ShinFoot_L",
+            "goblin_archer__joint_ShinFoot_R",
+            "goblin_archer__joint_Thigh_L",
+            "goblin_archer__joint_Thigh_R",
+            "goblin_archer__joint_Torso",
+            "goblin_archer__joint_UpperArm_L",
+            "goblin_archer__joint_UpperArm_R"
+          ]
+        },
+        "DrawAndRelease": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "goblin_archer__joint_Forearm_L",
+            "goblin_archer__joint_Forearm_R",
+            "goblin_archer__joint_Head",
+            "goblin_archer__joint_Torso",
+            "goblin_archer__joint_UpperArm_L",
+            "goblin_archer__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "giant_blade_wolf",
+      "label_ko": "거대칼날늑대",
+      "group": "monsters",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "monsters/giant_blade_wolf.glb",
+      "sha256": "4135832d899e2fe17c150be14b225eb6077b0e35b65114128390abe35044c5be",
+      "dimensions_m": [
+        1.0904,
+        2.4585,
+        3.702842
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.5452,
+          0.5452
+        ],
+        [
+          -0.0,
+          2.4585
+        ],
+        [
+          -1.895362,
+          1.80748
+        ]
+      ],
+      "parts": [
+        {
+          "node": "giant_blade_wolf__Torso",
+          "mesh": "MON_BLADE_WOLF_Torso",
+          "parent": "giant_blade_wolf__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 116
+        },
+        {
+          "node": "giant_blade_wolf__RearLeg_L",
+          "mesh": "MON_BLADE_WOLF_RearLeg_L",
+          "parent": "giant_blade_wolf__joint_RearLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "giant_blade_wolf__FrontLeg_R",
+          "mesh": "MON_BLADE_WOLF_FrontLeg_R",
+          "parent": "giant_blade_wolf__joint_FrontLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "giant_blade_wolf__FrontPaw_R",
+          "mesh": "MON_BLADE_WOLF_FrontPaw_R",
+          "parent": "giant_blade_wolf__joint_FrontPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 288
+        },
+        {
+          "node": "giant_blade_wolf__Head",
+          "mesh": "MON_BLADE_WOLF_Head",
+          "parent": "giant_blade_wolf__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 618
+        },
+        {
+          "node": "giant_blade_wolf__RearLeg_R",
+          "mesh": "MON_BLADE_WOLF_RearLeg_R",
+          "parent": "giant_blade_wolf__joint_RearLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "giant_blade_wolf__RearPaw_R",
+          "mesh": "MON_BLADE_WOLF_RearPaw_R",
+          "parent": "giant_blade_wolf__joint_RearPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 288
+        },
+        {
+          "node": "giant_blade_wolf__DorsalBlades",
+          "mesh": "MON_BLADE_WOLF_DorsalBlades",
+          "parent": "giant_blade_wolf__joint_DorsalBlades",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 24
+        },
+        {
+          "node": "giant_blade_wolf__RearPaw_L",
+          "mesh": "MON_BLADE_WOLF_RearPaw_L",
+          "parent": "giant_blade_wolf__joint_RearPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 288
+        },
+        {
+          "node": "giant_blade_wolf__FrontLeg_L",
+          "mesh": "MON_BLADE_WOLF_FrontLeg_L",
+          "parent": "giant_blade_wolf__joint_FrontLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "giant_blade_wolf__Mane",
+          "mesh": "MON_BLADE_WOLF_Mane",
+          "parent": "giant_blade_wolf__joint_Mane",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 116
+        },
+        {
+          "node": "giant_blade_wolf__FrontPaw_L",
+          "mesh": "MON_BLADE_WOLF_FrontPaw_L",
+          "parent": "giant_blade_wolf__joint_FrontPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 288
+        },
+        {
+          "node": "giant_blade_wolf__Jaw",
+          "mesh": "MON_BLADE_WOLF_Jaw",
+          "parent": "giant_blade_wolf__joint_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "giant_blade_wolf__Tail",
+          "mesh": "MON_BLADE_WOLF_Tail",
+          "parent": "giant_blade_wolf__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 86
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2428,
+      "root_node": "giant_blade_wolf",
+      "collection": "ASSET_giant_blade_wolf",
+      "source_model": "../../combat_lowpoly/v001/monsters/blade_wolf.glb",
+      "visual_source": "소설 50화 · 크기와 몸통 비율은 시각 모델 기준",
+      "motion_profile": "quadruped",
+      "visual_size_factor": 1.46,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "giant_blade_wolf__joint_Head",
+            "giant_blade_wolf__joint_Jaw",
+            "giant_blade_wolf__joint_Tail",
+            "giant_blade_wolf__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "giant_blade_wolf__joint_FrontLeg_L",
+            "giant_blade_wolf__joint_FrontLeg_R",
+            "giant_blade_wolf__joint_FrontPaw_L",
+            "giant_blade_wolf__joint_FrontPaw_R",
+            "giant_blade_wolf__joint_Head",
+            "giant_blade_wolf__joint_RearLeg_L",
+            "giant_blade_wolf__joint_RearLeg_R",
+            "giant_blade_wolf__joint_RearPaw_L",
+            "giant_blade_wolf__joint_RearPaw_R",
+            "giant_blade_wolf__joint_Tail",
+            "giant_blade_wolf__joint_Torso"
+          ]
+        },
+        "Bite": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "giant_blade_wolf__joint_FrontLeg_L",
+            "giant_blade_wolf__joint_FrontLeg_R",
+            "giant_blade_wolf__joint_Head",
+            "giant_blade_wolf__joint_Jaw",
+            "giant_blade_wolf__joint_Torso"
+          ]
+        }
+      }
+    },
+    {
+      "id": "corrupted_gnome",
+      "label_ko": "타락한 노움",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/corrupted_gnome.glb",
+      "sha256": "87e0de41e9323841beae5b5b6e3d821f0b10aede967e5353a3718703da47b536",
+      "dimensions_m": [
+        0.948,
+        1.398764,
+        0.453538
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.474,
+          0.474
+        ],
+        [
+          0.0,
+          1.398764
+        ],
+        [
+          -0.210038,
+          0.2435
+        ]
+      ],
+      "parts": [
+        {
+          "node": "corrupted_gnome__Torso",
+          "mesh": "corrupted_gnome__Torso",
+          "parent": "corrupted_gnome__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 272
+        },
+        {
+          "node": "corrupted_gnome__Head",
+          "mesh": "corrupted_gnome__Head",
+          "parent": "corrupted_gnome__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 704
+        },
+        {
+          "node": "corrupted_gnome__UpperArm_R",
+          "mesh": "corrupted_gnome__UpperArm_R",
+          "parent": "corrupted_gnome__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__Forearm_R",
+          "mesh": "corrupted_gnome__Forearm_R",
+          "parent": "corrupted_gnome__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__Hand_R",
+          "mesh": "corrupted_gnome__Hand_R",
+          "parent": "corrupted_gnome__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 208
+        },
+        {
+          "node": "corrupted_gnome__UpperArm_L",
+          "mesh": "corrupted_gnome__UpperArm_L",
+          "parent": "corrupted_gnome__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__Forearm_L",
+          "mesh": "corrupted_gnome__Forearm_L",
+          "parent": "corrupted_gnome__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__Thigh_L",
+          "mesh": "corrupted_gnome__Thigh_L",
+          "parent": "corrupted_gnome__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__ShinFoot_L",
+          "mesh": "corrupted_gnome__ShinFoot_L",
+          "parent": "corrupted_gnome__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "corrupted_gnome__Hand_L",
+          "mesh": "corrupted_gnome__Hand_L",
+          "parent": "corrupted_gnome__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 208
+        },
+        {
+          "node": "corrupted_gnome__Thigh_R",
+          "mesh": "corrupted_gnome__Thigh_R",
+          "parent": "corrupted_gnome__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        },
+        {
+          "node": "corrupted_gnome__ShinFoot_R",
+          "mesh": "corrupted_gnome__ShinFoot_R",
+          "parent": "corrupted_gnome__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 120
+        },
+        {
+          "node": "corrupted_gnome__fault_shards",
+          "mesh": "corrupted_gnome__fault_shards",
+          "parent": "corrupted_gnome__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 128
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2120,
+      "root_node": "corrupted_gnome",
+      "collection": "ASSET_corrupted_gnome",
+      "source_model": "../../combat_lowpoly/v001/monsters/gnome.glb",
+      "visual_source": "소설 89화 출현 확인 · 타락 외관은 게임용",
+      "motion_profile": "humanoid",
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "corrupted_gnome__joint_Head",
+            "corrupted_gnome__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "corrupted_gnome__joint_Forearm_L",
+            "corrupted_gnome__joint_Forearm_R",
+            "corrupted_gnome__joint_Head",
+            "corrupted_gnome__joint_ShinFoot_L",
+            "corrupted_gnome__joint_ShinFoot_R",
+            "corrupted_gnome__joint_Thigh_L",
+            "corrupted_gnome__joint_Thigh_R",
+            "corrupted_gnome__joint_Torso",
+            "corrupted_gnome__joint_UpperArm_L",
+            "corrupted_gnome__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "corrupted_gnome__joint_Forearm_R",
+            "corrupted_gnome__joint_Head",
+            "corrupted_gnome__joint_Torso",
+            "corrupted_gnome__joint_UpperArm_L",
+            "corrupted_gnome__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "werewolf",
+      "label_ko": "웨어울프",
+      "group": "monsters",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "monsters/werewolf.glb",
+      "sha256": "61b9cb2629eed43bda2fe0ccd6e7ec96f20483753acef96f8ee7d314a12e1734",
+      "dimensions_m": [
+        1.439836,
+        2.536955,
+        0.773165
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.708657,
+          0.731179
+        ],
+        [
+          0.0,
+          2.536955
+        ],
+        [
+          -0.294583,
+          0.478582
+        ]
+      ],
+      "parts": [
+        {
+          "node": "werewolf__chest_and_hips",
+          "mesh": "werewolf__chest_and_hips",
+          "parent": "werewolf__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 182
+        },
+        {
+          "node": "werewolf__head",
+          "mesh": "werewolf__head",
+          "parent": "werewolf__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 584
+        },
+        {
+          "node": "werewolf__upper_arm_L",
+          "mesh": "werewolf__upper_arm_L",
+          "parent": "werewolf__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "werewolf__forearm_L",
+          "mesh": "werewolf__forearm_L",
+          "parent": "werewolf__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "werewolf__hand_L",
+          "mesh": "werewolf__hand_L",
+          "parent": "werewolf__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "werewolf__upper_leg_L",
+          "mesh": "werewolf__upper_leg_L",
+          "parent": "werewolf__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "werewolf__shin_and_foot_L",
+          "mesh": "werewolf__shin_and_foot_L",
+          "parent": "werewolf__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "werewolf__upper_arm_R",
+          "mesh": "werewolf__upper_arm_R",
+          "parent": "werewolf__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "werewolf__forearm_R",
+          "mesh": "werewolf__forearm_R",
+          "parent": "werewolf__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "werewolf__hand_R",
+          "mesh": "werewolf__hand_R",
+          "parent": "werewolf__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "werewolf__upper_leg_R",
+          "mesh": "werewolf__upper_leg_R",
+          "parent": "werewolf__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "werewolf__shin_and_foot_R",
+          "mesh": "werewolf__shin_and_foot_R",
+          "parent": "werewolf__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2102,
+      "root_node": "werewolf",
+      "collection": "ASSET_werewolf",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 2.48,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "werewolf__joint_Head",
+            "werewolf__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "werewolf__joint_Forearm_L",
+            "werewolf__joint_Forearm_R",
+            "werewolf__joint_Head",
+            "werewolf__joint_ShinFoot_L",
+            "werewolf__joint_ShinFoot_R",
+            "werewolf__joint_Thigh_L",
+            "werewolf__joint_Thigh_R",
+            "werewolf__joint_Torso",
+            "werewolf__joint_UpperArm_L",
+            "werewolf__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "werewolf__joint_Forearm_R",
+            "werewolf__joint_Head",
+            "werewolf__joint_Torso",
+            "werewolf__joint_UpperArm_L",
+            "werewolf__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "skeleton",
+      "label_ko": "스켈레톤",
+      "group": "monsters",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "monsters/skeleton.glb",
+      "sha256": "4736f83ce061f477cc62b2ebad42303cbd35578c3a53bf5b8b17dfd4b8625c04",
+      "dimensions_m": [
+        0.792484,
+        1.868414,
+        0.488739
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.394216,
+          0.398268
+        ],
+        [
+          -0.0,
+          1.868414
+        ],
+        [
+          -0.144102,
+          0.344637
+        ]
+      ],
+      "parts": [
+        {
+          "node": "skeleton__chest_and_hips",
+          "mesh": "skeleton__chest_and_hips",
+          "parent": "skeleton__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 810
+        },
+        {
+          "node": "skeleton__head",
+          "mesh": "skeleton__head",
+          "parent": "skeleton__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 674
+        },
+        {
+          "node": "skeleton__upper_arm_L",
+          "mesh": "skeleton__upper_arm_L",
+          "parent": "skeleton__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "skeleton__forearm_L",
+          "mesh": "skeleton__forearm_L",
+          "parent": "skeleton__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "skeleton__hand_L",
+          "mesh": "skeleton__hand_L",
+          "parent": "skeleton__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "skeleton__upper_leg_L",
+          "mesh": "skeleton__upper_leg_L",
+          "parent": "skeleton__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "skeleton__shin_and_foot_L",
+          "mesh": "skeleton__shin_and_foot_L",
+          "parent": "skeleton__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "skeleton__upper_arm_R",
+          "mesh": "skeleton__upper_arm_R",
+          "parent": "skeleton__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "skeleton__forearm_R",
+          "mesh": "skeleton__forearm_R",
+          "parent": "skeleton__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "skeleton__hand_R",
+          "mesh": "skeleton__hand_R",
+          "parent": "skeleton__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "skeleton__upper_leg_R",
+          "mesh": "skeleton__upper_leg_R",
+          "parent": "skeleton__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "skeleton__shin_and_foot_R",
+          "mesh": "skeleton__shin_and_foot_R",
+          "parent": "skeleton__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2820,
+      "root_node": "skeleton",
+      "collection": "ASSET_skeleton",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 1.86,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "skeleton__joint_Head",
+            "skeleton__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "skeleton__joint_Forearm_L",
+            "skeleton__joint_Forearm_R",
+            "skeleton__joint_Head",
+            "skeleton__joint_ShinFoot_L",
+            "skeleton__joint_ShinFoot_R",
+            "skeleton__joint_Thigh_L",
+            "skeleton__joint_Thigh_R",
+            "skeleton__joint_Torso",
+            "skeleton__joint_UpperArm_L",
+            "skeleton__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "skeleton__joint_Forearm_R",
+            "skeleton__joint_Head",
+            "skeleton__joint_Torso",
+            "skeleton__joint_UpperArm_L",
+            "skeleton__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "deathfiend",
+      "label_ko": "데스핀드",
+      "group": "monsters",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "monsters/deathfiend.glb",
+      "sha256": "ea2447114d7a20de6cda013f10ae275fa942a2ac884c9e41fdc36b5bfd9b4e31",
+      "dimensions_m": [
+        2.618157,
+        3.138953,
+        1.26631
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.290657,
+          1.3275
+        ],
+        [
+          -0.0,
+          3.138953
+        ],
+        [
+          -0.555569,
+          0.710741
+        ]
+      ],
+      "parts": [
+        {
+          "node": "deathfiend__chest_and_hips",
+          "mesh": "deathfiend__chest_and_hips",
+          "parent": "deathfiend__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 212
+        },
+        {
+          "node": "deathfiend__head",
+          "mesh": "deathfiend__head",
+          "parent": "deathfiend__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 872
+        },
+        {
+          "node": "deathfiend__upper_arm_L",
+          "mesh": "deathfiend__upper_arm_L",
+          "parent": "deathfiend__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 282
+        },
+        {
+          "node": "deathfiend__forearm_L",
+          "mesh": "deathfiend__forearm_L",
+          "parent": "deathfiend__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "deathfiend__hand_L",
+          "mesh": "deathfiend__hand_L",
+          "parent": "deathfiend__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "deathfiend__upper_leg_L",
+          "mesh": "deathfiend__upper_leg_L",
+          "parent": "deathfiend__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "deathfiend__shin_and_foot_L",
+          "mesh": "deathfiend__shin_and_foot_L",
+          "parent": "deathfiend__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "deathfiend__upper_arm_R",
+          "mesh": "deathfiend__upper_arm_R",
+          "parent": "deathfiend__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 282
+        },
+        {
+          "node": "deathfiend__forearm_R",
+          "mesh": "deathfiend__forearm_R",
+          "parent": "deathfiend__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "deathfiend__hand_R",
+          "mesh": "deathfiend__hand_R",
+          "parent": "deathfiend__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "deathfiend__upper_leg_R",
+          "mesh": "deathfiend__upper_leg_R",
+          "parent": "deathfiend__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "deathfiend__shin_and_foot_R",
+          "mesh": "deathfiend__shin_and_foot_R",
+          "parent": "deathfiend__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "deathfiend__fused_bone_flesh_shield",
+          "mesh": "deathfiend__fused_bone_flesh_shield",
+          "parent": "deathfiend__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 420
+        },
+        {
+          "node": "deathfiend__fused_sinew_blade",
+          "mesh": "deathfiend__fused_sinew_blade",
+          "parent": "deathfiend__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "anchors": {
+        "shield_front": {
+          "node": "deathfiend__anchor_shield_front",
+          "parent": "deathfiend__joint_Forearm_L",
+          "local_position_m": [
+            0,
+            0.18,
+            0.4
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        },
+        "blade_tip": {
+          "node": "deathfiend__anchor_blade_tip",
+          "parent": "deathfiend__joint_Forearm_R",
+          "local_position_m": [
+            -0.07,
+            -1.27,
+            0.19
+          ],
+          "axis_xyz": [
+            0,
+            -1,
+            0
+          ]
+        }
+      },
+      "triangle_count": 3212,
+      "root_node": "deathfiend",
+      "collection": "ASSET_deathfiend",
+      "motion_profile": "heavy_organic",
+      "model_height_reference_m": 3.22,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "deathfiend__joint_Head",
+            "deathfiend__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "deathfiend__joint_Forearm_L",
+            "deathfiend__joint_Forearm_R",
+            "deathfiend__joint_Head",
+            "deathfiend__joint_ShinFoot_L",
+            "deathfiend__joint_ShinFoot_R",
+            "deathfiend__joint_Thigh_L",
+            "deathfiend__joint_Thigh_R",
+            "deathfiend__joint_Torso",
+            "deathfiend__joint_UpperArm_L",
+            "deathfiend__joint_UpperArm_R"
+          ]
+        },
+        "ShieldSlash": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "deathfiend__joint_Forearm_R",
+            "deathfiend__joint_Head",
+            "deathfiend__joint_Torso",
+            "deathfiend__joint_UpperArm_L",
+            "deathfiend__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "kobold",
+      "label_ko": "코볼트",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/kobold.glb",
+      "sha256": "e12e6fbbe7a139c3e0365585f9ad4543e757cbd0eba5845705e948ee5d8fa9c1",
+      "dimensions_m": [
+        0.765866,
+        1.329916,
+        0.799059
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.376941,
+          0.388925
+        ],
+        [
+          0.0,
+          1.329916
+        ],
+        [
+          -0.548189,
+          0.25087
+        ]
+      ],
+      "parts": [
+        {
+          "node": "kobold__chest_and_hips",
+          "mesh": "kobold__chest_and_hips",
+          "parent": "kobold__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 144
+        },
+        {
+          "node": "kobold__head",
+          "mesh": "kobold__head",
+          "parent": "kobold__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 584
+        },
+        {
+          "node": "kobold__upper_arm_L",
+          "mesh": "kobold__upper_arm_L",
+          "parent": "kobold__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold__forearm_L",
+          "mesh": "kobold__forearm_L",
+          "parent": "kobold__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold__hand_L",
+          "mesh": "kobold__hand_L",
+          "parent": "kobold__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "kobold__upper_leg_L",
+          "mesh": "kobold__upper_leg_L",
+          "parent": "kobold__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "kobold__shin_and_foot_L",
+          "mesh": "kobold__shin_and_foot_L",
+          "parent": "kobold__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "kobold__upper_arm_R",
+          "mesh": "kobold__upper_arm_R",
+          "parent": "kobold__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold__forearm_R",
+          "mesh": "kobold__forearm_R",
+          "parent": "kobold__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold__hand_R",
+          "mesh": "kobold__hand_R",
+          "parent": "kobold__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "kobold__upper_leg_R",
+          "mesh": "kobold__upper_leg_R",
+          "parent": "kobold__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "kobold__shin_and_foot_R",
+          "mesh": "kobold__shin_and_foot_R",
+          "parent": "kobold__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "kobold__tail",
+          "mesh": "kobold__tail",
+          "parent": "kobold__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2108,
+      "root_node": "kobold",
+      "collection": "ASSET_kobold",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 1.3,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "kobold__joint_Head",
+            "kobold__joint_Tail",
+            "kobold__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "kobold__joint_Forearm_L",
+            "kobold__joint_Forearm_R",
+            "kobold__joint_Head",
+            "kobold__joint_ShinFoot_L",
+            "kobold__joint_ShinFoot_R",
+            "kobold__joint_Thigh_L",
+            "kobold__joint_Thigh_R",
+            "kobold__joint_Torso",
+            "kobold__joint_UpperArm_L",
+            "kobold__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "kobold__joint_Forearm_R",
+            "kobold__joint_Head",
+            "kobold__joint_Torso",
+            "kobold__joint_UpperArm_L",
+            "kobold__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "kobold_shieldbearer",
+      "label_ko": "코볼트 방패병",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/kobold_shieldbearer.glb",
+      "sha256": "f8d4c3bb321448ffc9fd77992ecc220d854eaa40bad0f8ed21e4dc8fbdddb9ce",
+      "dimensions_m": [
+        1.044171,
+        1.329916,
+        1.03123
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.376941,
+          0.66723
+        ],
+        [
+          0.0,
+          1.329916
+        ],
+        [
+          -0.548189,
+          0.483041
+        ]
+      ],
+      "parts": [
+        {
+          "node": "kobold_shieldbearer__chest_and_hips",
+          "mesh": "kobold_shieldbearer__chest_and_hips",
+          "parent": "kobold_shieldbearer__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 144
+        },
+        {
+          "node": "kobold_shieldbearer__head",
+          "mesh": "kobold_shieldbearer__head",
+          "parent": "kobold_shieldbearer__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 584
+        },
+        {
+          "node": "kobold_shieldbearer__upper_arm_L",
+          "mesh": "kobold_shieldbearer__upper_arm_L",
+          "parent": "kobold_shieldbearer__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold_shieldbearer__forearm_L",
+          "mesh": "kobold_shieldbearer__forearm_L",
+          "parent": "kobold_shieldbearer__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold_shieldbearer__hand_L",
+          "mesh": "kobold_shieldbearer__hand_L",
+          "parent": "kobold_shieldbearer__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "kobold_shieldbearer__upper_leg_L",
+          "mesh": "kobold_shieldbearer__upper_leg_L",
+          "parent": "kobold_shieldbearer__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "kobold_shieldbearer__shin_and_foot_L",
+          "mesh": "kobold_shieldbearer__shin_and_foot_L",
+          "parent": "kobold_shieldbearer__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "kobold_shieldbearer__upper_arm_R",
+          "mesh": "kobold_shieldbearer__upper_arm_R",
+          "parent": "kobold_shieldbearer__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold_shieldbearer__forearm_R",
+          "mesh": "kobold_shieldbearer__forearm_R",
+          "parent": "kobold_shieldbearer__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "kobold_shieldbearer__hand_R",
+          "mesh": "kobold_shieldbearer__hand_R",
+          "parent": "kobold_shieldbearer__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 136
+        },
+        {
+          "node": "kobold_shieldbearer__upper_leg_R",
+          "mesh": "kobold_shieldbearer__upper_leg_R",
+          "parent": "kobold_shieldbearer__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "kobold_shieldbearer__shin_and_foot_R",
+          "mesh": "kobold_shieldbearer__shin_and_foot_R",
+          "parent": "kobold_shieldbearer__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "kobold_shieldbearer__tail",
+          "mesh": "kobold_shieldbearer__tail",
+          "parent": "kobold_shieldbearer__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "kobold_shieldbearer__kobold_shield__shield_face",
+          "mesh": "kobold_shield__shield_face",
+          "parent": "kobold_shieldbearer__anchor_left_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 376
+        },
+        {
+          "node": "kobold_shieldbearer__kobold_shield__grip_and_boss",
+          "mesh": "kobold_shield__grip_and_boss",
+          "parent": "kobold_shieldbearer__anchor_left_grip",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 100
+        }
+      ],
+      "anchors": {
+        "left_grip": {
+          "node": "kobold_shieldbearer__anchor_left_grip",
+          "parent": "kobold_shieldbearer__joint_Hand_L",
+          "local_position_m": [
+            0.018,
+            0,
+            0.054
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 2584,
+      "root_node": "kobold_shieldbearer",
+      "collection": "ASSET_kobold_shieldbearer",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 1.3,
+      "gear_ids": [
+        "kobold_shield"
+      ],
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "kobold_shieldbearer__joint_Head",
+            "kobold_shieldbearer__joint_Tail",
+            "kobold_shieldbearer__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "kobold_shieldbearer__joint_Forearm_L",
+            "kobold_shieldbearer__joint_Forearm_R",
+            "kobold_shieldbearer__joint_Head",
+            "kobold_shieldbearer__joint_ShinFoot_L",
+            "kobold_shieldbearer__joint_ShinFoot_R",
+            "kobold_shieldbearer__joint_Thigh_L",
+            "kobold_shieldbearer__joint_Thigh_R",
+            "kobold_shieldbearer__joint_Torso",
+            "kobold_shieldbearer__joint_UpperArm_L",
+            "kobold_shieldbearer__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "kobold_shieldbearer__joint_Forearm_R",
+            "kobold_shieldbearer__joint_Head",
+            "kobold_shieldbearer__joint_Torso",
+            "kobold_shieldbearer__joint_UpperArm_L",
+            "kobold_shieldbearer__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stone_golem",
+      "label_ko": "스톤골렘",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/stone_golem.glb",
+      "sha256": "96b1bb2fa7f3750338b187562967e6993dff0bb9690d89640b4331bb6d93c3e7",
+      "dimensions_m": [
+        2.301785,
+        2.639633,
+        0.996868
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.132837,
+          1.168948
+        ],
+        [
+          0.0,
+          2.639633
+        ],
+        [
+          -0.465667,
+          0.531201
+        ]
+      ],
+      "parts": [
+        {
+          "node": "stone_golem__chest_and_hips",
+          "mesh": "stone_golem__chest_and_hips",
+          "parent": "stone_golem__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 324
+        },
+        {
+          "node": "stone_golem__head",
+          "mesh": "stone_golem__head",
+          "parent": "stone_golem__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 196
+        },
+        {
+          "node": "stone_golem__upper_arm_L",
+          "mesh": "stone_golem__upper_arm_L",
+          "parent": "stone_golem__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "stone_golem__forearm_L",
+          "mesh": "stone_golem__forearm_L",
+          "parent": "stone_golem__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "stone_golem__hand_L",
+          "mesh": "stone_golem__hand_L",
+          "parent": "stone_golem__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "stone_golem__upper_leg_L",
+          "mesh": "stone_golem__upper_leg_L",
+          "parent": "stone_golem__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "stone_golem__shin_and_foot_L",
+          "mesh": "stone_golem__shin_and_foot_L",
+          "parent": "stone_golem__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "stone_golem__upper_arm_R",
+          "mesh": "stone_golem__upper_arm_R",
+          "parent": "stone_golem__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "stone_golem__forearm_R",
+          "mesh": "stone_golem__forearm_R",
+          "parent": "stone_golem__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "stone_golem__hand_R",
+          "mesh": "stone_golem__hand_R",
+          "parent": "stone_golem__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "stone_golem__upper_leg_R",
+          "mesh": "stone_golem__upper_leg_R",
+          "parent": "stone_golem__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "stone_golem__shin_and_foot_R",
+          "mesh": "stone_golem__shin_and_foot_R",
+          "parent": "stone_golem__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1736,
+      "root_node": "stone_golem",
+      "collection": "ASSET_stone_golem",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 2.71,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "stone_golem__joint_Head",
+            "stone_golem__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "stone_golem__joint_Forearm_L",
+            "stone_golem__joint_Forearm_R",
+            "stone_golem__joint_Head",
+            "stone_golem__joint_ShinFoot_L",
+            "stone_golem__joint_ShinFoot_R",
+            "stone_golem__joint_Thigh_L",
+            "stone_golem__joint_Thigh_R",
+            "stone_golem__joint_Torso",
+            "stone_golem__joint_UpperArm_L",
+            "stone_golem__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "stone_golem__joint_Forearm_R",
+            "stone_golem__joint_Head",
+            "stone_golem__joint_Torso",
+            "stone_golem__joint_UpperArm_L",
+            "stone_golem__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "megalith",
+      "label_ko": "거석병",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/megalith.glb",
+      "sha256": "dd3199de7698d60c663bf5bbaa480a7721bbf37a02d93652679c493a9023204c",
+      "dimensions_m": [
+        3.138854,
+        3.613667,
+        1.34982
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.544834,
+          1.59402
+        ],
+        [
+          0.0,
+          3.613667
+        ],
+        [
+          -0.6375,
+          0.71232
+        ]
+      ],
+      "parts": [
+        {
+          "node": "megalith__chest_and_hips",
+          "mesh": "megalith__chest_and_hips",
+          "parent": "megalith__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 496
+        },
+        {
+          "node": "megalith__head",
+          "mesh": "megalith__head",
+          "parent": "megalith__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 196
+        },
+        {
+          "node": "megalith__upper_arm_L",
+          "mesh": "megalith__upper_arm_L",
+          "parent": "megalith__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "megalith__forearm_L",
+          "mesh": "megalith__forearm_L",
+          "parent": "megalith__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "megalith__hand_L",
+          "mesh": "megalith__hand_L",
+          "parent": "megalith__joint_Hand_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "megalith__upper_leg_L",
+          "mesh": "megalith__upper_leg_L",
+          "parent": "megalith__joint_Thigh_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "megalith__shin_and_foot_L",
+          "mesh": "megalith__shin_and_foot_L",
+          "parent": "megalith__joint_ShinFoot_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        },
+        {
+          "node": "megalith__upper_arm_R",
+          "mesh": "megalith__upper_arm_R",
+          "parent": "megalith__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "megalith__forearm_R",
+          "mesh": "megalith__forearm_R",
+          "parent": "megalith__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 126
+        },
+        {
+          "node": "megalith__hand_R",
+          "mesh": "megalith__hand_R",
+          "parent": "megalith__joint_Hand_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 76
+        },
+        {
+          "node": "megalith__upper_leg_R",
+          "mesh": "megalith__upper_leg_R",
+          "parent": "megalith__joint_Thigh_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 110
+        },
+        {
+          "node": "megalith__shin_and_foot_R",
+          "mesh": "megalith__shin_and_foot_R",
+          "parent": "megalith__joint_ShinFoot_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 170
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1908,
+      "root_node": "megalith",
+      "collection": "ASSET_megalith",
+      "motion_profile": "humanoid",
+      "model_height_reference_m": 3.71,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "megalith__joint_Head",
+            "megalith__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "megalith__joint_Forearm_L",
+            "megalith__joint_Forearm_R",
+            "megalith__joint_Head",
+            "megalith__joint_ShinFoot_L",
+            "megalith__joint_ShinFoot_R",
+            "megalith__joint_Thigh_L",
+            "megalith__joint_Thigh_R",
+            "megalith__joint_Torso",
+            "megalith__joint_UpperArm_L",
+            "megalith__joint_UpperArm_R"
+          ]
+        },
+        "Strike": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "megalith__joint_Forearm_R",
+            "megalith__joint_Head",
+            "megalith__joint_Torso",
+            "megalith__joint_UpperArm_L",
+            "megalith__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall_mole",
+      "label_ko": "벽두더지",
+      "group": "monsters",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "monsters/wall_mole.glb",
+      "sha256": "2f49649955632a5dab8c60046d9bb8454e20a952c81b99dcf7a1c93730279c6f",
+      "dimensions_m": [
+        0.875122,
+        0.804713,
+        2.185599
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.438407,
+          0.436715
+        ],
+        [
+          -0.002995,
+          0.801718
+        ],
+        [
+          -1.194098,
+          0.991501
+        ]
+      ],
+      "parts": [
+        {
+          "node": "wall_mole__torso",
+          "mesh": "wall_mole__torso",
+          "parent": "wall_mole__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 106
+        },
+        {
+          "node": "wall_mole__head",
+          "mesh": "wall_mole__head",
+          "parent": "wall_mole__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 630
+        },
+        {
+          "node": "wall_mole__lower_jaw0",
+          "mesh": "wall_mole__lower_jaw0",
+          "parent": "wall_mole__joint_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "wall_mole__front_upper_L",
+          "mesh": "wall_mole__front_upper_L",
+          "parent": "wall_mole__joint_FrontLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "wall_mole__front_lower_L",
+          "mesh": "wall_mole__front_lower_L",
+          "parent": "wall_mole__joint_FrontPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "wall_mole__front_upper_R",
+          "mesh": "wall_mole__front_upper_R",
+          "parent": "wall_mole__joint_FrontLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "wall_mole__front_lower_R",
+          "mesh": "wall_mole__front_lower_R",
+          "parent": "wall_mole__joint_FrontPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "wall_mole__rear_upper_L",
+          "mesh": "wall_mole__rear_upper_L",
+          "parent": "wall_mole__joint_RearLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "wall_mole__rear_lower_L",
+          "mesh": "wall_mole__rear_lower_L",
+          "parent": "wall_mole__joint_RearPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "wall_mole__rear_upper_R",
+          "mesh": "wall_mole__rear_upper_R",
+          "parent": "wall_mole__joint_RearLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "wall_mole__rear_lower_R",
+          "mesh": "wall_mole__rear_lower_R",
+          "parent": "wall_mole__joint_RearPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "wall_mole__tail",
+          "mesh": "wall_mole__tail",
+          "parent": "wall_mole__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1736,
+      "root_node": "wall_mole",
+      "collection": "ASSET_wall_mole",
+      "motion_profile": "wall_mole",
+      "model_body_length_m": 1.58,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "wall_mole__joint_Head",
+            "wall_mole__joint_Jaw",
+            "wall_mole__joint_Tail",
+            "wall_mole__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "wall_mole__joint_FrontLeg_L",
+            "wall_mole__joint_FrontLeg_R",
+            "wall_mole__joint_FrontPaw_L",
+            "wall_mole__joint_FrontPaw_R",
+            "wall_mole__joint_Head",
+            "wall_mole__joint_RearLeg_L",
+            "wall_mole__joint_RearLeg_R",
+            "wall_mole__joint_RearPaw_L",
+            "wall_mole__joint_RearPaw_R",
+            "wall_mole__joint_Tail",
+            "wall_mole__joint_Torso"
+          ]
+        },
+        "DigSurge": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "wall_mole__joint_FrontLeg_L",
+            "wall_mole__joint_FrontLeg_R",
+            "wall_mole__joint_Head",
+            "wall_mole__joint_Jaw",
+            "wall_mole__joint_Torso"
+          ]
+        },
+        "BurrowAndClimb": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "wall_mole__joint_FrontLeg_L",
+            "wall_mole__joint_FrontLeg_R",
+            "wall_mole__joint_Head",
+            "wall_mole__joint_Torso"
+          ]
+        }
+      }
+    },
+    {
+      "id": "saber_tiger",
+      "label_ko": "샤벨타이거",
+      "group": "monsters",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "monsters/saber_tiger.glb",
+      "sha256": "63d15aa7fcc1c47ac790bfe04433c71dc8d3f37c3e862fb4325054f308b1822a",
+      "dimensions_m": [
+        1.045711,
+        1.487628,
+        3.552861
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.523958,
+          0.521753
+        ],
+        [
+          -0.005415,
+          1.482213
+        ],
+        [
+          -1.978899,
+          1.573962
+        ]
+      ],
+      "parts": [
+        {
+          "node": "saber_tiger__torso",
+          "mesh": "saber_tiger__torso",
+          "parent": "saber_tiger__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 202
+        },
+        {
+          "node": "saber_tiger__head",
+          "mesh": "saber_tiger__head",
+          "parent": "saber_tiger__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 900
+        },
+        {
+          "node": "saber_tiger__lower_jaw0",
+          "mesh": "saber_tiger__lower_jaw0",
+          "parent": "saber_tiger__joint_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "saber_tiger__front_upper_L",
+          "mesh": "saber_tiger__front_upper_L",
+          "parent": "saber_tiger__joint_FrontLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "saber_tiger__front_lower_L",
+          "mesh": "saber_tiger__front_lower_L",
+          "parent": "saber_tiger__joint_FrontPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "saber_tiger__front_upper_R",
+          "mesh": "saber_tiger__front_upper_R",
+          "parent": "saber_tiger__joint_FrontLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "saber_tiger__front_lower_R",
+          "mesh": "saber_tiger__front_lower_R",
+          "parent": "saber_tiger__joint_FrontPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "saber_tiger__rear_upper_L",
+          "mesh": "saber_tiger__rear_upper_L",
+          "parent": "saber_tiger__joint_RearLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "saber_tiger__rear_lower_L",
+          "mesh": "saber_tiger__rear_lower_L",
+          "parent": "saber_tiger__joint_RearPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "saber_tiger__rear_upper_R",
+          "mesh": "saber_tiger__rear_upper_R",
+          "parent": "saber_tiger__joint_RearLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "saber_tiger__rear_lower_R",
+          "mesh": "saber_tiger__rear_lower_R",
+          "parent": "saber_tiger__joint_RearPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "saber_tiger__tail",
+          "mesh": "saber_tiger__tail",
+          "parent": "saber_tiger__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2102,
+      "root_node": "saber_tiger",
+      "collection": "ASSET_saber_tiger",
+      "motion_profile": "quadruped",
+      "model_body_length_m": 2.63,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "saber_tiger__joint_Head",
+            "saber_tiger__joint_Jaw",
+            "saber_tiger__joint_Tail",
+            "saber_tiger__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "saber_tiger__joint_FrontLeg_L",
+            "saber_tiger__joint_FrontLeg_R",
+            "saber_tiger__joint_FrontPaw_L",
+            "saber_tiger__joint_FrontPaw_R",
+            "saber_tiger__joint_Head",
+            "saber_tiger__joint_RearLeg_L",
+            "saber_tiger__joint_RearLeg_R",
+            "saber_tiger__joint_RearPaw_L",
+            "saber_tiger__joint_RearPaw_R",
+            "saber_tiger__joint_Tail",
+            "saber_tiger__joint_Torso"
+          ]
+        },
+        "Bite": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "saber_tiger__joint_FrontLeg_L",
+            "saber_tiger__joint_FrontLeg_R",
+            "saber_tiger__joint_Head",
+            "saber_tiger__joint_Jaw",
+            "saber_tiger__joint_Torso"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vulkar",
+      "label_ko": "불카르",
+      "group": "monsters",
+      "region": "east",
+      "origin": "ground_contact_center",
+      "file": "monsters/vulkar.glb",
+      "sha256": "1eb50695f4365d4ddd9bf5fd6da5cfcd85bb24073a30e4f1e341748cd9a2b13b",
+      "dimensions_m": [
+        1.215943,
+        1.785263,
+        3.635549
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.609253,
+          0.60669
+        ],
+        [
+          -0.005914,
+          1.779349
+        ],
+        [
+          -2.025679,
+          1.60987
+        ]
+      ],
+      "parts": [
+        {
+          "node": "vulkar__torso",
+          "mesh": "vulkar__torso",
+          "parent": "vulkar__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 246
+        },
+        {
+          "node": "vulkar__head",
+          "mesh": "vulkar__head",
+          "parent": "vulkar__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 628
+        },
+        {
+          "node": "vulkar__lower_jaw0",
+          "mesh": "vulkar__lower_jaw0",
+          "parent": "vulkar__joint_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "vulkar__front_upper_L",
+          "mesh": "vulkar__front_upper_L",
+          "parent": "vulkar__joint_FrontLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "vulkar__front_lower_L",
+          "mesh": "vulkar__front_lower_L",
+          "parent": "vulkar__joint_FrontPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "vulkar__front_upper_R",
+          "mesh": "vulkar__front_upper_R",
+          "parent": "vulkar__joint_FrontLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "vulkar__front_lower_R",
+          "mesh": "vulkar__front_lower_R",
+          "parent": "vulkar__joint_FrontPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "vulkar__rear_upper_L",
+          "mesh": "vulkar__rear_upper_L",
+          "parent": "vulkar__joint_RearLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "vulkar__rear_lower_L",
+          "mesh": "vulkar__rear_lower_L",
+          "parent": "vulkar__joint_RearPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "vulkar__rear_upper_R",
+          "mesh": "vulkar__rear_upper_R",
+          "parent": "vulkar__joint_RearLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "vulkar__rear_lower_R",
+          "mesh": "vulkar__rear_lower_R",
+          "parent": "vulkar__joint_RearPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "vulkar__tail",
+          "mesh": "vulkar__tail",
+          "parent": "vulkar__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 1874,
+      "root_node": "vulkar",
+      "collection": "ASSET_vulkar",
+      "motion_profile": "quadruped",
+      "model_body_length_m": 2.69,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "vulkar__joint_Head",
+            "vulkar__joint_Jaw",
+            "vulkar__joint_Tail",
+            "vulkar__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "vulkar__joint_FrontLeg_L",
+            "vulkar__joint_FrontLeg_R",
+            "vulkar__joint_FrontPaw_L",
+            "vulkar__joint_FrontPaw_R",
+            "vulkar__joint_Head",
+            "vulkar__joint_RearLeg_L",
+            "vulkar__joint_RearLeg_R",
+            "vulkar__joint_RearPaw_L",
+            "vulkar__joint_RearPaw_R",
+            "vulkar__joint_Tail",
+            "vulkar__joint_Torso"
+          ]
+        },
+        "Bite": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "vulkar__joint_FrontLeg_L",
+            "vulkar__joint_FrontLeg_R",
+            "vulkar__joint_Head",
+            "vulkar__joint_Jaw",
+            "vulkar__joint_Torso"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chimera_wolf",
+      "label_ko": "키메라 울프",
+      "group": "monsters",
+      "region": "south",
+      "origin": "ground_contact_center",
+      "file": "monsters/chimera_wolf.glb",
+      "sha256": "16808a52a8b54816efdb72abec932302702f1000463de17cb1b4dbb2e3500c98",
+      "dimensions_m": [
+        1.83737,
+        1.812988,
+        3.448904
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.917855,
+          0.919515
+        ],
+        [
+          -0.006067,
+          1.806921
+        ],
+        [
+          -1.922819,
+          1.526085
+        ]
+      ],
+      "parts": [
+        {
+          "node": "chimera_wolf__torso",
+          "mesh": "chimera_wolf__torso",
+          "parent": "chimera_wolf__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 246
+        },
+        {
+          "node": "chimera_wolf__head_l",
+          "mesh": "chimera_wolf__head_l",
+          "parent": "chimera_wolf__joint_Head_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 628
+        },
+        {
+          "node": "chimera_wolf__lower_jaw0",
+          "mesh": "chimera_wolf__lower_jaw0",
+          "parent": "chimera_wolf__joint_Head_L_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__head",
+          "mesh": "chimera_wolf__head",
+          "parent": "chimera_wolf__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 628
+        },
+        {
+          "node": "chimera_wolf__lower_jaw1",
+          "mesh": "chimera_wolf__lower_jaw1",
+          "parent": "chimera_wolf__joint_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__head_r",
+          "mesh": "chimera_wolf__head_r",
+          "parent": "chimera_wolf__joint_Head_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 628
+        },
+        {
+          "node": "chimera_wolf__lower_jaw2",
+          "mesh": "chimera_wolf__lower_jaw2",
+          "parent": "chimera_wolf__joint_Head_R_Jaw",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__front_upper_L",
+          "mesh": "chimera_wolf__front_upper_L",
+          "parent": "chimera_wolf__joint_FrontLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__front_lower_L",
+          "mesh": "chimera_wolf__front_lower_L",
+          "parent": "chimera_wolf__joint_FrontPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "chimera_wolf__front_upper_R",
+          "mesh": "chimera_wolf__front_upper_R",
+          "parent": "chimera_wolf__joint_FrontLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__front_lower_R",
+          "mesh": "chimera_wolf__front_lower_R",
+          "parent": "chimera_wolf__joint_FrontPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "chimera_wolf__rear_upper_L",
+          "mesh": "chimera_wolf__rear_upper_L",
+          "parent": "chimera_wolf__joint_RearLeg_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__rear_lower_L",
+          "mesh": "chimera_wolf__rear_lower_L",
+          "parent": "chimera_wolf__joint_RearPaw_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "chimera_wolf__rear_upper_R",
+          "mesh": "chimera_wolf__rear_upper_R",
+          "parent": "chimera_wolf__joint_RearLeg_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 44
+        },
+        {
+          "node": "chimera_wolf__rear_lower_R",
+          "mesh": "chimera_wolf__rear_lower_R",
+          "parent": "chimera_wolf__joint_RearPaw_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 180
+        },
+        {
+          "node": "chimera_wolf__tail",
+          "mesh": "chimera_wolf__tail",
+          "parent": "chimera_wolf__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 60
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 3218,
+      "root_node": "chimera_wolf",
+      "collection": "ASSET_chimera_wolf",
+      "motion_profile": "quadruped",
+      "model_body_length_m": 2.55,
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "chimera_wolf__joint_Head",
+            "chimera_wolf__joint_Jaw",
+            "chimera_wolf__joint_Tail",
+            "chimera_wolf__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "chimera_wolf__joint_FrontLeg_L",
+            "chimera_wolf__joint_FrontLeg_R",
+            "chimera_wolf__joint_FrontPaw_L",
+            "chimera_wolf__joint_FrontPaw_R",
+            "chimera_wolf__joint_Head",
+            "chimera_wolf__joint_RearLeg_L",
+            "chimera_wolf__joint_RearLeg_R",
+            "chimera_wolf__joint_RearPaw_L",
+            "chimera_wolf__joint_RearPaw_R",
+            "chimera_wolf__joint_Tail",
+            "chimera_wolf__joint_Torso"
+          ]
+        },
+        "Bite": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "chimera_wolf__joint_FrontLeg_L",
+            "chimera_wolf__joint_FrontLeg_R",
+            "chimera_wolf__joint_Head",
+            "chimera_wolf__joint_Head_L",
+            "chimera_wolf__joint_Head_L_Jaw",
+            "chimera_wolf__joint_Head_R",
+            "chimera_wolf__joint_Head_R_Jaw",
+            "chimera_wolf__joint_Jaw",
+            "chimera_wolf__joint_Torso"
+          ]
+        }
+      }
+    },
+    {
+      "id": "banshee",
+      "label_ko": "벤시",
+      "group": "monsters",
+      "region": "south",
+      "origin": "ground_below_hover",
+      "file": "monsters/banshee.glb",
+      "sha256": "c56734a572ae7ada0cc418a6ed0fbf4a0b4c4c08ee87b90189e62709b8787731",
+      "dimensions_m": [
+        2.090652,
+        2.044585,
+        0.904074
+      ],
+      "bounds_xyz_m": [
+        [
+          -1.045326,
+          1.045326
+        ],
+        [
+          0.248515,
+          2.2931
+        ],
+        [
+          -0.574226,
+          0.329848
+        ]
+      ],
+      "parts": [
+        {
+          "node": "banshee__spectral_shroud",
+          "mesh": "banshee__spectral_shroud",
+          "parent": "banshee__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 150
+        },
+        {
+          "node": "banshee__face_and_streaming_hair",
+          "mesh": "banshee__face_and_streaming_hair",
+          "parent": "banshee__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 472
+        },
+        {
+          "node": "banshee__draped_upper_arm_L",
+          "mesh": "banshee__draped_upper_arm_L",
+          "parent": "banshee__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 48
+        },
+        {
+          "node": "banshee__outstretched_arm_L",
+          "mesh": "banshee__outstretched_arm_L",
+          "parent": "banshee__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 104
+        },
+        {
+          "node": "banshee__draped_upper_arm_R",
+          "mesh": "banshee__draped_upper_arm_R",
+          "parent": "banshee__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 48
+        },
+        {
+          "node": "banshee__outstretched_arm_R",
+          "mesh": "banshee__outstretched_arm_R",
+          "parent": "banshee__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 104
+        },
+        {
+          "node": "banshee__separate_tattered_trails",
+          "mesh": "banshee__separate_tattered_trails",
+          "parent": "banshee__joint_Tail",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 54
+        }
+      ],
+      "anchors": {
+        "wail_origin": {
+          "node": "banshee__anchor_wail_origin",
+          "parent": "banshee__joint_Head",
+          "local_position_m": [
+            0,
+            -0.03,
+            0.22
+          ],
+          "axis_xyz": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "triangle_count": 980,
+      "root_node": "banshee",
+      "collection": "ASSET_banshee",
+      "motion_profile": "banshee",
+      "wail_file": "audio/banshee_wail.wav",
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "banshee__joint_Head",
+            "banshee__joint_Tail",
+            "banshee__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "banshee__joint_Head",
+            "banshee__joint_Tail",
+            "banshee__joint_Torso",
+            "banshee__joint_UpperArm_L",
+            "banshee__joint_UpperArm_R"
+          ]
+        },
+        "Wail": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "banshee__joint_Forearm_L",
+            "banshee__joint_Forearm_R",
+            "banshee__joint_Head",
+            "banshee__joint_Tail",
+            "banshee__joint_Torso",
+            "banshee__joint_UpperArm_L",
+            "banshee__joint_UpperArm_R"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sandman",
+      "label_ko": "샌드맨",
+      "group": "monsters",
+      "region": "west",
+      "origin": "ground_contact_center",
+      "file": "monsters/sandman.glb",
+      "sha256": "68f88bd277abc6e29e795b6a69d7ab7aa5bc39867d5a7c81efab4f3b4ca29056",
+      "dimensions_m": [
+        1.968543,
+        2.265211,
+        2.041102
+      ],
+      "bounds_xyz_m": [
+        [
+          -0.999872,
+          0.968671
+        ],
+        [
+          -0.022983,
+          2.242228
+        ],
+        [
+          -1.027313,
+          1.013789
+        ]
+      ],
+      "parts": [
+        {
+          "node": "sandman__layered_sand_body",
+          "mesh": "sandman__layered_sand_body",
+          "parent": "sandman__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 476
+        },
+        {
+          "node": "sandman__packed_sand_head",
+          "mesh": "sandman__packed_sand_head",
+          "parent": "sandman__joint_Head",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 360
+        },
+        {
+          "node": "sandman__upper_arm_R",
+          "mesh": "sandman__upper_arm_R",
+          "parent": "sandman__joint_UpperArm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 68
+        },
+        {
+          "node": "sandman__lower_arm_R",
+          "mesh": "sandman__lower_arm_R",
+          "parent": "sandman__joint_Forearm_R",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 68
+        },
+        {
+          "node": "sandman__upper_arm_L",
+          "mesh": "sandman__upper_arm_L",
+          "parent": "sandman__joint_UpperArm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 68
+        },
+        {
+          "node": "sandman__lower_arm_L",
+          "mesh": "sandman__lower_arm_L",
+          "parent": "sandman__joint_Forearm_L",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "triangles": 68
+        },
+        {
+          "node": "sandman__airborne_grains",
+          "mesh": "sandman__airborne_grains",
+          "parent": "sandman__joint_Torso",
+          "local_pivot_m": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "triangles": 1564,
+          "effect_role": "sand_particles"
+        }
+      ],
+      "anchors": {},
+      "triangle_count": 2672,
+      "root_node": "sandman",
+      "collection": "ASSET_sandman",
+      "motion_profile": "sandman",
+      "animations": {
+        "Idle": {
+          "frames_at_24fps": [
+            1,
+            49
+          ],
+          "animated_nodes": [
+            "sandman__joint_Head",
+            "sandman__joint_Torso"
+          ]
+        },
+        "Move": {
+          "frames_at_24fps": [
+            1,
+            25
+          ],
+          "animated_nodes": [
+            "sandman__joint_Head",
+            "sandman__joint_Torso",
+            "sandman__joint_UpperArm_L",
+            "sandman__joint_UpperArm_R"
+          ]
+        },
+        "SandSlam": {
+          "frames_at_24fps": [
+            1,
+            37
+          ],
+          "animated_nodes": [
+            "sandman__joint_Forearm_R",
+            "sandman__joint_Head",
+            "sandman__joint_Torso",
+            "sandman__joint_UpperArm_L",
+            "sandman__joint_UpperArm_R"
+          ]
+        }
+      }
+    }
+  ],
+  "comparison_previews": [
+    {
+      "file": "previews/01_floor_materials.png",
+      "label_ko": "타일링 바닥 재질"
+    },
+    {
+      "file": "previews/02_region_transitions.png",
+      "label_ko": "2층 권역 전환 경계"
+    },
+    {
+      "file": "previews/09_props_1.png",
+      "label_ko": "미궁 지형·소품 1/2"
+    },
+    {
+      "file": "previews/09_props_2.png",
+      "label_ko": "미궁 지형·소품 2/2"
+    },
+    {
+      "file": "previews/10_monsters_1.png",
+      "label_ko": "2층 몬스터 1/2"
+    },
+    {
+      "file": "previews/10_monsters_2.png",
+      "label_ko": "2층 몬스터 2/2"
+    },
+    {
+      "file": "previews/11_modular_equipment.png",
+      "label_ko": "교체용 장비"
+    },
+    {
+      "file": "previews/12_motion_studies.png",
+      "label_ko": "벽두더지·벤시 동작"
+    }
+  ],
+  "reference_notes": "See README.md for the webtoon and novel scenes consulted and the project interpretation of unshown details.",
+  "verification": {
+    "glb_count": 41,
+    "texture_count": 20,
+    "animation_clip_count": 52,
+    "png_preview_count": 14,
+    "reused_glb_count": 21,
+    "audio_count": 1,
+    "checks": [
+      "GLB hash, root names, hierarchical pivots and anchors, mesh index ranges, nondegenerate triangles, UVs and world bounds",
+      "Animation tracks and keyed motion; wall mole and banshee exports reimported into Blender",
+      "Periodic PNG edges, transparent overlay edges and readable preview files",
+      "Blender source plus six review scenes reopened, with goblin bodies sharing meshes",
+      "WAV format and peak level; links resolve"
+    ],
+    "runtime_status": "art package only, not integrated or run in the game"
+  }
+}

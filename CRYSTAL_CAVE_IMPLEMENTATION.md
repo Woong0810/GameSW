@@ -132,6 +132,8 @@ Config를 바꾸면 규모와 통로 밀도를 조정할 수 있으며, 지형 �
 
 ## 1·2층 미궁 애셋 제작 목록
 
+제작본은 [미궁 1·2층 로우폴리 애셋 v001](Assets/Modeling/labyrinth_lowpoly/v001/README.md)에 정리했다. [카탈로그](Assets/Modeling/labyrinth_lowpoly/v001/catalog.json)에 바닥의 반복 크기, 권역별 GLB, 몬스터 동작, 기존 모델 재사용 경로를 기록했다. 새 제작본은 게임에 적용하기 전 상태다.
+
 두 층의 바닥은 코드에서 만든 삼각형 지형 메시로 그린다. 1층은 `cave_floor_repeat`에서 추출한 색의 밝기를 삼각형마다 적용하고 일부 면에 석판과 균열 도형을 얹는다. 2층은 권역과 통행로에 따라 삼각형에 단색을 입힌다. 바닥 제작물은 기존 지형 메시 위에 반복해서 입힐 표면 텍스처다. [바닥 생성 코드](SimpleGame/PrototypeCrystalCave.cpp#L319) · [애셋 색 적용 코드](SimpleGame/PrototypeRafdoniaModels.cpp#L395)
 
 ### 1층 수정동굴
