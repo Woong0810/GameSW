@@ -61,6 +61,8 @@ public:
     bool UseGood(TownGoods::Id id, int &hp, int maximumHp);
     bool EatGood(TownGoods::Id id);
     bool CureGood(TownGoods::Id id);
+    bool ToggleFieldTool(TownGoods::Id id);
+    bool FieldToolActive(TownGoods::Id id) const;
     const PlayerAilments::State &Ailments() const { return m_ailments; }
     bool InflictAilment(PlayerAilments::Kind kind, const PlayerAilments::Resistance &resistance, float roll)
     { return m_ailments.Inflict(kind, resistance, roll); }
@@ -92,4 +94,5 @@ private:
     PlayerAilments::State m_ailments;
     double m_torchMinutes = 0;
     bool m_torchOn = false;
+    bool m_compassShown = false, m_pocketWatchShown = false;
 };

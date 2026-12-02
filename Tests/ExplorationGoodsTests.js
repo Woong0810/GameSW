@@ -65,7 +65,27 @@ assert.ok(economy.includes('m_inventory.ToggleTorch()'));
 // Reusable tool handling is before the cave-only consumable guard and never consumes inventory.
 const tools=economy.slice(economy.indexOf('if (item->use == TownGoods::Use::Direction'),
     economy.indexOf('if (!m_crystalCave)',economy.indexOf('void PrototypeWorld::UseInventoryGood')));
-assert.ok(tools.includes('GoodCount(id)') && !/BuyGood|SellGood|UseGood|EatGood|ToggleTorch/.test(tools));
+assert.ok(tools.includes('ToggleFieldTool(id)') && !/BuyGood|SellGood|UseGood|EatGood|ToggleTorch/.test(tools));
+const toggle=inventory.slice(inventory.indexOf('bool PlayerInventory::ToggleFieldTool'),
+    inventory.indexOf('bool PlayerInventory::UseGood'));
+assert.match(toggle,/if \(!GoodCount\(id\)\) return false;/);
+for(const [id,flag] of [['Compass','m_compassShown'],['PocketWatch','m_pocketWatchShown']]) {
+    assert.ok(toggle.includes(`case TownGoods::Id::${id}: ${flag} = !${flag}; return true;`));
+    assert.ok(inventory.includes(`if (id == TownGoods::Id::${id}) ${flag} = false;`));
+}
+const worldHud=read('SimpleGame/PrototypeHud.cpp');
+const compass=worldHud.slice(worldHud.indexOf('const wchar_t *CompassHeading'),worldHud.indexOf('bool PrototypeWorld::ClockButtonVisible'));
+const directions=[...compass.matchAll(/L"([^"]+)"/g)].map(m=>m[1]);
+const turn=+compass.match(/turn = ([\d.]+)f/)[1];
+const heading=(x,z)=>directions[(Math.round(Math.atan2(x,z)*8/turn)%8+8)%8];
+for(const [x,z,label] of [[0,-1,'북'],[1,0,'동'],[0,1,'남'],[-1,0,'서'],[1,-1,'북동'],[-1,-1,'북서'],[1,1,'남동'],[-1,1,'남서']])
+    assert.equal(heading(x,z),label);
+assert.match(worldHud,/FieldToolActive\(TownGoods::Id::PocketWatch\)\)\s*row\(TownGoods::Id::PocketWatch, TownHospitality::DateTime\(m_gameMinutes\)\)/);
+assert.match(worldHud,/FieldToolActive\(TownGoods::Id::Compass\)\)\s*row\(TownGoods::Id::Compass,.*CompassHeading\(m_facing\)/);
+const cave=read('SimpleGame/PrototypeCrystalCave.cpp');
+assert.match(cave,/watch \? title \+ L" · 폐쇄까지 "/);
+assert.match(cave,/else if \(secondFloor && watch\)\s*floorHint = L"1층 포털 폐쇄까지 "/);
+assert.ok(!read('SimpleGame/PrototypeNpcs.cpp').includes('TownHospitality::DateTime(m_gameMinutes)'));
 assert.ok(scene.includes('const bool torchLight = m_crystalCave && !m_observing && m_cavePlayerHp > 0'));
 assert.ok(scene.includes('if (torchLight)') && scene.includes('TownGoods::TorchRadius'));
 assert.ok(!scene.slice(scene.indexOf('if (torchLight)'),scene.indexOf('if (projected.color.a < .999f)')).includes('ClearSight'));

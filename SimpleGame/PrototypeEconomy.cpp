@@ -580,24 +580,13 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     }
     if (item->use == TownGoods::Use::Direction || item->use == TownGoods::Use::Time)
     {
-        if (!m_inventory.GoodCount(id))
+        if (!m_inventory.ToggleFieldTool(id))
         {
             m_systemMessages.Push(L"해당 도구를 소지하고 있지 않습니다.");
             return;
         }
-        if (item->use == TownGoods::Use::Direction)
-        {
-            constexpr float turn = 6.28318530718f;
-            const wchar_t *directions[] = {L"남", L"남동", L"동", L"북동", L"북", L"북서", L"서", L"남서"};
-            const int facing = static_cast<int>(std::floor(std::fmod(m_facing + turn, turn) * 8 / turn + .5f)) & 7;
-            m_systemMessages.Push(std::wstring(L"[나침반] 바라보는 방향: ") + directions[facing] + L" · 소모 없음");
-        }
-        else
-        {
-            const int minute = static_cast<int>(std::fmod(m_gameMinutes, 1440.0));
-            m_systemMessages.Push(L"[회중시계] " + std::to_wstring(minute / 60) + L":" +
-                (minute % 60 < 10 ? L"0" : L"") + std::to_wstring(minute % 60) + L" · 소모 없음");
-        }
+        m_systemMessages.Push(std::wstring(item->name) +
+            (m_inventory.FieldToolActive(id) ? L" 표시 켬" : L" 표시 끔"));
         return;
     }
     if (!m_crystalCave)

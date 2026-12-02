@@ -2437,7 +2437,8 @@ void PrototypeWorld::ReturnFromCrystalCave()
         std::to_wstring(returned) +
         L"명과 차원광장으로 귀환했습니다. 회수한 마석 " + std::to_wstring(m_caveStonesCollected) + L"개.",
         SystemMessageKind::Gain);
-    m_systemMessages.Push(L"[귀환] 도시 시각 " + TownHospitality::DateTime(minutes));
+    if (m_inventory.FieldToolActive(TownGoods::Id::PocketWatch))
+        m_systemMessages.Push(L"[귀환] 도시 시각 " + TownHospitality::DateTime(minutes));
     if (assaultReports)
         m_systemMessages.Push(L"[소문] 미궁에서 있었던 선제공격을 증언할 탐험가가 돌아왔습니다.", SystemMessageKind::Status);
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
@@ -2715,15 +2716,19 @@ void PrototypeWorld::DrawCaveHud()
         }
     }
     m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
-    const float headerTextWidth = ClockButtonRect().x - 54.f;
-    const auto remaining = MinutesRemaining(m_gameMinutes,m_caveClosesAt);
+    const float headerTextWidth = FieldToolsHudRect().x - 54.f;
+    const bool watch = m_inventory.FieldToolActive(TownGoods::Id::PocketWatch);
     const auto area = CrystalCaveLayout::SecondFloorRegion({m_player.x,m_player.z});
     const std::wstring title = secondFloor ? std::wstring(L"미궁 2층 · ") + SecondFloorNames[static_cast<size_t>(area)] :
         L"미궁 1층 · 수정동굴";
-    m_renderer.Text(36,29,title + L" · 폐쇄까지 " + remaining,{.75f,.91f,.96f,1},23,headerTextWidth);
+    m_renderer.Text(36,29,watch ? title + L" · 폐쇄까지 " + MinutesRemaining(m_gameMinutes,m_caveClosesAt) : title,
+                    {.75f,.91f,.96f,1},23,headerTextWidth);
     const auto lowerClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,CaveFloor::CrystalCave);
-    const std::wstring floorHint = secondFloor ? (m_gameMinutes < lowerClosesAt ?
-        L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt) : L"1층 포털 폐쇄됨") : L"G 권역 및 포털 순환";
+    std::wstring floorHint = L"G 권역 및 포털 순환";
+    if (secondFloor && m_gameMinutes >= lowerClosesAt)
+        floorHint = L"1층 포털 폐쇄됨";
+    else if (secondFloor && watch)
+        floorHint = L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt);
     m_renderer.Text(36, 60,
                     L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),

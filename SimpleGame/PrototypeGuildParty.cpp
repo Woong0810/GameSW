@@ -162,8 +162,10 @@ void PrototypeWorld::DrawGuildPartyHud()
     const auto rows = m_crystalCave ? m_guildPartyMembers.size() : 0;
     m_renderer.Rect(x,y,width,(33.f+static_cast<float>(rows)*17.f)*scale,{.025f,.07f,.06f,.93f});
     if (m_guildCastGlow>0) m_renderer.Rect(x,y,width,33*scale,{.15f,.75f,.38f,.42f*m_guildCastGlow/.8f});
-    const std::wstring state = GuildBondActive() ? L"결속 · " + TownHospitality::DateTime(m_guildBondUntil) + L"까지"
+    std::wstring state = GuildBondActive() ? L"결속 활성"
         : m_crystalCave ? L"원정대 · 동행 중" : L"파티 · 결속 대기";
+    if (GuildBondActive() && m_inventory.FieldToolActive(TownGoods::Id::PocketWatch))
+        state = L"결속 · " + TownHospitality::DateTime(m_guildBondUntil) + L"까지";
     m_renderer.Text(x+10*scale,y+6*scale,state,{.67f,1,.78f,1},14*scale,width-20*scale);
     for (size_t i = 0; i < rows; ++i)
     {

@@ -913,6 +913,8 @@ private:
     InventoryUi::Rect ClockButtonRect() const;
     bool ClockButtonClick(int x, int y);
     void DrawClockButton();
+    InventoryUi::Rect FieldToolsHudRect() const;
+    void DrawFieldToolsHud();
     bool m_npcPaused = false;
     size_t m_visibleNpcs = 0;
     NpcCollisionGrid m_npcCollisionGrid;

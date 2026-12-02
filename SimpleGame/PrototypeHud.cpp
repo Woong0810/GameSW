@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "UiAssets.h"
+#include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
 
@@ -8,6 +9,16 @@ namespace
 {
 constexpr float ClockButtonWidth = 112.f;
 constexpr float ClockButtonHeight = 36.f;
+constexpr float FieldToolsWidth = 176.f;
+constexpr float FieldToolRowHeight = 24.f;
+
+const wchar_t *CompassHeading(float facing)
+{
+    constexpr float turn = 6.28318530718f;
+    constexpr const wchar_t *directions[] = {L"남", L"남동", L"동", L"북동", L"북", L"북서", L"서", L"남서"};
+    const int index = static_cast<int>(std::lround(facing * 8.f / turn));
+    return directions[(index % 8 + 8) % 8];
+}
 }
 
 bool PrototypeWorld::ClockButtonVisible() const
@@ -45,8 +56,38 @@ void PrototypeWorld::DrawClockButton()
     if (!UiAssets::Draw(m_renderer, asset, rect.x, rect.y, rect.w, rect.h, u))
         m_renderer.Rect(rect.x, rect.y, rect.w, rect.h, {.13f, .17f, .21f, 1});
     const auto setting = m_crystalCave ? m_caveClockSetting : m_cityClockSetting;
-    m_renderer.Text(rect.x + 13*u, rect.y + 9*u, L"시간 ×" + std::to_wstring(ClockRates[setting]),
+    m_renderer.Text(rect.x + 13*u, rect.y + 9*u, L"배속 ×" + std::to_wstring(ClockRates[setting]),
         {.98f, .85f, .63f, 1}, 15*u, rect.w - 26*u);
+}
+
+InventoryUi::Rect PrototypeWorld::FieldToolsHudRect() const
+{
+    const auto button = ClockButtonRect();
+    const bool watch = m_inventory.FieldToolActive(TownGoods::Id::PocketWatch);
+    const bool compass = m_inventory.FieldToolActive(TownGoods::Id::Compass);
+    if (!watch && !compass) return {button.x, button.y, 0, 0};
+    const float u = (std::min)(button.h / ClockButtonHeight, m_renderer.Width() / 680.f);
+    return {button.x - (FieldToolsWidth + 10.f) * u, button.y - 5.f * u, FieldToolsWidth * u,
+        FieldToolRowHeight * u * ((watch && compass) ? 2.f : 1.f)};
+}
+
+void PrototypeWorld::DrawFieldToolsHud()
+{
+    if (!m_showHud || m_observing || (m_crystalCave && (m_caveMapOpen || m_cavePlayerHp <= 0))) return;
+    const auto rect = FieldToolsHudRect();
+    if (rect.w <= 0) return;
+    const float u = rect.w / FieldToolsWidth;
+    m_renderer.Rect(rect.x, rect.y, rect.w, rect.h, {.06f, .09f, .12f, .96f});
+    float y = rect.y;
+    const auto row = [&](TownGoods::Id id, const std::wstring &label) {
+        UiAssets::Draw(m_renderer, UiAssets::GoodIcon(id), rect.x + 6*u, y + 3*u, 18*u, 18*u, u);
+        m_renderer.Text(rect.x + 30*u, y + 4*u, label, {.93f, .86f, .68f, 1}, 14*u, rect.w - 36*u);
+        y += FieldToolRowHeight * u;
+    };
+    if (m_inventory.FieldToolActive(TownGoods::Id::PocketWatch))
+        row(TownGoods::Id::PocketWatch, TownHospitality::DateTime(m_gameMinutes));
+    if (m_inventory.FieldToolActive(TownGoods::Id::Compass))
+        row(TownGoods::Id::Compass, std::wstring(L"방위 · ") + CompassHeading(m_facing));
 }
 
 void PrototypeWorld::DrawHud()
@@ -55,12 +96,14 @@ void PrototypeWorld::DrawHud()
     {
         DrawCaveHud();
         DrawClockButton();
+        DrawFieldToolsHud();
         return;
     }
     if (m_districtWorld)
     {
         DrawDistrictWorldHud();
         DrawClockButton();
+        DrawFieldToolsHud();
         return;
     }
 

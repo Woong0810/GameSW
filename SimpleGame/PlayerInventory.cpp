@@ -12,6 +12,7 @@ void PlayerInventory::ResetPrototype()
     m_stamina = {}; // Preserve expedition fatigue with the existing inventory snapshots.
     m_torchMinutes = 0;
     m_torchOn = false;
+    m_compassShown = m_pocketWatchShown = false;
     m_ailments = {};
 }
 
@@ -106,8 +107,34 @@ TradeStatus PlayerInventory::SellGood(TownGoods::Id id)
         return TradeStatus::Overflow;
 
     --count;
+    if (!count)
+    {
+        if (id == TownGoods::Id::Compass) m_compassShown = false;
+        if (id == TownGoods::Id::PocketWatch) m_pocketWatchShown = false;
+    }
     m_stones += item->sellPrice;
     return TradeStatus::Ready;
+}
+
+bool PlayerInventory::ToggleFieldTool(TownGoods::Id id)
+{
+    if (!GoodCount(id)) return false;
+    switch (id)
+    {
+    case TownGoods::Id::Compass: m_compassShown = !m_compassShown; return true;
+    case TownGoods::Id::PocketWatch: m_pocketWatchShown = !m_pocketWatchShown; return true;
+    default: return false;
+    }
+}
+
+bool PlayerInventory::FieldToolActive(TownGoods::Id id) const
+{
+    switch (id)
+    {
+    case TownGoods::Id::Compass: return m_compassShown;
+    case TownGoods::Id::PocketWatch: return m_pocketWatchShown;
+    default: return false;
+    }
 }
 
 bool PlayerInventory::UseGood(TownGoods::Id id, int &hp, int maximumHp)

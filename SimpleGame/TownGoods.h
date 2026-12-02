@@ -31,8 +31,8 @@ inline constexpr std::array<Definition, static_cast<size_t>(Id::Count)> Catalog{
     {Id::Herb, L"약초", 300, 120, 0, 0, ShopKind::Supplies, Use::CurePoison, L"약", L"마비독만 해제 · HP 회복 없음 · 가격 임시"},
     {Id::HighPotion, L"상급 회복 포션", 200000, 80000, 120, 0, ShopKind::Supplies, Use::Heal, L"상", L"HP +120 · 구매가 원작 참고 / 회복량 임시"},
     {Id::MagicTorch, L"마법 횃불", 10000, 4000, 0, 0, ShopKind::Magic, Use::Torch, L"불", L"켜기/끄기 · 3일 · 최초 점화 시 1개 소모 · 구매가 원작 참고"},
-    {Id::Compass, L"나침반", 2000, 800, 0, 0, ShopKind::Supplies, Use::Direction, L"침", L"바라보는 방위 확인 · 재사용 · 가격 임시"},
-    {Id::PocketWatch, L"회중시계", 5000, 2000, 0, 0, ShopKind::Supplies, Use::Time, L"시", L"게임 시간 확인 · 재사용 · 가격 임시"},
+    {Id::Compass, L"나침반", 2000, 800, 0, 0, ShopKind::Supplies, Use::Direction, L"바라보는 방위를 HUD에 표시하거나 숨김 · 비소모"},
+    {Id::PocketWatch, L"회중시계", 5000, 2000, 0, 0, ShopKind::Supplies, Use::Time, L"현재 시각과 미궁 폐쇄까지 남은 시간을 표시하거나 숨김 · 비소모"},
     {Id::Bandage, L"붕대", 200, 80, 0, 0, ShopKind::Supplies, Use::CureBleed, L"붕", L"출혈만 해제 · HP 회복 없음 · 가격 임시"},
     {Id::Backpack, L"탐험 배낭", 1500, 600, 0, 0, ShopKind::Supplies, Use::Storage, L"낭", L"소지 시 수납 +20L · 한 개만 보유"}
 }};

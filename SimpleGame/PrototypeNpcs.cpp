@@ -1009,8 +1009,8 @@ void PrototypeWorld::DrawNpcHud()
     for (const auto &npc : m_npcs)
         if (npc.socialPartner > npc.actor && m_worldChunks[npc.block].active)
             ++pairs;
-    const std::wstring text = L"생활 시간 " + TownHospitality::DateTime(m_gameMinutes) +
-                              (m_npcPaused ? L" · 정지" : L" · 진행") + L" | NPC " + std::to_wstring(m_visibleNpcs) +
+    const std::wstring text = std::wstring(m_npcPaused ? L"생활 정지" : L"생활 진행") +
+                              L" | NPC " + std::to_wstring(m_visibleNpcs) +
                               L"/" + std::to_wstring(m_npcs.size()) + L" · 시설 " + std::to_wstring(posts) + L"/" +
                               std::to_wstring(expected) + L" · 대화 " + std::to_wstring(pairs) + L"쌍/누적 " +
                               std::to_wstring(m_npcChatEvents) + L" | J 관찰 · Shift+J 테스트" +

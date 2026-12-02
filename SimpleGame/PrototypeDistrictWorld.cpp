@@ -752,7 +752,7 @@ void PrototypeWorld::DrawDistrictWorldHud()
     }
 
     m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
-    const float headerTextWidth = ClockButtonRect().x - 54.f * u;
+    const float headerTextWidth = FieldToolsHudRect().x - 54.f * u;
     m_renderer.Text(36 * u, 29 * u,
                     m_activeDistrict == 7 ? L"7구역 라비기온 · 차원광장과 시민 생활권 · G 시설 순회"
                                           : L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",
