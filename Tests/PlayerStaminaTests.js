@@ -36,7 +36,7 @@ class State { constructor(){this.missing=0;this.sleeping=false;this.slept=0;} }
 State.prototype.current=method('double Current(',['maximum']);
 State.prototype.ratio=method('double Ratio(',['maximum']);
 State.prototype.canMove=method('bool CanMove(',['maximum']);
-State.prototype.attack=method('bool TryAttack(',['maximum','preserveStamina']);
+State.prototype.attack=method('bool TryAttack(',['maximum','preserveStamina','costScale=1']);
 State.prototype.beginSleep=method('bool BeginSleep(',[]);
 State.prototype.wake=method('bool Wake(',[]);
 State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running','preserveStamina']);
@@ -67,6 +67,7 @@ assert.equal(boundary.attack(100),true,'only movement is blocked at 10%; attacks
 const poor=new State();poor.missing=99.9;const poorBefore={...poor};assert.equal(poor.attack(100),false);
 assert.deepEqual({...poor},poorBefore,'rejected attack does not spend');
 const swing=new State();assert.equal(swing.attack(100),true);close(swing.current(100),99.7);
+const frenzy=new State();assert.equal(frenzy.attack(100,false,1.25),true);close(frenzy.current(100),99.625);
 swing.advance(1.8,true,100,10,false,false);close(swing.current(100),99.79);
 assert.ok(!/RestMultiplier|RestDelayMinutes|RestReady|m_quietMinutes/.test(header),'automatic rest is removed');
 // Awake idling never switches to a bonus multiplier, even across the old 10-minute boundary.
@@ -123,7 +124,7 @@ assert.ok(world.indexOf('MovePlayer(dx, dz)')<world.indexOf('m_inventory.Advance
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)')<world.indexOf('m_inventory.AdvanceStamina('));
 assert.ok(world.includes('m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor)'));
 assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast, CaveClockAccelerated())'));
-assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated())'));
+assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated(), frenzy && !shieldAttack ? 1.25 : 1.)'));
 assert.ok(world.includes('m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale()'));
 assert.ok(inventory.includes('PlayerStamina::State m_stamina') && read('SimpleGame/PlayerInventory.cpp').includes('m_stamina = {}'));
 for(const file of ['PrototypeRavigion.cpp','PrototypeCrystalCave.cpp']) {

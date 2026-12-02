@@ -37,7 +37,7 @@ assert.match(essence, /distance > \(inspected \? Essence::PickupRange : best\)/,
 assert.match(essence, /drop\.expires <= m_essenceTime[\s\S]*?ClearSight/);
 assert.match(economy, /m_serviceSelection < 0[\s\S]*?m_serviceSelection = 0;[\s\S]*?return;[\s\S]*?Spend\(Essence::RemovalPrice\)[\s\S]*?SetEssence\(nullptr\)/);
 assert.ok(read('PrototypeNpcInteraction.cpp').includes('NpcOccupation::Priest ? TownService::EssenceRemoval'));
-assert.match(essence, /Source::Essence, 0\);\s*m_absorbedEssence = essence;\s*ApplyEssenceStats\(\)/);
+assert.match(essence, /Source::Essence, 0\);\s*m_absorbedEssence = essence;\s*ResetCaveEssenceEffects\(\);\s*ApplyEssenceStats\(\)/);
 assert.match(essence, /m_essenceTime \+ Essence::GroundLifetimeSeconds/);
 assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePoison = Essence::PoisonDuration;\s*return true/);
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
@@ -87,6 +87,41 @@ assert.match(cave, /if \(playerTarget && EssenceHides\(target\)\)\s*return dista
 assert.match(essence, /m_essenceReadyAt = m_essenceTime \+\s*\(std::min\)\(Essence::CamouflageDuration, m_essenceTime - m_camouflageStarted\)/);
 assert.equal((cave.match(/ResetCaveEssence\(\)/g) || []).length, 2, 'reset only at expedition boundaries');
 assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEssence.cpp" />'));
+
+// Each second-floor model must use its own named species/grade, including after respawn.
+const field = read('PrototypeFieldEssence.cpp');
+const fieldModels = read('LabyrinthModels.generated.h').match(/enum class Monster : unsigned\s*\{([\s\S]*?)Count/)[1]
+    .match(/\b[a-z_]+\b/g);
+const mappings = [...rules.matchAll(/case LabyrinthModels::Monster::(\w+): return Kind::(\w+);/g)];
+assert.deepEqual(mappings.map(match => match[1]).sort(), fieldModels.sort());
+assert.equal(new Set(mappings.map(match => match[2])).size, 17);
+const eight = ['SaberTiger', 'Werewolf', 'ChimeraWolf', 'Deathfiend', 'StoneGolem', 'Megalith', 'Sandman'];
+for (const [, , kind] of mappings) {
+    const definition = rules.match(new RegExp('Definition ' + kind + '\\{[\\s\\S]*?;'))[0];
+    assert.match(definition, new RegExp('}, ' + (eight.includes(kind) ? 8 : 9) + ', Family::'));
+    assert.match(field, new RegExp('case Kind::' + kind + ':'));
+    assert.ok(rules.includes('case Kind::' + kind + ': return ' + kind + ';'));
+}
+const modifiersFor = kind => Object.fromEntries(
+    [...rules.match(new RegExp('Definition ' + kind + '\\{[\\s\\S]*?;'))[0]
+        .matchAll(/Stat::(\w+), (-?\d+)/g)].map(([, stat, value]) => [stat, Number(value)]));
+assert.deepEqual(modifiersFor('GoblinArcher'), {
+    Agility: 2, Flexibility: 4, Vision: 6, Smell: 2, Perception: 2,
+    DetectionInterference: 6, Accuracy: 8, PoisonResistance: 4, Obsession: 7
+});
+for (const [kind, total] of Object.entries({GoblinSwordsman: 30, GiantBladeWolf: 31, CorruptedGnome: 31, KoboldShieldbearer: 29}))
+    assert.equal(Object.values(modifiersFor(kind)).filter(x => x > 0).reduce((sum, x) => sum + x, 0), total);
+assert.equal(modifiersFor('KoboldShieldbearer').Agility, -2);
+assert.equal(modifiersFor('Skeleton').NaturalRecovery, -2);
+assert.match(essence, /Essence::MonsterKind\(monster.spawn.monster, monster.visual\)[\s\S]*?m_groundEssences.push_back\(\{monster.position, kind/);
+assert.match(cave, /monster.spawn.grade = essence.grade;/);
+assert.match(population, /fresh.visual=old.visual;/);
+assert.match(cave, /UpdateCaveCombat[\s\S]*?OnCaveMonsterDamaged\(monster\)|OnCaveMonsterDamaged\(monster\)[\s\S]*?UpdateCaveCombat/);
+assert.match(field, /monster.essenceBreaksOnDamage = false;\s*monster.essenceDisabledUntil = 0;/);
+assert.match(field, /SpendAttackStamina[\s\S]*?AttackCombat\(EquipmentKind::Bow\)[\s\S]*?ApplyEssencePoison\(\*monsterHit\)/);
+assert.match(field, /effect.summonExpires = m_essenceTime \+ 20.f;\s*cooldown = 60.f;/);
+assert.match(read('PrototypeWorld.h'), /std::array<Summon, 2> ghouls/);
+assert.match(cave, /ResetCaveEssenceEffects\(\);[\s\S]*?swap\(m_caveLayout,destination.layout\)/);
 
 // Model the time/distance arithmetic at different frame rates using the production constants.
 for (const fps of [20, 60, 144]) {

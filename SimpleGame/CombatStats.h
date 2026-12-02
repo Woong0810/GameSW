@@ -10,7 +10,7 @@ struct Values
 {
     float strength = 0, agility = 0, dexterity = 0;
     float vitality = 1, endurance = 0, physicalResistance = 0;
-    float weaponPower = 0;
+    float weaponPower = 0, magicResistance = 0;
 
     int AttackPower() const
     {

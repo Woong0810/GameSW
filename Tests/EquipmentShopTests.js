@@ -8,7 +8,7 @@ const ledger = JSON.parse(read('TOWN_SERVICE_PRICES.json'));
 const policy = ledger.equipmentTrade;
 const prices = ledger.repair.replacementValues;
 const maxMoney = (1n << 63n)-1n;
-const canonical = ['Axe','Mace','Hammer','IronShield','SteelShield','Sword','Spear'];
+const canonical = ['Axe','Mace','Hammer','IronShield','SteelShield','Sword','Spear','Bow'];
 assert.equal(ledger.limits.equipmentTrade, true);
 assert.equal(policy.resalePercent, 40);
 assert.equal(policy.capacity, 64);

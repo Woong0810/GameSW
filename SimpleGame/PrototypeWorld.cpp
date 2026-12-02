@@ -280,7 +280,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
 {
     if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
         m_transportMenu >= 0 || m_playerAttackTime > 0 || m_essenceDashRemaining > 0 || !ActorActive(m_playerActor) ||
-        !ActorActive(m_playerEquipmentActor) || (m_crystalCave && m_cavePlayerHp <= 0))
+        !ActorActive(m_playerEquipmentActor) || (m_crystalCave && (m_cavePlayerHp <= 0 || CavePlayerActionBlocked())))
         return;
 
     if (m_inventory.Stamina().Sleeping())
@@ -293,6 +293,14 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
     if (kind == PlayerStatus::EquipmentKind::None)
         return;
 
+    if (kind == PlayerStatus::EquipmentKind::Bow)
+    {
+        m_playerFriendlyFire = deliberateFriendlyFire;
+        TryCaveBowShot();
+        return;
+    }
+
+    const bool frenzy = HasEssence(Essence::Kind::Werewolf) && m_caveEssenceEffects.activeUntil > m_essenceTime;
     if (!m_renderer.PlayerAttackReady(kind))
     {
         m_systemMessages.Push(L"[공격] 애니메이션/도끼 궤적 데이터 로드 실패. player.attack, axe.mesh, axe.blade를 확인하세요.");
@@ -302,13 +310,14 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
     // Charge once, only after an actual swing can start. Shield strikes cost the same;
     // passive automatic shield defense has no additional stamina cost.
     if (m_crystalCave && !m_npcPaused &&
-        !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated()))
+        !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated(), frenzy && !shieldAttack ? 1.25 : 1.))
     {
         m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 안전한 곳에서 B로 잠을 자세요.", SystemMessageKind::Status);
         return;
     }
 
     EndEssenceCamouflage();
+    if (HasEssence(Essence::Kind::GoblinArcher)) m_caveEssenceEffects.activeUntil = 0;
     UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
     m_playerFriendlyFire = deliberateFriendlyFire;
@@ -526,7 +535,16 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_playerAttackPathReady)
         m_playerPreviousAttackPath = m_playerAttackPath;
     const float attackMotionDt = HitFeedback::ConsumePause(m_playerAttackHitStop, dt);
-    const float playerAttackDt = attackMotionDt * (m_crystalCave ? m_inventory.Ailments().AttackScale() : 1.f);
+    float ailmentAttackScale = m_crystalCave ? m_inventory.Ailments().AttackScale() : 1.f;
+    if (HasEssence(Essence::Kind::Skeleton) && ailmentAttackScale < 1.f)
+        ailmentAttackScale = .65f;
+    float playerAttackDt = attackMotionDt * ailmentAttackScale;
+    if (HasEssence(Essence::Kind::Werewolf) && m_caveEssenceEffects.activeUntil > m_essenceTime &&
+        m_playerAttackKind != PlayerStatus::EquipmentKind::Shield)
+    {
+        const float beforeRecovery = (std::max)(0.f, m_playerAttackTime - (PlayerAttack::Duration - PlayerAttack::StrikeEnd));
+        playerAttackDt += (std::max)(0.f, playerAttackDt - beforeRecovery) * .25f;
+    }
     m_playerAttackTime = (std::max)(0.f, m_playerAttackTime - playerAttackDt);
 
     const double gameMinutesBefore = m_gameMinutes;
@@ -566,7 +584,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     if (m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen ||
         m_inventory.Stamina().Sleeping() || m_playerSleepBlend > .05f ||
-        (m_crystalCave && (m_cavePlayerHp <= 0 ||
+        (m_crystalCave && (m_cavePlayerHp <= 0 || CavePlayerActionBlocked() ||
             (!m_observing && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))) || m_playerKnockbackThisFrame)
         horizontal = vertical = 0;
 
@@ -630,10 +648,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         {
             const V before = m_player;
             MovePlayer(dx, dz, !canDash);
+            if (canDash && HasEssence(Essence::Kind::Vulkar) && HitEssenceCharge(before, m_player))
+                m_essenceDashRemaining = 0;
             if (ExpeditionFailed())
                 return;
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
-            if (canDash)
+            if (canDash && m_essenceDashRemaining > 0)
                 m_essenceDashRemaining = distance + .001f < dashStep ? 0.f : m_essenceDashRemaining - dashStep;
             staminaMoving = distance > 1.e-6f;
             m_moving = distance > .001f;
@@ -656,6 +676,21 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         }
     }
 
+    if (HasEssence(Essence::Kind::Vulkar))
+    {
+        auto &effect = m_caveEssenceEffects;
+        if (staminaMoving && fast && !canDash)
+        {
+            const V direction{m_playerMoveX, 0, m_playerMoveZ};
+            if (direction.x * effect.runDirection.x + direction.z * effect.runDirection.z < .98f)
+                effect.straightRun = 0;
+            if (effect.straightRun == 0) effect.runDirection = direction;
+            effect.straightRun += dt;
+            if (effect.straightRun >= 2.f) effect.runCharged = true;
+        }
+        else
+            effect.straightRun = 0;
+    }
     m_playerWalkBlend += ((m_moving ? 1.f : 0.f) - m_playerWalkBlend) * poseBlend;
 
     // Use actual collision-resolved locomotion, not a held key against a wall.
@@ -1010,6 +1045,25 @@ void PrototypeWorld::BuildPlayer()
     {
         Box(at(.98f, .70f + bob, .2f), .12f, .12f, 1.7f, leather, -m_facing);
         Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
+    }
+
+    if (ActorActive(m_playerEquipmentActor) && m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::Bow)
+    {
+        const Color wood{.47f, .28f, .12f, 1}, cord{.87f, .81f, .69f, 1};
+        const V knots[] = {at(.87f,.85f+bob,.43f), at(.87f,1.10f+bob,.24f), at(.87f,1.48f+bob,.19f),
+                           at(.87f,1.86f+bob,.24f), at(.87f,2.11f+bob,.43f)};
+        for (size_t i = 1; i < std::size(knots); ++i)
+        {
+            V start = knots[i - 1], end = knots[i];
+            V outerStart = start, outerEnd = end;
+            outerStart.x += .075f * std::cos(m_facing);
+            outerStart.z -= .075f * std::sin(m_facing);
+            outerEnd.x += .075f * std::cos(m_facing);
+            outerEnd.z -= .075f * std::sin(m_facing);
+            Quad(start, outerStart, outerEnd, end, wood, false);
+            Quad(end, outerEnd, outerStart, start, wood, false);
+        }
+        Quad(knots[0], knots[4], at(.885f,2.11f+bob,.43f), at(.885f,.85f+bob,.43f), cord, false);
     }
 
     for (size_t i = equipmentBegin; i < m_faces.size(); ++i)

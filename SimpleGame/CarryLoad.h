@@ -26,7 +26,7 @@ inline constexpr std::array<Load, TownGoods::Catalog.size()> Goods{{
     {1550, 18}, {150, 2}, {300, 3}, {150, 3}, {0, 0}
 }};
 inline constexpr std::array<Load, PlayerStatus::GearCatalog.size()> Equipment{{
-    {4000, 50}, {3000, 40}, {5000, 60}, {6000, 90}, {8000, 110}, {2000, 30}, {3000, 50}
+    {4000, 50}, {3000, 40}, {5000, 60}, {6000, 90}, {8000, 110}, {2000, 30}, {3000, 50}, {1200, 25}
 }};
 
 inline Load Good(TownGoods::Id id) { return Goods[static_cast<size_t>(id)]; }

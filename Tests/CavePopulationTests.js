@@ -204,7 +204,7 @@ for (const state of ['Layout', 'Monsters', 'Explorers', 'Loot', 'Traps', 'TrapGr
     assert.ok(floorChange.includes(`swap(m_cave${state},destination.`), state);
 }
 assert.match(floorChange, /npc.hp > 0 && !npc.hostile && \(npc.guildPartySlot \|\| npc.profile.identity == m_night.identity\)/);
-assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence|BeginExpedition|CreateCaveExplorers/);
+assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence\(|BeginExpedition|CreateCaveExplorers/);
 assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(const ActorId portal : m_descentPortalActors\)\s*if \(portal\) m_sceneGraph.SetEnabled\(portal,false\)/);
 const secondLayout = body(read('SimpleGame/CrystalCaveLayout.cpp'),'void CrystalCaveLayout::GenerateSecondFloor(');
 assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);

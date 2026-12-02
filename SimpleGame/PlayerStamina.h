@@ -56,11 +56,13 @@ public:
         m_sleeping = false;
         return wasSleeping;
     }
-    bool TryAttack(int maximum, bool preserveStamina = false)
+    void Restore(double amount) { m_missing = (std::max)(0., m_missing - amount); }
+    bool TryAttack(int maximum, bool preserveStamina = false, double costScale = 1.)
     {
-        if (m_sleeping || Current(maximum) < AttackCost) return false;
+        const double cost = AttackCost * costScale;
+        if (m_sleeping || Current(maximum) < cost) return false;
         if (!preserveStamina)
-            m_missing += AttackCost;
+            m_missing += cost;
         return true;
     }
     void Advance(double gameMinutes, bool active, int maximum, float endurance,

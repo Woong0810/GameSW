@@ -42,6 +42,7 @@ const wchar_t *GearMark(PlayerStatus::EquipmentKind kind)
     case EquipmentKind::Shield: return L"방";
     case EquipmentKind::Sword: return L"검";
     case EquipmentKind::Spear: return L"창";
+    case EquipmentKind::Bow: return L"활";
     default: return L"";
     }
 }
@@ -534,10 +535,19 @@ std::vector<PrototypeWorld::UiStatusIcon> PrototypeWorld::UiStatusIcons() const
             {L"출혈", L"남은 시간 " + std::to_wstring(static_cast<int>(std::ceil(ailments.bleeding))) + L"초",
              L"2초마다 최대 HP 1% 손실 (올림, 최소 1)", L"붕대를 사용하면 출혈 해제", L"피해와 남은 시간 감소는 미궁에서만 적용"}});
     if (ailments.poison > 0)
+    {
+        const bool skeleton = HasEssence(Essence::Kind::Skeleton);
+        const bool sandman = HasEssence(Essence::Kind::Sandman);
+        const std::wstring movement = ailments.poisonMovement > 0
+            ? L"이동속도 50% 감소" + (sandman ? L" · 남은 시간 " +
+                std::to_wstring(static_cast<int>(std::ceil(ailments.poisonMovement))) + L"초" : L"")
+            : L"이동 둔화 해제";
         icons.push_back({UiAssets::Get(Asset::status_paralytic_poison).path,
             std::to_wstring(static_cast<int>(std::ceil(ailments.poison))),
             {L"마비독", L"남은 시간 " + std::to_wstring(static_cast<int>(std::ceil(ailments.poison))) + L"초",
-             L"이동·공격 속도 50% 감소", L"약초를 사용하면 마비독 해제", L"감속과 남은 시간 감소는 미궁에서만 적용"}});
+             movement, skeleton ? L"공격속도 35% 감소 · 메마른 뼈" : L"공격속도 50% 감소",
+             L"약초를 사용하면 마비독 해제"}});
+    }
     if (m_inventory.Survival().Satiety() <= 30)
     {
         const auto &survival = m_inventory.Survival();

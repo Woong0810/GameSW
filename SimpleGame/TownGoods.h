@@ -55,7 +55,7 @@ inline bool SoldAt(Id id, ShopKind shop)
 // User-defined steel starter values; optional iron shield retains its prototype estimate.
 // Shared by specialized shop purchase prices and repair bases.
 inline constexpr std::int64_t AxeValue = 300000, MaceValue = 250000, HammerValue = 300000;
-inline constexpr std::int64_t SwordValue = 300000, SpearValue = 250000;
+inline constexpr std::int64_t SwordValue = 300000, SpearValue = 250000, BowValue = 45000;
 inline constexpr std::int64_t IronShieldValue = 10000, SteelShieldValue = 300000;
 inline constexpr int FullRepairPercent = 50;
 

@@ -17,8 +17,8 @@ Color EssenceColor(Kind kind)
     case Kind::Gnome: return {.47f, .84f, 1.f, 1.f};
     case Kind::Ghoul: return {.88f, .57f, 1.f, 1.f};
     case Kind::BladeWolf: return {1.f, .82f, .28f, 1.f};
+    default: return Essence::For(kind).grade == 8 ? Color{.61f, .83f, 1.f, 1.f} : Color{.91f, .96f, .82f, 1.f};
     }
-    return {1, 1, 1, 1};
 }
 }
 
@@ -38,6 +38,7 @@ void PrototypeWorld::SetEssence(const Essence::Definition *essence)
             if (modifier.amount)
                 m_playerStats.SetContribution(modifier.stat, PlayerStatus::Source::Essence, 0);
     m_absorbedEssence = essence;
+    ResetCaveEssenceEffects();
     ApplyEssenceStats();
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, m_playerStats.MaxHp());
 }
@@ -52,6 +53,7 @@ void PrototypeWorld::ResetCaveEssence()
     m_essenceCamouflaged = false;
     m_essenceStealthNoticeAt = 0;
     m_essenceTrap.reset();
+    ResetCaveEssenceEffects();
 }
 
 void PrototypeWorld::DropCaveEssence(const CaveMonster &monster)
@@ -60,8 +62,8 @@ void PrototypeWorld::DropCaveEssence(const CaveMonster &monster)
     const auto expedition = static_cast<uint64_t>(m_caveStartedAt);
     if (Essence::RollPercent(life ^ (expedition * 0x9e3779b97f4a7c15ULL)) >= Essence::TestDropPercent)
         return;
-    // Use the spawn's kind, including respawns and sleep ambushes.
-    m_groundEssences.push_back({monster.position, monster.spawn.monster, ++m_groundEssenceId,
+    const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
+    m_groundEssences.push_back({monster.position, kind, ++m_groundEssenceId,
         m_essenceTime + Essence::GroundLifetimeSeconds});
 }
 
@@ -87,7 +89,7 @@ const PrototypeWorld::GroundEssence *PrototypeWorld::NearbyCaveEssence() const
 bool PrototypeWorld::CanUseEssenceControls() const
 {
     return m_crystalCave && !m_observing && !m_inventoryOpen && !m_caveMapOpen &&
-        !m_dialogueNpc && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor) &&
+        !m_dialogueNpc && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor) && !CavePlayerActionBlocked() &&
         !m_inventory.Stamina().Sleeping() && m_playerSleepBlend <= .05f &&
         m_playerAttackTime <= 0 && m_playerKnockbackTime <= 0 && !m_playerKnockbackThisFrame;
 }
@@ -118,15 +120,27 @@ void PrototypeWorld::InspectCaveEssence()
         return;
     }
     m_inspectedEssence = drop->id;
+    m_systemMessages.Push(std::wstring(L"[정수] ") + essence.name + L" · " + std::to_wstring(essence.grade) +
+                          L"등급" + Essence::FamilyName(essence.family));
     std::wstring stats;
+    int count = 0;
     for (const auto &modifier : essence.modifiers)
-        if (modifier.amount)
-            stats += (stats.empty() ? L"" : L" · ") +
-                std::wstring(PlayerStatus::Definitions[static_cast<size_t>(modifier.stat)].name) +
-                L" +" + std::to_wstring(modifier.amount);
-    m_systemMessages.Push(std::wstring(L"[정수] ") + essence.name + L" · " + stats);
+    {
+        if (!modifier.amount) continue;
+        stats += (stats.empty() ? L"" : L" · ") +
+            std::wstring(PlayerStatus::Definitions[static_cast<size_t>(modifier.stat)].name) +
+            (modifier.amount < 0 ? L" " : L" +") + std::to_wstring(modifier.amount);
+        if (++count == 4)
+        {
+            m_systemMessages.Push(L"[능력치] " + stats);
+            stats.clear();
+            count = 0;
+        }
+    }
+    if (!stats.empty()) m_systemMessages.Push(L"[능력치] " + stats);
     m_systemMessages.Push(std::wstring(essence.active) + L" · " + essence.activeDescription);
-    m_systemMessages.Push(std::wstring(essence.passive) + L" · " + essence.passiveDescription);
+    if (*essence.passive)
+        m_systemMessages.Push(std::wstring(essence.passive) + L" · " + essence.passiveDescription);
     m_systemMessages.Push(m_absorbedEssence ? L"[정수] 보유 한도 1/1 · 신전에서 보유 정수를 제거할 수 있습니다."
                                            : L"[정수] 흡수하려면 정수 가까이에서 T를 다시 누르세요.");
 }
@@ -158,6 +172,10 @@ float PrototypeWorld::EssencePlayerOpacity() const
         return 1.f;
     if (m_essenceCamouflaged)
         return Essence::CamouflageOpacity;
+    if (HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime)
+        return m_moving ? .58f : .25f;
+    if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
+        return Essence::StealthOpacity;
     return EssenceStealthActive() ? Essence::StealthOpacity : 1.f;
 }
 
@@ -247,12 +265,16 @@ void PrototypeWorld::UseEssenceSkill()
         m_essenceReadyAt = m_essenceTime + Essence::DashCooldown;
         m_systemMessages.Push(L"[정수·액티브] 돌진 발동.", SystemMessageKind::Status);
         break;
+    default:
+        UseFieldEssenceSkill(forward);
+        break;
     }
 }
 
 void PrototypeWorld::AdvanceEssence(float dt)
 {
     m_essenceTime += dt;
+    UpdateFieldEssence(dt);
     // Ground lifetime and cooldowns use real simulation seconds at every clock speed.
     m_groundEssences.erase(std::remove_if(m_groundEssences.begin(), m_groundEssences.end(),
         [&](const GroundEssence &drop) { return drop.expires <= m_essenceTime; }), m_groundEssences.end());
@@ -269,20 +291,23 @@ void PrototypeWorld::AdvanceEssence(float dt)
 
 void PrototypeWorld::ApplyEssenceOnHit(CaveMonster &monster)
 {
-    if (!m_absorbedEssence || monster.hp <= 0 || m_playerAttackKind == PlayerStatus::EquipmentKind::Shield)
+    if (!m_absorbedEssence || m_playerAttackKind == PlayerStatus::EquipmentKind::Shield)
+        return;
+    ApplyFieldEssenceOnHit(monster);
+    if (monster.hp <= 0)
         return;
     if (m_absorbedEssence->kind == Kind::Goblin)
     {
         if (ApplyEssencePoison(monster))
             m_systemMessages.Push(std::wstring(L"[정수·패시브] 마비독 · ") +
-                Essence::For(monster.spawn.monster).name + L"에게 3초 적용.", SystemMessageKind::Status);
+                CaveMonsterName(monster) + L"에게 3초 적용.", SystemMessageKind::Status);
     }
     else if (m_absorbedEssence->kind == Kind::Ghoul && monster.essenceBleedTicks == 0)
     {
         const uint64_t seed = (m_playerAttackId * 0x9e3779b97f4a7c15ULL) ^ monster.spawn.id;
         if (Essence::RollPercent(seed) < Essence::BleedChance && ApplyEssenceBleed(monster))
             m_systemMessages.Push(std::wstring(L"[정수·패시브] 찢긴 상처 · ") +
-                Essence::For(monster.spawn.monster).name + L"에게 출혈 4초 적용.", SystemMessageKind::Status);
+                CaveMonsterName(monster) + L"에게 출혈 4초 적용.", SystemMessageKind::Status);
     }
 }
 
@@ -318,11 +343,12 @@ void PrototypeWorld::AdvanceMonsterEssence(CaveMonster &monster, float dt)
     monster.essenceBleedTick += 1.f;
     --monster.essenceBleedTicks;
     --monster.hp;
+    OnCaveMonsterDamaged(monster);
     MonsterJudgment::Damage(monster.judgment, 1, monster.stats.MaxHp());
     monster.judgmentDirty = true;
     if (monster.hp == 0)
     {
-        m_systemMessages.Push(std::wstring(Essence::For(monster.spawn.monster).name) + L" 출혈로 처치.");
+        m_systemMessages.Push(std::wstring(CaveMonsterName(monster)) + L" 출혈로 처치.");
         FinishCaveMonsterDeath(monster, true);
     }
 }
@@ -342,7 +368,7 @@ void PrototypeWorld::UpdateMonsterEssenceTrail(CaveMonster &monster, V before)
             const bool poisoned = ApplyEssencePoison(monster);
             m_essenceTrap.reset();
             m_systemMessages.Push(std::wstring(L"[정수·액티브] 덫 발동 · ") +
-                Essence::For(monster.spawn.monster).name +
+                CaveMonsterName(monster) +
                 (poisoned ? L"에게 마비독 3초 적용." : L"의 기존 마비독 유지."), SystemMessageKind::Status);
         }
     }
@@ -366,6 +392,7 @@ void PrototypeWorld::BuildCaveEssences()
     const bool previousCapture = m_capturingPlayer;
     m_currentActor = m_playerActor;
     m_capturingPlayer = true;
+    BuildFieldEssenceEffects();
     if (m_essenceCamouflaged)
     {
         constexpr int sides = 28, bands = 6;
@@ -561,13 +588,18 @@ void PrototypeWorld::DrawCaveEssenceHud()
 {
     if (m_playerSleepBlend > .05f || m_observing || m_inventoryOpen || m_dialogueNpc)
         return;
+    DrawFieldEssenceHud();
+    if (CavePlayerActionBlocked())
+        m_renderer.Text(36, CaveHud::SleepY - 9.f, L"행동 불가 · " +
+            std::to_wstring(static_cast<int>(std::ceil(m_cavePlayerDisabledUntil - m_essenceTime))) + L"초",
+            {1.f, .68f, .45f, 1.f}, 14, 250);
     const float width = static_cast<float>(m_renderer.Width()) - 72.f;
     if (const auto *drop = NearbyCaveEssence())
     {
         const std::wstring action = m_absorbedEssence ? L" · 정수 보유 한도 1/1" :
             drop->id == m_inspectedEssence ? L" · T 다시 눌러 흡수" : L" · T 살펴보기";
         m_renderer.Text(36, CaveHud::LootY + 19.f, std::wstring(Essence::For(drop->kind).name) +
-            L" 정수" + action + L" · " + std::to_wstring(static_cast<int>(std::ceil(drop->expires - m_essenceTime))) + L"초",
+            L" 정수 (" + std::to_wstring(Essence::For(drop->kind).grade) + L"등급)" + action + L" · " + std::to_wstring(static_cast<int>(std::ceil(drop->expires - m_essenceTime))) + L"초",
             EssenceColor(drop->kind), 14, width);
     }
     if (!m_absorbedEssence)
@@ -576,11 +608,18 @@ void PrototypeWorld::DrawCaveEssenceHud()
         L"은폐 " + std::to_wstring(static_cast<int>(std::ceil(Essence::CamouflageDuration - m_essenceTime + m_camouflageStarted))) + L"초" :
         m_essenceTime < m_essenceReadyAt ?
             L"대기 " + std::to_wstring(static_cast<int>(std::ceil(m_essenceReadyAt - m_essenceTime))) + L"초" : L"사용 가능";
+    std::wstring activeState = state;
+    const auto &effect = m_caveEssenceEffects;
+    const float activeUntil = (std::max)(effect.activeUntil, effect.summonExpires);
+    if (!m_essenceCamouflaged && activeUntil > m_essenceTime)
+        activeState = L"발동 " + std::to_wstring(static_cast<int>(std::ceil(activeUntil - m_essenceTime))) + L"초";
     const wchar_t *passiveState = L"";
     if (m_absorbedEssence->kind == Kind::Gnome)
         passiveState = EssenceStealthActive() ? L" 적용 중 (시각 탐지 거리 -20%)" : L" 대기 (정지 시 적용)";
     else if (m_absorbedEssence->kind == Kind::BladeWolf)
         passiveState = DrawCaveScentSignals() ? L" · 몬스터(주황) / 탐험가(청록)" : L" · 감지된 냄새 없음";
+    const std::wstring passive = *m_absorbedEssence->passive ?
+        std::wstring(L"   /   ") + m_absorbedEssence->passive + passiveState : L"";
     m_renderer.Text(36, CaveHud::SleepY + 12.f, std::wstring(L"Space · ") + m_absorbedEssence->active +
-        L" · " + state + L"   /   " + m_absorbedEssence->passive + passiveState, EssenceColor(m_absorbedEssence->kind), 14, width);
+        L" · " + activeState + passive, EssenceColor(m_absorbedEssence->kind), 14, width);
 }

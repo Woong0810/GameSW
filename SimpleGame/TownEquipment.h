@@ -22,6 +22,7 @@ inline StoneAmount BasePrice(PlayerStatus::GearId id)
     case GearId::Hammer: return TownGoods::HammerValue;
     case GearId::Sword: return TownGoods::SwordValue;
     case GearId::Spear: return TownGoods::SpearValue;
+    case GearId::Bow: return TownGoods::BowValue;
     case GearId::IronShield: return TownGoods::IronShieldValue;
     case GearId::SteelShield: return TownGoods::SteelShieldValue;
     default: return 0;

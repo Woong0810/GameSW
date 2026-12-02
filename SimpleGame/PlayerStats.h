@@ -67,6 +67,7 @@ enum class Stat
     PoisonResistance,
     Accuracy,
     Luck,
+    DetectionInterference,
     Count
 };
 
@@ -116,7 +117,7 @@ inline constexpr std::array<Definition, static_cast<size_t>(Stat::Count)> Defini
       false},
      {Stat::Patience, Group::Mind, L"인내력", .5f, 6.f, L"정수 보정용 세부 능력. 구체 효과는 임시 보류합니다.", false,
       false},
-     {Stat::Obsession, Group::Mind, L"집착", .5f, 4.f, L"정신 하위 능력. 구체적인 효과는 확인되지 않았습니다.", true,
+     {Stat::Obsession, Group::Mind, L"집착", .5f, 4.f, L"과한 집착을 나타냅니다. 행동에는 아직 적용하지 않습니다.", true,
       false},
      {Stat::Control, Group::Mind, L"통제력", .5f, 6.f, L"능력 통제와 관련된 값. 실제 효과는 미구현입니다.", false,
       false},
@@ -149,7 +150,9 @@ inline constexpr std::array<Definition, static_cast<size_t>(Stat::Count)> Defini
      {Stat::Accuracy, Group::Body, L"정확도", .5f, 1.f, L"공격 정확도. 현재 공격 판정에는 영향이 없습니다.", true,
       false},
      {Stat::Luck, Group::Ability, L"행운", .5f, 0.f, L"행운 관련 능력. 마석·정수 드롭 확률에는 영향이 없습니다.", false,
-      false}}};
+      false},
+     {Stat::DetectionInterference, Group::Body, L"인식방해", .5f, 0.f,
+      L"미궁에서 적의 시각 탐지 거리를 줄입니다.", true, false}}};
 
 inline const wchar_t *GroupName(Group group)
 {
@@ -162,7 +165,7 @@ inline constexpr int EquipmentSlotCount = 12;
 inline constexpr int MainHandSlot = 3;
 inline constexpr int OffHandSlot = 5;
 
-enum class EquipmentKind { None, Axe, Mace, Hammer, Shield, Sword, Spear };
+enum class EquipmentKind { None, Axe, Mace, Hammer, Shield, Sword, Spear, Bow };
 
 struct EquipmentDefinition
 {
@@ -189,9 +192,10 @@ inline constexpr std::array<EquipmentDefinition, 2> TestShields{{
     {L"강철 방패", 32.f, 0.f, EquipmentKind::Shield, ShieldDefense::Material::Steel, 180.f}
 }};
 
-enum class GearId { Axe, Mace, Hammer, IronShield, SteelShield, Sword, Spear, Count };
+inline constexpr EquipmentDefinition TestBow{L"사냥용 활", 24.f, 7.f, EquipmentKind::Bow};
+enum class GearId { Axe, Mace, Hammer, IronShield, SteelShield, Sword, Spear, Bow, Count };
 inline constexpr std::array<EquipmentDefinition, static_cast<size_t>(GearId::Count)> GearCatalog{{
-    StartingAxe, TestMace, TestHammer, TestShields[0], TestShields[1], TestSword, TestSpear
+    StartingAxe, TestMace, TestHammer, TestShields[0], TestShields[1], TestSword, TestSpear, TestBow
 }};
 inline const EquipmentDefinition *GearDefinition(GearId id)
 {
@@ -251,7 +255,8 @@ public:
         float result = 0;
         for (const auto &source : m_values)
             result += source[static_cast<size_t>(stat)];
-        return (std::max)(0.f, result);
+        // A low natural recovery extends bleeding; other base totals remain nonnegative.
+        return stat == Stat::NaturalRecovery ? result : (std::max)(0.f, result);
     }
 
     float Value(Stat stat) const
@@ -273,7 +278,7 @@ public:
         const auto *weapon = Equipped(MainHandSlot);
         return {Value(Stat::Strength), Value(Stat::Agility), Value(Stat::Dexterity), Value(Stat::Vitality),
                 Value(Stat::Endurance), Value(Stat::PhysicalResistance),
-                weapon && Durability(MainHandSlot) > 0 ? weapon->attack : 0.f};
+                weapon && Durability(MainHandSlot) > 0 ? weapon->attack : 0.f, Value(Stat::MagicResistance)};
     }
 
     CombatStats::Values AttackCombat(EquipmentKind kind) const

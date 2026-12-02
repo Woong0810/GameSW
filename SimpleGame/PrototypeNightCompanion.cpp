@@ -131,15 +131,14 @@ bool PrototypeWorld::SleepThreatAt(V position) const
         if (distance>40.f) continue;
         const float forward=-std::sin(enemy.profile.yaw)*dx+std::cos(enemy.profile.yaw)*dz;
         if ((distance<20.f && (distance<3.f || forward>distance*.25f) &&
-            m_caveLayout.ClearSight({enemy.position.x,enemy.position.z},{position.x,position.z})) ||
+            CaveCombatSight(enemy.position, position)) ||
             (enemy.chaseMemory>0 && Separation(enemy.lastSeenPlayer.x,enemy.lastSeenPlayer.z,position.x,position.z)<8.f))
             return true;
     }
     for (const auto &monster:m_caveMonsters)
     {
         if (monster.hp<=0 || Separation(monster.position.x,monster.position.z,position.x,position.z)>50.f) continue;
-        if (CaveInVision(monster,position) && m_caveLayout.ClearSight(
-            {monster.position.x,monster.position.z},{position.x,position.z})) return true;
+        if (CaveInVision(monster,position) && CaveCombatSight(monster.position, position)) return true;
         using State=CaveMonster::State;
         if (monster.memory>0 && (monster.state==State::Chase || monster.state==State::Stalk ||
             monster.state==State::Scent || monster.state==State::Alert || monster.attackPhase) &&
@@ -669,6 +668,11 @@ void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
 {
     if (npc.hp<=0 || damage<=0) return;
     if (player && !npc.hostile) RecordCaveAssault(npc);
+    if (npc.essenceBreaksOnDamage)
+    {
+        npc.essenceBreaksOnDamage = false;
+        npc.essenceDisabledUntil = 0;
+    }
     npc.hp=(std::max)(0,npc.hp-damage); npc.hitTime=.35f;
     npc.stamina.Wake();
     if (npc.hp>0 && npc.profile.identity==m_night.identity && m_night.rest)
@@ -702,7 +706,7 @@ void PrototypeWorld::HitNightPlayer(CaveExplorer &npc)
     if (!sleeping && m_caveInvulnerability>0) return;
     const int before=m_cavePlayerHp;
     CaveMonster source; source.position=npc.position; source.heading=npc.profile.yaw;
-    source.stats=npc.stats; source.spawn.monster=CrystalCaveLayout::Monster::Ghoul; // Mace: no goblin/wolf ailments.
+    source.stats=npc.stats; source.companionTarget=npc.profile.identity; source.spawn.monster=CrystalCaveLayout::Monster::Ghoul; // Mace: no goblin/wolf ailments.
     if (sleeping)
     {
         m_cavePlayerHp=0; // The caller already validated the NPC strike's range, angle and line of sight.
@@ -753,15 +757,15 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 const float dx=m_player.x-npc.position.x,dz=m_player.z-npc.position.z;
                 const float distance=std::hypot(dx,dz);
                 const float forward=-std::sin(npc.profile.yaw)*dx+std::cos(npc.profile.yaw)*dz;
-                if (distance<20.f && (distance<3.f || forward>distance*.25f) &&
-                    m_caveLayout.ClearSight({npc.position.x,npc.position.z},{m_player.x,m_player.z}))
+                if (distance<20.f * EssenceSightScale(true) && (distance<3.f || forward>distance*.25f) &&
+                    CaveCombatSight(npc.position, m_player))
                 { npc.lastSeenPlayer=m_player; npc.chaseMemory=6.f; }
             }
             pursuing=npc.chaseMemory>0;
             target=pursuing ? npc.lastSeenPlayer : npc.position;
             // Validate melee against the real target, never against a remembered point.
             if (Separation(npc.position.x,npc.position.z,m_player.x,m_player.z)<2.f)
-                seesPlayer=m_caveLayout.ClearSight({npc.position.x,npc.position.z},{m_player.x,m_player.z});
+                seesPlayer=CaveCombatSight(npc.position, m_player);
             if ((pursuing || seesPlayer) && npc.corpseTarget)
             {
                 npc.corpseTarget = 0;
@@ -812,7 +816,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 if (enemy && enemy->hp>0 && enemy->hostile) { preyNpc=enemy->profile.identity; target=enemy->position; }
             }
         }
-        if (npc.stamina.Sleeping() || npc.sleepBlend>.05f || npc.hitTime>0) continue;
+        if (npc.stamina.Sleeping() || npc.sleepBlend>.05f || npc.hitTime>0 || npc.essenceDisabledUntil > m_essenceTime) continue;
         if (npc.hostile && !pursuing && !seesPlayer && !npc.attackPhase)
         {
             if (!(npc.raider && npc.stamina.CanMove(npc.stats.MaxStamina()) && UpdateRaiderLoot(npc, target, dt)))
@@ -834,7 +838,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 const auto *enemy=FindCaveExplorer(npc.attackNpc);
                 if (enemy && enemy->hp>0 && enemy->hostile) { preyNpc=enemy->profile.identity; target=enemy->position; }
             }
-            npc.attackTime-=dt;
+            npc.attackTime -= dt * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f);
             if (npc.attackTime<=0)
             {
                 if (npc.attackPhase==1)
@@ -842,7 +846,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                     if (npc.hostile) target=m_player; // Strike-time range/LOS only; does not update pursuit memory.
                     if (((npc.hostile && seesPlayer) || preyNpc || prey!=static_cast<size_t>(-1)) &&
                         MonsterAttack::InRange(target.x-npc.position.x,target.z-npc.position.z,npc.profile.yaw,{1.8f,.5f,.7f}) &&
-                        m_caveLayout.ClearSight({npc.position.x,npc.position.z},{target.x,target.z}))
+                        CaveCombatSight(npc.position, target))
                     {
                         if (npc.hostile) HitNightPlayer(npc);
                         else if (preyNpc)
@@ -854,6 +858,11 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                         {
                             auto &monster=m_caveMonsters[prey];
                             monster.hp=(std::max)(0,monster.hp-CombatStats::PhysicalDamage(npc.stats,monster.stats));
+                            OnCaveMonsterDamaged(monster);
+                            if (HasEssence(Essence::Kind::GiantBladeWolf) &&
+                                Essence::RollPercent(static_cast<uint64_t>(monster.spawn.id) ^ npc.profile.identity ^
+                                                     static_cast<uint64_t>(m_caveAiTime * 1000.f)) < Essence::BleedChance)
+                                ApplyEssenceBleed(monster);
                             monster.companionTarget=npc.profile.identity;
                             StartCaveHitFeedback(monster,monster.position,false);
                             if (monster.hp==0) FinishCaveMonsterDeath(monster, false, &npc);
@@ -870,7 +879,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         { npc.attackPhase=1; npc.attackTarget=prey; npc.attackNpc=preyNpc; npc.attackTime=.5f;
           npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
         const V before=npc.position;
-        const float speed=StudyNpcSpeed;
+        const float speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f);
         const float followStop = guildMember && target.x==m_player.x && target.z==m_player.z
             ? 1.7f+.25f*static_cast<float>(npc.guildPartySlot) : .4f;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
@@ -906,7 +915,7 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
             if ((distance<best || (monster.companionTarget==npc.profile.identity && distance<8.f)) &&
                 ((!npc.guildPartySlot && npc.profile.identity != m_night.identity) || !EssenceHides(npc.position) ||
                  distance <= Essence::CamouflageRadius) &&
-                m_caveLayout.ClearSight({monster.position.x,monster.position.z},{npc.position.x,npc.position.z}))
+                CaveCombatSight(monster.position, npc.position))
             { best=distance; chosen=npc.profile.identity; }
         }
         monster.companionTarget=chosen;
@@ -917,7 +926,7 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
     monster.state=CaveMonster::State::Chase; monster.target=npc->position; monster.memory=3.f;
     monster.moving=false;
     const V before=monster.position;
-    const auto &profile=MonsterAttack::Profiles[static_cast<int>(monster.spawn.monster)];
+    const auto profile = CaveAttackProfile(monster);
     if (routeBudget>0 || monster.routeTimer>0)
     {
         const bool search=monster.routeTimer<=0;

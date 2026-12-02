@@ -80,6 +80,7 @@
     <ClInclude Include="CaveHudLayout.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClCompile Include="PrototypeCavePopulation.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeEssence.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PrototypeFieldEssence.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeNightCompanion.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerAilments.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TownServiceUi.h"><Filter>헤더 파일</Filter></ClInclude>

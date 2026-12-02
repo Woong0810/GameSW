@@ -31,7 +31,7 @@ void PrototypeWorld::BeginPlayerSleep()
 {
     if (!m_crystalCave || m_observing || m_npcPaused || m_cavePlayerHp <= 0 || !ActorActive(m_playerActor) ||
         m_playerSleepBlend > .05f || m_playerAttackTime > 0 || m_playerHitTime > 0 ||
-        m_playerKnockbackTime > 0 || m_shieldResponseTime > 0)
+        m_playerKnockbackTime > 0 || m_shieldResponseTime > 0 || CavePlayerActionBlocked())
     {
         m_systemMessages.Push(L"[수면] 미궁에서 생존한 플레이어가 공격·피격 동작을 마친 뒤 잘 수 있습니다.", SystemMessageKind::Status);
         return;
@@ -161,7 +161,11 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
     {
         if (kind == Kind::ParalyticPoison && type != CrystalCaveLayout::Monster::Goblin) continue;
         const bool wasActive = m_inventory.Ailments().Active(kind);
-        if (m_inventory.InflictAilment(kind, resistance, roll(random)) && !wasActive)
+        const bool sand = kind == Kind::ParalyticPoison && HasEssence(Essence::Kind::Sandman);
+        const bool applied = m_inventory.InflictAilment(kind, resistance, roll(random), sand ? .8f : 1.f);
+        if (applied && sand && !wasActive)
+            m_systemMessages.Push(L"[정수·패시브] 모래의 몸 · 이동 둔화 지속시간 20% 감소.");
+        if (applied && !wasActive)
             m_systemMessages.Push(kind == Kind::Bleeding ? L"[출혈] 지속 피해 · 붕대로 지혈하세요." :
                 L"[마비독] 이동·공격 속도 감소 · 약초로 치료하세요.", SystemMessageKind::Status);
     }
@@ -170,10 +174,18 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
 void PrototypeWorld::UpdatePlayerAilments(float dt)
 {
     const int before = m_cavePlayerHp;
+    if (HasEssence(Essence::Kind::Deathfiend))
+        m_inventory.LimitAilment(PlayerAilments::Kind::Bleeding, 3.);
     m_inventory.AdvanceAilments(dt, m_crystalCave && !m_observing && !m_npcPaused && ActorActive(m_playerActor),
         m_cavePlayerHp, m_playerStats.MaxHp());
     if (m_cavePlayerHp < before)
     {
+        m_caveEssenceEffects.lastHurt = m_essenceTime;
+        if (m_cavePlayerBreakOnDamage)
+        {
+            m_cavePlayerDisabledUntil = 0;
+            m_cavePlayerBreakOnDamage = false;
+        }
         if (m_cavePlayerHp<=0) WakePlayer(L"출혈로 사망했습니다.");
         m_playerLastDamage = before - m_cavePlayerHp;
         m_playerDamageNumberTime = PlayerHitReaction::NumberDuration;
@@ -193,12 +205,24 @@ void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int dama
     if (m_dialogueNpc) CloseNpcDialogue();
     // A surviving sleeper waits for the watchman's alarm or the two-hour deadline.
     if (m_cavePlayerHp<=0) WakePlayer(L"습격으로 사망했습니다.", true);
+    if (m_cavePlayerBreakOnDamage)
+    {
+        m_cavePlayerDisabledUntil = 0;
+        m_cavePlayerBreakOnDamage = false;
+    }
+    const bool braced = HasEssence(Essence::Kind::Megalith) && m_caveEssenceEffects.braced;
+    if (braced)
+    {
+        m_caveEssenceEffects.braced = false;
+        m_caveEssenceEffects.stationarySince = m_essenceTime;
+        m_systemMessages.Push(L"[정수·패시브] 고정된 중심 · 경직 저항.");
+    }
     const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
     const float length = std::hypot(dx, dz);
     m_playerHitDirection = {length > .001f ? dx / length : -std::sin(monster.heading), 0,
                             length > .001f ? dz / length : std::cos(monster.heading)};
     m_playerHitTime = PlayerHitReaction::RecoilDuration;
-    m_playerKnockbackTime = PlayerHitReaction::KnockbackDuration;
+    m_playerKnockbackTime = braced ? 0.f : PlayerHitReaction::KnockbackDuration;
     m_playerKnockbackScale = 1.f;
     m_playerDamageNumberTime = PlayerHitReaction::NumberDuration;
     m_playerLastDamage = damage;

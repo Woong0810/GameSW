@@ -5,9 +5,10 @@
 #include <cmath>
 #include <utility>
 
-void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
+void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable)
 {
     using namespace PlayerStatus;
+    if (parryable && TryEssenceParry(monster)) return;
     const auto playerStats = m_playerStats.Combat();
     int damage = CombatStats::PhysicalDamage(monster.stats, playerStats);
     float knockback = 1.f;
@@ -24,7 +25,13 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
             result.damage - (std::max)(0.f, playerStats.physicalResistance))));
         knockback = result.knockback;
         m_shieldResponseTime = ShieldDefense::ResponseDuration;
-        const bool depleted = m_playerStats.Wear(OffHandSlot, result.wear);
+        const bool trained = HasEssence(Essence::Kind::KoboldShieldbearer);
+        const bool depleted = m_playerStats.Wear(OffHandSlot, result.wear * (trained ? .8f : 1.f));
+        if (trained && result.wear > 0 && m_caveEssenceEffects.feedbackUntil <= m_essenceTime)
+        {
+            m_caveEssenceEffects.feedbackUntil = m_essenceTime + 2.f;
+            m_systemMessages.Push(L"[정수·패시브] 방패 숙련 · 내구도 소모 감소.");
+        }
         m_systemMessages.Push(result.prevented > 0 ?
             L"[방패] " + std::to_wstring(result.prevented) + L" 피해 차단." :
             L"[방패] 소재 한계를 넘는 공격 · 피해를 줄이지 못했습니다.");
@@ -33,7 +40,7 @@ void PrototypeWorld::ReceiveMonsterAttack(const CaveMonster &monster)
                                   SystemMessageKind::Status);
     }
 
-    damage = (std::min)(m_cavePlayerHp, damage);
+    damage = (std::min)(m_cavePlayerHp, EssenceIncomingDamage(damage));
     if (damage > 0)
     {
         m_cavePlayerHp -= damage;

@@ -24,6 +24,7 @@ StoneAmount RepairValue(const PlayerStatus::EquipmentDefinition *item)
     case EquipmentKind::Hammer: return TownGoods::HammerValue;
     case EquipmentKind::Sword: return TownGoods::SwordValue;
     case EquipmentKind::Spear: return TownGoods::SpearValue;
+    case EquipmentKind::Bow: return TownGoods::BowValue;
     case EquipmentKind::Shield:
         return item->material == ShieldDefense::Material::Steel ? TownGoods::SteelShieldValue
                                                                : TownGoods::IronShieldValue;

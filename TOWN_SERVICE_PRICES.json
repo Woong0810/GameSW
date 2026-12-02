@@ -38,8 +38,8 @@
     "formula": "손실률 = (최대 내구도 - 현재 내구도) / 최대 내구도; 견적 = ceil(장비 기준가 * 0.50 * 손실률). 손상 장비 최소 1, 정상 장비 0.",
     "reason": "사용자가 내구도 0에서 완전 수리 시 원래 가격의 절반으로 확정. 원작 부식 수리 사례 12.5%를 일반화한 공식이 아님.",
     "reference": "repair72",
-    "replacementValues": {"Axe": 300000, "Mace": 250000, "Hammer": 300000, "Sword": 300000, "Spear": 250000, "IronShield": 10000, "SteelShield": 300000},
-    "replacementValueMeaning": "전문점 구매가와 수리 기준가에 공통 사용. 사용자 지정: 강철 검·도끼 30만, 창·메이스 25만. 강철 망치·방패 30만 유지. 철 방패 1만은 기존 임시값. 원작 확정가/레벨 비례 공식이 아님."
+    "replacementValues": {"Axe": 300000, "Mace": 250000, "Hammer": 300000, "Sword": 300000, "Spear": 250000, "Bow": 45000, "IronShield": 10000, "SteelShield": 300000},
+    "replacementValueMeaning": "전문점 구매가와 수리 기준가에 공통 사용. 사용자 지정: 강철 검·도끼 30만, 창·메이스 25만. 강철 망치·방패 30만 유지. 철 방패 1만과 사냥용 활 4.5만은 임시값. 원작 확정가/레벨 비례 공식이 아님."
   },
   "satiety": {
     "maximum": 100, "mealThreshold": 30, "gameMinutesPerMeal": 480, "lossPerMeal": 70,
@@ -51,7 +51,7 @@
     "scope": "미궁 생존 플레이만 감소/피해/감속. 도시·관찰·지도 일시정지 중 감소/피해 없음. 도시 왕복/미궁 재입장으로 충전되지 않음."
   },
   "equipmentTrade": {
-    "shops": {"Equipment": ["Axe", "Mace", "Hammer", "IronShield", "SteelShield", "Sword", "Spear"], "Food": ["RockBread", "Jerky"], "Supplies": ["MinorPotion", "StandardPotion", "Herb", "HighPotion", "Compass", "PocketWatch", "Bandage", "Backpack"], "Magic": ["MagicTorch"]},
+    "shops": {"Equipment": ["Axe", "Mace", "Hammer", "IronShield", "SteelShield", "Sword", "Spear", "Bow"], "Food": ["RockBread", "Jerky"], "Supplies": ["MinorPotion", "StandardPotion", "Herb", "HighPotion", "Compass", "PocketWatch", "Bandage", "Backpack"], "Magic": ["MagicTorch"]},
     "shopPolicy": "일반 상점 별도 분류 제거. 미지정 일반 상점은 식료품점. 기존 원정 보급점·여행 잡화점은 명시적 Supplies. 5·7구역 06 생활 블록은 중복 장비점 1곳을 식료품점으로 재배정해 네 종류를 갖춤. 건물 위치/NPC 수 유지. 마법 도구/재료의 모든 원작 유통 경로를 재현한 구분은 아님.",
     "buyPriceReference": "repair.replacementValues",
     "resaleStatus": "estimated", "resalePercent": 40,
@@ -65,7 +65,7 @@
     "bleedingChance": "clamp(0.50 - 0.015 * (physicalResistance - 1), 0.05, 0.95)",
     "poisonChance": "clamp(0.50 - 0.02 * poisonResistance, 0.05, 0.95)",
     "bleedingSeconds": 20, "bleedingIntervalSeconds": 2, "bleedingMaxHpFractionPerTick": 0.01,
-    "bleedingDuration": "20 / (1 + 0.02 * max(0, naturalRecovery))",
+    "bleedingDuration": "20 / (1 + 0.02 * max(-25, naturalRecovery))",
     "poisonDuration": "8 / (1 + 0.02 * max(0, poisonResistance))",
     "poisonMovementScale": 0.5, "poisonAttackScale": 0.5,
     "poisonSpeedStatus": "user-defined-50-percent-reduction",

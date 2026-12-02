@@ -228,7 +228,7 @@ void PrototypeRenderer::DrawPlayerEquipment(const BuildingCamera &camera, float 
                                              PlayerStatus::EquipmentKind attackKind, float movementAngle, float sleepBlend,
                                              ShieldDefense::Material shieldMaterial)
 {
-    if (kind == PlayerStatus::EquipmentKind::None)
+    if (kind == PlayerStatus::EquipmentKind::None || kind == PlayerStatus::EquipmentKind::Bow)
         return;
     const bool axe = kind == PlayerStatus::EquipmentKind::Axe;
     const size_t model = kind == PlayerStatus::EquipmentKind::Shield && shieldMaterial == ShieldDefense::Material::Steel

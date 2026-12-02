@@ -154,7 +154,7 @@ assert.match(worldHeader,/StudyNpcSpeed = \(StudyWalkSpeed \+ StudyRunSpeed\) \*
 assert.ok(plan.indexOf('SleepThreatAt(m_player)')<plan.indexOf('m_inventory.BeginSleep()'),'unsafe sleep fails before RNG/state changes');
 const companion=read('SimpleGame/PrototypeNightCompanion.cpp');
 const threat=body(companion,'bool PrototypeWorld::SleepThreatAt(');
-assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('ClearSight')&&threat.includes('monster.memory>0'));
+assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('CaveCombatSight(monster.position, position)')&&threat.includes('monster.memory>0'));
 assert.ok(body(companion,'void PrototypeWorld::UpdateNightSleep(').includes('SleepThreatAt(npc->position)'),'recheck after reaching beds');
 assert.ok(cave.includes('speed*dt*MovementSpeedScale*m_caveMovementScale') &&
     cave.includes('monsterStep * MovementSpeedScale * m_caveMovementScale'));

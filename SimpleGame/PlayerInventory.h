@@ -64,19 +64,22 @@ public:
     bool ToggleFieldTool(TownGoods::Id id);
     bool FieldToolActive(TownGoods::Id id) const;
     const PlayerAilments::State &Ailments() const { return m_ailments; }
-    bool InflictAilment(PlayerAilments::Kind kind, const PlayerAilments::Resistance &resistance, float roll)
-    { return m_ailments.Inflict(kind, resistance, roll); }
+    bool InflictAilment(PlayerAilments::Kind kind, const PlayerAilments::Resistance &resistance, float roll,
+                       float movementDurationScale = 1.f)
+    { return m_ailments.Inflict(kind, resistance, roll, movementDurationScale); }
     void AdvanceAilments(double seconds, bool active, int &hp, int maximumHp)
     { m_ailments.Advance(seconds, active, hp, maximumHp); }
     void ClearAilments() { m_ailments = {}; }
+    void LimitAilment(PlayerAilments::Kind kind, double seconds) { m_ailments.LimitDuration(kind, seconds); }
     bool ToggleTorch();
     bool TorchLit() const { return m_torchOn && m_torchMinutes > 0; }
     double TorchFuelMinutes() const { return m_torchMinutes; }
     const PlayerSurvival::State &Survival() const { return m_survival; }
     void AdvanceSurvival(double gameMinutes, bool active, int &hp, int maximumHp, bool preserveSatiety = false);
     const PlayerStamina::State &Stamina() const { return m_stamina; }
-    bool SpendAttackStamina(int maximum, bool preserveStamina = false)
-    { return m_stamina.TryAttack(maximum, preserveStamina); }
+    bool SpendAttackStamina(int maximum, bool preserveStamina = false, double costScale = 1.)
+    { return m_stamina.TryAttack(maximum, preserveStamina, costScale); }
+    void RecoverStamina(double points) { m_stamina.Restore(points); }
     bool BeginSleep() { return m_stamina.BeginSleep(); }
     bool Wake() { return m_stamina.Wake(); }
     void AdvanceStamina(double gameMinutes, bool active, int maximum, float endurance,

@@ -257,7 +257,11 @@ void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKil
 {
     if (monster.hp!=0 || monster.respawnMinute>=0) return;
     monster.respawnMinute=m_gameMinutes+CavePopulation::RespawnMinutes;
-    if (playerKill) m_worldHistory.MonsterDefeated(monster.spawn.id,monster.generation);
+    if (playerKill)
+    {
+        m_worldHistory.MonsterDefeated(monster.spawn.id,monster.generation);
+        OnEssenceKill();
+    }
     monster.attackPhase=0;
     StartCaveDeathDust(monster);
     DropCaveMagicStone(monster, collector);
@@ -428,7 +432,7 @@ void PrototypeWorld::UpdateCaveRespawns()
         fresh.visual=old.visual;
         fresh.sleepRaider=old.sleepRaider; fresh.sleepTrap=old.sleepTrap;
         fresh.groupBegin=old.groupBegin; fresh.groupEnd=old.groupEnd;
-        fresh.position=home; fresh.stats=MonsterStatus::For(fresh.spawn.monster); fresh.hp=fresh.stats.MaxHp();
+        fresh.position=home; fresh.stats=old.stats; fresh.hp=fresh.stats.MaxHp();
         fresh.heading=static_cast<float>(fresh.spawn.id%1024u)*.006135923f;
         fresh.timer=1.f;
         old=std::move(fresh);
@@ -450,6 +454,23 @@ void PrototypeWorld::UpdateCaveExplorers(float dt)
     UpdateNightCompanion(dt);
     for (auto &npc:m_caveExplorers)
     {
+        if (dt > 0 && !m_npcPaused && npc.hp > 0)
+        {
+            npc.essencePoison = (std::max)(0.f, npc.essencePoison - dt);
+            if (npc.essenceBleedTicks > 0)
+            {
+                npc.essenceBleedTick -= dt;
+                if (npc.essenceBleedTick <= 0)
+                {
+                    const int ticks = (std::min)(npc.essenceBleedTicks,
+                        1 + static_cast<int>((std::min)(4.f, -npc.essenceBleedTick)));
+                    npc.essenceBleedTicks -= ticks;
+                    npc.essenceBleedTick += static_cast<float>(ticks);
+                    if (npc.hp > ticks) npc.hp -= ticks;
+                    else HitNightNpc(npc, ticks, false);
+                }
+            }
+        }
         if (!npc.profile.actor)
             npc.profile.actor=m_sceneGraph.Create("Waiting cave explorer "+std::to_string(npc.profile.identity),m_actorRoot);
         m_sceneGraph.SetEnabled(npc.profile.actor,true); // Dead bodies remain visible; HP gates all interactions/AI.

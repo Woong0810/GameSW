@@ -381,6 +381,9 @@ private:
         double respawnMinute = -1;
         bool lootDropped = false;
         float essencePoison = 0, essenceBleedTick = 0;
+        float essenceDisabledUntil = 0, essenceSilencedUntil = 0, essenceTauntedUntil = 0, essenceRevealedUntil = 0;
+        bool essenceBreaksOnDamage = false, essenceCasting = false, essenceDecoyTarget = false;
+        float nextMonsterAbility = 0;
         int essenceBleedTicks = 0;
         V essenceTrackPosition{};
         float nextEssenceTrack = 0;
@@ -393,6 +396,7 @@ private:
         V hitDirection{}; // Visual recoil and collision-checked knockback, away from the player.
         float hitStopTime = 0, feedbackDt = 0, knockbackTime = 0;
         bool knockbackThisFrame = false;
+        float knockbackScale = 1.f;
         size_t deathDustSlot = 0;
         uint64_t deathDustToken = 0;
 
@@ -423,6 +427,8 @@ private:
 
     int m_cavePlayerHp = 100;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
+    float m_cavePlayerDisabledUntil = 0;
+    bool m_cavePlayerBreakOnDamage = false;
     float m_playerAttackTime = 0;
     PlayerStatus::EquipmentKind m_playerAttackKind = PlayerStatus::EquipmentKind::None;
     float m_playerAttackHitStop = 0;
@@ -436,7 +442,7 @@ private:
     int m_playerLastDamage = 0;
     bool m_playerKnockbackThisFrame = false;
     float m_playerKnockbackScale = 1.f, m_shieldResponseTime = 0;
-    void ReceiveMonsterAttack(const CaveMonster &monster);
+    void ReceiveMonsterAttack(CaveMonster &monster, bool parryable = true);
     void ApplyPlayerAilments(const CaveMonster &monster);
     void UpdatePlayerAilments(float dt);
     struct CaveTrap { size_t owner; V position; bool triggered = false; };
@@ -473,7 +479,8 @@ private:
     void BuildPlayerAttackPath();
     bool PlayerAttackTransformCurrent() const;
     void UpdatePlayerAttackSweep(float previousRemaining);
-    bool CavePlayerAttackHits(const CaveMonster &monster, V &contact, float bodyRadius = 0, float bodyHeight = 0) const;
+    bool CavePlayerAttackHits(const CaveMonster &monster, V &contact, float bodyRadius = 0, float bodyHeight = 0,
+                              bool *outerThird = nullptr) const;
     void DrawPlayerAttackTrail();
     struct CaveHitEffect
     {
@@ -555,6 +562,10 @@ private:
         uint64_t corpseTarget = 0;
         float corpseSearchAfter = 0;
         uint64_t lastPlayerAttack = 0;
+        float essencePoison = 0, essenceDisabledUntil = 0;
+        bool essenceBreaksOnDamage = false;
+        int essenceBleedTicks = 0;
+        float essenceBleedTick = 0;
     };
     std::vector<CaveExplorer> m_caveExplorers;
     size_t m_visibleCaveExplorers = 0;
@@ -644,6 +655,7 @@ private:
     void BuildCaveLoot();
     void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
+    static MonsterAttack::Profile CaveAttackProfile(const CaveMonster &monster);
     void DamageCaveMonster(CaveMonster &monster, int damage, V contact);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);
@@ -695,7 +707,57 @@ private:
     float m_essenceStealthNoticeAt = 0;
     std::optional<V> m_essenceTrap;
     V m_essenceDashDirection{};
+    struct CaveEssenceEffects
+    {
+        float activeUntil = 0, stationarySince = -1, lastHurt = 0, healing = 0, nextScent = 0;
+        float straightRun = 0, feedbackUntil = 0, shotCooldown = 0, shotUntil = 0;
+        V shotStart{}, shotEnd{};
+        V runDirection{}, decoy{}, wallA{}, wallB{};
+        bool runCharged = false, braced = false;
+        uint32_t comboId = 0, comboGeneration = 0;
+        int comboHits = 0;
+        bool comboIsNpc = false, scentIsNpc = false;
+        uint64_t comboNpc = 0, scentId = 0;
+        uint32_t scentGeneration = 0;
+        std::array<EssenceTrack, 16> signs{};
+        size_t signCount = 0, scentCursor = 0;
+        struct Summon
+        {
+            V position{};
+            float nextSense = 0, nextStrike = 0, heading = 0, stride = 0;
+            size_t target = static_cast<size_t>(-1);
+            uint32_t targetGeneration = 0;
+            bool moving = false;
+        };
+        std::array<Summon, 2> ghouls{};
+        float summonExpires = 0;
+    };
+    CaveEssenceEffects m_caveEssenceEffects{};
     void ApplyEssenceStats();
+    bool HasEssence(Essence::Kind kind) const;
+    void ResetCaveEssenceEffects();
+    void UseFieldEssenceSkill(V forward);
+    bool CaveCombatSight(V from, V to) const;
+    float EssenceSightScale(bool playerTarget) const;
+    void UpdateFieldEssence(float dt);
+    void DrawFieldEssenceHud();
+    void BuildFieldEssenceEffects();
+    CaveMonster *FindEssenceMonster(V origin, V forward, float range, float cone);
+    int EssenceMeleeDamage(int damage, bool outerThird, bool unaware, uint32_t monsterId, uint32_t generation,
+                          uint64_t npcId);
+    int EssenceIncomingDamage(int damage);
+    bool TryEssenceParry(CaveMonster &attacker);
+    bool TryEssenceCover(CaveExplorer &target, CaveMonster &attacker);
+    bool TryCaveBowShot();
+    void PlayCaveBansheeWail();
+    bool HitEssenceCharge(V before, V after);
+    bool CavePlayerActionBlocked() const;
+    void ResolveCaveMonsterAbility(CaveMonster &monster, CaveExplorer *target);
+    void ApplyFieldEssenceOnHit(CaveMonster &monster);
+    void OnEssenceKill();
+    void OnCaveMonsterDamaged(CaveMonster &monster);
+    void StartCaveMonsterAbility(CaveMonster &monster);
+    void DrawEssenceSign(V position, const wchar_t *label, Color color);
     void SetEssence(const Essence::Definition *essence);
     void ResetCaveEssence();
     void DropCaveEssence(const CaveMonster &monster);

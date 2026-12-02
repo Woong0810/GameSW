@@ -92,10 +92,10 @@ assert.ok(beginRest.indexOf('m_night.awaitingAgreement && !agreed')<beginRest.in
 assert.ok(beginRest.indexOf('m_night.awaitingAgreement=false')>beginRest.indexOf('if (!found)'));
 assert.ok(!body(cpp,'bool PrototypeWorld::NightSleepKey(').includes('m_night.slept=0'));
 assert.ok(cpp.includes('m_night.slept>0 || m_night.awaitingAgreement')&&cpp.includes('BeginNightRest(command==2,true)'));
-assert.ok(pursuit.indexOf('m_caveLayout.ClearSight')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
+assert.ok(pursuit.indexOf('CaveCombatSight(npc.position, m_player)')<pursuit.indexOf('npc.lastSeenPlayer=m_player'));
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
-assert.ok(pursuit.includes('speed=StudyNpcSpeed;')&&pursuit.includes('speed*dt*m_caveMovementScale'));
+assert.ok(pursuit.includes('speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f)')&&pursuit.includes('speed*dt*m_caveMovementScale'));
 assert.ok(!pursuit.includes('m_playerSpeedMultiplier'));
 const cityMotion=read('SimpleGame/PrototypeNpcMovement.cpp');
 assert.ok(cityMotion.includes('npc.speed=StudyNpcSpeed/(std::max)(.001f,transform.scale)'));
@@ -120,8 +120,8 @@ for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.',
 assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
 assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
-assert.ok(cave.includes('HitNightNpc(*companion,CombatStats::PhysicalDamage'));
-assert.ok(cave.includes('CavePlayerAttackHits(body,contact,.30f,NpcHeight'));
+assert.ok(cave.includes('HitNightNpc(*companion, CombatStats::PhysicalDamage'));
+assert.ok(cave.includes('CavePlayerAttackHits(body, contact, .30f, NpcHeight'));
 assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
 assert.match(cave,/SaveCaveExplorers\(m_caveExplorers\);[\s\S]*?m_caveExplorers\.clear\(\);/,'return preserves identities/deaths');
 assert.ok(read('SimpleGame/PrototypeNpcs.cpp').includes('caveLife->second.hp<=0'),'a dead cave identity does not respawn as a city copy');

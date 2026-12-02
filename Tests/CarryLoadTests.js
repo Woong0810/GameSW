@@ -12,7 +12,7 @@ const gear = loads('Equipment');
 const stone = {grams: 50, deciliters: 1};
 assert.ok(source.includes('MagicStone{50, 1}'));
 assert.equal(goods.length, [...read('TownGoods.h').matchAll(/\{Id::\w+, L"/g)].length);
-assert.equal(gear.length, 7);
+assert.equal(gear.length, 8);
 const [, base, extra] = source.match(/BaseStorage = (\d+), BackpackStorage = (\d+)/).map(Number);
 const body = source.match(/inline Limit Check[^\n]*\s*\{([\s\S]*?)\n\}/)[1]
     .replace(/Limit::(\w+)/g, (_, name) => JSON.stringify(name));
@@ -25,9 +25,10 @@ for (const item of [...gear.slice(1), ...goods.slice(0, -1), stone, stone]) {
     starter.grams += item.grams;
     starter.deciliters += item.deciliters;
 }
-assert.deepEqual(starter, {grams: 36000, deciliters: 443});
-assert.equal(check(starter, capacity, gear[0]), 'None', 'exact weight fits');
-assert.equal(check(starter, capacity, gear[2]), 'Weight', 'a 5kg hammer cannot be added at 36kg');
+assert.deepEqual(starter, {grams: 37200, deciliters: 468});
+assert.equal(check({...starter, grams: capacity.grams - gear[0].grams}, capacity, gear[0]), 'Storage');
+assert.equal(check({grams: capacity.grams - gear[0].grams, deciliters: 0}, capacity, gear[0]), 'None', 'exact weight fits');
+assert.equal(check(starter, capacity, gear[2]), 'Weight', 'a 5kg hammer cannot be added at 37.2kg');
 const backpack = goods.at(-1);
 assert.deepEqual(backpack, {grams: 0, deciliters: 0});
 assert.equal(check({...starter, grams: capacity.grams}, capacity, backpack), 'None', 'a backpack fits at the weight limit');
