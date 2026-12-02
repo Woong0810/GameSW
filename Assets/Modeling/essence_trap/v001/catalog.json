@@ -1,0 +1,288 @@
+{
+  "id": "player_goblin_essence_trap",
+  "label_ko": "고블린 정수 마비독 덫",
+  "file": "player_goblin_essence_trap.glb",
+  "blend_file": "essence_trap.blend",
+  "preview_file": "previews/essence_trap_comparison.png",
+  "sha256": "6c5ccb84b550b0766a222194478939a40580db46024044a1eb34e559034da558",
+  "origin": "ground_contact_center",
+  "unit": "metre",
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "root_node": "player_goblin_essence_trap",
+  "visual_reference": {
+    "file": "../../remaining_lowpoly/v001/cave/cave_goblin_trap.glb",
+    "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2",
+    "reuse": "Base, two jaws and teeth use copies of the original geometry with new materials."
+  },
+  "dimensions_xyz_m": [
+    0.989544,
+    0.323766,
+    0.870122
+  ],
+  "bounds_xyz_m": [
+    [
+      -0.494772,
+      0.494772
+    ],
+    [
+      0.0,
+      0.323766
+    ],
+    [
+      -0.435061,
+      0.435061
+    ]
+  ],
+  "body_footprint_xz_m": [
+    0.9,
+    0.75
+  ],
+  "parts": [
+    {
+      "id": "base",
+      "node": "player_goblin_essence_trap__base",
+      "mesh": "player_goblin_essence_trap__base",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 292
+    },
+    {
+      "id": "jaw_left",
+      "node": "player_goblin_essence_trap__jaw_left",
+      "mesh": "player_goblin_essence_trap__jaw_left",
+      "parent": "player_goblin_essence_trap__pivot_left",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 88,
+      "effect_role": "summoned_jaw"
+    },
+    {
+      "id": "jaw_right",
+      "node": "player_goblin_essence_trap__jaw_right",
+      "mesh": "player_goblin_essence_trap__jaw_right",
+      "parent": "player_goblin_essence_trap__pivot_right",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 88,
+      "effect_role": "summoned_jaw"
+    },
+    {
+      "id": "teeth_left",
+      "node": "player_goblin_essence_trap__teeth_left",
+      "mesh": "player_goblin_essence_trap__teeth_left",
+      "parent": "player_goblin_essence_trap__pivot_left",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 40,
+      "effect_role": "summoned_fang"
+    },
+    {
+      "id": "teeth_right",
+      "node": "player_goblin_essence_trap__teeth_right",
+      "mesh": "player_goblin_essence_trap__teeth_right",
+      "parent": "player_goblin_essence_trap__pivot_right",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 40,
+      "effect_role": "summoned_fang"
+    },
+    {
+      "id": "ground_seal",
+      "node": "player_goblin_essence_trap__ground_seal",
+      "mesh": "player_goblin_essence_trap__ground_seal",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 304,
+      "effect_role": "emissive_ground_seal"
+    },
+    {
+      "id": "base_inlay",
+      "node": "player_goblin_essence_trap__base_inlay",
+      "mesh": "player_goblin_essence_trap__base_inlay",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 32,
+      "effect_role": "emissive_inlay"
+    },
+    {
+      "id": "jaw_inlay_left",
+      "node": "player_goblin_essence_trap__jaw_inlay_left",
+      "mesh": "player_goblin_essence_trap__jaw_inlay_left",
+      "parent": "player_goblin_essence_trap__pivot_left",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 24,
+      "effect_role": "emissive_jaw_inlay"
+    },
+    {
+      "id": "jaw_inlay_right",
+      "node": "player_goblin_essence_trap__jaw_inlay_right",
+      "mesh": "player_goblin_essence_trap__jaw_inlay_right",
+      "parent": "player_goblin_essence_trap__pivot_right",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 24,
+      "effect_role": "emissive_jaw_inlay"
+    },
+    {
+      "id": "essence_heart",
+      "node": "player_goblin_essence_trap__essence_heart",
+      "mesh": "player_goblin_essence_trap__essence_heart",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.16,
+        0.0
+      ],
+      "triangles": 8,
+      "effect_role": "emissive_core"
+    },
+    {
+      "id": "essence_halo",
+      "node": "player_goblin_essence_trap__essence_halo",
+      "mesh": "player_goblin_essence_trap__essence_halo",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.16,
+        0.0
+      ],
+      "triangles": 8,
+      "effect_role": "translucent_core_halo"
+    },
+    {
+      "id": "summoning_ribbons",
+      "node": "player_goblin_essence_trap__summoning_ribbons",
+      "mesh": "player_goblin_essence_trap__summoning_ribbons",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 120,
+      "effect_role": "translucent_rising_magic"
+    },
+    {
+      "id": "rising_particles",
+      "node": "player_goblin_essence_trap__rising_particles",
+      "mesh": "player_goblin_essence_trap__rising_particles",
+      "parent": "player_goblin_essence_trap",
+      "local_pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "triangles": 120,
+      "effect_role": "emissive_particles"
+    }
+  ],
+  "triangles": 1188,
+  "anchors": {
+    "pivot_left": {
+      "node": "player_goblin_essence_trap__pivot_left",
+      "position_m": [
+        -0.34,
+        0.099,
+        0.0
+      ],
+      "axis_xyz": [
+        0,
+        0,
+        1
+      ]
+    },
+    "pivot_right": {
+      "node": "player_goblin_essence_trap__pivot_right",
+      "position_m": [
+        0.34,
+        0.099,
+        0.0
+      ],
+      "axis_xyz": [
+        0,
+        0,
+        1
+      ]
+    },
+    "anchor_summon_center": {
+      "node": "player_goblin_essence_trap__anchor_summon_center",
+      "position_m": [
+        0.0,
+        0.085,
+        0.0
+      ],
+      "axis_xyz": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "states": {
+    "armed": {
+      "default_export_pose": true,
+      "yaw_of_instance": "retain existing placement",
+      "jaw_rotation_z_deg": [
+        0,
+        0
+      ]
+    },
+    "summoning": {
+      "blend_scene": "REVIEW_01_summoning",
+      "note": "Visual key pose; optional effects are independent parts."
+    },
+    "triggered": {
+      "blend_scene": "REVIEW_03_triggered",
+      "jaw_rotation_z_deg": [
+        66,
+        -66
+      ],
+      "order": [
+        "pivot_left",
+        "pivot_right"
+      ],
+      "note": "Optional transition pose; current skill consumes the trap immediately."
+    }
+  },
+  "runtime": {
+    "status": "modeling_only",
+    "draw_entry": "SimpleGame/PrototypeEssence.cpp::BuildCaveEssences",
+    "position_source": "m_essenceTrap",
+    "collision_radius_m_reference": 0.65,
+    "glb_anim_clips": false
+  }
+}
