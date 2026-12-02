@@ -33,6 +33,15 @@ void PrototypeWorld::ApplyEssenceStats()
 
 void PrototypeWorld::SetEssence(const Essence::Definition *essence)
 {
+    m_inspectedEssence = 0;
+    m_essenceReadyAt = m_camouflageStarted = m_essenceDashRemaining = m_essenceStealthNoticeAt = 0;
+    m_essenceCamouflaged = false;
+    m_essenceTracks = {};
+    m_essenceTrackCursor = 0;
+    m_essenceTrap.reset();
+    if (m_inactiveCaveFloor)
+        m_inactiveCaveFloor->essenceTrap.reset();
+
     if (m_absorbedEssence)
         for (const auto &modifier : m_absorbedEssence->modifiers)
             if (modifier.amount)
@@ -41,6 +50,23 @@ void PrototypeWorld::SetEssence(const Essence::Definition *essence)
     ResetCaveEssenceEffects();
     ApplyEssenceStats();
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, m_playerStats.MaxHp());
+}
+
+void PrototypeWorld::DebugRemoveEssence()
+{
+    if ((!m_districtWorld && !m_crystalCave) || m_observing || m_caveMapOpen ||
+        m_dialogueNpc || m_townService != TownService::None || m_exchangeOpen || m_transportMenu >= 0 ||
+        m_townMealTime > 0 || (m_crystalCave && (m_cavePlayerHp <= 0 || m_playerSleepBlend > .05f)))
+        return;
+
+    if (!m_absorbedEssence)
+    {
+        m_systemMessages.Push(L"[디버그] 흡수한 정수가 없습니다.");
+        return;
+    }
+    const std::wstring name = m_absorbedEssence->name;
+    SetEssence(nullptr);
+    m_systemMessages.Push(L"[디버그] " + name + L" 정수를 삭제했습니다.");
 }
 
 void PrototypeWorld::ResetCaveEssence()
@@ -54,6 +80,8 @@ void PrototypeWorld::ResetCaveEssence()
     m_essenceStealthNoticeAt = 0;
     m_essenceTrap.reset();
     ResetCaveEssenceEffects();
+    m_cavePlayerDisabledUntil = 0;
+    m_cavePlayerBreakOnDamage = false;
 }
 
 void PrototypeWorld::DropCaveEssence(const CaveMonster &monster)

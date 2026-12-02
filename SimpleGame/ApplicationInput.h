@@ -8,6 +8,8 @@
 // Physical game controls, independent of keyboard layout, IME, Caps Lock and text input.
 namespace ApplicationInput
 {
+inline constexpr unsigned char DebugRemoveEssenceCommand = 127;
+
 inline unsigned char Command(int key, int modifiers)
 {
     if (key >= GLFW_KEY_A && key <= GLFW_KEY_Z) return static_cast<unsigned char>('a' + key - GLFW_KEY_A);
@@ -17,6 +19,7 @@ inline unsigned char Command(int key, int modifiers)
     case GLFW_KEY_ESCAPE: return 27;
     case GLFW_KEY_TAB: return '\t';
     case GLFW_KEY_BACKSPACE: return '\b';
+    case GLFW_KEY_DELETE: return modifiers & GLFW_MOD_SHIFT ? DebugRemoveEssenceCommand : 0;
     case GLFW_KEY_SPACE: return ' ';
     case GLFW_KEY_EQUAL: return modifiers & GLFW_MOD_SHIFT ? '+' : '=';
     case GLFW_KEY_MINUS: return modifiers & GLFW_MOD_SHIFT ? '_' : '-';

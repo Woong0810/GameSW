@@ -200,6 +200,12 @@ void KeyDown(unsigned char key, int modifiers)
     if (world->SleepKey(lower))
         return;
 
+    if (lower == ApplicationInput::DebugRemoveEssenceCommand)
+    {
+        world->DebugRemoveEssence();
+        return;
+    }
+
     if (key == 27)
     {
         if (world->EconomyKey(key))
@@ -511,10 +517,11 @@ int main(int argc, char **argv)
         << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
         << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
         << "Mouse aims body, shield and attacks; WASD movement is independent (strafe/backpedal).\n"
-        << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand); SPACE unbound.\n"
+        << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand)\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
+        << "Labyrinth: T inspect/absorb essence | SPACE essence skill | Shift+Delete clear absorbed essence (debug)\n"
         << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
         << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
         << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"

@@ -37,8 +37,6 @@ void PrototypeWorld::ResetCaveEssenceEffects()
 {
     m_caveEssenceEffects = {};
     m_caveEssenceEffects.lastHurt = m_essenceTime;
-    m_cavePlayerDisabledUntil = 0;
-    m_cavePlayerBreakOnDamage = false;
 }
 
 bool PrototypeWorld::CavePlayerActionBlocked() const

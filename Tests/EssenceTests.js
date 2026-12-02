@@ -38,6 +38,13 @@ assert.match(essence, /drop\.expires <= m_essenceTime[\s\S]*?ClearSight/);
 assert.match(economy, /m_serviceSelection < 0[\s\S]*?m_serviceSelection = 0;[\s\S]*?return;[\s\S]*?Spend\(Essence::RemovalPrice\)[\s\S]*?SetEssence\(nullptr\)/);
 assert.ok(read('PrototypeNpcInteraction.cpp').includes('NpcOccupation::Priest ? TownService::EssenceRemoval'));
 assert.match(essence, /Source::Essence, 0\);\s*m_absorbedEssence = essence;\s*ResetCaveEssenceEffects\(\);\s*ApplyEssenceStats\(\)/);
+const change = essence.slice(essence.indexOf('void PrototypeWorld::SetEssence'),
+    essence.indexOf('void PrototypeWorld::ResetCaveEssence'));
+for (const reset of ['m_essenceReadyAt =', 'm_essenceDashRemaining =', 'm_essenceCamouflaged = false',
+    'm_essenceTracks = {}', 'm_essenceTrap.reset()', 'm_inactiveCaveFloor->essenceTrap.reset()'])
+    assert.ok(change.includes(reset), reset);
+assert.match(change, /void PrototypeWorld::DebugRemoveEssence\(\)[\s\S]*?if \(!m_absorbedEssence\)[\s\S]*?return;[\s\S]*?SetEssence\(nullptr\)/);
+assert.doesNotMatch(change, /m_groundEssences|ResetCaveEssence\(\)|Spend\(/);
 assert.match(essence, /m_essenceTime \+ Essence::GroundLifetimeSeconds/);
 assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePoison = Essence::PoisonDuration;\s*return true/);
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
@@ -90,6 +97,8 @@ assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEsse
 
 // Each second-floor model must use its own named species/grade, including after respawn.
 const field = read('PrototypeFieldEssence.cpp');
+assert.doesNotMatch(field.slice(field.indexOf('void PrototypeWorld::ResetCaveEssenceEffects'),
+    field.indexOf('bool PrototypeWorld::CavePlayerActionBlocked')), /m_cavePlayerDisabledUntil|m_cavePlayerBreakOnDamage/);
 const fieldModels = read('LabyrinthModels.generated.h').match(/enum class Monster : unsigned\s*\{([\s\S]*?)Count/)[1]
     .match(/\b[a-z_]+\b/g);
 const mappings = [...rules.matchAll(/case LabyrinthModels::Monster::(\w+): return Kind::(\w+);/g)];

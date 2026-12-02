@@ -60,6 +60,7 @@ public:
     bool EconomyScroll(int direction);
     bool InteractExchange();
     void PreviewStatusMessage();
+    void DebugRemoveEssence();
     // Trusted in-process producers only. The read-only monitor cannot create incidents.
     bool RegisterExpedition(std::uint64_t id, const std::wstring &name, unsigned renown);
     bool ResolveExpedition(std::uint64_t id, WorldHistory::ExpeditionStatus status);

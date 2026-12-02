@@ -2817,6 +2817,8 @@ void PrototypeWorld::ChangeCaveFloor()
     if (m_essenceCamouflaged) EndEssenceCamouflage();
     m_essenceDashRemaining = 0;
     ResetCaveEssenceEffects();
+    m_cavePlayerDisabledUntil = 0;
+    m_cavePlayerBreakOnDamage = false;
     m_essenceTracks = {};
     m_essenceTrackCursor = 0;
     m_inspectedEssence = 0;

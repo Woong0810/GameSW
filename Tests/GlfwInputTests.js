@@ -10,6 +10,7 @@ for(let pass=0;pass<3;++pass)for(const m of official.matchAll(/^#define[ \t]+(GL
 }
 for(const name of ['GLFW_KEY_EQUAL','GLFW_MOD_SHIFT','GLFW_MOD_CONTROL','GLFW_KEY_LAST','GLFW_PRESS','GLFW_RELEASE'])
  assert.ok(name in tokens,name);
+tokens.DebugRemoveEssenceCommand=Number(helper.match(/DebugRemoveEssenceCommand = (\d+)/)[1]);
 function body(src,signature) {
  const at=src.indexOf(signature);assert.ok(at>=0,signature);const start=src.indexOf('{',at);let depth=1,i=start+1;
  while(depth){if(src[i]==='{')++depth;if(src[i]==='}')--depth;++i;assert.ok(i<=src.length);}
@@ -40,6 +41,9 @@ for(const [key,mods,value] of [['TAB',0,9],['ESCAPE',0,27],['BACKSPACE',0,8],['E
  ['MINUS',0,45],['MINUS',tokens.GLFW_MOD_SHIFT,95],['KP_ADD',0,43],['KP_SUBTRACT',0,45],['LEFT_BRACKET',0,91],['RIGHT_BRACKET',0,93]])
  assert.equal(command(tokens['GLFW_KEY_'+key],mods),value,key);
 assert.equal(command(-1,0),0);assert.equal(command(tokens.GLFW_KEY_F1,0),0);
+assert.equal(command(tokens.GLFW_KEY_DELETE,0),0);
+assert.equal(command(tokens.GLFW_KEY_DELETE,tokens.GLFW_MOD_CONTROL),0);
+assert.equal(command(tokens.GLFW_KEY_DELETE,tokens.GLFW_MOD_SHIFT),tokens.DebugRemoveEssenceCommand);
 for(const scale of [1,1.25,1.5,2])for(const x of [0,17.2,400,799.9,-.1,800])
  assert.equal(pixel(x,800*scale,800),Math.floor(x*scale));
 assert.equal(pixel(4,0,800),-1);assert.equal(pixel(4,800,0),-1);
@@ -62,8 +66,17 @@ assert.equal(state.commands.length,1);assert.equal(state.keys[tokens.GLFW_KEY_W]
 send(tokens.GLFW_KEY_W,tokens.GLFW_RELEASE,tokens.GLFW_MOD_SHIFT);
 assert.equal(state.keys[tokens.GLFW_KEY_W],false,'release uses physical key, not modified character');
 send(tokens.GLFW_KEY_F11,tokens.GLFW_PRESS);assert.deepEqual(state.specials,[tokens.GLFW_KEY_F11]);
+send(tokens.GLFW_KEY_DELETE,tokens.GLFW_PRESS);
+send(tokens.GLFW_KEY_DELETE,tokens.GLFW_RELEASE);
+assert.equal(state.commands.length,1);
+send(tokens.GLFW_KEY_DELETE,tokens.GLFW_PRESS,tokens.GLFW_MOD_SHIFT);
+send(tokens.GLFW_KEY_DELETE,tokens.GLFW_REPEAT,tokens.GLFW_MOD_SHIFT);
+send(tokens.GLFW_KEY_DELETE,tokens.GLFW_RELEASE);
+assert.deepEqual(state.commands.splice(1),[[tokens.DebugRemoveEssenceCommand,tokens.GLFW_MOD_SHIFT]]);
 state.focused=false;send(tokens.GLFW_KEY_A,tokens.GLFW_PRESS);assert.equal(state.keys[tokens.GLFW_KEY_A],undefined);
 send(-1,tokens.GLFW_PRESS);send(9999,tokens.GLFW_PRESS);assert.equal(state.commands.length,1);
+assert.match(body(app,'void KeyDown('),
+ /SleepKey\(lower\)[\s\S]*?lower == ApplicationInput::DebugRemoveEssenceCommand\)\s*\{\s*world->DebugRemoveEssence\(\);\s*return;\s*\}[\s\S]*?EconomyKey/);
 const focus=body(app,'void Focus(');
 assert.ok(focus.includes('keys.fill(false)')&&focus.includes('world->PointerOutside()')&&focus.includes('lastTick='));
 const mouse=body(app,'void Mouse(');
