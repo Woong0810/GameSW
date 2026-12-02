@@ -90,6 +90,7 @@ public:
     void SetColorWrite(bool enabled);
     void SetDepthEqual(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
+    void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color ca, Color cb, Color cc);
 
     // Resolve the complete world image before drawing any UI/text.
     void EndScene();

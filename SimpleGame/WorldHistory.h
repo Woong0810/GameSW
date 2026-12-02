@@ -25,6 +25,7 @@ public:
         std::string kind, origin;
         std::wstring text;
         bool playerRelated = false;
+        std::uint64_t witness = 0;
     };
     struct Expedition
     {
@@ -81,6 +82,18 @@ public:
             Emit(now, "player_misdeed", "confirmed_crime",
                 L"바바리안이 " + victim + (deed == Misdeed::Theft ? L"의 물건을 훔친 사건이 확인됐대." :
                     L"을 공격한 사건이 확인됐대."), true);
+        return true;
+    }
+
+    bool ReportLabyrinthAssault(std::uint64_t witness, const std::wstring &victim,
+                                const std::wstring &witnessName, bool victimSurvived, double now)
+    {
+        if (!witness || !ValidName(victim) || !ValidName(witnessName) || !ValidTime(now)) return false;
+        ++m_misdeeds;
+        AddFame(5);
+        Emit(now, "player_misdeed", "labyrinth_witness", victimSurvived
+            ? victim + L"이 미궁에서 바바리안에게 먼저 공격당했다고 말했대."
+            : witnessName + L"이 미궁에서 바바리안이 " + victim + L"에게 먼저 덤비는 걸 봤대.", true, witness);
         return true;
     }
 
@@ -151,9 +164,10 @@ private:
             s == ExpeditionStatus::Returned || s == ExpeditionStatus::Destroyed;
     }
     void AddFame(unsigned amount) { m_fame = (std::min)(1000000u, m_fame + amount); }
-    void Emit(double now, std::string kind, std::string origin, std::wstring text, bool player = false)
+    void Emit(double now, std::string kind, std::string origin, std::wstring text,
+              bool player = false, std::uint64_t witness = 0)
     {
-        m_events.push_back({++m_sequence, now, std::move(kind), std::move(origin), std::move(text), player});
+        m_events.push_back({++m_sequence, now, std::move(kind), std::move(origin), std::move(text), player, witness});
         if (m_events.size() > EventLimit) m_events.pop_front();
     }
     unsigned m_fame = 0, m_kills = 0, m_misdeeds = 0, m_reportedKills = 0;

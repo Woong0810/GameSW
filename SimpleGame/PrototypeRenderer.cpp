@@ -473,9 +473,15 @@ void PrototypeRenderer::SetDepthEqual(bool enabled)
 
 void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color)
 {
-    m_vertices.push_back({a.x, a.y, color.r, color.g, color.b, color.a, 0, 0, da});
-    m_vertices.push_back({b.x, b.y, color.r, color.g, color.b, color.a, 0, 0, db});
-    m_vertices.push_back({c.x, c.y, color.r, color.g, color.b, color.a, 0, 0, dc});
+    DepthTriangle(a, b, c, da, db, dc, color, color, color);
+}
+
+void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float db, float dc,
+                                      Color ca, Color cb, Color cc)
+{
+    m_vertices.push_back({a.x, a.y, ca.r, ca.g, ca.b, ca.a, 0, 0, da});
+    m_vertices.push_back({b.x, b.y, cb.r, cb.g, cb.b, cb.a, 0, 0, db});
+    m_vertices.push_back({c.x, c.y, cc.r, cc.g, cc.b, cc.a, 0, 0, dc});
 }
 
 void PrototypeRenderer::Polygon(std::initializer_list<Point> points, Color color)

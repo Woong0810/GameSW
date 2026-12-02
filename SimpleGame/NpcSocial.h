@@ -22,6 +22,7 @@ struct NpcRumor
     std::wstring text;
     std::string origin;
     std::uint64_t source = 0;
+    std::uint64_t witness = 0;
     double created = 0;
     unsigned transfers = 0;
     std::uint64_t cause = 0;

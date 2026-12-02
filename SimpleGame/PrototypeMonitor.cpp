@@ -280,7 +280,8 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"parcel\":" << (npc.block < m_worldChunks.size() ? m_worldChunks[npc.block].lot + 1 : 0)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
             << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->hostile ? L"적대" : explorer->stamina.Sleeping() ? L"수면" :
-                npc.actor==m_dialogueNpc ? L"플레이어와 대화" : npc.identity==m_night.identity ? L"밤친구" :
+                npc.actor==m_dialogueNpc ? L"플레이어와 대화" :
+                npc.identity==m_night.identity ? (m_night.guildRest ? L"파티 교대 휴식" : L"밤친구") :
                 explorer->guildPartySlot ? L"원정대 동행" : explorer->returning ? L"대기 장소 이동" : L"대기") :
                 !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))
             << ",\"moving\":" << (active && npc.moving ? "true" : "false")
@@ -316,14 +317,16 @@ void PrototypeWorld::UpdateMonitor(float dt)
                 << ",\"guildPartySlot\":" << explorer->guildPartySlot
                 << ",\"hp\":" << explorer->hp << ",\"maxHp\":" << explorer->stats.MaxHp()
                 << ",\"kills\":0,\"farmedStones\":0,\"farmedValue\":0,\"night\":{\"contracted\":"
-                << (npc.identity==m_night.identity ? "true" : "false") << ",\"affection\":" << explorer->relation.affection
+                << (npc.identity==m_night.identity && !m_night.guildRest ? "true" : "false")
+                << ",\"guildRest\":" << (npc.identity==m_night.identity && m_night.guildRest ? "true" : "false")
+                << ",\"affection\":" << explorer->relation.affection
                 << ",\"trust\":" << explorer->relation.trust << ",\"malicious\":" << (explorer->relation.malicious ? "true" : "false")
                 << ",\"acceptanceScore\":" << explorer->relation.lastScore << ",\"rejectedUntil\":" << explorer->relation.rejectedUntil
                 << ",\"stamina\":" << explorer->stamina.Current(explorer->stats.MaxStamina())
                 << ",\"maxStamina\":" << explorer->stats.MaxStamina() << ",\"phase\":" << static_cast<int>(m_night.phase)
                 << ",\"playerTurns\":" << (npc.identity==m_night.identity ? m_night.playerTurns : 0)
                 << ",\"npcTurns\":" << (npc.identity==m_night.identity ? m_night.npcTurns : 0)
-                << ",\"requiredTurns\":" << NightCompanion::SleepTurns
+                << ",\"requiredTurns\":" << (npc.identity==m_night.identity && m_night.guildRest ? 1u : NightCompanion::SleepTurns)
                 << ",\"awaitingAgreement\":" << (npc.identity==m_night.identity && m_night.awaitingAgreement ? "true" : "false")
                 << ",\"shiftRemaining\":" << (npc.identity==m_night.identity ? 120.-m_night.slept : 0)
                 << ",\"betrayalPending\":" << (npc.identity==m_night.identity && m_night.betrayalPending ? "true" : "false")
@@ -376,6 +379,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         out << "{\"id\":" << Quote(std::to_string(event.id)) << ",\"at\":" << event.at
             << ",\"kind\":" << Quote(event.kind) << ",\"origin\":" << Quote(event.origin)
             << ",\"playerRelated\":" << (event.playerRelated ? "true" : "false")
+            << ",\"witnessId\":" << (event.witness ? Quote(std::to_string(event.witness)) : "null")
             << ",\"text\":" << Quote(event.text) << '}';
     }
     out << "]}";

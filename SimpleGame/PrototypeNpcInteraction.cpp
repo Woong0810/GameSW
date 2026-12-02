@@ -187,6 +187,16 @@ const wchar_t *CaveGreeting(const NpcState &npc)
 
 const wchar_t *CaveAcquaintance(const NpcState &npc, const NightCompanion::Relation &relation, bool inCave)
 {
+    if (!inCave && relation.hostileEncounter)
+    {
+        if (npc.personality == NpcPersonality::Bold || npc.personality == NpcPersonality::Proud)
+            return OpeningSpeech(npc, {
+                {L"여기서도 시비를 걸 셈인가? 어디 해 보게.", L"여기서도 시비 걸고 싶어요? 어디 해 봐요.", L"여기서도 한판 붙고 싶냐? 덤벼!", L"여기서도 덤빌 거야? 어디 해 봐."},
+                {L"한 발만 더 와 보게. 나도 가만있진 않을 테니.", L"한 발만 더 와 봐요. 저도 가만있지 않을 테니까.", L"한 발만 더 와 봐! 그땐 나도 가만 안 있는다.", L"거기 서. 한 발만 더 오면 나도 가만 안 있어."}});
+        return OpeningSpeech(npc, {
+            {L"미궁에서 있었던 일은 안 잊었네. 내 앞에서 비키게.", L"미궁에서 있었던 일, 안 잊었어요. 내 앞에서 비켜요.", L"미궁에서 있었던 일은 안 잊었어. 내 앞에서 꺼져.", L"미궁에서 있었던 일, 안 잊었어. 내 앞에서 비켜."},
+            {L"거기서 멈추게. 자네와 할 얘긴 없네.", L"더 가까이 오지 마요. 당신하고 할 얘기 없어요.", L"다가오지 마. 너랑 할 얘긴 없어.", L"거기 서. 너랑은 할 말 없어."}});
+    }
     if (relation.affection < -20)
         return Speech(npc, {L"자네였군. 무슨 일인가?", L"당신이군요. 무슨 일이죠?",
                             L"또 너냐. 무슨 일이야?", L"너였어? 무슨 일이야?"});
@@ -362,7 +372,9 @@ void PrototypeWorld::InteractNpc()
             if (explorer->profile.identity==m_night.identity)
                 m_dialogueText=NightSpeech(explorer->profile, m_night.awaitingAgreement ? NightLine::Reassurance :
                     m_night.rest ? NightLine::Resting : NightLine::RestOffer);
-            else if (m_gameMinutes<explorer->relation.rejectedUntil)
+            else if (explorer->guildPartySlot && !m_night.rest)
+                m_dialogueText=NightSpeech(explorer->profile, NightLine::RestOffer);
+            else if (!HasCaveGuildParty() && m_gameMinutes<explorer->relation.rejectedUntil)
                 m_dialogueText=NightSpeech(explorer->profile, NightLine::RefusalCooldown);
             else
             {
@@ -391,7 +403,8 @@ void PrototypeWorld::InteractNpc()
         if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock))
             m_systemMessages.Push(L"[명성] 전과 보고 완료 · 바바리안의 업적 소식이 도시로 전해집니다.");
         const auto memory = m_caveExplorerMemory.find(found->identity);
-        m_dialogueText = memory != m_caveExplorerMemory.end() && memory->second.relation.metPlayer
+        const bool hostile = memory != m_caveExplorerMemory.end() && memory->second.relation.hostileEncounter;
+        m_dialogueText = memory != m_caveExplorerMemory.end() && (memory->second.relation.metPlayer || hostile)
             ? CaveAcquaintance(*found, memory->second.relation, false) : Greeting(*found);
         ++found->greetings;
         if (found->socialPartner)
@@ -406,6 +419,7 @@ void PrototypeWorld::InteractNpc()
         m_dialogueNpc = target;
         m_dialoguePage = 0;
         m_dialogueRole = Profile(*found);
+        if (hostile) m_dialogueRole += L" · 관계: 적대";
         if (m_districtWorld && found->occupation == NpcOccupation::GuildClerk)
             OpenGuildParty(*found);
         if (found->shop != ShopKind::None)

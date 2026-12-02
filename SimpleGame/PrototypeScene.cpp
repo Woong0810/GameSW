@@ -541,6 +541,12 @@ void PrototypeWorld::Render()
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();
     const auto submit = [&](const ProjectedFace &face) {
+        if (face.torchLit)
+        {
+            m_renderer.DepthTriangle(face.points[0], face.points[1], face.points[2], face.depth[0], face.depth[1],
+                                     face.depth[2], face.litColors[0], face.litColors[1], face.litColors[2]);
+            return;
+        }
         m_renderer.DepthTriangle(face.points[0], face.points[1], face.points[2], face.depth[0], face.depth[1],
                                  face.depth[2], face.color);
     };
@@ -634,24 +640,32 @@ void PrototypeWorld::Render()
 
         if (torchLight)
         {
-            // Reuse the visible CPU face pass; no mesh rebuild, shadow map or per-NPC light search.
+            // Interpolate the torch contribution in the existing draw batch.
             const auto &v = m_faces[i].vertices;
-            const float dx = (v[0].x + v[1].x + v[2].x) / 3.f - m_player.x;
-            const float dz = (v[0].z + v[1].z + v[2].z) / 3.f - m_player.z;
-            const float light = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
-                (TownGoods::TorchRadius * TownGoods::TorchRadius));
-            if (light > 0)
+            std::array<float, 3> falloff{};
+            for (size_t vertex = 0; vertex < v.size(); ++vertex)
             {
-                // Add light to baked black terrain: multiplication cannot illuminate zero channels.
+                const float dx = v[vertex].x - m_player.x, dz = v[vertex].z - m_player.z;
+                falloff[vertex] = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
+                    (TownGoods::TorchRadius * TownGoods::TorchRadius));
+            }
+            if (falloff[0] > 0 || falloff[1] > 0 || falloff[2] > 0)
+            {
+                projected.torchLit = true;
                 const V a{v[1].x-v[0].x, v[1].y-v[0].y, v[1].z-v[0].z};
                 const V b{v[2].x-v[0].x, v[2].y-v[0].y, v[2].z-v[0].z};
                 const V n{a.y*b.z-a.z*b.y, a.z*b.x-a.x*b.z, a.x*b.y-a.y*b.x};
                 const float normalLength = (std::max)(.001f, std::sqrt(n.x*n.x+n.y*n.y+n.z*n.z));
-                const float shade = .35f + .65f * std::abs(n.y) / normalLength;
-                const float gain = light * light * shade;
-                projected.color.r += 1.6f * gain;
-                projected.color.g += 1.35f * gain;
-                projected.color.b += 1.05f * gain;
+                const float shade = .62f + .38f * std::abs(n.y) / normalLength;
+                const auto lift = [](float channel, float gain) {
+                    return channel + gain * (std::max)(0.f, 1.f - channel);
+                };
+                for (size_t vertex = 0; vertex < v.size(); ++vertex)
+                {
+                    const float gain = falloff[vertex] * falloff[vertex] * shade;
+                    projected.litColors[vertex] = {lift(projected.color.r, .43f * gain),
+                        lift(projected.color.g, .39f * gain), lift(projected.color.b, .33f * gain), projected.color.a};
+                }
             }
         }
 

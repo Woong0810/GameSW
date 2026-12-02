@@ -35,11 +35,12 @@ for(let a=-100;a<=100;++a)for(let t=0;t<=100;t+=5){
 for(const dt of [0,-1,NaN,Infinity])assert.equal(clock(dt,10,120),0);
 assert.equal(clock(.1,10,1),1);assert.equal(clock(.1,10,-1),0);
 assert.equal(clock(100,10,120),120,'long frame stops at shift boundary');
-const creditBody=body(h,'bool RecordSleep(').replace(/\b(slept|expired|playerTurns|npcTurns)\b/g,'state.$1')
+const creditBody=body(h,'bool RecordSleep(').replace(/\b(slept|expired|playerTurns|npcTurns|guildRest)\b/g,'state.$1')
+ .replace('const unsigned turns','const turns')
  .replace(/std::isfinite/g,'Number.isFinite').replace(/\(std::min\)/g,'Math.min').replace(/1u/g,'1');
 const credit=Function('state','minutes','player','Shift','SleepTurns',creditBody);
-for(const firstPlayer of [true,false])for(const fps of [10,30,60,144]) {
- const state={slept:0,expired:false,playerTurns:0,npcTurns:0};let sleeper=firstPlayer,total=0,interruptions=0;
+for(const guildRest of [false,true])for(const firstPlayer of [true,false])for(const fps of [10,30,60,144]) {
+ const state={slept:0,expired:false,playerTurns:0,npcTurns:0,guildRest};let sleeper=firstPlayer,total=0,interruptions=0;
  while(!state.expired) {
   const delta=clock(1/fps,10,120-state.slept);total+=delta;
   if(credit(state,delta,sleeper,120,2))sleeper=!sleeper;
@@ -50,8 +51,9 @@ for(const firstPlayer of [true,false])for(const fps of [10,30,60,144]) {
    ++interruptions;
   }
  }
- assert.deepEqual([state.playerTurns,state.npcTurns],[2,2]);assert.ok(Math.abs(total-480)<1e-6);
- assert.equal(credit(state,120,true,120,2),false,'completed contract cannot credit a third turn');
+ const turns=guildRest ? 1 : 2;
+ assert.deepEqual([state.playerTurns,state.npcTurns],[turns,turns]);assert.ok(Math.abs(total-240*turns)<1e-6);
+ assert.equal(credit(state,120,true,120,2),false,'completed rest cannot credit an extra turn');
 }
 const recovery=body(cpp,'void PrototypeWorld::PrepareNightFrame(');
 assert.ok(recovery.includes('BeginNightRest(m_night.nextPlayer)')&&recovery.includes('m_night.safeSeconds>=3.f'));
@@ -60,6 +62,7 @@ assert.ok(!cpp.includes('m_night.expires')&&!cpp.includes('두 사람 모두 회
 const pursuit=body(cpp,'void PrototypeWorld::UpdateNightCompanion(');
 // Exercise the production B-key branch with world side effects stubbed out.
 const sleepKeyBody=body(cpp,'bool PrototypeWorld::NightSleepKey(')
+ .replace(/if \(!npc\)\s*\{[\s\S]*?\n    \}/,'if (!npc) return false;')
  .replace('auto *npc=NightPartner();','const npc=NightPartner();')
  .replace(/NightCompanion::Phase::(\w+)/g,'"$1"').replace(/L"/g,'"')
  .replace(/(\d+(?:\.\d*)?)f\b/g,'$1').replace('NightRelation(*npc,','NightRelation(npc,')
@@ -80,6 +83,10 @@ assert.deepEqual([actor.affection,actor.trust],[-8,25]);assert.equal(violation.e
 // Simulate a successful dialogue restart, then a second violation in the same contract.
 violation.night.phase='NpcSleep';violation.night.rest=true;violation.night.awaitingAgreement=false;
 press();violation.time=2;press();assert.equal(violation.ends,1);
+const camp={...violation,night:{guildRest:true,phase:'NpcSleep',rest:true,violations:0}};
+assert.equal(bKey(camp,()=>actor,()=>{},()=>assert.fail('Party rest has no contract penalty'),
+ ()=>{camp.night.rest=false;},()=>assert.fail('B should stop only the rest'),()=>{}),true);
+assert.equal(camp.night.rest,false);
 const beginRest=body(cpp,'void PrototypeWorld::BeginNightRest(');
 assert.ok(beginRest.indexOf('m_night.awaitingAgreement && !agreed')<beginRest.indexOf('m_night.rest=true'));
 assert.ok(beginRest.indexOf('m_night.awaitingAgreement=false')>beginRest.indexOf('if (!found)'));
@@ -136,7 +143,10 @@ for(const path of ['SimpleGame/NightCompanion.h','SimpleGame/PrototypeNightCompa
  assert.equal(stack.length,0,path);
 }
 assert.ok(read('SimpleGame/SimpleGame.vcxproj').includes('PrototypeNightCompanion.cpp'));
-assert.ok(cpp.includes('m_nightTestMode && key>=\'5\' && key<=\'7\''),'test injection requires opt-in launch flag');
+assert.ok(cpp.includes('m_nightTestMode && !HasCaveGuildParty() && key>=\'5\' && key<=\'7\''),'test injection requires an opt-in solo expedition');
+const options=body(cpp,'unsigned PrototypeWorld::NightDialogueOptions(');
+assert.match(options,/if \(HasCaveGuildParty\(\)\)[\s\S]*?if \(!npc\.guildPartySlot\) return 0;/);
+assert.ok(cpp.includes('if (!m_night.guildRest && m_night.nextPlayer && !m_night.betrayalRolled)'));
 assert.ok(read('SimpleGame/SimpleGame.cpp').includes('"--night-companion-test"'));
 assert.ok(cpp.includes('(m_night.expired || m_night.dutyRewards>0)'),'immediate contract churn does not farm relationship');
 assert.ok(cave.includes('if (playerHit && !m_playerAttackHitStopApplied'),'NPC blows never freeze a player swing');

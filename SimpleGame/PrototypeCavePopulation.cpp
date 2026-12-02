@@ -28,6 +28,54 @@ bool PrototypeWorld::CaveExplorerNearby(V p,float radius) const
     return false;
 }
 
+void PrototypeWorld::RecordCaveAssault(const CaveExplorer &victim)
+{
+    if (std::any_of(m_caveAssaults.begin(), m_caveAssaults.end(), [&](const CaveAssault &assault) {
+        return assault.victim == victim.profile.identity;
+    })) return;
+    CaveAssault assault{victim.profile.identity, {}};
+    constexpr float range = 14.f;
+    for (const auto &npc : m_caveExplorers)
+    {
+        if (&npc == &victim || npc.hp <= 0 || npc.stamina.Sleeping() ||
+            DistanceSquared(m_player.x, m_player.z, npc.position.x, npc.position.z) > range * range ||
+            DistanceSquared(victim.position.x, victim.position.z, npc.position.x, npc.position.z) > range * range)
+            continue;
+        const CrystalCaveLayout::Point view{npc.position.x, npc.position.z};
+        if (m_caveLayout.ClearSight(view, {m_player.x, m_player.z}) &&
+            m_caveLayout.ClearSight(view, {victim.position.x, victim.position.z}))
+            assault.eyewitnesses.push_back(npc.profile.identity);
+    }
+    m_caveAssaults.push_back(std::move(assault));
+}
+
+size_t PrototypeWorld::ReportCaveAssaults()
+{
+    const auto returned = [&](uint64_t identity) -> const NpcState * {
+        const auto found = std::find_if(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
+            return npc.identity == identity;
+        });
+        return found == m_caveReturnees.end() ? nullptr : &*found;
+    };
+    size_t reports = 0;
+    for (const auto &assault : m_caveAssaults)
+    {
+        const auto victim = m_caveExplorerMemory.find(assault.victim);
+        if (victim == m_caveExplorerMemory.end()) continue;
+        const auto *witness = returned(assault.victim);
+        const bool victimSurvived = witness != nullptr;
+        for (const auto identity : assault.eyewitnesses)
+        {
+            if (witness) break;
+            witness = returned(identity);
+        }
+        if (witness && m_worldHistory.ReportLabyrinthAssault(witness->identity, victim->second.profile.name,
+                witness->name, victimSurvived, m_monitorClock)) ++reports;
+    }
+    m_caveAssaults.clear();
+    return reports;
+}
+
 void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, const std::vector<V> &partySpawns)
 {
     m_caveExplorers.clear();

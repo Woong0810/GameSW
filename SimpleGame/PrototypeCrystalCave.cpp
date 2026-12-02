@@ -275,6 +275,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveLoot.clear();
     ClearCaveGeometry();
     m_worldHistory.BeginExpedition();
+    m_caveAssaults.clear();
     m_caveStartedAt = m_gameMinutes;
     m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
     m_caveStonesCollected = 0;
@@ -1252,7 +1253,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         speed = targetDistance < 6.f ? 3.5f : 2.1f;
     if (monster.state == State::Flee)
         speed = monster.spawn.monster == Kind::BladeWolf ? 4.2f : 3.2f;
-    float remaining=speed*dt*m_caveMovementScale*(monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
+    float remaining=speed*dt*MovementSpeedScale*m_caveMovementScale*(monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
     for (int sample=0;sample<128 && remaining>.0001f;++sample)
     {
         if (!monster.directClear)
@@ -1629,7 +1630,7 @@ float PrototypeWorld::TorchIllumination(float x, float z) const
     const float dx = x - m_player.x, dz = z - m_player.z;
     const float falloff = (std::max)(0.f, 1.f - (dx * dx + dz * dz) /
         (TownGoods::TorchRadius * TownGoods::TorchRadius));
-    return .65f * falloff * falloff;
+    return .46f * falloff * falloff;
 }
 
 void PrototypeWorld::CreateCaveTraps()
@@ -1957,7 +1958,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                                                                                            : CaveMonster::State::Return;
             }
         }
-        m_caveNoiseRadius = !m_observing && moved > .001f && moved <= 12.f ? (moved / stepTime > 3.f ? 14.f : 7.f) : 0;
+        m_caveNoiseRadius = !m_observing && moved > .001f && moved <= 12.f ?
+            (moved / stepTime > 3.f * MovementSpeedScale ? 14.f : 7.f) : 0;
         if (moved <= 12.f && !m_observing && m_cavePlayerHp > 0 && m_caveProtection <= 0)
             UpdateCaveTraps(m_caveHasPlayerSample ? m_caveLastPlayer : m_player, m_player);
         m_caveLastPlayer = m_player;
@@ -2030,7 +2032,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 if (monster.moving)
                 {
                     const float distance =
-                        monsterStep * m_caveMovementScale * (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f) *
+                        monsterStep * MovementSpeedScale * m_caveMovementScale *
+                        (monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf ? 1.8f : .85f) *
                         (monster.essencePoison > 0 ? Essence::PoisonScale : 1.f);
                     const float x = monster.position.x - std::sin(monster.heading) * distance;
                     const float z = monster.position.z + std::cos(monster.heading) * distance;
@@ -2383,7 +2386,8 @@ void PrototypeWorld::CaveFocus(int view)
 
 void PrototypeWorld::ReturnFromCrystalCave()
 {
-    EndNightContract(L"도시 복귀로 밤친구 계약을 종료했습니다.");
+    EndNightContract(m_night.guildRest ? L"도시로 귀환해 파티 휴식을 마쳤습니다." :
+        L"도시 복귀로 밤친구 계약을 종료했습니다.");
     SaveCaveExplorers(m_caveExplorers);
     WakePlayer(L"도시 복귀로 수면을 종료했습니다.");
     m_playerSleepBlend = 0;
@@ -2401,6 +2405,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
                 m_caveReturnees.push_back(npc.profile);
         m_inactiveCaveFloor.reset();
     }
+    const size_t assaultReports = ReportCaveAssaults();
     std::stable_partition(m_caveReturnees.begin(), m_caveReturnees.end(), [&](const NpcState &npc) {
         return m_caveExplorerMemory.at(npc.identity).relation.metPlayer;
     });
@@ -2433,6 +2438,8 @@ void PrototypeWorld::ReturnFromCrystalCave()
         L"명과 차원광장으로 귀환했습니다. 회수한 마석 " + std::to_wstring(m_caveStonesCollected) + L"개.",
         SystemMessageKind::Gain);
     m_systemMessages.Push(L"[귀환] 도시 시각 " + TownHospitality::DateTime(minutes));
+    if (assaultReports)
+        m_systemMessages.Push(L"[소문] 미궁에서 있었던 선제공격을 증언할 탐험가가 돌아왔습니다.", SystemMessageKind::Status);
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
 }
 
@@ -2756,7 +2763,7 @@ void PrototypeWorld::DrawCaveHud()
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
                 (npc.hp<=0 ? (npc.pack.Empty() ? L" · 시체 (비어 있음)" : L" · 시체") :
                  npc.raider ? L" · 약탈자" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
-                 npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.guildPartySlot ? L" · 파티원" : npc.returning ? L" · 대기 장소 이동" :
+                 npc.guildPartySlot ? L" · 파티원" : npc.profile.identity==m_night.identity ? L" · 밤친구" : npc.returning ? L" · 대기 장소 이동" :
                  npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
                 npc.hp<=0 ? Color{.65f,.65f,.65f,1} : npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
         }

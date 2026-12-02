@@ -146,13 +146,20 @@ assert.ok(lethal.includes('m_cavePlayerHp=0')&&lethal.includes('StartPlayerHitRe
 assert.ok(!lethal.includes('ReceiveMonsterAttack'),'sleep ambush bypasses armor/shields only after a validated NPC strike');
 assert.ok(world.includes('UpdateCaveMonsters(dt)'),'AI keeps its real-time update budget');
 assert.ok(world.includes('PlayerSleep::MovementMultiplier(m_gameMinutes-gameMinutesBefore,dt)'));
+const worldHeader=read('SimpleGame/PrototypeWorld.h');
+assert.match(worldHeader,/MovementSpeedScale = 2\.f/);
+assert.match(worldHeader,/StudyWalkSpeed = 2\.6f \* MovementSpeedScale/);
+assert.match(worldHeader,/StudyRunSpeed = 5\.2f \* MovementSpeedScale/);
+assert.match(worldHeader,/StudyNpcSpeed = \(StudyWalkSpeed \+ StudyRunSpeed\) \* \.5f/);
 assert.ok(plan.indexOf('SleepThreatAt(m_player)')<plan.indexOf('m_inventory.BeginSleep()'),'unsafe sleep fails before RNG/state changes');
 const companion=read('SimpleGame/PrototypeNightCompanion.cpp');
 const threat=body(companion,'bool PrototypeWorld::SleepThreatAt(');
 assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('ClearSight')&&threat.includes('monster.memory>0'));
 assert.ok(body(companion,'void PrototypeWorld::UpdateNightSleep(').includes('SleepThreatAt(npc->position)'),'recheck after reaching beds');
-assert.ok(cave.includes('speed*dt*m_caveMovementScale')&&cave.includes('monsterStep * m_caveMovementScale'));
-assert.ok(companion.includes('dt*speed*m_caveMovementScale'),'monsters chasing a guard also accelerate');
+assert.ok(cave.includes('speed*dt*MovementSpeedScale*m_caveMovementScale') &&
+    cave.includes('monsterStep * MovementSpeedScale * m_caveMovementScale'));
+assert.ok(companion.includes('dt*speed*MovementSpeedScale*m_caveMovementScale'),
+    'monsters chasing a guard use the same movement and sleep-clock multipliers');
 assert.ok(companion.includes('sample<128')&&companion.includes('left,.5f'),'fast NPC movement stays swept and bounded');
 assert.ok(world.includes('m_playerSleepBlend > .05f'));
 assert.ok(body(world,'void PrototypeWorld::StartPlayerAttack(').includes('if (m_playerSleepBlend > .05f) return'));

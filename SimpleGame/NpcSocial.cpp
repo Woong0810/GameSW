@@ -24,6 +24,7 @@ bool NpcSocialLedger::Publish(const WorldHistory::Event &event, double now)
     rumor.id = ++m_nextRumor; // Never reuse an evicted ID while NPCs still remember it.
     rumor.text = event.text;
     rumor.origin = event.origin;
+    rumor.witness = event.witness;
     rumor.created = event.at;
     rumor.cause = event.id;
     rumor.kind = event.kind;
@@ -71,7 +72,9 @@ void NpcSocialLedger::Seed(NpcState &npc, double now, int district, int parcel)
         return;
     for (auto &rumor : m_rumors)
     {
-        if (rumor.initialRecipients >= 2 || now < rumor.created || now - rumor.created >= RumorSeconds)
+        if (rumor.initialRecipients >= (rumor.witness ? 1u : 2u) ||
+            (rumor.witness && rumor.witness != npc.identity) ||
+            now < rumor.created || now - rumor.created >= RumorSeconds)
             continue;
         if (std::find(rumor.initialIds.begin(), rumor.initialIds.end(), npc.identity) != rumor.initialIds.end())
             continue;
@@ -80,8 +83,9 @@ void NpcSocialLedger::Seed(NpcState &npc, double now, int district, int parcel)
         rumor.initialIds[rumor.initialRecipients++] = npc.identity;
         if (!rumor.source) rumor.source = npc.identity;
         Remember(npc, {rumor.id, npc.identity, now, 0});
-        Record("rumor_received", npc, nullptr, district, parcel, now,
-            npc.name + L": 사건 소식을 처음 접함 · " + rumor.text, rumor.id, npc.identity);
+        Record("rumor_received", npc, nullptr, district, parcel, now, npc.name +
+            (rumor.witness ? L": 미궁에서 겪은 일의 증언 · " : L": 사건 소식을 처음 접함 · ") +
+            rumor.text, rumor.id, npc.identity);
         break; // At most one notice per checked NPC, not instant knowledge for the crowd.
     }
 }

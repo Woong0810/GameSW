@@ -576,7 +576,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         SyncActors();
     }
 
-    const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) : 12 * (fast ? 1.8f : 1.f);
+    const float walkSpeed = m_scaleStudy ? (fast ? StudyRunSpeed : StudyWalkSpeed) :
+        12.f * MovementSpeedScale * (fast ? 1.8f : 1.f);
     // Hit-stop freezes movement and the lower clip as well as the strike clock.
     const float movementDt = previousAttackTime > 0 ? attackMotionDt : dt;
     const float attackSpeed = PlayerAttack::MovementScale((previousAttackTime + m_playerAttackTime) * .5f);
@@ -598,7 +599,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         m_essenceDashRemaining = 0;
     if ((canDash || length > .01f) && (m_observing || ActorActive(m_playerActor)))
     {
-        const float dashStep = canDash ? (std::min)(m_essenceDashRemaining, dt * Essence::DashSpeed) : 0.f;
+        const float dashStep = canDash ? (std::min)(m_essenceDashRemaining, dt * Essence::DashSpeed * MovementSpeedScale) : 0.f;
         const float h = canDash ? 0.f : horizontal / length * speed;
         const float v = canDash ? 0.f : vertical / length * speed;
         const float dx = canDash ? m_essenceDashDirection.x * dashStep : h * std::cos(m_yaw) + v * std::sin(m_yaw);

@@ -14,6 +14,7 @@ struct Relation
     int affection = 0, trust = 40;
     bool initialized = false, malicious = false;
     bool metPlayer = false;
+    bool hostileEncounter = false;
     double rejectedUntil = -1;
     float lastScore = 0;
     unsigned contracts = 0;
@@ -44,6 +45,7 @@ struct Contract
     float safeSeconds = 0;
     Phase phase = Phase::Follow;
     bool nextPlayer = true, expired = false, rest = false;
+    bool guildRest = false;
     bool ambushRolled = false, ambushPending = false;
     double ambushDue = 0, ambushRetry = 0, resumeUntil = -1;
     bool betrayalRolled = false, betrayalPending = false;
@@ -60,7 +62,8 @@ struct Contract
         if (player) playerTurns=(std::min)(SleepTurns,playerTurns+1u);
         else npcTurns=(std::min)(SleepTurns,npcTurns+1u);
         slept=0;
-        expired=playerTurns>=SleepTurns && npcTurns>=SleepTurns;
+        const unsigned turns = guildRest ? 1u : SleepTurns;
+        expired=playerTurns>=turns && npcTurns>=turns;
         return true;
     }
 };

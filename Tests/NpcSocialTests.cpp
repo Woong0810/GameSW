@@ -114,6 +114,21 @@ int main()
         assert(next.rumors[0].hops == hop);
         chain = next;
     }
+    NpcSocialLedger testimony;
+    WorldHistory assault;
+    NpcState witness = a, listener = second;
+    witness.rumors = {};
+    listener.rumors = {};
+    assert(!assault.ReportLabyrinthAssault(0, L"피해자", L"목격자", false, 1));
+    assert(assault.ReportLabyrinthAssault(witness.identity, L"피해자", witness.name, false, 1));
+    assert(assault.Fame() < WorldHistory::FameThreshold && assault.Events().back().witness == witness.identity);
+    assert(testimony.Publish(assault.Events().back(), 1));
+    testimony.Seed(listener, 1);
+    assert(!listener.rumors[0].rumor);
+    testimony.Seed(witness, 1);
+    assert(witness.rumors[0].source == witness.identity && testimony.Rumors().back().source == witness.identity);
+    assert(testimony.Share(witness, listener, 7, 12, 2));
+    assert(listener.rumors[0].hops == 1);
     NpcState beyond;
     beyond.identity = 200;
     assert(!social.Share(chain, beyond, 7, 1, 6));

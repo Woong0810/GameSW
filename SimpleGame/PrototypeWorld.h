@@ -249,6 +249,8 @@ private:
         std::array<float, 3> depth;
         Color color;
         float sortDepth;
+        std::array<Color, 3> litColors;
+        bool torchLit;
     };
 
     // Regular monster magic stones share red regardless of grade; special stones are separate items.
@@ -581,6 +583,14 @@ private:
     bool UpdateRaiderLoot(CaveExplorer &npc, V &target, float dt);
     std::unordered_map<uint64_t,CaveExplorer> m_caveExplorerMemory;
     std::vector<NpcState> m_caveReturnees;
+    struct CaveAssault
+    {
+        uint64_t victim;
+        std::vector<uint64_t> eyewitnesses;
+    };
+    std::vector<CaveAssault> m_caveAssaults;
+    void RecordCaveAssault(const CaveExplorer &victim);
+    size_t ReportCaveAssaults();
     NightCompanion::Contract m_night;
     struct NightEvent { uint64_t sequence; double minute; uint64_t npc; std::wstring text; };
     std::vector<NightEvent> m_nightEvents;
@@ -596,6 +606,8 @@ private:
     bool m_nightTestMode = false;
     CaveExplorer *NightPartner();
     const CaveExplorer *NightPartner() const;
+    bool HasCaveGuildParty() const;
+    void BeginGuildRest(const CaveExplorer &npc, bool playerFirst);
     CaveExplorer *FindCaveExplorer(uint64_t identity);
     void SaveCaveExplorers(const std::vector<CaveExplorer> &explorers);
     void RestoreCaveCorpses();
@@ -956,8 +968,9 @@ private:
     static constexpr float OccludedBuildingOpacity = .18f;
     static constexpr float StudyRoadWidth = 12.f;
     static constexpr float StudyPlayerHeight = CharacterDimensions::PlayerHeight;
-    static constexpr float StudyWalkSpeed = 2.6f;
-    static constexpr float StudyRunSpeed = 5.2f;
+    static constexpr float MovementSpeedScale = 2.f;
+    static constexpr float StudyWalkSpeed = 2.6f * MovementSpeedScale;
+    static constexpr float StudyRunSpeed = 5.2f * MovementSpeedScale;
     static constexpr float StudyNpcSpeed = (StudyWalkSpeed + StudyRunSpeed) * .5f;
 
     bool m_scaleStudy = true;
