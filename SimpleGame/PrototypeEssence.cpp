@@ -33,6 +33,7 @@ void PrototypeWorld::ApplyEssenceStats()
 
 void PrototypeWorld::SetEssence(const Essence::Definition *essence)
 {
+    const int previousStaminaMaximum = m_debugInvulnerable ? m_playerStats.MaxStamina() : 0;
     m_inspectedEssence = 0;
     m_essenceReadyAt = m_camouflageStarted = m_essenceDashRemaining = m_essenceStealthNoticeAt = 0;
     m_essenceCamouflaged = false;
@@ -49,6 +50,8 @@ void PrototypeWorld::SetEssence(const Essence::Definition *essence)
     m_absorbedEssence = essence;
     ResetCaveEssenceEffects();
     ApplyEssenceStats();
+    if (m_debugInvulnerable)
+        m_inventory.PreserveCurrentStamina(previousStaminaMaximum, m_playerStats.MaxStamina());
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, m_playerStats.MaxHp());
 }
 

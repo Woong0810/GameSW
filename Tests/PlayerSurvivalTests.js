@@ -104,7 +104,9 @@ assert.ok(source.includes('!GoodCount(id) || !m_survival.Eat(item->satiety)'));
 assert.ok(source.includes('m_survival = {}'));
 assert.ok(economy.includes('m_cavePlayerHp <= 0') && economy.includes('m_inventory.EatGood(id)'));
 assert.ok(world.includes('m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,'));
-assert.match(world, /m_debugInvulnerable \? simulatedHp : m_cavePlayerHp,\s*m_playerStats.MaxHp\(\), CaveClockAccelerated\(\)\)/);
+assert.match(world, /m_cavePlayerHp, m_playerStats.MaxHp\(\), PreservePlayerResources\(\)\)/);
+assert.match(read('SimpleGame/PrototypeWorld.h'), /PreservePlayerResources\(\) const \{ return m_debugInvulnerable \|\| CaveClockAccelerated\(\); \}/);
+assert.match(read('SimpleGame/PrototypeEconomy.cpp'), /if \(item->satiety > 0\)\s*\{\s*if \(m_debugInvulnerable\)\s*\{[^}]*return;[^}]*\}[\s\S]*?EatGood\(id\)/);
 assert.match(source, /m_torchMinutes = \(std::max\)\(0\.0, m_torchMinutes - gameMinutes\);[\s\S]*?if \(!preserveSatiety\)\s*m_survival\.Advance\(gameMinutes, active, hp, maximumHp\)/);
 assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));
@@ -117,6 +119,7 @@ for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrys
 const caveSource = read('SimpleGame/PrototypeCrystalCave.cpp');
 const enter = caveSource.slice(caveSource.indexOf('void PrototypeWorld::EnterCrystalCave()'), caveSource.indexOf('void PrototypeWorld::BuildCaveChunk('));
 assert.ok(enter.indexOf('m_inventory.RefillSatiety();') > enter.indexOf('ClearCaveGeometry();'));
+assert.match(enter, /if \(!m_debugInvulnerable\)\s*m_inventory.RefillSatiety\(\)/);
 assert.equal((caveSource.match(/m_inventory\.RefillSatiety\(\)/g)||[]).length, 1);
 assert.ok(read('SimpleGame/PlayerInventory.h').includes('void RefillSatiety() { m_survival = {}; }'));
 const stats = read('SimpleGame/PlayerStats.h');

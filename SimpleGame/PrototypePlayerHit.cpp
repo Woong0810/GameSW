@@ -174,7 +174,7 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
 void PrototypeWorld::ToggleDebugInvulnerability()
 {
     m_debugInvulnerable = !m_debugInvulnerable;
-    m_systemMessages.Push(m_debugInvulnerable ? L"[디버그] 플레이어 무적 켬" : L"[디버그] 플레이어 무적 끔",
+    m_systemMessages.Push(m_debugInvulnerable ? L"[디버그] 플레이어 무적 켬 · 포만감·기력 고정" : L"[디버그] 플레이어 무적 끔",
                           SystemMessageKind::Status);
 }
 

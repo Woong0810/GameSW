@@ -360,7 +360,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
     m_caveStonesCollected = 0;
     m_caveClockSetting = 0;
-    m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
+    if (!m_debugInvulnerable)
+        m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
     CreateCaveExplorers(explorerProfiles,partySpawns);
@@ -375,7 +376,9 @@ void PrototypeWorld::EnterCrystalCave()
     std::printf("[CAVE] seed=%u version=%d extent=%.0fm spawn-sites=%zu crystals=%zu connected=YES\n",
                 m_caveLayout.Settings().seed, m_caveLayout.Settings().version, -2 * m_caveLayout.Origin(),
                 m_caveLayout.Spawns().size(), m_caveLayout.Crystals().size());
-    m_systemMessages.Push(L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
+    m_systemMessages.Push(m_debugInvulnerable ?
+        L"1층 수정동굴에 진입했습니다. 무적 모드로 포만감이 고정됩니다. 지형은 고정이며 진입 위치만 달라집니다." :
+        L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
     m_systemMessages.Push(L"[미궁] 7일이 지나면 폐쇄되며 생존자 전원이 자동 귀환합니다. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
     if (bonded)
         m_systemMessages.Push(L"[결속] 파티원 " + std::to_wstring(partySpawns.size()) + L"명과 함께 입장했습니다.",

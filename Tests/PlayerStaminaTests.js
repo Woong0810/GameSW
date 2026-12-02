@@ -39,7 +39,8 @@ State.prototype.canMove=method('bool CanMove(',['maximum']);
 State.prototype.attack=method('bool TryAttack(',['maximum','preserveStamina','costScale=1']);
 State.prototype.beginSleep=method('bool BeginSleep(',[]);
 State.prototype.wake=method('bool Wake(',[]);
-State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running','preserveStamina']);
+State.prototype.advance=method('void Advance(',['gameMinutes','active','maximum','endurance','moving','running','preserveStamina','freezeStamina']);
+State.prototype.preserveCurrent=method('void PreserveCurrent(',['previousMaximum','maximum']);
 State.prototype.initialize=method('void Initialize(',['maximum','ratio']);
 for(const ratio of [.4,.8,0,1,-1,2,NaN]) {
     const npc=new State();npc.beginSleep();npc.initialize(120,ratio);
@@ -110,6 +111,22 @@ accelerated.wake();
 accelerated.advance(60,true,100,10,true,true,false);
 close(accelerated.current(100),67.5);
 assert.equal(poor.attack(100,true),false,'test speed retains the attack eligibility check');
+const invulnerable=new State();
+invulnerable.initialize(100,.5);
+for (const [moving,running] of [[false,false],[true,false],[true,true]])
+    invulnerable.advance(60,true,100,10,moving,running,false,true);
+assert.equal(invulnerable.attack(100,true),true);
+close(invulnerable.current(100),50);
+invulnerable.beginSleep();
+invulnerable.advance(120,true,100,10,false,false,false,true);
+close(invulnerable.current(100),50);
+close(invulnerable.slept,120);
+invulnerable.wake();
+invulnerable.preserveCurrent(100,150);close(invulnerable.current(150),50);
+invulnerable.preserveCurrent(150,40);close(invulnerable.current(40),40);
+invulnerable.preserveCurrent(40,100);close(invulnerable.current(100),40);
+invulnerable.advance(60,true,100,10,true,true);
+close(invulnerable.current(100),32.5);
 assert.ok(recovery(20)>recovery(10));assert.ok(recovery(-1)>0);assert.ok(Number.isFinite(recovery(NaN)));
 const capacity=new State();capacity.attack(100);close(capacity.current(200),199.7);
 const copy=Object.assign(new State(),capacity);close(copy.current(100),capacity.current(100));
@@ -123,8 +140,12 @@ assert.ok(world.includes('!m_inventory.Stamina().CanMove(m_playerStats.MaxStamin
 assert.ok(world.indexOf('MovePlayer(dx, dz)')<world.indexOf('m_inventory.AdvanceStamina('));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)')<world.indexOf('m_inventory.AdvanceStamina('));
 assert.ok(world.includes('m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor)'));
-assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast, CaveClockAccelerated())'));
-assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated(), frenzy && !shieldAttack ? 1.25 : 1.)'));
+assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast, CaveClockAccelerated(), m_debugInvulnerable)'));
+assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), PreservePlayerResources(), frenzy && !shieldAttack ? 1.25 : 1.)'));
+const fieldEssence=read('SimpleGame/PrototypeFieldEssence.cpp');
+assert.match(fieldEssence, /SpendAttackStamina\(m_playerStats.MaxStamina\(\), PreservePlayerResources\(\)\)/);
+assert.match(fieldEssence, /OnEssenceKill\(\)\s*\{\s*if \(m_debugInvulnerable \|\|[^\n]+\)\s*return;\s*m_inventory.RecoverStamina/);
+assert.match(read('SimpleGame/PrototypeEssence.cpp'), /if \(m_debugInvulnerable\)\s*m_inventory.PreserveCurrentStamina\(previousStaminaMaximum, m_playerStats.MaxStamina\(\)\)/);
 assert.ok(world.includes('m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale()'));
 assert.ok(inventory.includes('PlayerStamina::State m_stamina') && read('SimpleGame/PlayerInventory.cpp').includes('m_stamina = {}'));
 for(const file of ['PrototypeRavigion.cpp','PrototypeCrystalCave.cpp']) {

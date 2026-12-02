@@ -80,11 +80,12 @@ public:
     bool SpendAttackStamina(int maximum, bool preserveStamina = false, double costScale = 1.)
     { return m_stamina.TryAttack(maximum, preserveStamina, costScale); }
     void RecoverStamina(double points) { m_stamina.Restore(points); }
+    void PreserveCurrentStamina(int previousMaximum, int maximum) { m_stamina.PreserveCurrent(previousMaximum, maximum); }
     bool BeginSleep() { return m_stamina.BeginSleep(); }
     bool Wake() { return m_stamina.Wake(); }
     void AdvanceStamina(double gameMinutes, bool active, int maximum, float endurance,
-                        bool moving, bool running, bool preserveStamina = false)
-    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running, preserveStamina); }
+                        bool moving, bool running, bool preserveStamina = false, bool freezeStamina = false)
+    { m_stamina.Advance(gameMinutes, active, maximum, endurance, moving, running, preserveStamina, freezeStamina); }
     ExchangeQuote Quote(int grade, const ExchangePolicy &policy) const;
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 

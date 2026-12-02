@@ -310,7 +310,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
     // Charge once, only after an actual swing can start. Shield strikes cost the same;
     // passive automatic shield defense has no additional stamina cost.
     if (m_crystalCave && !m_npcPaused &&
-        !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated(), frenzy && !shieldAttack ? 1.25 : 1.))
+        !m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), PreservePlayerResources(), frenzy && !shieldAttack ? 1.25 : 1.))
     {
         m_systemMessages.Push(L"[기력] 공격할 기력이 부족합니다. 안전한 곳에서 B로 잠을 자세요.", SystemMessageKind::Status);
         return;
@@ -561,18 +561,15 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     const auto hungerBefore = m_inventory.Survival().Stage();
     const int hpBeforeHunger = m_cavePlayerHp;
-    int simulatedHp = m_cavePlayerHp;
     m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,
                                m_crystalCave && !m_observing && ActorActive(m_playerActor),
-                               m_debugInvulnerable ? simulatedHp : m_cavePlayerHp,
-                               m_playerStats.MaxHp(), CaveClockAccelerated());
+                               m_cavePlayerHp, m_playerStats.MaxHp(), PreservePlayerResources());
     const auto hungerNow = m_inventory.Survival().Stage();
     if (m_cavePlayerHp < hpBeforeHunger && m_cavePlayerHp<=0)
         WakePlayer(L"굶주림으로 사망했습니다.");
     if (hungerNow != hungerBefore)
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
-            ? (m_debugInvulnerable ? L"[기아] 포만감 0 · 이동속도 80% 감소. 무적 모드로 기아 피해를 받지 않습니다."
-                                   : L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요.")
+            ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
             : L"[허기] 포만감 30 이하 · 이동속도 10~80% 감소 (포만감이 낮을수록 증가). 식량을 준비하세요.", SystemMessageKind::Status);
     UpdatePlayerAilments(dt);
     if (ExpeditionFailed())
@@ -701,7 +698,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     m_inventory.AdvanceStamina(m_gameMinutes - gameMinutesBefore,
         m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor),
         m_playerStats.MaxStamina(), m_playerStats.Value(PlayerStatus::Stat::Endurance),
-        staminaMoving, fast, CaveClockAccelerated());
+        staminaMoving, fast, CaveClockAccelerated(), m_debugInvulnerable);
     AdvanceNightTime(m_gameMinutes-gameMinutesBefore);
     if (m_inventory.Stamina().Sleeping() && !m_night.rest &&
         PlayerSleep::TimedOut(m_inventory.Stamina().SleptMinutes()))

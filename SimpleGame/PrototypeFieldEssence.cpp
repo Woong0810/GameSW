@@ -559,7 +559,7 @@ void PrototypeWorld::ApplyFieldEssenceOnHit(CaveMonster &monster)
 
 void PrototypeWorld::OnEssenceKill()
 {
-    if (!HasEssence(Kind::Werewolf) || m_cavePlayerHp <= 0)
+    if (m_debugInvulnerable || !HasEssence(Kind::Werewolf) || m_cavePlayerHp <= 0)
         return;
     m_inventory.RecoverStamina(m_playerStats.MaxStamina() * .03);
     m_systemMessages.Push(L"[정수·패시브] 사냥의 숨 · 기력 3% 회복.", SystemMessageKind::Gain);
@@ -633,7 +633,7 @@ bool PrototypeWorld::TryCaveBowShot()
 {
     if (!m_crystalCave || m_npcPaused || m_caveEssenceEffects.shotCooldown > m_essenceTime)
         return false;
-    if (!m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), CaveClockAccelerated()))
+    if (!m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), PreservePlayerResources()))
     {
         m_systemMessages.Push(L"[기력] 활을 쏠 기력이 부족합니다.");
         return false;

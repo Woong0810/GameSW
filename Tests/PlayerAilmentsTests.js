@@ -95,9 +95,8 @@ assert.match(trapBody, /trap.triggered = true;\s*if \(m_debugInvulnerable\) cont
 assert.match(read('SimpleGame/PrototypeShield.cpp'), /ReceiveMonsterAttack\([^)]*\)\s*\{\s*if \(m_debugInvulnerable\) return;/);
 assert.match(read('SimpleGame/PrototypeNightCompanion.cpp'), /HitNightPlayer\([^)]*\)\s*\{\s*if \(m_debugInvulnerable \|\|/);
 assert.match(read('SimpleGame/PrototypeFieldEssence.cpp'), /ResolveCaveMonsterAbility\([^)]*\)\s*\{\s*if \(!target && m_debugInvulnerable\) return;/);
-for (const [file, method] of [['PrototypePlayerHit.cpp', 'Ailments'], ['PrototypeWorld.cpp', 'Survival']])
-    assert.match(read('SimpleGame/' + file), new RegExp('int simulatedHp = m_cavePlayerHp;\\s*m_inventory.Advance' +
-        method + '\\([\\s\\S]*?m_debugInvulnerable \\? simulatedHp : m_cavePlayerHp'));
+assert.match(read('SimpleGame/PrototypePlayerHit.cpp'),
+    /int simulatedHp = m_cavePlayerHp;\s*m_inventory.AdvanceAilments\([\s\S]*?m_debugInvulnerable \? simulatedHp : m_cavePlayerHp/);
 assert.ok(cave.includes('RegisterCaveTrap({owner,position},reuse)') && cave.includes('CreateCaveTraps();'));
 assert.match(cave,/for \(const auto site : m_caveLayout.ForestTraps\(\)\)\s*RegisterCaveTrap\(/);
 assert.match(cave, /CreateCaveTraps\(\)[\s\S]*?ForestTraps\(\)[\s\S]*?Settings\(\).secondFloor\) return;[\s\S]*?owner == monster.groupBegin/);

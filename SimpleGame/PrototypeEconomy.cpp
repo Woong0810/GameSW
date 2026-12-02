@@ -615,6 +615,11 @@ void PrototypeWorld::UseInventoryGood(TownGoods::Id id)
     }
     if (item->satiety > 0)
     {
+        if (m_debugInvulnerable)
+        {
+            m_systemMessages.Push(L"[디버그] 포만감 고정 중입니다. 식량은 소모하지 않았습니다.");
+            return;
+        }
         const double beforeSatiety = m_inventory.Survival().Satiety();
         if (!m_inventory.EatGood(id))
         {

@@ -822,6 +822,7 @@ private:
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
+    bool PreservePlayerResources() const { return m_debugInvulnerable || CaveClockAccelerated(); }
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
     static const wchar_t *CaveMonsterName(const CaveMonster &monster);
