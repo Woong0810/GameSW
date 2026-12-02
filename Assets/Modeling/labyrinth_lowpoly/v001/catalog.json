@@ -8,7 +8,8 @@
     "blender_up": "+Z",
     "blender_front": "-Y"
   },
-  "source_brief": "../../../../CRYSTAL_CAVE_IMPLEMENTATION.md",
+  "source_brief": "../../INTEGRATION.md",
+  "source_brief_section": "12층-미궁-애셋-제작-목록",
   "blend_file": "labyrinth_library.blend",
   "review_scenes": {
     "03_crystal_floor": {
@@ -5885,7 +5886,7 @@
       "label_ko": "벽두더지·벤시 동작"
     }
   ],
-  "reference_notes": "See README.md for the webtoon and novel scenes consulted and the project interpretation of unshown details.",
+  "reference_notes": "See the labyrinth asset section in ../../INTEGRATION.md for the webtoon and novel scenes and the project interpretation of unshown details.",
   "verification": {
     "glb_count": 41,
     "texture_count": 20,

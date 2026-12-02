@@ -14,7 +14,8 @@
   },
   "scope": "modeling-only; preserve existing scene placements, collision, navigation and interactions",
   "blend_file": "remaining_library.blend",
-  "brief": "../../REMAINING_ASSET_BRIEF.md",
+  "brief": "../../INTEGRATION.md",
+  "brief_section": "기존-도형-교체용-3d-애셋-제작-요청서",
   "review_scenes": {
     "01_station_teams": {
       "label_ko": "마차·말·마구",
