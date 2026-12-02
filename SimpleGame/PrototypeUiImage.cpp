@@ -7,11 +7,12 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
+#include <utility>
 
 #pragma comment(lib, "windowscodecs.lib")
 #pragma comment(lib, "ole32.lib")
 
-PrototypeRenderer::ImageTexture PrototypeRenderer::LoadUiImage(const std::wstring &path)
+PrototypeRenderer::RgbaImage PrototypeRenderer::ReadRgbaImage(const std::wstring &path)
 {
     // Balance COM initialization after all WIC objects have been released.
     struct Apartment
@@ -61,9 +62,14 @@ PrototypeRenderer::ImageTexture PrototypeRenderer::LoadUiImage(const std::wstrin
     if (FAILED(converter->CopyPixels(nullptr, width * 4, static_cast<UINT>(pixels.size()), pixels.data())))
         return {};
 
-    ImageTexture result;
-    result.width = static_cast<int>(width);
-    result.height = static_cast<int>(height);
+    return {std::move(pixels), static_cast<int>(width), static_cast<int>(height)};
+}
+
+PrototypeRenderer::ImageTexture PrototypeRenderer::LoadUiImage(const std::wstring &path)
+{
+    const auto image = ReadRgbaImage(path);
+    if (image.pixels.empty()) return {};
+    ImageTexture result{0, image.width, image.height};
     glGenTextures(1, &result.texture);
     if (!result.texture)
         return {};
@@ -74,7 +80,7 @@ PrototypeRenderer::ImageTexture PrototypeRenderer::LoadUiImage(const std::wstrin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, result.width, result.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, result.width, result.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
     glGenerateMipmap(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, 0);
     return result;

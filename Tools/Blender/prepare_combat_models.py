@@ -29,7 +29,8 @@ def read_glb(source):
 
 def read_accessor(doc, binary, index, kind):
     accessor = doc["accessors"][index]
-    formats = {("VEC3", 5126): "<3f", ("SCALAR", 5123): "<H", ("SCALAR", 5125): "<I"}
+    formats = {("VEC3", 5126): "<3f", ("VEC4", 5126): "<4f", ("SCALAR", 5126): "<f",
+               ("SCALAR", 5123): "<H", ("SCALAR", 5125): "<I"}
     if accessor["type"] != kind or "sparse" in accessor or accessor.get("normalized"):
         raise ValueError(f"Unsupported accessor {index}")
     entry = struct.Struct(formats[(kind, accessor["componentType"])])

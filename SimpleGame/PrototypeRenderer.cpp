@@ -262,6 +262,15 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     m_lightColors = glGetUniformLocation(m_program, "u_LightColors[0]");
     m_instanced = glGetUniformLocation(m_program, "u_Instanced");
     m_combatMonster = glGetUniformLocation(m_program, "u_CombatMonster");
+    m_authoredPose = glGetUniformLocation(m_program, "u_AuthoredPose");
+    m_poseRows = glGetUniformLocation(m_program, "u_PoseRows");
+    m_authoredAlphaPass = glGetUniformLocation(m_program, "u_AuthoredAlphaPass");
+    m_caveSurface = glGetUniformLocation(m_program, "u_CaveSurface");
+    m_caveTiles = glGetUniformLocation(m_program, "u_CaveTiles");
+    m_caveRepeats = glGetUniformLocation(m_program, "u_CaveRepeats[0]");
+    glUseProgram(m_program);
+    glUniform1i(m_poseRows, 1);
+    glUniform1i(m_caveTiles, 2);
     m_buildingCamera = glGetUniformLocation(m_program, "u_BuildingCamera");
     m_buildingBasis = glGetUniformLocation(m_program, "u_BuildingBasis");
     m_buildingScale = glGetUniformLocation(m_program, "u_BuildingScale");
@@ -282,6 +291,8 @@ PrototypeRenderer::PrototypeRenderer(int width, int height) : m_width(width), m_
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void *>(offsetof(Vertex, u)));
     glEnableVertexAttribArray(3);
     glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void *>(offsetof(Vertex, depth)));
+    glEnableVertexAttribArray(7);
+    glVertexAttribPointer(7, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void *>(offsetof(Vertex, surfaceMix)));
     glBindVertexArray(0);
     m_vertices.reserve(250000);
     InitPostProcessing();
@@ -298,6 +309,11 @@ PrototypeRenderer::~PrototypeRenderer()
         if (batch.instances) glDeleteBuffers(1, &batch.instances);
         if (batch.vbo) glDeleteBuffers(1, &batch.vbo);
         if (batch.vao) glDeleteVertexArrays(1, &batch.vao);
+    }
+    for (const auto &mesh : m_combatMeshes)
+    {
+        if (mesh.poseImage) glDeleteTextures(1, &mesh.poseImage);
+        if (mesh.poseBuffer) glDeleteBuffers(1, &mesh.poseBuffer);
     }
     ReleasePostTargets();
     if (m_playerTexture) glDeleteTextures(1, &m_playerTexture);
@@ -333,6 +349,8 @@ PrototypeRenderer::~PrototypeRenderer()
 
     for (const auto &entry : m_uiImages)
         glDeleteTextures(1, &entry.second.texture);
+    if (m_caveTileArray)
+        glDeleteTextures(1, &m_caveTileArray);
 
     if (m_vbo)
         glDeleteBuffers(1, &m_vbo);
@@ -355,6 +373,7 @@ void PrototypeRenderer::Resize(int width, int height)
 void PrototypeRenderer::Begin(float time, bool atmosphere, const std::array<ScreenLight, 3> &lights, Color ambientScale)
 {
     m_vertices.clear();
+    m_caveFloorVertices.clear();
     m_triangleCount = 0;
     m_drawCalls = 0;
     m_instancedBuildings = 0;
@@ -482,6 +501,79 @@ void PrototypeRenderer::DepthTriangle(Point a, Point b, Point c, float da, float
     m_vertices.push_back({a.x, a.y, ca.r, ca.g, ca.b, ca.a, 0, 0, da});
     m_vertices.push_back({b.x, b.y, cb.r, cb.g, cb.b, cb.a, 0, 0, db});
     m_vertices.push_back({c.x, c.y, cc.r, cc.g, cc.b, cc.a, 0, 0, dc});
+}
+
+bool PrototypeRenderer::PrepareLabyrinthFloor()
+{
+    if (m_caveTileAttempted) return m_caveTileArray != 0;
+    m_caveTileAttempted = true;
+    if (m_caveSurface < 0 || m_caveTiles < 0 || m_caveRepeats < 0) return false;
+    constexpr auto &layers = LabyrinthModels::Textures;
+    constexpr GLint count = static_cast<GLint>(std::size(layers));
+    GLint limit = 0;
+    glGetIntegerv(GL_MAX_ARRAY_TEXTURE_LAYERS, &limit);
+    if (limit < count) return false;
+    glGenTextures(1, &m_caveTileArray);
+    if (!m_caveTileArray) return false;
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, m_caveTileArray);
+    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RGBA8, 512, 512, count, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    std::array<float, count * 2> repeats{};
+    GLint width = 0;
+    glGetTexLevelParameteriv(GL_TEXTURE_2D_ARRAY, 0, GL_TEXTURE_WIDTH, &width);
+    bool complete = width == 512;
+    for (GLint i = 0; i < count && complete; ++i)
+    {
+        const auto image = ReadRgbaImage(layers[i].path);
+        complete = image.width == 512 && image.height == 512 && !image.pixels.empty();
+        if (!complete) break;
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, i, 512, 512, 1, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
+        repeats[2*i] = layers[i].repeatX;
+        repeats[2*i + 1] = layers[i].repeatZ;
+    }
+    if (complete)
+    {
+        glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+        glUseProgram(m_program);
+        glUniform2fv(m_caveRepeats, count, repeats.data());
+    }
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+    glActiveTexture(GL_TEXTURE0);
+    if (!complete)
+    {
+        glDeleteTextures(1, &m_caveTileArray);
+        m_caveTileArray = 0;
+        std::cerr << "[LABYRINTH] Incomplete floor textures; using procedural colors.\n";
+    }
+    else
+        std::cout << "[LABYRINTH] Loaded " << count << " floor texture layers.\n";
+    return complete;
+}
+
+void PrototypeRenderer::QueueLabyrinthFloor(Point screen, float depth, Color light, Point world, float blend)
+{
+    m_caveFloorVertices.push_back({screen.x, screen.y, light.r, light.g, light.b, 1, world.x, world.y, depth, blend});
+}
+
+void PrototypeRenderer::DrawLabyrinthFloor(bool secondFloor)
+{
+    if (m_caveFloorVertices.empty() || !m_caveTileArray) return;
+    Flush(true);
+    glUseProgram(m_program);
+    glUniform1i(m_caveSurface, secondFloor ? 2 : 1);
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, m_caveTileArray);
+    m_vertices.swap(m_caveFloorVertices);
+    Flush(true);
+    m_vertices.swap(m_caveFloorVertices);
+    glUniform1i(m_caveSurface, 0);
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+    glActiveTexture(GL_TEXTURE0);
 }
 
 void PrototypeRenderer::Polygon(std::initializer_list<Point> points, Color color)

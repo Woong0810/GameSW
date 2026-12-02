@@ -9,31 +9,53 @@
 #include <iostream>
 #include <iterator>
 
+namespace
+{
+const LabyrinthModels::MonsterModel *AuthoredMonster(CombatModels::Id asset)
+{
+    return asset >= CombatModels::Count && asset < CombatModels::TotalCount ?
+        &LabyrinthModels::Monsters[asset - CombatModels::Count] : nullptr;
+}
+}
+
 const std::vector<CombatModels::Vertex> &PrototypeRenderer::CombatMesh(CombatModels::Id asset)
 {
     auto &mesh = m_combatMeshes[asset];
     if (mesh.attempted)
         return mesh.vertices;
     mesh.attempted = true;
+    const auto *authored = AuthoredMonster(asset);
+    const auto *filename = authored ? authored->file : CombatModels::Files[asset];
     const auto invalid = [&]() -> const std::vector<CombatModels::Vertex> & {
         mesh.vertices.clear();
-        std::wcerr << L"[COMBAT MODEL] " << CombatModels::Files[asset] << L" unavailable; using procedural geometry.\n";
+        std::wcerr << L"[COMBAT MODEL] " << filename << L" unavailable; using fallback geometry.\n";
         return mesh.vertices;
     };
     wchar_t module[32768]{};
     const DWORD length = GetModuleFileNameW(nullptr, module, static_cast<DWORD>(std::size(module)));
     if (length == 0 || length >= std::size(module))
         return invalid();
-    const auto path = std::filesystem::path(module).parent_path() / L"Assets/Combat/v001" / CombatModels::Files[asset];
+    const auto path = std::filesystem::path(module).parent_path() /
+        (authored ? L"Assets/Labyrinth/v001" : L"Assets/Combat/v001") / filename;
     std::ifstream file(path, std::ios::binary | std::ios::ate);
     const auto lengthOnDisk = file.tellg();
     file.seekg(0);
     char magic[4]{};
-    uint32_t count = 0;
+    uint32_t count = 0, slots = 0, frames = 0;
     file.read(magic, sizeof(magic));
     file.read(reinterpret_cast<char *>(&count), sizeof(count));
-    if (!file || std::memcmp(magic, "CMV1", sizeof(magic)) || !count || count % 3 || count > 60000 ||
-        lengthOnDisk != static_cast<std::streamoff>(8 + count * sizeof(CombatModels::Vertex)))
+    if (authored)
+    {
+        file.read(reinterpret_cast<char *>(&slots), sizeof(slots));
+        file.read(reinterpret_cast<char *>(&frames), sizeof(frames));
+        const auto last = authored->alternate.count ? authored->alternate : authored->attack;
+        if (!slots || slots > 64 || frames != last.first + last.count || frames * slots * 3 > 65536)
+            return invalid();
+    }
+    const size_t poseFloats = static_cast<size_t>(slots) * frames * 12;
+    if (!file || std::memcmp(magic, authored ? "LMV1" : "CMV1", sizeof(magic)) || !count || count % 3 || count > 60000 ||
+        lengthOnDisk != static_cast<std::streamoff>((authored ? 16 : 8) + count * sizeof(CombatModels::Vertex) +
+            poseFloats * sizeof(float)))
         return invalid();
     mesh.vertices.resize(count);
     file.read(reinterpret_cast<char *>(mesh.vertices.data()), static_cast<std::streamsize>(count * sizeof(CombatModels::Vertex)));
@@ -43,11 +65,33 @@ const std::vector<CombatModels::Vertex> &PrototypeRenderer::CombatMesh(CombatMod
     for (const auto &vertex : mesh.vertices)
     {
         if (!std::all_of(vertex.position.begin(), vertex.position.end(), coordinate) ||
-            !std::all_of(vertex.pivot.begin(), vertex.pivot.end(), coordinate) ||
+            !std::all_of(vertex.pivot.begin(), vertex.pivot.begin() + 3, coordinate) ||
             !std::all_of(vertex.parentPivot.begin(), vertex.parentPivot.end(), coordinate) ||
             !std::all_of(vertex.color.begin(), vertex.color.end(), [](float value) { return value >= 0 && value <= 1; }) ||
-            vertex.color[3] != 1 || vertex.pivot[3] < 0 || vertex.pivot[3] > 6 || std::floor(vertex.pivot[3]) != vertex.pivot[3])
+            (!authored && vertex.color[3] != 1) || vertex.pivot[3] < 0 ||
+            vertex.pivot[3] > static_cast<float>(authored ? slots - 1 : 6) || std::floor(vertex.pivot[3]) != vertex.pivot[3])
             return invalid();
+    }
+    if (authored)
+    {
+        std::vector<float> poses(poseFloats);
+        file.read(reinterpret_cast<char *>(poses.data()), static_cast<std::streamsize>(poseFloats * sizeof(float)));
+        if (!file || !std::all_of(poses.begin(), poses.end(), [](float n) { return std::abs(n) <= 16.f; }))
+            return invalid();
+        glGenBuffers(1, &mesh.poseBuffer);
+        glGenTextures(1, &mesh.poseImage);
+        if (!mesh.poseBuffer || !mesh.poseImage) return invalid();
+        glBindBuffer(GL_TEXTURE_BUFFER, mesh.poseBuffer);
+        const auto bytes = static_cast<GLsizeiptr>(poseFloats * sizeof(float));
+        glBufferData(GL_TEXTURE_BUFFER, bytes, poses.data(), GL_STATIC_DRAW);
+        GLint allocated = 0;
+        glGetBufferParameteriv(GL_TEXTURE_BUFFER, GL_BUFFER_SIZE, &allocated);
+        glBindTexture(GL_TEXTURE_BUFFER, mesh.poseImage);
+        glTexBuffer(GL_TEXTURE_BUFFER, GL_RGBA32F, mesh.poseBuffer);
+        glBindTexture(GL_TEXTURE_BUFFER, 0);
+        glBindBuffer(GL_TEXTURE_BUFFER, 0);
+        if (allocated != bytes) return invalid();
+        mesh.poseSlots = slots;
     }
     return mesh.vertices;
 }
@@ -59,13 +103,16 @@ void PrototypeRenderer::ReportCombatModelDraw(CombatModels::Id asset, bool impor
     if (reported & flag)
         return;
     reported |= flag;
-    std::cout << "[COMBAT MODEL] " << std::filesystem::path(CombatModels::Files[asset]).string()
+    const auto *authored = AuthoredMonster(asset);
+    std::cout << "[COMBAT MODEL] " << std::filesystem::path(authored ? authored->file : CombatModels::Files[asset]).string()
               << (imported ? " draw=v001" : " draw=procedural-fallback") << std::endl;
 }
 
 bool PrototypeRenderer::QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance)
 {
-    if (!m_buildingInstancingSupported || m_combatMonster < 0 || asset >= CombatModels::MonsterCount)
+    const auto *authored = AuthoredMonster(asset);
+    if (!m_buildingInstancingSupported || m_combatMonster < 0 ||
+        (asset >= CombatModels::MonsterCount && (!authored || m_authoredPose < 0)))
         return false;
     auto &batch = m_combatMonsterBatches[asset];
     if (batch.failed)
@@ -108,6 +155,7 @@ bool PrototypeRenderer::QueueCombatMonster(CombatModels::Id asset, const CombatM
         attribute(11, 4, sizeof(Instance), offsetof(Instance, arms), 1);
         attribute(12, 4, sizeof(Instance), offsetof(Instance, effects), 1);
         attribute(13, 3, sizeof(Instance), offsetof(Instance, hitAndWindup), 1);
+        attribute(14, 4, sizeof(Instance), offsetof(Instance, poseFrames), 1);
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         if (allocated != bytes)
@@ -132,11 +180,21 @@ bool PrototypeRenderer::QueueCombatMonster(CombatModels::Id asset, const CombatM
         }
         batch.capacity = capacity;
     }
-    batch.pending.push_back(instance);
+    auto &queued = batch.pending.emplace_back(instance);
+    if (authored)
+        queued.poseFrames[3] = 3.f * static_cast<float>(m_combatMeshes[asset].poseSlots);
     return true;
 }
 
-void PrototypeRenderer::DrawCombatMonsters(const BuildingCamera &camera)
+bool PrototypeRenderer::HasTransparentCombatMonsters() const
+{
+    for (size_t i = 0; i < std::size(LabyrinthModels::Monsters); ++i)
+        if (LabyrinthModels::Monsters[i].transparent && !m_combatMonsterBatches[CombatModels::Count + i].pending.empty())
+            return true;
+    return false;
+}
+
+void PrototypeRenderer::DrawCombatMonsters(const BuildingCamera &camera, bool transparent)
 {
     if (std::none_of(m_combatMonsterBatches.begin(), m_combatMonsterBatches.end(),
                      [](const CombatMonsterBatch &batch) { return !batch.pending.empty(); }))
@@ -147,6 +205,7 @@ void PrototypeRenderer::DrawCombatMonsters(const BuildingCamera &camera)
     glUniform1i(m_textured, 0);
     glUniform1i(m_instanced, 1);
     glUniform1i(m_combatMonster, 1);
+    glUniform1i(m_authoredAlphaPass, transparent);
     glUniform3f(m_buildingCamera, camera.x, camera.y, camera.z);
     glUniform4f(m_buildingBasis, camera.yawCos, camera.yawSin, camera.pitchCos, camera.pitchSin);
     glUniform1f(m_buildingScale, camera.scale);
@@ -154,19 +213,42 @@ void PrototypeRenderer::DrawCombatMonsters(const BuildingCamera &camera)
     {
         auto &batch = m_combatMonsterBatches[i];
         if (batch.pending.empty()) continue;
+        const auto *authored = AuthoredMonster(static_cast<CombatModels::Id>(i));
+        if (transparent && (!authored || !authored->transparent)) continue;
+        const auto &mesh = m_combatMeshes[i];
+        glUniform1i(m_authoredPose, authored != nullptr);
+        if (authored)
+        {
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_BUFFER, mesh.poseImage);
+        }
+        if (transparent)
+        {
+            const auto depth = [&](const CombatModels::Instance &pose) {
+                return (pose.x * camera.yawSin + pose.z * camera.yawCos) * camera.pitchCos +
+                    pose.y * camera.pitchSin;
+            };
+            std::stable_sort(batch.pending.begin(), batch.pending.end(),
+                [&](const auto &a, const auto &b) { return depth(a) < depth(b); });
+        }
         glBindVertexArray(batch.vao);
         glBindBuffer(GL_ARRAY_BUFFER, batch.instances);
         glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(batch.pending.size() * sizeof(CombatModels::Instance)),
                         batch.pending.data());
-        const auto vertices = m_combatMeshes[i].vertices.size();
+        const auto vertices = mesh.vertices.size();
         glDrawArraysInstanced(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices), static_cast<GLsizei>(batch.pending.size()));
         ReportCombatModelDraw(static_cast<CombatModels::Id>(i), true);
         ++m_drawCalls;
         m_triangleCount += vertices / 3 * batch.pending.size();
-        batch.pending.clear();
+        if (transparent || !authored || !authored->transparent) batch.pending.clear();
     }
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glUniform1i(m_combatMonster, 0);
+    glUniform1i(m_authoredPose, 0);
+    glUniform1i(m_authoredAlphaPass, 0);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_BUFFER, 0);
+    glActiveTexture(GL_TEXTURE0);
     glUniform1i(m_instanced, 0);
 }

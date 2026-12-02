@@ -16,8 +16,8 @@ SURFACES = {"city_road_repeat", "city_sidewalk_repeat", "city_crossing_paving",
             "city_plaza_tile", "cave_floor_repeat", "cave_wall_repeat"}
 
 
-def bake(asset, triggered=False):
-    doc, binary, digest = read_glb(SOURCE / asset["file"])
+def bake(asset, triggered=False, source=SOURCE):
+    doc, binary, digest = read_glb(source / asset["file"])
     if digest != asset["sha256"]:
         raise ValueError(f"Source hash differs for {asset['file']}")
     (root,) = doc["scenes"][doc["scene"]]["nodes"]
@@ -67,7 +67,7 @@ def bake(asset, triggered=False):
                 alpha = base[3]
                 if effect in ("transparent_portal", "translucent_tail", "water_ripples") and alpha == 1:
                     alpha = {"transparent_portal": .42, "translucent_tail": .56, "water_ripples": .60}[effect]
-                glow = any(emission) or effect.startswith("emissive")
+                glow = any(emission) or effect.startswith("emissive") or effect == "faint_emissive_points"
                 rgb = tuple(max(a, b) for a, b in zip(base[:3], emission))
                 points = read_accessor(doc, binary, primitive["attributes"]["POSITION"], "VEC3")
                 points = [transform((x*cosine - y*sine, x*sine + y*cosine, z)) for x, y, z in points]

@@ -91,6 +91,9 @@ public:
     void SetDepthEqual(bool enabled);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color color);
     void DepthTriangle(Point a, Point b, Point c, float da, float db, float dc, Color ca, Color cb, Color cc);
+    bool PrepareLabyrinthFloor();
+    void QueueLabyrinthFloor(Point screen, float depth, Color light, Point world, float blend);
+    void DrawLabyrinthFloor(bool secondFloor);
 
     // Resolve the complete world image before drawing any UI/text.
     void EndScene();
@@ -134,7 +137,8 @@ public:
     void DrawBuildingInstances(const BuildingCamera &camera);
     const std::vector<CombatModels::Vertex> &CombatMesh(CombatModels::Id asset);
     bool QueueCombatMonster(CombatModels::Id asset, const CombatModels::Instance &instance);
-    void DrawCombatMonsters(const BuildingCamera &camera);
+    bool HasTransparentCombatMonsters() const;
+    void DrawCombatMonsters(const BuildingCamera &camera, bool transparent = false);
     void ReportCombatModelDraw(CombatModels::Id asset, bool imported);
     bool PreparePlayerModel();
     bool PreparePlayerEquipment();
@@ -231,6 +235,8 @@ private:
         bool attempted = false;
         unsigned reportedDraws = 0;
         std::vector<CombatModels::Vertex> vertices;
+        GLuint poseImage = 0, poseBuffer = 0;
+        unsigned poseSlots = 0;
     };
     struct CombatMonsterBatch
     {
@@ -239,8 +245,9 @@ private:
         bool failed = false;
         std::vector<CombatModels::Instance> pending;
     };
-    std::array<CombatMeshCache, CombatModels::Count> m_combatMeshes;
-    std::array<CombatMonsterBatch, CombatModels::MonsterCount> m_combatMonsterBatches;
+    std::array<CombatMeshCache, CombatModels::TotalCount> m_combatMeshes;
+    std::array<CombatMonsterBatch, CombatModels::TotalCount> m_combatMonsterBatches;
+    GLint m_authoredPose = -1, m_poseRows = -1, m_authoredAlphaPass = -1;
     GLint m_combatMonster = -1;
 
     struct BuildingVertex
@@ -274,6 +281,7 @@ private:
     {
         float x, y, r, g, b, a;
         float u = 0, v = 0, depth = 0;
+        float surfaceMix = 0;
     };
 
     struct TextTexture
@@ -289,6 +297,12 @@ private:
         int width = 0, height = 0;
     };
 
+    struct RgbaImage
+    {
+        std::vector<unsigned char> pixels;
+        int width = 0, height = 0;
+    };
+    static RgbaImage ReadRgbaImage(const std::wstring &path);
     ImageTexture LoadUiImage(const std::wstring &path);
     const ImageTexture &CachedUiImage(const std::wstring &path);
 
@@ -305,6 +319,9 @@ private:
     GLint m_view = -1, m_world = -1, m_time = -1, m_atmosphere = -1, m_lights = -1;
     GLint m_textured = -1, m_textMask = -1;
     GLint m_uiImage = -1;
+    GLint m_caveSurface = -1, m_caveTiles = -1, m_caveRepeats = -1;
+    GLuint m_caveTileArray = 0;
+    bool m_caveTileAttempted = false;
     GLint m_hdrScene = -1, m_environmentColor = -1;
     GLint m_lightColors = -1;
 
@@ -324,6 +341,7 @@ private:
     size_t m_drawCalls = 0; // Actual glDraw submissions, including UI and post-processing.
 
     std::vector<Vertex> m_vertices;
+    std::vector<Vertex> m_caveFloorVertices;
     std::map<std::wstring, TextTexture> m_textCache;
     uint64_t m_textUseCounter = 0;
 

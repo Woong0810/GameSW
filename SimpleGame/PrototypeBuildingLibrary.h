@@ -27,6 +27,8 @@ struct BuildingFace
     ActorId actor = 0;
     bool visible = true;
     bool walkablePaving = false; // Authored floor metadata follows face/actor/district transforms.
+    bool caveFloor = false;
+    std::array<uint8_t, 3> caveFloorMix{}; // Sampled at each world-space corner when the chunk is built.
 };
 
 struct BuildingObstacle
@@ -157,12 +159,15 @@ public:
     size_t CachedModelCount() const;
     const RafdoniaAsset *EnvironmentVisual(RafdoniaModels::Environment id);
     const RafdoniaAsset *RemainingVisual(RemainingModels::Asset id);
+    const RafdoniaAsset *LabyrinthVisual(LabyrinthModels::Prop id);
     NpcVisual RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose);
 
 private:
     std::array<BuildingMesh, SharedModelCount> m_models;
     void LoadRafdonia();
     bool m_rafdoniaAttempted = false;
+    bool m_labyrinthAttempted = false;
     std::map<unsigned, RafdoniaAsset> m_rafdoniaParts;
+    std::map<unsigned, RafdoniaAsset> m_labyrinthProps;
     std::map<size_t, BuildingMesh> m_rafdoniaNpcs;
 };

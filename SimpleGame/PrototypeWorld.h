@@ -361,6 +361,7 @@ private:
         };
         ActorId actor = 0;
         CrystalCaveLayout::Spawn spawn{};
+        LabyrinthModels::Monster visual = LabyrinthModels::Monster::Count;
         V position{};
         float heading = 0, timer = 0, stride = 0;
         bool active = false, moving = false;
@@ -758,6 +759,9 @@ private:
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
     void UpdateCaveChunks();
     void BuildCaveChunk(CaveChunk &chunk);
+    static const wchar_t *CaveMonsterName(const CaveMonster &monster);
+    bool PlaceLabyrinthProp(LabyrinthModels::Prop id, V base, V size, float angle, Color light);
+    void DrawLabyrinthSky();
     void CaveFocus(int view);
     void DrawCaveHud();
     bool CaveGround(float x, float z) const;

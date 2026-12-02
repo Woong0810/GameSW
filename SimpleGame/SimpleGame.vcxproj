@@ -182,6 +182,7 @@
     <ClInclude Include="CombatModels.h" />
     <ClInclude Include="RafdoniaModels.generated.h" />
     <ClInclude Include="RemainingModels.generated.h" />
+    <ClInclude Include="LabyrinthModels.generated.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />
     <ClInclude Include="MonsterAttack.h" />
@@ -307,6 +308,7 @@
     <None Include="Assets\Combat\v001\*.mesh" />
     <None Include="Assets\Rafdonia\v003\geometry.pack" />
     <None Include="Assets\Remaining\v001\geometry.pack" />
+    <None Include="Assets\Labyrinth\v001\geometry.pack;Assets\Labyrinth\v001\*.mesh;Assets\Labyrinth\v001\manifest.json" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
@@ -331,6 +333,9 @@
       <PrototypeCombat Include="$(ProjectDir)Assets\Combat\v001\*.mesh" />
       <PrototypeRafdonia Include="$(ProjectDir)Assets\Rafdonia\v003\geometry.pack" />
       <PrototypeRemaining Include="$(ProjectDir)Assets\Remaining\v001\geometry.pack" />
+      <PrototypeLabyrinth Include="$(ProjectDir)Assets\Labyrinth\v001\geometry.pack;$(ProjectDir)Assets\Labyrinth\v001\*.mesh;$(ProjectDir)Assets\Labyrinth\v001\manifest.json" />
+      <PrototypeLabyrinthTextures Include="$(ProjectDir)..\Assets\Modeling\labyrinth_lowpoly\v001\textures\*.png" />
+      <PrototypeLabyrinthAudio Include="$(ProjectDir)..\Assets\Modeling\labyrinth_lowpoly\v001\audio\banshee_wail.wav" />
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
       <PrototypeUiRuntime Include="$(ProjectDir)Assets\UI\runtime\*.png;$(ProjectDir)Assets\UI\runtime\manifest.json" />
       <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
@@ -354,6 +359,10 @@
     <Copy SourceFiles="@(PrototypeRafdonia)" DestinationFolder="$(OutDir)Assets\Rafdonia\v003" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Remaining\v001" />
     <Copy SourceFiles="@(PrototypeRemaining)" DestinationFolder="$(OutDir)Assets\Remaining\v001" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\Labyrinth\v001;$(OutDir)Assets\Labyrinth\v001\textures;$(OutDir)Assets\Labyrinth\v001\audio" />
+    <Copy SourceFiles="@(PrototypeLabyrinth)" DestinationFolder="$(OutDir)Assets\Labyrinth\v001" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PrototypeLabyrinthTextures)" DestinationFolder="$(OutDir)Assets\Labyrinth\v001\textures" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PrototypeLabyrinthAudio)" DestinationFolder="$(OutDir)Assets\Labyrinth\v001\audio" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeShaders)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(PrototypeRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Environment" />

@@ -523,6 +523,7 @@ void PrototypeWorld::Render()
     // Cave surface colors contain local crystal illumination; never add city daylight.
     m_renderer.Begin(m_time, m_atmosphere && !m_layoutStudy && !m_crystalCave, lights, lighting.ambient);
     DrawBackdrop(lighting.zenith, lighting.horizon);
+    if (m_crystalCave) DrawLabyrinthSky();
     m_renderer.SetDepthEnabled(true);
     const float scale = Scale();
     const size_t cityFaces = m_faces.size();
@@ -669,12 +670,25 @@ void PrototypeWorld::Render()
             }
         }
 
-        if (projected.color.a < .999f)
+        if (m_faces[i].caveFloor)
+        {
+            for (size_t vertex = 0; vertex < p.size(); ++vertex)
+            {
+                const auto world = m_faces[i].vertices[vertex];
+                const float blend = static_cast<float>(m_faces[i].caveFloorMix[vertex]) / 255.f;
+                m_renderer.QueueLabyrinthFloor(p[vertex], projected.depth[vertex],
+                    projected.torchLit ? projected.litColors[vertex] : projected.color, {world.x,world.z},
+                    m_caveFloor == CaveFloor::SecondFloor ? blend*16.f : blend);
+            }
+        }
+        else if (projected.color.a < .999f)
             m_transparentFaces.push_back(projected);
         else
             submit(projected);
     }
 
+    if (m_crystalCave)
+        m_renderer.DrawLabyrinthFloor(m_caveFloor == CaveFloor::SecondFloor);
     if (m_districtWorld)
         DrawNpcs();
     if (m_crystalCave)
@@ -796,6 +810,13 @@ void PrototypeWorld::Render()
         }
         if (drawTranslucentPlayer)
             drawPlayer();
+        m_renderer.SetDepthWrite(true);
+    }
+    if (m_crystalCave && m_renderer.HasTransparentCombatMonsters())
+    {
+        m_renderer.SetDepthWrite(false);
+        m_renderer.DrawCombatMonsters(
+            {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale}, true);
         m_renderer.SetDepthWrite(true);
     }
 

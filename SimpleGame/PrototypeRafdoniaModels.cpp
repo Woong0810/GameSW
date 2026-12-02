@@ -79,7 +79,8 @@ void NpcPose(BuildingVector &point, int pose)
 
 namespace
 {
-std::map<unsigned, RafdoniaAsset> ReadGeometry(const std::filesystem::path &path, bool remaining)
+std::map<unsigned, RafdoniaAsset> ReadGeometry(const std::filesystem::path &path, const char *signature,
+                                              unsigned first, unsigned last, bool supplemental)
 {
     std::ifstream file(path,std::ios::binary | std::ios::ate);
     const auto size = file.tellg();
@@ -92,14 +93,13 @@ std::map<unsigned, RafdoniaAsset> ReadGeometry(const std::filesystem::path &path
     file.read(reinterpret_cast<char *>(&assets),4);
     std::map<unsigned,RafdoniaAsset> loaded;
     const auto readModels = [&] {
-        if (!file || std::memcmp(magic,remaining ? "RMV1" : "RFV1",4) || !assets || assets > 300) return false;
+        if (!file || std::memcmp(magic,signature,4) || !assets || assets > 300) return false;
         for (uint32_t a=0; a<assets; ++a)
         {
             uint32_t id=0, count=0;
             file.read(reinterpret_cast<char *>(&id),4);
             file.read(reinterpret_cast<char *>(&count),4);
-            const bool validId = remaining ? id >= RemainingModels::FirstId &&
-                id < RemainingModels::FirstId + RemainingModels::Count : id > 0 && id <= 900;
+            const bool validId = id >= first && id <= last;
             if (!file || !validId || !count || count > 15000 || loaded.count(id)) return false;
             std::vector<PackedFace> source(count);
             file.read(reinterpret_cast<char *>(source.data()),static_cast<std::streamsize>(count*sizeof(PackedFace)));
@@ -110,8 +110,8 @@ std::map<unsigned, RafdoniaAsset> ReadGeometry(const std::filesystem::path &path
             asset.minimum = asset.maximum = source.front().points.front();
             for (const auto &face : source)
             {
-                if (face.material > (remaining ? 1u : 4u) ||
-                    !(remaining ? face.color.a >= 0 && face.color.a <= 1 : face.color.a == 1) ||
+                if (face.material > (supplemental ? 1u : 4u) ||
+                    !(supplemental ? face.color.a >= 0 && face.color.a <= 1 : face.color.a == 1) ||
                     !(face.color.r >= 0 && face.color.r <= 1 && face.color.g >= 0 && face.color.g <= 1 &&
                       face.color.b >= 0 && face.color.b <= 1)) return false;
                 for (const auto &p : face.points)
@@ -143,12 +143,13 @@ void PrototypeBuildingLibrary::LoadRafdonia()
     const DWORD length = GetModuleFileNameW(nullptr,module,32768);
     if (!length || length >= 32768) return;
     const auto root = std::filesystem::path(module).parent_path();
-    m_rafdoniaParts = ReadGeometry(root / L"Assets/Rafdonia/v003/geometry.pack", false);
+    m_rafdoniaParts = ReadGeometry(root / L"Assets/Rafdonia/v003/geometry.pack", "RFV1", 1, 900, false);
     if (m_rafdoniaParts.empty())
         std::cerr << "[RAFDONIA] Missing/invalid geometry.pack; using the existing models.\n";
     else
         std::cout << "[RAFDONIA] Loaded v003 geometry, " << m_rafdoniaParts.size() << " shared source meshes.\n";
-    auto supplemental = ReadGeometry(root / L"Assets/Remaining/v001/geometry.pack", true);
+    auto supplemental = ReadGeometry(root / L"Assets/Remaining/v001/geometry.pack", "RMV1",
+        RemainingModels::FirstId, RemainingModels::FirstId + RemainingModels::Count - 1, true);
     if (supplemental.empty())
         std::cerr << "[REMAINING] Missing/invalid v001 geometry.pack; using the existing models.\n";
     else
@@ -170,6 +171,25 @@ const RafdoniaAsset *PrototypeBuildingLibrary::RemainingVisual(RemainingModels::
     LoadRafdonia();
     const auto found = m_rafdoniaParts.find(static_cast<unsigned>(id));
     return found == m_rafdoniaParts.end() ? nullptr : &found->second;
+}
+
+const RafdoniaAsset *PrototypeBuildingLibrary::LabyrinthVisual(LabyrinthModels::Prop id)
+{
+    if (!m_labyrinthAttempted)
+    {
+        m_labyrinthAttempted = true;
+        wchar_t module[32768]{};
+        const auto length = GetModuleFileNameW(nullptr, module, static_cast<DWORD>(std::size(module)));
+        if (length && length < std::size(module))
+            m_labyrinthProps = ReadGeometry(std::filesystem::path(module).parent_path() / L"Assets/Labyrinth/v001/geometry.pack",
+                "LBV1", LabyrinthModels::FirstProp, LabyrinthModels::FirstProp + LabyrinthModels::PropCount - 1, true);
+        if (m_labyrinthProps.empty())
+            std::cerr << "[LABYRINTH] Missing or invalid prop geometry pack.\n";
+        else
+            std::cout << "[LABYRINTH] Loaded " << m_labyrinthProps.size() << " shared prop meshes.\n";
+    }
+    const auto found = m_labyrinthProps.find(static_cast<unsigned>(id));
+    return found == m_labyrinthProps.end() ? nullptr : &found->second;
 }
 
 NpcVisual PrototypeBuildingLibrary::RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose)
@@ -335,6 +355,21 @@ bool PrototypeWorld::PlaceRafdoniaProp(Environment id, V base, V size, float ang
         const auto &p = face.vertices;
         Tri(point(p[0]),point(p[1]),point(p[2]),
             {face.color.r*light.r,face.color.g*light.g,face.color.b*light.b,face.color.a*light.a},false);
+    }
+    return true;
+}
+
+bool PrototypeWorld::PlaceLabyrinthProp(LabyrinthModels::Prop id, V base, V size, float angle, Color light)
+{
+    const auto *asset = m_buildingLibrary.LabyrinthVisual(id);
+    if (!asset) return false;
+    const auto scale = FitScale(*asset, size);
+    const float c = std::cos(angle), s = std::sin(angle);
+    const auto at = [&](V p) { return ApplyVisual(p, base, scale, c, s); };
+    for (const auto &face : asset->mesh.faces)
+    {
+        Tri(at(face.vertices[0]), at(face.vertices[1]), at(face.vertices[2]),
+            {face.color.r * light.r, face.color.g * light.g, face.color.b * light.b, face.color.a * light.a}, false);
     }
     return true;
 }

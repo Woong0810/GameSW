@@ -6,13 +6,56 @@
 #include <cmath>
 #include <random>
 #include <cstdio>
+#include <filesystem>
 #include <utility>
+#include <Windows.h>
+#include <mmsystem.h>
+
+#pragma comment(lib, "winmm.lib")
 
 namespace
 {
 constexpr int ChunkCells = 16;
 constexpr int SecondFloorMapStep = 4;
 constexpr int MinutesPerDay = 24 * 60;
+using LabyrinthMonster = LabyrinthModels::Monster;
+
+LabyrinthMonster FieldMonsterVisual(const CrystalCaveLayout::Spawn &spawn)
+{
+    // Keep the existing spawns and combat archetypes. Stable spawn IDs mix
+    // authored variants with the basic models across each region.
+    using Kind = CrystalCaveLayout::Monster;
+    constexpr LabyrinthMonster north[] = {LabyrinthMonster::Count,
+        LabyrinthMonster::goblin_swordsman, LabyrinthMonster::goblin_archer};
+    constexpr LabyrinthMonster east[] = {LabyrinthMonster::Count, LabyrinthMonster::giant_blade_wolf,
+        LabyrinthMonster::wall_mole, LabyrinthMonster::saber_tiger, LabyrinthMonster::werewolf, LabyrinthMonster::vulkar};
+    constexpr LabyrinthMonster south[] = {LabyrinthMonster::Count, LabyrinthMonster::skeleton,
+        LabyrinthMonster::banshee, LabyrinthMonster::chimera_wolf, LabyrinthMonster::deathfiend};
+    constexpr LabyrinthMonster west[] = {LabyrinthMonster::Count, LabyrinthMonster::corrupted_gnome,
+        LabyrinthMonster::kobold, LabyrinthMonster::kobold_shieldbearer, LabyrinthMonster::stone_golem,
+        LabyrinthMonster::megalith, LabyrinthMonster::sandman};
+    switch (spawn.monster)
+    {
+    case Kind::Goblin: return north[spawn.id % std::size(north)];
+    case Kind::BladeWolf: return east[spawn.id % std::size(east)];
+    case Kind::Ghoul: return south[spawn.id % std::size(south)];
+    case Kind::Gnome: return west[spawn.id % std::size(west)];
+    }
+    return LabyrinthMonster::Count;
+}
+
+void PlayBansheeWail()
+{
+    static const auto path = [] {
+        wchar_t module[32768]{};
+        const auto length = GetModuleFileNameW(nullptr, module, static_cast<DWORD>(std::size(module)));
+        return length && length < std::size(module) ?
+            std::filesystem::path(module).parent_path() / LabyrinthModels::BansheeWail : std::filesystem::path{};
+    }();
+    if (!path.empty())
+        PlaySoundW(path.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT | SND_NOSTOP);
+}
+
 uint64_t TrapCell(int x, int z)
 {
     return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
@@ -152,6 +195,7 @@ std::vector<PrototypeWorld::CaveMonster> PrototypeWorld::MakeCaveMonsters(const 
         {
             CaveMonster monster;
             monster.spawn = spawn;
+            if (layout.Settings().secondFloor) monster.visual = FieldMonsterVisual(spawn);
             monster.stats = MonsterStatus::For(spawn.monster);
             monster.hp = monster.stats.MaxHp();
             monster.position = {spawn.position.x, .04f, spawn.position.z};
@@ -176,6 +220,33 @@ std::vector<PrototypeWorld::CaveMonster> PrototypeWorld::MakeCaveMonsters(const 
         begin = end;
     }
     return monsters;
+}
+
+const wchar_t *PrototypeWorld::CaveMonsterName(const CaveMonster &monster)
+{
+    return monster.visual == LabyrinthMonster::Count ? MonsterNames[static_cast<int>(monster.spawn.monster)] :
+        LabyrinthModels::Monsters[static_cast<unsigned>(monster.visual)].name;
+}
+
+void PrototypeWorld::DrawLabyrinthSky()
+{
+    if (m_caveFloor != CaveFloor::SecondFloor ||
+        CrystalCaveLayout::SecondFloorRegion({m_cameraX,m_cameraZ}) != CrystalCaveLayout::Region::GoblinForest)
+        return;
+    const auto *sky = m_buildingLibrary.LabyrinthVisual(LabyrinthModels::Prop::forest_star_ceiling);
+    if (!sky) return;
+    // In the overhead view the dome is a backdrop so it cannot obscure the terrain.
+    const float width = static_cast<float>(m_renderer.Width()), height = static_cast<float>(m_renderer.Height());
+    const auto screen = [&](V p) -> Point {
+        return {width * (.5f + p.x / 107.f), height * (.52f + (p.z*.6f - p.y*.18f) / 70.f)};
+    };
+    for (size_t i = 0; i < sky->mesh.faces.size(); ++i)
+    {
+        if (!sky->materialSlots[i]) continue;
+        const auto &face = sky->mesh.faces[i];
+        const Color color = Tint(face.color, .48f);
+        m_renderer.Polygon({screen(face.vertices[0]),screen(face.vertices[1]),screen(face.vertices[2])}, color);
+    }
 }
 
 void PrototypeWorld::EnterCrystalCave()
@@ -310,12 +381,22 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     ++m_caveBuiltChunks;
     const auto &config = m_caveLayout.Settings();
     using Region = CrystalCaveLayout::Region;
+    using Prop = LabyrinthModels::Prop;
     const bool secondFloor = config.secondFloor;
+    const bool textured = m_renderer.PrepareLabyrinthFloor();
+    const auto low = m_caveLayout.Vertex(chunk.x, chunk.z);
+    const float size = ChunkCells * config.cellSize;
     const auto owns = [&](float x, float z) {
-        const auto low = m_caveLayout.Vertex(chunk.x, chunk.z);
-        return x >= low.x && z >= low.z && x < low.x + ChunkCells * config.cellSize &&
-               z < low.z + ChunkCells * config.cellSize;
+        return x >= low.x && z >= low.z && x < low.x + size && z < low.z + size;
     };
+    std::vector<const CrystalCaveLayout::Landmark *> nearbyPools;
+    if (textured && !secondFloor)
+        for (const auto &landmark : m_caveLayout.Landmarks())
+            if (landmark.kind == CrystalCaveLayout::LandmarkKind::Pool &&
+                landmark.position.x >= low.x - 12 && landmark.position.x <= low.x + size + 12 &&
+                landmark.position.z >= low.z - 12 && landmark.position.z <= low.z + size + 12)
+                nearbyPools.push_back(&landmark);
+    unsigned dressedWallEdges = 0;
     const auto rockColor = [&](float x, float z, float factor) -> Color {
         const float light = m_caveLayout.Illumination(x, z);
         if (secondFloor)
@@ -338,6 +419,28 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     };
     const auto floorFacet = [&](V a, V b, V c) {
         const float x = (a.x + b.x + c.x) / 3.f, z = (a.z + b.z + c.z) / 3.f;
+        if (textured)
+        {
+            const float illumination = secondFloor ? .42f + m_caveLayout.Illumination(x,z) * .52f : 0.f;
+            Tri(a, b, c, secondFloor ? Color{illumination, illumination, illumination, 1} : rockColor(x,z,1), false);
+            auto &face = m_faces.back();
+            face.caveFloor = true;
+            for (size_t i = 0; i < face.vertices.size(); ++i)
+            {
+                const auto p = face.vertices[i];
+                float blend = 0;
+                if (secondFloor)
+                    blend = (std::min)(1.f, CrystalCaveLayout::SecondFloorTrailDistance({p.x,p.z}) / 16.f);
+                else
+                    for (const auto *pool : nearbyPools)
+                    {
+                        const float distance = std::hypot(p.x - pool->position.x, p.z - pool->position.z);
+                        blend = (std::max)(blend, (std::clamp)(1.f - (distance - pool->radius) / 4.f, 0.f, 1.f));
+                    }
+                face.caveFloorMix[i] = static_cast<uint8_t>(std::lround(blend * 255.f));
+            }
+            return;
+        }
         const Color ground = rockColor(x,z,1);
         Tri(a, b, c, secondFloor ? ground : RemainingSurfaceColor(RemainingModels::Asset::cave_floor_repeat,ground,
                                           static_cast<int>(x * 11 + z * 251)), false);
@@ -439,6 +542,29 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 }
                 Quad(A, B, {B.x + nx * 2.5f, B.y - 1.1f, B.z + nz * 2.5f},
                      {A.x + nx * 2.5f, A.y - 1.1f, A.z + nz * 2.5f}, rockColor(x, z, .55f), false);
+                const float detail = RockNoise(x, z, 17);
+                if (length > 1.5f && dressedWallEdges < (secondFloor ? 4u : 2u) && detail > .82f)
+                {
+                    const float yaw = std::atan2(nx, -nz);
+                    if (!secondFloor && PlaceLabyrinthProp(Prop::f1_wall_foot, {x,0,z},
+                        {length,.78f,1.5f}, yaw, rockColor(x,z,2.4f)))
+                    {
+                        ++dressedWallEdges;
+                        if (detail > .94f)
+                            PlaceLabyrinthProp(Prop::f1_wall_pebbles, {x + nx*.32f,0,z + nz*.32f},
+                                {1.15f,.17f,.64f}, yaw, rockColor(x,z,2.f));
+                    }
+                    else if (secondFloor && CrystalCaveLayout::SecondFloorRegion({x,z}) == Region::BeastsLair)
+                    {
+                        constexpr Prop rocks[] = {Prop::beast_cliff_straight, Prop::beast_cliff_curve,
+                            Prop::beast_cliff_junction, Prop::beast_cave_entrance};
+                        const auto index = Hash(static_cast<int>(x*31 + z*171)) % std::size(rocks);
+                        const bool mouth = rocks[index] == Prop::beast_cave_entrance;
+                        const V base{x + nx*1.65f, mouth ? 7.3f : 0.f, z + nz*1.65f};
+                        if (PlaceLabyrinthProp(rocks[index], base, {length * 1.25f,mouth ? 5.f : 12.4f,2.8f}, yaw,
+                            {.65f,.59f,.52f,1})) ++dressedWallEdges;
+                    }
+                }
                 if (length > 1.5f && !secondFloor)
                 {
                     const V rock{x + nx * .75f, 0, z + nz * .75f};
@@ -533,7 +659,15 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 const float width = landmark.radius * 1.75f;
                 const float angle = RockNoise(p.x,p.z,15) * 6.2831853f;
                 const float height = .9f + RockNoise(p.x,p.z,7)*2.5f;
-                if (!PlaceRafdoniaProp(RafdoniaModels::Environment::Wall4m,{p.x,0,p.z},
+                const bool dead = CrystalCaveLayout::SecondFloorRegion(p) == Region::LandOfDead;
+                const float shape = RockNoise(p.x,p.z,32);
+                const bool rubble = dead && shape > .63f;
+                const Prop model = dead ? (rubble ? Prop::dead_ruin_rubble : Prop::dead_ruin_wall) :
+                    (shape > .82f ? Prop::desert_rock_spire : shape > .53f ? Prop::desert_ruin_column : Prop::desert_ruin_wall);
+                const Color ruinLight = dead ? Color{.56f,.55f,.62f,1} : Color{.86f,.78f,.66f,1};
+                const float modelHeight = model == Prop::desert_rock_spire ? height*2.2f : rubble ? height*.48f : height;
+                if (!PlaceLabyrinthProp(model,{p.x,0,p.z}, {width, modelHeight, landmark.radius*.8f},
+                                        angle,ruinLight) && !PlaceRafdoniaProp(RafdoniaModels::Environment::Wall4m,{p.x,0,p.z},
                                        {width,height,landmark.radius*.8f},angle,rockColor(p.x,p.z,2.5f)))
                     Box({p.x,0,p.z},width,landmark.radius*.8f,height,rockColor(p.x,p.z,2.f),angle);
                 RegisterFadeBuilding(begin);
@@ -546,12 +680,17 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 const float height = 7.5f + RockNoise(p.x,p.z,4) * 4.f;
                 const float light = .64f + m_caveLayout.Illumination(p.x,p.z) * .42f;
                 const float angle = RockNoise(p.x,p.z,19) * 6.2831853f;
-                if (!PlaceRafdoniaProp(Environment::TreeBroadleaf,{p.x,0,p.z},{height*.74f,height,height*.74f},
+                const Prop tree = RockNoise(p.x,p.z,33) > .83f ? Prop::forest_canopy_grove : Prop::forest_canopy_tree;
+                if (!PlaceLabyrinthProp(tree,{p.x,0,p.z},{height*.74f,height,height*.74f},angle,{light,light,light,1}) &&
+                    !PlaceRafdoniaProp(Environment::TreeBroadleaf,{p.x,0,p.z},{height*.74f,height,height*.74f},
                                        angle,{light,light,light,1}))
                 {
                     Cylinder({p.x,0,p.z},landmark.radius*.54f,height*.7f,{.24f,.17f,.12f,1},6);
                     Cylinder({p.x,height*.52f,p.z},height*.30f,height*.48f,{.16f,.32f,.17f,1},8,height*.12f);
                 }
+                if (RockNoise(p.x,p.z,22) > .63f)
+                    PlaceLabyrinthProp(Prop::forest_underbrush,{p.x,0,p.z},
+                        {landmark.radius*2.f,.65f,landmark.radius*1.6f},angle,{light,light,light,1});
                 RegisterFadeBuilding(begin);
                 continue;
             }
@@ -623,13 +762,37 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
                 using Environment = RafdoniaModels::Environment;
                 constexpr Environment rocks[] = {Environment::Rock01,Environment::Rock02,Environment::Rock03};
                 const auto kind = rocks[Hash(static_cast<int>(p.x)*31+static_cast<int>(p.z))%std::size(rocks)];
-                if (!PlaceRafdoniaProp(kind,{p.x,0,p.z},{landmark.radius*1.4f,landmark.radius*.85f,landmark.radius*1.4f},
+                const bool authored = secondFloor && PlaceLabyrinthProp(Prop::beast_cave_inner_rocks,{p.x,0,p.z},
+                    {landmark.radius*1.4f,landmark.radius*.85f,landmark.radius*1.4f},0,{.74f,.67f,.55f,1});
+                if (!authored && !PlaceRafdoniaProp(kind,{p.x,0,p.z},{landmark.radius*1.4f,landmark.radius*.85f,landmark.radius*1.4f},
                                        0,rockColor(p.x,p.z,1.6f)))
                     Cylinder({p.x, 0, p.z}, landmark.radius, landmark.radius * .85f, rockColor(p.x, p.z, 1.3f), 7,
                              landmark.radius * .35f);
                 RegisterFadeBuilding(begin);
             }
         }
+
+    if (secondFloor)
+    {
+        // One small translucent composition per eligible chunk, off the main trail.
+        for (int dz = 8; dz <= 32; dz += 24)
+        {
+            const CrystalCaveLayout::Point p{low.x + 15.f, low.z + static_cast<float>(dz)};
+            const auto region = CrystalCaveLayout::SecondFloorRegion(p);
+            if ((region != Region::LandOfDead && region != Region::RockDesert) ||
+                CrystalCaveLayout::SecondFloorTrailDistance(p) < 9.f || !m_caveLayout.Walkable(p.x,p.z,3.f))
+                continue;
+            ActorScope effect(*this, "Labyrinth ground effect");
+            if (region == Region::LandOfDead)
+            {
+                PlaceLabyrinthProp(Prop::dead_shallow_pool, {p.x,0,p.z}, {4.f,.002f,2.1f}, 0, {.56f,.61f,.69f,.8f});
+                PlaceLabyrinthProp(Prop::dead_ground_mist, {p.x,0,p.z}, {6.f,.65f,2.4f}, 0, {.68f,.72f,.79f,.55f});
+            }
+            else
+                PlaceLabyrinthProp(Prop::desert_ground_dust, {p.x,0,p.z}, {6.f,.52f,2.4f}, 0, {.82f,.73f,.62f,.55f});
+            break;
+        }
+    }
 
     if (!secondFloor && owns(0, 0))
     {
@@ -927,7 +1090,7 @@ void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
         monster.route.clear();
         monster.routeTimer = 0;
         monster.moving = false;
-        m_systemMessages.Push(std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+        m_systemMessages.Push(std::wstring(CaveMonsterName(monster)) +
                                   L"이 공포에 질려 도주합니다.",
                               SystemMessageKind::Status);
     }
@@ -1742,6 +1905,10 @@ void PrototypeWorld::BuildCaveTraps()
         if (screen.x < -margin || screen.x > m_renderer.Width() + margin ||
             screen.y < -margin || screen.y > m_renderer.Height() + margin) continue;
         const float brightness = (std::min)(1.f, .08f + m_caveLayout.Illumination(p.x, p.z) + TorchIllumination(p.x, p.z));
+        if (!trap.triggered && m_caveLayout.Settings().secondFloor &&
+            CrystalCaveLayout::SecondFloorRegion({p.x,p.z}) == CrystalCaveLayout::Region::GoblinForest)
+            PlaceLabyrinthProp(LabyrinthModels::Prop::forest_trap_leaf_cover, p,
+                {.94f,.064f,.73f}, 0, {brightness,brightness,brightness,1});
         using Asset = RemainingModels::Asset;
         if (PlaceRemaining(trap.triggered ? Asset::cave_goblin_trap_triggered : Asset::cave_goblin_trap,
                            p,{1,1,1},0,{brightness,brightness,brightness,1}))
@@ -1812,7 +1979,7 @@ void PrototypeWorld::DamageCaveMonster(CaveMonster &monster, int damage, V conta
     monster.lastDanger = m_caveAiTime;
     monster.dangerPosition = m_player;
     m_systemMessages.Push(
-        std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) +
+        std::wstring(CaveMonsterName(monster)) +
         (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
     if (monster.state != CaveMonster::State::Flee)
     {
@@ -1907,6 +2074,10 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 monster.attackPhase = 1;
                 monster.attackTime = attack.windup;
                 monster.moving = false;
+                if (monster.visual == LabyrinthMonster::banshee &&
+                    std::hypot(monster.position.x-m_player.x, monster.position.z-m_player.z) <= 18.f &&
+                    visible(monster.position, m_player))
+                    PlayBansheeWail();
             }
             continue;
         }
@@ -2109,13 +2280,41 @@ void PrototypeWorld::BuildCaveMonsters()
             (.055f * (1 - m_caveLayout.Darkness(monster.position.x, monster.position.z)) + .85f * light) * 3.96f;
         const float recoil = HitFeedback::Recoil(monster.hitTime);
         const float flash = HitFeedback::Flash(monster.hitTime) * .75f;
-        if (monster.hp > 0 && m_renderer.QueueCombatMonster(asset,
-            {transform.position.x, transform.position.y, transform.position.z, transform.scale,
+        CombatModels::Instance instance{
+             transform.position.x, transform.position.y, transform.position.z, transform.scale,
              std::cos(transform.yaw), std::sin(transform.yaw),
              {pose.lean, pose.crouch, pose.twist, swing * 1.8f},
              {pose.leftPitch, pose.rightPitch, pose.leftRoll, pose.rightRoll},
              {brightness, flash, recoil, pose.jaw},
-             {monster.hitDirection.x, monster.hitDirection.z, monster.attackPhase == 1 ? 1.f : 0.f}}))
+             {monster.hitDirection.x, monster.hitDirection.z, monster.attackPhase == 1 ? 1.f : 0.f}};
+        if (monster.hp > 0 && monster.visual != LabyrinthMonster::Count)
+        {
+            const auto &visual = LabyrinthModels::Monsters[static_cast<unsigned>(monster.visual)];
+            auto clip = visual.idle;
+            const float offset = static_cast<float>(monster.spawn.id % 31) * .13f;
+            float fraction = std::fmod(m_caveAiTime + offset, clip.seconds) / clip.seconds;
+            if (monster.attackPhase)
+            {
+                clip = visual.attack;
+                const auto &attack = MonsterAttack::Profiles[type];
+                // Place the visual strike around the existing windup/recovery boundary.
+                fraction = monster.attackPhase == 1 ? .5f * (1.f - monster.attackTime / attack.windup) :
+                    .5f + .5f * (1.f - monster.attackTime / attack.recovery);
+            }
+            else if (monster.moving)
+            {
+                clip = visual.alternate.count && monster.state == CaveMonster::State::Return ? visual.alternate : visual.move;
+                fraction = std::fmod(std::abs(monster.stride) * .13f, 1.f);
+            }
+            const float frame = (std::clamp)(fraction, 0.f, 1.f) * static_cast<float>(clip.count - 1);
+            const auto first = static_cast<unsigned>(frame);
+            instance.poseFrames = {static_cast<float>(clip.first + first),
+                static_cast<float>(clip.first + (std::min)(first + 1, clip.count - 1)),
+                frame - static_cast<float>(first), 0.f};
+            if (m_renderer.QueueCombatMonster(CombatModels::LabyrinthId(monster.visual), instance))
+                continue;
+        }
+        if (monster.hp > 0 && m_renderer.QueueCombatMonster(asset, instance))
             continue;
 
         m_currentActor = monster.actor;
@@ -2680,7 +2879,7 @@ void PrototypeWorld::DrawCaveHud()
         const Point p = Project({monster.position.x, 2.4f, monster.position.z});
         if (p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 180)
             m_renderer.Text(p.x, p.y,
-                            std::wstring(MonsterNames[static_cast<int>(monster.spawn.monster)]) + L" · " +
+                            std::wstring(CaveMonsterName(monster)) + L" · " +
                                 std::to_wstring(monster.spawn.grade) + L"등급" + L" · " +
                                 CaveMonsterStateName(monster) + L" HP " + std::to_wstring(monster.hp) + L"/" +
                                 std::to_wstring(monster.stats.MaxHp()) +

@@ -425,6 +425,7 @@ void PrototypeWorld::UpdateCaveRespawns()
         if (occupied) continue;
         CaveMonster fresh;
         fresh.actor=old.actor; fresh.spawn=old.spawn; fresh.generation=old.generation+1;
+        fresh.visual=old.visual;
         fresh.sleepRaider=old.sleepRaider; fresh.sleepTrap=old.sleepTrap;
         fresh.groupBegin=old.groupBegin; fresh.groupEnd=old.groupEnd;
         fresh.position=home; fresh.stats=MonsterStatus::For(fresh.spawn.monster); fresh.hp=fresh.stats.MaxHp();

@@ -13,7 +13,10 @@ layout(location = 10) in vec4 a_MonsterBody; // lean, crouch, twist, stride
 layout(location = 11) in vec4 a_MonsterArms; // left/right pitch, left/right roll
 layout(location = 12) in vec4 a_MonsterEffects; // brightness, flash, recoil, jaw
 layout(location = 13) in vec3 a_MonsterHitAndWindup;
+layout(location = 14) in vec4 a_PoseFrames;
 uniform bool u_CombatMonster;
+uniform bool u_AuthoredPose;
+uniform samplerBuffer u_PoseRows;
 uniform bool u_PlayerSkinned;
 uniform mat4 u_PlayerBones[11];
 uniform bool u_RigidEquipment;
@@ -26,6 +29,7 @@ uniform float u_BuildingScale;
 out vec4 v_Color;
 out vec2 v_Pixel;
 out vec2 v_TexCoord;
+out float v_SurfaceMix;
 
 vec3 rotatePart(vec3 p, vec3 pivot, float pitch, float roll)
 {
@@ -60,17 +64,31 @@ vec3 poseMonster(vec3 position)
     return position;
 }
 
+vec3 authoredPose(vec3 position)
+{
+    int slot = int(a_Joints.w) * 3;
+    int a = int(a_PoseFrames.x * a_PoseFrames.w) + slot;
+    int b = int(a_PoseFrames.y * a_PoseFrames.w) + slot;
+    vec4 p = vec4(position, 1.0);
+    vec3 first = vec3(dot(texelFetch(u_PoseRows, a), p), dot(texelFetch(u_PoseRows, a+1), p),
+                      dot(texelFetch(u_PoseRows, a+2), p));
+    vec3 second = vec3(dot(texelFetch(u_PoseRows, b), p), dot(texelFetch(u_PoseRows, b+1), p),
+                       dot(texelFetch(u_PoseRows, b+2), p));
+    return mix(first, second, a_PoseFrames.z);
+}
+
 void main()
 {
     v_Color = a_Color;
     v_TexCoord = a_TexCoord;
+    v_SurfaceMix = a_InstanceOpacity;
     vec2 pixel = a_Position.xy;
     float depth = a_Depth;
     if (u_Instanced)
     {
         vec3 position = a_Position;
         if (u_CombatMonster)
-            position = poseMonster(position);
+            position = u_AuthoredPose ? authoredPose(position) : poseMonster(position);
         else if (u_PlayerSkinned)
         {
             mat4 skin = u_PlayerBones[int(a_Joints.x)] * a_Weights.x
