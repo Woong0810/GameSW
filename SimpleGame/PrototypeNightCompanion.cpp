@@ -701,7 +701,7 @@ void PrototypeWorld::HitNightNpc(CaveExplorer &npc,int damage,bool player)
 }
 void PrototypeWorld::HitNightPlayer(CaveExplorer &npc)
 {
-    if (m_cavePlayerHp<=0 || m_caveProtection>0) return;
+    if (m_debugInvulnerable || m_cavePlayerHp<=0 || m_caveProtection>0) return;
     const bool sleeping=m_inventory.Stamina().Sleeping();
     if (!sleeping && m_caveInvulnerability>0) return;
     const int before=m_cavePlayerHp;

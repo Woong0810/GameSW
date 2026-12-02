@@ -311,7 +311,7 @@ void KeyDown(unsigned char key, int modifiers)
         renderer->Post().exposure = (std::min)(5.f, renderer->Post().exposure + .1f);
 }
 
-void SpecialKey(int key)
+void SpecialKey(int key, int modifiers)
 {
     if (!world || world->InSceneTransition())
         return;
@@ -345,7 +345,12 @@ void SpecialKey(int key)
         renderer->ToggleBuildingInstancing();
 
     if (key == GLFW_KEY_F12)
-        world->PreviewStatusMessage();
+    {
+        if (modifiers & GLFW_MOD_SHIFT)
+            world->ToggleDebugInvulnerability();
+        else
+            world->PreviewStatusMessage();
+    }
 
     if (key == GLFW_KEY_F10)
     {
@@ -366,7 +371,7 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
     if (action==GLFW_RELEASE) { keys[key]=false; return; }
     if (!focused || action!=GLFW_PRESS || keys[key]) return;
     keys[key]=true;
-    if (key>=GLFW_KEY_F1 && key<=GLFW_KEY_F12) SpecialKey(key);
+    if (key>=GLFW_KEY_F1 && key<=GLFW_KEY_F12) SpecialKey(key,modifiers);
     else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);
 }
 
@@ -523,6 +528,7 @@ int main(int argc, char **argv)
         << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
         << "Labyrinth: T inspect/absorb essence | SPACE essence skill | Shift+Delete clear absorbed essence (debug)\n"
         << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
+        << "Shift+F12 toggle player invulnerability (debug)\n"
         << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
         << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
         << "K camera only: 4 square/market | 5 inn/workshop | 6 administration | 7 guild HQ\n"

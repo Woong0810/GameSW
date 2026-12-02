@@ -7,6 +7,7 @@
 
 void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable)
 {
+    if (m_debugInvulnerable) return;
     using namespace PlayerStatus;
     if (parryable && TryEssenceParry(monster)) return;
     const auto playerStats = m_playerStats.Combat();

@@ -91,8 +91,19 @@ const trapBody=cave.slice(cave.indexOf('void PrototypeWorld::UpdateCaveTraps'),c
 assert.ok(trapBody.includes('m_caveTrapGrid.find') && trapBody.includes('trap.triggered = true;'));
 assert.ok(trapBody.includes('ApplyPlayerAilments(owner)'));
 assert.ok(!/ShieldDefense|ReceiveMonsterAttack|m_caveInvulnerability|\.Wear\(/.test(trapBody));
+assert.match(trapBody, /trap.triggered = true;\s*if \(m_debugInvulnerable\) continue;/);
+assert.match(read('SimpleGame/PrototypeShield.cpp'), /ReceiveMonsterAttack\([^)]*\)\s*\{\s*if \(m_debugInvulnerable\) return;/);
+assert.match(read('SimpleGame/PrototypeNightCompanion.cpp'), /HitNightPlayer\([^)]*\)\s*\{\s*if \(m_debugInvulnerable \|\|/);
+assert.match(read('SimpleGame/PrototypeFieldEssence.cpp'), /ResolveCaveMonsterAbility\([^)]*\)\s*\{\s*if \(!target && m_debugInvulnerable\) return;/);
+for (const [file, method] of [['PrototypePlayerHit.cpp', 'Ailments'], ['PrototypeWorld.cpp', 'Survival']])
+    assert.match(read('SimpleGame/' + file), new RegExp('int simulatedHp = m_cavePlayerHp;\\s*m_inventory.Advance' +
+        method + '\\([\\s\\S]*?m_debugInvulnerable \\? simulatedHp : m_cavePlayerHp'));
 assert.ok(cave.includes('RegisterCaveTrap({owner,position},reuse)') && cave.includes('CreateCaveTraps();'));
 assert.match(cave,/for \(const auto site : m_caveLayout.ForestTraps\(\)\)\s*RegisterCaveTrap\(/);
+assert.match(cave, /CreateCaveTraps\(\)[\s\S]*?ForestTraps\(\)[\s\S]*?Settings\(\).secondFloor\) return;[\s\S]*?owner == monster.groupBegin/);
+assert.match(cave, /AddCaveTrap\(size_t owner, size_t reuse\)[\s\S]*?m_caveTrapGrid.find[\s\S]*?dx \* dx \+ dz \* dz < spacing \* spacing[\s\S]*?return reuse;/);
+assert.match(read('SimpleGame/PrototypeCavePopulation.cpp'), /if \(old.sleepTrap < m_caveTraps.size\(\)\)[\s\S]*?AddCaveTrap\(index, old.sleepTrap\)/);
+assert.match(read('SimpleGame/CrystalCaveLayout.cpp'), /minimumForestTrapSpacing = 54.f;[\s\S]*?nearPortal\(p,32.f\)[\s\S]*?std::none_of\(m_forestTraps.begin\(\)[\s\S]*?minimumForestTrapSpacing \* minimumForestTrapSpacing/);
 assert.match(trapBody,/trap.owner < m_caveMonsters.size\(\) \? m_caveMonsters\[trap.owner\] : forestTrap/);
 assert.ok(cave.includes('moved <= 12.f') && cave.includes('m_caveProtection <= 0'));
 // The torch lifts black with bounded luminance and interpolates light in the triangle batch.

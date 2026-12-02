@@ -60,6 +60,7 @@ uint64_t TrapCell(int x, int z)
 {
     return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) | static_cast<uint32_t>(z);
 }
+constexpr float TrapCellSize = 16.f;
 constexpr float LootPickupRadius = 2.f;
 constexpr float LootRevealDelay = .3f;
 constexpr float LootVisualScale = 2.f;
@@ -1837,31 +1838,52 @@ void PrototypeWorld::CreateCaveTraps()
 {
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
-    for (size_t owner = 0; owner < m_caveMonsters.size(); ++owner)
-        if (m_caveMonsters[owner].spawn.monster == CrystalCaveLayout::Monster::Goblin)
-            m_caveMonsters[owner].sleepTrap=AddCaveTrap(owner);
     for (const auto site : m_caveLayout.ForestTraps())
         RegisterCaveTrap({static_cast<size_t>(-1),{site.x,.04f,site.z}});
+    if (m_caveLayout.Settings().secondFloor) return;
+    for (size_t owner = 0; owner < m_caveMonsters.size(); ++owner)
+    {
+        auto &monster = m_caveMonsters[owner];
+        if (owner == monster.groupBegin && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin)
+            monster.sleepTrap = AddCaveTrap(owner);
+    }
 }
 
 size_t PrototypeWorld::AddCaveTrap(size_t owner, size_t reuse)
 {
     const auto &monster = m_caveMonsters[owner];
-    V position = monster.position; // Guaranteed walkable fallback: every goblin gets a trap.
-    for (int trial = 0; trial < 16; ++trial)
+    constexpr float spacing = 10.f;
+    const auto hasRoom = [&](V candidate) {
+        const int x0 = static_cast<int>(std::floor((candidate.x - spacing) / TrapCellSize));
+        const int x1 = static_cast<int>(std::floor((candidate.x + spacing) / TrapCellSize));
+        const int z0 = static_cast<int>(std::floor((candidate.z - spacing) / TrapCellSize));
+        const int z1 = static_cast<int>(std::floor((candidate.z + spacing) / TrapCellSize));
+        for (int z = z0; z <= z1; ++z)
+            for (int x = x0; x <= x1; ++x)
+            {
+                const auto cell = m_caveTrapGrid.find(TrapCell(x, z));
+                if (cell == m_caveTrapGrid.end()) continue;
+                for (const size_t index : cell->second)
+                {
+                    if (index == reuse) continue;
+                    const V other = m_caveTraps[index].position;
+                    const float dx = candidate.x - other.x, dz = candidate.z - other.z;
+                    if (dx * dx + dz * dz < spacing * spacing) return false;
+                }
+            }
+        return true;
+    };
+    for (int trial = 0; trial < 24; ++trial)
     {
-        const float angle = (monster.spawn.id % 65521u) * 2.399963f + trial * .392699f;
-        const float radius = trial < 8 ? 2.f : 1.2f;
-        const V candidate{monster.position.x + std::cos(angle) * radius, .04f,
+        const float angle = (monster.spawn.id % 65521u) * 2.399963f + (trial % 8) * .785398f;
+        const float radius = 4.f + (trial / 8) * 2.f;
+        const V position{monster.position.x + std::cos(angle) * radius, .04f,
                           monster.position.z + std::sin(angle) * radius};
-        if (m_caveLayout.Walkable(candidate.x, candidate.z, .55f) &&
-            m_caveLayout.ClearWalk({monster.position.x, monster.position.z}, {candidate.x, candidate.z}, .55f))
-        {
-            position = candidate;
-            break;
-        }
+        if (hasRoom(position) && m_caveLayout.Walkable(position.x, position.z, .55f) &&
+            m_caveLayout.ClearWalk({monster.position.x, monster.position.z}, {position.x, position.z}, .55f))
+            return RegisterCaveTrap({owner,position},reuse);
     }
-    return RegisterCaveTrap({owner,position},reuse);
+    return reuse; // Leave a spent trap alone if the current site has no clear placement.
 }
 
 size_t PrototypeWorld::RegisterCaveTrap(CaveTrap trap, size_t reuse)
@@ -1871,7 +1893,8 @@ size_t PrototypeWorld::RegisterCaveTrap(CaveTrap trap, size_t reuse)
     if (index < m_caveTraps.size())
     {
         const V old = m_caveTraps[index].position;
-        const uint64_t key = TrapCell(static_cast<int>(std::floor(old.x/16.f)), static_cast<int>(std::floor(old.z/16.f)));
+        const uint64_t key = TrapCell(static_cast<int>(std::floor(old.x/TrapCellSize)),
+                                      static_cast<int>(std::floor(old.z/TrapCellSize)));
         const auto cell = m_caveTrapGrid.find(key);
         if (cell != m_caveTrapGrid.end())
         {
@@ -1883,7 +1906,8 @@ size_t PrototypeWorld::RegisterCaveTrap(CaveTrap trap, size_t reuse)
     }
     else
         m_caveTraps.push_back(trap);
-    const int x = static_cast<int>(std::floor(position.x/16.f)), z = static_cast<int>(std::floor(position.z/16.f));
+    const int x = static_cast<int>(std::floor(position.x/TrapCellSize));
+    const int z = static_cast<int>(std::floor(position.z/TrapCellSize));
     m_caveTrapGrid[TrapCell(x, z)].push_back(index);
     return index;
 }
@@ -1892,10 +1916,10 @@ void PrototypeWorld::UpdateCaveTraps(V from, V to)
 {
     // Foot contact ignores facing, shields and shield-created hit immunity. No equipment wear.
     constexpr float radius = .65f;
-    const int x0 = static_cast<int>(std::floor(((std::min)(from.x, to.x) - radius) / 16.f));
-    const int x1 = static_cast<int>(std::floor(((std::max)(from.x, to.x) + radius) / 16.f));
-    const int z0 = static_cast<int>(std::floor(((std::min)(from.z, to.z) - radius) / 16.f));
-    const int z1 = static_cast<int>(std::floor(((std::max)(from.z, to.z) + radius) / 16.f));
+    const int x0 = static_cast<int>(std::floor(((std::min)(from.x, to.x) - radius) / TrapCellSize));
+    const int x1 = static_cast<int>(std::floor(((std::max)(from.x, to.x) + radius) / TrapCellSize));
+    const int z0 = static_cast<int>(std::floor(((std::min)(from.z, to.z) - radius) / TrapCellSize));
+    const int z1 = static_cast<int>(std::floor(((std::max)(from.z, to.z) + radius) / TrapCellSize));
     const float dx = to.x - from.x, dz = to.z - from.z, length2 = dx * dx + dz * dz;
     for (int z = z0; z <= z1; ++z)
         for (int x = x0; x <= x1; ++x)
@@ -1912,6 +1936,7 @@ void PrototypeWorld::UpdateCaveTraps(V from, V to)
                 if (px * px + pz * pz > radius * radius || !m_caveLayout.ClearSight(
                     {from.x + dx * t, from.z + dz * t}, {trap.position.x, trap.position.z})) continue;
                 trap.triggered = true;
+                if (m_debugInvulnerable) continue;
                 CaveMonster forestTrap;
                 forestTrap.spawn.monster = CrystalCaveLayout::Monster::Goblin;
                 forestTrap.stats = MonsterStatus::For(forestTrap.spawn.monster);
@@ -3025,7 +3050,8 @@ void PrototypeWorld::DrawCaveHud()
     else if (secondFloor && watch)
         floorHint = L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt);
     m_renderer.Text(36, 60,
-                    L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
+                    std::wstring(m_debugInvulnerable ? L"[무적] " : L"") +
+                        L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
                         std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint +

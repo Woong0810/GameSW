@@ -138,7 +138,7 @@ void PrototypeWorld::UpdateSleepAmbush()
         m_caveMonsters.push_back(std::move(monster));
     }
     auto &raider = m_caveMonsters[slot];
-    if (raider.spawn.monster == CrystalCaveLayout::Monster::Goblin)
+    if (!m_caveLayout.Settings().secondFloor && raider.spawn.monster == CrystalCaveLayout::Monster::Goblin)
         raider.sleepTrap = AddCaveTrap(slot, raider.sleepTrap);
     m_sleepAmbush.Cancel();
     if (shared) m_night.ambushPending=false;
@@ -171,13 +171,21 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
     }
 }
 
+void PrototypeWorld::ToggleDebugInvulnerability()
+{
+    m_debugInvulnerable = !m_debugInvulnerable;
+    m_systemMessages.Push(m_debugInvulnerable ? L"[디버그] 플레이어 무적 켬" : L"[디버그] 플레이어 무적 끔",
+                          SystemMessageKind::Status);
+}
+
 void PrototypeWorld::UpdatePlayerAilments(float dt)
 {
     const int before = m_cavePlayerHp;
     if (HasEssence(Essence::Kind::Deathfiend))
         m_inventory.LimitAilment(PlayerAilments::Kind::Bleeding, 3.);
+    int simulatedHp = m_cavePlayerHp;
     m_inventory.AdvanceAilments(dt, m_crystalCave && !m_observing && !m_npcPaused && ActorActive(m_playerActor),
-        m_cavePlayerHp, m_playerStats.MaxHp());
+        m_debugInvulnerable ? simulatedHp : m_cavePlayerHp, m_playerStats.MaxHp());
     if (m_cavePlayerHp < before)
     {
         m_caveEssenceEffects.lastHurt = m_essenceTime;

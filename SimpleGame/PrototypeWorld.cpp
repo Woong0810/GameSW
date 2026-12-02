@@ -561,15 +561,18 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     const auto hungerBefore = m_inventory.Survival().Stage();
     const int hpBeforeHunger = m_cavePlayerHp;
+    int simulatedHp = m_cavePlayerHp;
     m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,
                                m_crystalCave && !m_observing && ActorActive(m_playerActor),
-                               m_cavePlayerHp, m_playerStats.MaxHp(), CaveClockAccelerated());
+                               m_debugInvulnerable ? simulatedHp : m_cavePlayerHp,
+                               m_playerStats.MaxHp(), CaveClockAccelerated());
     const auto hungerNow = m_inventory.Survival().Stage();
     if (m_cavePlayerHp < hpBeforeHunger && m_cavePlayerHp<=0)
         WakePlayer(L"굶주림으로 사망했습니다.");
     if (hungerNow != hungerBefore)
         m_systemMessages.Push(hungerNow == PlayerSurvival::Hunger::Starving
-            ? L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요."
+            ? (m_debugInvulnerable ? L"[기아] 포만감 0 · 이동속도 80% 감소. 무적 모드로 기아 피해를 받지 않습니다."
+                                   : L"[기아] 포만감 0 · 이동속도 80% 감소, 게임 시간 1분마다 최대 HP 1% 손실. 식량을 드세요.")
             : L"[허기] 포만감 30 이하 · 이동속도 10~80% 감소 (포만감이 낮을수록 증가). 식량을 준비하세요.", SystemMessageKind::Status);
     UpdatePlayerAilments(dt);
     if (ExpeditionFailed())

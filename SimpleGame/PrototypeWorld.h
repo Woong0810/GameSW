@@ -61,6 +61,7 @@ public:
     bool InteractExchange();
     void PreviewStatusMessage();
     void DebugRemoveEssence();
+    void ToggleDebugInvulnerability();
     // Trusted in-process producers only. The read-only monitor cannot create incidents.
     bool RegisterExpedition(std::uint64_t id, const std::wstring &name, unsigned renown);
     bool ResolveExpedition(std::uint64_t id, WorldHistory::ExpeditionStatus status);
@@ -367,7 +368,7 @@ private:
         float heading = 0, timer = 0, stride = 0;
         bool active = false, moving = false;
         bool sleepRaider = false;
-        size_t sleepTrap = static_cast<size_t>(-1); // Reusable goblin trap, including authored respawns.
+        size_t sleepTrap = static_cast<size_t>(-1); // Reusable trap slot for a goblin group leader or sleep raider.
         State state = State::Roam;
         V target{};
         float memory = 0, decision = 0, routeTimer = 0;
@@ -427,6 +428,7 @@ private:
     };
 
     int m_cavePlayerHp = 100;
+    bool m_debugInvulnerable = false;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_cavePlayerDisabledUntil = 0;
     bool m_cavePlayerBreakOnDamage = false;

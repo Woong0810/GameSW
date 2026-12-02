@@ -65,6 +65,7 @@ void PrototypeWorld::StartCaveMonsterAbility(CaveMonster &monster)
 
 void PrototypeWorld::ResolveCaveMonsterAbility(CaveMonster &monster, CaveExplorer *target)
 {
+    if (!target && m_debugInvulnerable) return;
     const bool stone = monster.visual == LabyrinthModels::Monster::stone_golem;
     const float resistance = target ? target->stats.magicResistance : m_playerStats.Value(Essence::Stat::MagicResistance);
     const float duration = stone ? 4.f * (1.f - (std::clamp)(resistance / 30.f, 0.f, 1.f)) : 1.5f;

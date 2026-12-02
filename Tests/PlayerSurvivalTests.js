@@ -104,7 +104,7 @@ assert.ok(source.includes('!GoodCount(id) || !m_survival.Eat(item->satiety)'));
 assert.ok(source.includes('m_survival = {}'));
 assert.ok(economy.includes('m_cavePlayerHp <= 0') && economy.includes('m_inventory.EatGood(id)'));
 assert.ok(world.includes('m_inventory.AdvanceSurvival(m_gameMinutes - gameMinutesBefore,'));
-assert.ok(world.includes('m_cavePlayerHp, m_playerStats.MaxHp(), CaveClockAccelerated())'));
+assert.match(world, /m_debugInvulnerable \? simulatedHp : m_cavePlayerHp,\s*m_playerStats.MaxHp\(\), CaveClockAccelerated\(\)\)/);
 assert.match(source, /m_torchMinutes = \(std::max\)\(0\.0, m_torchMinutes - gameMinutes\);[\s\S]*?if \(!preserveSatiety\)\s*m_survival\.Advance\(gameMinutes, active, hp, maximumHp\)/);
 assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));

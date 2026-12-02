@@ -426,13 +426,18 @@ void CrystalCaveLayout::GenerateSecondFloor()
         }
     IndexLandmarks();
 
-    // These sites are independent of monster proximity, as in the forest's original description.
+    // Thin the forest candidates independently of the monster spawn stream.
+    constexpr float minimumForestTrapSpacing = 54.f;
     for (int z = -480; z < -35; z += 27)
         for (int x = -330; x <= 330; x += 27)
         {
             const Point p{static_cast<float>(x)+rng.Range(-10,10),static_cast<float>(z)+rng.Range(-10,10)};
             if (SecondFloorRegion(p)==Region::GoblinForest && !nearPortal(p,22.f) &&
-                Walkable(p.x,p.z,.55f) && rng.Unit()<.67f)
+                Walkable(p.x,p.z,.55f) && rng.Unit()<.67f && !nearPortal(p,32.f) &&
+                std::none_of(m_forestTraps.begin(),m_forestTraps.end(),[&](Point other) {
+                    const float dx = p.x - other.x, dz = p.z - other.z;
+                    return dx * dx + dz * dz < minimumForestTrapSpacing * minimumForestTrapSpacing;
+                }))
                 m_forestTraps.push_back(p);
         }
 

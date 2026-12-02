@@ -436,8 +436,12 @@ void PrototypeWorld::UpdateCaveRespawns()
         fresh.heading=static_cast<float>(fresh.spawn.id%1024u)*.006135923f;
         fresh.timer=1.f;
         old=std::move(fresh);
-        if (old.sleepTrap<m_caveTraps.size()) m_caveTraps[old.sleepTrap].triggered=true;
-        if (old.spawn.monster==CrystalCaveLayout::Monster::Goblin) old.sleepTrap=AddCaveTrap(index,old.sleepTrap);
+        if (old.sleepTrap < m_caveTraps.size())
+        {
+            m_caveTraps[old.sleepTrap].triggered = true;
+            if (old.spawn.monster == CrystalCaveLayout::Monster::Goblin)
+                old.sleepTrap = AddCaveTrap(index, old.sleepTrap);
+        }
         // Reviving a member invalidates cached group counts and observed-death bits.
         const unsigned bit=1u<<static_cast<unsigned>(index-old.groupBegin);
         for (size_t i=old.groupBegin;i<old.groupEnd;++i)

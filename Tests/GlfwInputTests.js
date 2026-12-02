@@ -55,7 +55,7 @@ assert.deepEqual([-.5,-.5].map(v=>scroll(remainder,v)),[0,-1]);
 assert.equal(scroll(remainder,1000),8);assert.equal(remainder.remainder,0);
 assert.equal(scroll(remainder,NaN),0);
 let keyBody=body(app,'void KeyCallback(').replace(/keys\[/g,'state.keys[').replace(/!focused/g,'!state.focused')
- .replace('SpecialKey(key);','state.specials.push(key);')
+ .replace('SpecialKey(key,modifiers);','state.specials.push([key,modifiers]);')
  .replace('else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);',
  'else { const c=commandOf(key,modifiers);if(c)state.commands.push([c,modifiers]); }');
 const callback=Function(...names,'commandOf','state','key','action','modifiers',keyBody);
@@ -65,7 +65,14 @@ send(tokens.GLFW_KEY_W,tokens.GLFW_PRESS);send(tokens.GLFW_KEY_W,tokens.GLFW_REP
 assert.equal(state.commands.length,1);assert.equal(state.keys[tokens.GLFW_KEY_W],true);
 send(tokens.GLFW_KEY_W,tokens.GLFW_RELEASE,tokens.GLFW_MOD_SHIFT);
 assert.equal(state.keys[tokens.GLFW_KEY_W],false,'release uses physical key, not modified character');
-send(tokens.GLFW_KEY_F11,tokens.GLFW_PRESS);assert.deepEqual(state.specials,[tokens.GLFW_KEY_F11]);
+send(tokens.GLFW_KEY_F11,tokens.GLFW_PRESS);assert.deepEqual(state.specials,[[tokens.GLFW_KEY_F11,0]]);
+send(tokens.GLFW_KEY_F12,tokens.GLFW_PRESS,tokens.GLFW_MOD_SHIFT);
+send(tokens.GLFW_KEY_F12,tokens.GLFW_REPEAT,tokens.GLFW_MOD_SHIFT);
+send(tokens.GLFW_KEY_F12,tokens.GLFW_RELEASE);
+send(tokens.GLFW_KEY_F12,tokens.GLFW_PRESS);
+assert.deepEqual(state.specials.slice(1),[[tokens.GLFW_KEY_F12,tokens.GLFW_MOD_SHIFT],[tokens.GLFW_KEY_F12,0]]);
+assert.match(body(app,'void SpecialKey('),
+ /GLFW_KEY_F12\)\s*\{\s*if \(modifiers & GLFW_MOD_SHIFT\)\s*world->ToggleDebugInvulnerability\(\);\s*else\s*world->PreviewStatusMessage\(\);/);
 send(tokens.GLFW_KEY_DELETE,tokens.GLFW_PRESS);
 send(tokens.GLFW_KEY_DELETE,tokens.GLFW_RELEASE);
 assert.equal(state.commands.length,1);
