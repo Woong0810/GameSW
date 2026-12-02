@@ -332,7 +332,7 @@ private:
     bool m_crystalCave = false;
     using CaveFloor = LabyrinthExpedition::Floor;
     CaveFloor m_caveFloor = CaveFloor::CrystalCave;
-    ActorId m_descentPortalActor = 0;
+    std::array<ActorId,4> m_descentPortalActors{};
 
     struct CaveChunk
     {
@@ -441,6 +441,7 @@ private:
     std::unordered_map<uint64_t, std::vector<size_t>> m_caveTrapGrid;
     void CreateCaveTraps();
     size_t AddCaveTrap(size_t owner, size_t reuse = static_cast<size_t>(-1));
+    size_t RegisterCaveTrap(CaveTrap trap, size_t reuse = static_cast<size_t>(-1));
     void UpdateCaveTraps(V from, V to);
     void BuildCaveTraps();
     float TorchIllumination(float x, float z) const;
@@ -716,6 +717,10 @@ private:
     };
 
     std::vector<CaveMapSpan> m_caveMapSpans;
+    std::vector<unsigned char> m_secondFloorExploredChunks;
+    std::array<bool,4> m_secondFloorKnownPortals{};
+    void DiscoverSecondFloor();
+    bool SecondFloorExplored(int gridX, int gridZ) const;
     void BuildCaveMap();
     void DrawCaveMap();
     int m_caveBuiltChunks = 0;

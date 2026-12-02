@@ -192,13 +192,20 @@ assert.ok(deathAfterAilments >= 0 && deathAfterAilments < close);
 assert.ok(close < update.indexOf('UpdateCaveMonsters(dt)'));
 assert.match(body(cave, 'void PrototypeWorld::EnterCrystalCave('), /m_caveStartedAt = m_gameMinutes;\s*m_caveClosesAt = LabyrinthExpedition::ClosesAt/);
 const floorChange = body(cave, 'void PrototypeWorld::ChangeCaveFloor(');
-assert.match(floorChange, /FirstFloorOpen\(m_caveStartedAt,m_gameMinutes\)[\s\S]*?GenerateGoblinForest/);
+assert.match(floorChange, /FirstFloorOpen\(m_caveStartedAt,m_gameMinutes\)[\s\S]*?GenerateSecondFloor/);
+assert.match(floorChange, /const int portalIndex = NearbyCavePortal\(\);[\s\S]*?destination\.layout\.Portals\(\)\[portalIndex\]/);
+assert.match(body(cave,'int PrototypeWorld::NearbyCavePortal('), /for \(int i = 0; i < 4; \+\+i\)/);
 for (const state of ['Layout', 'Monsters', 'Explorers', 'Loot', 'Traps', 'TrapGrid', 'RespawnCursor']) {
     assert.ok(floorChange.includes(`swap(m_cave${state},destination.`), state);
 }
 assert.match(floorChange, /npc.hp > 0 && !npc.hostile && \(npc.guildPartySlot \|\| npc.profile.identity == m_night.identity\)/);
 assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence|BeginExpedition|CreateCaveExplorers/);
-assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /m_sceneGraph.SetEnabled\(m_descentPortalActor,false\)/);
+assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(const ActorId portal : m_descentPortalActors\)\s*if \(portal\) m_sceneGraph.SetEnabled\(portal,false\)/);
+const secondLayout = body(read('SimpleGame/CrystalCaveLayout.cpp'),'void CrystalCaveLayout::GenerateSecondFloor(');
+assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);
+assert.match(secondLayout,/ValidateConnections\(routes\)/);
+assert.match(body(cave,'void PrototypeWorld::DrawCaveMap('),/SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
+assert.doesNotMatch(body(cave,'void PrototypeWorld::ClearCaveGeometry('),/m_secondFloorExploredChunks|m_secondFloorKnownPortals/);
 assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'"));
 assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),
     /^\s*if \(m_crystalCave\)\s*return;/);

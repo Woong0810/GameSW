@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cmath>
 #include <vector>
@@ -18,7 +19,7 @@ public:
         int nodeRows = 23;
         float loopChance = .57f;
         float centralRadius = 30.f;
-        bool goblinForest = false;
+        bool secondFloor = false;
     };
 
     struct Point
@@ -32,6 +33,11 @@ public:
         Ghoul,
         BladeWolf
     };
+    // Index order matches both floors' portal pairs (north, east, south, west).
+    enum class Region { GoblinForest, BeastsLair, LandOfDead, RockDesert };
+    static Region SecondFloorRegion(Point point);
+    static float SecondFloorTrailDistance(Point point);
+    static Monster SecondFloorMonster(Region region);
     static Monster BiomeMonster(float x, float z, uint32_t variation)
     {
         if (std::hypot(x, z) < 250.f) return static_cast<Monster>(variation % 4);
@@ -42,7 +48,8 @@ public:
     {
         Pool,
         Boulder,
-        Tree
+        Tree,
+        Ruin
     };
 
     struct Landmark
@@ -78,7 +85,7 @@ public:
     };
 
     void Generate(const Config &config);
-    void GenerateGoblinForest();
+    void GenerateSecondFloor();
     std::vector<Spawn> MonsterPopulation() const;
     bool ClearSight(Point from, Point to) const;
     bool ClearWalk(Point from, Point to, float radius = 1.25f) const;
@@ -121,6 +128,8 @@ public:
         return m_spawns;
     }
 
+    const std::vector<Point> &ForestTraps() const { return m_forestTraps; }
+
     const std::vector<Point> &Entries() const
     {
         return m_entries;
@@ -138,10 +147,18 @@ private:
     std::vector<Landmark> m_landmarks;
     std::vector<Spawn> m_spawns;
     std::vector<Point> m_entries;
+    std::vector<Point> m_forestTraps;
     std::vector<DarkPatch> m_darkPatches;
     std::array<Point, 4> m_portals{};
     bool m_connected = false;
+    static constexpr float LandmarkCellSize = 24.f;
+    int m_landmarkCells = 0;
+    float m_landmarkRadius = 0.f;
+    std::vector<std::vector<std::size_t>> m_landmarkBins;
 
+    int LandmarkCell(float coordinate) const;
+    void IndexLandmarks();
+    template <class Test> bool AnyLandmark(Point low, Point high, Test hit) const;
     void Carve(Point p, float radius);
     bool ValidateConnections(const std::vector<Point> &nodes) const;
 };

@@ -192,7 +192,9 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"simulationSeconds\":" << m_monitorClock << ",\"gameMinutes\":" << m_gameMinutes
         << ",\"paused\":" << (m_npcPaused || (m_crystalCave && m_caveMapOpen) ? "true" : "false")
         << ",\"mode\":" << Quote(m_crystalCave ? "cave" : m_districtWorld ? "city" : "study")
-        << ",\"caveFloor\":" << (m_crystalCave ? (m_caveFloor == CaveFloor::GoblinForest ? 2 : 1) : 0)
+        << ",\"caveFloor\":" << (m_crystalCave ? (m_caveFloor == CaveFloor::SecondFloor ? 2 : 1) : 0)
+        << ",\"caveRegion\":" << (m_crystalCave && m_caveFloor == CaveFloor::SecondFloor ?
+            static_cast<int>(CrystalCaveLayout::SecondFloorRegion({m_player.x,m_player.z})) : -1)
         << ",\"expeditionElapsedMinutes\":" << (m_crystalCave ? m_gameMinutes - m_caveStartedAt : 0.)
         << ",\"district\":" << m_activeDistrict
         << ",\"player\":{\"name\":" << Quote(L"바바리안") << ",\"fame\":" << m_worldHistory.Fame()

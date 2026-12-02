@@ -91,7 +91,9 @@ const trapBody=cave.slice(cave.indexOf('void PrototypeWorld::UpdateCaveTraps'),c
 assert.ok(trapBody.includes('m_caveTrapGrid.find') && trapBody.includes('trap.triggered = true;'));
 assert.ok(trapBody.includes('ApplyPlayerAilments(owner)'));
 assert.ok(!/ShieldDefense|ReceiveMonsterAttack|m_caveInvulnerability|\.Wear\(/.test(trapBody));
-assert.ok(cave.includes('m_caveTraps.push_back({owner, position})') && cave.includes('CreateCaveTraps();'));
+assert.ok(cave.includes('RegisterCaveTrap({owner,position},reuse)') && cave.includes('CreateCaveTraps();'));
+assert.match(cave,/for \(const auto site : m_caveLayout.ForestTraps\(\)\)\s*RegisterCaveTrap\(/);
+assert.match(trapBody,/trap.owner < m_caveMonsters.size\(\) \? m_caveMonsters\[trap.owner\] : forestTrap/);
 assert.ok(cave.includes('moved <= 12.f') && cave.includes('m_caveProtection <= 0'));
 // Additive lighting must produce visible color starting from exact black, then fade to zero.
 const torchRadius=+read('SimpleGame/TownGoods.h').match(/TorchRadius = ([\d.]+)f/)[1];

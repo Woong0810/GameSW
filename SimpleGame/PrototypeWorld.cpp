@@ -479,6 +479,8 @@ void PrototypeWorld::UpdateSceneTransition(float dt)
                 L"에 여관 앞에서 일어났습니다. -" + std::to_wstring(m_lodgingPrice) + L"스톤", SystemMessageKind::Loss);
         }
     }
+    if (m_sceneTransition == SceneTransition::CaveFloorChange && previous >= SceneFadeOut && m_crystalCave)
+        UpdateCaveChunks();
     if (m_sceneTransitionTime >= SceneTransitionEnd)
         m_sceneTransition = SceneTransition::None;
 }

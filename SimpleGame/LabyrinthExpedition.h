@@ -3,7 +3,7 @@
 
 namespace LabyrinthExpedition
 {
-enum class Floor { CrystalCave, GoblinForest };
+enum class Floor { CrystalCave, SecondFloor };
 
 inline constexpr int FirstFloorMinutes = 168 * 60;
 inline constexpr int SecondFloorMinutes = 240 * 60;
