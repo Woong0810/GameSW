@@ -924,7 +924,7 @@ bool PrototypeWorld::TryEssenceParry(CaveMonster &attacker)
     if (attacker.actor || attacker.spawn.id)
         DamageCaveMonster(attacker, damage, attacker.position);
     else if (auto *npc = FindCaveExplorer(attacker.companionTarget))
-        HitNightNpc(*npc, damage, true);
+        HitNightNpc(*npc, damage, true, &m_player);
     m_caveInvulnerability = PlayerHitReaction::Invulnerability;
     ShowEssenceEffect(attacker.position,1.6f,EssenceFx::Slash,true);
     m_systemMessages.Push(L"[정수·액티브] 받아치기 성공.");
@@ -1007,7 +1007,7 @@ bool PrototypeWorld::TryCaveBowShot()
         const int damage = CombatStats::PhysicalDamage(stats, defender);
         if (m_playerStats.Wear(PlayerStatus::MainHandSlot, .25f + static_cast<float>(damage) * .02f))
             m_systemMessages.Push(L"[내구도] 활 내구도 0 · 무기 공격력 보너스를 잃었습니다.");
-        if (npcHit) HitNightNpc(*npcHit, damage, true);
+        if (npcHit) HitNightNpc(*npcHit, damage, true, &m_player);
         else DamageCaveMonster(*monsterHit, damage, effect.shotEnd);
         if (HasEssence(Kind::GoblinArcher))
         {

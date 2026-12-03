@@ -52,10 +52,11 @@ context.fixture={events:[{sequence:1,kind:'soulbeast_talk',text:'전승 이야�
 elements.get('event-kind').value='soulbeast_talk';elements.get('event-search').value='';
 vm.runInContext('ui.state=fixture;renderEvents();',context);
 assert.match(text(elements.get('events')),/영혼수 전승 이야기/);
-context.fixture={npcs:[{id:'cave',name:'탐험가',race:'인간',sex:'남성',job:'탐험가',personality:'실용적',interest:'무구',
+context.fixture={npcs:[{id:'cave',name:'탐험가',race:'인간',sex:'남성',job:'탐험가',combatRole:'원거리 전투',personality:'실용적',interest:'무구',
  parcel:0,action:'사냥 이동',position:{x:0,z:1},goal:null,rumors:[],hp:100,maxHp:160,kills:3,farmedStones:2,farmedValue:40}]};
 vm.runInContext("ui.state=fixture;ui.selected='cave';renderDetail();",context);
 assert.match(text(elements.get('detail')),/100 \/ 160/);
+assert.match(text(elements.get('detail')),/전투 역할 원거리 전투/);
 assert.match(text(elements.get('detail')),/3마리/);
 assert.match(text(elements.get('detail')),/2개 · 감정가 합계 40 스톤/);
 context.fixture.npcs[0].caveWaiting=true;

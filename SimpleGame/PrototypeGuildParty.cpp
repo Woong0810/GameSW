@@ -135,7 +135,8 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
     {
         const auto &candidate = m_guildPartyCandidates[i];
         const bool selected = SelectedMember(m_guildPartyMembers,candidate.identity) != m_guildPartyMembers.end();
-        button(static_cast<int>(i),84,std::to_wstring(i+1) + (selected ? L" [합류] " : L" ") + candidate.name,!bound,selected);
+        button(static_cast<int>(i),84,std::to_wstring(i+1) + (selected ? L" [합류] " : L" ") +
+            NpcCombatRoleName(candidate.combatRole) + L" · " + candidate.name,!bound,selected);
     }
     if (m_guildPartyCandidates.empty())
         m_renderer.Text(InteractionHud::DialogueInset*scale,panelY+90*scale,L"현재 지원 가능한 탐험가가 없습니다.",
@@ -192,7 +193,8 @@ void PrototypeWorld::DrawGuildPartyHud()
         const auto status = npc->hp <= 0 ? L"사망" : npc->hostile ? L"적대" :
             npc->floor != m_caveFloor ? L"다른 층" :
                 L"HP " + std::to_wstring(npc->hp) + L"/" + std::to_wstring(npc->stats.MaxHp());
-        m_renderer.Text(x+10*scale,y+(29.f+static_cast<float>(i)*17.f)*scale,member.name+L" · "+status,
+        m_renderer.Text(x+10*scale,y+(29.f+static_cast<float>(i)*17.f)*scale,
+            member.name+L" · "+NpcCombatRoleName(npc->profile.combatRole)+L" · "+status,
             {.89f,.92f,.88f,1},12*scale,width-20*scale);
     }
 }

@@ -458,7 +458,7 @@ private:
     int m_playerLastDamage = 0;
     bool m_playerKnockbackThisFrame = false;
     float m_playerKnockbackScale = 1.f, m_shieldResponseTime = 0;
-    void ReceiveMonsterAttack(CaveMonster &monster, bool parryable = true);
+    void ReceiveMonsterAttack(CaveMonster &monster, bool parryable = true, bool inflictsAilments = true);
     void ApplyPlayerAilments(const CaveMonster &monster);
     void UpdatePlayerAilments(float dt);
     struct CaveTrap { size_t owner; V position; bool triggered = false; std::optional<uint64_t> fieldCell; };
@@ -568,7 +568,10 @@ private:
         std::vector<CrystalCaveLayout::Point> route;
         size_t waypoint = 0;
         float routeAfter = 0, sleepBlend = 0, attackTime = 0, hitTime = 0;
+        float guardFlash = 0, coverAfter = 0, arrowFlash = 0;
+        V attackAim{}, arrowEnd{};
         int attackPhase = 0;
+        bool attackRanged = false;
         size_t attackTarget = static_cast<size_t>(-1);
         size_t preyTarget = static_cast<size_t>(-1);
         uint64_t preyNpc = 0, attackNpc = 0;
@@ -584,6 +587,14 @@ private:
         int essenceBleedTicks = 0;
         float essenceBleedTick = 0;
     };
+    struct ExplorerCombatStyle
+    {
+        PlayerStatus::GearId weapon;
+        CombatModels::Id mesh;
+        MonsterAttack::Profile attack;
+        float startRange, holdRange, movement;
+    };
+    static const ExplorerCombatStyle &ExplorerStyle(NpcCombatRole role);
     std::vector<CaveExplorer> m_caveExplorers;
     size_t m_visibleCaveExplorers = 0;
     float m_caveExplorerMs = 0;
@@ -669,8 +680,10 @@ private:
     void StopNightRest(const wchar_t *reason);
     void UpdateNightSleep();
     bool NightSleepKey();
-    void HitNightNpc(CaveExplorer &npc, int damage, bool player);
-    void HitNightPlayer(CaveExplorer &npc);
+    void HitNightNpc(CaveExplorer &npc, int damage, bool player, const V *attacker = nullptr);
+    void HitNightPlayer(CaveExplorer &npc, bool ranged);
+    bool TryCaveGuardianCover(const CaveMonster &monster, V protectedPosition, const CaveExplorer *protectedNpc = nullptr);
+    bool StepExplorerAroundEnemy(CaveExplorer &npc, V enemy, float distance, bool retreat);
     void UpdateCaveLoot(float dt);
     size_t NearestCaveLoot() const;
     void CollectCaveLoot();

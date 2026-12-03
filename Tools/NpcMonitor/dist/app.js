@@ -23,6 +23,7 @@ function renderDetail() {
  if(!ui.state)return;const n=ui.state.npcs.find(n=>n.id===ui.selected),box=$('detail');if(!n){empty(box,'목록에서 이름을 선택하세요.');return;}
  const title=node('h3',n.name),info=node('p',n.id,'muted'),dl=node('dl');
  for(const [k,v]of [['종족 / 성별',`${n.race} / ${n.sex}`],['직업',n.job],['성격 / 관심사',`${n.personality} / ${n.interest}`],['블록 / 상태',`${n.parcel} / ${n.action}`],['위치',`X ${n.position.x.toFixed(1)} / Z ${n.position.z.toFixed(1)}`],['목적지',n.goal?`${n.destination} · X ${n.goal.x.toFixed(1)} / Z ${n.goal.z.toFixed(1)}`:'이동 목적지 없음'],['대화 상대',n.partnerId?name(n.partnerId):'없음']])dl.append(node('dt',k),node('dd',v));
+ if(n.combatRole)dl.append(node('dt','전투 역할'),node('dd',n.combatRole));
  if(Number.isFinite(n.hp))dl.append(node('dt','HP'),node('dd',`${n.hp} / ${n.maxHp}`));
  if(Number.isFinite(n.hp)&&!n.caveWaiting&&!n.night)for(const [k,v]of [['미궁 처치',`${n.kills}마리`],['수거한 마석',`${n.farmedStones}개 · 감정가 합계 ${n.farmedValue} 스톤`]])dl.append(node('dt',k),node('dd',v));
  if(n.night){

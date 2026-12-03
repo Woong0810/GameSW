@@ -2323,7 +2323,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             npc.lastPlayerAttack=m_playerAttackId;
             const int damage = EssenceMeleeDamage(CombatStats::PhysicalDamage(playerStats,npc.stats),
                 outerThird, npc.chaseMemory <= 0 && npc.attackPhase == 0, 0, 0, npc.profile.identity);
-            HitNightNpc(npc, damage, true);
+            HitNightNpc(npc, damage, true, &m_player);
             if (m_playerAttackKind != PlayerStatus::EquipmentKind::Shield && HasEssence(Essence::Kind::SaberTiger) &&
                 m_caveEssenceEffects.activeUntil > m_essenceTime)
             {
@@ -2447,9 +2447,9 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 else if (monster.essenceCasting) ResolveCaveMonsterAbility(monster, companion);
                 else if (companion)
                 {
-                    if (!TryEssenceCover(*companion, monster))
+                    if (!TryEssenceCover(*companion, monster) && !TryCaveGuardianCover(monster,companion->position,companion))
                     {
-                        HitNightNpc(*companion, CombatStats::PhysicalDamage(monster.stats, companion->stats), false);
+                        HitNightNpc(*companion, CombatStats::PhysicalDamage(monster.stats, companion->stats), false, &monster.position);
                         if (companion->hp > 0 && companion->essenceBleedTicks == 0 &&
                             monster.spawn.monster == CrystalCaveLayout::Monster::BladeWolf)
                         {
@@ -2458,7 +2458,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                         }
                     }
                 }
-                else ReceiveMonsterAttack(monster, monster.visual != LabyrinthMonster::goblin_archer);
+                else if (m_debugInvulnerable || !TryCaveGuardianCover(monster,m_player))
+                    ReceiveMonsterAttack(monster, monster.visual != LabyrinthMonster::goblin_archer);
             }
             monster.essenceCasting = false;
             if (monster.hp > 0)

@@ -274,6 +274,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"nameOrigin\":" << Quote(npc.referenceName ? "original-reference" : "created")
             << ",\"sex\":" << Quote(npc.female ? L"여성" : L"남성")
             << ",\"job\":" << (serviceJob ? Quote(*serviceJob) : Quote(NpcOccupationDetails(npc.occupation).name))
+            << ",\"combatRole\":" << Quote(npc.combatRole == NpcCombatRole::None ? L"" : NpcCombatRoleName(npc.combatRole))
             << ",\"authoredService\":" << (serviceJob ? "true" : "false")
             << ",\"personality\":" << Quote(serviceJob ? L"미설정 (고정 모델)" : NpcPersonalityName(npc.personality))
             << ",\"interest\":" << Quote(serviceJob ? L"미설정" : NpcInterestName(npc.interest))
@@ -281,6 +282,8 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << ",\"active\":" << (active ? "true" : "false") << ",\"action\":"
             << Quote(explorer ? (explorer->hp<=0 ? L"사망" : explorer->hostile ? L"적대" : explorer->stamina.Sleeping() ? L"수면" :
                 npc.actor==m_dialogueNpc ? L"플레이어와 대화" :
+                explorer->guardFlash>0 ? L"방패 방어" :
+                explorer->attackPhase==1 ? (explorer->attackRanged ? L"활 조준" : L"공격 준비") :
                 npc.identity==m_night.identity ? (m_night.guildRest ? L"파티 교대 휴식" : L"밤친구") :
                 explorer->guildPartySlot ? L"원정대 동행" : explorer->returning ? L"대기 장소 이동" : L"대기") :
                 !active ? L"비활성·동결" : serviceJob ? L"고정 서비스" : MonitorAction(npc))

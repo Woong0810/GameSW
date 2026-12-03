@@ -5,7 +5,7 @@
 #include <cmath>
 #include <utility>
 
-void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable)
+void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable, bool inflictsAilments)
 {
     if (m_debugInvulnerable) return;
     using namespace PlayerStatus;
@@ -47,7 +47,7 @@ void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable)
         m_cavePlayerHp -= damage;
         StartPlayerHitResponse(monster, damage);
         m_playerKnockbackScale = knockback;
-        ApplyPlayerAilments(monster); // Only damage reaching the body can inflict an ailment.
+        if (inflictsAilments) ApplyPlayerAilments(monster);
         m_systemMessages.Push(L"피격: " + std::to_wstring(damage) + L" 피해.", SystemMessageKind::Loss);
     }
     else

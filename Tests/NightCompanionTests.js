@@ -98,7 +98,7 @@ assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAft
 assert.ok(pursuit.includes('speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f)')&&pursuit.includes('speed*dt*m_caveMovementScale'));
 assert.match(pursuit, /target = resting \? m_nightNpcBed : CaveFollowerTarget\(followGap,npc.position,npc.routeAfter <= 0\)/);
 assert.match(pursuit, /const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;/);
-assert.match(pursuit, /following \? m_companionMoveBudget : speed\*dt\*m_caveMovementScale/);
+assert.match(pursuit, /following \? m_companionMoveBudget : combat \? combatStep : speed\*dt\*m_caveMovementScale/);
 assert.match(pursuit, /monster.attackPhase == 0 &&\s*monster.state != CaveMonster::State::Chase\) continue/);
 assert.match(read('SimpleGame/PrototypeWorld.cpp'), /m_companionMoveBudget = m_crystalCave && !m_observing \? speed : 0.f;[\s\S]*?m_companionMoveBudget = distance;/);
 const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap','follower','reconnect','ClearWalk',
@@ -140,11 +140,24 @@ for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.',
  'm_night.expired && !asleep','m_night.phase=NightCompanion::Phase::Swap',
  'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
  'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512,radius)','npc.senseAfter=nightPartner ? .1f : .25f','EndNightContract(L"배신으로 계약 파기",false,false)',
- 'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
+ 'MonsterAttack::InRange','ReceiveMonsterAttack(source,!ranged,false)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
 assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
 assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
 assert.ok(cave.includes('HitNightNpc(*companion, CombatStats::PhysicalDamage'));
+assert.match(cave,/!TryEssenceCover\(\*companion, monster\) && !TryCaveGuardianCover\(monster,companion->position,companion\)/);
+assert.match(pursuit,/npc.attackRanged \|\| std::abs\(side\) <= .65f[\s\S]*?CaveCombatSight\(npc.position, target\)/);
+assert.match(pursuit,/ranged && enemyDistance < 3.5f[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep,true\)/);
+assert.match(pursuit,/npc.attackPhase == 2 && scout && combat[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep\*\.55f,false\)/);
+const style = body(population,'const PrototypeWorld::ExplorerCombatStyle &PrototypeWorld::ExplorerStyle(');
+const roles = [...style.matchAll(/GearId::(\w+), CombatModels::\w+, \{([\d.]+)f,([\d.]+)f,([\d.]+)f\},([\d.]+)f,([\d.]+)f,([\d.]+)f/g)];
+assert.deepEqual(roles.map(row=>row[1]),['Mace','Sword','Bow','Spear']);
+for(const [,role,range,windup,recovery,start,hold,speed] of roles) {
+    assert.ok(+hold<+start && +start<=+range, role+' can approach and enter attack range');
+    assert.ok(+windup>0 && +recovery>0 && +speed>0);
+}
+assert.ok(+roles[2][2] > +roles[3][2] && +roles[3][2] > +roles[1][2]);
+assert.match(population,/drawGear\(CombatModels::SteelShield/);
 assert.ok(cave.includes('CavePlayerAttackHits(body, contact, .30f, NpcHeight'));
 assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
 assert.match(cave,/SaveCaveExplorers\(m_caveExplorers\);[\s\S]*?m_caveExplorers\.clear\(\);/,'return preserves identities/deaths');
