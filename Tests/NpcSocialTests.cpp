@@ -105,6 +105,10 @@ int main()
     assert(!social.Share(a, b, 7, 1, 2)); // No duplicate within valid memory.
     assert(!social.Share(a, a, 7, 1, 2));
     assert(social.Events().back().kind == "rumor_shared");
+    social.ApplyReputation(history);
+    assert(history.Fame() == 2 && history.Infamy() == 0);
+    social.ApplyReputation(history);
+    assert(history.Fame() == 2);
     NpcState chain = b;
     for (unsigned hop = 2; hop <= NpcSocialLedger::HopLimit; ++hop)
     {
@@ -119,15 +123,31 @@ int main()
     NpcState witness = a, listener = second;
     witness.rumors = {};
     listener.rumors = {};
-    assert(!assault.ReportLabyrinthAssault(0, L"피해자", L"목격자", false, 1));
-    assert(assault.ReportLabyrinthAssault(witness.identity, L"피해자", witness.name, false, 1));
-    assert(assault.Fame() < WorldHistory::FameThreshold && assault.Events().back().witness == witness.identity);
+    NpcState victim = witness;
+    victim.identity = 27;
+    victim.name = L"피해자";
+    assert(!assault.ReportLabyrinthAssault({}, victim.name, L"목격자", false, 1));
+    assert(assault.ReportLabyrinthAssault({victim.identity,witness.identity},victim.name,victim.name,true,1));
+    assert(assault.Fame() == 0 && assault.Infamy() == 0 && assault.Events().back().witness == victim.identity);
+    assert(assault.Misdeeds() == 1 && assault.Events().back().origin == "labyrinth_victim");
     assert(testimony.Publish(assault.Events().back(), 1));
     testimony.Seed(listener, 1);
     assert(!listener.rumors[0].rumor);
     testimony.Seed(witness, 1);
-    assert(witness.rumors[0].source == witness.identity && testimony.Rumors().back().source == witness.identity);
+    testimony.Seed(victim, 1);
+    assert(witness.rumors[0].source == witness.identity && testimony.Rumors().back().source == victim.identity);
+    assert(victim.rumors[0].hops == 0 && victim.rumors[0].source == victim.identity);
+    assert(!testimony.Share(victim,witness,7,12,2)); // The witness already knows.
     assert(testimony.Share(witness, listener, 7, 12, 2));
+    assert(testimony.PlayerStanding(listener,2) == -1);
+    testimony.ApplyReputation(assault);
+    assert(assault.Infamy() == 3 && assault.Fame() == 0);
+    listener.rumors = {};
+    assert(testimony.Share(victim,listener,7,12,3));
+    testimony.ApplyReputation(assault);
+    assert(assault.Infamy() == 3); // A second retelling to the same person does not score.
+    assert(assault.ReportLabyrinthAssault({witness.identity},L"사망한 탐험가",witness.name,false,4));
+    assert(assault.Events().back().origin == "labyrinth_witness");
     assert(listener.rumors[0].hops == 1);
     NpcState beyond;
     beyond.identity = 200;

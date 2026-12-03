@@ -122,7 +122,7 @@ assert.match(interaction, /m_caveExplorerMemory\.find\(found->identity\)[\s\S]*?
 assert.match(interaction, /if \(hostile\) m_dialogueRole \+= L" · 관계: 적대"/);
 assert.match(npcHit, /if \(player && !npc\.hostile\) RecordCaveAssault\(npc\)/);
 const report=body(read('SimpleGame/PrototypeCavePopulation.cpp'),'size_t PrototypeWorld::ReportCaveAssaults(');
-assert.match(report, /returned\(assault\.victim\)[\s\S]*?assault\.eyewitnesses[\s\S]*?if \(witness && m_worldHistory\.ReportLabyrinthAssault/);
+assert.match(report, /returned\(assault\.victim\)[\s\S]*?sources.push_back\(survivor->identity\)[\s\S]*?assault\.eyewitnesses[\s\S]*?sources.push_back\(witness->identity\)[\s\S]*?if \(reporter && m_worldHistory\.ReportLabyrinthAssault\(std::move\(sources\)/);
 assert.match(cave, /m_inactiveCaveFloor->explorers[\s\S]*?ReportCaveAssaults\(\)/);
 assert.match(create, /npc\.relation = saved->second\.relation;\s*npc\.profile\.greetings = saved->second\.profile\.greetings;/);
 assert.match(create, /existing\.identity == profile\.identity[\s\S]*?existing\.profile\.identity == profile\.identity/);

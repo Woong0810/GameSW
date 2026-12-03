@@ -555,14 +555,15 @@ bool CrystalCaveLayout::ClearWalk(Point from, Point to, float radius) const
     return true;
 }
 
-std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, Point to, int expansionLimit) const
+std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, Point to, int expansionLimit, float radius) const
 {
-    if (ClearWalk(from, to))
+    if (ClearWalk(from, to, radius))
         return {to};
-    // Bounded local A*: 2m nodes, checked edges and no diagonal corner cutting.
+    // Companions use a finer grid to route around narrow bends in the player's trail.
     constexpr int width = 65, middle = width / 2, count = width * width;
+    const float step = radius <= .6f ? 1.f : 2.f;
     const auto point = [&](int id) -> Point {
-        return {from.x + (id % width - middle) * 2.f, from.z + (id / width - middle) * 2.f};
+        return {from.x + (id % width - middle) * step, from.z + (id / width - middle) * step};
     };
     std::vector<float> cost(count, 1.e30f);
     std::vector<int> parent(count, -1);
@@ -582,7 +583,7 @@ std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, P
         closed[id] = true;
         ++visits;
         const Point p = point(id);
-        if (Distance(p, to) < 2.5f && ClearSight(p, to))
+        if (Distance(p, to) < 2.5f && ClearWalk(p, to, radius))
         {
             finish = id;
             break;
@@ -596,7 +597,7 @@ std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, P
                 const int next = z * width + x;
                 const Point q = point(next);
                 const float candidate = cost[id] + Distance(p, q);
-                if (closed[next] || candidate >= cost[next] || !ClearWalk(p, q))
+                if (closed[next] || candidate >= cost[next] || !ClearWalk(p, q, radius))
                     continue;
                 parent[next] = id;
                 cost[next] = candidate;
@@ -609,6 +610,7 @@ std::vector<CrystalCaveLayout::Point> CrystalCaveLayout::FindRoute(Point from, P
     for (int id = finish; id != start; id = parent[id])
         result.push_back(point(id));
     std::reverse(result.begin(), result.end());
+    result.push_back(to);
     return result;
 }
 

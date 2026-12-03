@@ -406,6 +406,7 @@ private:
         int attackPhase = 0; // 0 idle, 1 windup, 2 recovery
         float attackTime = 0;
         float hitTime = 0;
+        float nextPhysicalStagger = 0;
         V hitDirection{}; // Visual recoil and collision-checked knockback, away from the player.
         float hitStopTime = 0, feedbackDt = 0, knockbackTime = 0;
         bool knockbackThisFrame = false;
@@ -646,9 +647,9 @@ private:
     bool SleepThreatAt(V position) const;
     float m_caveMovementScale = 1.f;
     float m_companionMoveBudget = 0;
-    std::array<V,32> m_caveFollowTrail{};
+    std::array<V,192> m_caveFollowTrail{};
     size_t m_caveFollowCount = 0;
-    V CaveFollowerTarget(float gap) const;
+    V CaveFollowerTarget(float gap, V follower, bool reconnect) const;
     void PrepareNightFrame(float dt, bool input);
     double NightMinutes(float dt) const;
     void AdvanceNightTime(double minutes);
@@ -716,7 +717,8 @@ private:
     uint32_t m_nextFieldMonsterId = 10000;
     uint32_t m_nextSummonedMonsterId = 0x40000000u;
     void UpdateSecondFloorPopulation();
-    static CaveMonster MakeCaveMonster(const CrystalCaveLayout::Spawn &spawn, LabyrinthModels::Monster visual);
+    static CaveMonster MakeCaveMonster(const CrystalCaveLayout::Spawn &spawn, LabyrinthModels::Monster visual,
+                                      bool secondFloor = false);
     struct GroundEssence { V position; Essence::Kind kind; uint64_t id; float expires; };
     struct StoredCaveFloor
     {
@@ -909,6 +911,8 @@ private:
     std::vector<NpcCollisionBody> NpcBodies(bool includePlayer) const;
     bool NpcPlayerClear(V from, V to, float radius, float height) const;
     bool NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to, bool allowEscape = false) const;
+    bool NpcBlockSegmentClear(size_t block, ActorVector from, ActorVector to,
+                              float margin, float height, bool allowEscape = false) const;
     void DrawNpcs();
     void DrawNpcHud();
 

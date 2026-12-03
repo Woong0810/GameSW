@@ -33,8 +33,6 @@ float Finite(float value) { return std::isfinite(value) ? value : 0; }
 
 void PrototypeWorld::ResetMonitor()
 {
-    m_npcSocial.Reset();
-    m_newsLastEvent = 0;
     m_newsNpcCursor = 0;
     m_newsDelay = 0;
     m_monitoredServices.clear();
@@ -71,6 +69,7 @@ bool PrototypeWorld::ConfirmPlayerMisdeed(std::uint64_t incident, WorldHistory::
 
 void PrototypeWorld::UpdateWorldNews(float dt)
 {
+    m_npcSocial.ApplyReputation(m_worldHistory);
     if (m_npcPaused || (m_crystalCave && m_caveMapOpen)) return;
     m_newsDelay -= dt;
     if (m_newsDelay > 0) return;
@@ -87,9 +86,10 @@ void PrototypeWorld::UpdateWorldNews(float dt)
     for (size_t i = 0; i < budget; ++i)
     {
         auto &npc = m_npcs[m_newsNpcCursor++ % m_npcs.size()];
-        if (npc.block >= m_worldChunks.size() || !m_worldChunks[npc.block].active || !ActorActive(npc.actor)) continue;
-        m_npcSocial.Seed(npc, m_monitorClock, m_activeDistrict,
-            static_cast<int>(m_worldChunks[npc.block].lot + 1));
+        if (npc.block >= m_worldChunks.size()) continue;
+        const auto &chunk = m_worldChunks[npc.block];
+        m_npcSocial.Seed(npc, m_monitorClock, m_activeDistrict, static_cast<int>(chunk.lot+1),
+            !chunk.active || !ActorActive(npc.actor));
     }
 }
 
@@ -197,7 +197,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
             static_cast<int>(CrystalCaveLayout::SecondFloorRegion({m_player.x,m_player.z})) : -1)
         << ",\"expeditionElapsedMinutes\":" << (m_crystalCave ? m_gameMinutes - m_caveStartedAt : 0.)
         << ",\"district\":" << m_activeDistrict
-        << ",\"player\":{\"name\":" << Quote(L"바바리안") << ",\"fame\":" << m_worldHistory.Fame()
+        << ",\"player\":{\"name\":" << Quote(L"바바리안") << ",\"fame\":" << m_worldHistory.Fame() << ",\"infamy\":" << m_worldHistory.Infamy()
         << ",\"rumorThreshold\":" << WorldHistory::FameThreshold << ",\"kills\":" << m_worldHistory.Kills()
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
         << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount
@@ -367,7 +367,14 @@ void PrototypeWorld::UpdateMonitor(float dt)
         out << "{\"id\":" << rumor.id << ",\"text\":" << Quote(rumor.text) << ",\"origin\":" << Quote(rumor.origin)
             << ",\"causeId\":" << Quote(std::to_string(rumor.cause)) << ",\"kind\":" << Quote(rumor.kind)
             << ",\"sourceId\":" << Quote(std::to_string(rumor.source)) << ",\"created\":" << rumor.created
-            << ",\"transfers\":" << rumor.transfers << ",\"expired\":"
+            << ",\"transfers\":" << rumor.transfers << ",\"reputationRecipients\":" << rumor.reputationRecipients.size()
+            << ",\"reporterIds\":[";
+        for (size_t i=0; i<rumor.sources.size(); ++i)
+        {
+            if (i) out << ',';
+            out << Quote(std::to_string(rumor.sources[i]));
+        }
+        out << "],\"expired\":"
             << (m_monitorClock - rumor.created >= NpcSocialLedger::RumorSeconds ? "true" : "false") << '}';
     }
     out << "],\"worldEvents\":[";

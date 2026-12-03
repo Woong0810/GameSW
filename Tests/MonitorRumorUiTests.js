@@ -41,6 +41,10 @@ assert.ok(rendered.includes(literal));
 const allTags=element=>[element.tag,...element.children.flatMap(allTags)];
 assert.ok(!allTags(elements.get('rumors')).includes('img')); // Received text is never interpreted as markup.
 assert.match(text(elements.get('world-events')),/길드 전과 보고/);
+context.fixture.npcs.push({id:'20',name:'목격자',rumors:[{id:1}]});
+Object.assign(context.fixture.rumors[0],{kind:'player_misdeed',origin:'labyrinth_victim',reporterIds:['10','20'],reputationRecipients:3});
+vm.runInContext('renderRumors();',context);
+assert.match(text(elements.get('rumors')),/미궁 피해자 증언.*직접 출처: 수신자, 목격자.*평판 반영 3명/);
 delete context.fixture.worldEvents; // Additive schema remains safe with an older snapshot.
 vm.runInContext('ui.state=fixture;renderRumors();',context);
 assert.match(text(elements.get('world-events')),/확정된 주요 사건 없음/);

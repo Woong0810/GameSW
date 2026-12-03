@@ -90,7 +90,7 @@ public:
     std::vector<Spawn> MonsterPopulation() const;
     bool ClearSight(Point from, Point to) const;
     bool ClearWalk(Point from, Point to, float radius = 1.25f) const;
-    std::vector<Point> FindRoute(Point from, Point to, int expansionLimit = 1200) const;
+    std::vector<Point> FindRoute(Point from, Point to, int expansionLimit = 1200, float radius = 1.25f) const;
 
     const Config &Settings() const
     {

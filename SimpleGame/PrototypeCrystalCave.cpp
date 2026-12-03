@@ -202,15 +202,25 @@ void PrototypeWorld::ClearCaveGeometry()
     SyncPlayerActor();
 }
 
-PrototypeWorld::CaveMonster PrototypeWorld::MakeCaveMonster(const CrystalCaveLayout::Spawn &spawn, LabyrinthMonster visual)
+PrototypeWorld::CaveMonster PrototypeWorld::MakeCaveMonster(const CrystalCaveLayout::Spawn &spawn, LabyrinthMonster visual,
+                                                           bool secondFloor)
 {
     CaveMonster monster;
     monster.spawn = spawn;
     monster.visual = visual;
     const auto &essence = Essence::For(Essence::MonsterKind(spawn.monster, visual));
     monster.spawn.grade = essence.grade;
-    monster.stats = MonsterStatus::For(spawn.monster);
-    monster.stats.magicResistance = essence.grade == 8 ? 10.f : 0.f;
+    monster.stats = MonsterStatus::ForFloor(spawn.monster,secondFloor,essence.grade);
+    switch (visual)
+    {
+    case LabyrinthMonster::goblin_archer: monster.stats.weaponPower += 3.f; break;
+    case LabyrinthMonster::goblin_swordsman: monster.stats.weaponPower += 5.f; monster.stats.vitality += 16.f; break;
+    case LabyrinthMonster::giant_blade_wolf: monster.stats.strength += 2.f; monster.stats.vitality += 30.f; break;
+    case LabyrinthMonster::kobold_shieldbearer:
+    case LabyrinthMonster::stone_golem:
+    case LabyrinthMonster::megalith: monster.stats.physicalResistance += 5.f; break;
+    default: break;
+    }
     monster.hp = monster.stats.MaxHp();
     monster.position = {spawn.position.x,.04f,spawn.position.z};
     monster.heading = static_cast<float>(spawn.id % 1024u) * 2.399963f;
@@ -329,7 +339,7 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
             if (!site.id) site.id = m_nextFieldMonsterId++;
             const auto kind = CrystalCaveLayout::SecondFloorMonster(CrystalCaveLayout::SecondFloorRegion(point));
             const auto visual = FieldMonsterVisual({seed,point,kind});
-            auto monster = MakeCaveMonster({site.id,point,kind,9,site.id},visual);
+            auto monster = MakeCaveMonster({site.id,point,kind,9,site.id},visual,true);
             monster.fieldCell = key;
             monster.generation = site.generation;
             if (site.hp >= 0) monster.hp = (std::min)(monster.hp,site.hp);
@@ -1728,17 +1738,21 @@ void PrototypeWorld::StartCaveHitFeedback(CaveMonster &monster, V contact, bool 
     const float dx = monster.position.x - source.x, dz = monster.position.z - source.z;
     const float distance = std::hypot(dx, dz);
     monster.hitTime = HitFeedback::RecoilDuration;
-    monster.knockbackScale = 1.f;
     monster.hitDirection = {distance > .001f ? dx / distance : std::sin(m_facing), 0,
                             distance > .001f ? dz / distance : std::cos(m_facing)};
-    monster.hitStopTime = HitFeedback::HitStopDuration;
-    monster.feedbackDt = 0; // A newly hit monster cannot advance/retaliate in this same update.
-    monster.knockbackTime = HitFeedback::KnockbackDuration;
-    monster.knockbackThisFrame = true;
-    monster.moving = false;
-    monster.route.clear();
-    monster.waypoint = 0;
-    monster.routeTimer = monster.nextDirectCheck = 0;
+    if (monster.hp <= 0 || m_caveAiTime >= monster.nextPhysicalStagger)
+    {
+        monster.nextPhysicalStagger = m_caveAiTime + (monster.spawn.grade == 8 ? 1.2f : .8f);
+        monster.knockbackScale = 1.f;
+        monster.hitStopTime = HitFeedback::HitStopDuration;
+        monster.feedbackDt = 0;
+        monster.knockbackTime = HitFeedback::KnockbackDuration;
+        monster.knockbackThisFrame = true;
+        monster.moving = false;
+        monster.route.clear();
+        monster.waypoint = 0;
+        monster.routeTimer = monster.nextDirectCheck = 0;
+    }
 
     if (playerHit && !m_playerAttackHitStopApplied && m_playerAttackTime > 0)
     {
@@ -2136,7 +2150,7 @@ void PrototypeWorld::UpdateCaveTraps(V from, V to)
                 if (m_debugInvulnerable) continue;
                 CaveMonster forestTrap;
                 forestTrap.spawn.monster = CrystalCaveLayout::Monster::Goblin;
-                forestTrap.stats = MonsterStatus::For(forestTrap.spawn.monster);
+                forestTrap.stats = MonsterStatus::ForFloor(forestTrap.spawn.monster,true,9);
                 forestTrap.position = trap.position;
                 const auto &owner = trap.owner < m_caveMonsters.size() ? m_caveMonsters[trap.owner] : forestTrap;
                 const int damage = (std::min)(m_cavePlayerHp, CombatStats::PhysicalDamage(owner.stats, m_playerStats.Combat()));

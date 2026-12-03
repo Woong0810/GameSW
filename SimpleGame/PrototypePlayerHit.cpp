@@ -116,7 +116,7 @@ void PrototypeWorld::UpdateSleepAmbush()
     monster.spawn.monster = m_caveFloor == CaveFloor::SecondFloor ?
         CrystalCaveLayout::SecondFloorMonster(CrystalCaveLayout::SecondFloorRegion({spawn.x,spawn.z})) :
         CrystalCaveLayout::BiomeMonster(m_player.x, m_player.z, std::uniform_int_distribution<uint32_t>(0, 3)(SleepRandom()));
-    monster.stats = MonsterStatus::For(monster.spawn.monster);
+    monster.stats = MonsterStatus::ForFloor(monster.spawn.monster,m_caveFloor == CaveFloor::SecondFloor,monster.spawn.grade);
     monster.hp = monster.stats.MaxHp();
     monster.position = spawn;
     monster.target = m_player;

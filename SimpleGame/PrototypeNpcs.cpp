@@ -668,6 +668,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.combatRole = arrival->combatRole;
             npc.training = arrival->training;
             npc.greetings = arrival->greetings;
+            npc.rumors = arrival->rumors;
         }
         const auto choose = [&](const std::vector<size_t> &pool, size_t destinationSeed) {
             if (pool.empty())

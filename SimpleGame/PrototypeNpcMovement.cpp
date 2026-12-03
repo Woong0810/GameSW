@@ -41,7 +41,6 @@ bool PrototypeWorld::NpcPlayerClear(V from, V to, float radius, float height) co
 bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, ActorVector to, bool allowEscape) const
 {
     const auto &block = m_npcBlocks[npc.block];
-    const auto &chunk = m_worldChunks[npc.block];
     const auto *actor = m_sceneGraph.Find(npc.actor);
     const auto *parent = actor ? m_sceneGraph.Find(actor->Parent()) : nullptr;
     const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
@@ -101,15 +100,21 @@ bool PrototypeWorld::NpcStreetClear(const NpcState &npc, ActorVector from, Actor
         else
             previousOutside = 0;
     }
-    const auto a = transform.Apply(from), b = transform.Apply(to);
+    return NpcBlockSegmentClear(npc.block,transform.Apply(from),transform.Apply(to),
+        radius+.03f*transform.scale,NpcHeight(npc.appearance)*transform.scale,allowEscape);
+}
+
+bool PrototypeWorld::NpcBlockSegmentClear(size_t block, ActorVector a, ActorVector b,
+                                           float margin, float height, bool allowEscape) const
+{
+    const auto &chunk = m_worldChunks[block];
     // One analytic sweep per nearby obstacle, not a full obstacle scan for every .15 m sample.
     // Thin props and corner crossings cannot slip between sample points.
-    const float margin = radius + .03f * transform.scale;
     for (size_t i = chunk.obstacleBegin; i < chunk.obstacleEnd; ++i)
     {
         const auto &obstacle = m_obstacles[i];
         if (!obstacle.enabled || (std::min)(a.y, b.y) >= obstacle.base.y + obstacle.height ||
-            (std::max)(a.y, b.y) + NpcHeight(npc.appearance) * transform.scale <= obstacle.base.y)
+            (std::max)(a.y, b.y) + height <= obstacle.base.y)
             continue;
         const float reach = (obstacle.width + obstacle.depth) * .5f + 2 * margin;
         if ((std::min)(a.x, b.x) >= obstacle.base.x + reach ||
@@ -150,6 +155,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
     }
     int searches = NpcCrowd::PathBudget, decisions = NpcCrowd::DecisionBudget;
     int socialChecks = NpcCrowd::SocialBudget, avoidanceChecks = NpcCrowd::AvoidanceBudget;
+    int newsChecks = 2;
     const auto endConversation = [&](NpcState &npc) {
         const auto partner = indices.find(npc.socialPartner);
         if (partner != indices.end() && m_npcs[partner->second].socialPartner == npc.actor)
@@ -175,16 +181,42 @@ void PrototypeWorld::UpdateNpcs(float dt)
         }
         if (m_npcPaused)
             continue;
+        const auto *parent = m_sceneGraph.Find(actor->Parent());
+        const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
+        const auto world = transform.Apply(npc.position);
+        if (newsChecks > 0 && !npc.socialPartner && m_monitorClock >= npc.playerNewsAfter &&
+            m_npcSocial.HasPlayerNewsToShare(npc,m_monitorClock))
+        {
+            --newsChecks;
+            npc.playerNewsAfter = m_monitorClock + 3. + static_cast<double>(npc.identity % 5u)*.25;
+            for (const ActorId candidate : m_npcCollisionGrid.Neighbors(npc.actor,world,7.f,8))
+            {
+                const auto found = indices.find(candidate);
+                if (found == indices.end() || candidate == m_dialogueNpc) continue;
+                auto &listener = m_npcs[found->second];
+                const auto *body = m_npcCollisionGrid.Find(candidate);
+                if (!listener.autonomous || listener.socialPartner || !body ||
+                    std::abs(world.y-body->position.y) >= 1.6f) continue;
+                auto from = world, to = body->position;
+                from.y += 1.15f;
+                to.y += 1.15f;
+                if (!NpcBlockSegmentClear(npc.block,from,to,0,.01f) ||
+                    (listener.block != npc.block && !NpcBlockSegmentClear(listener.block,from,to,0,.01f))) continue;
+                if (m_npcSocial.Share(npc,listener,m_activeDistrict,static_cast<int>(m_worldChunks[npc.block].lot+1),
+                                      m_monitorClock,true))
+                {
+                    listener.playerNewsAfter = (std::max)(listener.playerNewsAfter,m_monitorClock + 1.5);
+                    break;
+                }
+            }
+        }
         if (NpcOccupationIsStationary(npc.occupation))
         {
             npc.moving = false;
             npc.actionTime += dt;
             continue;
         }
-        const auto *parent = m_sceneGraph.Find(actor->Parent());
-        const auto transform = parent ? parent->WorldTransform() : ActorTransform{};
         npc.speed=StudyNpcSpeed/(std::max)(.001f,transform.scale);
-        const auto world = transform.Apply(npc.position);
         const bool distant = std::hypot(world.x - m_player.x, world.z - m_player.z) > 75 &&
                              std::hypot(world.x - m_cameraX, world.z - m_cameraZ) > 75;
         npc.coarseTime += dt;

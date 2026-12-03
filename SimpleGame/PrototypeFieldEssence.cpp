@@ -246,7 +246,7 @@ void PrototypeWorld::UpdateCaveMonsterSummons()
             if (slot == m_caveMonsters.size() && slots >= maxSummons) break;
             const auto id = m_nextSummonedMonsterId++;
             auto ghoul = MakeCaveMonster({id,{position.x,position.z},
-                CrystalCaveLayout::Monster::Ghoul,9,id},LabyrinthModels::Monster::Count);
+                CrystalCaveLayout::Monster::Ghoul,9,id},LabyrinthModels::Monster::Count,m_caveFloor == CaveFloor::SecondFloor);
             ghoul.summonedBy = owner;
             ghoul.summonUntil = m_essenceTime + 20.f;
             ghoul.groupBegin = slot;
@@ -747,7 +747,7 @@ void PrototypeWorld::UpdateFieldEssence(float dt)
                 if (target && distance <= 1.5f && summon.nextStrike <= m_essenceTime && CaveCombatSight(summon.position, goal))
                 {
                     DamageCaveMonster(*target, CombatStats::PhysicalDamage(
-                        MonsterStatus::For(CrystalCaveLayout::Monster::Ghoul), target->stats), target->position);
+                        MonsterStatus::AlliedGhoul, target->stats), target->position);
                     summon.nextStrike = m_essenceTime + 1.f;
                 }
                 else

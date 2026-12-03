@@ -15,6 +15,7 @@ class WorldHistory
 {
 public:
     static constexpr unsigned FameThreshold = 20, KillMilestone = 20;
+    static constexpr unsigned KnownFame = 8, KnownInfamy = 12;
     static constexpr size_t EventLimit = 128, EntityLimit = 64, IncidentLimit = 4096;
     enum class ExpeditionStatus { Away, Missing, Returned, Destroyed };
     enum class Misdeed { Theft, CivilianAssault };
@@ -26,6 +27,7 @@ public:
         std::wstring text;
         bool playerRelated = false;
         std::uint64_t witness = 0;
+        std::vector<std::uint64_t> sources;
     };
     struct Expedition
     {
@@ -42,10 +44,17 @@ public:
     };
 
     unsigned Fame() const { return m_fame; }
+    unsigned Infamy() const { return m_infamy; }
     unsigned Kills() const { return m_kills; }
     unsigned Misdeeds() const { return m_misdeeds; }
     unsigned ReportedKills() const { return m_reportedKills; }
     const std::deque<Event> &Events() const { return m_events; }
+
+    void ApplyRumorReputation(unsigned fame, unsigned infamy)
+    {
+        m_fame = (std::min)(1000000u, m_fame + fame);
+        m_infamy = (std::min)(1000000u, m_infamy + infamy);
+    }
 
     void BeginExpedition() { m_expeditionVictims.clear(); }
     bool MonsterDefeated(std::uint32_t spawnId, std::uint32_t generation = 0)
@@ -54,17 +63,17 @@ public:
         if (m_expeditionVictims.size() >= 65536 || !m_expeditionVictims.insert(CavePopulation::LifeKey(spawnId, generation)).second)
             return false;
         ++m_kills;
-        AddFame(1);
         return true;
     }
 
-    bool ReportToGuild(double now)
+    bool ReportToGuild(double now, std::uint64_t clerk = 0)
     {
-        if (!ValidTime(now) || m_fame < FameThreshold || m_kills / KillMilestone <= m_reportedKills / KillMilestone)
+        if (!ValidTime(now) || m_kills < FameThreshold || m_kills / KillMilestone <= m_reportedKills / KillMilestone)
             return false;
         m_reportedKills = m_kills;
         Emit(now, "player_achievement", "guild_combat_report",
-            L"바바리안이 미궁 몬스터 " + std::to_wstring(m_kills) + L"마리를 처치한 전과를 길드에 보고했대.", true);
+            L"바바리안이 미궁 몬스터 " + std::to_wstring(m_kills) + L"마리를 처치한 전과를 길드에 보고했대.", true,
+            clerk ? std::vector<std::uint64_t>{clerk} : std::vector<std::uint64_t>{});
         return true;
     }
 
@@ -77,23 +86,22 @@ public:
             m_incidents.size() >= IncidentLimit || !m_incidents.insert(incident).second)
             return false;
         ++m_misdeeds;
-        AddFame(5); // Recognition, not virtue: notoriety also makes a person known.
-        if (m_fame >= FameThreshold)
+        if (m_fame >= FameThreshold || m_infamy >= FameThreshold)
             Emit(now, "player_misdeed", "confirmed_crime",
                 L"바바리안이 " + victim + (deed == Misdeed::Theft ? L"의 물건을 훔친 사건이 확인됐대." :
                     L"을 공격한 사건이 확인됐대."), true);
         return true;
     }
 
-    bool ReportLabyrinthAssault(std::uint64_t witness, const std::wstring &victim,
-                                const std::wstring &witnessName, bool victimSurvived, double now)
+    bool ReportLabyrinthAssault(std::vector<std::uint64_t> sources, const std::wstring &victim,
+                                const std::wstring &reporterName, bool victimSurvived, double now)
     {
-        if (!witness || !ValidName(victim) || !ValidName(witnessName) || !ValidTime(now)) return false;
+        if (sources.empty() || !sources.front() || !ValidName(victim) || !ValidName(reporterName) || !ValidTime(now)) return false;
         ++m_misdeeds;
-        AddFame(5);
-        Emit(now, "player_misdeed", "labyrinth_witness", victimSurvived
+        Emit(now, "player_misdeed", victimSurvived ? "labyrinth_victim" : "labyrinth_witness", victimSurvived
             ? victim + L"이 미궁에서 바바리안에게 먼저 공격당했다고 말했대."
-            : witnessName + L"이 미궁에서 바바리안이 " + victim + L"에게 먼저 덤비는 걸 봤대.", true, witness);
+            : reporterName + L"이 미궁에서 바바리안이 " + victim + L"에게 먼저 덤비는 걸 봤대.", true,
+            std::move(sources));
         return true;
     }
 
@@ -163,14 +171,15 @@ private:
         return s == ExpeditionStatus::Away || s == ExpeditionStatus::Missing ||
             s == ExpeditionStatus::Returned || s == ExpeditionStatus::Destroyed;
     }
-    void AddFame(unsigned amount) { m_fame = (std::min)(1000000u, m_fame + amount); }
     void Emit(double now, std::string kind, std::string origin, std::wstring text,
-              bool player = false, std::uint64_t witness = 0)
+              bool player = false, std::vector<std::uint64_t> sources = {})
     {
-        m_events.push_back({++m_sequence, now, std::move(kind), std::move(origin), std::move(text), player, witness});
+        const auto witness = sources.empty() ? 0 : sources.front();
+        m_events.push_back({++m_sequence, now, std::move(kind), std::move(origin), std::move(text), player,
+            witness, std::move(sources)});
         if (m_events.size() > EventLimit) m_events.pop_front();
     }
-    unsigned m_fame = 0, m_kills = 0, m_misdeeds = 0, m_reportedKills = 0;
+    unsigned m_fame = 0, m_infamy = 0, m_kills = 0, m_misdeeds = 0, m_reportedKills = 0;
     std::uint64_t m_sequence = 0;
     std::unordered_set<std::uint64_t> m_expeditionVictims;
     std::unordered_set<std::uint64_t> m_incidents;

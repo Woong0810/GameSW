@@ -180,6 +180,7 @@ struct NpcState
     std::wstring name, socialSpeech;
     bool referenceName = false; // Borrowed original name only; not a canonical character/biography implementation.
     std::array<NpcRumorKnowledge, 4> rumors{};
+    double playerNewsAfter = 0;
     ActorId actor = 0, workplaceActor = 0; // Fixed services own a post beside this actual building's doorway.
     ShopKind shop = ShopKind::None;
     size_t block = 0, node = 0, routeCursor = 0;

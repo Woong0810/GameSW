@@ -30,14 +30,24 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
     m_guildPartyCandidates = m_guildPartyMembers;
     std::vector<const NpcState *> applicants;
     std::unordered_set<uint64_t> listed;
+    unsigned refused = 0;
     for (const auto &member : m_guildPartyMembers) listed.insert(member.identity);
     for (const auto &npc : m_npcs)
     {
         if (npc.occupation != NpcOccupation::Explorer || !npc.identity) continue;
+        if (listed.count(npc.identity)) continue;
         const auto memory = m_caveExplorerMemory.find(npc.identity);
-        if ((memory == m_caveExplorerMemory.end() ||
-             (memory->second.hp > 0 && memory->second.relation.affection >= -20)) && listed.insert(npc.identity).second)
-            applicants.push_back(&npc);
+        if (memory != m_caveExplorerMemory.end() &&
+            (memory->second.hp <= 0 || memory->second.relation.affection < -20)) continue;
+        const int standing = m_npcSocial.PlayerStanding(npc,m_monitorClock);
+        const bool wary = npc.personality == NpcPersonality::Cautious || npc.personality == NpcPersonality::Suspicious ||
+            npc.personality == NpcPersonality::Loyal;
+        if (wary && (standing < 0 || m_worldHistory.Infamy() >= WorldHistory::KnownInfamy))
+        {
+            ++refused;
+            continue;
+        }
+        if (listed.insert(npc.identity).second) applicants.push_back(&npc);
     }
     const auto distance = [&](const NpcState &npc) {
         return std::hypot(npc.position.x-clerk.position.x, npc.position.z-clerk.position.z);
@@ -45,11 +55,15 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
     const auto count = (std::min)(GuildCompanionLimit-m_guildPartyCandidates.size(), applicants.size());
     std::partial_sort(applicants.begin(), applicants.begin()+count, applicants.end(),
         [&](const NpcState *a, const NpcState *b) {
+            const int left = m_npcSocial.PlayerStanding(*a,m_monitorClock), right = m_npcSocial.PlayerStanding(*b,m_monitorClock);
+            if (left != right) return left > right;
             const float da = distance(*a), db = distance(*b);
             return da == db ? a->identity < b->identity : da < db;
         });
     for (size_t i = 0; i < count; ++i)
         m_guildPartyCandidates.push_back(*applicants[i]);
+    if (refused)
+        m_systemMessages.Push(L"[파티] 미궁에서 있었던 일 때문에 동행을 꺼리는 탐험가가 있습니다.",SystemMessageKind::Status);
 }
 
 bool PrototypeWorld::GuildPartyKey(unsigned char key)

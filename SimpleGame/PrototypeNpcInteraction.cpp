@@ -400,12 +400,24 @@ void PrototypeWorld::InteractNpc()
 
     if (!m_dialogueNpc)
     {
-        if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock))
+        if (found->occupation == NpcOccupation::GuildClerk && m_worldHistory.ReportToGuild(m_monitorClock,found->identity))
             m_systemMessages.Push(L"[명성] 전과 보고 완료 · 바바리안의 업적 소식이 도시로 전해집니다.");
         const auto memory = m_caveExplorerMemory.find(found->identity);
         const bool hostile = memory != m_caveExplorerMemory.end() && memory->second.relation.hostileEncounter;
         m_dialogueText = memory != m_caveExplorerMemory.end() && (memory->second.relation.metPlayer || hostile)
             ? CaveAcquaintance(*found, memory->second.relation, false) : Greeting(*found);
+        if (!hostile && found->occupation == NpcOccupation::Explorer)
+        {
+            const int standing = m_npcSocial.PlayerStanding(*found,m_monitorClock);
+            if (standing < 0 || m_worldHistory.Infamy() >= WorldHistory::KnownInfamy)
+                m_dialogueText = NpcUsesPoliteSpeech(*found) ? L"미궁에서 먼저 손을 댔다는 얘기가 들리던데요. 무슨 일이죠?"
+                    : found->race == NpcRace::Barbarian ? L"미궁에서 먼저 칼을 뽑았다며? 무슨 일이야?"
+                    : L"미궁에서 먼저 칼을 뽑았다는 소문이 있더군. 무슨 일인가?";
+            else if (standing > 0 || m_worldHistory.Fame() >= WorldHistory::KnownFame)
+                m_dialogueText = NpcUsesPoliteSpeech(*found) ? L"길드에 올라온 전과 얘기 들었어요. 미궁에서 꽤 활약하셨다면서요?"
+                    : found->race == NpcRace::Barbarian ? L"네가 그 바바리안이구나! 미궁에서 한바탕했다며?"
+                    : L"길드에서 자네 전과를 들었네. 미궁에서 제법 활약했더군.";
+        }
         ++found->greetings;
         if (found->socialPartner)
         {

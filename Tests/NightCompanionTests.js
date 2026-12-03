@@ -96,22 +96,30 @@ assert.ok(pursuit.indexOf('CaveCombatSight(npc.position, m_player)')<pursuit.ind
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
 assert.ok(pursuit.includes('speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f)')&&pursuit.includes('speed*dt*m_caveMovementScale'));
-assert.match(pursuit, /target = resting \? m_nightNpcBed : CaveFollowerTarget\(followGap\)/);
+assert.match(pursuit, /target = resting \? m_nightNpcBed : CaveFollowerTarget\(followGap,npc.position,npc.routeAfter <= 0\)/);
 assert.match(pursuit, /const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;/);
 assert.match(pursuit, /following \? m_companionMoveBudget : speed\*dt\*m_caveMovementScale/);
 assert.match(pursuit, /monster.attackPhase == 0 &&\s*monster.state != CaveMonster::State::Chase\) continue/);
 assert.match(read('SimpleGame/PrototypeWorld.cpp'), /m_companionMoveBudget = m_crystalCave && !m_observing \? speed : 0.f;[\s\S]*?m_companionMoveBudget = distance;/);
-const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap',
+const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap','follower','reconnect','ClearWalk',
     body(cpp,'PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(').replace(/const (?:V|float|size_t)/g, 'const')
-        .replace(/\bV from\b/,'let from').replace(/\bsize_t i\b/,'let i')
+        .replace(/\bV (from|target)\b|\bbool (foundGap)\b/g,(_, a, b) => 'let ' + (a || b)).replace(/\bsize_t i\b/,'let i')
         .replace(/\(std::min\)/g,'Math.min').replace(/m_caveFollowTrail\.size\(\)/g,'m_caveFollowTrail.length')
         .replace(/(\d+\.\d*|\.\d+)f\b/g,'$1')
-        .replace(/return \{([^,]+),([^,]+),([^}]+)\};/,'return {x:$1,y:$2,z:$3};'));
+        .replace(/target = \{([^,]+),([^,]+),([^}]+)\};/,'target = {x:$1,y:$2,z:$3};')
+        .replace(/m_caveLayout\.ClearWalk\(\{follower.x,follower.z\},\{(target|point).x,\1.z\},.55\)/g,'ClearWalk(follower,$1)'));
 const mark = (x,z) => ({x,y:.04,z});
 const distance2d = (ax,az,bx,bz) => Math.hypot(ax-bx,az-bz);
 const corner = [mark(-2,0),mark(-1,0),mark(0,0),mark(0,1),mark(0,2)];
 assert.deepEqual(followPoint(mark(0,2.5),corner.length,corner,distance2d,3), mark(-.5,0));
 assert.deepEqual(followPoint(mark(18,2.5),corner.length,corner,distance2d,3), mark(18,2.5));
+const detour = [mark(-3,0),mark(-2,0),mark(-1,0),mark(0,0),mark(0,1),mark(0,2),mark(0,3)];
+assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-3,0),true,
+    (_, to) => to.z === 0),mark(0,0), 'reconnect to a clear breadcrumb at the bend');
+assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-3,0),true,
+    () => false),mark(0,1.5), 'retain the formation goal for pathfinding when no breadcrumb is reachable');
+const routing=read('SimpleGame/CrystalCaveLayout.cpp');
+assert.match(routing,/if \(Distance\(p, to\) < 2.5f && ClearWalk\(p, to, radius\)\)/);
 assert.ok(!pursuit.includes('m_playerSpeedMultiplier'));
 const cityMotion=read('SimpleGame/PrototypeNpcMovement.cpp');
 assert.ok(cityMotion.includes('npc.speed=StudyNpcSpeed/(std::max)(.001f,transform.scale)'));
@@ -131,7 +139,7 @@ for(const text of ['m_night.violations>=2','r.rejectedUntil=m_gameMinutes+120.',
  'm_night.phase=NightCompanion::Phase::Threat','m_night.betrayalRolled=true','npc->stamina.Wake()',
  'm_night.expired && !asleep','m_night.phase=NightCompanion::Phase::Swap',
  'm_night.ambushRolled=true','m_night.resumeUntil','npc.relation.trust=0','npc.waitingProtected=false',
- 'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512)','npc.senseAfter=nightPartner ? .1f : .25f','EndNightContract(L"배신으로 계약 파기",false,false)',
+ 'm_nightPathAfter=.5f','FindRoute(p,{target.x,target.z},512,radius)','npc.senseAfter=nightPartner ? .1f : .25f','EndNightContract(L"배신으로 계약 파기",false,false)',
  'MonsterAttack::InRange','ReceiveMonsterAttack(source)','npc->hitTime>0','m_night.manualWatch=true'])assert.ok(cpp.includes(text),text);
 assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');

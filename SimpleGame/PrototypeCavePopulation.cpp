@@ -62,15 +62,18 @@ size_t PrototypeWorld::ReportCaveAssaults()
     {
         const auto victim = m_caveExplorerMemory.find(assault.victim);
         if (victim == m_caveExplorerMemory.end()) continue;
-        const auto *witness = returned(assault.victim);
-        const bool victimSurvived = witness != nullptr;
+        const auto *survivor = returned(assault.victim);
+        const auto *reporter = survivor;
+        std::vector<uint64_t> sources;
+        if (survivor) sources.push_back(survivor->identity);
         for (const auto identity : assault.eyewitnesses)
-        {
-            if (witness) break;
-            witness = returned(identity);
-        }
-        if (witness && m_worldHistory.ReportLabyrinthAssault(witness->identity, victim->second.profile.name,
-                witness->name, victimSurvived, m_monitorClock)) ++reports;
+            if (const auto *witness = returned(identity))
+            {
+                if (!reporter) reporter = witness;
+                sources.push_back(witness->identity);
+            }
+        if (reporter && m_worldHistory.ReportLabyrinthAssault(std::move(sources), victim->second.profile.name,
+                reporter->name, survivor != nullptr, m_monitorClock)) ++reports;
     }
     m_caveAssaults.clear();
     return reports;

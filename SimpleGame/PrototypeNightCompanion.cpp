@@ -285,24 +285,36 @@ void PrototypeWorld::AdvanceNightTime(double minutes)
         npc->returning=!npc->guildPartySlot; npc->goal=npc->home;
     }
 }
-PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(float gap) const
+PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(float gap, V follower, bool reconnect) const
 {
     V from = m_player;
+    V target = m_player;
+    bool foundGap = false;
     const size_t count = (std::min)(m_caveFollowCount, m_caveFollowTrail.size());
     for (size_t i = 0; i < count; ++i)
     {
         const V point = m_caveFollowTrail[(m_caveFollowCount - 1 - i) % m_caveFollowTrail.size()];
         const float length = Separation(from.x,from.z,point.x,point.z);
         if (length > 6.f) break; // Discard a trail separated by a relocation.
-        if (length >= gap)
+        if (!foundGap && length >= gap)
         {
             const float t = gap / length;
-            return {from.x + (point.x-from.x)*t,.04f,from.z + (point.z-from.z)*t};
+            target = {from.x + (point.x-from.x)*t,.04f,from.z + (point.z-from.z)*t};
+            foundGap = true;
+            if (!reconnect || m_caveLayout.ClearWalk({follower.x,follower.z},{target.x,target.z},.55f))
+                return target;
         }
-        gap -= length;
+        if (!foundGap) gap -= length;
+        else
+        {
+            const float reach = Separation(follower.x,follower.z,point.x,point.z);
+            if (reach <= .25f) break; // A breadcrumb at our feet cannot rejoin the leader.
+            if (reach <= 14.f && m_caveLayout.ClearWalk({follower.x,follower.z},{point.x,point.z},.55f))
+                return point;
+        }
         from = point;
     }
-    return m_player;
+    return target;
 }
 
 bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vector<CrystalCaveLayout::Point> &route,
@@ -311,9 +323,10 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
 {
     after-=dt;
     const auto p=CrystalCaveLayout::Point{position.x,position.z};
+    const float radius = followMovingTarget ? .55f : .6f;
     const float targetDistance = Separation(position.x,position.z,target.x,target.z);
     if (targetDistance<=stop) return false;
-    if (followMovingTarget && targetDistance < 16.f && m_caveLayout.ClearWalk(p,{target.x,target.z},.6f))
+    if (followMovingTarget && targetDistance < 16.f && m_caveLayout.ClearWalk(p,{target.x,target.z},radius))
     {
         after = .5f;
         route.assign(1,{target.x,target.z});
@@ -321,7 +334,7 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
     }
     else if (after<=0)
     {
-        if (m_caveLayout.ClearWalk(p,{target.x,target.z},.6f))
+        if (m_caveLayout.ClearWalk(p,{target.x,target.z},radius))
         {
             after=.5f;
             route.assign(1,{target.x,target.z});
@@ -330,9 +343,8 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
         else if (m_nightPathAfter<=0)
         {
             after=searchInterval;
-            route=m_caveLayout.FindRoute(p,{target.x,target.z},512); m_nightPathAfter=.5f; ++m_caveExplorerPaths;
+            route=m_caveLayout.FindRoute(p,{target.x,target.z},512,radius); m_nightPathAfter=.5f; ++m_caveExplorerPaths;
             waypoint=0;
-            if (!route.empty() && m_caveLayout.ClearWalk(route.back(),{target.x,target.z},.6f)) route.push_back({target.x,target.z});
         }
         else after=.1f; // Keep the usable portion of the current route while waiting for the shared search.
     }
@@ -349,7 +361,8 @@ bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vec
         const float step=(std::min)({distance,length,left,.5f});
         if (length<.001f || step<=0) break;
         const float x=position.x+(next.x-position.x)*step/length,z=position.z+(next.z-position.z)*step/length;
-        if (!m_caveLayout.ClearWalk({position.x,position.z},{x,z},.6f)) { after=0; break; }
+        if (!m_caveLayout.ClearWalk({position.x,position.z},{x,z},radius))
+        { route.clear(); waypoint=0; after=0; break; }
         position.x=x; position.z=z; distance-=step; moved=true;
     }
     return moved;
@@ -574,7 +587,10 @@ bool PrototypeWorld::NightCommand(int command)
             return true;
         }
         m_nightDialogueStep=NightDialogueStep::Choices;
-        r.lastScore=NightCompanion::Acceptance(r.affection,r.trust,PersonalityBonus(npc->profile.personality),
+        const int standing = m_npcSocial.PlayerStanding(npc->profile,m_monitorClock);
+        const int reputation = standing < 0 || m_worldHistory.Infamy() >= WorldHistory::KnownInfamy ? -20 :
+            standing > 0 || m_worldHistory.Fame() >= WorldHistory::KnownFame ? 10 : 0;
+        r.lastScore=NightCompanion::Acceptance(r.affection,r.trust,PersonalityBonus(npc->profile.personality) + reputation,
             npc->stamina.Ratio(npc->stats.MaxStamina()),r.malicious);
         if (NightDanger() || m_caveProtection>0 || m_playerAttackTime>0 || m_playerHitTime>0 ||
             (!npc->stamina.CanMove(npc->stats.MaxStamina()) && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
@@ -810,8 +826,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         else if (npc.returning) target=npc.goal;
         else
         {
-            target = resting ? m_nightNpcBed : CaveFollowerTarget(followGap);
-            if (!resting && !m_caveLayout.Walkable(target.x,target.z,.6f)) target=m_player;
+            target = resting ? m_nightNpcBed : CaveFollowerTarget(followGap,npc.position,npc.routeAfter <= 0);
             if (m_caveProtection<=0 && (m_nightThreat || (!m_night.rest && (nightPartner || guildMember))))
             {
                 npc.senseAfter-=dt;
