@@ -40,6 +40,7 @@ void PrototypeWorld::SetEssence(const Essence::Definition *essence)
     m_essenceTracks = {};
     m_essenceTrackCursor = 0;
     m_essenceTrap.reset();
+    m_triggeredEssenceTrapUntil = 0;
     if (m_inactiveCaveFloor)
         m_inactiveCaveFloor->essenceTrap.reset();
 
@@ -82,8 +83,10 @@ void PrototypeWorld::ResetCaveEssence()
     m_essenceCamouflaged = false;
     m_essenceStealthNoticeAt = 0;
     m_essenceTrap.reset();
+    m_triggeredEssenceTrapUntil = 0;
     ResetCaveEssenceEffects();
     m_cavePlayerDisabledUntil = 0;
+    m_cavePlayerSilencedUntil = 0;
     m_cavePlayerBreakOnDamage = false;
 }
 
@@ -204,7 +207,7 @@ float PrototypeWorld::EssencePlayerOpacity() const
     if (m_essenceCamouflaged)
         return Essence::CamouflageOpacity;
     if (ArcherStealthActive())
-        return m_moving ? .58f : .25f;
+        return .34f;
     if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
         return Essence::StealthOpacity;
     return EssenceStealthActive() ? Essence::StealthOpacity : 1.f;
@@ -214,6 +217,11 @@ void PrototypeWorld::UseEssenceSkill()
 {
     if (!CanUseEssence() || !m_absorbedEssence)
         return;
+    if (m_cavePlayerSilencedUntil > m_essenceTime)
+    {
+        m_systemMessages.Push(L"[정수] 벤시의 울음에 봉인되어 있습니다.", SystemMessageKind::Status);
+        return;
+    }
     if (m_essenceCamouflaged)
     {
         EndEssenceCamouflage();
@@ -402,6 +410,8 @@ void PrototypeWorld::UpdateMonsterEssenceTrail(CaveMonster &monster, V before)
         {
             const bool poisoned = ApplyEssencePoison(monster);
             m_essenceTrap.reset();
+            m_triggeredEssenceTrap = trap;
+            m_triggeredEssenceTrapUntil = m_essenceTime + .48f;
             ShowEssenceEffect(trap,1.6f,EssenceFx::Wave,true);
             m_systemMessages.Push(std::wstring(L"[정수·액티브] 덫 발동 · ") +
                 CaveMonsterName(monster) +
@@ -591,7 +601,17 @@ void PrototypeWorld::BuildCaveEssences()
         }
     }
     if (m_essenceTrap)
-        Cylinder({m_essenceTrap->x, m_essenceTrap->y + .035f, m_essenceTrap->z}, .35f, .07f, EssenceColor(Kind::Goblin), 8);
+    {
+        if (!PlaceRemaining(RemainingModels::Asset::player_goblin_essence_trap,*m_essenceTrap))
+            Cylinder({m_essenceTrap->x, m_essenceTrap->y + .035f, m_essenceTrap->z},
+                     .35f, .07f, EssenceColor(Kind::Goblin), 8);
+    }
+    if (m_triggeredEssenceTrapUntil > m_essenceTime)
+    {
+        const float opacity = (std::min)(1.f,(m_triggeredEssenceTrapUntil - m_essenceTime) / .28f);
+        PlaceRemaining(RemainingModels::Asset::player_goblin_essence_trap_triggered,m_triggeredEssenceTrap,
+                       {1,1,1},0,{1,1,1,opacity});
+    }
     if (m_absorbedEssence && m_absorbedEssence->kind == Kind::BladeWolf)
         for (const auto &track : m_essenceTracks)
             if (track.expires > m_essenceTime &&
@@ -703,7 +723,7 @@ void PrototypeWorld::DrawCaveEssenceHud()
     if (!m_essenceCamouflaged && activeUntil > m_essenceTime)
         activeState = L"발동 " + std::to_wstring(static_cast<int>(std::ceil(activeUntil - m_essenceTime))) + L"초";
     if (ArcherStealthActive())
-        activeState += m_moving ? L" · 이동 은신" : L" · 정지 은신 강화";
+        activeState += L" · 공격 사거리 밖 은신";
     const auto &cue = effect.cues[(effect.cueCursor + effect.cues.size() - 1) % effect.cues.size()];
     const bool cueVisible = cue.radius > 0 && m_essenceTime - cue.start < 1.15f &&
         (m_absorbedEssence->kind != Kind::GoblinSwordsman || cue.impact || effect.activeUntil > m_essenceTime);

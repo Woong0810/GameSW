@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cmath>
+#include <optional>
 #include <vector>
 
 // Renderer-independent, deterministic content recipe. Increasing the version is
@@ -122,13 +123,12 @@ public:
     {
         return m_landmarks;
     }
+    std::vector<Landmark> LandmarksIn(Point low, Point high) const;
 
     const std::vector<Spawn> &Spawns() const
     {
         return m_spawns;
     }
-
-    const std::vector<Point> &ForestTraps() const { return m_forestTraps; }
 
     const std::vector<Point> &Entries() const
     {
@@ -147,7 +147,6 @@ private:
     std::vector<Landmark> m_landmarks;
     std::vector<Spawn> m_spawns;
     std::vector<Point> m_entries;
-    std::vector<Point> m_forestTraps;
     std::vector<DarkPatch> m_darkPatches;
     std::array<Point, 4> m_portals{};
     bool m_connected = false;
@@ -155,6 +154,14 @@ private:
     int m_landmarkCells = 0;
     float m_landmarkRadius = 0.f;
     std::vector<std::vector<std::size_t>> m_landmarkBins;
+    struct LandmarkCacheEntry
+    {
+        int x = 0, z = 0;
+        bool occupied = false;
+        std::optional<Landmark> landmark;
+    };
+    mutable std::array<LandmarkCacheEntry,1024> m_fieldLandmarkCache{};
+    std::optional<Landmark> FieldLandmark(int x, int z) const;
 
     int LandmarkCell(float coordinate) const;
     void IndexLandmarks();

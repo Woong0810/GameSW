@@ -21,7 +21,7 @@ enum class Family { Field, Armed, Ranged, Large, Mutation };
 using Stat = PlayerStatus::Stat;
 
 inline constexpr unsigned TestDropPercent = 100;
-inline constexpr float SandGustRange = 6.f, SandGustDuration = 4.f, SandGustSightScale = .35f;
+inline constexpr float SandGustRange = 6.f, SandGustPush = 2.f;
 inline constexpr int RemovalPrice = 3000;
 inline constexpr float GroundLifetimeSeconds = 60.f;
 inline constexpr float PickupRange = 2.5f;
@@ -82,7 +82,7 @@ inline constexpr Definition BladeWolf{
 
 inline constexpr Definition GoblinArcher{
     Kind::GoblinArcher, L"고블린 궁수", L"도둑걸음", L"독화살",
-    L"12초간 은신 · 이동을 멈추면 은신 강화 · 재사용 30초",
+    L"12초간 몬스터의 공격 사거리 밖에서 감지되지 않음 · 공격하면 해제 · 재사용 30초",
     L"활 적중 시 3초 마비독",
     {{{Stat::Agility, 2}, {Stat::Flexibility, 4}, {Stat::Vision, 6}, {Stat::Smell, 2}, {Stat::Perception, 2}, {Stat::DetectionInterference, 6}, {Stat::Accuracy, 8}, {Stat::PoisonResistance, 4}, {Stat::Obsession, 7}}}, 9, Family::Ranged};
 inline constexpr Definition GoblinSwordsman{
@@ -162,7 +162,7 @@ inline constexpr Definition Megalith{
     {{{Stat::BoneStrength, 12}, {Stat::Strength, 8}, {Stat::PhysicalResistance, 5}}}, 8, Family::Field};
 inline constexpr Definition Sandman{
     Kind::Sandman, L"샌드맨", L"모래바람", L"모래의 몸",
-    L"전방 6m 이내 적의 시각 탐지 거리를 4초간 65% 줄임 · 재사용 20초",
+    L"전방 6m 이내 적의 공격을 끊고 2m까지 밀침 · 재사용 20초",
     L"이동 둔화 지속시간 20% 감소",
     {{{Stat::Flexibility, 8}, {Stat::Agility, 7}, {Stat::Perception, 4}}}, 8, Family::Field};
 

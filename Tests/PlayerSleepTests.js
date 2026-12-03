@@ -154,7 +154,7 @@ assert.match(worldHeader,/StudyNpcSpeed = \(StudyWalkSpeed \+ StudyRunSpeed\) \*
 assert.ok(plan.indexOf('SleepThreatAt(m_player)')<plan.indexOf('m_inventory.BeginSleep()'),'unsafe sleep fails before RNG/state changes');
 const companion=read('SimpleGame/PrototypeNightCompanion.cpp');
 const threat=body(companion,'bool PrototypeWorld::SleepThreatAt(');
-assert.ok(threat.includes('CaveInVision(monster,position)')&&threat.includes('CaveCombatSight(monster.position, position)')&&threat.includes('monster.memory>0'));
+assert.ok(threat.includes('CaveInVision(monster,position,playerTarget)')&&threat.includes('CaveCombatSight(monster.position, position)')&&threat.includes('monster.memory>0'));
 assert.ok(body(companion,'void PrototypeWorld::UpdateNightSleep(').includes('SleepThreatAt(npc->position)'),'recheck after reaching beds');
 assert.ok(cave.includes('speed*dt*MovementSpeedScale*m_caveMovementScale') &&
     cave.includes('monsterStep * MovementSpeedScale * m_caveMovementScale'));
@@ -163,7 +163,7 @@ assert.ok(companion.includes('dt*speed*MovementSpeedScale*m_caveMovementScale'),
 assert.ok(companion.includes('sample<128')&&companion.includes('left,.5f'),'fast NPC movement stays swept and bounded');
 assert.ok(world.includes('m_playerSleepBlend > .05f'));
 assert.ok(body(world,'void PrototypeWorld::StartPlayerAttack(').includes('if (m_playerSleepBlend > .05f) return'));
-assert.ok(cave.includes('monster.sleepRaider && m_inventory.Stamina().Sleeping()'));
+assert.ok(cave.includes('monster.sleepRaider && !hiddenFromMonster && m_inventory.Stamina().Sleeping()'));
 assert.ok(cave.includes('indices.erase(std::remove(indices.begin(), indices.end(), index), indices.end())'));
 assert.ok(cave.includes('m_caveTrapGrid.erase(cell)'));
 assert.ok(read('SimpleGame/CrystalCaveLayout.cpp').includes('BiomeMonster(p.x, p.z, spawnId - 1)'));

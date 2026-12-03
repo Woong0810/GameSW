@@ -9,6 +9,7 @@ from prepare_combat_models import add, face_color, read_accessor, read_glb
 from prepare_rafdonia_models import FACE, ROOT
 
 SOURCE = ROOT / "Assets/Modeling/remaining_lowpoly/v001"
+ESSENCE_TRAP_SOURCE = ROOT / "Assets/Modeling/essence_trap/v001"
 RUNTIME = ROOT / "SimpleGame/Assets/Remaining/v001"
 HEADER = ROOT / "SimpleGame/RemainingModels.generated.h"
 FIRST_ID = 1000
@@ -34,6 +35,14 @@ def bake(asset, triggered=False, source=SOURCE):
         origin = node.get("translation", (0, 0, 0))
         sx, sy, sz = node.get("scale", (1, 1, 1))
         qx, qy, qz, qw = node.get("rotation", (0, 0, 0, 1))
+        if triggered and "jaw_rotation_z_deg" in asset["states"]["triggered"]:
+            state = asset["states"]["triggered"]
+            for pivot, degrees in zip(state["order"], state["jaw_rotation_z_deg"]):
+                if node["name"] == asset["anchors"][pivot]["node"]:
+                    if (qx, qy, qz, qw) != (0, 0, 0, 1):
+                        raise ValueError("Expected identity on the essence trap jaw pivot")
+                    radians = math.radians(degrees) * .5
+                    qz, qw = math.sin(radians), math.cos(radians)
 
         def transform(point):
             x, y, z = point[0] * sx, point[1] * sy, point[2] * sz
@@ -48,7 +57,7 @@ def bake(asset, triggered=False, source=SOURCE):
             if part["mesh"] != mesh["name"]:
                 raise ValueError(f"Catalog mesh differs for {node['name']}")
             angle = 0
-            if triggered:
+            if triggered and "state_followers" in asset:
                 key = node["name"].split("__", 1)[1]
                 jaw = asset["state_followers"].get(key, key)
                 angle = math.radians(asset["states"]["triggered"].get(jaw, 0))
@@ -103,13 +112,18 @@ def main():
     catalog = (SOURCE / "catalog.json").read_bytes()
     assets = [asset for asset in json.loads(catalog)["assets"] if asset["status"] in ("new", "adapted")]
     trap = next(asset for asset in assets if asset["id"] == "cave_goblin_trap")
+    essence_catalog = (ESSENCE_TRAP_SOURCE / "catalog.json").read_bytes()
+    essence_trap = json.loads(essence_catalog)
     names, records, blobs, palettes = [], [], [], {}
-    for i, (asset, triggered) in enumerate([(asset, False) for asset in assets] + [(trap, True)]):
+    builds = [(asset, False, SOURCE) for asset in assets] + [(trap, True, SOURCE)]
+    builds += [(essence_trap, triggered, ESSENCE_TRAP_SOURCE) for triggered in (False, True)]
+    for i, (asset, triggered, source) in enumerate(builds):
         name = asset["id"] + ("_triggered" if triggered else "")
         identifier = FIRST_ID + i
-        geometry, samples = bake(asset, triggered)
+        geometry, samples = bake(asset, triggered, source)
         names.append(f"    {name} = {identifier},")
-        records.append({"id": identifier, "key": name, "source": asset["file"], "sha256": asset["sha256"],
+        filename = asset["file"] if source == SOURCE else "../../essence_trap/v001/" + asset["file"]
+        records.append({"id": identifier, "key": name, "source": filename, "sha256": asset["sha256"],
                         "triangles": asset["triangles"], "representation": "surface palette" if samples else "mesh"})
         if samples:
             samples.sort(key=lambda c: sum(c))
@@ -129,6 +143,7 @@ def main():
                    "        " + ", ".join(rows[4:]) + "}},"]
     header += ["};", "}", ""]
     manifest = {"version": 1, "catalog_sha256": hashlib.sha256(catalog).hexdigest(),
+                "essence_trap_catalog_sha256": hashlib.sha256(essence_catalog).hexdigest(),
                 "pack_sha256": hashlib.sha256(pack).hexdigest(), "assets": records}
     outputs = {HEADER: "\n".join(header).encode(), RUNTIME / "geometry.pack": pack,
                RUNTIME / "manifest.json": (json.dumps(manifest, indent=2) + "\n").encode()}
@@ -142,7 +157,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print(f"{len(assets)} source GLBs, {len(blobs)} runtime meshes, {len(palettes)} surface palettes")
+    print(f"{len(assets) + 1} source GLBs, {len(blobs)} runtime meshes, {len(palettes)} surface palettes")
 
 
 if __name__ == "__main__":

@@ -637,7 +637,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
                                 : m_scaleStudy    ? 45.f
                                                   : 390.f;
 
-            if (radius > limit)
+            if (radius > limit && (!m_crystalCave || m_caveFloor != CaveFloor::SecondFloor))
             {
                 m_cameraX *= limit / radius;
                 m_cameraZ *= limit / radius;

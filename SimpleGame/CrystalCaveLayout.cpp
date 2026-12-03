@@ -15,11 +15,9 @@ float Distance(CrystalCaveLayout::Point a, CrystalCaveLayout::Point b)
 
 float SecondFloorDensity(CrystalCaveLayout::Point p)
 {
-    const float angle = std::atan2(p.z, p.x), distance = Distance(p, {});
-    float density = 680.f + 28.f * std::cos(3.f * angle) + 21.f * std::sin(7.f * angle) +
-        9.f * std::sin(17.f * angle) - distance;
-    // Detached ridges leave open ground on both sides. Trails only mark the surface.
-    if (p.x > 226.f)
+    float density = 48.f;
+    // These landmarks are local features. The floor continues beyond them.
+    if (p.x > 226.f && p.x < 520.f && std::abs(p.z) < 200.f)
     {
         struct Ridge { float x, z, radius; };
         constexpr Ridge ridges[] = {{295.f,-122.f,39.f},{350.f,110.f,46.f},{446.f,-12.f,27.f}};
@@ -64,6 +62,8 @@ CrystalCaveLayout::Point CrystalCaveLayout::Vertex(int x, int z) const
 
 float CrystalCaveLayout::Density(int x, int z) const
 {
+    if (m_config.secondFloor)
+        return SecondFloorDensity(Vertex(x,z));
     if (x < 0 || z < 0 || x >= m_config.cells || z >= m_config.cells || m_density.empty())
         return -100.f;
     return m_density[z * m_config.cells + x];
@@ -116,9 +116,58 @@ void CrystalCaveLayout::IndexLandmarks()
     }
 }
 
+std::optional<CrystalCaveLayout::Landmark> CrystalCaveLayout::FieldLandmark(int x, int z) const
+{
+    uint32_t hash = static_cast<uint32_t>(x) * 0x9e3779b1u ^ static_cast<uint32_t>(z) * 0x85ebca6bu;
+    hash ^= hash >> 16;
+    auto &entry = m_fieldLandmarkCache[hash % m_fieldLandmarkCache.size()];
+    if (entry.occupied && entry.x == x && entry.z == z)
+        return entry.landmark;
+    entry = {x,z,true,{}};
+    Random rng{(hash ^ m_config.seed) | 1u};
+    const Point p{(static_cast<float>(x)+.5f)*LandmarkCellSize + rng.Range(-8.f,8.f),
+                  (static_cast<float>(z)+.5f)*LandmarkCellSize + rng.Range(-8.f,8.f)};
+    if (SecondFloorDensity(p) < 6.f || SecondFloorTrailDistance(p) < 7.f ||
+        std::any_of(m_portals.begin(),m_portals.end(),[&](Point portal) { return Distance(p,portal) < 26.f; }))
+        return {};
+    const auto region = SecondFloorRegion(p);
+    if (region == Region::GoblinForest)
+    {
+        const float grove = .68f + .26f*std::sin(p.x*.022f)*std::cos(p.z*.021f);
+        if (rng.Unit() < grove)
+            entry.landmark = Landmark{p,rng.Range(.7f,1.25f),LandmarkKind::Tree};
+    }
+    else if (rng.Unit() < (region == Region::BeastsLair ? .12f : .28f))
+        entry.landmark = Landmark{p,rng.Range(1.25f,3.5f),
+                                 region == Region::BeastsLair ? LandmarkKind::Boulder : LandmarkKind::Ruin};
+    return entry.landmark;
+}
+
+std::vector<CrystalCaveLayout::Landmark> CrystalCaveLayout::LandmarksIn(Point low, Point high) const
+{
+    std::vector<Landmark> found;
+    AnyLandmark(low,high,[&](const Landmark &landmark) {
+        const auto p = landmark.position;
+        if (p.x >= low.x && p.x <= high.x && p.z >= low.z && p.z <= high.z)
+            found.push_back(landmark);
+        return false;
+    });
+    return found;
+}
+
 template <class Test>
 bool CrystalCaveLayout::AnyLandmark(Point low, Point high, Test hit) const
 {
+    if (m_config.secondFloor)
+    {
+        constexpr float reach = 3.5f;
+        const auto cell = [](float coordinate) { return static_cast<int>(std::floor(coordinate / LandmarkCellSize)); };
+        for (int z = cell(low.z-reach); z <= cell(high.z+reach); ++z)
+            for (int x = cell(low.x-reach); x <= cell(high.x+reach); ++x)
+                if (const auto landmark = FieldLandmark(x,z); landmark && hit(*landmark))
+                    return true;
+        return false;
+    }
     if (m_landmarkBins.empty()) return std::any_of(m_landmarks.begin(),m_landmarks.end(),hit);
     const int x0=LandmarkCell(low.x-m_landmarkRadius), x1=LandmarkCell(high.x+m_landmarkRadius);
     const int z0=LandmarkCell(low.z-m_landmarkRadius), z1=LandmarkCell(high.z+m_landmarkRadius);
@@ -185,6 +234,8 @@ float CrystalCaveLayout::Darkness(float x, float z) const
 
 float CrystalCaveLayout::Illumination(float x, float z) const
 {
+    if (m_config.secondFloor)
+        return .14f + .39f*(1.f-Darkness(x,z));
     if (m_light.empty())
         return 0;
     const float gx = (x - Origin()) / m_config.cellSize, gz = (z - Origin()) / m_config.cellSize;
@@ -209,7 +260,6 @@ void CrystalCaveLayout::Generate(const Config &config)
     m_crystals.clear();
     m_landmarks.clear();
     m_landmarkBins.clear();
-    m_forestTraps.clear();
     m_spawns.clear();
     m_entries.clear();
     m_darkPatches = {{{-145, 85}, 36, 65}, {{180, -230}, 65, 80}, {{-340, -110}, 48, 70}};
@@ -387,98 +437,25 @@ void CrystalCaveLayout::GenerateSecondFloor()
 {
     m_config = {};
     m_config.seed = 270103;
-    m_config.version = 4;
-    m_config.cells = 513;
+    m_config.version = 5;
+    m_config.cells = 513; // Reference scale for the local map, not a world boundary.
     m_config.cellSize = 3.f;
     m_config.secondFloor = true;
-    const int cells = m_config.cells;
-    m_density.resize(cells * cells);
-    m_light.resize(cells * cells);
+    m_density.clear();
+    m_light.clear();
     m_crystals.clear();
     m_darkPatches.clear();
     m_landmarks.clear();
+    m_landmarkBins.clear();
     m_spawns.clear();
-    m_forestTraps.clear();
+    m_fieldLandmarkCache = {};
     m_portals = {{{0,-381},{381,0},{0,381},{-381,0}}};
     m_entries.assign(m_portals.begin(),m_portals.end());
-
-    for (int z = 0; z < cells; ++z)
-        for (int x = 0; x < cells; ++x)
-        {
-            const auto p = Vertex(x,z);
-            m_density[z*cells+x] = SecondFloorDensity(p);
-            m_light[z*cells+x] = .14f+.39f*(1.f-Darkness(p.x,p.z));
-        }
-
-    const auto nearPortal = [&](Point p,float distance) {
-        return std::any_of(m_portals.begin(),m_portals.end(),[&](Point portal) {
-            return Distance(p,portal)<distance;
-        });
-    };
-    Random rng{m_config.seed};
-    for (int z = -720; z <= 720; z += 21)
-        for (int x = -720; x <= 720; x += 21)
-        {
-            const Point p{static_cast<float>(x)+rng.Range(-8,8),static_cast<float>(z)+rng.Range(-8,8)};
-            if (nearPortal(p,26.f) || SecondFloorTrailDistance(p)<7.f || Sample(p.x,p.z)<6.f) continue;
-            const auto region = SecondFloorRegion(p);
-            if (region == Region::GoblinForest)
-            {
-                const float grove = .68f + .26f * std::sin(p.x * .022f) * std::cos(p.z * .021f);
-                if (rng.Unit() < grove)
-                    m_landmarks.push_back({p,rng.Range(.7f,1.25f),LandmarkKind::Tree});
-            }
-            else if (rng.Unit() < (region == Region::BeastsLair ? .12f : .28f))
-                m_landmarks.push_back({p,rng.Range(1.25f,3.5f),
-                    region == Region::LandOfDead || region == Region::RockDesert ?
-                        LandmarkKind::Ruin : LandmarkKind::Boulder});
-        }
-    IndexLandmarks();
-
-    // Thin the forest candidates independently of the monster spawn stream.
-    constexpr float minimumForestTrapSpacing = 54.f;
-    for (int z = -480; z < -35; z += 27)
-        for (int x = -330; x <= 330; x += 27)
-        {
-            const Point p{static_cast<float>(x)+rng.Range(-10,10),static_cast<float>(z)+rng.Range(-10,10)};
-            if (SecondFloorRegion(p)==Region::GoblinForest && !nearPortal(p,22.f) &&
-                Walkable(p.x,p.z,.55f) && rng.Unit()<.67f && !nearPortal(p,32.f) &&
-                std::none_of(m_forestTraps.begin(),m_forestTraps.end(),[&](Point other) {
-                    const float dx = p.x - other.x, dz = p.z - other.z;
-                    return dx * dx + dz * dz < minimumForestTrapSpacing * minimumForestTrapSpacing;
-                }))
-                m_forestTraps.push_back(p);
-        }
-
-    std::vector<Point> routes(m_entries);
-    routes.push_back({0,12});
-    // Sample a staggered grid with jitter and reject near neighbors. IDs
-    // cycle each region's species independently and remain stable on respawn.
-    constexpr int siteStep = 64;
-    constexpr int siteStart = -700;
-    constexpr float minimumSiteSpacing = 39.f;
-    std::array<uint32_t,4> regionSites{};
-    Random spawnRandom{m_config.seed ^ 0x7566fbafu};
-    for (int z = siteStart; z <= -siteStart; z += siteStep)
-        for (int x = siteStart; x <= -siteStart; x += siteStep)
-        {
-            const float stagger = ((z - siteStart) / siteStep) % 2 ? siteStep * .5f : 0.f;
-            const Point p{static_cast<float>(x) + stagger + spawnRandom.Range(-17.f,17.f),
-                          static_cast<float>(z) + spawnRandom.Range(-17.f,17.f)};
-            if (nearPortal(p,45.f) || Distance(p,{})<24.f || !Walkable(p.x,p.z,3.f)) continue;
-            if (std::any_of(m_spawns.begin(),m_spawns.end(),[&](const Spawn &other) {
-                    const float dx = p.x - other.position.x, dz = p.z - other.position.z;
-                    return dx*dx + dz*dz < minimumSiteSpacing*minimumSiteSpacing;
-                })) continue;
-            const auto region = SecondFloorRegion(p);
-            const auto index = static_cast<size_t>(region);
-            const uint32_t id = 10080u + static_cast<uint32_t>(index) * 420u + regionSites[index]++;
-            m_spawns.push_back({id,p,SecondFloorMonster(region),9,id});
-            routes.push_back(p);
-        }
-    m_connected = !m_spawns.empty() && ValidateConnections(routes);
+    m_connected = std::all_of(m_portals.begin(),m_portals.end(),[&](Point portal) {
+        return Walkable(portal.x,portal.z,1.25f);
+    });
     if (!m_connected)
-        throw std::runtime_error("Second floor passage connectivity validation failed");
+        throw std::runtime_error("Second floor portal clearance validation failed");
 }
 
 std::vector<CrystalCaveLayout::Spawn> CrystalCaveLayout::MonsterPopulation() const

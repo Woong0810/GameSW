@@ -345,6 +345,7 @@ private:
     };
 
     std::vector<CaveChunk> m_caveChunks;
+    std::unordered_set<uint64_t> m_fieldGeometryCells;
     CrystalCaveLayout m_caveLayout;
 
     struct CaveMonster
@@ -368,6 +369,10 @@ private:
         float heading = 0, timer = 0, stride = 0;
         bool active = false, moving = false;
         bool sleepRaider = false;
+        std::optional<uint64_t> fieldCell;
+        uint32_t summonedBy = 0;
+        float summonUntil = 0;
+        bool summonPending = false;
         size_t sleepTrap = static_cast<size_t>(-1); // Reusable trap slot for a goblin group leader or sleep raider.
         State state = State::Roam;
         V target{};
@@ -384,9 +389,14 @@ private:
         bool lootDropped = false;
         float essencePoison = 0, essenceBleedTick = 0;
         float essenceDisabledUntil = 0, essenceSilencedUntil = 0, essenceTauntedUntil = 0, essenceRevealedUntil = 0;
-        float essenceBlindedUntil = 0;
         bool essenceBreaksOnDamage = false, essenceCasting = false, essenceDecoyTarget = false;
         float nextMonsterAbility = 0;
+        float essenceDefenseUntil = 0;
+        float essenceHiddenUntil = 0;
+        float afterimageUntil = 0;
+        V afterimage{};
+        float essenceLastHit = 0;
+        float essenceRecovery = 0;
         int essenceBleedTicks = 0;
         V essenceTrackPosition{};
         float nextEssenceTrack = 0;
@@ -432,6 +442,7 @@ private:
     bool m_debugInvulnerable = false;
     float m_caveProtection = 0, m_caveInvulnerability = 0;
     float m_cavePlayerDisabledUntil = 0;
+    float m_cavePlayerSilencedUntil = 0;
     bool m_cavePlayerBreakOnDamage = false;
     float m_playerAttackTime = 0;
     PlayerStatus::EquipmentKind m_playerAttackKind = PlayerStatus::EquipmentKind::None;
@@ -449,7 +460,7 @@ private:
     void ReceiveMonsterAttack(CaveMonster &monster, bool parryable = true);
     void ApplyPlayerAilments(const CaveMonster &monster);
     void UpdatePlayerAilments(float dt);
-    struct CaveTrap { size_t owner; V position; bool triggered = false; };
+    struct CaveTrap { size_t owner; V position; bool triggered = false; std::optional<uint64_t> fieldCell; };
     std::vector<CaveTrap> m_caveTraps;
     std::unordered_map<uint64_t, std::vector<size_t>> m_caveTrapGrid;
     void CreateCaveTraps();
@@ -568,7 +579,6 @@ private:
         float corpseSearchAfter = 0;
         uint64_t lastPlayerAttack = 0;
         float essencePoison = 0, essenceDisabledUntil = 0;
-        float essenceBlindedUntil = 0;
         bool essenceBreaksOnDamage = false;
         int essenceBleedTicks = 0;
         float essenceBleedTick = 0;
@@ -667,6 +677,7 @@ private:
     void DrawCaveMonsterAttackRanges();
     void UpdateCaveCombat(float dt);
     static MonsterAttack::Profile CaveAttackProfile(const CaveMonster &monster);
+    int MitigateCaveMonsterDamage(CaveMonster &monster, int damage, V source, bool melee);
     void DamageCaveMonster(CaveMonster &monster, int damage, V contact);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);
@@ -693,6 +704,19 @@ private:
     bool m_showCaveVision = true;
 
     std::vector<CaveMonster> m_caveMonsters;
+    struct SecondFloorSite
+    {
+        uint32_t id = 0, generation = 0;
+        int hp = -1;
+        double respawnMinute = -1;
+    };
+    std::unordered_map<uint64_t,SecondFloorSite> m_fieldSites;
+    std::unordered_set<uint64_t> m_fieldTriggeredTraps;
+    std::optional<uint64_t> m_fieldPopulationCenter;
+    uint32_t m_nextFieldMonsterId = 10000;
+    uint32_t m_nextSummonedMonsterId = 0x40000000u;
+    void UpdateSecondFloorPopulation();
+    static CaveMonster MakeCaveMonster(const CrystalCaveLayout::Spawn &spawn, LabyrinthModels::Monster visual);
     struct GroundEssence { V position; Essence::Kind kind; uint64_t id; float expires; };
     struct StoredCaveFloor
     {
@@ -718,6 +742,8 @@ private:
     bool m_essenceCamouflaged = false;
     float m_essenceStealthNoticeAt = 0;
     std::optional<V> m_essenceTrap;
+    V m_triggeredEssenceTrap{};
+    float m_triggeredEssenceTrapUntil = 0;
     V m_essenceDashDirection{};
     enum class EssenceFx { Ring, Slash, Wave, Sand };
     struct EssenceCue
@@ -763,7 +789,10 @@ private:
     void UseFieldEssenceSkill(V forward);
     bool CaveCombatSight(V from, V to) const;
     bool ArcherStealthActive() const;
-    float EssenceSightScale(bool playerTarget, bool ignoreArcherStealth = false) const;
+    float EssenceSightScale(bool playerTarget) const;
+    bool ArcherHiddenFrom(const CaveMonster &monster) const;
+    bool CaveArcherConcealed(const CaveMonster &monster) const;
+    void PushCaveSandTarget(V &position, V source, float radius) const;
     void UpdateFieldEssence(float dt);
     void DrawFieldEssenceHud();
     void BuildFieldEssenceEffects();
@@ -778,6 +807,8 @@ private:
     bool HitEssenceCharge(V before, V after);
     bool CavePlayerActionBlocked() const;
     void ResolveCaveMonsterAbility(CaveMonster &monster, CaveExplorer *target);
+    MonsterAttack::Profile CaveMonsterAbilityProfile(const CaveMonster &monster) const;
+    void UpdateCaveMonsterSummons();
     void ApplyFieldEssenceOnHit(CaveMonster &monster);
     void OnEssenceKill();
     void OnCaveMonsterDamaged(CaveMonster &monster);
@@ -817,7 +848,7 @@ private:
     };
 
     std::vector<CaveMapSpan> m_caveMapSpans;
-    std::vector<unsigned char> m_secondFloorExploredChunks;
+    std::unordered_set<uint64_t> m_secondFloorExploredChunks;
     std::array<bool,4> m_secondFloorKnownPortals{};
     void DiscoverSecondFloor();
     bool SecondFloorExplored(int gridX, int gridZ) const;

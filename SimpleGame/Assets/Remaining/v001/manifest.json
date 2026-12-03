@@ -1,7 +1,8 @@
 {
   "version": 1,
   "catalog_sha256": "366dc913f6eb20ed64c789c14c62bcab8a6a7cd99aa4a2b852074cb7dad582a1",
-  "pack_sha256": "8aa15429ddad617cb8b10d7ae68b846ef80de1379a972fd374e43c4c637573ab",
+  "essence_trap_catalog_sha256": "a8eb2392731eb52366f5a8ffef25cdc6101afb0bbe5751041e2c578d4fd4835e",
+  "pack_sha256": "c67e686c5b19bb7b193603d3f49ffa88bc1046f56ce12fa7ac6b0f8e7e354d60",
   "assets": [
     {
       "id": 1000,
@@ -441,6 +442,22 @@
       "source": "cave/cave_goblin_trap.glb",
       "sha256": "893cd15ba108fa60b122968b14c3c5dcd988dbfd6dd071571341b96601a1cdb2",
       "triangles": 548,
+      "representation": "mesh"
+    },
+    {
+      "id": 1055,
+      "key": "player_goblin_essence_trap",
+      "source": "../../essence_trap/v001/player_goblin_essence_trap.glb",
+      "sha256": "6c5ccb84b550b0766a222194478939a40580db46024044a1eb34e559034da558",
+      "triangles": 1188,
+      "representation": "mesh"
+    },
+    {
+      "id": 1056,
+      "key": "player_goblin_essence_trap_triggered",
+      "source": "../../essence_trap/v001/player_goblin_essence_trap.glb",
+      "sha256": "6c5ccb84b550b0766a222194478939a40580db46024044a1eb34e559034da558",
+      "triangles": 1188,
       "representation": "mesh"
     }
   ]

@@ -55,8 +55,8 @@ for (const effect of ['마비독 덫 설치', '일체화 발동', '할퀴기 적
 assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(cave, /!inView && !audible && \(archerStealth \|\| camouflagedWhileStill\)[\s\S]*?CaveInVision\(monster, m_player, true, true\) : CaveInVision\(monster, m_player\)[\s\S]*?if \(wouldSee\)[\s\S]*?도둑걸음 · 몬스터의 시각 탐지를 피했습니다[\s\S]*?\[정수·패시브\] 위장/);
-assert.match(cave, /const bool watched =\s*\(\(!archerStealth && monster.essenceBlindedUntil <= m_essenceTime\) \|\| inView\)/);
-assert.match(essence, /if \(ArcherStealthActive\(\)\)\s*activeState \+= m_moving \? L" · 이동 은신" : L" · 정지 은신 강화"/);
+assert.match(cave, /const bool watched =\s*!hiddenFromMonster/);
+assert.match(essence, /if \(ArcherStealthActive\(\)\)\s*activeState \+= L" · 공격 사거리 밖 은신"/);
 assert.match(essence, /DrawCaveScentSignals\(\) \? L" · 몬스터\(주황\) \/ 탐험가\(청록\)"/);
 assert.ok(value('StealthOpacity') < 1 && value('StealthOpacity') > value('CamouflageOpacity'));
 assert.match(essence, /if \(m_essenceCamouflaged\)\s*\{[\s\S]*?constexpr float radius = Essence::CamouflageRadius/);
@@ -99,13 +99,20 @@ assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEsse
 
 // Each second-floor model must use its own named species/grade, including after respawn.
 const field = read('PrototypeFieldEssence.cpp');
-assert.match(rules, /SandGustRange = 6.f, SandGustDuration = 4.f, SandGustSightScale = \.35f/);
-assert.match(field, /case Kind::Sandman:[\s\S]*?inGust\(monster.position\)[\s\S]*?npc.hostile && npc.hp > 0 && inGust\(npc.position\)[\s\S]*?EssenceFx::Sand/);
+assert.match(rules, /SandGustRange = 6.f, SandGustPush = 2.f/);
+assert.match(field, /case Kind::Sandman:[\s\S]*?inGust\(monster.position\)[\s\S]*?PushCaveSandTarget\(monster.position,m_player,1.25f\)[\s\S]*?npc.hostile && npc.hp > 0 && inGust\(npc.position\)[\s\S]*?EssenceFx::Sand/);
 assert.doesNotMatch(field, /wallA|wallB/);
 assert.match(field, /m_essenceReadyAt = m_essenceTime \+ cooldown;\s*ShowEssenceEffect\(cuePosition,cueRadius,cueShape,cueImpact\)/);
 assert.match(field, /ShowEssenceEffect\(attacker.position,1.6f,EssenceFx::Slash,true\);\s*m_systemMessages.Push\(L"\[정수·액티브\] 받아치기 성공/);
 assert.match(essence, /void PrototypeWorld::BuildEssenceCues\(\)[\s\S]*?age >= lifetime[\s\S]*?BuildFieldEssenceEffects\(\);\s*BuildEssenceCues\(\)/);
-assert.match(field, /if \(!ignoreArcherStealth && ArcherStealthActive\(\)\)\s*scale \*= m_moving \? \.65f : \.25f/);
+assert.match(field, /ArcherHiddenFrom\(const CaveMonster &monster\) const\s*\{\s*return ArcherStealthActive\(\) && Distance\(m_player,monster.position\) > CaveAttackProfile\(monster\).range/);
+assert.match(cave, /if \(!companion && !monster.essenceDecoyTarget && ArcherHiddenFrom\(monster\)\)[\s\S]*?attackPhase == 1\) monster.attackPhase = 0;/);
+assert.doesNotMatch(field, /SandGustSightScale|essenceBlindedUntil/);
+assert.match(field, /kind == Kind::Deathfiend\)\s*\{\s*monster.summonPending = true;/);
+assert.match(field, /maxSummons = 12;[\s\S]*?spawned < 2[\s\S]*?CrystalCaveLayout::Monster::Ghoul[\s\S]*?ghoul.summonUntil = m_essenceTime \+ 20.f;/);
+assert.match(population, /if \(monster.summonedBy\) return;[\s\S]*?DropCaveMagicStone/);
+assert.match(population, /if \(old.summonedBy \|\| old.hp>0/);
+assert.match(essence, /Asset::player_goblin_essence_trap,\*m_essenceTrap[\s\S]*?Asset::player_goblin_essence_trap_triggered,m_triggeredEssenceTrap/);
 assert.doesNotMatch(field.slice(field.indexOf('void PrototypeWorld::ResetCaveEssenceEffects'),
     field.indexOf('bool PrototypeWorld::CavePlayerActionBlocked')), /m_cavePlayerDisabledUntil|m_cavePlayerBreakOnDamage/);
 const fieldModels = read('LabyrinthModels.generated.h').match(/enum class Monster : unsigned\s*\{([\s\S]*?)Count/)[1]

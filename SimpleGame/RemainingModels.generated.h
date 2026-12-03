@@ -4,7 +4,7 @@
 namespace RemainingModels
 {
 inline constexpr unsigned FirstId = 1000;
-inline constexpr unsigned Count = 55;
+inline constexpr unsigned Count = 57;
 enum class Asset : unsigned
 {
     None = 0,
@@ -63,6 +63,8 @@ enum class Asset : unsigned
     cave_floor_repeat = 1052,
     cave_wall_repeat = 1053,
     cave_goblin_trap_triggered = 1054,
+    player_goblin_essence_trap = 1055,
+    player_goblin_essence_trap_triggered = 1056,
 };
 struct SurfacePalette
 {

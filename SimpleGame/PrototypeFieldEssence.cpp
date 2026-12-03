@@ -45,22 +45,136 @@ MonsterAttack::Profile PrototypeWorld::CaveAttackProfile(const CaveMonster &mons
     return MonsterAttack::Profiles[static_cast<size_t>(monster.spawn.monster)];
 }
 
+MonsterAttack::Profile PrototypeWorld::CaveMonsterAbilityProfile(const CaveMonster &monster) const
+{
+    using Essence::MonsterKind;
+    switch (MonsterKind(monster.spawn.monster, monster.visual))
+    {
+    case Kind::Goblin:
+        if (monster.sleepTrap >= m_caveTraps.size() || m_caveTraps[monster.sleepTrap].triggered)
+            return {2.5f, .75f, .9f};
+        return {};
+    case Kind::Deathfiend: return {9.f, 1.1f, 1.f};
+    case Kind::Sandman: return {Essence::SandGustRange, .7f, 1.f};
+    case Kind::StoneGolem: return {6.f, 1.f, 1.f};
+    case Kind::Banshee: return {4.f, .8f, .9f};
+    case Kind::Megalith: return {2.5f, .85f, 1.f};
+    case Kind::ChimeraWolf: return {2.5f, .7f, 1.f};
+    case Kind::Vulkar: return {4.f, .8f, 1.f};
+    case Kind::BladeWolf: return {2.5f, .6f, .8f};
+    case Kind::Ghoul: return {Essence::ClawRange, .65f, .75f};
+    case Kind::SaberTiger: return {2.3f, .6f, .8f};
+    default: return {};
+    }
+}
+
 void PrototypeWorld::StartCaveMonsterAbility(CaveMonster &monster)
 {
-    monster.essenceCasting = false;
-    if (monster.essenceDecoyTarget || monster.essenceSilencedUntil > m_essenceTime ||
-        monster.nextMonsterAbility > m_essenceTime ||
-        (monster.visual != LabyrinthModels::Monster::stone_golem && monster.visual != LabyrinthModels::Monster::chimera_wolf))
-        return;
+    const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
     monster.essenceCasting = true;
-    monster.nextMonsterAbility = m_essenceTime + 16.f;
+    float cooldown = 15.f;
+    switch (kind)
+    {
+    case Kind::Deathfiend: cooldown = 60.f; break;
+    case Kind::StoneGolem: cooldown = 30.f; break;
+    case Kind::Sandman: cooldown = 20.f; break;
+    default: break;
+    }
+    monster.nextMonsterAbility = m_essenceTime + cooldown;
     if (HasEssence(Kind::Banshee)) monster.essenceRevealedUntil = m_essenceTime + 2.f;
 }
 
 void PrototypeWorld::ResolveCaveMonsterAbility(CaveMonster &monster, CaveExplorer *target)
 {
+    const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
+    if (kind == Kind::Deathfiend)
+    {
+        monster.summonPending = true;
+        return;
+    }
+    if (kind == Kind::Goblin)
+    {
+        const auto owner = static_cast<size_t>(&monster-m_caveMonsters.data());
+        monster.sleepTrap = AddCaveTrap(owner,monster.sleepTrap);
+        return;
+    }
+    if (kind == Kind::Megalith)
+    {
+        const auto reached = [&](V position) {
+            return Distance(monster.position,position) <= 2.5f && CaveCombatSight(monster.position,position);
+        };
+        for (auto &npc : m_caveExplorers)
+            if (npc.hp > 0 && !npc.waitingProtected && npc.hitTime <= 0 && reached(npc.position))
+            {
+                HitNightNpc(npc,CombatStats::PhysicalDamage(monster.stats,npc.stats),false);
+                npc.essenceDisabledUntil = (std::max)(npc.essenceDisabledUntil,m_essenceTime+1.f);
+            }
+        if (!m_debugInvulnerable && !ArcherHiddenFrom(monster) && m_caveInvulnerability <= 0 && reached(m_player))
+        {
+            ReceiveMonsterAttack(monster,false);
+            m_cavePlayerDisabledUntil = (std::max)(m_cavePlayerDisabledUntil,m_essenceTime+1.f);
+        }
+        return;
+    }
     if (!target && m_debugInvulnerable) return;
-    const bool stone = monster.visual == LabyrinthModels::Monster::stone_golem;
+    if (kind == Kind::Sandman)
+    {
+        if (target)
+        {
+            PushCaveSandTarget(target->position, monster.position, .6f);
+            target->attackPhase = 0;
+            target->route.clear();
+            target->routeAfter = 0;
+        }
+        else
+        {
+            PushCaveSandTarget(m_player, monster.position, .6f);
+            CancelPlayerAttack();
+            WakePlayer(L"모래바람에 잠에서 깼습니다.");
+        }
+        m_systemMessages.Push(L"[샌드맨] 모래바람 · 밀쳐내기.", SystemMessageKind::Status);
+        return;
+    }
+    if (kind == Kind::Banshee)
+    {
+        if (!target)
+        {
+            m_cavePlayerSilencedUntil = m_essenceTime + 2.f;
+            EndEssenceCamouflage();
+            m_systemMessages.Push(L"[벤시] 메아리 · 2초간 정수를 발동할 수 없습니다.", SystemMessageKind::Status);
+        }
+        return;
+    }
+    if (kind != Kind::StoneGolem && kind != Kind::ChimeraWolf)
+    {
+        V &position = target ? target->position : m_player;
+        const bool charge = kind == Kind::Vulkar || kind == Kind::BladeWolf;
+        if (charge)
+        {
+            const float dx = position.x - monster.position.x, dz = position.z - monster.position.z;
+            const float distance = std::hypot(dx, dz);
+            const float advance = (std::max)(0.f, distance - 1.4f);
+            const V end{monster.position.x + dx * advance / (std::max)(distance,.001f), monster.position.y,
+                        monster.position.z + dz * advance / (std::max)(distance,.001f)};
+            if (!m_caveLayout.ClearWalk({monster.position.x,monster.position.z},{end.x,end.z},1.25f)) return;
+            monster.position = end;
+            monster.route.clear();
+        }
+        if (target)
+        {
+            HitNightNpc(*target, CombatStats::PhysicalDamage(monster.stats, target->stats), false);
+            if (target->hp > 0 && (kind == Kind::Ghoul || kind == Kind::SaberTiger))
+            {
+                target->essenceBleedTicks = Essence::BleedTicks;
+                target->essenceBleedTick = 1.f;
+            }
+        }
+        else ReceiveMonsterAttack(monster);
+        if (kind == Kind::Vulkar)
+            PushCaveSandTarget(position, monster.position, .6f);
+        return;
+    }
+    const bool stone = kind == Kind::StoneGolem;
     const float resistance = target ? target->stats.magicResistance : m_playerStats.Value(Essence::Stat::MagicResistance);
     const float duration = stone ? 4.f * (1.f - (std::clamp)(resistance / 30.f, 0.f, 1.f)) : 1.5f;
     if (duration <= 0)
@@ -84,6 +198,91 @@ void PrototypeWorld::ResolveCaveMonsterAbility(CaveMonster &monster, CaveExplore
     }
 }
 
+void PrototypeWorld::UpdateCaveMonsterSummons()
+{
+    constexpr size_t maxSummons = 12;
+    size_t slots = 0;
+    for (auto &summon : m_caveMonsters)
+    {
+        if (!summon.summonedBy) continue;
+        ++slots;
+        if (summon.hp <= 0) continue;
+        const bool ownerPresent = std::any_of(m_caveMonsters.begin(), m_caveMonsters.end(), [&](const auto &owner) {
+            return owner.spawn.id == summon.summonedBy && owner.hp > 0 && owner.active;
+        });
+        if (ownerPresent && m_essenceTime < summon.summonUntil) continue;
+        summon.hp = 0;
+        summon.active = false;
+        summon.attackPhase = 0;
+        if (summon.actor) m_sceneGraph.SetEnabled(summon.actor, false);
+    }
+
+    const size_t casterCount = m_caveMonsters.size();
+    for (size_t index = 0; index < casterCount; ++index)
+    {
+        auto &caster = m_caveMonsters[index];
+        if (!caster.summonPending) continue;
+        caster.summonPending = false;
+        if (caster.hp <= 0) continue;
+        const auto owner = caster.spawn.id;
+        const auto target = caster.companionTarget;
+        const auto origin = caster.position;
+        const auto heading = caster.heading;
+        const auto prey = caster.target;
+        unsigned spawned = 0;
+        for (int i = 0; i < 8 && spawned < 2; ++i)
+        {
+            const float angle = heading + static_cast<float>(i) * .785398f;
+            const V position{origin.x + 3.f*std::cos(angle),origin.y,origin.z + 3.f*std::sin(angle)};
+            if (!m_caveLayout.ClearWalk({origin.x,origin.z},{position.x,position.z},1.25f) ||
+                Distance(position,m_player) < 1.8f ||
+                std::any_of(m_caveMonsters.begin(),m_caveMonsters.end(),[&](const auto &other) {
+                    return other.hp > 0 && Distance(position,other.position) < 1.8f;
+                })) continue;
+            const auto reusable = std::find_if(m_caveMonsters.begin(),m_caveMonsters.end(),[](const auto &other) {
+                return other.summonedBy && other.hp <= 0;
+            });
+            const size_t slot = static_cast<size_t>(reusable-m_caveMonsters.begin());
+            if (slot == m_caveMonsters.size() && slots >= maxSummons) break;
+            const auto id = m_nextSummonedMonsterId++;
+            auto ghoul = MakeCaveMonster({id,{position.x,position.z},
+                CrystalCaveLayout::Monster::Ghoul,9,id},LabyrinthModels::Monster::Count);
+            ghoul.summonedBy = owner;
+            ghoul.summonUntil = m_essenceTime + 20.f;
+            ghoul.groupBegin = slot;
+            ghoul.groupEnd = slot+1;
+            ghoul.active = true;
+            ghoul.state = CaveMonster::State::Chase;
+            ghoul.memory = 5.f;
+            ghoul.target = prey;
+            ghoul.companionTarget = target;
+            if (slot == m_caveMonsters.size())
+            {
+                m_caveMonsters.push_back(std::move(ghoul));
+                ++slots;
+            }
+            else
+            {
+                if (reusable->actor) m_sceneGraph.Remove(reusable->actor);
+                for (auto &npc : m_caveExplorers)
+                {
+                    if (npc.preyTarget == slot) npc.preyTarget = static_cast<size_t>(-1);
+                    if (npc.attackTarget == slot)
+                    {
+                        npc.attackTarget = static_cast<size_t>(-1);
+                        npc.attackPhase = 0;
+                    }
+                }
+                *reusable = std::move(ghoul);
+            }
+            ++spawned;
+        }
+        if (spawned)
+            m_systemMessages.Push(L"[데스핀드] 망자의 부름 · 구울 " + std::to_wstring(spawned) + L"마리 소환.",
+                                  SystemMessageKind::Status);
+    }
+}
+
 bool PrototypeWorld::CaveCombatSight(V from, V to) const
 {
     return m_caveLayout.ClearSight({from.x, from.z}, {to.x, to.z});
@@ -94,16 +293,90 @@ bool PrototypeWorld::ArcherStealthActive() const
     return HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime;
 }
 
-float PrototypeWorld::EssenceSightScale(bool playerTarget, bool ignoreArcherStealth) const
+bool PrototypeWorld::ArcherHiddenFrom(const CaveMonster &monster) const
+{
+    return ArcherStealthActive() && Distance(m_player,monster.position) > CaveAttackProfile(monster).range;
+}
+
+bool PrototypeWorld::CaveArcherConcealed(const CaveMonster &monster) const
+{
+    return monster.essenceHiddenUntil > m_essenceTime && Distance(m_player,monster.position) > CaveAttackProfile(monster).range;
+}
+
+int PrototypeWorld::MitigateCaveMonsterDamage(CaveMonster &monster, int damage, V source, bool melee)
+{
+    if (damage <= 0 || monster.hp <= 0) return damage;
+    const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
+    if (kind == Kind::Skeleton && monster.essenceDefenseUntil > m_essenceTime)
+    {
+        monster.essenceDefenseUntil = 0;
+        m_systemMessages.Push(L"[스켈레톤] 뼈 갑옷 · 피해를 줄였습니다.");
+        return (std::max)(1, static_cast<int>(std::lround(damage * .7f)));
+    }
+    if (!melee || monster.nextMonsterAbility > m_essenceTime || monster.attackPhase ||
+        monster.essenceDisabledUntil > m_essenceTime || monster.essenceSilencedUntil > m_essenceTime)
+        return damage;
+    if (kind == Kind::CorruptedGnome && monster.hp > damage && monster.hp-damage <= monster.stats.MaxHp()/2)
+    {
+        const V original = monster.position;
+        for (float side : {1.f,-1.f})
+        {
+            const V step{original.x + side*2.75f*std::cos(monster.heading),original.y,
+                         original.z + side*2.75f*std::sin(monster.heading)};
+            if (!m_caveLayout.ClearWalk({original.x,original.z},{step.x,step.z},1.25f) ||
+                Distance(step,source) < 1.4f) continue;
+            monster.afterimage = original;
+            monster.afterimageUntil = m_essenceTime + 4.f;
+            monster.nextMonsterAbility = m_essenceTime + 20.f;
+            monster.position = step;
+            m_systemMessages.Push(L"[타락한 노움] 돌가루 허상 · 옆으로 빠져나갔습니다.");
+            break;
+        }
+    }
+    const bool front = MonsterAttack::InRange(source.x-monster.position.x,source.z-monster.position.z,
+                                              monster.heading,{4.f,0,0});
+    if (front && kind == Kind::KoboldShieldbearer)
+    {
+        monster.nextMonsterAbility = m_essenceTime + 4.f;
+        m_systemMessages.Push(L"[코볼트 방패병] 방패로 정면 공격을 막았습니다.");
+        return (std::max)(1, damage/2);
+    }
+    if (front && kind == Kind::GoblinSwordsman)
+    {
+        // The sword counter has a short tell and still uses the usual range and line checks.
+        monster.nextMonsterAbility = m_essenceTime + 15.f;
+        monster.attackPhase = 1;
+        monster.attackTime = .6f;
+        monster.heading = std::atan2(monster.position.x-source.x,source.z-monster.position.z);
+        monster.moving = false;
+        m_systemMessages.Push(L"[고블린 검사] 받아치기 · 물러나세요.");
+        return (std::max)(1, damage/2);
+    }
+    return damage;
+}
+
+float PrototypeWorld::EssenceSightScale(bool playerTarget) const
 {
     if (!playerTarget)
         return 1.f;
     float scale = EssenceStealthActive() ? Essence::StillSightScale : 1.f;
-    if (!ignoreArcherStealth && ArcherStealthActive())
-        scale *= m_moving ? .65f : .25f;
     if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
         scale *= .75f;
     return scale * (1.f - (std::clamp)(m_playerStats.Value(Essence::Stat::DetectionInterference) * .02f, 0.f, .5f));
+}
+
+void PrototypeWorld::PushCaveSandTarget(V &position, V source, float radius) const
+{
+    const float dx = position.x-source.x, dz = position.z-source.z, length = std::hypot(dx,dz);
+    if (length < .001f) return;
+    constexpr float step = .25f;
+    for (float moved = 0; moved < Essence::SandGustPush; moved += step)
+    {
+        const V next{position.x+dx/length*step,position.y,position.z+dz/length*step};
+        if (!m_caveLayout.ClearWalk({position.x,position.z},{next.x,next.z},radius) ||
+            (&position == &m_player && !CanStand(next))) break;
+        position = next;
+    }
 }
 
 PrototypeWorld::CaveMonster *PrototypeWorld::FindEssenceMonster(V origin, V forward, float range, float cone)
@@ -136,6 +409,8 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
     {
     case Kind::GoblinArcher:
         effect.activeUntil = m_essenceTime + 12.f;
+        m_caveScents.clear();
+        m_caveNoiseRadius = 0;
         cooldown = 30.f;
         break;
     case Kind::GoblinSwordsman:
@@ -384,19 +659,28 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         for (auto &monster : m_caveMonsters)
             if (monster.active && monster.hp > 0 && inGust(monster.position))
             {
-                monster.essenceBlindedUntil = m_essenceTime + Essence::SandGustDuration;
+                PushCaveSandTarget(monster.position,m_player,1.25f);
+                monster.attackPhase = 0;
+                monster.essenceCasting = monster.moving = false;
+                monster.route.clear();
+                monster.nextDirectCheck = monster.routeTimer = 0;
+                monster.hitTime = .25f;
                 ++affected;
             }
         for (auto &npc : m_caveExplorers)
             if (npc.hostile && npc.hp > 0 && inGust(npc.position))
             {
-                npc.essenceBlindedUntil = m_essenceTime + Essence::SandGustDuration;
+                PushCaveSandTarget(npc.position,m_player,.6f);
+                npc.attackPhase = 0;
+                npc.route.clear();
+                npc.routeAfter = 0;
+                npc.hitTime = .25f;
                 ++affected;
             }
         cueRadius = Essence::SandGustRange;
         cueShape = EssenceFx::Sand;
         cueImpact = affected > 0;
-        m_systemMessages.Push(L"[정수·액티브] 모래바람 · 시야 약화 " + std::to_wstring(affected) + L"명.",
+        m_systemMessages.Push(L"[정수·액티브] 모래바람 · 밀쳐낸 적 " + std::to_wstring(affected) + L"명.",
                               SystemMessageKind::Status);
         break;
     }
@@ -520,7 +804,8 @@ void PrototypeWorld::UpdateFieldEssence(float dt)
                 // The surrounding cave wall and authored boulders both count as rock cover.
                 bool rock = !m_caveLayout.Walkable(m_player.x, m_player.z, 1.5f);
                 if (!rock)
-                    for (const auto &landmark : m_caveLayout.Landmarks())
+                    for (const auto &landmark : m_caveLayout.LandmarksIn(
+                        {m_player.x-5.f,m_player.z-5.f},{m_player.x+5.f,m_player.z+5.f}))
                         if (landmark.kind == CrystalCaveLayout::LandmarkKind::Boulder &&
                             std::hypot(landmark.position.x - m_player.x, landmark.position.z - m_player.z) < landmark.radius + 1.25f)
                         { rock = true; break; }
@@ -601,6 +886,8 @@ void PrototypeWorld::OnEssenceKill()
 
 void PrototypeWorld::OnCaveMonsterDamaged(CaveMonster &monster)
 {
+    monster.essenceLastHit = m_essenceTime;
+    monster.essenceHiddenUntil = 0;
     if (monster.essenceBreaksOnDamage)
     {
         monster.essenceBreaksOnDamage = false;

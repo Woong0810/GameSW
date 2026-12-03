@@ -208,11 +208,11 @@ assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence\(|BeginExpediti
 assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(const ActorId portal : m_descentPortalActors\)\s*if \(portal\) m_sceneGraph.SetEnabled\(portal,false\)/);
 const layoutSource = read('SimpleGame/CrystalCaveLayout.cpp');
 const secondLayout = body(layoutSource,'void CrystalCaveLayout::GenerateSecondFloor(');
-assert.match(secondLayout,/m_config.version = 4;\s*m_config.cells = 513;\s*m_config.cellSize = 3.f;/);
+assert.match(secondLayout,/m_config.version = 5;\s*m_config.cells = 513;[^\n]*\s*m_config.cellSize = 3.f;/);
 assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);
-assert.match(secondLayout,/ValidateConnections\(routes\)/);
+assert.match(secondLayout,/std::all_of\(m_portals.begin\(\),m_portals.end\(\)[\s\S]*?Walkable\(portal.x,portal.z,1.25f\)/);
 const density = Function('p', 'Distance', body(layoutSource, 'float SecondFloorDensity(')
-    .replace(/(\d+\.\d*|\.\d+)f\b/g, '$1').replace(/std::(atan2|cos|sin|hypot)/g, 'Math.$1')
+    .replace(/(\d+\.\d*|\.\d+)f\b/g, '$1').replace(/std::(abs|atan2|cos|sin|hypot)/g, 'Math.$1')
     .replace(/const float/g, 'const').replace('float density', 'let density')
     .replace(/struct Ridge \{ [^}]+\};\s*/, '')
     .replace(/constexpr Ridge ridges\[\] = \{(.*)\};/, (_, list) =>
@@ -230,15 +230,24 @@ for (const z of [-55,0,55])
         assert.ok(surface(x,z) >= 3, `open east approach ${x}, ${z}`);
 for (const [x,z] of [[295,-122],[350,110],[446,-12]])
     assert.ok(surface(x,z) < 0, 'each ridge stays solid');
-for (const [x,z] of [[585,0],[-585,0],[0,585],[0,-585]])
-    assert.ok(surface(x,z) > 3, 'outer exploration area is spaced beyond the old boundary');
+for (const radius of [768, 960, 1536, 10_000, 30_000])
+    for (const [x,z] of [[radius,0],[-radius,0],[0,radius],[0,-radius],[radius,-radius],[-radius,radius]])
+        assert.ok(surface(x,z) > 3, 'walkable ground continues beyond the old map in every direction');
+assert.match(body(layoutSource, 'float CrystalCaveLayout::Density('),
+    /if \(m_config.secondFloor\)\s*return SecondFloorDensity\(Vertex\(x,z\)\);\s*if \(x < 0/);
 assert.match(body(read('SimpleGame/PrototypeScene.cpp'),'void PrototypeWorld::DrawBackdrop('),
     /CaveFloor::SecondFloor[\s\S]*?SecondFloorRegion[\s\S]*?BlendColor/);
-assert.match(secondLayout, /minimumSiteSpacing = 39.f;[\s\S]*?nearPortal\(p,45.f\)[\s\S]*?dx\*dx \+ dz\*dz < minimumSiteSpacing\*minimumSiteSpacing/);
+const stream = body(cave, 'void PrototypeWorld::UpdateSecondFloorPopulation(');
+assert.match(stream, /fieldCellSize = 64.f;\s*constexpr int activeCells = 2;/);
+assert.match(stream, /!wanted.count\(\*monster.fieldCell\)[\s\S]*?site.hp = monster.hp;[\s\S]*?site.generation = monster.generation;[\s\S]*?site.respawnMinute = monster.respawnMinute;/);
+assert.match(stream, /!clearSite\(point,45.f\)[\s\S]*?monster.fieldCell = key;[\s\S]*?monster.generation = site.generation;[\s\S]*?monster.respawnMinute = site.respawnMinute;/);
+const gridCell = Function('coordinate', 'origin', 'size',
+    body(cave,'int CaveCell(').replace('static_cast<int>(std::floor((coordinate-origin)/size))', 'Math.floor((coordinate-origin)/size)'));
+for (const [coordinate,index] of [[-816.01,-2],[-816,-1],[-768.01,-1],[-768,0],[768,32],[3072,80]])
+    assert.equal(gridCell(coordinate,-768,48),index);
 assert.match(body(layoutSource, 'CrystalCaveLayout::MonsterPopulation('),
     /if \(m_config.secondFloor\)\s*return population;[\s\S]*?monster != Monster::Goblin \|\| population\[i\].id % 3 != 0/);
-assert.match(body(cave, 'PrototypeWorld::MakeCaveMonsters('),
-    /visual != LabyrinthMonster::deathfiend\)\s*continue;[\s\S]*?member < 2[\s\S]*?layout.ClearWalk\(spawn.position,p\)[\s\S]*?Monster::Ghoul,9,spawn.groupId/);
+assert.doesNotMatch(body(cave, 'PrototypeWorld::MakeCaveMonsters('), /deathfiend|Monster::Ghoul/);
 const caveMap = body(cave, 'void PrototypeWorld::DrawCaveMap(');
 assert.match(caveMap, /SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
 const portalMarkers = caveMap.slice(caveMap.indexOf('const bool descentOpen'), caveMap.indexOf('const Point center'));

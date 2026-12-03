@@ -257,13 +257,14 @@ void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKil
 {
     if (monster.hp!=0 || monster.respawnMinute>=0) return;
     monster.respawnMinute=m_gameMinutes+CavePopulation::RespawnMinutes;
+    monster.attackPhase=0;
+    StartCaveDeathDust(monster);
+    if (monster.summonedBy) return;
     if (playerKill)
     {
         m_worldHistory.MonsterDefeated(monster.spawn.id,monster.generation);
         OnEssenceKill();
     }
-    monster.attackPhase=0;
-    StartCaveDeathDust(monster);
     DropCaveMagicStone(monster, collector);
     DropCaveEssence(monster);
     const size_t victim=static_cast<size_t>(&monster-m_caveMonsters.data());
@@ -413,7 +414,7 @@ void PrototypeWorld::UpdateCaveRespawns()
     {
         const size_t index=m_caveRespawnCursor++%m_caveMonsters.size();
         auto &old=m_caveMonsters[index];
-        if (old.hp>0 || old.respawnMinute<0 || m_gameMinutes<old.respawnMinute) continue;
+        if (old.summonedBy || old.hp>0 || old.respawnMinute<0 || m_gameMinutes<old.respawnMinute) continue;
         const V home{old.spawn.position.x,.04f,old.spawn.position.z};
         const bool dust=old.deathDustToken && m_caveDeathDust[old.deathDustSlot].token==old.deathDustToken &&
             m_caveDeathDust[old.deathDustSlot].remaining>0;
@@ -430,6 +431,7 @@ void PrototypeWorld::UpdateCaveRespawns()
         CaveMonster fresh;
         fresh.actor=old.actor; fresh.spawn=old.spawn; fresh.generation=old.generation+1;
         fresh.visual=old.visual;
+        fresh.fieldCell=old.fieldCell;
         fresh.sleepRaider=old.sleepRaider; fresh.sleepTrap=old.sleepTrap;
         fresh.groupBegin=old.groupBegin; fresh.groupEnd=old.groupEnd;
         fresh.position=home; fresh.stats=old.stats; fresh.hp=fresh.stats.MaxHp();

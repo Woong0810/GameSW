@@ -10,7 +10,7 @@
 | 미궁 몬스터 4종, 무기·방패 7종 | 게임 코드 연결 완료. | [전투 모델 v001](#미궁-몬스터와-무기-모델-v001) · 제작 커밋 `0fe3709d`, [카탈로그](combat_lowpoly/v001/catalog.json), `monsters/*.glb`, `weapons/*.glb` |
 | 5·7구역 추가 구조물·소품, NPC 장비 조합, 1층 수정동굴 구조물·표면·드롭 | 게임 코드 연결 완료 (`8c28b569`). | [추가 애셋 v001](#라프도니아-57구역과-수정동굴-애셋), [카탈로그와 조합](remaining_lowpoly/v001/catalog.json) |
 | 1·2층 미궁 바닥, 권역 지형·소품, 몬스터·교체 장비 | 바닥 텍스처, 환경, 2층 몬스터 외형·동작, 장착 장비와 벤시 효과음 연결. | [미궁 애셋 v001](#미궁-12층-로우폴리-애셋), [텍스처·모델·동작 카탈로그](labyrinth_lowpoly/v001/catalog.json) |
-| 플레이어 고블린 정수 덫 | 별도 모델 제작 완료, 게임 미적용. | [플레이어 고블린 정수 덫](#플레이어-고블린-정수-덫) |
+| 플레이어 고블린 정수 덫 | 설치·발동 자세를 런타임 팩에 적용. | [플레이어 고블린 정수 덫](#플레이어-고블린-정수-덫) |
 
 각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
 
@@ -72,7 +72,7 @@
 - [플레이어용 GLB](essence_trap/v001/player_goblin_essence_trap.glb) · [Blender 원본](essence_trap/v001/essence_trap.blend) · [파츠·피벗 카탈로그](essence_trap/v001/catalog.json) · [기존 덫과 소환·설치·발동 자세 비교](essence_trap/v001/previews/essence_trap_comparison.png)
 - GLB의 기본 자세는 설치 완료 상태다. 바닥판은 기존 덫과 같은 0.90 × 0.75m이고, 접지면 중앙이 원점이다. 마법진은 바닥판 밖으로 조금 뻗는 시각 효과다. GLB는 +Y 위, +Z 정면이다.
 - `pivot_left`와 `pivot_right` 아래에 턱·이빨·턱의 발광선이 각각 함께 달려 있다. 발동 자세는 두 부모 노드를 GLB +Z축 기준 +66°·−66° 돌린다. 소환과 발동의 키 포즈는 Blender 검토 장면에 있다. GLB에는 설치 자세의 메시와 피벗을 담았다.
-- 적용 지점은 [정수 효과 렌더 `BuildCaveEssences`](../../SimpleGame/PrototypeEssence.cpp)의 `m_essenceTrap` 위치다. 현 스킬은 덫을 발동 즉시 소모하므로 발동 장면을 쓰려면 적용 단계에서 별도 시각 효과로 재생한다. 마법진 크기와 별개로 판정은 [`Essence::TrapRadius`](../../SimpleGame/Essence.h)를 따른다.
+- [정수 효과 렌더 `BuildCaveEssences`](../../SimpleGame/PrototypeEssence.cpp)가 설치 위치에 모델을 표시한다. 발동 시 덫 판정을 즉시 소모하고 닫힌 턱 자세를 0.48초 동안 따로 표시한다. 판정 반경은 [`Essence::TrapRadius`](../../SimpleGame/Essence.h)를 따른다.
 
 ## 라프도니아 5·7구역과 수정동굴 애셋
 
@@ -285,7 +285,7 @@ GLB의 실측 경계, 메시·노드 이름과 피벗, 원본 참조, 성벽과 
 
 ### 라프도니아·수정동굴 추가 v001
 
-- [제작본](#라프도니아-57구역과-수정동굴-애셋)의 GLB 54개를 [변환 도구](../../Tools/Blender/prepare_remaining_models.py)로 처리한다. 물체는 48개 메시로 굽고, 덫 발동 자세를 같은 GLB의 턱 피벗으로 구워 1개 더 만든다. 반복 표면 6개는 원본 메시에서 색상 팔레트를 추출해 기존 도시·동굴 지형에 적용한다.
+- [도시·수정동굴 제작본](#라프도니아-57구역과-수정동굴-애셋)과 플레이어 정수 덫을 [변환 도구](../../Tools/Blender/prepare_remaining_models.py)로 처리한다. GLB 55개에서 런타임 메시 51개와 반복 표면 팔레트 6개를 만든다. 고블린 덫과 플레이어 정수 덫은 각각 설치 자세와 발동 자세를 굽는다.
 - [런타임 매니페스트](../../SimpleGame/Assets/Remaining/v001/manifest.json)에 소스와 팩 해시, 모델 키, 변환 방식이 있다. `python Tools/Blender/prepare_remaining_models.py --check`로 다시 대조한다. 빌드가 실행 파일 옆 `Assets/Remaining/v001/geometry.pack`에 팩을 복사하고, 로더가 읽으면 콘솔에 `[REMAINING] Loaded v001 geometry, 49 shared source meshes.`가 표시된다.
 - 7구역 차원광장·외곽 성벽과 마탑 앞, 두 구역의 신전·승강장 및 시장·공방·길드의 소품을 기존 위치에서 볼 수 있다. 차원광장 경비병은 v003 경비 복장과 전투 v001 창을 쓰고, 미궁 탐험가 메이스도 전투 v001을 재사용한다. 수정동굴에서는 기념비, 수정 군집, 웅덩이, 2층 포털, 고블린 덫, 마석·정수를 확인한다.
 - 성벽·마차·시장 가판대의 불투명 모델은 공용 GPU 메시로 묶는다. 포털과 정수의 반투명 파츠는 기존 깊이 정렬 경로를 사용한다. 천막 천, 말과 바퀴는 현재 배치의 고정 자세다. 웅덩이는 기존 시드의 불규칙한 물가에 맞춰 변형한다.

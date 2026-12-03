@@ -151,7 +151,9 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
     using Kind = PlayerAilments::Kind;
     using Stat = PlayerStatus::Stat;
     const auto type = monster.spawn.monster;
-    if (m_cavePlayerHp <= 0 || (type != CrystalCaveLayout::Monster::Goblin && type != CrystalCaveLayout::Monster::BladeWolf))
+    const auto power = Essence::MonsterKind(type,monster.visual);
+    const bool claw = power == Essence::Kind::Ghoul || power == Essence::Kind::SaberTiger;
+    if (m_cavePlayerHp <= 0 || (!claw && type != CrystalCaveLayout::Monster::Goblin && type != CrystalCaveLayout::Monster::BladeWolf))
         return;
     const PlayerAilments::Resistance resistance{m_playerStats.Value(Stat::PhysicalResistance),
         m_playerStats.Value(Stat::NaturalRecovery), m_playerStats.Value(Stat::PoisonResistance)};
@@ -162,7 +164,10 @@ void PrototypeWorld::ApplyPlayerAilments(const CaveMonster &monster)
         if (kind == Kind::ParalyticPoison && type != CrystalCaveLayout::Monster::Goblin) continue;
         const bool wasActive = m_inventory.Ailments().Active(kind);
         const bool sand = kind == Kind::ParalyticPoison && HasEssence(Essence::Kind::Sandman);
-        const bool applied = m_inventory.InflictAilment(kind, resistance, roll(random), sand ? .8f : 1.f);
+        float chanceRoll = roll(random);
+        if (kind == Kind::Bleeding && claw)
+            chanceRoll = monster.essenceCasting ? 0.f : chanceRoll * (100.f * PlayerAilments::BaseChance / Essence::BleedChance);
+        const bool applied = m_inventory.InflictAilment(kind, resistance, chanceRoll, sand ? .8f : 1.f);
         if (applied && sand && !wasActive)
             m_systemMessages.Push(L"[정수·패시브] 모래의 몸 · 이동 둔화 지속시간 20% 감소.");
         if (applied && !wasActive)

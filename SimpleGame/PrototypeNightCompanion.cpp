@@ -137,8 +137,10 @@ bool PrototypeWorld::SleepThreatAt(V position) const
     }
     for (const auto &monster:m_caveMonsters)
     {
-        if (monster.hp<=0 || Separation(monster.position.x,monster.position.z,position.x,position.z)>50.f) continue;
-        if (CaveInVision(monster,position) && CaveCombatSight(monster.position, position)) return true;
+        const bool playerTarget = position.x == m_player.x && position.z == m_player.z;
+        if (monster.hp<=0 || (playerTarget && ArcherHiddenFrom(monster)) ||
+            Separation(monster.position.x,monster.position.z,position.x,position.z)>50.f) continue;
+        if (CaveInVision(monster,position,playerTarget) && CaveCombatSight(monster.position, position)) return true;
         using State=CaveMonster::State;
         if (monster.memory>0 && (monster.state==State::Chase || monster.state==State::Stalk ||
             monster.state==State::Scent || monster.state==State::Alert || monster.attackPhase) &&
@@ -157,7 +159,8 @@ bool PrototypeWorld::NightDanger()
     for (const auto &monster:m_caveMonsters)
     {
         if (monster.hp<=0) continue;
-        const float a=Separation(monster.position.x,monster.position.z,m_player.x,m_player.z);
+        const float a=ArcherHiddenFrom(monster) ? 1.e9f :
+            Separation(monster.position.x,monster.position.z,m_player.x,m_player.z);
         const float b=npc ? Separation(monster.position.x,monster.position.z,npc->position.x,npc->position.z) : 1.e9f;
         if ((a<12.f || b<12.f) && m_caveLayout.ClearSight(
             {monster.position.x,monster.position.z},a<b ? CrystalCaveLayout::Point{m_player.x,m_player.z} :
@@ -787,8 +790,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 const float dx=m_player.x-npc.position.x,dz=m_player.z-npc.position.z;
                 const float distance=std::hypot(dx,dz);
                 const float forward=-std::sin(npc.profile.yaw)*dx+std::cos(npc.profile.yaw)*dz;
-                const float sight = EssenceSightScale(true) *
-                    (npc.essenceBlindedUntil > m_essenceTime ? Essence::SandGustSightScale : 1.f);
+                const float sight = EssenceSightScale(true);
                 if (distance<20.f * sight && (distance<3.f || forward>distance*.25f) &&
                     CaveCombatSight(npc.position, m_player))
                 { npc.lastSeenPlayer=m_player; npc.chaseMemory=6.f; }
@@ -888,7 +890,9 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                         else if (prey<m_caveMonsters.size())
                         {
                             auto &monster=m_caveMonsters[prey];
-                            monster.hp=(std::max)(0,monster.hp-CombatStats::PhysicalDamage(npc.stats,monster.stats));
+                            const int damage = MitigateCaveMonsterDamage(monster,CombatStats::PhysicalDamage(npc.stats,monster.stats),
+                                                                        npc.position,true);
+                            monster.hp=(std::max)(0,monster.hp-damage);
                             OnCaveMonsterDamaged(monster);
                             if (HasEssence(Essence::Kind::GiantBladeWolf) &&
                                 Essence::RollPercent(static_cast<uint64_t>(monster.spawn.id) ^ npc.profile.identity ^
