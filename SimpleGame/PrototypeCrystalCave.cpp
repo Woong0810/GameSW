@@ -248,8 +248,8 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
 {
     constexpr float fieldCellSize = 64.f;
     constexpr int activeCells = 2;
-    const auto cell = [](float coordinate) { return static_cast<int>(std::floor(coordinate / fieldCellSize)); };
-    const int centerX = cell(m_player.x), centerZ = cell(m_player.z);
+    const int centerX = CaveCell(m_player.x,0.f,fieldCellSize);
+    const int centerZ = CaveCell(m_player.z,0.f,fieldCellSize);
     const uint64_t center = TrapCell(centerX,centerZ);
     if (m_fieldPopulationCenter == center) return;
     m_fieldPopulationCenter = center;
@@ -304,7 +304,9 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
     {
         if (trap.fieldCell) continue;
         trap.owner = remapIndex(trap.owner);
-        if (trap.owner != missing && wanted.count(TrapCell(cell(trap.position.x),cell(trap.position.z))))
+        const int x = CaveCell(trap.position.x,0.f,fieldCellSize);
+        const int z = CaveCell(trap.position.z,0.f,fieldCellSize);
+        if (trap.owner != missing && wanted.count(TrapCell(x,z)))
             m_caveMonsters[trap.owner].sleepTrap = RegisterCaveTrap(trap);
     }
     for (int z = centerZ-activeCells; z <= centerZ+activeCells; ++z)

@@ -239,12 +239,18 @@ assert.match(body(read('SimpleGame/PrototypeScene.cpp'),'void PrototypeWorld::Dr
     /CaveFloor::SecondFloor[\s\S]*?SecondFloorRegion[\s\S]*?BlendColor/);
 const stream = body(cave, 'void PrototypeWorld::UpdateSecondFloorPopulation(');
 assert.match(stream, /fieldCellSize = 64.f;\s*constexpr int activeCells = 2;/);
+assert.ok(stream.includes('CaveCell(m_player.x,0.f,fieldCellSize)') &&
+          stream.includes('CaveCell(m_player.z,0.f,fieldCellSize)') &&
+          stream.includes('CaveCell(trap.position.x,0.f,fieldCellSize)') &&
+          stream.includes('CaveCell(trap.position.z,0.f,fieldCellSize)'));
 assert.match(stream, /!wanted.count\(\*monster.fieldCell\)[\s\S]*?site.hp = monster.hp;[\s\S]*?site.generation = monster.generation;[\s\S]*?site.respawnMinute = monster.respawnMinute;/);
 assert.match(stream, /!clearSite\(point,45.f\)[\s\S]*?monster.fieldCell = key;[\s\S]*?monster.generation = site.generation;[\s\S]*?monster.respawnMinute = site.respawnMinute;/);
 const gridCell = Function('coordinate', 'origin', 'size',
     body(cave,'int CaveCell(').replace('static_cast<int>(std::floor((coordinate-origin)/size))', 'Math.floor((coordinate-origin)/size)'));
 for (const [coordinate,index] of [[-816.01,-2],[-816,-1],[-768.01,-1],[-768,0],[768,32],[3072,80]])
     assert.equal(gridCell(coordinate,-768,48),index);
+for (const [coordinate,index] of [[-64.01,-2],[-64,-1],[-.01,-1],[0,0],[63.99,0],[64,1]])
+    assert.equal(gridCell(coordinate,0,64),index);
 assert.match(body(layoutSource, 'CrystalCaveLayout::MonsterPopulation('),
     /if \(m_config.secondFloor\)\s*return population;[\s\S]*?monster != Monster::Goblin \|\| population\[i\].id % 3 != 0/);
 assert.doesNotMatch(body(cave, 'PrototypeWorld::MakeCaveMonsters('), /deathfiend|Monster::Ghoul/);
