@@ -602,6 +602,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     const float speed = m_observing ? 65 * dt * (fast ? 2.5f : 1.f) / m_zoom :
         walkSpeed * m_playerSpeedMultiplier * movementDt * attackSpeed *
             (m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f);
+    m_companionMoveBudget = m_crystalCave && !m_observing ? speed : 0.f;
     const float length = std::hypot(horizontal, vertical);
     m_moving = false;
     bool staminaMoving = false;
@@ -653,6 +654,8 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             if (ExpeditionFailed())
                 return;
             const float distance = std::hypot(m_player.x - before.x, m_player.z - before.z);
+            if (m_crystalCave && !canDash && distance > .001f)
+                m_companionMoveBudget = distance;
             if (canDash && m_essenceDashRemaining > 0)
                 m_essenceDashRemaining = distance + .001f < dashStep ? 0.f : m_essenceDashRemaining - dashStep;
             staminaMoving = distance > 1.e-6f;
@@ -987,6 +990,15 @@ void PrototypeWorld::MovePlayer(float dx, float dz, bool slide)
         if (!Ground(next.x, next.z, next.y) || std::abs(next.y - m_player.y) > 1.6f || !CanStand(next))
             return false;
 
+        if (m_crystalCave)
+        {
+            if (!m_caveFollowCount)
+                m_caveFollowTrail[m_caveFollowCount++] = m_player;
+            const auto last = m_caveFollowTrail[(m_caveFollowCount - 1) % m_caveFollowTrail.size()];
+            const float trailDx = next.x - last.x, trailDz = next.z - last.z;
+            if (trailDx*trailDx + trailDz*trailDz >= .64f)
+                m_caveFollowTrail[m_caveFollowCount++ % m_caveFollowTrail.size()] = next;
+        }
         m_player = next;
         return true;
     };

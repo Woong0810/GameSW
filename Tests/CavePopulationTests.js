@@ -208,7 +208,7 @@ assert.doesNotMatch(floorChange, /RefillSatiety|ResetCaveEssence\(|BeginExpediti
 assert.match(body(cave, 'void PrototypeWorld::UpdateCaveFloorClosure('), /for \(const ActorId portal : m_descentPortalActors\)\s*if \(portal\) m_sceneGraph.SetEnabled\(portal,false\)/);
 const layoutSource = read('SimpleGame/CrystalCaveLayout.cpp');
 const secondLayout = body(layoutSource,'void CrystalCaveLayout::GenerateSecondFloor(');
-assert.match(secondLayout,/m_config.version = 3;/);
+assert.match(secondLayout,/m_config.version = 4;\s*m_config.cells = 513;\s*m_config.cellSize = 3.f;/);
 assert.match(secondLayout,/m_portals = \{\{\{0,-381\},\{381,0\},\{0,381\},\{-381,0\}\}\}/);
 assert.match(secondLayout,/ValidateConnections\(routes\)/);
 const density = Function('p', 'Distance', body(layoutSource, 'float SecondFloorDensity(')
@@ -230,6 +230,10 @@ for (const z of [-55,0,55])
         assert.ok(surface(x,z) >= 3, `open east approach ${x}, ${z}`);
 for (const [x,z] of [[295,-122],[350,110],[446,-12]])
     assert.ok(surface(x,z) < 0, 'each ridge stays solid');
+for (const [x,z] of [[585,0],[-585,0],[0,585],[0,-585]])
+    assert.ok(surface(x,z) > 3, 'outer exploration area is spaced beyond the old boundary');
+assert.match(body(read('SimpleGame/PrototypeScene.cpp'),'void PrototypeWorld::DrawBackdrop('),
+    /CaveFloor::SecondFloor[\s\S]*?SecondFloorRegion[\s\S]*?BlendColor/);
 assert.match(secondLayout, /minimumSiteSpacing = 39.f;[\s\S]*?nearPortal\(p,45.f\)[\s\S]*?dx\*dx \+ dz\*dz < minimumSiteSpacing\*minimumSiteSpacing/);
 assert.match(body(layoutSource, 'CrystalCaveLayout::MonsterPopulation('),
     /if \(m_config.secondFloor\)\s*return population;[\s\S]*?monster != Monster::Goblin \|\| population\[i\].id % 3 != 0/);

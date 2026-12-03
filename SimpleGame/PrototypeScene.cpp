@@ -81,7 +81,20 @@ void PrototypeWorld::DrawBackdrop(Color zenith, Color horizon)
 
     if (m_crystalCave)
     {
-        m_renderer.Rect(0, 0, w, h, {.003f, .005f, .009f, 1});
+        if (m_caveFloor == CaveFloor::SecondFloor)
+        {
+            constexpr Color mist[] = {{.14f,.21f,.22f,1},{.21f,.17f,.15f,1},
+                                      {.19f,.16f,.24f,1},{.34f,.24f,.15f,1}};
+            const auto region = CrystalCaveLayout::SecondFloorRegion({m_cameraX,m_cameraZ});
+            const auto color = mist[static_cast<size_t>(region)];
+            for (int i = 0; i < 12; ++i)
+            {
+                const float band = static_cast<float>(i);
+                m_renderer.Rect(0, h*band/12.f, w, h/12.f + 1, BlendColor(color,{.07f,.085f,.10f,1},band/18.f));
+            }
+        }
+        else
+            m_renderer.Rect(0, 0, w, h, {.003f, .005f, .009f, 1});
         return;
     }
 

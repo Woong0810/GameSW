@@ -16,7 +16,8 @@ float Distance(CrystalCaveLayout::Point a, CrystalCaveLayout::Point b)
 float SecondFloorDensity(CrystalCaveLayout::Point p)
 {
     const float angle = std::atan2(p.z, p.x), distance = Distance(p, {});
-    float density = 511.f + 22.f * std::cos(3.f * angle) + 14.f * std::sin(7.f * angle) - distance;
+    float density = 680.f + 28.f * std::cos(3.f * angle) + 21.f * std::sin(7.f * angle) +
+        9.f * std::sin(17.f * angle) - distance;
     // Detached ridges leave open ground on both sides. Trails only mark the surface.
     if (p.x > 226.f)
     {
@@ -386,8 +387,8 @@ void CrystalCaveLayout::GenerateSecondFloor()
 {
     m_config = {};
     m_config.seed = 270103;
-    m_config.version = 3;
-    m_config.cells = 385;
+    m_config.version = 4;
+    m_config.cells = 513;
     m_config.cellSize = 3.f;
     m_config.secondFloor = true;
     const int cells = m_config.cells;
@@ -415,8 +416,8 @@ void CrystalCaveLayout::GenerateSecondFloor()
         });
     };
     Random rng{m_config.seed};
-    for (int z = -510; z <= 510; z += 21)
-        for (int x = -510; x <= 510; x += 21)
+    for (int z = -720; z <= 720; z += 21)
+        for (int x = -720; x <= 720; x += 21)
         {
             const Point p{static_cast<float>(x)+rng.Range(-8,8),static_cast<float>(z)+rng.Range(-8,8)};
             if (nearPortal(p,26.f) || SecondFloorTrailDistance(p)<7.f || Sample(p.x,p.z)<6.f) continue;
@@ -453,14 +454,15 @@ void CrystalCaveLayout::GenerateSecondFloor()
     routes.push_back({0,12});
     // Sample a staggered grid with jitter and reject near neighbors. IDs
     // cycle each region's species independently and remain stable on respawn.
-    constexpr int siteStep = 52;
+    constexpr int siteStep = 64;
+    constexpr int siteStart = -700;
     constexpr float minimumSiteSpacing = 39.f;
     std::array<uint32_t,4> regionSites{};
     Random spawnRandom{m_config.seed ^ 0x7566fbafu};
-    for (int z = -490; z <= 490; z += siteStep)
-        for (int x = -490; x <= 490; x += siteStep)
+    for (int z = siteStart; z <= -siteStart; z += siteStep)
+        for (int x = siteStart; x <= -siteStart; x += siteStep)
         {
-            const float stagger = ((z + 490) / siteStep) % 2 ? siteStep * .5f : 0.f;
+            const float stagger = ((z - siteStart) / siteStep) % 2 ? siteStep * .5f : 0.f;
             const Point p{static_cast<float>(x) + stagger + spawnRandom.Range(-17.f,17.f),
                           static_cast<float>(z) + spawnRandom.Range(-17.f,17.f)};
             if (nearPortal(p,45.f) || Distance(p,{})<24.f || !Walkable(p.x,p.z,3.f)) continue;

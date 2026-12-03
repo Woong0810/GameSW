@@ -282,13 +282,41 @@ void PrototypeWorld::AdvanceNightTime(double minutes)
         npc->returning=!npc->guildPartySlot; npc->goal=npc->home;
     }
 }
+PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(float gap) const
+{
+    V from = m_player;
+    const size_t count = (std::min)(m_caveFollowCount, m_caveFollowTrail.size());
+    for (size_t i = 0; i < count; ++i)
+    {
+        const V point = m_caveFollowTrail[(m_caveFollowCount - 1 - i) % m_caveFollowTrail.size()];
+        const float length = Separation(from.x,from.z,point.x,point.z);
+        if (length > 6.f) break; // Discard a trail separated by a relocation.
+        if (length >= gap)
+        {
+            const float t = gap / length;
+            return {from.x + (point.x-from.x)*t,.04f,from.z + (point.z-from.z)*t};
+        }
+        gap -= length;
+        from = point;
+    }
+    return m_player;
+}
+
 bool PrototypeWorld::MoveNightActor(V &position,V target,float distance,std::vector<CrystalCaveLayout::Point> &route,
-                                  size_t &waypoint,float &after,float dt,float stop,float searchInterval)
+                                  size_t &waypoint,float &after,float dt,float stop,float searchInterval,
+                                  bool followMovingTarget)
 {
     after-=dt;
     const auto p=CrystalCaveLayout::Point{position.x,position.z};
-    if (Separation(position.x,position.z,target.x,target.z)<=stop) return false;
-    if (after<=0)
+    const float targetDistance = Separation(position.x,position.z,target.x,target.z);
+    if (targetDistance<=stop) return false;
+    if (followMovingTarget && targetDistance < 16.f && m_caveLayout.ClearWalk(p,{target.x,target.z},.6f))
+    {
+        after = .5f;
+        route.assign(1,{target.x,target.z});
+        waypoint = 0;
+    }
+    else if (after<=0)
     {
         if (m_caveLayout.ClearWalk(p,{target.x,target.z},.6f))
         {
@@ -747,6 +775,8 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         size_t prey=static_cast<size_t>(-1);
         uint64_t preyNpc=0;
         bool seesPlayer=false, pursuing=false;
+        const bool resting = nightPartner && m_night.rest && m_night.phase!=NightCompanion::Phase::Threat;
+        const float followGap = guildMember ? 2.f + 1.65f * static_cast<float>(npc.guildPartySlot - 1) : 2.f;
         if (npc.hostile)
         {
             npc.chaseMemory=(std::max)(0.f,npc.chaseMemory-dt);
@@ -757,7 +787,9 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 const float dx=m_player.x-npc.position.x,dz=m_player.z-npc.position.z;
                 const float distance=std::hypot(dx,dz);
                 const float forward=-std::sin(npc.profile.yaw)*dx+std::cos(npc.profile.yaw)*dz;
-                if (distance<20.f * EssenceSightScale(true) && (distance<3.f || forward>distance*.25f) &&
+                const float sight = EssenceSightScale(true) *
+                    (npc.essenceBlindedUntil > m_essenceTime ? Essence::SandGustSightScale : 1.f);
+                if (distance<20.f * sight && (distance<3.f || forward>distance*.25f) &&
                     CaveCombatSight(npc.position, m_player))
                 { npc.lastSeenPlayer=m_player; npc.chaseMemory=6.f; }
             }
@@ -776,13 +808,9 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         else if (npc.returning) target=npc.goal;
         else
         {
-            const float back = guildMember ? (npc.guildPartySlot <= 2 ? 2.4f : 4.f) : 2.f;
-            const float side = guildMember ? (npc.guildPartySlot % 2 ? -1.15f : 1.15f) : 0.f;
-            target=nightPartner && m_night.rest && m_night.phase!=NightCompanion::Phase::Threat ? m_nightNpcBed :
-                V{m_player.x-std::cos(m_facing)*back+std::sin(m_facing)*side,.04f,
-                  m_player.z+std::sin(m_facing)*back+std::cos(m_facing)*side};
-            if (guildMember && !m_caveLayout.Walkable(target.x,target.z,.6f)) target=m_player;
-            if (nightPartner ? m_nightThreat : guildMember && m_caveProtection<=0)
+            target = resting ? m_nightNpcBed : CaveFollowerTarget(followGap);
+            if (!resting && !m_caveLayout.Walkable(target.x,target.z,.6f)) target=m_player;
+            if (m_caveProtection<=0 && (m_nightThreat || (!m_night.rest && (nightPartner || guildMember))))
             {
                 npc.senseAfter-=dt;
                 if (npc.senseAfter<=0)
@@ -794,6 +822,8 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                     {
                         const auto &monster=m_caveMonsters[i];
                         if (monster.hp<=0 || !monster.active) continue;
+                        if (!m_nightThreat && m_playerAttackTime <= 0 && monster.attackPhase == 0 &&
+                            monster.state != CaveMonster::State::Chase) continue;
                         const float d=Separation(monster.position.x,monster.position.z,npc.position.x,npc.position.z);
                         if (d<best &&
                             Separation(monster.position.x,monster.position.z,m_player.x,m_player.z)<10.f &&
@@ -804,6 +834,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                     {
                         const float d=Separation(enemy.position.x,enemy.position.z,npc.position.x,npc.position.z);
                         if (enemy.hp>0 && enemy.hostile && d<best &&
+                            (m_nightThreat || m_playerAttackTime>0 || enemy.chaseMemory>0 || enemy.attackPhase>0) &&
                             (nightPartner || Separation(enemy.position.x,enemy.position.z,m_player.x,m_player.z)<10.f) && m_caveLayout.ClearSight(
                             {npc.position.x,npc.position.z},{enemy.position.x,enemy.position.z}))
                         { best=d; npc.preyNpc=enemy.profile.identity; npc.preyTarget=static_cast<size_t>(-1); }
@@ -880,11 +911,19 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
           npc.profile.yaw=std::atan2(npc.position.x-target.x,target.z-npc.position.z); continue; }
         const V before=npc.position;
         const float speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f);
-        const float followStop = guildMember && target.x==m_player.x && target.z==m_player.z
-            ? 1.7f+.25f*static_cast<float>(npc.guildPartySlot) : .4f;
+        const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;
+        if (npc.followingPlayer != following)
+        {
+            npc.followingPlayer = following;
+            npc.route.clear();
+            npc.waypoint = 0;
+            npc.routeAfter = 0;
+        }
+        const float moveBudget = following ? m_companionMoveBudget : speed*dt*m_caveMovementScale;
+        const float followStop = following && target.x==m_player.x && target.z==m_player.z ? followGap : .25f;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
-            npc.profile.moving=MoveNightActor(npc.position,target,speed*dt*m_caveMovementScale,npc.route,npc.waypoint,
-                npc.routeAfter,dt,combat ? 1.3f : followStop,guildMember && !nightPartner ? 2.5f : .5f);
+            npc.profile.moving=MoveNightActor(npc.position,target,moveBudget,npc.route,npc.waypoint,
+                npc.routeAfter,dt,combat ? 1.3f : following ? followStop : .4f,.5f,following);
         if (npc.profile.moving)
         { npc.profile.yaw=std::atan2(before.x-npc.position.x,npc.position.z-before.z);
           npc.profile.stride+=Separation(before.x,before.z,npc.position.x,npc.position.z)*5.f; }

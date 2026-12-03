@@ -384,6 +384,7 @@ private:
         bool lootDropped = false;
         float essencePoison = 0, essenceBleedTick = 0;
         float essenceDisabledUntil = 0, essenceSilencedUntil = 0, essenceTauntedUntil = 0, essenceRevealedUntil = 0;
+        float essenceBlindedUntil = 0;
         bool essenceBreaksOnDamage = false, essenceCasting = false, essenceDecoyTarget = false;
         float nextMonsterAbility = 0;
         int essenceBleedTicks = 0;
@@ -560,12 +561,14 @@ private:
         size_t preyTarget = static_cast<size_t>(-1);
         uint64_t preyNpc = 0, attackNpc = 0;
         float senseAfter = 0;
+        bool followingPlayer = false;
         V lastSeenPlayer{};
         float chaseMemory = 0;
         uint64_t corpseTarget = 0;
         float corpseSearchAfter = 0;
         uint64_t lastPlayerAttack = 0;
         float essencePoison = 0, essenceDisabledUntil = 0;
+        float essenceBlindedUntil = 0;
         bool essenceBreaksOnDamage = false;
         int essenceBleedTicks = 0;
         float essenceBleedTick = 0;
@@ -632,12 +635,17 @@ private:
     bool NightDanger();
     bool SleepThreatAt(V position) const;
     float m_caveMovementScale = 1.f;
+    float m_companionMoveBudget = 0;
+    std::array<V,32> m_caveFollowTrail{};
+    size_t m_caveFollowCount = 0;
+    V CaveFollowerTarget(float gap) const;
     void PrepareNightFrame(float dt, bool input);
     double NightMinutes(float dt) const;
     void AdvanceNightTime(double minutes);
     void UpdateNightCompanion(float dt);
     bool MoveNightActor(V &position, V target, float distance, std::vector<CrystalCaveLayout::Point> &route,
-                        size_t &waypoint, float &after, float dt, float stop = .4f, float searchInterval = .5f);
+                        size_t &waypoint, float &after, float dt, float stop = .4f, float searchInterval = .5f,
+                        bool followMovingTarget = false);
     bool ThinkNightTarget(CaveMonster &monster, float dt, int &routeBudget);
     bool NightCommand(int command);
     bool NightDialogueKey(unsigned char key);
@@ -711,12 +719,22 @@ private:
     float m_essenceStealthNoticeAt = 0;
     std::optional<V> m_essenceTrap;
     V m_essenceDashDirection{};
+    enum class EssenceFx { Ring, Slash, Wave, Sand };
+    struct EssenceCue
+    {
+        V position{};
+        float start = 0, radius = 0, heading = 0;
+        EssenceFx shape = EssenceFx::Ring;
+        bool impact = false;
+    };
     struct CaveEssenceEffects
     {
         float activeUntil = 0, stationarySince = -1, lastHurt = 0, healing = 0, nextScent = 0;
         float straightRun = 0, feedbackUntil = 0, shotCooldown = 0, shotUntil = 0;
         V shotStart{}, shotEnd{};
-        V runDirection{}, decoy{}, wallA{}, wallB{};
+        V runDirection{}, decoy{};
+        std::array<EssenceCue,8> cues{};
+        size_t cueCursor = 0;
         bool runCharged = false, braced = false;
         uint32_t comboId = 0, comboGeneration = 0;
         int comboHits = 0;
@@ -740,6 +758,8 @@ private:
     void ApplyEssenceStats();
     bool HasEssence(Essence::Kind kind) const;
     void ResetCaveEssenceEffects();
+    void ShowEssenceEffect(V position, float radius, EssenceFx shape = EssenceFx::Ring, bool impact = false);
+    void BuildEssenceCues();
     void UseFieldEssenceSkill(V forward);
     bool CaveCombatSight(V from, V to) const;
     bool ArcherStealthActive() const;

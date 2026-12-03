@@ -236,12 +236,14 @@ void PrototypeWorld::UseEssenceSkill()
         }
         m_essenceTrap = position;
         m_essenceReadyAt = m_essenceTime + Essence::TrapCooldown;
+        ShowEssenceEffect(position,1.15f);
         m_systemMessages.Push(L"[정수·액티브] 마비독 덫 설치.", SystemMessageKind::Status);
         break;
     }
     case Kind::Gnome:
         m_essenceCamouflaged = true;
         m_camouflageStarted = m_essenceTime;
+        ShowEssenceEffect(m_player,Essence::CamouflageRadius,EssenceFx::Wave);
         m_systemMessages.Push(L"[정수·액티브] 일체화 발동 · 움직이거나 공격하면 해제됩니다.", SystemMessageKind::Status);
         break;
     case Kind::Ghoul:
@@ -274,6 +276,7 @@ void PrototypeWorld::UseEssenceSkill()
         contact.y += .6f;
         DamageCaveMonster(*target, damage, contact);
         const bool bled = ApplyEssenceBleed(*target);
+        ShowEssenceEffect(target->position,1.45f,EssenceFx::Slash,true);
         m_systemMessages.Push(std::wstring(L"[정수·액티브] 할퀴기 적중") +
             (target->hp == 0 ? L" · 처치." : bled ? L" · 출혈 4초." : L" · 기존 출혈 유지."), SystemMessageKind::Status);
         m_essenceReadyAt = m_essenceTime + Essence::ClawCooldown;
@@ -294,6 +297,7 @@ void PrototypeWorld::UseEssenceSkill()
         m_essenceDashDirection = forward;
         m_essenceDashRemaining = Essence::DashDistance;
         m_essenceReadyAt = m_essenceTime + Essence::DashCooldown;
+        ShowEssenceEffect(m_player,2.5f,EssenceFx::Slash);
         m_systemMessages.Push(L"[정수·액티브] 돌진 발동.", SystemMessageKind::Status);
         break;
     default:
@@ -398,6 +402,7 @@ void PrototypeWorld::UpdateMonsterEssenceTrail(CaveMonster &monster, V before)
         {
             const bool poisoned = ApplyEssencePoison(monster);
             m_essenceTrap.reset();
+            ShowEssenceEffect(trap,1.6f,EssenceFx::Wave,true);
             m_systemMessages.Push(std::wstring(L"[정수·액티브] 덫 발동 · ") +
                 CaveMonsterName(monster) +
                 (poisoned ? L"에게 마비독 3초 적용." : L"의 기존 마비독 유지."), SystemMessageKind::Status);
@@ -417,6 +422,58 @@ void PrototypeWorld::UpdateMonsterEssenceTrail(CaveMonster &monster, V before)
     m_essenceTrackCursor = (m_essenceTrackCursor + 1) % m_essenceTracks.size();
 }
 
+void PrototypeWorld::ShowEssenceEffect(V position, float radius, EssenceFx shape, bool impact)
+{
+    auto &effect = m_caveEssenceEffects;
+    effect.cues[effect.cueCursor] = {position,m_essenceTime,radius,m_facing,shape,impact};
+    effect.cueCursor = (effect.cueCursor + 1) % effect.cues.size();
+}
+
+void PrototypeWorld::BuildEssenceCues()
+{
+    if (!m_absorbedEssence) return;
+    for (const auto &cue : m_caveEssenceEffects.cues)
+    {
+        const float age = m_essenceTime - cue.start;
+        const float lifetime = HasEssence(Kind::GoblinSwordsman) && !cue.impact ? .6f : .85f;
+        if (cue.radius <= 0 || age >= lifetime ||
+            std::hypot(cue.position.x-m_cameraX,cue.position.z-m_cameraZ) > 55.f) continue;
+        const float progress = age / lifetime;
+        const float fade = 1.f-progress;
+        const bool sand = cue.shape == EssenceFx::Sand, slash = cue.shape == EssenceFx::Slash;
+        const bool wave = cue.shape == EssenceFx::Wave;
+        Color glow = sand ? Color{1.f,.72f,.33f,1} : EssenceColor(m_absorbedEssence->kind);
+        glow.a = (cue.impact ? .98f : .84f)*fade;
+        const int segments = sand || slash ? 14 : 24;
+        const float arc = sand ? 2.094395f : slash ? 2.5f : 6.2831853f;
+        const float stepAngle = arc / static_cast<float>(segments);
+        const float radius = cue.radius*(.28f + .72f*(1.f-fade*fade));
+        const auto point = [&](float angle, float r, float y) -> V {
+            return {cue.position.x+std::sin(angle)*r,cue.position.y+y,cue.position.z+std::cos(angle)*r};
+        };
+        for (int ring = 0; ring < (wave || sand ? 2 : 1); ++ring)
+        {
+            const float r = radius*(ring == 0 ? 1.f : .72f);
+            const float width = sand ? .42f : slash ? .24f : .15f;
+            const float y = sand ? .32f+static_cast<float>(ring)*.36f :
+                slash ? .9f : .09f+static_cast<float>(ring)*.02f;
+            for (int i = 0; i < segments; ++i)
+            {
+                const float a = cue.heading - arc*.5f + stepAngle*static_cast<float>(i);
+                const float b = a + stepAngle;
+                Quad(point(a,r,y),point(b,r,y),point(b,r+width,y),point(a,r+width,y),glow,false);
+                if (i%2 == 0 && ring == 0)
+                {
+                    const float rise = (sand ? .9f : 1.2f)*progress+.3f;
+                    const float drift = sand ? .16f*std::sin(static_cast<float>(i)+progress*6.f) : 0.f;
+                    Quad(point(a+drift,r,y+rise),point(a+.06f+drift,r,y+rise),
+                         point(a+.06f+drift,r+.09f,y+rise+.28f),point(a+drift,r+.09f,y+rise+.28f),glow,false);
+                }
+            }
+        }
+    }
+}
+
 void PrototypeWorld::BuildCaveEssences()
 {
     const ActorId previousActor = m_currentActor;
@@ -424,6 +481,7 @@ void PrototypeWorld::BuildCaveEssences()
     m_currentActor = m_playerActor;
     m_capturingPlayer = true;
     BuildFieldEssenceEffects();
+    BuildEssenceCues();
     if (m_essenceCamouflaged)
     {
         constexpr int sides = 28, bands = 6;
@@ -646,6 +704,9 @@ void PrototypeWorld::DrawCaveEssenceHud()
         activeState = L"발동 " + std::to_wstring(static_cast<int>(std::ceil(activeUntil - m_essenceTime))) + L"초";
     if (ArcherStealthActive())
         activeState += m_moving ? L" · 이동 은신" : L" · 정지 은신 강화";
+    const auto &cue = effect.cues[(effect.cueCursor + effect.cues.size() - 1) % effect.cues.size()];
+    const bool cueVisible = cue.radius > 0 && m_essenceTime - cue.start < 1.15f &&
+        (m_absorbedEssence->kind != Kind::GoblinSwordsman || cue.impact || effect.activeUntil > m_essenceTime);
     const wchar_t *passiveState = L"";
     if (m_absorbedEssence->kind == Kind::Gnome)
         passiveState = EssenceStealthActive() ? L" 적용 중 (시각 탐지 거리 -20%)" : L" 대기 (정지 시 적용)";
@@ -654,5 +715,6 @@ void PrototypeWorld::DrawCaveEssenceHud()
     const std::wstring passive = *m_absorbedEssence->passive ?
         std::wstring(L"   /   ") + m_absorbedEssence->passive + passiveState : L"";
     m_renderer.Text(36, CaveHud::SleepY + 12.f, std::wstring(L"Space · ") + m_absorbedEssence->active +
-        L" · " + activeState + passive, EssenceColor(m_absorbedEssence->kind), 14, width);
+        L" · " + activeState + passive + (cueVisible ? (cue.impact ? L"   【적중】" : L"   【발동】") : L""),
+        EssenceColor(m_absorbedEssence->kind), 14, width);
 }

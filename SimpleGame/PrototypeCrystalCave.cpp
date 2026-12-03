@@ -397,6 +397,7 @@ void PrototypeWorld::EnterCrystalCave()
         m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
+    m_caveFollowCount = 0;
     CreateCaveExplorers(explorerProfiles,partySpawns);
     m_stride = 0;
     m_moving = false;
@@ -512,24 +513,26 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
     // Clip two triangles against the signed passage field. The collision sampler
     // interpolates these SAME triangles, including their diagonal, at any chunk seam.
     const auto surface = [&](std::array<Corner, 3> input) {
-        std::vector<V> floor, edge;
+        std::array<V,4> floor{};
+        std::array<V,2> edge{};
+        size_t floorCount = 0, edgeCount = 0;
         for (int i = 0; i < 3; ++i)
         {
             const auto &a = input[i], &b = input[(i + 1) % 3];
             if (a.density >= 0)
-                floor.push_back(a.p);
+                floor[floorCount++] = a.p;
             if ((a.density >= 0) != (b.density >= 0))
             {
                 const float t = a.density / (a.density - b.density);
                 const V p{a.p.x + (b.p.x - a.p.x) * t, 0, a.p.z + (b.p.z - a.p.z) * t};
-                floor.push_back(p);
-                edge.push_back(p);
+                floor[floorCount++] = p;
+                edge[edgeCount++] = p;
             }
         }
-        if (floor.size() < 3)
+        if (floorCount < 3)
             return;
         ActorScope terrain(*this, "Cave floor and rock edge", false, true);
-        for (size_t i = 1; i + 1 < floor.size(); ++i)
+        for (size_t i = 1; i + 1 < floorCount; ++i)
         {
             const V a = floor[0], b = floor[i], c = floor[i + 1];
             if (secondFloor)
@@ -545,13 +548,16 @@ void PrototypeWorld::BuildCaveChunk(CaveChunk &chunk)
             floorFacet(ca, bc, c);
             floorFacet(ab, bc, ca);
         }
-        if (edge.size() == 2)
+        if (edgeCount == 2)
         {
             const V a = edge[0], b = edge[1];
             const auto high = [secondFloor](V p) -> V {
                 if (secondFloor)
                 {
                     const bool cliff = CrystalCaveLayout::SecondFloorRegion({p.x,p.z}) == Region::BeastsLair;
+                    if (std::hypot(p.x,p.z) > 550.f)
+                        return {p.x, 7.f + 2.f*std::sin(p.x*.05f+p.z*.07f) +
+                            1.5f*std::cos(p.z*.13f), p.z};
                     return {p.x,(cliff ? 11.f : 1.6f) + .7f*std::sin(p.x*.22f+p.z*.37f),p.z};
                 }
                 return {p.x, 4.8f + std::sin(p.x * .37f + p.z * .24f) * 1.2f + std::cos(p.z * .31f) * .7f, p.z};
@@ -970,15 +976,16 @@ bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool pla
     if (distance < 2.5f * sightScale)
         return true;
     const float dot = (-std::sin(monster.heading) * dx + std::cos(monster.heading) * dz) / distance;
+    const float visualScale = sightScale * (monster.essenceBlindedUntil > m_essenceTime ? Essence::SandGustSightScale : 1.f);
     const float darkness = m_caveLayout.Darkness(target.x, target.z);
     if (darkness >= .95f)
         return false;
-    if (dot > .65f && distance < 6.f * sightScale)
+    if (dot > .65f && distance < 6.f * visualScale)
         return true;
     const float centrality = (std::clamp)((dot - profile.outerCos) / (1.f - profile.outerCos), 0.f, 1.f);
     const float range = (profile.peripheral + (profile.forward - profile.peripheral) * centrality) *
                         (1.f - darkness * .55f) * (monster.memory > 0 ? 1.15f : 1.f);
-    return dot > profile.outerCos && distance < range * sightScale;
+    return dot > profile.outerCos && distance < range * visualScale;
 }
 
 void PrototypeWorld::BuildCaveVision()
@@ -1322,7 +1329,8 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                                                                 distance
                                                           : 1.f;
             const bool watched =
-                (!archerStealth || inView) && !m_inventory.Stamina().Sleeping() && visible && playerFacingDot > .4f &&
+                ((!archerStealth && monster.essenceBlindedUntil <= m_essenceTime) || inView) &&
+                !m_inventory.Stamina().Sleeping() && visible && playerFacingDot > .4f &&
                 m_caveLayout.Darkness(monster.position.x, monster.position.z) < .9f;
             if (sight || heard || (watched && monster.memory > 0))
             {
@@ -2706,6 +2714,7 @@ void PrototypeWorld::CycleCaveTestRegion()
     ClearCaveHitFeedback();
     m_inventoryOpen = false;
     m_player = destination;
+    m_caveFollowCount = 0;
     m_stride = 0;
     m_moving = false;
     CaveFocus(2);
@@ -2734,7 +2743,10 @@ void PrototypeWorld::CaveFocus(int view)
     else
     {
         if (view == 4)
+        {
             m_player = {0, .04f, 12};
+            m_caveFollowCount = 0;
+        }
         m_walkZoom = 10;
         FollowPlayer();
     }
@@ -2895,6 +2907,7 @@ void PrototypeWorld::ChangeCaveFloor()
     m_caveNoiseRadius = 0;
     m_caveTestRegion = -1;
     m_player = landing.front();
+    m_caveFollowCount = 0;
     m_stride = 0;
 
     size_t slot = 1;
@@ -3048,6 +3061,7 @@ void PrototypeWorld::DrawCaveHud()
                                 (monster.essencePoison > 0 ? L" · 마비독" : L"") +
                                 (monster.essenceBleedTicks > 0 ? L" · 출혈" : L"") +
                                 (monster.essenceDisabledUntil > m_essenceTime ? L" · 행동 불가" : L"") +
+                                (monster.essenceBlindedUntil > m_essenceTime ? L" · 시야 약화" : L"") +
                                 (monster.essenceSilencedUntil > m_essenceTime ? L" · 이능 봉인" : L"") +
                                 (m_showCaveVision && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin
                                      ? L" [무리 " + std::to_wstring(monster.allies) + L" : 탐험가 " +

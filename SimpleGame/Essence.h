@@ -21,6 +21,7 @@ enum class Family { Field, Armed, Ranged, Large, Mutation };
 using Stat = PlayerStatus::Stat;
 
 inline constexpr unsigned TestDropPercent = 100;
+inline constexpr float SandGustRange = 6.f, SandGustDuration = 4.f, SandGustSightScale = .35f;
 inline constexpr int RemovalPrice = 3000;
 inline constexpr float GroundLifetimeSeconds = 60.f;
 inline constexpr float PickupRange = 2.5f;
@@ -160,8 +161,8 @@ inline constexpr Definition Megalith{
     L"1.5초간 멈추면 다음 경직 1회에 저항",
     {{{Stat::BoneStrength, 12}, {Stat::Strength, 8}, {Stat::PhysicalResistance, 5}}}, 8, Family::Field};
 inline constexpr Definition Sandman{
-    Kind::Sandman, L"샌드맨", L"모래벽", L"모래의 몸",
-    L"4초간 통과 가능한 시야 차단 장막",
+    Kind::Sandman, L"샌드맨", L"모래바람", L"모래의 몸",
+    L"전방 6m 이내 적의 시각 탐지 거리를 4초간 65% 줄임 · 재사용 20초",
     L"이동 둔화 지속시간 20% 감소",
     {{{Stat::Flexibility, 8}, {Stat::Agility, 7}, {Stat::Perception, 4}}}, 8, Family::Field};
 

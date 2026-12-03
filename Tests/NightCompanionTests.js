@@ -96,6 +96,22 @@ assert.ok(pursuit.indexOf('CaveCombatSight(npc.position, m_player)')<pursuit.ind
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
 assert.ok(pursuit.includes('speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f)')&&pursuit.includes('speed*dt*m_caveMovementScale'));
+assert.match(pursuit, /target = resting \? m_nightNpcBed : CaveFollowerTarget\(followGap\)/);
+assert.match(pursuit, /const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;/);
+assert.match(pursuit, /following \? m_companionMoveBudget : speed\*dt\*m_caveMovementScale/);
+assert.match(pursuit, /monster.attackPhase == 0 &&\s*monster.state != CaveMonster::State::Chase\) continue/);
+assert.match(read('SimpleGame/PrototypeWorld.cpp'), /m_companionMoveBudget = m_crystalCave && !m_observing \? speed : 0.f;[\s\S]*?m_companionMoveBudget = distance;/);
+const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap',
+    body(cpp,'PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(').replace(/const (?:V|float|size_t)/g, 'const')
+        .replace(/\bV from\b/,'let from').replace(/\bsize_t i\b/,'let i')
+        .replace(/\(std::min\)/g,'Math.min').replace(/m_caveFollowTrail\.size\(\)/g,'m_caveFollowTrail.length')
+        .replace(/(\d+\.\d*|\.\d+)f\b/g,'$1')
+        .replace(/return \{([^,]+),([^,]+),([^}]+)\};/,'return {x:$1,y:$2,z:$3};'));
+const mark = (x,z) => ({x,y:.04,z});
+const distance2d = (ax,az,bx,bz) => Math.hypot(ax-bx,az-bz);
+const corner = [mark(-2,0),mark(-1,0),mark(0,0),mark(0,1),mark(0,2)];
+assert.deepEqual(followPoint(mark(0,2.5),corner.length,corner,distance2d,3), mark(-.5,0));
+assert.deepEqual(followPoint(mark(18,2.5),corner.length,corner,distance2d,3), mark(18,2.5));
 assert.ok(!pursuit.includes('m_playerSpeedMultiplier'));
 const cityMotion=read('SimpleGame/PrototypeNpcMovement.cpp');
 assert.ok(cityMotion.includes('npc.speed=StudyNpcSpeed/(std::max)(.001f,transform.scale)'));
