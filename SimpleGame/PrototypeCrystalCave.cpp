@@ -295,7 +295,8 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
         npc.preyTarget = remapIndex(npc.preyTarget);
         const auto before = npc.attackTarget;
         npc.attackTarget = remapIndex(before);
-        if (before != missing && npc.attackTarget == missing) npc.attackPhase = 0;
+        if (before != missing && npc.attackTarget == missing && npc.skill == CaveExplorer::Skill::None)
+            npc.attackPhase = 0;
     }
     for (auto &summon : m_caveEssenceEffects.ghouls)
         summon.target = remapIndex(summon.target);
@@ -329,7 +330,8 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
             const CrystalCaveLayout::Point trap{baseX-16.f,baseZ+16.f};
             if (CrystalCaveLayout::SecondFloorRegion(trap) == CrystalCaveLayout::Region::GoblinForest &&
                 seed%4u != 0 && clearSite(trap,32.f) && m_caveLayout.Walkable(trap.x,trap.z,.55f))
-                RegisterCaveTrap({missing,{trap.x,.04f,trap.z},m_fieldTriggeredTraps.count(key)!=0,key});
+                RegisterCaveTrap({missing,{trap.x,.04f,trap.z},m_fieldTriggeredTraps.count(key)!=0,key,
+                    m_fieldSpottedTraps.count(key)!=0});
             if (retained.count(key)) continue;
             const float jitterX = static_cast<float>(seed & 255u)*(24.f/255.f)-12.f;
             const float jitterZ = static_cast<float>((seed >> 8u) & 255u)*(24.f/255.f)-12.f;
@@ -400,6 +402,8 @@ void PrototypeWorld::EnterCrystalCave()
     m_secondFloorExploredChunks.clear();
     m_fieldSites.clear();
     m_fieldTriggeredTraps.clear();
+    m_fieldSpottedTraps.clear();
+    m_cavePlayerWard = 0;
     m_fieldPopulationCenter.reset();
     m_nextFieldMonsterId = 10000;
     m_nextSummonedMonsterId = 0x40000000u;
@@ -2164,6 +2168,35 @@ void PrototypeWorld::UpdateCaveTraps(V from, V to)
         }
 }
 
+void PrototypeWorld::ScoutNearbyTraps(const CaveExplorer &npc)
+{
+    constexpr float reach=9.f;
+    const int x0=static_cast<int>(std::floor((npc.position.x-reach)/TrapCellSize));
+    const int x1=static_cast<int>(std::floor((npc.position.x+reach)/TrapCellSize));
+    const int z0=static_cast<int>(std::floor((npc.position.z-reach)/TrapCellSize));
+    const int z1=static_cast<int>(std::floor((npc.position.z+reach)/TrapCellSize));
+    unsigned found=0;
+    for (int z=z0;z<=z1;++z)
+        for (int x=x0;x<=x1;++x)
+        {
+            const auto cell=m_caveTrapGrid.find(TrapCell(x,z));
+            if (cell==m_caveTrapGrid.end()) continue;
+            for (const size_t index : cell->second)
+            {
+                auto &trap=m_caveTraps[index];
+                if (trap.triggered || trap.spotted ||
+                    std::hypot(trap.position.x-npc.position.x,trap.position.z-npc.position.z)>reach ||
+                    !CaveCombatSight(npc.position,trap.position)) continue;
+                trap.spotted=true;
+                if (trap.fieldCell) m_fieldSpottedTraps.insert(*trap.fieldCell);
+                ++found;
+            }
+        }
+    if (found)
+        m_systemMessages.Push(L"[탐색] "+npc.profile.name+L" · 근처에서 덫 "+
+            std::to_wstring(found)+L"개를 발견했습니다.");
+}
+
 void PrototypeWorld::BuildCaveTraps()
 {
     const ActorId previousActor = m_currentActor;
@@ -2179,7 +2212,7 @@ void PrototypeWorld::BuildCaveTraps()
         if (screen.x < -margin || screen.x > m_renderer.Width() + margin ||
             screen.y < -margin || screen.y > m_renderer.Height() + margin) continue;
         const float brightness = (std::min)(1.f, .08f + m_caveLayout.Illumination(p.x, p.z) + TorchIllumination(p.x, p.z));
-        if (!trap.triggered && m_caveLayout.Settings().secondFloor &&
+        if (!trap.triggered && !trap.spotted && m_caveLayout.Settings().secondFloor &&
             CrystalCaveLayout::SecondFloorRegion({p.x,p.z}) == CrystalCaveLayout::Region::GoblinForest)
             PlaceLabyrinthProp(LabyrinthModels::Prop::forest_trap_leaf_cover, p,
                 {.94f,.064f,.73f}, 0, {brightness,brightness,brightness,1});
@@ -2197,6 +2230,14 @@ void PrototypeWorld::BuildCaveTraps()
                 Box({p.x + side * .24f, jaw + .08f, p.z + tooth * .22f}, .16f, .09f, .09f, metal);
         }
     }
+    for (const auto &npc:m_caveExplorers)
+        if (npc.hp>0 && npc.essenceTrapTime>0)
+        {
+            const V p=npc.essenceTrap;
+            if (std::abs(p.x-m_cameraX)>110.f || std::abs(p.z-m_cameraZ)>110.f) continue;
+            if (!PlaceRemaining(RemainingModels::Asset::cave_goblin_trap,p,{1,1,1},0,{.65f,.85f,.56f,1}))
+                Box(p,.9f,.75f,.08f,{.45f,.60f,.28f,1});
+        }
     m_currentActor = previousActor;
     m_capturingPlayer = previousCapture;
 }
@@ -2313,6 +2354,21 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
     if (m_playerAttackTo>m_playerAttackFrom && m_cavePlayerHp>0)
         for (auto &npc:m_caveExplorers)
         {
+            auto &summon=npc.summon;
+            if (npc.hostile && summon.remaining>0 && summon.hp>0)
+            {
+                CaveMonster summonedBody;
+                summonedBody.position=summon.position;
+                summonedBody.hp=summon.hp;
+                summonedBody.lastPlayerAttack=summon.lastPlayerAttack;
+                summonedBody.spawn.monster=CrystalCaveLayout::Monster::Ghoul;
+                V contact{};
+                if (CavePlayerAttackHits(summonedBody,contact))
+                {
+                    summon.lastPlayerAttack=m_playerAttackId;
+                    HitExplorerSummon(npc,CombatStats::PhysicalDamage(playerStats,MonsterStatus::AlliedGhoul));
+                }
+            }
             if (!npc.hostile && !m_playerFriendlyFire) continue;
             CaveMonster body; body.position=npc.position; body.hp=npc.hp; body.lastPlayerAttack=npc.lastPlayerAttack;
             body.spawn.monster=CrystalCaveLayout::Monster::Ghoul;
@@ -2447,7 +2503,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                 else if (monster.essenceCasting) ResolveCaveMonsterAbility(monster, companion);
                 else if (companion)
                 {
-                    if (!TryEssenceCover(*companion, monster) && !TryCaveGuardianCover(monster,companion->position,companion))
+                    if (!TryExplorerSummonCover(monster,companion->position) && !TryEssenceCover(*companion, monster) &&
+                        !TryCaveGuardianCover(monster,companion->position,companion))
                     {
                         HitNightNpc(*companion, CombatStats::PhysicalDamage(monster.stats, companion->stats), false, &monster.position);
                         if (companion->hp > 0 && companion->essenceBleedTicks == 0 &&
@@ -2458,7 +2515,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
                         }
                     }
                 }
-                else if (m_debugInvulnerable || !TryCaveGuardianCover(monster,m_player))
+                else if (m_debugInvulnerable || (!TryExplorerSummonCover(monster,m_player) && !TryCaveGuardianCover(monster,m_player)))
                     ReceiveMonsterAttack(monster, monster.visual != LabyrinthMonster::goblin_archer);
             }
             monster.essenceCasting = false;
@@ -3009,6 +3066,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
     ClearGuildParty();
     const size_t returned = m_caveReturnees.size();
     m_caveExplorers.clear();
+    m_cavePlayerWard = 0;
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
     m_caveMonsters.clear();
@@ -3149,6 +3207,8 @@ void PrototypeWorld::ChangeCaveFloor()
         npc->waypoint = 0;
         npc->routeAfter = npc->senseAfter = npc->attackTime = npc->sleepBlend = 0;
         npc->attackPhase = 0;
+        npc->skill = npc->skillEffect = CaveExplorer::Skill::None;
+        npc->essenceTrapTime = npc->summon.remaining = npc->skillEffectTime = npc->arrowFlash = 0;
         npc->attackTarget = npc->preyTarget = static_cast<size_t>(-1);
         npc->preyNpc = npc->attackNpc = npc->corpseTarget = 0;
         destination.explorers.push_back(std::move(*npc));
@@ -3366,6 +3426,13 @@ void PrototypeWorld::DrawCaveHud()
     if (!lootHint.empty())
         m_renderer.Text(36, CaveHud::LootY, lootHint, {.75f, .95f, .71f, 1}, 14, w - 72);
     DrawCaveEssenceHud();
+    DrawCaveGuideHint();
+    if (m_playerSleepBlend<.05f)
+        for (const auto &trap:m_caveTraps)
+            if (trap.spotted && !trap.triggered &&
+                std::hypot(trap.position.x-m_player.x,trap.position.z-m_player.z)<13.f &&
+                CaveCombatSight(m_player,trap.position))
+                DrawEssenceSign({trap.position.x,trap.position.y+.2f,trap.position.z},L"덫",{1,.66f,.22f,1});
     if (m_playerSleepBlend<.05f)
         for (const auto &npc:m_caveExplorers)
         {

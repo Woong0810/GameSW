@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_set>
+#include <utility>
 
 namespace
 {
@@ -28,31 +29,73 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
     m_dialogueText = clerk.female ? L"함께 갈 분을 고르세요. 출발 전에 여기서 결속을 맺을 수 있어요."
         : L"함께 갈 탐험가를 고르시오. 출발 전에 여기서 결속을 맺을 수 있소.";
     m_guildPartyCandidates = m_guildPartyMembers;
+    m_guildApplicantPage = 0;
     std::vector<const NpcState *> applicants;
     std::unordered_set<uint64_t> listed;
     unsigned refused = 0;
     for (const auto &member : m_guildPartyMembers) listed.insert(member.identity);
+    const auto canRecruit = [&](const NpcState &npc) {
+        const auto memory = m_caveExplorerMemory.find(npc.identity);
+        if (memory != m_caveExplorerMemory.end() &&
+            (memory->second.hp <= 0 || memory->second.relation.affection < -20)) return false;
+        const bool wary = npc.personality == NpcPersonality::Cautious || npc.personality == NpcPersonality::Suspicious ||
+            npc.personality == NpcPersonality::Loyal;
+        if (!wary || (m_npcSocial.PlayerStanding(npc,m_monitorClock) >= 0 &&
+            m_worldHistory.Infamy() < WorldHistory::KnownInfamy)) return true;
+        ++refused;
+        return false;
+    };
+    using Job = NpcOccupation;
+    using Role = NpcCombatRole;
+    using Duty = NpcFieldDuty;
+    using Talent = NpcCombatTalent;
+    struct Applicant { Job job; Role role; Duty duty; Talent talent; NpcRace race; };
+    // Expedition applicants have their own identities and do not leave service posts vacant.
+    constexpr Applicant roster[] = {
+        {Job::Explorer, Role::Guardian, Duty::None, Talent::None, NpcRace::Dwarf},
+        {Job::Explorer, Role::Melee, Duty::None, Talent::None, NpcRace::Barbarian},
+        {Job::Explorer, Role::Ranged, Duty::Guide, Talent::SpiritArrow, NpcRace::Elf},
+        {Job::Explorer, Role::Scout, Duty::Scout, Talent::None, NpcRace::Human},
+        {Job::Explorer, Role::Skirmisher, Duty::None, Talent::None, NpcRace::Beastman},
+        {Job::Mage, Role::Caster, Duty::None, Talent::IceAndCorrosion, NpcRace::Human},
+        {Job::Priest, Role::Support, Duty::None, Talent::DivineHealing, NpcRace::Human},
+        {Job::Paladin, Role::Guardian, Duty::None, Talent::DivineWard, NpcRace::Human},
+        {Job::AbilityUser, Role::Skirmisher, Duty::Scout, Talent::GoblinVenom, NpcRace::Human},
+        {Job::Summoner, Role::Caster, Duty::None, Talent::CallGhoul, NpcRace::Human}
+    };
+    unsigned slot = 0;
+    for (const auto &entry : roster)
+    {
+        NpcState applicant;
+        applicant.occupation = entry.job;
+        applicant.combatRole = entry.role;
+        applicant.fieldDuty = entry.duty;
+        applicant.combatTalent = entry.talent;
+        applicant.race = entry.race;
+        applicant.appearance = static_cast<int>(entry.race);
+        applicant.female = slot % 2 == 0;
+        applicant.outfit = static_cast<int>(slot % 4);
+        if (entry.job == Job::Mage) applicant.training = NpcTraining::Arcane;
+        if (entry.job == Job::Priest || entry.job == Job::Paladin) applicant.training = NpcTraining::Divine;
+        NpcSimulation::AssignIdentity(applicant,7,1001,slot,&m_npcNames);
+        NpcSimulation::ConfigureStreetLife(applicant,2917u+slot++);
+        const auto returned = std::find_if(m_npcs.begin(),m_npcs.end(),[&](const NpcState &npc) {
+            return npc.identity == applicant.identity;
+        });
+        if (returned != m_npcs.end()) applicant = *returned;
+        if (listed.insert(applicant.identity).second && canRecruit(applicant))
+            m_guildPartyCandidates.push_back(std::move(applicant));
+    }
     for (const auto &npc : m_npcs)
     {
         if (npc.occupation != NpcOccupation::Explorer || !npc.identity) continue;
         if (listed.count(npc.identity)) continue;
-        const auto memory = m_caveExplorerMemory.find(npc.identity);
-        if (memory != m_caveExplorerMemory.end() &&
-            (memory->second.hp <= 0 || memory->second.relation.affection < -20)) continue;
-        const int standing = m_npcSocial.PlayerStanding(npc,m_monitorClock);
-        const bool wary = npc.personality == NpcPersonality::Cautious || npc.personality == NpcPersonality::Suspicious ||
-            npc.personality == NpcPersonality::Loyal;
-        if (wary && (standing < 0 || m_worldHistory.Infamy() >= WorldHistory::KnownInfamy))
-        {
-            ++refused;
-            continue;
-        }
-        if (listed.insert(npc.identity).second) applicants.push_back(&npc);
+        if (canRecruit(npc) && listed.insert(npc.identity).second) applicants.push_back(&npc);
     }
     const auto distance = [&](const NpcState &npc) {
         return std::hypot(npc.position.x-clerk.position.x, npc.position.z-clerk.position.z);
     };
-    const auto count = (std::min)(GuildCompanionLimit-m_guildPartyCandidates.size(), applicants.size());
+    const auto count = (std::min)(GuildCompanionLimit, applicants.size());
     std::partial_sort(applicants.begin(), applicants.begin()+count, applicants.end(),
         [&](const NpcState *a, const NpcState *b) {
             const int left = m_npcSocial.PlayerStanding(*a,m_monitorClock), right = m_npcSocial.PlayerStanding(*b,m_monitorClock);
@@ -80,12 +123,20 @@ bool PrototypeWorld::GuildPartyKey(unsigned char key)
         m_systemMessages.Push(paid ? L"[파티] 파티를 해산했습니다. 결속 수수료는 반환되지 않습니다." :
             L"[파티] 파티를 해산했습니다.");
     }
-    else if (!GuildBondActive() && key >= '1' && static_cast<size_t>(key-'1') < m_guildPartyCandidates.size())
+    else if (key == 'e' && !m_guildPartyCandidates.empty())
     {
-        const auto &candidate = m_guildPartyCandidates[key-'1'];
+        const size_t pages = (m_guildPartyCandidates.size()+GuildCompanionLimit-1)/GuildCompanionLimit;
+        m_guildApplicantPage = (m_guildApplicantPage+1)%pages;
+    }
+    else if (!GuildBondActive() && key >= '1' && key <= '4')
+    {
+        const size_t index = m_guildApplicantPage*GuildCompanionLimit+static_cast<size_t>(key-'1');
+        if (index >= m_guildPartyCandidates.size()) return true;
+        const auto &candidate = m_guildPartyCandidates[index];
         const auto member = SelectedMember(m_guildPartyMembers, candidate.identity);
-        if (member == m_guildPartyMembers.end()) m_guildPartyMembers.push_back(candidate);
-        else m_guildPartyMembers.erase(member);
+        if (member != m_guildPartyMembers.end()) m_guildPartyMembers.erase(member);
+        else if (m_guildPartyMembers.size() < GuildCompanionLimit) m_guildPartyMembers.push_back(candidate);
+        else m_systemMessages.Push(L"[파티] 동행자는 네 명까지 편성할 수 있습니다.",SystemMessageKind::Status);
     }
     else if (!GuildBondActive() && key == 'f' && !m_guildPartyMembers.empty())
     {
@@ -113,7 +164,8 @@ bool PrototypeWorld::GuildPartyClick(int x, int y)
     if (hit(3,114)) return GuildPartyKey(27);
     if (hit(1,114)) return GuildPartyKey('0');
     if (hit(0,114)) return GuildPartyKey('f');
-    for (size_t i = 0; i < m_guildPartyCandidates.size(); ++i)
+    if (hit(2,114)) return GuildPartyKey('e');
+    for (size_t i = 0; i < GuildCompanionLimit; ++i)
         if (hit(static_cast<int>(i),84)) return GuildPartyKey(static_cast<unsigned char>('1'+i));
     return true;
 }
@@ -131,12 +183,18 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
             selected ? Color{.65f,1,.75f,1} : enabled ? Color{.98f,.87f,.65f,1} : Color{.70f,.73f,.73f,1},
             13*scale,box.w-20*scale);
     };
-    for (size_t i = 0; i < m_guildPartyCandidates.size(); ++i)
+    for (size_t i = 0; i < GuildCompanionLimit; ++i)
     {
-        const auto &candidate = m_guildPartyCandidates[i];
+        const size_t index = m_guildApplicantPage*GuildCompanionLimit+i;
+        if (index >= m_guildPartyCandidates.size()) break;
+        const auto &candidate = m_guildPartyCandidates[index];
         const bool selected = SelectedMember(m_guildPartyMembers,candidate.identity) != m_guildPartyMembers.end();
+        std::wstring profile = candidate.occupation == NpcOccupation::Explorer ? NpcCombatRoleName(candidate.combatRole)
+            : NpcOccupationDetails(candidate.occupation).name;
+        if (candidate.fieldDuty != NpcFieldDuty::None) profile += std::wstring(L" / ") + NpcFieldDutyName(candidate.fieldDuty);
+        if (candidate.combatTalent == NpcCombatTalent::SpiritArrow) profile += L" / 정령";
         button(static_cast<int>(i),84,std::to_wstring(i+1) + (selected ? L" [합류] " : L" ") +
-            NpcCombatRoleName(candidate.combatRole) + L" · " + candidate.name,!bound,selected);
+            profile + L" · " + candidate.name,!bound,selected);
     }
     if (m_guildPartyCandidates.empty())
         m_renderer.Text(InteractionHud::DialogueInset*scale,panelY+90*scale,L"현재 지원 가능한 탐험가가 없습니다.",
@@ -145,6 +203,9 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
     if (bound) button(0,114,L"결속 완료",false,true);
     else if (!m_guildPartyMembers.empty()) button(0,114,L"F 결속 · " + std::to_wstring(fee) + L"스톤",true);
     if (!m_guildPartyMembers.empty()) button(1,114,L"0 파티 해산",true);
+    const size_t pages = (m_guildPartyCandidates.size()+GuildCompanionLimit-1)/GuildCompanionLimit;
+    if (pages > 1) button(2,114,L"E 다음 지원자 " + std::to_wstring(m_guildApplicantPage+1) +
+        L"/" + std::to_wstring(pages),true);
     button(3,114,L"Esc 닫기",true);
 }
 
@@ -164,6 +225,7 @@ void PrototypeWorld::ClearGuildParty()
 {
     m_guildPartyMembers.clear();
     m_guildPartyCandidates.clear();
+    m_guildApplicantPage = 0;
     m_guildBondUntil = -1;
     m_guildCastGlow = 0;
 }

@@ -371,6 +371,7 @@ private:
         bool sleepRaider = false;
         std::optional<uint64_t> fieldCell;
         uint32_t summonedBy = 0;
+        uint64_t explorerSummoner = 0; // Transient hit source for a hostile explorer's summoned ghoul.
         float summonUntil = 0;
         bool summonPending = false;
         size_t sleepTrap = static_cast<size_t>(-1); // Reusable trap slot for a goblin group leader or sleep raider.
@@ -392,6 +393,7 @@ private:
         bool essenceBreaksOnDamage = false, essenceCasting = false, essenceDecoyTarget = false;
         float nextMonsterAbility = 0;
         float essenceDefenseUntil = 0;
+        float corrosionUntil = 0;
         float essenceHiddenUntil = 0;
         float afterimageUntil = 0;
         V afterimage{};
@@ -461,7 +463,14 @@ private:
     void ReceiveMonsterAttack(CaveMonster &monster, bool parryable = true, bool inflictsAilments = true);
     void ApplyPlayerAilments(const CaveMonster &monster);
     void UpdatePlayerAilments(float dt);
-    struct CaveTrap { size_t owner; V position; bool triggered = false; std::optional<uint64_t> fieldCell; };
+    struct CaveTrap
+    {
+        size_t owner;
+        V position;
+        bool triggered = false;
+        std::optional<uint64_t> fieldCell;
+        bool spotted = false;
+    };
     std::vector<CaveTrap> m_caveTraps;
     std::unordered_map<uint64_t, std::vector<size_t>> m_caveTrapGrid;
     void CreateCaveTraps();
@@ -547,6 +556,7 @@ private:
     uint64_t m_caveRespawnCount = 0;
     struct CaveExplorer
     {
+        enum class Skill { None, IceSpear, BladeStorm, Corrosion, Heal, Purify, Ward, Reinforce, GoblinTrap, Summon };
         struct Gear { PlayerStatus::GearId id; float durability; };
         struct Pack
         {
@@ -569,9 +579,24 @@ private:
         size_t waypoint = 0;
         float routeAfter = 0, sleepBlend = 0, attackTime = 0, hitTime = 0;
         float guardFlash = 0, coverAfter = 0, arrowFlash = 0;
+        Skill skill = Skill::None, skillEffect = Skill::None;
+        uint64_t skillTarget = 0;
+        uint32_t attackSpawn = 0, attackGeneration = 0;
+        V skillPoint{};
+        float reserves = 100, skillReady = 0, skillEffectTime = 0, wardTime = 0, scoutAfter = 0;
+        float reinforceTime = 0;
+        struct Summon
+        {
+            V position{};
+            float remaining = 0, strikeAfter = 0, heading = 0;
+            int hp = 0;
+            uint64_t lastPlayerAttack = 0;
+        } summon;
+        V essenceTrap{};
+        float essenceTrapTime = 0;
         V attackAim{}, arrowEnd{};
         int attackPhase = 0;
-        bool attackRanged = false;
+        bool attackRanged = false, spiritShot = false;
         size_t attackTarget = static_cast<size_t>(-1);
         size_t preyTarget = static_cast<size_t>(-1);
         uint64_t preyNpc = 0, attackNpc = 0;
@@ -595,6 +620,19 @@ private:
         float startRange, holdRange, movement;
     };
     static const ExplorerCombatStyle &ExplorerStyle(NpcCombatRole role);
+    bool BeginExplorerSkill(CaveExplorer &npc, size_t monster, uint64_t hostile, V target);
+    bool AdvanceExplorerSkill(CaveExplorer &npc, float dt);
+    static const wchar_t *ExplorerSkillName(CaveExplorer::Skill skill);
+    void UpdateExplorerTalent(CaveExplorer &npc, float dt);
+    bool ExplorerShotClear(const CaveExplorer &npc, V target) const;
+    void DrawExplorerCombatEffects(const CaveExplorer &npc);
+    void ScoutNearbyTraps(const CaveExplorer &npc);
+    void DrawCaveGuideHint();
+    bool ExplorerAttackTargetValid(const CaveExplorer &npc) const;
+    void HitMonsterByExplorer(CaveExplorer &npc, CaveMonster &monster, int damage);
+    void HitExplorerSummon(CaveExplorer &npc, int damage);
+    bool TryExplorerSummonCover(const CaveMonster &monster, V protectedPosition);
+    float m_cavePlayerWard = 0;
     std::vector<CaveExplorer> m_caveExplorers;
     size_t m_visibleCaveExplorers = 0;
     float m_caveExplorerMs = 0;
@@ -603,6 +641,7 @@ private:
     static constexpr size_t GuildCompanionLimit = 4;
     static constexpr StoneAmount GuildBondPricePerExplorer = 7500;
     std::vector<NpcState> m_guildPartyCandidates, m_guildPartyMembers;
+    size_t m_guildApplicantPage = 0;
     double m_guildBondUntil = -1;
     float m_guildCastGlow = 0;
     bool m_guildPartyDialogue = false;
@@ -725,7 +764,7 @@ private:
         double respawnMinute = -1;
     };
     std::unordered_map<uint64_t,SecondFloorSite> m_fieldSites;
-    std::unordered_set<uint64_t> m_fieldTriggeredTraps;
+    std::unordered_set<uint64_t> m_fieldTriggeredTraps, m_fieldSpottedTraps;
     std::optional<uint64_t> m_fieldPopulationCenter;
     uint32_t m_nextFieldMonsterId = 10000;
     uint32_t m_nextSummonedMonsterId = 0x40000000u;

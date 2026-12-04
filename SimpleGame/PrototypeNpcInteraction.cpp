@@ -40,6 +40,8 @@ std::wstring Profile(const NpcState &npc)
                         L" · " + NpcOccupationDetails(npc.occupation).name;
     if (npc.combatRole != NpcCombatRole::None)
         text += std::wstring(L" · ") + NpcCombatRoleName(npc.combatRole);
+    if (npc.fieldDuty != NpcFieldDuty::None)
+        text += std::wstring(L" · ") + NpcFieldDutyName(npc.fieldDuty);
     if (npc.training == NpcTraining::Arcane)
         text += L" · 마법 수련";
     else if (npc.training == NpcTraining::Divine)

@@ -90,6 +90,36 @@ void PrototypeWorld::DrawFieldToolsHud()
         row(TownGoods::Id::Compass, std::wstring(L"방위 · ") + CompassHeading(m_facing));
 }
 
+void PrototypeWorld::DrawCaveGuideHint()
+{
+    if (m_observing || m_cavePlayerHp<=0 || m_playerSleepBlend>.05f ||
+        !LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes)) return;
+    for (const auto &guide:m_caveExplorers)
+    {
+        if (guide.hp<=0 || guide.hostile || guide.stamina.Sleeping() ||
+            (!guide.guildPartySlot && guide.profile.identity!=m_night.identity) ||
+            guide.profile.fieldDuty!=NpcFieldDuty::Guide ||
+            std::hypot(guide.position.x-m_player.x,guide.position.z-m_player.z)>12.f) continue;
+        float distance=200.f;
+        float bearing=0;
+        for (const auto &portal:m_caveLayout.Portals())
+        {
+            const float dx=portal.x-m_player.x, dz=portal.z-m_player.z;
+            const float gap=std::hypot(dx,dz);
+            if (gap>=distance) continue;
+            distance=gap;
+            bearing=std::atan2(dx,dz);
+        }
+        if (distance>=200.f) return;
+        const float w=static_cast<float>(m_renderer.Width());
+        const bool descending=m_caveFloor==CaveFloor::SecondFloor;
+        m_renderer.Text(36,87,guide.profile.name+L" · "+
+            (descending ? L"하행 포털은 " : L"상행 포털은 ")+CompassHeading(bearing)+L"쪽",
+            {.70f,.95f,.81f,1},13,w-72);
+        return;
+    }
+}
+
 void PrototypeWorld::DrawHud()
 {
     if (m_crystalCave)

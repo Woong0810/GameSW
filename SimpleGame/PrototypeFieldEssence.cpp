@@ -306,6 +306,8 @@ bool PrototypeWorld::CaveArcherConcealed(const CaveMonster &monster) const
 int PrototypeWorld::MitigateCaveMonsterDamage(CaveMonster &monster, int damage, V source, bool melee)
 {
     if (damage <= 0 || monster.hp <= 0) return damage;
+    if (monster.corrosionUntil > m_essenceTime)
+        damage += (std::min)(8, static_cast<int>((std::max)(0.f,monster.stats.physicalResistance)));
     const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
     if (kind == Kind::Skeleton && monster.essenceDefenseUntil > m_essenceTime)
     {
@@ -923,6 +925,10 @@ bool PrototypeWorld::TryEssenceParry(CaveMonster &attacker)
     const int damage = CombatStats::PhysicalDamage(m_playerStats.AttackCombat(EquipmentKind::Sword), attacker.stats);
     if (attacker.actor || attacker.spawn.id)
         DamageCaveMonster(attacker, damage, attacker.position);
+    else if (attacker.explorerSummoner)
+    {
+        if (auto *owner=FindCaveExplorer(attacker.explorerSummoner)) HitExplorerSummon(*owner,damage);
+    }
     else if (auto *npc = FindCaveExplorer(attacker.companionTarget))
         HitNightNpc(*npc, damage, true, &m_player);
     m_caveInvulnerability = PlayerHitReaction::Invulnerability;

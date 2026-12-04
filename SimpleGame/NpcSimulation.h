@@ -61,7 +61,9 @@ struct NpcSchedule
 };
 
 enum class NpcSocialClass { Commoner, Noble };
-enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout };
+enum class NpcCombatRole { None, Guardian, Melee, Ranged, Scout, Skirmisher, Caster, Support };
+enum class NpcFieldDuty { None, Scout, Guide };
+enum class NpcCombatTalent { None, SpiritArrow, IceAndCorrosion, DivineHealing, DivineWard, GoblinVenom, CallGhoul };
 enum class NpcTraining { Ordinary, Arcane, Divine };
 enum class NpcWorkplace { SupplyPoint, Shop, Workshop, Inn, Administration, Guild, Temple, MageTower, PublicSpace, Count };
 enum class NpcOccupation
@@ -81,6 +83,8 @@ enum class NpcOccupation
     Priest,
     Mage,
     Paladin,
+    AbilityUser,
+    Summoner,
     Count
 };
 
@@ -135,6 +139,8 @@ NpcPopulationBudget PlanNpcPopulation(size_t capacity, bool hasFacilities, bool 
 NpcOccupation AmbientNpcOccupation(size_t ordinal, const NpcPopulationBudget &budget);
 const wchar_t *NpcSocialClassName(NpcSocialClass socialClass);
 const wchar_t *NpcCombatRoleName(NpcCombatRole role);
+const wchar_t *NpcFieldDutyName(NpcFieldDuty duty);
+const wchar_t *NpcCombatTalentName(NpcCombatTalent talent);
 
 struct NpcNavNode
 {
@@ -190,6 +196,8 @@ struct NpcState
     NpcSocialClass socialClass = NpcSocialClass::Commoner;
     bool citizen = true; // Citizenship is independent of both occupation and nobility.
     NpcCombatRole combatRole = NpcCombatRole::None;
+    NpcFieldDuty fieldDuty = NpcFieldDuty::None;
+    NpcCombatTalent combatTalent = NpcCombatTalent::None;
     NpcTraining training = NpcTraining::Ordinary;
     NpcRace race = NpcRace::Human;
     BeastTribe tribe = BeastTribe::RedCat; // Used only for Beastman.
@@ -228,6 +236,8 @@ struct NpcState
     int destination = -1;
     NpcActivity activity = NpcActivity::Home;
 };
+
+void AssignExplorerCombat(NpcState &npc, std::uint32_t seed);
 
 inline bool NpcUsesPoliteSpeech(const NpcState &npc)
 {

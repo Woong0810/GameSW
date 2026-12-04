@@ -638,9 +638,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
         const bool stationary = NpcOccupationIsStationary(npc.occupation);
         npc.role = profession.role; // Render groups stay 0..2, independently of the job count.
         if (npc.occupation == NpcOccupation::Explorer)
-            npc.combatRole = static_cast<NpcCombatRole>(1 + seed % (npc.race == NpcRace::Barbarian ? 2 : 4));
+            AssignExplorerCombat(npc, static_cast<uint32_t>(seed));
         else if (npc.occupation == NpcOccupation::Paladin)
-            npc.combatRole = NpcCombatRole::Guardian; // Profile only; does not add combat AI.
+            npc.combatRole = NpcCombatRole::Guardian;
         if (npc.occupation == NpcOccupation::Mage || npc.occupation == NpcOccupation::Alchemist ||
             (npc.occupation == NpcOccupation::Appraiser && seed % 2 == 0))
             npc.training = NpcTraining::Arcane;
@@ -666,7 +666,10 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.personality = arrival->personality;
             npc.interest = arrival->interest;
             npc.combatRole = arrival->combatRole;
+            npc.fieldDuty = arrival->fieldDuty;
+            npc.combatTalent = arrival->combatTalent;
             npc.training = arrival->training;
+            npc.occupation = arrival->occupation;
             npc.greetings = arrival->greetings;
             npc.rumors = arrival->rumors;
         }

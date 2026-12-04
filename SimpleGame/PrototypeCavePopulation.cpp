@@ -24,15 +24,19 @@ const PrototypeWorld::ExplorerCombatStyle &PrototypeWorld::ExplorerStyle(NpcComb
 {
     static constexpr ExplorerCombatStyle styles[] = {
         {PlayerStatus::GearId::Mace, CombatModels::Mace, {2.0f,.55f,.80f},1.7f,1.35f,.85f},
-        {PlayerStatus::GearId::Sword, CombatModels::Sword, {1.9f,.43f,.61f},1.65f,1.30f,1.f},
+        {PlayerStatus::GearId::Sword, CombatModels::Sword, {2.65f,.85f,.96f},2.3f,1.95f,.95f},
         {PlayerStatus::GearId::Bow, CombatModels::Count, {9.f,.83f,1.12f},8.2f,7.f,.85f},
-        {PlayerStatus::GearId::Spear, CombatModels::Spear, {2.9f,.38f,.65f},2.55f,2.10f,1.20f}
+        {PlayerStatus::GearId::Count, CombatModels::Count, {8.f,.65f,1.38f},7.2f,6.2f,1.f},
+        {PlayerStatus::GearId::Count, CombatModels::Sword, {1.75f,.30f,.55f},1.45f,1.15f,1.18f},
+        {PlayerStatus::GearId::Count, CombatModels::Count, {1.8f,.52f,.85f},1.55f,1.25f,.85f}
     };
     switch (role)
     {
     case NpcCombatRole::Guardian: return styles[0];
     case NpcCombatRole::Ranged: return styles[2];
     case NpcCombatRole::Scout: return styles[3];
+    case NpcCombatRole::Skirmisher: return styles[4];
+    case NpcCombatRole::Caster: case NpcCombatRole::Support: return styles[5];
     default: return styles[1];
     }
 }
@@ -196,16 +200,17 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
         npc.profile.visiting=NpcWorkplace::PublicSpace;
         npc.profile.activity=NpcActivity::Rest;
         npc.profile.role=NpcRole::Explorer;
-        npc.profile.occupation=NpcOccupation::Explorer;
         const bool barbarian=npc.profile.race==NpcRace::Barbarian;
-        if (npc.profile.combatRole == NpcCombatRole::None)
-            npc.profile.combatRole = static_cast<NpcCombatRole>(1 + Hash(static_cast<int>(npc.profile.identity)) % (barbarian ? 2u : 4u));
+        AssignExplorerCombat(npc.profile, Hash(static_cast<int>(npc.profile.identity)));
         npc.stats={barbarian ? 16.f : 11.f,10.f,8.f,barbarian ? 220.f : 160.f,12.f,5.f,12.f};
         switch (npc.profile.combatRole)
         {
         case NpcCombatRole::Guardian: npc.stats.vitality += 20.f; npc.stats.weaponPower -= 3.f; break;
         case NpcCombatRole::Scout: npc.stats.vitality -= 10.f; npc.stats.weaponPower -= 2.f; break;
         case NpcCombatRole::Ranged: npc.stats.vitality -= 15.f; npc.stats.weaponPower -= 5.f; break;
+        case NpcCombatRole::Skirmisher: npc.stats.weaponPower -= 3.f; break;
+        case NpcCombatRole::Support: case NpcCombatRole::Caster:
+            npc.stats.vitality -= 18.f; npc.stats.weaponPower -= 8.f; break;
         default: npc.stats.weaponPower += 2.f; break;
         }
         npc.hp=npc.stats.MaxHp();
@@ -243,7 +248,7 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
             const auto weapon = ExplorerStyle(npc.profile.combatRole).weapon;
             const auto *definition = PlayerStatus::GearDefinition(weapon);
             const float condition = .45f + static_cast<float>(seed % 31u) * .01f;
-            npc.pack.gear.push_back({weapon, definition->maxDurability * condition});
+            if (definition) npc.pack.gear.push_back({weapon, definition->maxDurability * condition});
             if (npc.profile.combatRole == NpcCombatRole::Guardian)
             {
                 const auto shield = PlayerStatus::GearId::SteelShield;
@@ -533,17 +538,18 @@ void PrototypeWorld::DrawCaveExplorers()
         const bool companion = npc.guildPartySlot || npc.profile.identity == m_night.identity;
         const bool camouflaged = !dead && !npc.hostile && companion &&
             EssenceHides(npc.position);
+        if (!camouflaged) DrawExplorerCombatEffects(npc);
         const Point p=Project(npc.position);
         const float margin=3.f*scale;
         if (p.x<-margin || p.x>w+margin || p.y<-margin || p.y>h+margin) continue;
         ++m_visibleCaveExplorers;
         const bool movingPose = npc.profile.moving &&
-            (!npc.attackPhase || (npc.attackPhase==2 && npc.profile.combatRole==NpcCombatRole::Scout));
+            (!npc.attackPhase || (npc.attackPhase==2 && npc.profile.combatRole==NpcCombatRole::Skirmisher));
         const int pose = dead ? 0 : movingPose ? 1+static_cast<int>(npc.profile.stride)%2 : npc.attackPhase ? 3 : 0;
         const BuildingPlacement placement={{1,0,InteriorProp::None,static_cast<int>(NpcRole::Explorer),pose,
             npc.profile.appearance,npc.profile.female,npc.profile.outfit},npc.position,npc.profile.yaw,{1,1,1}};
         const auto visual = m_buildingLibrary.RafdoniaNpc(npc.profile.appearance, npc.profile.female,
-            static_cast<int>(NpcOccupation::Explorer), npc.profile.outfit, pose);
+            static_cast<int>(npc.profile.occupation), npc.profile.outfit, pose);
         const auto &mesh = visual.mesh ? *visual.mesh : m_buildingLibrary.Get(placement.model);
         const auto model = visual.mesh ? visual.modelId : PrototypeBuildingLibrary::ModelIndex(placement.model);
         // The CPU path also transforms held weapons with the sleeping or fallen body.
@@ -599,26 +605,29 @@ void PrototypeWorld::DrawCaveExplorers()
                 }
                 return !gear.empty();
             };
-            if (style.weapon == PlayerStatus::GearId::Bow)
+            const bool crossbow=npc.profile.combatRole==NpcCombatRole::Scout;
+            if (style.weapon == PlayerStatus::GearId::Bow || crossbow)
             {
                 const float lift = !dead && npc.attackPhase==1 ? .10f*height : 0.f;
                 const float stringDraw = !dead && npc.attackPhase==1 ? -.26f*height : -.10f*height;
                 const auto point = [&](float y,float z) -> BuildingVector {
+                    if (crossbow) return {grip.x+y*height,grip.y+lift,grip.z+.15f+z*height};
                     return {grip.x,grip.y+lift+y*height,grip.z+.15f+z*height};
                 };
                 const BuildingVector bow[] = {point(-.33f,-.09f),point(-.20f,-.01f),point(0,.03f),
                                               point(.20f,-.01f),point(.33f,-.09f)};
                 const auto ribbon = [&](BuildingVector a, BuildingVector b, float width, Color color) {
-                    const BuildingVector outerA{a.x+width,a.y,a.z};
-                    const BuildingVector outerB{b.x+width,b.y,b.z};
+                    const BuildingVector outerA=crossbow ? BuildingVector{a.x,a.y+width,a.z} : BuildingVector{a.x+width,a.y,a.z};
+                    const BuildingVector outerB=crossbow ? BuildingVector{b.x,b.y+width,b.z} : BuildingVector{b.x+width,b.y,b.z};
                     triangle(a,outerA,b,color);
                     triangle(b,outerA,outerB,color);
                 };
                 for (size_t i=1;i<std::size(bow);++i)
                     ribbon(bow[i-1],bow[i],.065f*relativeHeight,{.64f,.38f,.17f,1});
-                const BuildingVector nock{grip.x,grip.y+lift,grip.z+.15f+stringDraw};
+                const BuildingVector nock=point(0,stringDraw/height);
                 ribbon(bow[0],nock,.016f,{.94f,.86f,.67f,1});
                 ribbon(nock,bow[4],.016f,{.94f,.86f,.67f,1});
+                if (crossbow) ribbon(point(0,-.24f),point(0,.22f),.08f,{.43f,.27f,.12f,1});
                 if (!dead && npc.attackPhase==1 && npc.attackRanged)
                     ribbon(nock,point(0,.20f),.025f,{.88f,.91f,.96f,1});
                 if (!dead && npc.arrowFlash > 0)
@@ -628,18 +637,22 @@ void PrototypeWorld::DrawCaveExplorers()
                     const auto flight = [&](float t) -> BuildingVector {
                         return {start.x+(endpoint.x-start.x)*t,start.y+(endpoint.y-start.y)*t,start.z+(endpoint.z-start.z)*t};
                     };
-                    const float progress = 1.f-npc.arrowFlash/.23f;
-                    ribbon(flight((std::max)(0.f,progress-.31f)),flight(progress),.052f,{.96f,.80f,.41f,1});
+                    const float progress = (std::clamp)(1.f-npc.arrowFlash/(npc.spiritShot ? .42f : .23f),0.f,1.f);
+                    const Color shot=npc.spiritShot ? Color{.56f,1,.68f,1} : Color{.96f,.80f,.41f,1};
+                    ribbon(flight((std::max)(0.f,progress-.31f)),flight(progress),npc.spiritShot ? .10f : .052f,shot);
                 }
                 continue;
             }
             const bool drawn = drawGear(style.mesh,[&](const auto &v) {
-                return weapon({v.position[0] * .76f * relativeHeight,v.position[1] * .68f * relativeHeight,
+                const float length=npc.profile.combatRole==NpcCombatRole::Skirmisher ? .39f :
+                    npc.profile.combatRole==NpcCombatRole::Melee ? 1.17f : .68f;
+                return weapon({v.position[0] * .76f * relativeHeight,v.position[1] * length * relativeHeight,
                                v.position[2] * .76f * relativeHeight});
             });
             if (npc.profile.combatRole == NpcCombatRole::Guardian)
             {
-                const bool raised = npc.guardFlash > 0;
+                const bool raised = npc.guardFlash > 0 || (!npc.attackPhase &&
+                    (npc.preyNpc || npc.preyTarget<m_caveMonsters.size()));
                 drawGear(CombatModels::SteelShield,[&](const auto &v) -> BuildingVector {
                     return {-.27f*height+v.position[0]*relativeHeight,.42f*height+v.position[1]*relativeHeight+
                             (raised ? .18f : 0.f),.19f+v.position[2]*relativeHeight+(raised ? .19f : 0.f)};
@@ -654,8 +667,10 @@ void PrototypeWorld::DrawCaveExplorers()
                     {2,6,7},{2,7,3},{0,4,6},{0,6,2},{1,3,7},{1,7,5}};
                 for (const auto &f:faces) triangle(v[f[0]],v[f[1]],v[f[2]],color);
             };
-            box(-.1f,.055f,spear ? 1.35f : .65f,{.25f,.13f,.07f,1});
-            box(spear ? 1.22f : .45f,spear ? .095f : .18f,.23f,{.48f,.5f,.53f,1});
+            const bool staff=npc.profile.combatRole==NpcCombatRole::Caster || npc.profile.combatRole==NpcCombatRole::Support;
+            box(-.1f,.055f,staff || spear ? 1.35f : .65f,{.25f,.13f,.07f,1});
+            box(staff || spear ? 1.22f : .45f,spear ? .095f : .18f,.23f,
+                staff ? Color{.46f,.72f,.85f,1} : Color{.48f,.5f,.53f,1});
         }
     }
 }

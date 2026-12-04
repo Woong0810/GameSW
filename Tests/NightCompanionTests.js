@@ -145,19 +145,34 @@ assert.ok(world.indexOf('PrepareNightFrame(')<world.indexOf('m_gameMinutes + Nig
 assert.ok(world.indexOf('m_inventory.AdvanceStamina(')<world.indexOf('AdvanceNightTime('),'credit old sleeper before shift switch');
 assert.ok(cave.includes('ThinkNightTarget(monster,dt,routeBudget)'));
 assert.ok(cave.includes('HitNightNpc(*companion, CombatStats::PhysicalDamage'));
-assert.match(cave,/!TryEssenceCover\(\*companion, monster\) && !TryCaveGuardianCover\(monster,companion->position,companion\)/);
-assert.match(pursuit,/npc.attackRanged \|\| std::abs\(side\) <= .65f[\s\S]*?CaveCombatSight\(npc.position, target\)/);
-assert.match(pursuit,/ranged && enemyDistance < 3.5f[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep,true\)/);
-assert.match(pursuit,/npc.attackPhase == 2 && scout && combat[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep\*\.55f,false\)/);
+assert.match(cave,/!TryExplorerSummonCover\(monster,companion->position\) && !TryEssenceCover\(\*companion, monster\) &&\s*!TryCaveGuardianCover\(monster,companion->position,companion\)/);
+assert.match(pursuit,/npc.attackRanged \|\| std::abs\(side\) <= .65f[\s\S]*?ExplorerShotClear\(npc,target\) : CaveCombatSight\(npc.position,target\)/);
+assert.match(pursuit,/backline && \(!npc\.hostile \|\| ranged\) && enemyDistance < 3.5f[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep,true\)/);
+assert.match(pursuit,/npc.attackPhase == 2 && skirmisher && combat[\s\S]*?StepExplorerAroundEnemy\(npc,target,combatStep\*\.55f,false\)/);
 const style = body(population,'const PrototypeWorld::ExplorerCombatStyle &PrototypeWorld::ExplorerStyle(');
 const roles = [...style.matchAll(/GearId::(\w+), CombatModels::\w+, \{([\d.]+)f,([\d.]+)f,([\d.]+)f\},([\d.]+)f,([\d.]+)f,([\d.]+)f/g)];
-assert.deepEqual(roles.map(row=>row[1]),['Mace','Sword','Bow','Spear']);
+assert.deepEqual(roles.map(row=>row[1]),['Mace','Sword','Bow','Count','Count','Count']);
 for(const [,role,range,windup,recovery,start,hold,speed] of roles) {
     assert.ok(+hold<+start && +start<=+range, role+' can approach and enter attack range');
     assert.ok(+windup>0 && +recovery>0 && +speed>0);
 }
 assert.ok(+roles[2][2] > +roles[3][2] && +roles[3][2] > +roles[1][2]);
+assert.ok(+roles[1][3] > +roles[4][3] && +roles[1][2] > +roles[4][2], 'greatsword is slower and longer than a dagger');
 assert.match(population,/drawGear\(CombatModels::SteelShield/);
+const skillCode=read('SimpleGame/PrototypeExplorerCombat.cpp');
+assert.match(skillCode,/monster\.spawn\.id==npc\.attackSpawn &&\s*monster\.generation==npc\.attackGeneration/);
+assert.match(skillCode,/if \(hp<=0 \|\| GroundGap\(npc.position,point\)>11.f \|\| !CaveCombatSight/);
+assert.match(skillCode,/if \(\+\+hits==6\) break;/);
+assert.match(skillCode,/npc.summon=\{npc.position,16.f,[^\n]*\}/);
+assert.match(skillCode,/if \(skill==Skill::None \|\| npc\.reserves<cost\)[\s\S]*?npc\.reserves-=cost;/);
+assert.match(cpp,/\[시전 중단\][\s\S]*?npc\.skill=CaveExplorer::Skill::None;\s*npc\.attackPhase=0;/);
+const bodyBlock=skillCode.match(/bool Between\(Position point, Position from, Position to, float radius\)\s*\{([^}]+)\}/)[1];
+const between=new Function('point','from','to','radius',bodyBlock.replaceAll('const float ','const ').replaceAll('.01f','.01'));
+const origin={x:0,z:0}, target={x:0,z:8};
+assert.equal(between({x:.35,z:3},origin,target,.65),true,'ally in the firing line');
+assert.equal(between({x:.9,z:3},origin,target,.65),false,'ally off to the side');
+assert.equal(between({x:0,z:9},origin,target,.65),false,'ally past the target');
+assert.equal(between(target,origin,target,.65),false,'the target endpoint is not an interposer');
 assert.ok(cave.includes('CavePlayerAttackHits(body, contact, .30f, NpcHeight'));
 assert.ok(cave.includes('if (!npc.hostile && !m_playerFriendlyFire) continue;'),'ordinary area strikes do not betray allies accidentally');
 assert.match(cave,/SaveCaveExplorers\(m_caveExplorers\);[\s\S]*?m_caveExplorers\.clear\(\);/,'return preserves identities/deaths');
@@ -173,7 +188,7 @@ for(const signature of ['void PrototypeWorld::DrawNightDialogue(','bool Prototyp
 }
 assert.ok(body(cpp,'bool PrototypeWorld::NightCommand(').includes('NightDialogueOptions(*npc) & ChoiceBit(command)'));
 for(const path of ['SimpleGame/NightCompanion.h','SimpleGame/PrototypeNightCompanion.cpp','SimpleGame/PrototypeCavePopulation.cpp',
- 'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeCrystalCave.cpp','SimpleGame/PrototypeMonitor.cpp']) {
+ 'SimpleGame/PrototypeWorld.h','SimpleGame/PrototypeCrystalCave.cpp','SimpleGame/PrototypeMonitor.cpp','SimpleGame/PrototypeExplorerCombat.cpp']) {
  const stripped=read(path).replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(?:u8|[LuU])?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');
  const stack=[],pairs={')':'(',']':'[','}':'{'};
  for(const c of stripped){if('([{'.includes(c))stack.push(c);else if(')]}'.includes(c))assert.equal(stack.pop(),pairs[c],path);}

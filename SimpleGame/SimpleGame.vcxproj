@@ -267,6 +267,7 @@
     <ClCompile Include="PrototypeEssence.cpp" />
     <ClCompile Include="PrototypeFieldEssence.cpp" />
     <ClCompile Include="PrototypeNightCompanion.cpp" />
+    <ClCompile Include="PrototypeExplorerCombat.cpp" />
     <ClCompile Include="CrystalCaveLayout.cpp" />
     <ClCompile Include="PrototypeMarketStudy.cpp" />
     <ClCompile Include="PrototypeWorkshopBlock.cpp" />

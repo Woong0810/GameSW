@@ -29,6 +29,11 @@ assert.match(interaction, /GuildClerk\)\s*OpenGuildParty\(\*found\)/);
 assert.match(economy, /if \(GuildPartyKey\(key\)\) return true/);
 assert.match(economy, /if \(GuildPartyClick\(x,y\)\) return true/);
 assert.match(guild, /!GuildBondActive\(\) && key == 'f' && !m_guildPartyMembers\.empty\(\)/);
+assert.match(guild, /m_guildApplicantPage\*GuildCompanionLimit\+static_cast<size_t>\(key-'1'\)/);
+assert.match(guild, /m_guildPartyMembers\.size\(\) < GuildCompanionLimit\) m_guildPartyMembers\.push_back/);
+assert.match(guild, /Role::Ranged, Duty::Guide, Talent::SpiritArrow/);
+for(const job of ['Mage','Priest','Paladin','AbilityUser','Summoner'])
+    assert.ok(guild.includes(`{Job::${job},`), `${job} is recruitable`);
 assert.match(guild, /if \(!m_inventory.Spend\(fee\)\)[\s\S]*?else\s*\{\s*m_guildBondUntil = m_gameMinutes \+ TownHospitality::MinutesPerDay/);
 assert.match(guild, /Walkable\(spot.x,spot.z,1.25f\)[\s\S]*?ClearWalk[\s\S]*?<1.8f[\s\S]*?positions.size\(\) == m_guildPartyMembers.size\(\)/);
 assert.match(entry, /if \(bonded\)[\s\S]*?partySpawns = GuildPartySpawns[\s\S]*?if \(partySpawns.empty\(\)\)[\s\S]*?return;[\s\S]*?ClearCaveGeometry\(\)/);

@@ -24,6 +24,10 @@ function renderDetail() {
  const title=node('h3',n.name),info=node('p',n.id,'muted'),dl=node('dl');
  for(const [k,v]of [['종족 / 성별',`${n.race} / ${n.sex}`],['직업',n.job],['성격 / 관심사',`${n.personality} / ${n.interest}`],['블록 / 상태',`${n.parcel} / ${n.action}`],['위치',`X ${n.position.x.toFixed(1)} / Z ${n.position.z.toFixed(1)}`],['목적지',n.goal?`${n.destination} · X ${n.goal.x.toFixed(1)} / Z ${n.goal.z.toFixed(1)}`:'이동 목적지 없음'],['대화 상대',n.partnerId?name(n.partnerId):'없음']])dl.append(node('dt',k),node('dd',v));
  if(n.combatRole)dl.append(node('dt','전투 역할'),node('dd',n.combatRole));
+ if(n.fieldDuty)dl.append(node('dt','탐사 역할'),node('dd',n.fieldDuty));
+ if(n.combatTalent)dl.append(node('dt','전투 기술'),node('dd',n.combatTalent));
+ if(n.casting)dl.append(node('dt','시전 중'),node('dd',n.casting));
+ if(n.combatTalent&&Number.isFinite(n.combatReserve))dl.append(node('dt','전투 자원'),node('dd',`${n.combatReserve} / 100`));
  if(Number.isFinite(n.hp))dl.append(node('dt','HP'),node('dd',`${n.hp} / ${n.maxHp}`));
  if(Number.isFinite(n.hp)&&!n.caveWaiting&&!n.night)for(const [k,v]of [['미궁 처치',`${n.kills}마리`],['수거한 마석',`${n.farmedStones}개 · 감정가 합계 ${n.farmedValue} 스톤`]])dl.append(node('dt',k),node('dd',v));
  if(n.night){

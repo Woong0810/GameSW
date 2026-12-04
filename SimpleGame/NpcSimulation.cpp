@@ -44,6 +44,10 @@ constexpr NpcOccupationInfo Occupations[] = {
      L"마탑에서 술식과 연구 자료를 살피고 있습니다. 주문 교육과 판매는 아직 준비되지 않았습니다.", NpcRaceAccess::HumanOnly, NpcMobility::DailyRoutine},
     {L"성기사", NpcRole::Worker, NpcWorkplace::Temple, {0, 0, 0}, L"신전 경계",
      L"이 자리에서 신전을 지키고 있습니다. 통로를 비워 주시면 감사하겠습니다.", NpcRaceAccess::HumanOnly},
+    {L"이능술사", NpcRole::Explorer, NpcWorkplace::SupplyPoint, {360, 1020, 1200}, L"원정 준비",
+     L"몸에 깃든 정수의 권능을 다룹니다.", NpcRaceAccess::All, NpcMobility::DailyRoutine},
+    {L"소환술사", NpcRole::Explorer, NpcWorkplace::SupplyPoint, {360, 1020, 1200}, L"원정 준비",
+     L"소환한 존재와 함께 싸웁니다.", NpcRaceAccess::All, NpcMobility::DailyRoutine},
 };
 static_assert(sizeof(Occupations) / sizeof(Occupations[0]) == static_cast<size_t>(NpcOccupation::Count),
               "Every occupation needs a profile");
@@ -179,9 +183,43 @@ const wchar_t *NpcSocialClassName(NpcSocialClass socialClass)
 
 const wchar_t *NpcCombatRoleName(NpcCombatRole role)
 {
-    constexpr const wchar_t *names[] = {L"없음", L"수호자", L"근접 전투", L"원거리 전투", L"탐색꾼"};
+    constexpr const wchar_t *names[] = {L"없음", L"방패 전사", L"대검 전사", L"궁수", L"석궁수", L"단검 전투", L"후열 마법", L"후열 지원"};
     const size_t index = static_cast<size_t>(role);
     return names[index < sizeof(names) / sizeof(names[0]) ? index : 0];
+}
+
+const wchar_t *NpcFieldDutyName(NpcFieldDuty duty)
+{
+    if (duty == NpcFieldDuty::Scout) return L"탐색꾼";
+    if (duty == NpcFieldDuty::Guide) return L"길잡이";
+    return L"";
+}
+
+const wchar_t *NpcCombatTalentName(NpcCombatTalent talent)
+{
+    constexpr const wchar_t *names[] = {L"", L"정령 화살", L"얼음창·부식·칼날 폭풍",
+        L"치유·정화", L"신성 강화·수호", L"고블린 정수", L"구울 소환"};
+    const size_t index = static_cast<size_t>(talent);
+    return names[index < sizeof(names) / sizeof(names[0]) ? index : 0];
+}
+
+void AssignExplorerCombat(NpcState &npc, std::uint32_t seed)
+{
+    using Role = NpcCombatRole;
+    if (npc.combatRole != Role::None) return;
+    if (npc.race == NpcRace::Barbarian)
+    {
+        npc.combatRole = seed % 2 ? Role::Guardian : Role::Melee;
+        return;
+    }
+    constexpr Role roles[] = {Role::Guardian, Role::Melee, Role::Ranged, Role::Scout, Role::Skirmisher};
+    npc.combatRole = roles[seed % 5];
+    if (npc.combatRole == Role::Scout || (npc.combatRole == Role::Ranged && seed % 3 == 0))
+        npc.fieldDuty = NpcFieldDuty::Scout;
+    else if (seed % 5 == 2 || seed % 11 == 0)
+        npc.fieldDuty = NpcFieldDuty::Guide;
+    if (npc.combatRole == Role::Ranged && npc.race == NpcRace::Elf && seed % 3 != 0)
+        npc.combatTalent = NpcCombatTalent::SpiritArrow;
 }
 
 int NpcSchedule::Destination(double minutes) const

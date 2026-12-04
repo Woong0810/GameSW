@@ -41,6 +41,12 @@ void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable, 
                                   SystemMessageKind::Status);
     }
 
+    if (damage>0 && m_cavePlayerWard>0)
+    {
+        m_cavePlayerWard=0;
+        damage=(damage+1)/2;
+        m_systemMessages.Push(L"[신성 보호막] 공격 피해를 줄였습니다.");
+    }
     damage = (std::min)(m_cavePlayerHp, EssenceIncomingDamage(damage));
     if (damage > 0)
     {
