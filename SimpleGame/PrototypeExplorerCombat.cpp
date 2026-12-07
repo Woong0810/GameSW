@@ -222,8 +222,11 @@ void PrototypeWorld::DrawExplorerCombatEffects(const CaveExplorer &npc)
 
 void PrototypeWorld::HitMonsterByExplorer(CaveExplorer &npc, CaveMonster &monster, int damage)
 {
-    monster.hp=(std::max)(0,monster.hp-damage);
+    const int received=(std::min)(damage,monster.hp);
+    if (received<=0) return;
+    monster.hp-=received;
     OnCaveMonsterDamaged(monster);
+    NoteCaveHit(monster,received,npc.position,npc.profile.identity);
     monster.companionTarget=npc.profile.identity;
     StartCaveHitFeedback(monster,monster.position,false);
     if (monster.hp==0) FinishCaveMonsterDeath(monster,false,&npc);

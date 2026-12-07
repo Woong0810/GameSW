@@ -140,6 +140,10 @@ const packs = body(cpp, 'void PrototypeWorld::CreateCaveExplorers(');
 assert.match(packs, /npc\.pack = saved->second\.pack;[\s\S]*?else\s*\{[\s\S]*?npc\.pack\.gear\.push_back/,
     'only a newly seen identity receives starter supplies');
 const stone = body(cave, 'void PrototypeWorld::DropCaveMagicStone(');
+const partyStrike = body(read('SimpleGame/PrototypeExplorerCombat.cpp'), 'void PrototypeWorld::HitMonsterByExplorer(');
+assert.match(partyStrike, /NoteCaveHit\(monster,received,npc.position,npc.profile.identity\)[\s\S]*?if \(monster.hp==0\) FinishCaveMonsterDeath\(monster,false,&npc\);/);
+assert.match(death, /if \(monster.summonedBy\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);/);
+assert.match(stone, /collector && collector->hp > 0 && collector->pack.magicStones.size\(\) < ExplorerStoneCapacity[\s\S]*?return;\s*}\s*size_t free/);
 assert.match(stone, /collector->pack\.magicStones\.push_back\(item\);\s*monster\.lootDropped = true;\s*return;/,
     'a stone deposited into the explorer pack cannot also become a ground drop');
 const corpse = body(cpp, 'void PrototypeWorld::CollectCaveCorpse(');
@@ -321,6 +325,39 @@ for (const side of [450, 590, 950, 1310]) {
 }
 assert.match(portalMarkers, /labelX = \(std::clamp\)\(p.x - 22.f, labelLeft, left \+ side - labelWidth\)/);
 const monsterDecision = body(cave, 'void PrototypeWorld::ThinkCaveMonster(');
+const judgment = read('SimpleGame/MonsterJudgment.h');
+const jsRule = code => code.replace(/static_cast<float>\(\(std::max\)\(([^)]+)\)\)/g,'(std::max)($1)')
+    .replace(/static_cast<float>\((\w+)\)/g,'$1').replaceAll('const float','const')
+    .replace(/(\d+(?:\.\d*)?|\.\d+)f\b/g,'$1').replace('(std::clamp)((18. - secondsSinceLoss) / 12., 0., 1.)',
+        'Math.min(1,Math.max(0,(18 - secondsSinceLoss) / 12))')
+    .replace('(std::clamp)(loss + injury + pressure + state.experiencedDamage - support, 0., 100.)',
+        'Math.min(100,Math.max(0,loss + injury + pressure + state.experiencedDamage - support))')
+    .replaceAll('(std::max)','Math.max').replaceAll('(std::min)','Math.min').replace(/RetreatAction::(\w+)/g,"'$1'");
+const lossThreat = Function('profile','originalGroupSize','observedDeaths',jsRule(body(judgment,'inline float LossThreat(')));
+const evaluate = Function('state','profile','hp','maxHp','groupSize','observedDeaths','nearbyAllies','perceivedEnemies',
+    'dangerKnown','elapsed','secondsSinceLoss','LossThreat',jsRule(body(judgment,'inline void Evaluate(')));
+const retreat = Function('fleeingSeconds','enemySeen','enemyDistance','blocked','supported','distanceGained',
+    jsRule(body(judgment,'inline RetreatAction DecideRetreat(')));
+const [intelligence,fleeThreshold] = judgment.match(/Profiles\[\] = \{\{(\d+), (\d+)\}/).slice(1).map(Number);
+const goblin = {intelligence,fleeThreshold};
+const fear = (hp,experiencedDamage,foes,secondsSinceLoss=0) => {
+    const state = {fear:0,estimatedThreat:0,experiencedDamage};
+    evaluate(state,goblin,hp,60,4,2,2,foes,true,0,secondsSinceLoss,lossThreat);
+    return state.fear;
+};
+assert.ok(fear(60,0,4)>=goblin.fleeThreshold,'can withdraw with two survivors against a larger party');
+assert.ok(fear(60,0,1)<goblin.fleeThreshold,'holds ground with support against one foe');
+assert.ok(fear(20,24,1)>=goblin.fleeThreshold,'injury and witnessed losses can trigger early withdrawal');
+assert.ok(fear(60,0,4,18)<goblin.fleeThreshold,'old losses do not trigger endless withdrawal');
+assert.equal(retreat(1,true,3,true,false,0),'Withdraw');
+assert.equal(retreat(1.5,true,3,true,false,0),'Counter');
+assert.equal(retreat(2.5,true,7,false,true,5),'Counter');
+assert.equal(retreat(4.5,true,7,false,false,3),'Counter');
+assert.equal(retreat(2.5,false,3,true,true,6),'Regroup','proximity alone does not permit counterattacks through walls');
+assert.equal(retreat(4.5,false,12,false,false,3),'Regroup','withdrawal can end without a distant escape route');
+assert.match(monsterDecision, /if \(retreating\)\s*UpdateCaveRetreat\(monster,sightBudget\);\s*else if \(!taunted && !lured && ThinkNightTarget/);
+assert.match(body(cave,'void PrototypeWorld::UpdateCaveRetreat('),
+    /--sightBudget;\s*if \(!CaveCombatSight\(monster.position,position\)\) return;[\s\S]*?monster.retreatReady = m_caveAiTime\+7.f;/);
 assert.match(body(cave, 'bool UsesGnomeAmbush('),
     /^\s*return kind == CrystalCaveLayout::Monster::Gnome &&\s*\(visual == LabyrinthMonster::Count \|\| visual == LabyrinthMonster::corrupted_gnome\);\s*$/);
 assert.match(monsterDecision, /else if \(gnomeAmbush\)[\s\S]*?distance <= 3.f \? State::Chase : State::Hidden/);

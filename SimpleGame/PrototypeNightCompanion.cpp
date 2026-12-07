@@ -1196,6 +1196,12 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
             { best=distance; chosen=npc.profile.identity; }
         }
         monster.companionTarget=chosen;
+        if (const auto *noticed = FindCaveExplorer(chosen))
+        {
+            monster.lastDanger = m_caveAiTime;
+            monster.dangerPosition = noticed->position;
+            monster.dangerNpc = chosen;
+        }
     }
     auto *npc=FindCaveExplorer(monster.companionTarget);
     if (!npc || npc->hp<=0 || npc->waitingProtected || npc->hostile || monster.state==CaveMonster::State::Flee)

@@ -1288,6 +1288,8 @@ const wchar_t *PrototypeWorld::CaveMonsterStateName(const CaveMonster &monster) 
         return L"은폐 매복";
     case State::Ambush:
         return L"기습 대기";
+    case State::Rally:
+        return L"재정비";
     case State::Return:
         return L"복귀";
     default:
@@ -1313,21 +1315,51 @@ void PrototypeWorld::ObserveCaveDeath(CaveMonster &observer, size_t victim)
     observer.lastAllyDeath = m_caveAiTime;
     // The victim's location is known; the unseen player's live location is not.
     if (observer.memory <= 0)
+    {
         observer.dangerPosition = dead.position;
+        observer.dangerNpc = 0;
+    }
+}
+
+void PrototypeWorld::NoteCaveHit(CaveMonster &monster, int damage, V danger, uint64_t attacker)
+{
+    if (damage<=0) return;
+    MonsterJudgment::Damage(monster.judgment,damage,monster.stats.MaxHp());
+    monster.judgmentDirty = true;
+    monster.lastDanger = m_caveAiTime;
+    monster.dangerPosition = danger;
+    monster.dangerNpc = attacker;
+}
+
+void PrototypeWorld::StartCaveRetreat(CaveMonster &monster)
+{
+    monster.state = CaveMonster::State::Flee;
+    monster.retreatOrigin = monster.target = monster.position;
+    monster.fleeStarted = m_caveAiTime;
+    monster.nextEscape = 0;
+    monster.decision = 0;
+    monster.attackPhase = 0;
+    monster.essenceCasting = monster.essenceDecoyTarget = false;
+    monster.route.clear();
+    monster.waypoint = 0;
+    monster.routeTimer = 0;
+    monster.moving = false;
 }
 
 void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
 {
-    if (!monster.judgmentDirty && m_caveAiTime < monster.nextJudgment)
+    if (m_npcPaused || (!monster.judgmentDirty && m_caveAiTime < monster.nextJudgment))
         return;
     const auto &profile = MonsterJudgment::Profiles[static_cast<int>(monster.spawn.monster)];
     const float distance = std::hypot(monster.position.x - m_player.x, monster.position.z - m_player.z);
     const bool fleeing = monster.state == CaveMonster::State::Flee;
-    monster.judgmentInterval = distance > 45.f ? 1.f : monster.memory > 0 || fleeing ? .25f : .75f;
+    const bool rallying = monster.state == CaveMonster::State::Rally;
+    monster.judgmentInterval = distance > 45.f ? 1.f : monster.memory > 0 || fleeing || rallying ? .25f : .75f;
     monster.judgmentInterval += (monster.spawn.id % 5) * .017f;
 
     // Group scans are bounded by the local pack; never search the whole population.
-    if (m_caveAiTime >= monster.nextGroupSample || monster.judgmentDirty)
+    const bool sampleDue = m_caveAiTime >= monster.nextGroupSample;
+    if (sampleDue || monster.judgmentDirty)
     {
         monster.allies = 1;
         for (size_t i = monster.groupBegin; i < monster.groupEnd; ++i)
@@ -1337,10 +1369,29 @@ void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
                 continue;
             if (ally.hp <= 0)
                 ObserveCaveDeath(monster, i);
-            else if (std::hypot(ally.position.x - monster.position.x, ally.position.z - monster.position.z) <= 18.f &&
+            else if (ally.state != CaveMonster::State::Flee && ally.state != CaveMonster::State::Rally &&
+                     std::hypot(ally.position.x - monster.position.x, ally.position.z - monster.position.z) <= 18.f &&
                      m_caveLayout.ClearSight({monster.position.x, monster.position.z},
                                              {ally.position.x, ally.position.z}))
                 ++monster.allies;
+        }
+    }
+    if (sampleDue)
+    {
+        monster.explorers = 0;
+        if (monster.memory>0 || m_caveAiTime-monster.lastDanger<6.f)
+        {
+            if (distance<=14.f && CaveInVision(monster,m_player,true) && CaveCombatSight(monster.position,m_player))
+                ++monster.explorers;
+            for (const auto &npc:m_caveExplorers)
+            {
+                if (monster.explorers>=5) break;
+                if (npc.hp<=0 || npc.hostile || npc.waitingProtected) continue;
+                const float gap=std::hypot(npc.position.x-monster.position.x,npc.position.z-monster.position.z);
+                if (gap<=12.f && (!EssenceHides(npc.position) || gap<=Essence::CamouflageRadius) &&
+                    (gap<=4.f || CaveInVision(monster,npc.position)) && CaveCombatSight(monster.position,npc.position))
+                    ++monster.explorers;
+            }
         }
         monster.nextGroupSample = m_caveAiTime + .6f + (monster.spawn.id % 7) * .03f;
     }
@@ -1348,40 +1399,89 @@ void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
     for (unsigned mask = monster.observedDeaths; mask; mask >>= 1)
         deaths += mask & 1u;
     const float safeSeconds = m_caveAiTime - monster.lastDanger;
-    const bool dangerKnown = monster.memory > 0 || safeSeconds < 8.f;
+    const bool dangerKnown = monster.memory > 0 || safeSeconds < 6.f;
     const float elapsed = (std::clamp)(m_caveAiTime - monster.lastJudgment, 0.f, 2.f);
     MonsterJudgment::Evaluate(monster.judgment, profile, monster.hp, monster.stats.MaxHp(),
                               static_cast<int>(monster.groupEnd - monster.groupBegin), deaths, monster.allies,
-                              dangerKnown, dangerKnown ? 0.f : elapsed);
+                              monster.explorers,dangerKnown,elapsed,m_caveAiTime-monster.lastAllyDeath);
     monster.lastJudgment = m_caveAiTime;
     monster.nextJudgment = m_caveAiTime + monster.judgmentInterval;
     monster.judgmentDirty = false;
     ++monster.judgmentCount;
 
-    if (!fleeing && dangerKnown && MonsterJudgment::EnterFlee(monster.judgment, profile))
+    if (!fleeing && !rallying && dangerKnown && m_caveAiTime>=monster.retreatReady &&
+        MonsterJudgment::EnterFlee(monster.judgment, profile))
     {
-        monster.state = CaveMonster::State::Flee;
-        monster.fleeStarted = m_caveAiTime;
-        monster.nextEscape = 0;
-        monster.target = monster.position;
-        monster.attackPhase = 0;
-        monster.route.clear();
-        monster.routeTimer = 0;
-        monster.moving = false;
+        StartCaveRetreat(monster);
         m_systemMessages.Push(std::wstring(CaveMonsterName(monster)) +
                                   L"이 공포에 질려 도주합니다.",
                               SystemMessageKind::Status);
     }
-    else if (fleeing &&
-             MonsterJudgment::ExitFlee(monster.judgment, profile, m_caveAiTime - monster.fleeStarted, safeSeconds,
-                                       std::hypot(monster.position.x - monster.dangerPosition.x,
-                                                  monster.position.z - monster.dangerPosition.z)))
+}
+
+void PrototypeWorld::UpdateCaveRetreat(CaveMonster &monster, int &sightBudget)
+{
+    using State = CaveMonster::State;
+    using Action = MonsterJudgment::RetreatAction;
+    if (monster.decision>0 || sightBudget<=0) return;
+    monster.decision = .22f + static_cast<float>(monster.spawn.id % 5) * .025f;
+    bool seen = false;
+    float closest = 12.f;
+    const uint64_t known = monster.dangerNpc;
+    const auto consider = [&](V position, uint64_t identity, float distance) {
+        const bool recent = known==identity && m_caveAiTime-monster.lastDanger<1.25f;
+        if (distance>=closest || sightBudget<=0 ||
+            (distance>4.5f && !recent && !CaveInVision(monster,position,identity==0))) return;
+        --sightBudget;
+        if (!CaveCombatSight(monster.position,position)) return;
+        closest = distance;
+        seen = true;
+        monster.dangerPosition = position;
+        monster.dangerNpc = identity;
+    };
+    if (!ArcherHiddenFrom(monster))
+        consider(m_player,0,std::hypot(m_player.x-monster.position.x,m_player.z-monster.position.z));
+    for (const auto &npc:m_caveExplorers)
     {
-        monster.state = CaveMonster::State::Return;
+        if (sightBudget<=0) break;
+        if (npc.hp<=0 || npc.hostile || npc.waitingProtected) continue;
+        const float distance = std::hypot(npc.position.x-monster.position.x,npc.position.z-monster.position.z);
+        if (!EssenceHides(npc.position) || distance<=Essence::CamouflageRadius)
+            consider(npc.position,npc.profile.identity,distance);
+    }
+    if (seen) monster.lastDanger = m_caveAiTime;
+
+    const bool supported = monster.allies>=2 && monster.allies>=monster.explorers &&
+        monster.hp>monster.stats.MaxHp()/3;
+    const bool cornered = seen && closest<=4.5f && !monster.moving;
+    const Action action = MonsterJudgment::DecideRetreat(m_caveAiTime-monster.fleeStarted,seen,closest,cornered,
+        supported,std::hypot(monster.position.x-monster.retreatOrigin.x,monster.position.z-monster.retreatOrigin.z));
+    if (action==Action::Counter || (monster.state==State::Rally && seen && m_caveAiTime>=monster.rallyUntil &&
+        (supported || m_caveAiTime>=monster.rallyUntil+1.8f)))
+    {
+        monster.state = State::Chase;
+        monster.target = monster.dangerPosition;
+        monster.companionTarget = monster.dangerNpc;
+        monster.companionSense = .4f;
+        monster.memory = 4.f;
+        monster.retreatReady = m_caveAiTime+7.f;
+        monster.heading = std::atan2(monster.position.x-monster.target.x,monster.target.z-monster.position.z);
+        m_systemMessages.Push(std::wstring(CaveMonsterName(monster)) + L"이 돌아서서 반격합니다.");
+    }
+    else if (monster.state==State::Flee && action==Action::Regroup)
+    {
+        monster.state = State::Rally;
+        monster.rallyUntil = m_caveAiTime+1.4f;
+        monster.moving = false;
+    }
+    else if (monster.state==State::Rally && !seen && m_caveAiTime>=monster.rallyUntil &&
+        m_caveAiTime-monster.lastDanger>=1.2f)
+    {
+        monster.state = State::Return;
         monster.target = {monster.spawn.position.x, .04f, monster.spawn.position.z};
         monster.memory = 0;
-        monster.route.clear();
-        monster.routeTimer = 0;
+        monster.companionTarget = 0;
+        monster.retreatReady = m_caveAiTime+7.f;
     }
 }
 
@@ -1394,6 +1494,25 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
         return;
     monster.nextEscape = m_caveAiTime + .8f + (monster.spawn.id % 5) * .03f;
     const CrystalCaveLayout::Point from{monster.position.x, monster.position.z};
+    const auto dangerGap = [&](CrystalCaveLayout::Point point) {
+        return std::hypot(point.x-monster.dangerPosition.x,point.z-monster.dangerPosition.z);
+    };
+    // Recover beside a nearby ally holding ground when that route also leads away from danger.
+    for (size_t i=monster.groupBegin; i<monster.groupEnd; ++i)
+    {
+        const auto &ally = m_caveMonsters[i];
+        if (&ally==&monster || ally.hp<=0 || ally.state==CaveMonster::State::Flee ||
+            ally.state==CaveMonster::State::Rally) continue;
+        const float gap = std::hypot(ally.position.x-from.x,ally.position.z-from.z);
+        if (gap<4.f || gap>14.f) continue;
+        const float progress = 1.f-2.f/gap;
+        const CrystalCaveLayout::Point goal{from.x+(ally.position.x-from.x)*progress,
+            from.z+(ally.position.z-from.z)*progress};
+        if (dangerGap(goal)<dangerGap(from)+2.f || !m_caveLayout.ClearWalk(from,goal,1.25f)) continue;
+        monster.target = {goal.x,.04f,goal.z};
+        monster.route.clear();
+        return;
+    }
     const float away =
         std::atan2(monster.position.x - monster.dangerPosition.x, monster.position.z - monster.dangerPosition.z);
     // Sample a few escape directions. Each must gain distance and fit the body radius.
@@ -1437,7 +1556,6 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     const bool lured = lureActive && (monster.essenceDecoyTarget ||
         (std::hypot(monster.position.x - effect.decoy.x, monster.position.z - effect.decoy.z) < 12.f &&
          CaveInVision(monster, effect.decoy) && CaveCombatSight(monster.position, effect.decoy)));
-    if (!taunted && !lured && ThinkNightTarget(monster,dt,routeBudget)) return;
     using State = CaveMonster::State;
     using Kind = CrystalCaveLayout::Monster;
     const bool gnomeAmbush = UsesGnomeAmbush(monster.spawn.monster, monster.visual);
@@ -1447,11 +1565,15 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         std::hypot(monster.position.x - monster.spawn.position.x, monster.position.z - monster.spawn.position.z);
     monster.memory = (std::max)(0.f, monster.memory - dt);
     monster.decision -= dt;
-    monster.routeTimer -= dt;
     const State previous = monster.state;
     EvaluateCaveJudgment(monster);
-    monster.essenceDecoyTarget = lured && !taunted && monster.state != State::Flee;
-    if ((taunted || monster.essenceDecoyTarget) && monster.state != State::Flee)
+    const bool retreating = monster.state==State::Flee || monster.state==State::Rally;
+    monster.essenceDecoyTarget = lured && !taunted && !retreating;
+    if (retreating)
+        UpdateCaveRetreat(monster,sightBudget);
+    else if (!taunted && !lured && ThinkNightTarget(monster,dt,routeBudget))
+        return;
+    else if (taunted || monster.essenceDecoyTarget)
     {
         monster.state = State::Chase;
         monster.target = monster.essenceDecoyTarget ? effect.decoy : m_player;
@@ -1516,27 +1638,26 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         {
             monster.lastDanger = m_caveAiTime;
             monster.dangerPosition = m_player;
+            monster.dangerNpc = 0;
         }
         if (noticed && monster.visual == LabyrinthMonster::kobold && monster.state != State::Flee &&
             monster.nextMonsterAbility <= m_essenceTime && monster.essenceSilencedUntil <= m_essenceTime &&
             monster.hp > monster.stats.MaxHp()/2)
         {
-            const auto wounded = std::find_if(m_caveMonsters.begin(),m_caveMonsters.end(),[&](const auto &ally) {
-                return ally.hp > 0 && ally.hp <= ally.stats.MaxHp()/3 && ally.state != State::Flee &&
+            const auto groupEnd = m_caveMonsters.begin()+monster.groupEnd;
+            const auto wounded = std::find_if(m_caveMonsters.begin()+monster.groupBegin,groupEnd,[&](const auto &ally) {
+                return ally.hp > 0 && ally.hp <= ally.stats.MaxHp()/3 && ally.state != State::Flee && ally.state != State::Rally &&
+                    m_caveAiTime>=ally.retreatReady &&
                     (ally.visual == LabyrinthMonster::kobold || ally.visual == LabyrinthMonster::kobold_shieldbearer) &&
                     std::hypot(ally.position.x-monster.position.x,ally.position.z-monster.position.z) <= 8.f &&
                     CaveCombatSight(monster.position,ally.position);
             });
-            if (wounded != m_caveMonsters.end())
+            if (wounded != groupEnd)
             {
-                wounded->state = State::Flee;
                 wounded->lastDanger = m_caveAiTime;
-                wounded->fleeStarted = m_caveAiTime;
                 wounded->dangerPosition = m_player;
-                wounded->attackPhase = 0;
-                wounded->route.clear();
-                wounded->routeTimer = 0;
-                wounded->nextEscape = 0;
+                wounded->dangerNpc = 0;
+                StartCaveRetreat(*wounded);
                 monster.nextMonsterAbility = m_essenceTime + 18.f;
                 m_systemMessages.Push(L"[코볼트] 교대 신호 · 부상당한 동료를 물립니다.");
             }
@@ -1546,12 +1667,6 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             monster.target = m_player;
             monster.memory = 30.f;
             monster.state = State::Chase;
-        }
-        else if (monster.state == State::Flee)
-        {
-            // Continue sensing danger without letting the species FSM replace fleeing.
-            if (noticed)
-                monster.memory = 3.f;
         }
         else if (gnomeAmbush)
         {
@@ -1589,7 +1704,6 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                 monster.target = m_player;
                 monster.memory = 8.f;
             }
-            monster.explorers = monster.memory > 0 ? 1 : 0; // The player is the only explorer actor in this cave.
             if (sight && monster.visual == LabyrinthMonster::goblin_archer)
             {
                 monster.state = State::Chase;
@@ -1600,8 +1714,9 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
                     monster.nextMonsterAbility = m_essenceTime + 30.f;
                 }
             }
-            else if (monster.explorers > 0)
-                monster.state = (m_inventory.Stamina().Sleeping() || monster.state == State::Chase || monster.allies > monster.explorers ||
+            else if (monster.memory > 0)
+                monster.state = (m_inventory.Stamina().Sleeping() || monster.state == State::Chase ||
+                                 monster.allies > (std::max)(1,monster.explorers) ||
                                  (visible && (distance < 2.5f || archerStealth)))
                                     ? State::Chase
                                     : (watched ? State::Alert : State::Stalk);
@@ -1663,6 +1778,7 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
             monster.target = {monster.spawn.position.x, .04f, monster.spawn.position.z};
         }
     }
+    monster.routeTimer -= dt;
     if (monster.state != previous)
     {
         monster.route.clear();
@@ -1674,6 +1790,12 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
     {
         monster.moving = false;
         monster.heading = std::atan2(monster.position.x - monster.target.x, monster.target.z - monster.position.z);
+        return;
+    }
+    if (monster.state == State::Rally)
+    {
+        monster.moving = false;
+        monster.heading = std::atan2(monster.position.x-monster.dangerPosition.x,monster.dangerPosition.z-monster.position.z);
         return;
     }
     if (monster.state == State::Roam || monster.state == State::Hidden || monster.state == State::Ambush)
@@ -2393,14 +2515,11 @@ void PrototypeWorld::DamageCaveMonster(CaveMonster &monster, int damage, V conta
     monster.hp -= receivedDamage;
     if (receivedDamage > 0) OnCaveMonsterDamaged(monster);
     StartCaveHitFeedback(monster, contact);
-    MonsterJudgment::Damage(monster.judgment, receivedDamage, monster.stats.MaxHp());
-    monster.judgmentDirty = true;
-    monster.lastDanger = m_caveAiTime;
-    monster.dangerPosition = m_player;
+    NoteCaveHit(monster,receivedDamage,m_player,0);
     m_systemMessages.Push(
         std::wstring(CaveMonsterName(monster)) +
         (monster.hp == 0 ? L" 처치." : L"에게 " + std::to_wstring(receivedDamage) + L" 피해."));
-    if (monster.state != CaveMonster::State::Flee)
+    if (monster.state != CaveMonster::State::Flee && monster.state != CaveMonster::State::Rally)
     {
         monster.state = CaveMonster::State::Chase;
         monster.target = m_player;
@@ -2523,7 +2642,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             monster.memory = 0;
         }
         EvaluateCaveJudgment(monster);
-        if (monster.state == CaveMonster::State::Flee)
+        if (monster.state == CaveMonster::State::Flee || monster.state == CaveMonster::State::Rally)
         {
             monster.attackPhase = 0;
             continue;

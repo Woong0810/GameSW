@@ -360,7 +360,8 @@ private:
             Hidden,
             Ambush,
             Return,
-            Flee
+            Flee,
+            Rally
         };
         ActorId actor = 0;
         CrystalCaveLayout::Spawn spawn{};
@@ -421,9 +422,11 @@ private:
         unsigned observedDeaths = 0;
         float nextJudgment = 0, lastJudgment = 0, judgmentInterval = 0;
         float lastDanger = -100, fleeStarted = 0, nextEscape = 0;
+        float retreatReady = 0, rallyUntil = 0;
         float lastAllyDeath = -100;
         float nextGroupSample = 0;
-        V dangerPosition{};
+        V dangerPosition{}, retreatOrigin{};
+        uint64_t dangerNpc = 0;
         uint64_t judgmentCount = 0;
         bool judgmentDirty = false;
 
@@ -734,6 +737,9 @@ private:
     void DamageCaveMonster(CaveMonster &monster, int damage, V contact);
     void EvaluateCaveJudgment(CaveMonster &monster);
     void ObserveCaveDeath(CaveMonster &observer, size_t victim);
+    void NoteCaveHit(CaveMonster &monster, int damage, V danger, uint64_t attacker);
+    void StartCaveRetreat(CaveMonster &monster);
+    void UpdateCaveRetreat(CaveMonster &monster, int &sightBudget);
     void SelectCaveEscape(CaveMonster &monster, int &routeBudget);
     float m_caveAiTime = 0;
 

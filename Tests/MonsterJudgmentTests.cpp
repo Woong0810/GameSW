@@ -8,57 +8,34 @@ int main()
 {
     using namespace MonsterJudgment;
     const auto goblin = Profiles[0];
-    assert(goblin.fleeThreshold == 75);
-    assert(Profiles[1].fleeThreshold == 92 && Profiles[3].fleeThreshold == 92);
-    assert(Profiles[2].fleeThreshold == 99);
+    assert(goblin.fleeThreshold == 68);
+    assert(Profiles[2].fleeThreshold > Profiles[1].fleeThreshold && Profiles[2].fleeThreshold > Profiles[3].fleeThreshold);
 
     State injured;
     for (int i = 0; i < 100; ++i)
         Damage(injured, 25, 60);
-    Evaluate(injured, goblin, 1, 60, 1, 0, 1, true, 0);
-    assert(injured.fear < 24 && !EnterFlee(injured, goblin));
+    Evaluate(injured, goblin, 1, 60, 1, 0, 1, 1, true, 0, 0);
+    assert(!EnterFlee(injured, goblin));
 
-    State survivor;
-    Evaluate(survivor, goblin, 60, 60, 4, 1, 3, true, 0);
-    assert(!EnterFlee(survivor, goblin));
-    Evaluate(survivor, goblin, 60, 60, 4, 2, 2, true, 0);
-    assert(survivor.fear == 45 && !EnterFlee(survivor, goblin));
-    Evaluate(survivor, goblin, 60, 60, 4, 3, 1, true, 0);
-    assert(survivor.fear == 85 && EnterFlee(survivor, goblin));
+    State againstParty, againstOne;
+    Evaluate(againstParty, goblin, 60, 60, 4, 2, 2, 4, true, 0, 0);
+    Evaluate(againstOne, goblin, 60, 60, 4, 2, 2, 1, true, 0, 0);
+    assert(EnterFlee(againstParty, goblin) && !EnterFlee(againstOne, goblin));
 
-    State lone;
-    Evaluate(lone, goblin, 60, 60, 1, 0, 1, true, 0);
-    assert(lone.fear == 0);
-    State pair;
-    Evaluate(pair, goblin, 60, 60, 2, 1, 1, true, 0);
-    assert(EnterFlee(pair, goblin));
+    State wounded;
+    Damage(wounded, 40, 60);
+    Evaluate(wounded, goblin, 20, 60, 4, 2, 2, 1, true, 0, 0);
+    assert(EnterFlee(wounded, goblin));
 
-    // Fear alone does not end fleeing before the hold time and safe-distance conditions.
-    survivor.fear = 54;
-    assert(!ExitFlee(survivor, goblin, 5, 10, 30));
-    assert(!ExitFlee(survivor, goblin, 10, 7, 30));
-    assert(!ExitFlee(survivor, goblin, 10, 10, 15));
-    assert(ExitFlee(survivor, goblin, 10, 10, 30));
-
-    State intelligent, simple;
-    Evaluate(intelligent, goblin, 60, 60, 3, 2, 1, true, 0);
-    Evaluate(simple, Profiles[2], 60, 60, 3, 2, 1, true, 0);
-    assert(intelligent.estimatedThreat == 85); // Last surviving member, understood by every species.
-    intelligent = {};
-    simple = {};
-    Evaluate(intelligent, goblin, 60, 60, 6, 4, 2, true, 0);
-    Evaluate(simple, Profiles[2], 60, 60, 6, 4, 2, true, 0);
-    assert(intelligent.estimatedThreat == 70 && simple.estimatedThreat == 45);
-
-    for (int kind = 1; kind < 4; ++kind)
-    {
-        State resistant;
-        Evaluate(resistant, Profiles[kind], 60, 60, 4, 3, 1, true, 0);
-        assert(!EnterFlee(resistant, Profiles[kind]));
-    }
-    State calm{85, 85, 0};
-    Evaluate(calm, goblin, 60, 60, 4, 3, 1, false, 10);
-    assert(calm.fear == 55);
+    using Action = RetreatAction;
+    assert(DecideRetreat(1.f,true,3.f,true,true,0)==Action::Withdraw);
+    assert(DecideRetreat(1.5f,true,3.f,true,false,0)==Action::Counter);
+    assert(DecideRetreat(2.5f,true,7.f,false,true,5.f)==Action::Counter);
+    assert(DecideRetreat(2.5f,false,7.f,false,true,6.f)==Action::Regroup);
+    assert(DecideRetreat(4.5f,true,7.f,false,false,3.f)==Action::Counter);
+    assert(DecideRetreat(4.5f,false,12.f,false,false,3.f)==Action::Regroup);
+    Evaluate(againstParty, goblin, 60, 60, 4, 2, 2, 0, false, 5, 18);
+    assert(againstParty.fear==0);
 
     // Judgment-only microbenchmark: excludes world sensing, navigation and rendering.
     volatile float checksum = 0;
@@ -70,7 +47,7 @@ int main()
         for (int round = 0; round < rounds; ++round)
             for (int i = 0; i < count; ++i)
             {
-                Evaluate(states[i], goblin, 35, 60, 4, round % 4, 4 - round % 4, true, 0);
+                Evaluate(states[i], goblin, 35, 60, 4, round % 4, 4 - round % 4, 3, true, .25f, 0);
                 checksum += states[i].fear;
             }
         const double microseconds =
