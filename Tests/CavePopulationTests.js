@@ -143,7 +143,17 @@ const stone = body(cave, 'void PrototypeWorld::DropCaveMagicStone(');
 const partyStrike = body(read('SimpleGame/PrototypeExplorerCombat.cpp'), 'void PrototypeWorld::HitMonsterByExplorer(');
 assert.match(partyStrike, /NoteCaveHit\(monster,received,npc.position,npc.profile.identity\)[\s\S]*?if \(monster.hp==0\) FinishCaveMonsterDeath\(monster,false,&npc\);/);
 assert.match(death, /if \(monster.summonedBy\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);/);
-assert.match(stone, /collector && collector->hp > 0 && collector->pack.magicStones.size\(\) < ExplorerStoneCapacity[\s\S]*?return;\s*}\s*size_t free/);
+const storesInBag = stone.match(/if \((collector && [\s\S]*?ExplorerStoneCapacity)\)\s*\{/)[1];
+const npcBag = Function('collector','ExplorerStoneCapacity','return Boolean(' +
+    storesInBag.replaceAll('->','.').replace('magicStones.size()','magicStones.length') + ');');
+assert.equal(npcBag(null,128),false,'player kills drop into the world');
+assert.equal(npcBag({guildPartySlot:1,hp:80,pack:{magicStones:[]}},128),false,'guild party kills drop into the world');
+assert.equal(npcBag({guildPartySlot:0,hp:80,pack:{magicStones:[]}},128),true,'solo night companion claims their share');
+assert.equal(npcBag({guildPartySlot:0,hp:80,pack:{magicStones:Array(128)}},128),false,'a full bag falls back to world loot');
+assert.match(stone, /collector->pack\.magicStones\.push_back\(item\);[\s\S]*?return;\s*}\s*size_t free[\s\S]*?loot.position=monster.position/);
+assert.match(body(cave,'bool PrototypeWorld::LabyrinthKey('), /key == 'z'\)\s*\{\s*CollectCaveLoot\(\);/);
+assert.match(body(cave,'void PrototypeWorld::CollectCaveLoot('), /m_inventory.AddMagicStone\(loot.item\)[\s\S]*?--loot.count/);
+assert.equal([...cave.matchAll(/(?<!::)\bCollectCaveLoot\(\);/g)].length,1,'ground pickup is only invoked by player input');
 assert.match(stone, /collector->pack\.magicStones\.push_back\(item\);\s*monster\.lootDropped = true;\s*return;/,
     'a stone deposited into the explorer pack cannot also become a ground drop');
 const corpse = body(cpp, 'void PrototypeWorld::CollectCaveCorpse(');

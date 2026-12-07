@@ -2158,7 +2158,9 @@ void PrototypeWorld::DropCaveMagicStone(CaveMonster &monster, CaveExplorer *coll
     const uint32_t seed = m_caveLayout.Settings().seed ^ monster.spawn.id;
     const StoneAmount base = monster.spawn.grade == 8 ? 98 : 18;
     const MagicStoneItem item{monster.spawn.grade,base + static_cast<StoneAmount>(Hash(static_cast<int>(seed)) % 5u)};
-    if (collector && collector->hp > 0 && collector->pack.magicStones.size() < ExplorerStoneCapacity)
+    // Guild party kills use the shared ground pickup path. Solo night contracts keep separate loot.
+    if (collector && !collector->guildPartySlot && collector->hp > 0 &&
+        collector->pack.magicStones.size() < ExplorerStoneCapacity)
     {
         collector->pack.magicStones.push_back(item);
         monster.lootDropped = true;
