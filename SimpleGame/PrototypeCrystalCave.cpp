@@ -19,40 +19,50 @@ constexpr int ChunkCells = 16;
 constexpr int MinutesPerDay = 24 * 60;
 using LabyrinthMonster = LabyrinthModels::Monster;
 
-LabyrinthMonster FieldMonsterVisual(const CrystalCaveLayout::Spawn &spawn)
+struct FieldPack
 {
-    // Keep the existing spawns and combat archetypes. Stable spawn IDs mix
-    // authored variants with the basic models across each region.
-    using Kind = CrystalCaveLayout::Monster;
-    constexpr LabyrinthMonster north[] = {LabyrinthMonster::Count,
-        LabyrinthMonster::goblin_swordsman, LabyrinthMonster::goblin_archer};
-    constexpr LabyrinthMonster east[] = {LabyrinthMonster::Count, LabyrinthMonster::giant_blade_wolf,
-        LabyrinthMonster::wall_mole, LabyrinthMonster::saber_tiger, LabyrinthMonster::werewolf, LabyrinthMonster::vulkar};
-    constexpr LabyrinthMonster south[] = {LabyrinthMonster::Count, LabyrinthMonster::skeleton,
-        LabyrinthMonster::banshee, LabyrinthMonster::chimera_wolf, LabyrinthMonster::deathfiend};
-    constexpr LabyrinthMonster west[] = {LabyrinthMonster::Count, LabyrinthMonster::corrupted_gnome,
-        LabyrinthMonster::kobold, LabyrinthMonster::kobold_shieldbearer, LabyrinthMonster::stone_golem,
-        LabyrinthMonster::megalith, LabyrinthMonster::sandman};
-    switch (spawn.monster)
+    LabyrinthMonster lead;
+    unsigned firstDay = 1;
+    LabyrinthMonster second = lead, third = lead, fourth = lead;
+};
+
+FieldPack SecondFloorPack(CrystalCaveLayout::Region biome, uint32_t seed)
+{
+    using Region = CrystalCaveLayout::Region;
+    using Visual = LabyrinthMonster;
+    // Each row is a single family. Repeated rows retain the previous biome weights.
+    static constexpr FieldPack north[] = {
+        {Visual::Count,4,Visual::Count,Visual::goblin_archer,Visual::goblin_swordsman}
+    };
+    static constexpr FieldPack east[] = {
+        {Visual::Count,2,Visual::giant_blade_wolf},
+        {Visual::Count,2,Visual::giant_blade_wolf},
+        {Visual::wall_mole,4}, {Visual::saber_tiger}, {Visual::werewolf}, {Visual::vulkar}
+    };
+    static constexpr FieldPack south[] = {
+        {Visual::Count,3}, {Visual::skeleton,4}, {Visual::banshee,3}, {Visual::chimera_wolf}, {Visual::deathfiend}
+    };
+    static constexpr FieldPack west[] = {
+        {Visual::Count,1,Visual::corrupted_gnome},
+        {Visual::corrupted_gnome,1,Visual::Count},
+        {Visual::kobold,2,Visual::kobold_shieldbearer},
+        {Visual::kobold,2,Visual::kobold_shieldbearer},
+        {Visual::stone_golem}, {Visual::megalith}, {Visual::sandman}
+    };
+    switch (biome)
     {
-    case Kind::Goblin: return north[spawn.id % std::size(north)];
-    case Kind::BladeWolf: return east[spawn.id % std::size(east)];
-    case Kind::Ghoul: return south[spawn.id % std::size(south)];
-    case Kind::Gnome: return west[spawn.id % std::size(west)];
+    case Region::GoblinForest: return north[seed % std::size(north)];
+    case Region::BeastsLair: return east[seed % std::size(east)];
+    case Region::LandOfDead: return south[seed % std::size(south)];
+    case Region::RockDesert: return west[seed % std::size(west)];
     }
-    return LabyrinthMonster::Count;
+    return {Visual::Count};
 }
 
-unsigned FirstDayFieldPack(CrystalCaveLayout::Monster kind, LabyrinthMonster visual)
+LabyrinthMonster FieldPackMember(const FieldPack &pack, size_t index)
 {
-    using Kind = CrystalCaveLayout::Monster;
-    if (kind == Kind::Goblin) return visual == LabyrinthMonster::Count ? 4 : 3;
-    if (visual == LabyrinthMonster::skeleton || visual == LabyrinthMonster::wall_mole) return 4;
-    if (visual == LabyrinthMonster::banshee) return 3;
-    if (kind == Kind::Ghoul && visual == LabyrinthMonster::Count) return 3;
-    if (visual == LabyrinthMonster::kobold || visual == LabyrinthMonster::kobold_shieldbearer ||
-        (kind == Kind::BladeWolf && visual == LabyrinthMonster::Count)) return 2;
-    return 1;
+    const LabyrinthMonster formation[] = {pack.lead,pack.second,pack.third,pack.fourth};
+    return formation[index % std::size(formation)];
 }
 
 bool UsesGnomeAmbush(CrystalCaveLayout::Monster kind, LabyrinthMonster visual)
@@ -308,10 +318,12 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
                               uint32_t seed, size_t first) {
         const auto region = CrystalCaveLayout::SecondFloorRegion(point);
         const auto kind = CrystalCaveLayout::SecondFloorMonster(region);
-        const auto visual = FieldMonsterVisual({seed,point,kind});
+        const auto pack = SecondFloorPack(region,seed);
         const size_t current = loaded.size() - first;
-        const auto appendMember = [&](const SecondFloorSite::Member &member) {
-            auto monster = MakeCaveMonster({member.id,member.home,kind,9,site.members.front().id},visual,true);
+        const auto appendMember = [&](size_t index) {
+            const auto &member = site.members[index];
+            auto monster = MakeCaveMonster({member.id,member.home,kind,9,site.members.front().id},
+                FieldPackMember(pack,index),true);
             monster.fieldCell = key;
             monster.generation = member.generation;
             if (member.hp >= 0) monster.hp = (std::min)(monster.hp,member.hp);
@@ -321,10 +333,9 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
             loaded.push_back(std::move(monster));
         };
         for (size_t i = current; i < site.members.size(); ++i)
-            appendMember(site.members[i]);
+            appendMember(i);
 
-        const auto wantedCount = CavePopulation::FieldPackSize(day,FirstDayFieldPack(kind,visual),
-            visual == LabyrinthMonster::deathfiend);
+        const auto wantedCount = CavePopulation::FieldPackSize(day,pack.firstDay,pack.lead == LabyrinthMonster::deathfiend);
         if (site.members.size() >= wantedCount) return;
         // Expand away from a live encounter, and don't replace fallen members ahead of their respawn.
         const auto busy = [&](const CaveMonster &monster) {
@@ -352,7 +363,7 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
                     (member.hp > 0 && std::hypot(home.x-member.position.x,home.z-member.position.z) < 1.8f);
             })) continue;
             site.members.push_back({home,m_nextFieldMonsterId++});
-            appendMember(site.members.back());
+            appendMember(site.members.size()-1);
         }
     };
     for (size_t begin = 0; begin < m_caveMonsters.size();)

@@ -244,7 +244,9 @@ assert.ok(stream.includes('CaveCell(m_player.x,0.f,fieldCellSize)') &&
           stream.includes('CaveCell(trap.position.x,0.f,fieldCellSize)') &&
           stream.includes('CaveCell(trap.position.z,0.f,fieldCellSize)'));
 assert.match(stream, /!wanted.count\(\*key\)[\s\S]*?site.members\[i-begin\];[\s\S]*?member.hp = monster.hp;\s*member.generation = monster.generation;\s*member.respawnMinute = monster.respawnMinute;/);
-assert.match(stream, /MakeCaveMonster\(\{member.id,member.home,kind,9,site.members.front\(\).id\}[\s\S]*?monster.fieldCell = key;\s*monster.generation = member.generation;[\s\S]*?monster.respawnMinute = member.respawnMinute;/);
+assert.match(stream, /SecondFloorPack\(region,seed\)[\s\S]*?const auto &member = site.members\[index\];[\s\S]*?MakeCaveMonster\(\{member.id,member.home,kind,9,site.members.front\(\).id\},\s*FieldPackMember\(pack,index\),true\)[\s\S]*?monster.fieldCell = key;\s*monster.generation = member.generation;[\s\S]*?monster.respawnMinute = member.respawnMinute;/);
+assert.match(stream, /for \(size_t i = current; i < site.members.size\(\); \+\+i\)\s*appendMember\(i\);/);
+assert.match(stream, /site.members.push_back\(\{home,m_nextFieldMonsterId\+\+\}\);\s*appendMember\(site.members.size\(\)-1\);/);
 assert.match(stream, /m_fieldPopulationCenter == center && m_fieldPopulationDay == day/);
 assert.match(stream, /respawnMinute > m_gameMinutes[\s\S]*?< 48.f[\s\S]*?std::any_of\(loaded.begin\(\)\+first,loaded.end\(\),busy\)/);
 assert.match(stream, /!clearSite\(home,45.f\)[\s\S]*?SecondFloorRegion\(home\) != region[\s\S]*?!m_caveLayout.ClearWalk\(point,home,1.25f\)/);
@@ -252,28 +254,49 @@ assert.match(stream, /monster.groupBegin = first;\s*monster.groupEnd = loaded.si
 assert.match(stream, /remap\[i\] = loaded.size\(\);\s*loaded.push_back[\s\S]*?fillPack\(\*key,site,anchor,[\s\S]*?setRange\(first,end-begin\);/);
 assert.match(stream, /npc.attackTarget = remapIndex\(before\);[\s\S]*?loaded\[trap.owner\].sleepTrap = RegisterCaveTrap\(trap\);[\s\S]*?fillPack\(key,site,point,seed,first\);\s*setRange\(first,0\);\s*}\s*m_caveMonsters.swap\(loaded\)/);
 
-const firstDayPack = Function('kind','visual',body(cave,'unsigned FirstDayFieldPack(')
-    .replace(/using Kind = .*?;/, '')
-    .replace(/(?:Kind|LabyrinthMonster)::(\w+)/g, "'$1'"));
-const cases = [
-    ['Goblin','Count',4], ['Goblin','goblin_archer',3], ['Goblin','goblin_swordsman',3],
-    ['Ghoul','skeleton',4], ['Ghoul','banshee',3], ['Ghoul','Count',3], ['Ghoul','deathfiend',1],
-    ['BladeWolf','wall_mole',4], ['BladeWolf','Count',2], ['BladeWolf','giant_blade_wolf',1],
-    ['Gnome','kobold',2], ['Gnome','kobold_shieldbearer',2], ['Gnome','stone_golem',1]
-];
+const packCatalog = body(cave,'FieldPack SecondFloorPack(');
+const packsByBiome = Object.fromEntries([...packCatalog.matchAll(/FieldPack (\w+)\[\] = \{([\s\S]*?)\};/g)]
+    .map(([,biome,entries])=>[biome,[...entries.matchAll(/\{([^{}]+)\}/g)].map(([,row])=>{
+        const [lead,firstDay='1',second=lead,third=lead,fourth=lead]=row.replaceAll('Visual::','').split(',').map(v=>v.trim());
+        return {lead,firstDay:Number(firstDay),second,third,fourth};
+    })]));
+const selectPack = Function('biome','seed','catalog',packCatalog.slice(packCatalog.indexOf('switch'))
+    .replaceAll('Region::GoblinForest',"'GoblinForest'").replaceAll('Region::BeastsLair',"'BeastsLair'")
+    .replaceAll('Region::LandOfDead',"'LandOfDead'").replaceAll('Region::RockDesert',"'RockDesert'")
+    .replace(/(north|east|south|west)\[seed % std::size\(\1\)\]/g,'catalog.$1[seed % catalog.$1.length]')
+    .replace('return {Visual::Count};','return undefined;'));
+const formPack = Function('pack','index',body(cave,'LabyrinthMonster FieldPackMember(')
+    .replace('const LabyrinthMonster formation[] = {pack.lead,pack.second,pack.third,pack.fourth}',
+        'const formation = [pack.lead,pack.second,pack.third,pack.fourth]')
+    .replace('std::size(formation)','formation.length'));
+const lineup = (pack,count)=>Array.from({length:count},(_,i)=>formPack(pack,i));
 const packLimit = Number(header.match(/FieldPackLimit = (\d+)/)[1]);
 const packSize = Function('day','firstDay','deathfiend','FieldPackLimit',body(header,'inline constexpr unsigned FieldPackSize(')
     .replace('const unsigned', 'const').replace('(std::max)(1u, day)', 'Math.max(1, day)')
     .replace('day / 2','Math.floor(day / 2)').replace('(Math.max(1, day) - 1) / 2','Math.floor((Math.max(1, day) - 1) / 2)')
     .replace('(std::min)','Math.min'));
-for (const [kind,visual,base] of cases) {
-    assert.equal(firstDayPack(kind,visual),base);
-    const deathfiend=visual==='deathfiend';
-    const sizes=Array.from({length:10},(_,i)=>packSize(i+1,base,deathfiend,packLimit));
-    assert.deepEqual(sizes, deathfiend ? [1,2,2,3,3,4,4,5,5,6] :
-        [base,base,base+1,base+1,base+2,base+2,base+3,base+3,base+4,base+4]);
-    assert.ok(sizes.every(n=>n<=packLimit));
+for (const [biome,direction,allowed] of [
+    ['GoblinForest','north',['Count,goblin_archer,goblin_swordsman']],
+    ['BeastsLair','east',['Count,giant_blade_wolf','wall_mole','saber_tiger','werewolf','vulkar']],
+    ['LandOfDead','south',['Count','skeleton','banshee','chimera_wolf','deathfiend']],
+    ['RockDesert','west',['Count,corrupted_gnome','kobold,kobold_shieldbearer','stone_golem','megalith','sandman']]
+]) {
+    const observed=new Set();
+    for (let seed=0;seed<packsByBiome[direction].length;seed++) {
+        const pack=selectPack(biome,seed,packsByBiome), base=pack.firstDay;
+        const deathfiend=pack.lead==='deathfiend';
+        const sizes=Array.from({length:10},(_,i)=>packSize(i+1,base,deathfiend,packLimit));
+        assert.deepEqual(sizes, deathfiend ? [1,2,2,3,3,4,4,5,5,6] :
+            [base,base,base+1,base+1,base+2,base+2,base+3,base+3,base+4,base+4]);
+        assert.ok(sizes.every(n=>n<=packLimit));
+        const late=lineup(pack,sizes.at(-1));
+        assert.deepEqual(late.slice(0,base),lineup(pack,base),'growth keeps existing slots and visual IDs');
+        observed.add([...new Set(late)].sort().join(','));
+    }
+    assert.deepEqual([...observed].sort(),allowed.sort(),biome+' only shares a pack within each family');
 }
+assert.deepEqual(lineup(selectPack('GoblinForest',1234,packsByBiome),4),
+    ['Count','Count','goblin_archer','goblin_swordsman']);
 assert.equal(packSize(0,4,false,packLimit),4);
 assert.equal(packSize(100,4,false,packLimit),8);
 const gridCell = Function('coordinate', 'origin', 'size',
