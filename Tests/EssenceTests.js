@@ -33,29 +33,29 @@ assert.match(read('PlayerStats.h'), /Stat::Soul, Group::Ability, L"영혼력", 1
 assert.match(essence, /CurrentSoul\(\) const\s*\{\s*return \(std::max\)\(0.f, static_cast<float>\(m_playerStats.MaxSoul\(\)\) - m_spentSoul\)/);
 assert.equal(value('SoulRecoverySeconds'), 15);
 assert.match(rules, /int SoulCost\(Kind kind\)[\s\S]*?Kind::Deathfiend \|\| kind == Kind::Megalith\)\s*return 4;\s*return For\(kind\)\.grade == 8 \? 3 : 2;/);
-assert.match(activation, /EndEssenceCamouflage\(\);\s*return;[\s\S]*?m_essenceTime < m_essenceReadyAt\)\s*return;[\s\S]*?CurrentSoul\(\) < static_cast<float>\(soulCost\)[\s\S]*?return;\s*\}\s*UpdatePlayerAim\(\)/,
+assert.match(activation, /kind == Kind::Gnome && m_essenceCamouflaged[\s\S]*?EndEssenceCamouflage\(\);\s*return;[\s\S]*?m_essenceTime < effect\.readyAt\)\s*return;[\s\S]*?CurrentSoul\(\) < static_cast<float>\(soulCost\)[\s\S]*?return;\s*\}\s*UpdatePlayerAim\(\)/,
     'releasing camouflage and blocked casts exit before spending');
-assert.match(activation, /if \(!UseFieldEssenceSkill\(forward\)\)\s*return;[\s\S]*?if \(!m_debugInvulnerable\)\s*m_spentSoul \+= static_cast<float>\(soulCost\);/);
+assert.match(activation, /if \(!UseFieldEssenceSkill\(kind, forward\)\)\s*return;[\s\S]*?if \(!m_debugInvulnerable\)\s*m_spentSoul \+= static_cast<float>\(soulCost\);/);
 assert.equal((essence.match(/m_spentSoul \+=/g) || []).length, 1, 'only active skill activation spends soul');
 assert.match(essence, /if \(m_spentSoul > 0.f && !m_debugInvulnerable\)\s*m_spentSoul = \(std::max\)\(0.f, m_spentSoul - dt \/ Essence::SoulRecoverySeconds\)/);
 assert.match(cave, /BeginExpedition\(\);[\s\S]*?m_spentSoul = 0;/);
 assert.equal((cave.match(/m_spentSoul =/g) || []).length, 1, 'floor transitions do not refill soul');
 assert.match(population, /monster\.respawnMinute>=0\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);\s*DropCaveEssence\(monster\)/);
-assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?UseEssenceSkill\(\)/);
-assert.match(essence, /if \(drop->id == m_inspectedEssence && !m_absorbedEssence\)[\s\S]*?SetEssence\(&essence\);\s*m_groundEssences.erase/);
+assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?key == EssenceSlotKeys\[slot\] && \(slot == 0 \|\| control\)[\s\S]*?UseEssenceSkill\(slot\)/);
+assert.match(essence, /if \(drop->id == m_inspectedEssence\)[\s\S]*?if \(duplicate \|\| slot == end\)[\s\S]*?return;[\s\S]*?SetEssence\(index, &essence\);\s*m_groundEssences.erase/);
 assert.match(essence, /distance > \(inspected \? Essence::PickupRange : best\)/,
     'a closer orb cannot change the target of a pending confirmation');
 assert.match(essence, /drop\.expires <= m_essenceTime[\s\S]*?ClearSight/);
-assert.match(economy, /m_serviceSelection < 0[\s\S]*?m_serviceSelection = 0;[\s\S]*?return;[\s\S]*?Spend\(Essence::RemovalPrice\)[\s\S]*?SetEssence\(nullptr\)/);
+assert.match(economy, /const auto slot = static_cast<size_t>\(m_serviceSelection\);\s*if \(slot >= m_absorbedEssences.size\(\) \|\| !m_absorbedEssences\[slot\]\)\s*return;[\s\S]*?Spend\(Essence::RemovalPrice\)[\s\S]*?SetEssence\(slot, nullptr\)/);
 assert.ok(read('PrototypeNpcInteraction.cpp').includes('NpcOccupation::Priest ? TownService::EssenceRemoval'));
-assert.match(essence, /Source::Essence, 0\);\s*m_absorbedEssence = essence;\s*ResetCaveEssenceEffects\(\);\s*ApplyEssenceStats\(\)/);
+assert.match(essence, /for \(const auto \*essence : m_absorbedEssences\)[\s\S]*?totals\[static_cast<size_t>\(modifier.stat\)\] \+= static_cast<float>\(modifier.amount\);[\s\S]*?Source::Essence, totals\[i\]\)/);
 const change = essence.slice(essence.indexOf('void PrototypeWorld::SetEssence'),
     essence.indexOf('void PrototypeWorld::ResetCaveEssence'));
-for (const reset of ['m_essenceReadyAt =', 'm_essenceDashRemaining =', 'm_essenceCamouflaged = false',
+for (const reset of ['EssenceEffects(old->kind) = {}', 'm_essenceDashRemaining =', 'm_essenceCamouflaged = false',
     'm_essenceTracks = {}', 'm_essenceTrap.reset()', 'm_inactiveCaveFloor->essenceTrap.reset()'])
     assert.ok(change.includes(reset), reset);
-assert.match(change, /void PrototypeWorld::DebugRemoveEssence\(\)[\s\S]*?if \(!m_absorbedEssence\)[\s\S]*?return;[\s\S]*?SetEssence\(nullptr\)/);
-assert.doesNotMatch(change, /m_groundEssences|ResetCaveEssence\(\)|Spend\(|m_spentSoul/);
+assert.match(change, /void PrototypeWorld::DebugRemoveEssence\(\)[\s\S]*?m_absorbedEssences.rbegin\(\)[\s\S]*?if \(last == m_absorbedEssences.rend\(\)\)[\s\S]*?return;[\s\S]*?SetEssence\(.*nullptr\)/);
+assert.doesNotMatch(change, /m_groundEssences|ResetCaveEssence(?:Effects)?\(\)|Spend\(|m_spentSoul/);
 assert.match(essence, /m_essenceTime \+ Essence::GroundLifetimeSeconds/);
 assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePoison = Essence::PoisonDuration;\s*return true/);
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
@@ -67,7 +67,7 @@ assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.
 assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(cave, /!inView && !audible && \(archerStealth \|\| camouflagedWhileStill\)[\s\S]*?CaveInVision\(monster, m_player, true, true\) : CaveInVision\(monster, m_player\)[\s\S]*?if \(wouldSee\)[\s\S]*?도둑걸음 · 몬스터의 시각 탐지를 피했습니다[\s\S]*?\[정수·패시브\] 위장/);
 assert.match(cave, /const bool watched =\s*!hiddenFromMonster/);
-assert.match(essence, /if \(ArcherStealthActive\(\)\)\s*activeState \+= L" · 공격 사거리 밖 은신"/);
+assert.match(essence, /if \(kind == Kind::GoblinArcher && ArcherStealthActive\(\)\)\s*activeState \+= L" · 공격 사거리 밖 은신"/);
 assert.match(essence, /DrawCaveScentSignals\(\) \? L" · 몬스터\(주황\) \/ 탐험가\(청록\)"/);
 assert.ok(value('StealthOpacity') < 1 && value('StealthOpacity') > value('CamouflageOpacity'));
 assert.match(essence, /if \(m_essenceCamouflaged\)\s*\{[\s\S]*?constexpr float radius = Essence::CamouflageRadius/);
@@ -104,7 +104,8 @@ assert.doesNotMatch(cave.slice(cave.indexOf('void PrototypeWorld::DrawCaveMap()'
 assert.match(world, /MovePlayer\(dx, dz, !canDash\)/);
 assert.match(world, /if \(!slide\)\s*break;/);
 assert.match(cave, /if \(playerTarget && EssenceHides\(target\)\)\s*return distance <= Essence::CamouflageRadius/);
-assert.match(essence, /m_essenceReadyAt = m_essenceTime \+\s*\(std::min\)\(Essence::CamouflageDuration, m_essenceTime - m_camouflageStarted\)/);
+assert.match(essence, /EssenceEffects\(Kind::Gnome\)\.readyAt = m_essenceTime \+\s*\(std::min\)\(Essence::CamouflageDuration, m_essenceTime - m_camouflageStarted\)/);
+assert.match(cave, /ResetCaveEssenceEffects\(true\)/, 'changing floors keeps per-skill cooldowns');
 assert.equal((cave.match(/ResetCaveEssence\(\)/g) || []).length, 2, 'reset only at expedition boundaries');
 assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEssence.cpp" />'));
 
@@ -115,12 +116,12 @@ const fieldActivation = field.slice(field.indexOf('bool PrototypeWorld::UseField
 assert.doesNotMatch(fieldActivation, /return;/, 'every field cast reports whether soul should be spent');
 assert.match(fieldActivation, /받아치기에는 검이 필요합니다."\);\s*return false;/);
 assert.match(fieldActivation, /대상이 진압에 저항했습니다."\);\s*return true;/);
-assert.match(fieldActivation, /ShowEssenceEffect\(cuePosition,cueRadius,cueShape,cueImpact\);[\s\S]*?return true;\s*\}/);
+assert.match(fieldActivation, /ShowEssenceEffect\(kind,cuePosition,cueRadius,cueShape,cueImpact\);[\s\S]*?return true;\s*\}/);
 assert.match(rules, /SandGustRange = 6.f, SandGustPush = 2.f/);
 assert.match(field, /case Kind::Sandman:[\s\S]*?inGust\(monster.position\)[\s\S]*?PushCaveSandTarget\(monster.position,m_player,1.25f\)[\s\S]*?npc.hostile && npc.hp > 0 && inGust\(npc.position\)[\s\S]*?EssenceFx::Sand/);
 assert.doesNotMatch(field, /wallA|wallB/);
-assert.match(field, /m_essenceReadyAt = m_essenceTime \+ cooldown;\s*ShowEssenceEffect\(cuePosition,cueRadius,cueShape,cueImpact\)/);
-assert.match(field, /ShowEssenceEffect\(attacker.position,1.6f,EssenceFx::Slash,true\);\s*m_systemMessages.Push\(L"\[정수·액티브\] 받아치기 성공/);
+assert.match(field, /effect\.readyAt = m_essenceTime \+ cooldown;\s*ShowEssenceEffect\(kind,cuePosition,cueRadius,cueShape,cueImpact\)/);
+assert.match(field, /ShowEssenceEffect\(Kind::GoblinSwordsman,attacker.position,1.6f,EssenceFx::Slash,true\);\s*m_systemMessages.Push\(L"\[정수·액티브\] 받아치기 성공/);
 assert.match(essence, /void PrototypeWorld::BuildEssenceCues\(\)[\s\S]*?age >= lifetime[\s\S]*?BuildFieldEssenceEffects\(\);\s*BuildEssenceCues\(\)/);
 assert.match(field, /ArcherHiddenFrom\(const CaveMonster &monster\) const\s*\{\s*return ArcherStealthActive\(\) && Distance\(m_player,monster.position\) > CaveAttackProfile\(monster\).range/);
 assert.match(cave, /if \(!companion && !monster.essenceDecoyTarget && ArcherHiddenFrom\(monster\)\)[\s\S]*?attackPhase == 1\) monster.attackPhase = 0;/);
@@ -163,7 +164,17 @@ assert.match(field, /monster.essenceBreaksOnDamage = false;\s*monster.essenceDis
 assert.match(field, /SpendAttackStamina[\s\S]*?AttackCombat\(EquipmentKind::Bow\)[\s\S]*?ApplyEssencePoison\(\*monsterHit\)/);
 assert.match(field, /effect.summonExpires = m_essenceTime \+ 20.f;\s*cooldown = 60.f;/);
 assert.match(read('PrototypeWorld.h'), /std::array<Summon, 2> ghouls/);
-assert.match(cave, /ResetCaveEssenceEffects\(\);[\s\S]*?swap\(m_caveLayout,destination.layout\)/);
+assert.match(cave, /ResetCaveEssenceEffects\(true\);[\s\S]*?swap\(m_caveLayout,destination.layout\)/);
+const progression = read('PlayerProgression.h');
+const milestones = progression.match(/LevelThresholds\{([^}]+)\}/)[1].split(',').map(Number);
+const capacity = xp => 1 + milestones.filter(threshold => xp >= threshold).length;
+assert.match(essence, /EssenceCapacity\(\) const\s*\{\s*return PlayerProgression::Level\(m_playerExperience\);/);
+assert.deepEqual([0, 5, 6, 29, 30, 149, 150].map(capacity), [1, 1, 2, 2, 3, 3, 4]);
+assert.match(essence, /const auto end = m_absorbedEssences.begin\(\) \+ EssenceCapacity\(\);\s*const auto slot = std::find\(m_absorbedEssences.begin\(\), end, nullptr\);/);
+assert.match(field, /const float readyAt = keepCooldown \? effect.readyAt : 0.f;\s*effect = \{\};\s*effect.readyAt = readyAt/);
+assert.match(field, /for \(const auto \*essence : m_absorbedEssences\)[\s\S]*?UpdateFieldEssence\(essence->kind, dt\)/);
+assert.match(world, /m_essenceDashKind == Essence::Kind::Vulkar && HitEssenceCharge/);
+assert.match(read('SimpleGame.cpp'), /LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)/);
 
 // Model the time/distance arithmetic at different frame rates using the production constants.
 for (const fps of [20, 60, 144]) {

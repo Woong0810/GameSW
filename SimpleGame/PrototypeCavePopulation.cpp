@@ -315,7 +315,8 @@ void PrototypeWorld::GainPlayerExperience(unsigned amount, const std::wstring &r
     ApplyPlayerLevelStats();
     for (unsigned reached=previous+1; reached<=level; ++reached)
         m_systemMessages.Push(L"[레벨업] 레벨 "+std::to_wstring(reached)+L" 달성 · 영혼력 +"+
-            std::to_wstring(PlayerProgression::SoulPerLevel),SystemMessageKind::Gain);
+            std::to_wstring(PlayerProgression::SoulPerLevel)+L" · 정수 보유 한도 "+
+            std::to_wstring(reached)+L"개",SystemMessageKind::Gain);
 }
 
 void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill, CaveExplorer *collector)

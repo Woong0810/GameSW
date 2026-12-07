@@ -220,7 +220,7 @@ void KeyDown(unsigned char key, int modifiers)
     if (world->EconomyKey(lower) || world->TransportKey(lower))
         return;
 
-    if (world->LabyrinthKey(lower))
+    if (world->LabyrinthKey(lower, (modifiers & GLFW_MOD_CONTROL) != 0))
         return;
 
     if (lower == 'q')

@@ -195,7 +195,7 @@ void PrototypeWorld::DrawInventoryStatus()
         std::to_wstring(m_worldHistory.Infamy()),white,14);
     text(18,102,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
         StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · " +
-        (m_absorbedEssence ? std::wstring(L"정수 1 / 1 · ") + m_absorbedEssence->name : L"정수 0 / 1"),muted,14);
+        L"정수 " + std::to_wstring(AbsorbedEssenceCount()) + L" / " + std::to_wstring(EssenceCapacity()),muted,14);
     text(18,120,L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +
         StatNumber(m_playerStats.BattleIndex()),gold,14);
     if (m_statusGroup < 0)
@@ -220,6 +220,14 @@ void PrototypeWorld::DrawInventoryStatus()
                                     (cell.w-14)*u,(cell.h-8)*u,u))
                     text(cell.x + 4,cell.y + 27,slots[slot],muted,10,44);
             }
+        }
+        for (size_t slot = 0; slot < EssenceCapacity(); ++slot)
+        {
+            const float y = 447.f - 20.f * static_cast<float>(EssenceCapacity() - slot);
+            const auto *essence = m_absorbedEssences[slot];
+            frame({80.f,y,180.f,18.f},{.07f,.09f,.12f,.92f});
+            text(87,y+1.f,std::wstring(EssenceSlotLabels[slot]) + L"  ·  " +
+                 (essence ? essence->name : L"빈 정수 슬롯"),essence ? gold : muted,12,168);
         }
         const auto *weapon = m_playerStats.Equipped(MainHandSlot);
         const auto *shield = m_playerStats.Equipped(OffHandSlot);

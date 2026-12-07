@@ -34,7 +34,8 @@ bool PrototypeWorld::GuildPromotionEligible() const
         if (const auto *item=m_playerStats.Equipped(slot); item && m_playerStats.Durability(slot)>0)
             itemLevel += item->itemLevel;
     const bool equipped = itemLevel>=RequiredItemLevel;
-    const bool essence = m_absorbedEssence && m_absorbedEssence->grade<=8;
+    const bool essence = std::any_of(m_absorbedEssences.begin(), m_absorbedEssences.end(),
+        [](const auto *held) { return held && held->grade <= 8; });
     return m_explorerRank==9 ? (equipped || essence) : (m_survivedSecondFloor && equipped && essence);
 }
 

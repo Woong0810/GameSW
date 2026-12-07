@@ -300,7 +300,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
         return;
     }
 
-    const bool frenzy = HasEssence(Essence::Kind::Werewolf) && m_caveEssenceEffects.activeUntil > m_essenceTime;
+    const bool frenzy = HasEssence(Essence::Kind::Werewolf) && EssenceEffects(Essence::Kind::Werewolf).activeUntil > m_essenceTime;
     if (!m_renderer.PlayerAttackReady(kind))
     {
         m_systemMessages.Push(L"[공격] 애니메이션/도끼 궤적 데이터 로드 실패. player.attack, axe.mesh, axe.blade를 확인하세요.");
@@ -317,7 +317,7 @@ void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendl
     }
 
     EndEssenceCamouflage();
-    if (HasEssence(Essence::Kind::GoblinArcher)) m_caveEssenceEffects.activeUntil = 0;
+    EssenceEffects(Essence::Kind::GoblinArcher).activeUntil = 0;
     UpdatePlayerAim(); // Aim from this click before taking the attack's world transform.
     m_playerAttackKind = kind;
     m_playerFriendlyFire = deliberateFriendlyFire;
@@ -539,7 +539,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (HasEssence(Essence::Kind::Skeleton) && ailmentAttackScale < 1.f)
         ailmentAttackScale = .65f;
     float playerAttackDt = attackMotionDt * ailmentAttackScale;
-    if (HasEssence(Essence::Kind::Werewolf) && m_caveEssenceEffects.activeUntil > m_essenceTime &&
+    if (HasEssence(Essence::Kind::Werewolf) && EssenceEffects(Essence::Kind::Werewolf).activeUntil > m_essenceTime &&
         m_playerAttackKind != PlayerStatus::EquipmentKind::Shield)
     {
         const float beforeRecovery = (std::max)(0.f, m_playerAttackTime - (PlayerAttack::Duration - PlayerAttack::StrikeEnd));
@@ -649,7 +649,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         {
             const V before = m_player;
             MovePlayer(dx, dz, !canDash);
-            if (canDash && HasEssence(Essence::Kind::Vulkar) && HitEssenceCharge(before, m_player))
+            if (canDash && m_essenceDashKind == Essence::Kind::Vulkar && HitEssenceCharge(before, m_player))
                 m_essenceDashRemaining = 0;
             if (ExpeditionFailed())
                 return;
@@ -681,7 +681,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     if (HasEssence(Essence::Kind::Vulkar))
     {
-        auto &effect = m_caveEssenceEffects;
+        auto &effect = EssenceEffects(Essence::Kind::Vulkar);
         if (staminaMoving && fast && !canDash)
         {
             const V direction{m_playerMoveX, 0, m_playerMoveZ};

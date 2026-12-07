@@ -84,8 +84,17 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         if (key == 27 || key == '\t')
             CloseNpcDialogue();
-        else if (m_townService == TownService::EssenceRemoval && key == 'f')
-            ConfirmTownService();
+        else if (m_townService == TownService::EssenceRemoval)
+        {
+            if (key == 'f')
+                ConfirmTownService();
+            else if (key >= '1' && static_cast<size_t>(key - '1') < m_absorbedEssences.size() &&
+                     m_absorbedEssences[static_cast<size_t>(key - '1')])
+            {
+                m_serviceSelection = key - '1';
+                m_serviceResult.clear();
+            }
+        }
         else if (m_townService == TownService::Lodging || m_townService == TownService::Meals)
         {
             const size_t count = m_townService == TownService::Lodging ? TownHospitality::StayNames.size()
@@ -274,6 +283,9 @@ bool PrototypeWorld::EconomyClick(int x, int y)
     }
     else if (m_townService == TownService::EssenceRemoval)
     {
+        for (size_t slot = 0; slot < EssenceCapacity(); ++slot)
+            if (hit(TownServiceUi::HospitalityOption(static_cast<int>(slot))))
+                return EconomyKey(static_cast<unsigned char>('1' + slot));
         if (hit(TownServiceUi::Confirm()))
             return EconomyKey('f');
     }
@@ -397,22 +409,33 @@ void PrototypeWorld::ConfirmTownService()
     }
     if (m_townService == TownService::EssenceRemoval)
     {
-        if (!m_absorbedEssence)
+        const auto count = AbsorbedEssenceCount();
+        if (count == 0)
             return;
         if (m_serviceSelection < 0)
         {
-            m_serviceSelection = 0;
-            m_serviceResult = L"제거하려면 F 또는 확인 버튼을 다시 누르세요.";
+            if (count == 1)
+            {
+                const auto slot = std::find_if(m_absorbedEssences.begin(),m_absorbedEssences.end(),
+                    [](const auto *essence) { return essence != nullptr; });
+                m_serviceSelection = static_cast<int>(slot - m_absorbedEssences.begin());
+                m_serviceResult = L"제거하려면 F 또는 확인 버튼을 다시 누르세요.";
+            }
+            else
+                m_serviceResult = L"제거할 정수를 먼저 선택하세요.";
             return;
         }
+        const auto slot = static_cast<size_t>(m_serviceSelection);
+        if (slot >= m_absorbedEssences.size() || !m_absorbedEssences[slot])
+            return;
         if (!m_inventory.Spend(Essence::RemovalPrice))
         {
             m_serviceSelection = -1;
             m_serviceResult = L"스톤이 부족합니다.";
             return;
         }
-        m_serviceResult = std::wstring(m_absorbedEssence->name) + L" 정수 제거 완료.";
-        SetEssence(nullptr);
+        m_serviceResult = std::wstring(m_absorbedEssences[slot]->name) + L" 정수 제거 완료.";
+        SetEssence(slot, nullptr);
         m_serviceSelection = -1;
         m_systemMessages.Push(L"[신전] " + m_serviceResult + L" 3,000스톤을 지불했습니다.", SystemMessageKind::Loss);
         return;
@@ -714,12 +737,16 @@ void PrototypeWorld::DrawTownService()
     if (m_townService == TownService::EssenceRemoval)
     {
         text(20, 14, L"신전 · 정수 제거", gold, 22);
-        text(20, 58, m_absorbedEssence ? std::wstring(m_absorbedEssence->name) + L" 정수" : L"흡수한 정수 없음",
-             white, 18);
-        text(20, 102, L"제거 비용  3,000스톤", gold, 16);
-        text(20, 139, L"제거하면 정수로 얻은 능력치와 스킬을 잃습니다.", muted, 14);
-        button(TownServiceUi::Confirm(), m_serviceSelection < 0 ? L"F 정수 제거" : L"F 제거 확인",
-               m_serviceSelection >= 0, m_absorbedEssence != nullptr);
+        const auto count = AbsorbedEssenceCount();
+        text(20, 52, count ? L"제거할 정수를 선택하세요 · 개당 3,000스톤" : L"흡수한 정수 없음", muted, 14);
+        for (size_t slot = 0; slot < EssenceCapacity(); ++slot)
+        {
+            const auto *essence = m_absorbedEssences[slot];
+            button(TownServiceUi::HospitalityOption(static_cast<int>(slot)), std::to_wstring(slot + 1) + L"  " +
+                   (essence ? essence->name : L"빈 슬롯"), m_serviceSelection == static_cast<int>(slot), essence != nullptr);
+        }
+        button(TownServiceUi::Confirm(), m_serviceSelection < 0 ? L"F 정수 제거" : L"F 선택한 정수 제거",
+               m_serviceSelection >= 0, count > 0);
         text(20, 391, m_serviceResult, gold, 14);
         return;
     }

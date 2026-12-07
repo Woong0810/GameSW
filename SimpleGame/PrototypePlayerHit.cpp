@@ -193,7 +193,9 @@ void PrototypeWorld::UpdatePlayerAilments(float dt)
         m_debugInvulnerable ? simulatedHp : m_cavePlayerHp, m_playerStats.MaxHp());
     if (m_cavePlayerHp < before)
     {
-        m_caveEssenceEffects.lastHurt = m_essenceTime;
+        auto &recovery = EssenceEffects(Essence::Kind::Deathfiend);
+        recovery.lastHurt = m_essenceTime;
+        recovery.healing = 0;
         if (m_cavePlayerBreakOnDamage)
         {
             m_cavePlayerDisabledUntil = 0;
@@ -223,11 +225,12 @@ void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int dama
         m_cavePlayerDisabledUntil = 0;
         m_cavePlayerBreakOnDamage = false;
     }
-    const bool braced = HasEssence(Essence::Kind::Megalith) && m_caveEssenceEffects.braced;
+    auto &center = EssenceEffects(Essence::Kind::Megalith);
+    const bool braced = HasEssence(Essence::Kind::Megalith) && center.braced;
     if (braced)
     {
-        m_caveEssenceEffects.braced = false;
-        m_caveEssenceEffects.stationarySince = m_essenceTime;
+        center.braced = false;
+        center.stationarySince = m_essenceTime;
         m_systemMessages.Push(L"[정수·패시브] 고정된 중심 · 경직 저항.");
     }
     const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;

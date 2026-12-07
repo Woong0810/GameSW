@@ -3,6 +3,7 @@
 #include "UiAssets.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <random>
 #include <utility>
 
@@ -151,6 +152,7 @@ bool PrototypeWorld::SleepThreatAt(V position) const
 bool PrototypeWorld::NightDanger()
 {
     const auto *npc=NightPartner();
+    if (m_night.guildRest && FindGuildPartyThreat() < m_caveMonsters.size()) return true;
     if (SleepThreatAt(m_player) || (npc && SleepThreatAt(npc->position))) return true;
     if (npc && (npc->hp<=0 || npc->hostile)) return npc->hostile;
     for (const auto &enemy:m_caveExplorers)
@@ -864,12 +866,63 @@ bool PrototypeWorld::StepExplorerAroundEnemy(CaveExplorer &npc,V enemy,float dis
     return false;
 }
 
+void PrototypeWorld::MarkGuildPartyThreat(CaveMonster &monster)
+{
+    monster.partyThreatUntil = m_caveAiTime + 4.f;
+}
+
+void PrototypeWorld::SenseGuildPartyThreat(CaveMonster &monster, int &sightBudget)
+{
+    if (sightBudget <= 0 || monster.nextPartySense > m_caveAiTime ||
+        monster.partyThreatUntil > m_caveAiTime + 3.5f)
+        return;
+    monster.nextPartySense = m_caveAiTime + .2f + static_cast<float>(monster.spawn.id % 5) * .02f;
+    const auto sees = [&](V target, bool player) {
+        const float distance = Separation(monster.position.x,monster.position.z,target.x,target.z);
+        if (sightBudget <= 0 || distance > 34.f ||
+            (!player && distance > Essence::CamouflageRadius && EssenceHides(target)) ||
+            !CaveInVision(monster,target,player))
+            return false;
+        --sightBudget;
+        return CaveCombatSight(monster.position,target);
+    };
+    if (sees(m_player,true) || std::any_of(m_caveExplorers.begin(),m_caveExplorers.end(),[&](const auto &npc) {
+        return npc.guildPartySlot && npc.hp > 0 && !npc.hostile && !npc.waitingProtected && sees(npc.position,false);
+    }))
+        MarkGuildPartyThreat(monster);
+}
+
+size_t PrototypeWorld::FindGuildPartyThreat() const
+{
+    size_t target = m_caveMonsters.size();
+    if (m_caveProtection > 0 || !HasCaveGuildParty())
+        return target;
+    float best = (std::numeric_limits<float>::max)();
+    for (size_t i = 0; i < m_caveMonsters.size(); ++i)
+    {
+        const auto &monster = m_caveMonsters[i];
+        if (!monster.active || monster.hp <= 0 || monster.partyThreatUntil <= m_caveAiTime)
+            continue;
+        const float dx = m_player.x - monster.position.x, dz = m_player.z - monster.position.z;
+        const float distance = dx*dx + dz*dz;
+        if (distance < best)
+        {
+            target = i;
+            best = distance;
+        }
+    }
+    return target;
+}
+
 void PrototypeWorld::UpdateNightCompanion(float dt)
 {
     if (m_observing || m_npcPaused || m_cavePlayerHp<=0) return;
     m_cavePlayerWard=(std::max)(0.f,m_cavePlayerWard-dt);
     m_nightPathAfter=(std::max)(0.f,m_nightPathAfter-dt);
     UpdateNightSleep();
+    const size_t partyThreat = FindGuildPartyThreat();
+    if (partyThreat < m_caveMonsters.size() && m_dialogueNpc)
+        CloseNpcDialogue();
     auto *partner=NightPartner();
     if (partner && !m_night.guildRest && m_night.betrayalPending && m_inventory.Stamina().Sleeping() && m_gameMinutes>=m_night.betrayalDue)
     {
@@ -940,7 +993,13 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         else
         {
             target = resting ? m_nightNpcBed : CaveFollowerTarget(followGap,npc.position,npc.routeAfter <= 0);
-            if (m_caveProtection<=0 && (m_nightThreat || (!m_night.rest && (nightPartner || guildMember))))
+            if (guildMember && partyThreat < m_caveMonsters.size())
+            {
+                prey = partyThreat;
+                target = m_caveMonsters[prey].position;
+                npc.senseAfter = 0;
+            }
+            else if (m_caveProtection<=0 && (m_nightThreat || (!m_night.rest && (nightPartner || guildMember))))
             {
                 npc.senseAfter-=dt;
                 if (npc.senseAfter<=0)
@@ -1123,6 +1182,9 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         }
         float holdRange=ranger && !ranged ? 1.3f : style.holdRange;
         if (combat && !npc.hostile && !ranger && backline && npc.reserves>=16.f) holdRange=7.f;
+        if (guildMember && prey == partyThreat && prey < m_caveMonsters.size() &&
+            enemyDistance <= holdRange && (!shotClear || !CaveCombatSight(npc.position,target)))
+            holdRange = .4f; // Route around cover until the shared threat is actually in reach.
         if (threat && threat->companionTarget!=npc.profile.identity)
         {
             const auto *ally=FindCaveExplorer(threat->companionTarget);
@@ -1201,6 +1263,8 @@ bool PrototypeWorld::ThinkNightTarget(CaveMonster &monster,float dt,int &routeBu
             monster.lastDanger = m_caveAiTime;
             monster.dangerPosition = noticed->position;
             monster.dangerNpc = chosen;
+            if (noticed->guildPartySlot)
+                MarkGuildPartyThreat(monster);
         }
     }
     auto *npc=FindCaveExplorer(monster.companionTarget);

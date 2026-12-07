@@ -28,9 +28,10 @@ void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable, 
         m_shieldResponseTime = ShieldDefense::ResponseDuration;
         const bool trained = HasEssence(Essence::Kind::KoboldShieldbearer);
         const bool depleted = m_playerStats.Wear(OffHandSlot, result.wear * (trained ? .8f : 1.f));
-        if (trained && result.wear > 0 && m_caveEssenceEffects.feedbackUntil <= m_essenceTime)
+        auto &guard = EssenceEffects(Essence::Kind::KoboldShieldbearer);
+        if (trained && result.wear > 0 && guard.feedbackUntil <= m_essenceTime)
         {
-            m_caveEssenceEffects.feedbackUntil = m_essenceTime + 2.f;
+            guard.feedbackUntil = m_essenceTime + 2.f;
             m_systemMessages.Push(L"[정수·패시브] 방패 숙련 · 내구도 소모 감소.");
         }
         m_systemMessages.Push(result.prevented > 0 ?

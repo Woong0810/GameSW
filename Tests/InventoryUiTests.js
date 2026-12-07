@@ -113,7 +113,7 @@ const keys = economy.slice(economy.indexOf('bool PrototypeWorld::EconomyKey'),ec
 const hospitalityKeys = keys.slice(keys.indexOf('else if (m_townService == TownService::Lodging'),
     keys.indexOf('else if (m_townService == TownService::Shop'));
 assert.equal((keys.match(/ConfirmTownService\(\)/g)||[]).length,2);
-assert.match(keys, /TownService::EssenceRemoval && key == 'f'\)\s*ConfirmTownService\(\)/);
+assert.match(keys, /TownService::EssenceRemoval\)\s*\{\s*if \(key == 'f'\)\s*ConfirmTownService\(\)/);
 assert.match(hospitalityKeys,/if \(key == 'f'\)\s*ConfirmTownService\(\)/,
     'F confirms hospitality and essence removal, so shops and repair cannot repeat an icon purchase');
 assert.ok(economy.includes('Layout::Bag().Contains(x, y)') && economy.includes('Layout::Details().Contains(x, y)'));

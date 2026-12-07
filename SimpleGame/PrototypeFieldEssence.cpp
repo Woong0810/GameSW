@@ -24,13 +24,20 @@ constexpr Color StatusColor{.73f, .9f, 1.f, .95f};
 
 bool PrototypeWorld::HasEssence(Essence::Kind kind) const
 {
-    return m_crystalCave && m_absorbedEssence && m_absorbedEssence->kind == kind;
+    const auto *definition = &Essence::For(kind);
+    return m_crystalCave && std::find(m_absorbedEssences.begin(), m_absorbedEssences.end(), definition) != m_absorbedEssences.end();
 }
 
-void PrototypeWorld::ResetCaveEssenceEffects()
+void PrototypeWorld::ResetCaveEssenceEffects(bool keepCooldown)
 {
-    m_caveEssenceEffects = {};
-    m_caveEssenceEffects.lastHurt = m_essenceTime;
+    for (auto &effect : m_caveEssenceEffects)
+    {
+        const float readyAt = keepCooldown ? effect.readyAt : 0.f;
+        effect = {};
+        effect.readyAt = readyAt;
+        effect.lastHurt = m_essenceTime;
+    }
+    m_caveBowShot = {};
 }
 
 bool PrototypeWorld::CavePlayerActionBlocked() const
@@ -290,7 +297,7 @@ bool PrototypeWorld::CaveCombatSight(V from, V to) const
 
 bool PrototypeWorld::ArcherStealthActive() const
 {
-    return HasEssence(Kind::GoblinArcher) && m_caveEssenceEffects.activeUntil > m_essenceTime;
+    return HasEssence(Kind::GoblinArcher) && EssenceEffects(Kind::GoblinArcher).activeUntil > m_essenceTime;
 }
 
 bool PrototypeWorld::ArcherHiddenFrom(const CaveMonster &monster) const
@@ -362,7 +369,7 @@ float PrototypeWorld::EssenceSightScale(bool playerTarget) const
     if (!playerTarget)
         return 1.f;
     float scale = EssenceStealthActive() ? Essence::StillSightScale : 1.f;
-    if (HasEssence(Kind::CorruptedGnome) && m_caveEssenceEffects.braced)
+    if (HasEssence(Kind::CorruptedGnome) && EssenceEffects(Kind::CorruptedGnome).braced)
         scale *= .75f;
     return scale * (1.f - (std::clamp)(m_playerStats.Value(Essence::Stat::DetectionInterference) * .02f, 0.f, .5f));
 }
@@ -398,10 +405,9 @@ PrototypeWorld::CaveMonster *PrototypeWorld::FindEssenceMonster(V origin, V forw
     return closest;
 }
 
-bool PrototypeWorld::UseFieldEssenceSkill(V forward)
+bool PrototypeWorld::UseFieldEssenceSkill(Kind kind, V forward)
 {
-    auto &effect = m_caveEssenceEffects;
-    const Kind kind = m_absorbedEssence->kind;
+    auto &effect = EssenceEffects(kind);
     float cooldown = 20.f;
     V cuePosition = m_player;
     float cueRadius = 1.8f;
@@ -493,6 +499,7 @@ bool PrototypeWorld::UseFieldEssenceSkill(V forward)
         }
         m_essenceDashDirection = forward;
         m_essenceDashRemaining = 4.f;
+        m_essenceDashKind = kind;
         break;
     case Kind::Skeleton:
         effect.activeUntil = m_essenceTime + 6.f;
@@ -543,7 +550,7 @@ bool PrototypeWorld::UseFieldEssenceSkill(V forward)
         const float duration = stone ? 4.f * (1.f - (std::clamp)(resistance / 30.f, 0.f, 1.f)) : 1.5f;
         if (duration <= 0)
         {
-            m_essenceReadyAt = m_essenceTime + cooldown;
+            effect.readyAt = m_essenceTime + cooldown;
             m_systemMessages.Push(L"[정수] 대상이 진압에 저항했습니다.");
             return true;
         }
@@ -688,19 +695,26 @@ bool PrototypeWorld::UseFieldEssenceSkill(V forward)
     }
     default: return false;
     }
-    m_essenceReadyAt = m_essenceTime + cooldown;
-    ShowEssenceEffect(cuePosition,cueRadius,cueShape,cueImpact);
+    effect.readyAt = m_essenceTime + cooldown;
+    ShowEssenceEffect(kind,cuePosition,cueRadius,cueShape,cueImpact);
     if (kind != Kind::Sandman)
-        m_systemMessages.Push(std::wstring(L"[정수·액티브] ") + m_absorbedEssence->active + L" 발동.", SystemMessageKind::Status);
+        m_systemMessages.Push(std::wstring(L"[정수·액티브] ") + Essence::For(kind).active + L" 발동.", SystemMessageKind::Status);
     return true;
 }
 
 void PrototypeWorld::UpdateFieldEssence(float dt)
 {
-    if (!m_absorbedEssence || m_cavePlayerHp <= 0 || m_observing)
+    if (m_cavePlayerHp <= 0 || m_observing)
         return;
-    auto &effect = m_caveEssenceEffects;
-    switch (m_absorbedEssence->kind)
+    for (const auto *essence : m_absorbedEssences)
+        if (essence)
+            UpdateFieldEssence(essence->kind, dt);
+}
+
+void PrototypeWorld::UpdateFieldEssence(Kind kind, float dt)
+{
+    auto &effect = EssenceEffects(kind);
+    switch (kind)
     {
     case Kind::GoblinSwordsman:
         if (effect.activeUntil > 0 && effect.activeUntil <= m_essenceTime)
@@ -800,9 +814,9 @@ void PrototypeWorld::UpdateFieldEssence(float dt)
         else if (effect.stationarySince < 0)
             effect.stationarySince = m_essenceTime;
         else if (!effect.braced && m_essenceTime - effect.stationarySince >=
-            (HasEssence(Kind::Megalith) ? 1.5f : 2.f))
+            (kind == Kind::Megalith ? 1.5f : 2.f))
         {
-            if (HasEssence(Kind::CorruptedGnome))
+            if (kind == Kind::CorruptedGnome)
             {
                 // The surrounding cave wall and authored boulders both count as rock cover.
                 bool rock = !m_caveLayout.Walkable(m_player.x, m_player.z, 1.5f);
@@ -818,7 +832,7 @@ void PrototypeWorld::UpdateFieldEssence(float dt)
             else
                 effect.braced = true;
             if (effect.braced)
-                m_systemMessages.Push(std::wstring(L"[정수·패시브] ") + m_absorbedEssence->passive + L" 준비.");
+                m_systemMessages.Push(std::wstring(L"[정수·패시브] ") + Essence::For(kind).passive + L" 준비.");
         }
         break;
     default: break;
@@ -831,14 +845,23 @@ int PrototypeWorld::EssenceMeleeDamage(int damage, bool outerThird, bool unaware
     using PlayerStatus::EquipmentKind;
     if (m_playerAttackKind == EquipmentKind::Shield || m_playerAttackKind == EquipmentKind::Bow)
         return damage;
-    auto &effect = m_caveEssenceEffects;
     float bonus = 1.f;
+    const auto applyBonus = [&](Kind kind, float multiplier) {
+        bonus *= multiplier;
+        auto &effect = EssenceEffects(kind);
+        if (effect.feedbackUntil <= m_essenceTime)
+        {
+            effect.feedbackUntil = m_essenceTime + .7f;
+            m_systemMessages.Push(std::wstring(L"[정수·패시브] ") + Essence::For(kind).passive + L" 적중.");
+        }
+    };
     if (HasEssence(Kind::GoblinSwordsman) && m_playerAttackKind == EquipmentKind::Sword && outerThird)
-        bonus = 1.10f;
-    else if (HasEssence(Kind::SaberTiger) && unaware)
-        bonus = 1.20f;
-    else if (HasEssence(Kind::ChimeraWolf))
+        applyBonus(Kind::GoblinSwordsman, 1.10f);
+    if (HasEssence(Kind::SaberTiger) && unaware)
+        applyBonus(Kind::SaberTiger, 1.20f);
+    if (HasEssence(Kind::ChimeraWolf))
     {
+        auto &effect = EssenceEffects(Kind::ChimeraWolf);
         const bool same = effect.comboIsNpc == (npcId != 0) && (npcId ? effect.comboNpc == npcId :
             effect.comboId == monsterId && effect.comboGeneration == generation);
         if (!same) effect.comboHits = 0;
@@ -848,32 +871,28 @@ int PrototypeWorld::EssenceMeleeDamage(int damage, bool outerThird, bool unaware
         effect.comboGeneration = generation;
         if (++effect.comboHits == 3)
         {
-            bonus = 1.15f;
+            applyBonus(Kind::ChimeraWolf, 1.15f);
             effect.comboHits = 0;
         }
-    }
-    if (bonus > 1.f && effect.feedbackUntil <= m_essenceTime)
-    {
-        effect.feedbackUntil = m_essenceTime + .7f;
-        m_systemMessages.Push(std::wstring(L"[정수·패시브] ") + m_absorbedEssence->passive + L" 적중.");
     }
     return static_cast<int>(std::lround(static_cast<float>(damage) * bonus));
 }
 
 void PrototypeWorld::ApplyFieldEssenceOnHit(CaveMonster &monster)
 {
-    auto &effect = m_caveEssenceEffects;
-    if (HasEssence(Kind::SaberTiger) && effect.activeUntil > m_essenceTime)
+    auto &tiger = EssenceEffects(Kind::SaberTiger);
+    if (HasEssence(Kind::SaberTiger) && tiger.activeUntil > m_essenceTime)
     {
-        effect.activeUntil = 0;
-        ShowEssenceEffect(monster.position,1.45f,EssenceFx::Slash,true);
+        tiger.activeUntil = 0;
+        ShowEssenceEffect(Kind::SaberTiger,monster.position,1.45f,EssenceFx::Slash,true);
         if (ApplyEssenceBleed(monster))
             m_systemMessages.Push(L"[정수·액티브] 깊은 상처 · 출혈.");
     }
-    if (HasEssence(Kind::Vulkar) && effect.runCharged)
+    auto &vulkar = EssenceEffects(Kind::Vulkar);
+    if (HasEssence(Kind::Vulkar) && vulkar.runCharged)
     {
-        effect.runCharged = false;
-        effect.straightRun = 0;
+        vulkar.runCharged = false;
+        vulkar.straightRun = 0;
         monster.knockbackScale = 1.3f;
         m_systemMessages.Push(L"[정수·패시브] 돌진의 관성 · 밀쳐내기 강화.");
     }
@@ -900,24 +919,25 @@ void PrototypeWorld::OnCaveMonsterDamaged(CaveMonster &monster)
 
 int PrototypeWorld::EssenceIncomingDamage(int damage)
 {
-    auto &effect = m_caveEssenceEffects;
     if (damage <= 0)
         return damage;
-    if (HasEssence(Kind::Skeleton) && effect.activeUntil > m_essenceTime)
+    auto &armor = EssenceEffects(Kind::Skeleton);
+    if (HasEssence(Kind::Skeleton) && armor.activeUntil > m_essenceTime)
     {
-        effect.activeUntil = 0;
-        ShowEssenceEffect(m_player,1.4f,EssenceFx::Ring,true);
+        armor.activeUntil = 0;
+        ShowEssenceEffect(Kind::Skeleton,m_player,1.4f,EssenceFx::Ring,true);
         damage = (std::max)(1, static_cast<int>(std::lround(static_cast<float>(damage) * .7f)));
         m_systemMessages.Push(L"[정수·액티브] 뼈 갑옷 · 첫 물리 피해 완화.");
     }
-    effect.lastHurt = m_essenceTime;
-    effect.healing = 0;
+    auto &recovery = EssenceEffects(Kind::Deathfiend);
+    recovery.lastHurt = m_essenceTime;
+    recovery.healing = 0;
     return damage;
 }
 
 bool PrototypeWorld::TryEssenceParry(CaveMonster &attacker)
 {
-    auto &effect = m_caveEssenceEffects;
+    auto &effect = EssenceEffects(Kind::GoblinSwordsman);
     if (!HasEssence(Kind::GoblinSwordsman) || effect.activeUntil <= m_essenceTime ||
         m_playerStats.WeaponKind() != EquipmentKind::Sword || m_inventory.Stamina().Sleeping() ||
         !ShieldDefense::InFront(attacker.position.x - m_player.x, attacker.position.z - m_player.z, m_facing))
@@ -933,14 +953,14 @@ bool PrototypeWorld::TryEssenceParry(CaveMonster &attacker)
     else if (auto *npc = FindCaveExplorer(attacker.companionTarget))
         HitNightNpc(*npc, damage, true, &m_player);
     m_caveInvulnerability = PlayerHitReaction::Invulnerability;
-    ShowEssenceEffect(attacker.position,1.6f,EssenceFx::Slash,true);
+    ShowEssenceEffect(Kind::GoblinSwordsman,attacker.position,1.6f,EssenceFx::Slash,true);
     m_systemMessages.Push(L"[정수·액티브] 받아치기 성공.");
     return true;
 }
 
 bool PrototypeWorld::TryEssenceCover(CaveExplorer &target, CaveMonster &attacker)
 {
-    auto &effect = m_caveEssenceEffects;
+    auto &effect = EssenceEffects(Kind::KoboldShieldbearer);
     if (!HasEssence(Kind::KoboldShieldbearer) || effect.activeUntil <= m_essenceTime ||
         (!target.guildPartySlot && target.profile.identity != m_night.identity) ||
         m_inventory.Stamina().Sleeping() || m_playerSleepBlend > .05f || CavePlayerActionBlocked() ||
@@ -955,38 +975,38 @@ bool PrototypeWorld::TryEssenceCover(CaveExplorer &target, CaveMonster &attacker
         return false;
     effect.activeUntil = 0;
     ReceiveMonsterAttack(attacker, false);
-    ShowEssenceEffect(target.position,1.6f,EssenceFx::Ring,true);
+    ShowEssenceEffect(Kind::KoboldShieldbearer,target.position,1.6f,EssenceFx::Ring,true);
     m_systemMessages.Push(L"[정수·액티브] 엄호 · " + target.profile.name + L" 앞을 방패로 막았습니다.");
     return true;
 }
 
 bool PrototypeWorld::TryCaveBowShot()
 {
-    if (!m_crystalCave || m_npcPaused || m_caveEssenceEffects.shotCooldown > m_essenceTime)
+    if (!m_crystalCave || m_npcPaused || m_caveBowShot.readyAt > m_essenceTime)
         return false;
     if (!m_inventory.SpendAttackStamina(m_playerStats.MaxStamina(), PreservePlayerResources()))
     {
         m_systemMessages.Push(L"[기력] 활을 쏠 기력이 부족합니다.");
         return false;
     }
-    auto &effect = m_caveEssenceEffects;
+    auto &shot = m_caveBowShot;
     EndEssenceCamouflage();
-    if (HasEssence(Kind::GoblinArcher)) effect.activeUntil = 0;
+    EssenceEffects(Kind::GoblinArcher).activeUntil = 0;
     UpdatePlayerAim();
     const V forward{std::sin(m_facing), 0, std::cos(m_facing)};
     const auto stats = m_playerStats.AttackCombat(EquipmentKind::Bow);
-    effect.shotCooldown = m_essenceTime + .85f / m_inventory.Ailments().AttackScale();
-    effect.shotUntil = m_essenceTime + .16f;
-    effect.shotStart = {m_player.x, m_player.y + 1.4f, m_player.z};
-    effect.shotEnd = effect.shotStart;
+    shot.readyAt = m_essenceTime + .85f / m_inventory.Ailments().AttackScale();
+    shot.visibleUntil = m_essenceTime + .16f;
+    shot.start = {m_player.x, m_player.y + 1.4f, m_player.z};
+    shot.end = shot.start;
     for (float distance = .25f; distance <= 18.f; distance += .25f)
     {
-        const V next{m_player.x + forward.x * distance, effect.shotStart.y, m_player.z + forward.z * distance};
-        if (!m_caveLayout.ClearSight({effect.shotEnd.x, effect.shotEnd.z}, {next.x, next.z}))
+        const V next{m_player.x + forward.x * distance, shot.start.y, m_player.z + forward.z * distance};
+        if (!m_caveLayout.ClearSight({shot.end.x, shot.end.z}, {next.x, next.z}))
             break;
-        effect.shotEnd = next;
+        shot.end = next;
     }
-    float best = Distance(effect.shotStart, effect.shotEnd);
+    float best = Distance(shot.start, shot.end);
     const auto along = [&](V target, float radius) {
         const float distance = Facing(m_player, target, forward);
         const V point{m_player.x + forward.x * distance, m_player.y, m_player.z + forward.z * distance};
@@ -1009,13 +1029,13 @@ bool PrototypeWorld::TryCaveBowShot()
         }
     if (npcHit || monsterHit)
     {
-        effect.shotEnd = {m_player.x + forward.x * best, effect.shotStart.y, m_player.z + forward.z * best};
+        shot.end = {m_player.x + forward.x * best, shot.start.y, m_player.z + forward.z * best};
         const auto &defender = npcHit ? npcHit->stats : monsterHit->stats;
         const int damage = CombatStats::PhysicalDamage(stats, defender);
         if (m_playerStats.Wear(PlayerStatus::MainHandSlot, .25f + static_cast<float>(damage) * .02f))
             m_systemMessages.Push(L"[내구도] 활 내구도 0 · 무기 공격력 보너스를 잃었습니다.");
         if (npcHit) HitNightNpc(*npcHit, damage, true, &m_player);
-        else DamageCaveMonster(*monsterHit, damage, effect.shotEnd);
+        else DamageCaveMonster(*monsterHit, damage, shot.end);
         if (HasEssence(Kind::GoblinArcher))
         {
             bool applied = false;
@@ -1087,23 +1107,24 @@ bool PrototypeWorld::HitEssenceCharge(V before, V after)
         DamageCaveMonster(*hit, CombatStats::PhysicalDamage(m_playerStats.Combat(), hit->stats), hit->position);
         if (hit->hp > 0) hit->knockbackScale = 1.5f;
     }
-    ShowEssenceEffect(explorer ? explorer->position : hit->position,1.9f,EssenceFx::Wave,true);
+    ShowEssenceEffect(Kind::Vulkar,explorer ? explorer->position : hit->position,1.9f,EssenceFx::Wave,true);
     m_systemMessages.Push(L"[정수·액티브] 들이받기 적중.");
     return true;
 }
 
 void PrototypeWorld::BuildFieldEssenceEffects()
 {
-    const auto &effect = m_caveEssenceEffects;
-    if (effect.shotUntil > m_essenceTime)
+    const auto &shot = m_caveBowShot;
+    if (shot.visibleUntil > m_essenceTime)
     {
-        V a = effect.shotStart, b = effect.shotEnd;
+        V a = shot.start, b = shot.end;
         a.y += .035f;
         b.y += .035f;
-        Quad(effect.shotStart, effect.shotEnd, b, a, {1.f, .83f, .44f, .85f}, false);
+        Quad(shot.start, shot.end, b, a, {1.f, .83f, .44f, .85f}, false);
     }
-    if (HasEssence(Kind::Deathfiend) && effect.summonExpires > m_essenceTime)
-        for (const auto &summon : effect.ghouls)
+    const auto &summons = EssenceEffects(Kind::Deathfiend);
+    if (HasEssence(Kind::Deathfiend) && summons.summonExpires > m_essenceTime)
+        for (const auto &summon : summons.ghouls)
         {
             const float afterStrike = summon.nextStrike - m_essenceTime - .7f;
             const auto pose = MonsterAttack::Sample(2, afterStrike > 0 ? 2 : 0, .4f + afterStrike);
@@ -1115,11 +1136,12 @@ void PrototypeWorld::BuildFieldEssenceEffects()
             if (!m_renderer.QueueCombatMonster(CombatModels::Ghoul, instance))
                 Box(summon.position, .55f, .45f, 1.4f, {.55f, .72f, .84f, 1}, summon.heading);
         }
-    if (HasEssence(Kind::CorruptedGnome) && effect.activeUntil > m_essenceTime)
+    const auto &decoy = EssenceEffects(Kind::CorruptedGnome);
+    if (HasEssence(Kind::CorruptedGnome) && decoy.activeUntil > m_essenceTime)
     {
         // A translucent body at the exact AI lure point.
-        Cylinder(effect.decoy, .30f, 1.25f, {.73f, .67f, .50f, .40f}, 12);
-        V head = effect.decoy;
+        Cylinder(decoy.decoy, .30f, 1.25f, {.73f, .67f, .50f, .40f}, 12);
+        V head = decoy.decoy;
         head.y += 1.25f;
         Cylinder(head, .24f, .42f, {.88f, .82f, .68f, .52f}, 10);
     }
@@ -1141,7 +1163,7 @@ void PrototypeWorld::DrawEssenceSign(V position, const wchar_t *label, Color col
 
 void PrototypeWorld::DrawFieldEssenceHud()
 {
-    const auto &effect = m_caveEssenceEffects;
+    const auto &effect = EssenceEffects(Kind::WallMole);
     if (HasEssence(Kind::WallMole) && effect.activeUntil > m_essenceTime)
         for (size_t i = 0; i < effect.signCount; ++i)
         {
@@ -1151,7 +1173,7 @@ void PrototypeWorld::DrawFieldEssenceHud()
         }
     if (HasEssence(Kind::GiantBladeWolf))
     {
-        for (const auto &sign : effect.signs)
+        for (const auto &sign : EssenceEffects(Kind::GiantBladeWolf).signs)
             if (sign.expires > m_essenceTime) DrawEssenceSign(sign.position, L"", TrackingColor);
         constexpr float BleedingScentRange = Essence::TrackDetailRange * 1.5f;
         for (const auto &monster : m_caveMonsters)

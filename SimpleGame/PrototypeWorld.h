@@ -133,7 +133,7 @@ public:
     void SelectLodgingStudy();
     void SelectDistrictWorld(int district = 0);
     bool InteractDistrict();
-    bool LabyrinthKey(unsigned char key);
+    bool LabyrinthKey(unsigned char key, bool control = false);
     void NextDistrictFacility();
 
     SceneGraph &Actors()
@@ -423,6 +423,7 @@ private:
         unsigned observedDeaths = 0;
         float nextJudgment = 0, lastJudgment = 0, judgmentInterval = 0;
         float lastDanger = -100, fleeStarted = 0, nextEscape = 0;
+        float partyThreatUntil = 0, nextPartySense = 0;
         float retreatReady = 0, rallyUntil = 0;
         float lastAllyDeath = -100;
         float nextGroupSample = 0;
@@ -717,6 +718,9 @@ private:
                         size_t &waypoint, float &after, float dt, float stop = .4f, float searchInterval = .5f,
                         bool followMovingTarget = false);
     bool ThinkNightTarget(CaveMonster &monster, float dt, int &routeBudget);
+    size_t FindGuildPartyThreat() const;
+    void MarkGuildPartyThreat(CaveMonster &monster);
+    void SenseGuildPartyThreat(CaveMonster &monster, int &sightBudget);
     bool NightCommand(int command);
     bool NightDialogueKey(unsigned char key);
     bool NightDialogueClick(int x, int y);
@@ -806,13 +810,17 @@ private:
     };
     std::optional<StoredCaveFloor> m_inactiveCaveFloor;
     struct EssenceTrack { V position{}; float expires = 0; };
-    const Essence::Definition *m_absorbedEssence = nullptr;
+    inline static constexpr char EssenceSlotKeys[] = {' ', '2', '3', '4'};
+    inline static constexpr const wchar_t *EssenceSlotLabels[] = {L"Space", L"Ctrl+2", L"Ctrl+3", L"Ctrl+4"};
+    static_assert(sizeof(EssenceSlotKeys) == PlayerProgression::MaxLevel);
+    std::array<const Essence::Definition *, PlayerProgression::MaxLevel> m_absorbedEssences{};
     float m_spentSoul = 0;
     std::vector<GroundEssence> m_groundEssences;
     std::array<EssenceTrack, 128> m_essenceTracks{};
     size_t m_essenceTrackCursor = 0;
     uint64_t m_groundEssenceId = 0, m_inspectedEssence = 0;
-    float m_essenceTime = 0, m_essenceReadyAt = 0, m_camouflageStarted = 0, m_essenceDashRemaining = 0;
+    float m_essenceTime = 0, m_camouflageStarted = 0, m_essenceDashRemaining = 0;
+    Essence::Kind m_essenceDashKind = Essence::Kind::Count;
     bool m_essenceCamouflaged = false;
     float m_essenceStealthNoticeAt = 0;
     std::optional<V> m_essenceTrap;
@@ -829,9 +837,9 @@ private:
     };
     struct CaveEssenceEffects
     {
+        float readyAt = 0;
         float activeUntil = 0, stationarySince = -1, lastHurt = 0, healing = 0, nextScent = 0;
-        float straightRun = 0, feedbackUntil = 0, shotCooldown = 0, shotUntil = 0;
-        V shotStart{}, shotEnd{};
+        float straightRun = 0, feedbackUntil = 0;
         V runDirection{}, decoy{};
         std::array<EssenceCue,8> cues{};
         size_t cueCursor = 0;
@@ -854,13 +862,23 @@ private:
         std::array<Summon, 2> ghouls{};
         float summonExpires = 0;
     };
-    CaveEssenceEffects m_caveEssenceEffects{};
+    std::array<CaveEssenceEffects, static_cast<size_t>(Essence::Kind::Count)> m_caveEssenceEffects{};
+    struct CaveBowShot
+    {
+        V start{}, end{};
+        float readyAt = 0, visibleUntil = 0;
+    } m_caveBowShot;
+    CaveEssenceEffects &EssenceEffects(Essence::Kind kind) { return m_caveEssenceEffects[static_cast<size_t>(kind)]; }
+    const CaveEssenceEffects &EssenceEffects(Essence::Kind kind) const { return m_caveEssenceEffects[static_cast<size_t>(kind)]; }
+    size_t AbsorbedEssenceCount() const;
+    size_t EssenceCapacity() const;
     void ApplyEssenceStats();
     bool HasEssence(Essence::Kind kind) const;
-    void ResetCaveEssenceEffects();
-    void ShowEssenceEffect(V position, float radius, EssenceFx shape = EssenceFx::Ring, bool impact = false);
+    void ResetCaveEssenceEffects(bool keepCooldown = false);
+    void ShowEssenceEffect(Essence::Kind kind, V position, float radius, EssenceFx shape = EssenceFx::Ring, bool impact = false);
     void BuildEssenceCues();
-    bool UseFieldEssenceSkill(V forward);
+    void BuildEssenceCues(Essence::Kind kind);
+    bool UseFieldEssenceSkill(Essence::Kind kind, V forward);
     bool CaveCombatSight(V from, V to) const;
     bool ArcherStealthActive() const;
     float EssenceSightScale(bool playerTarget) const;
@@ -868,6 +886,7 @@ private:
     bool CaveArcherConcealed(const CaveMonster &monster) const;
     void PushCaveSandTarget(V &position, V source, float radius) const;
     void UpdateFieldEssence(float dt);
+    void UpdateFieldEssence(Essence::Kind kind, float dt);
     void DrawFieldEssenceHud();
     void BuildFieldEssenceEffects();
     CaveMonster *FindEssenceMonster(V origin, V forward, float range, float cone);
@@ -888,7 +907,7 @@ private:
     void OnCaveMonsterDamaged(CaveMonster &monster);
     void StartCaveMonsterAbility(CaveMonster &monster);
     void DrawEssenceSign(V position, const wchar_t *label, Color color);
-    void SetEssence(const Essence::Definition *essence);
+    void SetEssence(size_t slot, const Essence::Definition *essence);
     void ResetCaveEssence();
     void DropCaveEssence(const CaveMonster &monster);
     const GroundEssence *NearbyCaveEssence() const;
@@ -896,7 +915,7 @@ private:
     bool CanUseEssence() const;
     bool CanUseEssenceControls() const;
     float CurrentSoul() const;
-    void UseEssenceSkill();
+    void UseEssenceSkill(size_t slot);
     void EndEssenceCamouflage();
     bool EssenceHides(V target) const;
     bool EssenceStealthActive() const;
@@ -910,6 +929,7 @@ private:
     void BuildCaveEssences();
     bool DrawCaveScentSignals();
     void DrawCaveEssenceHud();
+    void DrawEssenceSlotHud(const Essence::Definition &essence, size_t slot, float line, float width);
     int m_caveTestRegion = -1;
     void UpdateCaveMonsters(float dt);
     void BuildCaveMonsters();

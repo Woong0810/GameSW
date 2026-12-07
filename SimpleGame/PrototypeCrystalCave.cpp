@@ -414,7 +414,7 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
         if (before != missing && npc.attackTarget == missing && npc.skill == CaveExplorer::Skill::None)
             npc.attackPhase = 0;
     }
-    for (auto &summon : m_caveEssenceEffects.ghouls)
+    for (auto &summon : EssenceEffects(Essence::Kind::Deathfiend).ghouls)
         summon.target = remapIndex(summon.target);
     m_caveRespawnCursor = 0;
 
@@ -1330,6 +1330,9 @@ void PrototypeWorld::NoteCaveHit(CaveMonster &monster, int damage, V danger, uin
     monster.lastDanger = m_caveAiTime;
     monster.dangerPosition = danger;
     monster.dangerNpc = attacker;
+    const auto *explorer = attacker ? FindCaveExplorer(attacker) : nullptr;
+    if (!attacker || (explorer && explorer->guildPartySlot && !explorer->hostile))
+        MarkGuildPartyThreat(monster);
 }
 
 void PrototypeWorld::StartCaveRetreat(CaveMonster &monster)
@@ -1550,7 +1553,7 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
 void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
 {
     if (m_caveProtection>0 || m_cavePlayerHp<=0 || m_observing) return;
-    const auto &effect = m_caveEssenceEffects;
+    const auto &effect = EssenceEffects(Essence::Kind::CorruptedGnome);
     const bool hiddenFromMonster = ArcherHiddenFrom(monster);
     const bool taunted = !hiddenFromMonster && monster.essenceTauntedUntil > m_essenceTime;
     const bool lureActive = HasEssence(Essence::Kind::CorruptedGnome) && effect.activeUntil > m_essenceTime;
@@ -1635,6 +1638,8 @@ void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &route
         const bool noticed = visible && inView && monster.awareness >= (monster.memory > 0 ? .15f : .55f);
         const bool vibrations = !hiddenFromMonster && !m_observing && m_moving && distance <= 6.f &&
             monster.visual == LabyrinthMonster::wall_mole && m_caveLayout.ClearWalk(point(monster.position),point(m_player));
+        if ((visible && (inView || audible)) || vibrations)
+            MarkGuildPartyThreat(monster);
         if (noticed || (audible && visible))
         {
             monster.lastDanger = m_caveAiTime;
@@ -2605,10 +2610,11 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             const int damage = EssenceMeleeDamage(CombatStats::PhysicalDamage(playerStats,npc.stats),
                 outerThird, npc.chaseMemory <= 0 && npc.attackPhase == 0, 0, 0, npc.profile.identity);
             HitNightNpc(npc, damage, true, &m_player);
+            auto &tiger = EssenceEffects(Essence::Kind::SaberTiger);
             if (m_playerAttackKind != PlayerStatus::EquipmentKind::Shield && HasEssence(Essence::Kind::SaberTiger) &&
-                m_caveEssenceEffects.activeUntil > m_essenceTime)
+                tiger.activeUntil > m_essenceTime)
             {
-                m_caveEssenceEffects.activeUntil = 0;
+                tiger.activeUntil = 0;
                 if (npc.hp > 0 && npc.essenceBleedTicks == 0)
                 {
                     npc.essenceBleedTicks = Essence::BleedTicks;
@@ -2636,7 +2642,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         }
         if (!monster.active || monster.essenceDisabledUntil > m_essenceTime)
             continue;
-        if (monster.essenceDecoyTarget && m_caveEssenceEffects.activeUntil <= m_essenceTime)
+        auto &decoy = EssenceEffects(Essence::Kind::CorruptedGnome);
+        if (monster.essenceDecoyTarget && decoy.activeUntil <= m_essenceTime)
         {
             monster.essenceDecoyTarget = false;
             monster.essenceCasting = false;
@@ -2668,7 +2675,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         auto *companion=FindCaveExplorer(monster.companionTarget);
         if (monster.companionTarget && (!companion || companion->hp<=0 || companion->waitingProtected || companion->hostile))
         { monster.companionTarget=0; monster.attackPhase=0; continue; }
-        const V prey = monster.essenceDecoyTarget ? m_caveEssenceEffects.decoy : companion ? companion->position : m_player;
+        const V prey = monster.essenceDecoyTarget ? decoy.decoy : companion ? companion->position : m_player;
         const float dx = prey.x - monster.position.x, dz = prey.z - monster.position.z;
         const float distance = std::hypot(dx, dz);
         if (!companion && !monster.essenceDecoyTarget && ArcherHiddenFrom(monster))
@@ -2687,6 +2694,8 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if ((monster.state == CaveMonster::State::Chase || monster.state == CaveMonster::State::Hidden) &&
                 distance <= attack.range && visible(monster.position, prey))
             {
+                if (!monster.essenceDecoyTarget && (!companion || companion->guildPartySlot))
+                    MarkGuildPartyThreat(monster);
                 monster.state = CaveMonster::State::Chase;
                 monster.heading = std::atan2(-dx, dz);
                 monster.attackPhase = 1;
@@ -2722,7 +2731,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             {
                 if (monster.essenceDecoyTarget)
                 {
-                    m_caveEssenceEffects.activeUntil = 0;
+                    decoy.activeUntil = 0;
                     m_systemMessages.Push(L"[정수·액티브] 돌가루 허상 · 공격을 받아 사라졌습니다.");
                 }
                 else if (monster.essenceCasting) ResolveCaveMonsterAbility(monster, companion);
@@ -2778,6 +2787,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             for (auto &monster : m_caveMonsters)
             {
                 monster.memory = 0;
+                monster.partyThreatUntil = 0;
+                monster.nextPartySense = 0;
                 monster.attackPhase = 0;
                 monster.route.clear();
                 monster.state = monster.spawn.monster == CrystalCaveLayout::Monster::Gnome ? CaveMonster::State::Roam
@@ -2812,6 +2823,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
     }
     if (stepTime > 0)
         UpdateCaveCombat(stepTime);
+    const bool shareThreats = stepTime > 0 && !m_npcPaused && !m_observing && m_caveProtection <= 0 &&
+        m_cavePlayerHp > 0 && HasCaveGuildParty();
     for (size_t begin = 0; begin < m_caveMonsters.size();)
     {
         auto &leader = m_caveMonsters[begin];
@@ -2841,6 +2854,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
                 !m_npcPaused)
                 ThinkCaveMonster(monster, monsterStep, routeBudget, sightBudget);
+            if (shareThreats && active && monster.hp > 0 && !reacting)
+                SenseGuildPartyThreat(monster, sightBudget);
             // Groups share activation only; each individual owns its patrol decisions.
             if (monster.hp > 0 && active && monsterStep > 0 && !reacting && monster.attackPhase == 0 &&
                 monster.state == CaveMonster::State::Roam)
@@ -2881,7 +2896,7 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
                 }
             }
             if (monster.hp > 0 && active && monsterStep > 0 && !m_npcPaused &&
-                (m_essenceTrap || (m_absorbedEssence && m_absorbedEssence->kind == Essence::Kind::BladeWolf)))
+                (m_essenceTrap || HasEssence(Essence::Kind::BladeWolf)))
                 UpdateMonsterEssenceTrail(monster, beforeEssenceStep);
             const bool inView=active && std::abs(monster.position.x-m_cameraX)<120.f &&
                 std::abs(monster.position.z-m_cameraZ)<120.f;
@@ -3405,7 +3420,7 @@ void PrototypeWorld::ChangeCaveFloor()
     m_nightSenseAfter = m_nightPathAfter = 0.f;
     if (m_essenceCamouflaged) EndEssenceCamouflage();
     m_essenceDashRemaining = 0;
-    ResetCaveEssenceEffects();
+    ResetCaveEssenceEffects(true);
     m_cavePlayerDisabledUntil = 0;
     m_cavePlayerSilencedUntil = 0;
     m_triggeredEssenceTrapUntil = 0;
@@ -3454,6 +3469,8 @@ void PrototypeWorld::ChangeCaveFloor()
     swap(m_caveTrapGrid,destination.trapGrid);
     swap(m_caveRespawnCursor,destination.respawnCursor);
     swap(m_caveAiTime,destination.aiTime);
+    for (auto &monster : m_caveMonsters)
+        monster.partyThreatUntil = monster.nextPartySense = 0;
     m_caveFloor = destinationFloor;
     m_fieldPopulationCenter.reset();
     m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
@@ -3484,7 +3501,7 @@ void PrototypeWorld::ChangeCaveFloor()
     }
 }
 
-bool PrototypeWorld::LabyrinthKey(unsigned char key)
+bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
 {
     if (!m_crystalCave)
         return false;
@@ -3522,14 +3539,17 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key)
         CollectCaveLoot();
         return true;
     }
-    if (key == 't' || key == ' ')
+    if (key == 't')
     {
-        if (key == 't')
-            InspectCaveEssence();
-        else
-            UseEssenceSkill();
+        InspectCaveEssence();
         return true;
     }
+    for (size_t slot = 0; slot < m_absorbedEssences.size(); ++slot)
+        if (key == EssenceSlotKeys[slot] && (slot == 0 || control))
+        {
+            UseEssenceSkill(slot);
+            return true;
+        }
     if (key == 'f')
     {
         const size_t corpse = NearbyCaveCorpse(m_player);

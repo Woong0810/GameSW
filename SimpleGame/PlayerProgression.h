@@ -5,6 +5,7 @@ namespace PlayerProgression
 {
 // Cumulative targets for levels 2, 3 and 4 (novel ch. 22, 35, 50).
 inline constexpr std::array<unsigned,3> LevelThresholds{6,30,150};
+inline constexpr auto MaxLevel = LevelThresholds.size() + 1;
 inline constexpr unsigned SoulPerLevel = 10;
 
 inline constexpr unsigned Level(unsigned experience)
