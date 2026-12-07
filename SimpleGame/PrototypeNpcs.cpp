@@ -668,6 +668,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             npc.combatRole = arrival->combatRole;
             npc.fieldDuty = arrival->fieldDuty;
             npc.combatTalent = arrival->combatTalent;
+            npc.explorerRank = arrival->explorerRank;
             npc.training = arrival->training;
             npc.occupation = arrival->occupation;
             npc.greetings = arrival->greetings;

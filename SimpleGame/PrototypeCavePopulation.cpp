@@ -213,6 +213,10 @@ void PrototypeWorld::CreateCaveExplorers(const std::vector<NpcState> &profiles, 
             npc.stats.vitality -= 18.f; npc.stats.weaponPower -= 8.f; break;
         default: npc.stats.weaponPower += 2.f; break;
         }
+        const int veteran = (std::clamp)(9-npc.profile.explorerRank,0,2);
+        npc.stats.vitality += 20.f*static_cast<float>(veteran);
+        npc.stats.weaponPower += 3.f*static_cast<float>(veteran);
+        npc.stats.physicalResistance += static_cast<float>(veteran);
         npc.hp=npc.stats.MaxHp();
         npc.position=spawn;
         if (party)

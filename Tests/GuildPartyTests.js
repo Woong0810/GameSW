@@ -32,6 +32,29 @@ assert.match(guild, /!GuildBondActive\(\) && key == 'f' && !m_guildPartyMembers\
 assert.match(guild, /m_guildApplicantPage\*GuildCompanionLimit\+static_cast<size_t>\(key-'1'\)/);
 assert.match(guild, /m_guildPartyMembers\.size\(\) < GuildCompanionLimit\) m_guildPartyMembers\.push_back/);
 assert.match(guild, /Role::Ranged, Duty::Guide, Talent::SpiritArrow/);
+const appraisal = guild.slice(guild.indexOf('bool PrototypeWorld::GuildPromotionEligible()'),
+    guild.indexOf('void PrototypeWorld::ApplyGuildPromotion()'));
+const requiredItemLevel=Number(guild.match(/RequiredItemLevel = (\d+)\.f/)[1]);
+const bestRank=Number(guild.match(/BestAvailableRank = (\d+)/)[1]);
+const eligible = new Function('m_reachedSecondFloor','m_explorerRank','m_survivedSecondFloor','itemLevel',
+    'm_absorbedEssence','RequiredItemLevel','BestAvailableRank',appraisal.slice(appraisal.indexOf('{')+1,appraisal.lastIndexOf('}'))
+        .replace(/float itemLevel[\s\S]*?itemLevel \+= item->itemLevel;/,'')
+        .replaceAll('const bool','const').replaceAll('->','.'));
+const assess=(rank,reached,returned,gear,essenceGrade)=>eligible(reached,rank,returned,gear,
+    essenceGrade ? {grade:essenceGrade} : null,requiredItemLevel,bestRank);
+assert.equal(assess(9,false,false,80,8),false);
+assert.equal(assess(9,true,false,47,9),false);
+assert.equal(assess(9,true,false,48,9),true);
+assert.equal(assess(9,true,false,24,8),true);
+assert.equal(assess(8,true,false,56,8),false);
+assert.equal(assess(8,true,true,56,9),false);
+assert.equal(assess(8,true,true,56,8),true);
+assert.equal(assess(7,true,true,56,8),false);
+assert.match(guild,/if \(!GuildPromotionEligible\(\)\) return;\s*--m_explorerRank;/);
+assert.match(guild,/m_playerStats\.Equipped\(slot\); item && m_playerStats\.Durability\(slot\)>0/);
+assert.match(guild,/if \(m_explorerRank > candidate.explorerRank\)[\s\S]*?return true;[\s\S]*?m_guildPartyMembers.push_back/);
+assert.match(guild,/return GuildPartyKey\(m_guildRankDialogue \? 27 : 'r'\)/);
+assert.match(population,/9-npc.profile.explorerRank[\s\S]*?npc.stats.vitality \+= 20.f/);
 for(const job of ['Mage','Priest','Paladin','AbilityUser','Summoner'])
     assert.ok(guild.includes(`{Job::${job},`), `${job} is recruitable`);
 assert.match(guild, /if \(!m_inventory.Spend\(fee\)\)[\s\S]*?else\s*\{\s*m_guildBondUntil = m_gameMinutes \+ TownHospitality::MinutesPerDay/);

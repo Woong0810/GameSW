@@ -186,8 +186,9 @@ void PrototypeWorld::DrawInventoryStatus()
                         close.w*u,close.h*u,u,closeHover ? (m_pointerLeftDown ? Color{.8f,.8f,.8f,1} : Color{1.15f,1.15f,1.15f,1}) : Color{1,1,1,1}))
         frame(close,dark);
     text(581,16,L"Tab",white,13,32);
-    text(18,64,L"바바리안 · 레벨 1 · 명성 " + std::to_wstring(m_worldHistory.Fame()) +
-        L" · 악명 " + std::to_wstring(m_worldHistory.Infamy()),white,18);
+    text(18,64,std::to_wstring(m_explorerRank) + L"등급 · 경험치 " + std::to_wstring(m_playerExperience) +
+        L" · 명성 " + std::to_wstring(m_worldHistory.Fame()) + L" · 악명 " +
+        std::to_wstring(m_worldHistory.Infamy()),white,16);
     text(18,94,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
         StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · " +
         (m_absorbedEssence ? std::wstring(L"정수 1 / 1 · ") + m_absorbedEssence->name : L"정수 0 / 1"),muted,14);

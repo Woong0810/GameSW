@@ -7,6 +7,7 @@ enum class Floor { CrystalCave, SecondFloor };
 
 inline constexpr int FirstFloorMinutes = 168 * 60;
 inline constexpr int SecondFloorMinutes = 240 * 60;
+inline constexpr unsigned FirstFloorAscentExperience = 2;
 
 inline constexpr double ClosesAt(double started, Floor floor)
 {

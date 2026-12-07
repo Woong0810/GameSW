@@ -198,6 +198,7 @@ struct NpcState
     NpcCombatRole combatRole = NpcCombatRole::None;
     NpcFieldDuty fieldDuty = NpcFieldDuty::None;
     NpcCombatTalent combatTalent = NpcCombatTalent::None;
+    int explorerRank = 9;
     NpcTraining training = NpcTraining::Ordinary;
     NpcRace race = NpcRace::Human;
     BeastTribe tribe = BeastTribe::RedCat; // Used only for Beastman.

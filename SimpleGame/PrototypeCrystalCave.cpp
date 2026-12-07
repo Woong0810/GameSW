@@ -3301,6 +3301,8 @@ void PrototypeWorld::ReturnFromCrystalCave()
     const auto messages = m_systemMessages;
     const double minutes = LabyrinthExpedition::CityReturnMinute(m_caveStartedAt);
     const bool fromSecondFloor = m_caveFloor == CaveFloor::SecondFloor;
+    if (fromSecondFloor)
+        m_survivedSecondFloor = true;
     const bool paused = m_npcPaused;
     SelectDistrictWorld(7);
     m_inventory = inventory;
@@ -3474,6 +3476,13 @@ void PrototypeWorld::ChangeCaveFloor()
     m_systemMessages.Push(ascending ? std::wstring(L"[층 이동] 2층 ") + SecondFloorNames[portalIndex] +
         L". 1층 폐쇄 전까지 하행 포털을 이용할 수 있습니다." : std::wstring(L"[층 이동] 1층 수정동굴 · ") +
         PortalNames[portalIndex] + L" 앞으로 돌아왔습니다.", SystemMessageKind::Status);
+    if (ascending && !m_reachedSecondFloor)
+    {
+        m_reachedSecondFloor = true;
+        m_playerExperience += LabyrinthExpedition::FirstFloorAscentExperience;
+        m_systemMessages.Push(L"[경험치] 미궁 2층 최초 도달 · +" +
+            std::to_wstring(LabyrinthExpedition::FirstFloorAscentExperience),SystemMessageKind::Gain);
+    }
 }
 
 bool PrototypeWorld::LabyrinthKey(unsigned char key)

@@ -470,6 +470,7 @@ void PrototypeWorld::CloseNpcDialogue()
 {
     m_dialogueNpc = 0;
     m_guildPartyDialogue = false;
+    m_guildRankDialogue = false;
     m_nightDialogueStep=NightDialogueStep::Choices;
     m_dialoguePage = 0;
     m_dialogueRole.clear();
@@ -510,7 +511,8 @@ void PrototypeWorld::DrawInteractionHud()
             m_renderer.Rect(x,y,w-2*x,InteractionHud::DialogueHeight*u,{.035f,.045f,.06f,.97f});
         const std::wstring role = !m_crystalCave && m_dialoguePage ? L"인물 정보 · " + m_dialogueRole : m_dialogueRole;
         m_renderer.Text(inset,y+35*u,role,{1,.8f,.45f,1},17*u,w-2*inset);
-        m_renderer.Text(inset,y+60*u,m_dialogueText,{.95f,.93f,.86f,1},16*u,w-2*inset);
+        m_renderer.Text(inset,y+60*u,m_guildRankDialogue ? L"탐험가 등급 심사" : m_dialogueText,
+                        {.95f,.93f,.86f,1},16*u,w-2*inset);
         if (m_crystalCave) DrawNightDialogue(u,y);
         else if (m_guildPartyDialogue) DrawGuildPartyDialogue(u,y);
         else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 닫기" : L"F 인물 정보 · Esc 닫기",

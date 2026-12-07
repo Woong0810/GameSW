@@ -9,6 +9,9 @@
 
 namespace
 {
+constexpr int BestAvailableRank = 7;
+constexpr float RequiredItemLevel = 48.f;
+
 InventoryUi::Rect PartyButton(float scale, float panelY, int column, float top)
 {
     using namespace InteractionHud;
@@ -23,9 +26,30 @@ auto SelectedMember(std::vector<NpcState> &members, uint64_t identity)
 }
 }
 
+bool PrototypeWorld::GuildPromotionEligible() const
+{
+    if (!m_reachedSecondFloor || m_explorerRank<=BestAvailableRank) return false;
+    float itemLevel = 0.f;
+    for (int slot=0; slot<PlayerStatus::EquipmentSlotCount; ++slot)
+        if (const auto *item=m_playerStats.Equipped(slot); item && m_playerStats.Durability(slot)>0)
+            itemLevel += item->itemLevel;
+    const bool equipped = itemLevel>=RequiredItemLevel;
+    const bool essence = m_absorbedEssence && m_absorbedEssence->grade<=8;
+    return m_explorerRank==9 ? (equipped || essence) : (m_survivedSecondFloor && equipped && essence);
+}
+
+void PrototypeWorld::ApplyGuildPromotion()
+{
+    if (!GuildPromotionEligible()) return;
+    --m_explorerRank;
+    m_systemMessages.Push(L"[길드] 탐험가 "+std::to_wstring(m_explorerRank)+
+        L"등급으로 승급했습니다. 새 등급의 지원자와 동행할 수 있습니다.",SystemMessageKind::Gain);
+}
+
 void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
 {
     m_guildPartyDialogue = true;
+    m_guildRankDialogue = false;
     m_dialogueText = clerk.female ? L"함께 갈 분을 고르세요. 출발 전에 여기서 결속을 맺을 수 있어요."
         : L"함께 갈 탐험가를 고르시오. 출발 전에 여기서 결속을 맺을 수 있소.";
     m_guildPartyCandidates = m_guildPartyMembers;
@@ -49,7 +73,7 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
     using Role = NpcCombatRole;
     using Duty = NpcFieldDuty;
     using Talent = NpcCombatTalent;
-    struct Applicant { Job job; Role role; Duty duty; Talent talent; NpcRace race; };
+    struct Applicant { Job job; Role role; Duty duty; Talent talent; NpcRace race; int rank = 9; };
     // Expedition applicants have their own identities and do not leave service posts vacant.
     constexpr Applicant roster[] = {
         {Job::Explorer, Role::Guardian, Duty::None, Talent::None, NpcRace::Dwarf},
@@ -61,7 +85,11 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
         {Job::Priest, Role::Support, Duty::None, Talent::DivineHealing, NpcRace::Human},
         {Job::Paladin, Role::Guardian, Duty::None, Talent::DivineWard, NpcRace::Human},
         {Job::AbilityUser, Role::Skirmisher, Duty::Scout, Talent::GoblinVenom, NpcRace::Human},
-        {Job::Summoner, Role::Caster, Duty::None, Talent::CallGhoul, NpcRace::Human}
+        {Job::Summoner, Role::Caster, Duty::None, Talent::CallGhoul, NpcRace::Human},
+        {Job::Explorer, Role::Guardian, Duty::None, Talent::None, NpcRace::Dwarf,8},
+        {Job::Explorer, Role::Ranged, Duty::Scout, Talent::SpiritArrow, NpcRace::Elf,8},
+        {Job::Explorer, Role::Melee, Duty::None, Talent::None, NpcRace::Barbarian,7},
+        {Job::Explorer, Role::Skirmisher, Duty::Guide, Talent::None, NpcRace::Beastman,7}
     };
     unsigned slot = 0;
     for (const auto &entry : roster)
@@ -71,6 +99,7 @@ void PrototypeWorld::OpenGuildParty(const NpcState &clerk)
         applicant.combatRole = entry.role;
         applicant.fieldDuty = entry.duty;
         applicant.combatTalent = entry.talent;
+        applicant.explorerRank = entry.rank;
         applicant.race = entry.race;
         applicant.appearance = static_cast<int>(entry.race);
         applicant.female = slot % 2 == 0;
@@ -114,6 +143,12 @@ bool PrototypeWorld::GuildPartyKey(unsigned char key)
     if (!m_guildPartyDialogue || !m_dialogueNpc || m_crystalCave) return false;
     if (key == 27 || key == '\t')
         CloseNpcDialogue();
+    else if (key == 'r')
+        m_guildRankDialogue = !m_guildRankDialogue;
+    else if (m_guildRankDialogue)
+    {
+        if (key == 'f') ApplyGuildPromotion();
+    }
     else if (key == '0' && !m_guildPartyMembers.empty())
     {
         const bool paid = GuildBondActive();
@@ -133,6 +168,12 @@ bool PrototypeWorld::GuildPartyKey(unsigned char key)
         const size_t index = m_guildApplicantPage*GuildCompanionLimit+static_cast<size_t>(key-'1');
         if (index >= m_guildPartyCandidates.size()) return true;
         const auto &candidate = m_guildPartyCandidates[index];
+        if (m_explorerRank > candidate.explorerRank)
+        {
+            m_systemMessages.Push(L"[파티] 이 지원자는 "+std::to_wstring(candidate.explorerRank)+
+                L"등급 이상인 탐험가와 동행합니다.",SystemMessageKind::Status);
+            return true;
+        }
         const auto member = SelectedMember(m_guildPartyMembers, candidate.identity);
         if (member != m_guildPartyMembers.end()) m_guildPartyMembers.erase(member);
         else if (m_guildPartyMembers.size() < GuildCompanionLimit) m_guildPartyMembers.push_back(candidate);
@@ -161,7 +202,13 @@ bool PrototypeWorld::GuildPartyClick(int x, int y)
     const float scale = (std::min)(m_renderer.Width()/1280.f, m_renderer.Height()/800.f);
     const float panel = m_renderer.Height()-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*scale;
     const auto hit = [&](int col, float top) { return PartyButton(scale,panel,col,top).Contains(float(x),float(y)); };
-    if (hit(3,114)) return GuildPartyKey(27);
+    if (hit(3,114)) return GuildPartyKey(m_guildRankDialogue ? 27 : 'r');
+    if (m_guildRankDialogue)
+    {
+        if (hit(1,114)) return GuildPartyKey('r');
+        if (hit(0,114)) return GuildPartyKey('f');
+        return true;
+    }
     if (hit(1,114)) return GuildPartyKey('0');
     if (hit(0,114)) return GuildPartyKey('f');
     if (hit(2,114)) return GuildPartyKey('e');
@@ -183,6 +230,21 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
             selected ? Color{.65f,1,.75f,1} : enabled ? Color{.98f,.87f,.65f,1} : Color{.70f,.73f,.73f,1},
             13*scale,box.w-20*scale);
     };
+    if (m_guildRankDialogue)
+    {
+        const bool eligible=GuildPromotionEligible();
+        const std::wstring rank=L"현재 "+std::to_wstring(m_explorerRank)+L"등급";
+        const wchar_t *requirements = m_explorerRank==9 ?
+            L"2층 도달 + (장비 레벨 48 이상 또는 8등급 이상 정수)" : m_explorerRank==8 ?
+            L"2층 폐쇄 생환 + 장비 레벨 48 이상 + 8등급 이상 정수" : L"현재 심사 가능한 최고 등급";
+        m_renderer.Text(InteractionHud::DialogueInset*scale,panelY+87*scale,rank+L"  ·  "+requirements,
+            {.95f,.87f,.67f,1},14*scale,m_renderer.Width()-2*InteractionHud::DialogueInset*scale);
+        if (m_explorerRank>BestAvailableRank)
+            button(0,114,eligible ? L"F 심사 · 즉시 승급" : L"승급 조건 미충족",eligible);
+        button(1,114,L"R 모집 목록",true);
+        button(3,114,L"Esc 닫기",true);
+        return;
+    }
     for (size_t i = 0; i < GuildCompanionLimit; ++i)
     {
         const size_t index = m_guildApplicantPage*GuildCompanionLimit+i;
@@ -193,8 +255,10 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
             : NpcOccupationDetails(candidate.occupation).name;
         if (candidate.fieldDuty != NpcFieldDuty::None) profile += std::wstring(L" / ") + NpcFieldDutyName(candidate.fieldDuty);
         if (candidate.combatTalent == NpcCombatTalent::SpiritArrow) profile += L" / 정령";
-        button(static_cast<int>(i),84,std::to_wstring(i+1) + (selected ? L" [합류] " : L" ") +
-            profile + L" · " + candidate.name,!bound,selected);
+        const bool available=m_explorerRank<=candidate.explorerRank;
+        button(static_cast<int>(i),84,std::to_wstring(i+1) + (selected ? L" [합류] " :
+            L" · " + std::to_wstring(candidate.explorerRank) + L"급 · ") +
+            profile + L" · " + candidate.name,!bound && available,selected);
     }
     if (m_guildPartyCandidates.empty())
         m_renderer.Text(InteractionHud::DialogueInset*scale,panelY+90*scale,L"현재 지원 가능한 탐험가가 없습니다.",
@@ -206,7 +270,7 @@ void PrototypeWorld::DrawGuildPartyDialogue(float scale, float panelY)
     const size_t pages = (m_guildPartyCandidates.size()+GuildCompanionLimit-1)/GuildCompanionLimit;
     if (pages > 1) button(2,114,L"E 다음 지원자 " + std::to_wstring(m_guildApplicantPage+1) +
         L"/" + std::to_wstring(pages),true);
-    button(3,114,L"Esc 닫기",true);
+    button(3,114,L"R 승급 심사 · "+std::to_wstring(m_explorerRank)+L"등급",true);
 }
 
 void PrototypeWorld::UpdateGuildBond(float dt)

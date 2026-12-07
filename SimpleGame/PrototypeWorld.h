@@ -648,6 +648,12 @@ private:
     double m_guildBondUntil = -1;
     float m_guildCastGlow = 0;
     bool m_guildPartyDialogue = false;
+    bool m_guildRankDialogue = false;
+    int m_explorerRank = 9;
+    bool m_reachedSecondFloor = false, m_survivedSecondFloor = false;
+    unsigned m_playerExperience = 0;
+    bool GuildPromotionEligible() const;
+    void ApplyGuildPromotion();
     bool GuildBondActive() const { return m_guildBondUntil > m_gameMinutes; }
     void OpenGuildParty(const NpcState &clerk);
     bool GuildPartyKey(unsigned char key);

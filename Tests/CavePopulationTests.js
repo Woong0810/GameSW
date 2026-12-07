@@ -211,6 +211,16 @@ assert.ok(deathAfterAilments >= 0 && deathAfterAilments < close);
 assert.ok(close < update.indexOf('UpdateCaveMonsters(dt)'));
 assert.match(body(cave, 'void PrototypeWorld::EnterCrystalCave('), /m_caveStartedAt = m_gameMinutes;\s*m_caveClosesAt = LabyrinthExpedition::ClosesAt/);
 const floorChange = body(cave, 'void PrototypeWorld::ChangeCaveFloor(');
+const firstAscentXp = Number(expeditionHeader.match(/FirstFloorAscentExperience = (\d+)/)[1]);
+const grant = Function('ascending','m_reachedSecondFloor','m_playerExperience','FirstFloorAscentExperience',
+    (floorChange.match(/if \(ascending && !m_reachedSecondFloor\)[\s\S]*?m_playerExperience \+= LabyrinthExpedition::FirstFloorAscentExperience;/)[0]
+        .replace('LabyrinthExpedition::',''))+'} return {m_reachedSecondFloor,m_playerExperience};');
+assert.equal(firstAscentXp,2);
+assert.deepEqual(grant(false,false,0,firstAscentXp),{m_reachedSecondFloor:false,m_playerExperience:0});
+assert.deepEqual(grant(true,false,7,firstAscentXp),{m_reachedSecondFloor:true,m_playerExperience:9});
+assert.deepEqual(grant(true,true,9,firstAscentXp),{m_reachedSecondFloor:true,m_playerExperience:9});
+assert.match(floorChange,/if \(landing.size\(\) != travellers\)[\s\S]*?return;[\s\S]*?m_caveFloor = destinationFloor;[\s\S]*?m_playerExperience \+=/);
+assert.doesNotMatch(body(cave,'void PrototypeWorld::EnterCrystalCave('),/m_playerExperience|m_reachedSecondFloor/);
 assert.match(floorChange, /FirstFloorOpen\(m_caveStartedAt,m_gameMinutes\)[\s\S]*?GenerateSecondFloor/);
 assert.match(floorChange, /const int portalIndex = NearbyCavePortal\(\);[\s\S]*?destination\.layout\.Portals\(\)\[portalIndex\]/);
 assert.match(body(cave,'int PrototypeWorld::NearbyCavePortal('), /for \(int i = 0; i < 4; \+\+i\)/);
@@ -377,6 +387,8 @@ assert.ok(!body(cave, 'bool PrototypeWorld::LabyrinthKey(').includes("key == 'r'
 assert.match(body(read('SimpleGame/PrototypeScaleStudy.cpp'), 'void PrototypeWorld::ResetStudy('),
     /^\s*if \(m_crystalCave\)\s*return;/);
 const returnTrip = body(cave, 'void PrototypeWorld::ReturnFromCrystalCave(');
+assert.match(returnTrip,/if \(fromSecondFloor\)\s*m_survivedSecondFloor = true;/);
+assert.doesNotMatch(returnTrip,/m_playerExperience|m_reachedSecondFloor/);
 assert.match(returnTrip, /if \(npc.hp > 0\)\s*m_caveReturnees.push_back\(npc.profile\)/);
 assert.ok(returnTrip.indexOf('m_caveReturnees.push_back') < returnTrip.indexOf('SelectDistrictWorld(7)'));
 assert.ok(returnTrip.indexOf('SelectDistrictWorld(7)') < returnTrip.indexOf('m_inventory = inventory'));
