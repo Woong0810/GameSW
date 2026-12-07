@@ -143,6 +143,8 @@ const stone = body(cave, 'void PrototypeWorld::DropCaveMagicStone(');
 const partyStrike = body(read('SimpleGame/PrototypeExplorerCombat.cpp'), 'void PrototypeWorld::HitMonsterByExplorer(');
 assert.match(partyStrike, /NoteCaveHit\(monster,received,npc.position,npc.profile.identity\)[\s\S]*?if \(monster.hp==0\) FinishCaveMonsterDeath\(monster,false,&npc\);/);
 assert.match(death, /if \(monster.summonedBy\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);/);
+assert.match(death, /if \(monster.summonedBy\) return;\s*if \(playerKill \|\| \(collector && collector->guildPartySlot && !collector->hostile\)\)/);
+assert.match(death, /MonsterKind\(monster.spawn.monster,monster.visual\);[\s\S]*?if \(!firstKillRecorded\)\s*\{\s*firstKillRecorded = true;\s*GainPlayerExperience\(PlayerProgression::FirstKillExperience/);
 const storesInBag = stone.match(/if \((collector && [\s\S]*?ExplorerStoneCapacity)\)\s*\{/)[1];
 const npcBag = Function('collector','ExplorerStoneCapacity','return Boolean(' +
     storesInBag.replaceAll('->','.').replace('magicStones.size()','magicStones.length') + ');');
@@ -213,14 +215,33 @@ assert.match(body(cave, 'void PrototypeWorld::EnterCrystalCave('), /m_caveStarte
 const floorChange = body(cave, 'void PrototypeWorld::ChangeCaveFloor(');
 const firstAscentXp = Number(expeditionHeader.match(/FirstFloorAscentExperience = (\d+)/)[1]);
 const grant = Function('ascending','m_reachedSecondFloor','m_playerExperience','FirstFloorAscentExperience',
-    (floorChange.match(/if \(ascending && !m_reachedSecondFloor\)[\s\S]*?m_playerExperience \+= LabyrinthExpedition::FirstFloorAscentExperience;/)[0]
-        .replace('LabyrinthExpedition::',''))+'} return {m_reachedSecondFloor,m_playerExperience};');
+    (floorChange.match(/if \(ascending && !m_reachedSecondFloor\)[\s\S]*?GainPlayerExperience\(LabyrinthExpedition::FirstFloorAscentExperience,[^;]+;/)[0]
+        .replace(/GainPlayerExperience\(LabyrinthExpedition::FirstFloorAscentExperience,[^;]+;/,
+            'm_playerExperience += FirstFloorAscentExperience;'))+'} return {m_reachedSecondFloor,m_playerExperience};');
 assert.equal(firstAscentXp,2);
 assert.deepEqual(grant(false,false,0,firstAscentXp),{m_reachedSecondFloor:false,m_playerExperience:0});
 assert.deepEqual(grant(true,false,7,firstAscentXp),{m_reachedSecondFloor:true,m_playerExperience:9});
 assert.deepEqual(grant(true,true,9,firstAscentXp),{m_reachedSecondFloor:true,m_playerExperience:9});
-assert.match(floorChange,/if \(landing.size\(\) != travellers\)[\s\S]*?return;[\s\S]*?m_caveFloor = destinationFloor;[\s\S]*?m_playerExperience \+=/);
+assert.match(floorChange,/if \(landing.size\(\) != travellers\)[\s\S]*?return;[\s\S]*?m_caveFloor = destinationFloor;[\s\S]*?GainPlayerExperience\(/);
 assert.doesNotMatch(body(cave,'void PrototypeWorld::EnterCrystalCave('),/m_playerExperience|m_reachedSecondFloor/);
+const progression = read('SimpleGame/PlayerProgression.h');
+const thresholds = progression.match(/LevelThresholds\{([^}]+)\}/)[1].split(',').map(Number);
+const step = source => Function('experience','LevelThresholds',source
+    .replace('unsigned level','let level').replace('unsigned threshold : LevelThresholds','const threshold of LevelThresholds'));
+const level = step(body(progression,'inline constexpr unsigned Level('));
+const target = step(body(progression,'inline constexpr unsigned NextThreshold('));
+assert.deepEqual(thresholds,[6,30,150]);
+for (const [xp,current,next] of [[0,1,6],[5,1,6],[6,2,30],[29,2,30],[30,3,150],[149,3,150],[150,4,0],[151,4,0]]) {
+    assert.equal(level(xp,thresholds),current);
+    assert.equal(target(xp,thresholds),next);
+}
+const firstKillXP = Function('grade', body(progression,'inline constexpr unsigned FirstKillExperience(')
+    .replace('static_cast<unsigned>(10 - grade)','10 - grade'));
+assert.deepEqual([9,8,7,0,10].map(firstKillXP),[1,2,3,0,0]);
+const gainExperience = body(cpp,'void PrototypeWorld::GainPlayerExperience(');
+assert.match(gainExperience,/if \(!amount\) return;[\s\S]*?m_playerExperience \+= amount;[\s\S]*?\[경험치\][\s\S]*?if \(level==previous\) return;[\s\S]*?\[레벨업\]/);
+assert.match(body(read('SimpleGame/PrototypeActors.cpp'),'void PrototypeWorld::ResetActors('),
+    /m_playerStats.ResetPrototype\(\);\s*ApplyPlayerLevelStats\(\);/);
 assert.match(floorChange, /FirstFloorOpen\(m_caveStartedAt,m_gameMinutes\)[\s\S]*?GenerateSecondFloor/);
 assert.match(floorChange, /const int portalIndex = NearbyCavePortal\(\);[\s\S]*?destination\.layout\.Portals\(\)\[portalIndex\]/);
 assert.match(body(cave,'int PrototypeWorld::NearbyCavePortal('), /for \(int i = 0; i < 4; \+\+i\)/);

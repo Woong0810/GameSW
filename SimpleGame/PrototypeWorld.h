@@ -20,6 +20,7 @@
 #include "CarryLoad.h"
 #include "InventoryUiLayout.h"
 #include "PlayerStats.h"
+#include "PlayerProgression.h"
 #include "SystemMessageLog.h"
 #include "CrystalCaveLayout.h"
 #include "LabyrinthExpedition.h"
@@ -651,7 +652,6 @@ private:
     bool m_guildRankDialogue = false;
     int m_explorerRank = 9;
     bool m_reachedSecondFloor = false, m_survivedSecondFloor = false;
-    unsigned m_playerExperience = 0;
     bool GuildPromotionEligible() const;
     void ApplyGuildPromotion();
     bool GuildBondActive() const { return m_guildBondUntil > m_gameMinutes; }
@@ -1042,6 +1042,10 @@ private:
 
     PlayerInventory m_inventory;
     PlayerStatus::Stats m_playerStats;
+    unsigned m_playerExperience = 0;
+    std::array<bool, static_cast<size_t>(Essence::Kind::Count)> m_firstMonsterKills{};
+    void GainPlayerExperience(unsigned amount, const std::wstring &reason);
+    void ApplyPlayerLevelStats();
     ExchangePolicy m_exchangePolicy;
     SystemMessageLog m_systemMessages;
     bool m_inventoryOpen = false, m_exchangeOpen = false;

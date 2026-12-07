@@ -3479,9 +3479,7 @@ void PrototypeWorld::ChangeCaveFloor()
     if (ascending && !m_reachedSecondFloor)
     {
         m_reachedSecondFloor = true;
-        m_playerExperience += LabyrinthExpedition::FirstFloorAscentExperience;
-        m_systemMessages.Push(L"[경험치] 미궁 2층 최초 도달 · +" +
-            std::to_wstring(LabyrinthExpedition::FirstFloorAscentExperience),SystemMessageKind::Gain);
+        GainPlayerExperience(LabyrinthExpedition::FirstFloorAscentExperience,L"미궁 2층 최초 도달");
     }
 }
 

@@ -44,6 +44,7 @@ void PrototypeWorld::ResetActors()
     m_transportMessage.clear();
     m_inventory.ResetPrototype();
     m_playerStats.ResetPrototype();
+    ApplyPlayerLevelStats();
     ApplyEssenceStats();
     auto load = CarryLoad::Current(m_inventory, m_playerStats);
     const auto capacity = CarryLoad::Capacity(m_inventory, m_playerStats);

@@ -199,6 +199,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"district\":" << m_activeDistrict
         << ",\"player\":{\"name\":" << Quote(L"바바리안") << ",\"fame\":" << m_worldHistory.Fame() << ",\"infamy\":" << m_worldHistory.Infamy()
         << ",\"explorerRank\":" << m_explorerRank << ",\"experience\":" << m_playerExperience
+        << ",\"level\":" << PlayerProgression::Level(m_playerExperience)
         << ",\"rumorThreshold\":" << WorldHistory::FameThreshold << ",\"kills\":" << m_worldHistory.Kills()
         << ",\"reportedKills\":" << m_worldHistory.ReportedKills() << ",\"confirmedMisdeeds\":" << m_worldHistory.Misdeeds() << '}'
         << ",\"coverage\":\"current_scene_generated_entities_only\",\"npcGenerated\":" << m_npcs.size() + m_monitoredServices.size()+caveCount

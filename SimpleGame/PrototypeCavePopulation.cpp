@@ -296,6 +296,28 @@ void PrototypeWorld::RestoreCaveCorpses()
     }
 }
 
+void PrototypeWorld::ApplyPlayerLevelStats()
+{
+    const unsigned level = PlayerProgression::Level(m_playerExperience);
+    m_playerStats.SetContribution(PlayerStatus::Stat::Soul,PlayerStatus::Source::Permanent,
+        static_cast<float>((level-1)*PlayerProgression::SoulPerLevel));
+}
+
+void PrototypeWorld::GainPlayerExperience(unsigned amount, const std::wstring &reason)
+{
+    if (!amount) return;
+    const unsigned previous = PlayerProgression::Level(m_playerExperience);
+    m_playerExperience += amount;
+    m_systemMessages.Push(L"[경험치] "+reason+L" · +"+std::to_wstring(amount)+
+        L" · 누적 "+std::to_wstring(m_playerExperience),SystemMessageKind::Gain);
+    const unsigned level = PlayerProgression::Level(m_playerExperience);
+    if (level==previous) return;
+    ApplyPlayerLevelStats();
+    for (unsigned reached=previous+1; reached<=level; ++reached)
+        m_systemMessages.Push(L"[레벨업] 레벨 "+std::to_wstring(reached)+L" 달성 · 영혼력 +"+
+            std::to_wstring(PlayerProgression::SoulPerLevel),SystemMessageKind::Gain);
+}
+
 void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKill, CaveExplorer *collector)
 {
     if (monster.hp!=0 || monster.respawnMinute>=0) return;
@@ -303,6 +325,17 @@ void PrototypeWorld::FinishCaveMonsterDeath(CaveMonster &monster, bool playerKil
     monster.attackPhase=0;
     StartCaveDeathDust(monster);
     if (monster.summonedBy) return;
+    if (playerKill || (collector && collector->guildPartySlot && !collector->hostile))
+    {
+        const auto kind = Essence::MonsterKind(monster.spawn.monster,monster.visual);
+        auto &firstKillRecorded = m_firstMonsterKills[static_cast<size_t>(kind)];
+        if (!firstKillRecorded)
+        {
+            firstKillRecorded = true;
+            GainPlayerExperience(PlayerProgression::FirstKillExperience(monster.spawn.grade),
+                std::wstring(CaveMonsterName(monster))+L" 최초 처치");
+        }
+    }
     if (playerKill)
     {
         m_worldHistory.MonsterDefeated(monster.spawn.id,monster.generation);

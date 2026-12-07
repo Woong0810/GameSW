@@ -15,7 +15,7 @@ enum class Kind
     SaberTiger, Werewolf, Vulkar, Skeleton,
     Banshee, ChimeraWolf, Deathfiend, CorruptedGnome,
     Kobold, KoboldShieldbearer, StoneGolem, Megalith,
-    Sandman
+    Sandman, Count
 };
 enum class Family { Field, Armed, Ranged, Large, Mutation };
 using Stat = PlayerStatus::Stat;

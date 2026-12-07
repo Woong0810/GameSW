@@ -193,6 +193,7 @@
     <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="PlayerStats.h" />
+    <ClInclude Include="PlayerProgression.h" />
     <ClInclude Include="CombatStats.h" />
     <ClInclude Include="MonsterStats.h" />
     <ClInclude Include="InventoryUiLayout.h" />

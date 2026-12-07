@@ -1,5 +1,14 @@
 # 플레이어 상태창·인벤토리 구현 및 원작 조사
 
+## 경험치와 레벨
+
+새 플레이는 레벨 1과 경험치 0으로 시작한다. 누적 경험치 6·30·150에서 각각 레벨 2·3·4로 자동 상승하고 영혼력이 매 레벨 +10씩 오른다. 50화의 수치와 22·35화의 레벨 상승 장면을 대조해 누적 기준을 해석했다. 여러 정수를 동시에 장착하는 기능과 레벨 5 이후 기준은 미구현이다. [소설 22화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/22) · [35화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/35) · [50화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/50)
+
+- 플레이어 또는 결속 파티가 몬스터 종류를 처음 처치하면 9등급은 1, 8등급은 2 경험치를 얻는다. 고블린과 궁수·검사는 각자 다른 종류다. 몬스터의 리스폰 및 도시 귀환 뒤에도 최초 처치 기록은 유지된다. [소설 13화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/13) · [22화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/22) · [50화](https://asurascans.com/novels/surviving-the-game-as-a-barbarian/chapter/50)
+- 2층 최초 도달의 경험치 +2를 같은 규칙으로 누적한다. 획득 때는 사유와 획득량, 누적치를 기록하고, 레벨이 오르면 별도의 메시지를 표시한다. Tab 정보창에서 현재 레벨과 다음 레벨의 누적 기준을 볼 수 있다.
+
+## 상태창과 소지품 변경 이력
+
 2026-10-28 수면 후속: 자동 휴식 재생을 제거하고 B키 미궁 수면을 추가했다. 수면 시간에 비례해 지구력 보정 기력을 회복하며 기본 재생은 유지한다. 수면 중에도 몬스터/포만감/상태이상이 진행하고 습격으로 사망할 수 있다. 아래 초기 기력 구현 기록보다 `PLAYER_STAMINA.md`의 최신 수면 규칙을 우선한다.
 
 2026-10-27 기력 구현: 미궁에서 현재 잔량·행동 소모·기본/휴식 재생·10% 미만 이동 제한과 실제 UI 바를 연결했다. 지구력은 최대치/재생에 관여한다. 초기 스탯의 걷기 24시간/달리기 12시간에 100→10은 사용자 지정이며 나머지 계수는 임시값이다. 최신 동작은 [기력 시스템](PLAYER_STAMINA.md)을 따른다.

@@ -186,10 +186,14 @@ void PrototypeWorld::DrawInventoryStatus()
                         close.w*u,close.h*u,u,closeHover ? (m_pointerLeftDown ? Color{.8f,.8f,.8f,1} : Color{1.15f,1.15f,1.15f,1}) : Color{1,1,1,1}))
         frame(close,dark);
     text(581,16,L"Tab",white,13,32);
-    text(18,64,std::to_wstring(m_explorerRank) + L"등급 · 경험치 " + std::to_wstring(m_playerExperience) +
+    const unsigned nextLevelExperience = PlayerProgression::NextThreshold(m_playerExperience);
+    const std::wstring experience = std::to_wstring(m_playerExperience) +
+        (nextLevelExperience ? L"/" + std::to_wstring(nextLevelExperience) : L"");
+    text(18,64,L"레벨 " + std::to_wstring(PlayerProgression::Level(m_playerExperience)) + L" · 경험치 " + experience,white,17);
+    text(18,83,L"탐험가 " + std::to_wstring(m_explorerRank) + L"등급" +
         L" · 명성 " + std::to_wstring(m_worldHistory.Fame()) + L" · 악명 " +
-        std::to_wstring(m_worldHistory.Infamy()),white,16);
-    text(18,94,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
+        std::to_wstring(m_worldHistory.Infamy()),white,14);
+    text(18,102,StatNumber(m_playerStats.Value(Stat::Height)) + L"cm · " +
         StatNumber(m_playerStats.Value(Stat::BodyWeight)) + L"kg · " +
         (m_absorbedEssence ? std::wstring(L"정수 1 / 1 · ") + m_absorbedEssence->name : L"정수 0 / 1"),muted,14);
     text(18,120,L"아이템 레벨 " + StatNumber(m_playerStats.ItemLevel()) + L" / 전투 지수 " +

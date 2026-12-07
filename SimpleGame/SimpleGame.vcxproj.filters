@@ -131,6 +131,7 @@
     <ClCompile Include="PrototypeInventoryHud.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerInventory.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerStats.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="PlayerProgression.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CombatStats.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="MonsterStats.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="InventoryUiLayout.h"><Filter>헤더 파일</Filter></ClInclude>
