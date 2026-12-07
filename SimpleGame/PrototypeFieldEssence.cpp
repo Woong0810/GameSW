@@ -398,7 +398,7 @@ PrototypeWorld::CaveMonster *PrototypeWorld::FindEssenceMonster(V origin, V forw
     return closest;
 }
 
-void PrototypeWorld::UseFieldEssenceSkill(V forward)
+bool PrototypeWorld::UseFieldEssenceSkill(V forward)
 {
     auto &effect = m_caveEssenceEffects;
     const Kind kind = m_absorbedEssence->kind;
@@ -419,7 +419,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (m_playerStats.WeaponKind() != EquipmentKind::Sword)
         {
             m_systemMessages.Push(L"[정수] 받아치기에는 검이 필요합니다.");
-            return;
+            return false;
         }
         effect.activeUntil = m_essenceTime + .6f;
         cooldown = 12.f;
@@ -443,7 +443,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (!monster && !explorer)
         {
             m_systemMessages.Push(L"[정수] 냄새를 기억할 대상을 조준하세요.");
-            return;
+            return false;
         }
         effect.scentIsNpc = explorer != nullptr;
         effect.scentId = explorer ? explorer->profile.identity : monster->spawn.id;
@@ -489,7 +489,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
                 {m_player.x + forward.x * .2f, m_player.z + forward.z * .2f}, CharacterDimensions::PlayerRadius))
         {
             m_systemMessages.Push(L"[정수] 들이받을 공간과 기력이 필요합니다.");
-            return;
+            return false;
         }
         m_essenceDashDirection = forward;
         m_essenceDashRemaining = 4.f;
@@ -536,7 +536,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (!monster && !explorer)
         {
             m_systemMessages.Push(L"[정수] 전방에 조준할 적이 없습니다.");
-            return;
+            return false;
         }
         cooldown = stone ? 30.f : 25.f;
         const float resistance = explorer ? explorer->stats.magicResistance : monster->stats.magicResistance;
@@ -545,7 +545,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         {
             m_essenceReadyAt = m_essenceTime + cooldown;
             m_systemMessages.Push(L"[정수] 대상이 진압에 저항했습니다.");
-            return;
+            return true;
         }
         if (explorer)
         {
@@ -589,7 +589,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (!m_caveLayout.ClearWalk({m_player.x, m_player.z}, {point.x, point.z}, .5f))
         {
             m_systemMessages.Push(L"[정수] 허상을 놓을 길이 막혀 있습니다.");
-            return;
+            return false;
         }
         effect.decoy = point;
         cuePosition = point;
@@ -616,7 +616,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (!chosen)
         {
             m_systemMessages.Push(L"[정수] 근처에 동료를 공격하는 몬스터가 없습니다.");
-            return;
+            return false;
         }
         chosen->essenceTauntedUntil = m_essenceTime + 3.f;
         chosen->companionTarget = 0;
@@ -630,7 +630,7 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
         if (!m_playerStats.ShieldEquipped() || m_playerStats.Durability(PlayerStatus::OffHandSlot) <= 0)
         {
             m_systemMessages.Push(L"[정수] 엄호에는 사용 가능한 방패가 필요합니다.");
-            return;
+            return false;
         }
         effect.activeUntil = m_essenceTime + 4.f;
         break;
@@ -686,12 +686,13 @@ void PrototypeWorld::UseFieldEssenceSkill(V forward)
                               SystemMessageKind::Status);
         break;
     }
-    default: return;
+    default: return false;
     }
     m_essenceReadyAt = m_essenceTime + cooldown;
     ShowEssenceEffect(cuePosition,cueRadius,cueShape,cueImpact);
     if (kind != Kind::Sandman)
         m_systemMessages.Push(std::wstring(L"[정수·액티브] ") + m_absorbedEssence->active + L" 발동.", SystemMessageKind::Status);
+    return true;
 }
 
 void PrototypeWorld::UpdateFieldEssence(float dt)

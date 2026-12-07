@@ -69,14 +69,17 @@ assert.ok(constants.HudStatusY >= 175 && constants.HudStatusY+constants.HudStatu
 const infoStamina = worldHeader.match(/InfoStaminaBar\(\) \{ return \{([^}]+)\};/)[1].split(',').map(Number);
 assert.deepEqual(infoStamina,[374,215,234,16]);
 const hitHud = read('PrototypePlayerHit.cpp'),shieldHud = read('PrototypeShield.cpp');
-const resourceRows = [...hitHud.matchAll(/UiAssets::Asset::ui_bar_fill_(?:hp|stamina|satiety),36,(\d+),width,(\d+)/g)]
+const resourceRows = [...hitHud.matchAll(/UiAssets::Asset::ui_bar_fill_(?:hp|stamina|satiety|durability),36,(\d+),width,(\d+)/g)]
     .map(m=>[Number(m[1]),Number(m[2])]);
 const durabilityRow = shieldHud.match(/ui_bar_fill_durability,36,(\d+),140,(\d+)/);
 resourceRows.push([Number(durabilityRow[1]),Number(durabilityRow[2])]);
-assert.equal(resourceRows.length,4);
+assert.equal(resourceRows.length,5);
+assert.match(hitHud, /soulRatio = soulMaximum > 0 \? soul \/ static_cast<float>\(soulMaximum\) : 0.f;\s*UiAssets::Bar\([^;]*soulRatio/);
 for(let i=1;i<resourceRows.length;++i)
     assert.ok(resourceRows[i-1][0]+resourceRows[i-1][1] < resourceRows[i][0], 'HUD resource rows do not overlap');
 assert.ok(resourceRows.at(-1)[0]+resourceRows.at(-1)[1] < constants.HudStatusY);
+assert.ok(hudCoordinates.TorchY + 20 < hudCoordinates.PanelY + hudCoordinates.PanelHeight);
+assert.ok(hudCoordinates.PanelY + hudCoordinates.PanelHeight < hudCoordinates.LootY);
 const boundsBody = hud.match(/InventoryUi::Rect PrototypeWorld::UiStatusBounds\([^)]*\)\s*\{\s*return \{([^}]+)\};/)[1];
 const bounds = Function('x','y','size','index',`return [${boundsBody.replace('static_cast<float>(index)','index').replace(/(\d+(?:\.\d*)?)f\b/g,'$1')}];`);
 for (const scale of [.6,.75,1,1.35,2]) for (const origin of [0,100,644]) {

@@ -29,6 +29,17 @@ const population = read('PrototypeCavePopulation.cpp');
 const economy = read('PrototypeEconomy.cpp');
 const activation = essence.slice(essence.indexOf('void PrototypeWorld::UseEssenceSkill'),
     essence.indexOf('void PrototypeWorld::AdvanceEssence'));
+assert.match(read('PlayerStats.h'), /Stat::Soul, Group::Ability, L"영혼력", 1.f, 10.f/);
+assert.match(essence, /CurrentSoul\(\) const\s*\{\s*return \(std::max\)\(0.f, static_cast<float>\(m_playerStats.MaxSoul\(\)\) - m_spentSoul\)/);
+assert.equal(value('SoulRecoverySeconds'), 15);
+assert.match(rules, /int SoulCost\(Kind kind\)[\s\S]*?Kind::Deathfiend \|\| kind == Kind::Megalith\)\s*return 4;\s*return For\(kind\)\.grade == 8 \? 3 : 2;/);
+assert.match(activation, /EndEssenceCamouflage\(\);\s*return;[\s\S]*?m_essenceTime < m_essenceReadyAt\)\s*return;[\s\S]*?CurrentSoul\(\) < static_cast<float>\(soulCost\)[\s\S]*?return;\s*\}\s*UpdatePlayerAim\(\)/,
+    'releasing camouflage and blocked casts exit before spending');
+assert.match(activation, /if \(!UseFieldEssenceSkill\(forward\)\)\s*return;[\s\S]*?if \(!m_debugInvulnerable\)\s*m_spentSoul \+= static_cast<float>\(soulCost\);/);
+assert.equal((essence.match(/m_spentSoul \+=/g) || []).length, 1, 'only active skill activation spends soul');
+assert.match(essence, /if \(m_spentSoul > 0.f && !m_debugInvulnerable\)\s*m_spentSoul = \(std::max\)\(0.f, m_spentSoul - dt \/ Essence::SoulRecoverySeconds\)/);
+assert.match(cave, /BeginExpedition\(\);[\s\S]*?m_spentSoul = 0;/);
+assert.equal((cave.match(/m_spentSoul =/g) || []).length, 1, 'floor transitions do not refill soul');
 assert.match(population, /monster\.respawnMinute>=0\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);\s*DropCaveEssence\(monster\)/);
 assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?UseEssenceSkill\(\)/);
 assert.match(essence, /if \(drop->id == m_inspectedEssence && !m_absorbedEssence\)[\s\S]*?SetEssence\(&essence\);\s*m_groundEssences.erase/);
@@ -44,7 +55,7 @@ for (const reset of ['m_essenceReadyAt =', 'm_essenceDashRemaining =', 'm_essenc
     'm_essenceTracks = {}', 'm_essenceTrap.reset()', 'm_inactiveCaveFloor->essenceTrap.reset()'])
     assert.ok(change.includes(reset), reset);
 assert.match(change, /void PrototypeWorld::DebugRemoveEssence\(\)[\s\S]*?if \(!m_absorbedEssence\)[\s\S]*?return;[\s\S]*?SetEssence\(nullptr\)/);
-assert.doesNotMatch(change, /m_groundEssences|ResetCaveEssence\(\)|Spend\(/);
+assert.doesNotMatch(change, /m_groundEssences|ResetCaveEssence\(\)|Spend\(|m_spentSoul/);
 assert.match(essence, /m_essenceTime \+ Essence::GroundLifetimeSeconds/);
 assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePoison = Essence::PoisonDuration;\s*return true/);
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
@@ -99,6 +110,12 @@ assert.ok(read('SimpleGame.vcxproj').includes('<ClCompile Include="PrototypeEsse
 
 // Each second-floor model must use its own named species/grade, including after respawn.
 const field = read('PrototypeFieldEssence.cpp');
+const fieldActivation = field.slice(field.indexOf('bool PrototypeWorld::UseFieldEssenceSkill'),
+    field.indexOf('void PrototypeWorld::', field.indexOf('bool PrototypeWorld::UseFieldEssenceSkill')));
+assert.doesNotMatch(fieldActivation, /return;/, 'every field cast reports whether soul should be spent');
+assert.match(fieldActivation, /받아치기에는 검이 필요합니다."\);\s*return false;/);
+assert.match(fieldActivation, /대상이 진압에 저항했습니다."\);\s*return true;/);
+assert.match(fieldActivation, /ShowEssenceEffect\(cuePosition,cueRadius,cueShape,cueImpact\);[\s\S]*?return true;\s*\}/);
 assert.match(rules, /SandGustRange = 6.f, SandGustPush = 2.f/);
 assert.match(field, /case Kind::Sandman:[\s\S]*?inGust\(monster.position\)[\s\S]*?PushCaveSandTarget\(monster.position,m_player,1.25f\)[\s\S]*?npc.hostile && npc.hp > 0 && inGust\(npc.position\)[\s\S]*?EssenceFx::Sand/);
 assert.doesNotMatch(field, /wallA|wallB/);

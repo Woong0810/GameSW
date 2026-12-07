@@ -2,9 +2,9 @@
 namespace CaveHud
 {
 // Resource rows stay inside the skin's decorative inset, below the location header.
-inline constexpr float PanelY = 96, PanelHeight = 208;
-inline constexpr float HpY = 116, StaminaY = 140, SatietyY = 164, ShieldY = 188;
-inline constexpr float StatusY = 216, TorchY = 258, LootY = 310, SleepY = 338;
+inline constexpr float PanelY = 96, PanelHeight = 232;
+inline constexpr float HpY = 116, StaminaY = 140, SatietyY = 164, SoulY = 188, ShieldY = 212;
+inline constexpr float StatusY = 240, TorchY = 282, LootY = 334, SleepY = 362;
 }
 
 namespace InteractionHud

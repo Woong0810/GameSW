@@ -342,6 +342,13 @@ void PrototypeWorld::DrawPlayerHitHud()
                       1,hungry ? Color{1,.84f,.7f,1} : Color{1,1,1,1});
         m_renderer.Text(36 + width + 10, CaveHud::SatietyY-3, L"포만감 " + std::to_wstring(static_cast<int>(std::ceil(satiety))) +
             L"/100", {.9f,.8f,.55f,1}, 13, 180);
+        const int soulMaximum = m_playerStats.MaxSoul();
+        const float soul = CurrentSoul();
+        const float soulRatio = soulMaximum > 0 ? soul / static_cast<float>(soulMaximum) : 0.f;
+        UiAssets::Bar(m_renderer,UiAssets::Asset::ui_bar_fill_durability,36,CaveHud::SoulY,width,14,
+                      soulRatio,1,{.66f,.79f,1.f,1});
+        m_renderer.Text(36 + width + 10, CaveHud::SoulY-3, L"영혼력 " + std::to_wstring(static_cast<int>(soul)) +
+            L"/" + std::to_wstring(soulMaximum), {.71f,.84f,1.f,1}, 13, 180);
         DrawUiStatusIcons(HudStatusX,HudStatusY,HudStatusSize);
         UiAssets::Draw(m_renderer,UiAssets::GoodIcon(TownGoods::Id::MagicTorch,m_inventory.TorchLit()),
                        36,CaveHud::TorchY,20,20);

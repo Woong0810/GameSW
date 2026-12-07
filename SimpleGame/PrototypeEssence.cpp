@@ -213,6 +213,11 @@ float PrototypeWorld::EssencePlayerOpacity() const
     return EssenceStealthActive() ? Essence::StealthOpacity : 1.f;
 }
 
+float PrototypeWorld::CurrentSoul() const
+{
+    return (std::max)(0.f, static_cast<float>(m_playerStats.MaxSoul()) - m_spentSoul);
+}
+
 void PrototypeWorld::UseEssenceSkill()
 {
     if (!CanUseEssence() || !m_absorbedEssence)
@@ -229,6 +234,13 @@ void PrototypeWorld::UseEssenceSkill()
     }
     if (m_essenceTime < m_essenceReadyAt)
         return;
+    const int soulCost = Essence::SoulCost(m_absorbedEssence->kind);
+    if (!m_debugInvulnerable && CurrentSoul() < static_cast<float>(soulCost))
+    {
+        m_systemMessages.Push(L"[정수] 영혼력이 부족합니다. 필요 " + std::to_wstring(soulCost) + L".",
+            SystemMessageKind::Status);
+        return;
+    }
     UpdatePlayerAim();
     const V forward{std::sin(m_facing), 0, std::cos(m_facing)};
     switch (m_absorbedEssence->kind)
@@ -309,14 +321,19 @@ void PrototypeWorld::UseEssenceSkill()
         m_systemMessages.Push(L"[정수·액티브] 돌진 발동.", SystemMessageKind::Status);
         break;
     default:
-        UseFieldEssenceSkill(forward);
+        if (!UseFieldEssenceSkill(forward))
+            return;
         break;
     }
+    if (!m_debugInvulnerable)
+        m_spentSoul += static_cast<float>(soulCost);
 }
 
 void PrototypeWorld::AdvanceEssence(float dt)
 {
     m_essenceTime += dt;
+    if (m_spentSoul > 0.f && !m_debugInvulnerable)
+        m_spentSoul = (std::max)(0.f, m_spentSoul - dt / Essence::SoulRecoverySeconds);
     UpdateFieldEssence(dt);
     // Ground lifetime and cooldowns use real simulation seconds at every clock speed.
     m_groundEssences.erase(std::remove_if(m_groundEssences.begin(), m_groundEssences.end(),
@@ -713,10 +730,13 @@ void PrototypeWorld::DrawCaveEssenceHud()
     }
     if (!m_absorbedEssence)
         return;
+    const int soulCost = Essence::SoulCost(m_absorbedEssence->kind);
+    const bool canAfford = m_debugInvulnerable || CurrentSoul() >= static_cast<float>(soulCost);
     const std::wstring state = m_essenceCamouflaged ?
         L"은폐 " + std::to_wstring(static_cast<int>(std::ceil(Essence::CamouflageDuration - m_essenceTime + m_camouflageStarted))) + L"초" :
         m_essenceTime < m_essenceReadyAt ?
-            L"대기 " + std::to_wstring(static_cast<int>(std::ceil(m_essenceReadyAt - m_essenceTime))) + L"초" : L"사용 가능";
+            L"대기 " + std::to_wstring(static_cast<int>(std::ceil(m_essenceReadyAt - m_essenceTime))) + L"초" :
+            canAfford ? L"사용 가능" : L"영혼력 부족";
     std::wstring activeState = state;
     const auto &effect = m_caveEssenceEffects;
     const float activeUntil = (std::max)(effect.activeUntil, effect.summonExpires);
@@ -734,7 +754,8 @@ void PrototypeWorld::DrawCaveEssenceHud()
         passiveState = DrawCaveScentSignals() ? L" · 몬스터(주황) / 탐험가(청록)" : L" · 감지된 냄새 없음";
     const std::wstring passive = *m_absorbedEssence->passive ?
         std::wstring(L"   /   ") + m_absorbedEssence->passive + passiveState : L"";
+    const std::wstring cost = m_debugInvulnerable ? L" · 영혼력 소모 없음" : L" · 영혼력 소모 " + std::to_wstring(soulCost);
     m_renderer.Text(36, CaveHud::SleepY + 12.f, std::wstring(L"Space · ") + m_absorbedEssence->active +
-        L" · " + activeState + passive + (cueVisible ? (cue.impact ? L"   【적중】" : L"   【발동】") : L""),
+        L" · " + activeState + cost + passive + (cueVisible ? (cue.impact ? L"   【적중】" : L"   【발동】") : L""),
         EssenceColor(m_absorbedEssence->kind), 14, width);
 }

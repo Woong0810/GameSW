@@ -807,6 +807,7 @@ private:
     std::optional<StoredCaveFloor> m_inactiveCaveFloor;
     struct EssenceTrack { V position{}; float expires = 0; };
     const Essence::Definition *m_absorbedEssence = nullptr;
+    float m_spentSoul = 0;
     std::vector<GroundEssence> m_groundEssences;
     std::array<EssenceTrack, 128> m_essenceTracks{};
     size_t m_essenceTrackCursor = 0;
@@ -859,7 +860,7 @@ private:
     void ResetCaveEssenceEffects();
     void ShowEssenceEffect(V position, float radius, EssenceFx shape = EssenceFx::Ring, bool impact = false);
     void BuildEssenceCues();
-    void UseFieldEssenceSkill(V forward);
+    bool UseFieldEssenceSkill(V forward);
     bool CaveCombatSight(V from, V to) const;
     bool ArcherStealthActive() const;
     float EssenceSightScale(bool playerTarget) const;
@@ -894,6 +895,7 @@ private:
     void InspectCaveEssence();
     bool CanUseEssence() const;
     bool CanUseEssenceControls() const;
+    float CurrentSoul() const;
     void UseEssenceSkill();
     void EndEssenceCamouflage();
     bool EssenceHides(V target) const;

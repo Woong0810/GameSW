@@ -133,9 +133,9 @@ inline constexpr std::array<Definition, static_cast<size_t>(Stat::Count)> Defini
      {Stat::Hearing, Group::Body, L"청각", .5f, 2.f, L"소리를 듣는 능력. 플레이어 소리 탐지는 미구현입니다.", false,
       false},
      {Stat::Smell, Group::Body, L"후각", .5f, 1.f, L"냄새 감지 능력. 몬스터 후각 AI와는 별도입니다.", true, false},
-     {Stat::Soul, Group::Ability, L"영혼력", 1.f, 0.f, L"레벨 상승으로 증가합니다. 이능 사용에 따른 소모는 미구현입니다.",
+     {Stat::Soul, Group::Ability, L"영혼력", 1.f, 10.f, L"레벨이 오르면 최대량이 증가합니다. 정수 액티브 사용 시 소모됩니다.",
       false, false},
-     {Stat::SoulRecovery, Group::Ability, L"영혼 재생력", 2.f, 0.f, L"영혼력 회복 능력. 자원 회복은 미구현입니다.",
+     {Stat::SoulRecovery, Group::Ability, L"영혼 재생력", 2.f, 0.f, L"미궁의 기본 영혼력 회복 속도에 대한 추가 보정은 아직 없습니다.",
       false, false},
      {Stat::SixthSense, Group::Ability, L"육감", 1.f, 0.f, L"직감 관련 능력. 현재는 상태창에만 표시합니다.", false,
       false},
@@ -308,6 +308,11 @@ public:
     int MaxStamina() const
     {
         return Combat().MaxStamina();
+    }
+
+    int MaxSoul() const
+    {
+        return static_cast<int>(std::lround(Value(Stat::Soul)));
     }
 
     float CarryCapacity() const

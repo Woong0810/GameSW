@@ -594,6 +594,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,m_caveFloor);
     m_caveStonesCollected = 0;
     m_caveClockSetting = 0;
+    m_spentSoul = 0;
     if (!m_debugInvulnerable)
         m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
     BuildCaveMap();
