@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <algorithm>
 #include <cmath>
 
 // User rule: two game hours between monster lives. Other values are prototype tuning.
@@ -13,6 +14,12 @@ inline constexpr int RespawnOccupancyChecks = 4;
 inline constexpr double RespawnMinutes = 120.;
 inline constexpr float WaitingNoSpawnRadius = 16.f, WaitingPlacementClearance = 20.f, WaitingGridCell = 32.f;
 inline constexpr size_t NoTarget = static_cast<size_t>(-1);
+inline constexpr unsigned FieldPackLimit = 8;
+inline constexpr unsigned FieldPackSize(unsigned day, unsigned firstDay, bool deathfiend)
+{
+    const unsigned growth = deathfiend ? day / 2 : ((std::max)(1u, day) - 1) / 2;
+    return (std::min)(FieldPackLimit, firstDay + growth);
+}
 inline int WaitingCell(float coordinate)
 {
     return static_cast<int>(std::floor(coordinate / WaitingGridCell));

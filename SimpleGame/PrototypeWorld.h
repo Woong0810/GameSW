@@ -759,13 +759,20 @@ private:
     std::vector<CaveMonster> m_caveMonsters;
     struct SecondFloorSite
     {
-        uint32_t id = 0, generation = 0;
-        int hp = -1;
-        double respawnMinute = -1;
+        CrystalCaveLayout::Point anchor{};
+        struct Member
+        {
+            CrystalCaveLayout::Point home;
+            uint32_t id = 0, generation = 0;
+            int hp = -1;
+            double respawnMinute = -1;
+        };
+        std::vector<Member> members;
     };
     std::unordered_map<uint64_t,SecondFloorSite> m_fieldSites;
     std::unordered_set<uint64_t> m_fieldTriggeredTraps, m_fieldSpottedTraps;
     std::optional<uint64_t> m_fieldPopulationCenter;
+    unsigned m_fieldPopulationDay = 0;
     uint32_t m_nextFieldMonsterId = 10000;
     uint32_t m_nextSummonedMonsterId = 0x40000000u;
     void UpdateSecondFloorPopulation();

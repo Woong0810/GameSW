@@ -43,6 +43,18 @@ LabyrinthMonster FieldMonsterVisual(const CrystalCaveLayout::Spawn &spawn)
     return LabyrinthMonster::Count;
 }
 
+unsigned FirstDayFieldPack(CrystalCaveLayout::Monster kind, LabyrinthMonster visual)
+{
+    using Kind = CrystalCaveLayout::Monster;
+    if (kind == Kind::Goblin) return visual == LabyrinthMonster::Count ? 4 : 3;
+    if (visual == LabyrinthMonster::skeleton || visual == LabyrinthMonster::wall_mole) return 4;
+    if (visual == LabyrinthMonster::banshee) return 3;
+    if (kind == Kind::Ghoul && visual == LabyrinthMonster::Count) return 3;
+    if (visual == LabyrinthMonster::kobold || visual == LabyrinthMonster::kobold_shieldbearer ||
+        (kind == Kind::BladeWolf && visual == LabyrinthMonster::Count)) return 2;
+    return 1;
+}
+
 bool UsesGnomeAmbush(CrystalCaveLayout::Monster kind, LabyrinthMonster visual)
 {
     return kind == CrystalCaveLayout::Monster::Gnome &&
@@ -258,11 +270,15 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
 {
     constexpr float fieldCellSize = 64.f;
     constexpr int activeCells = 2;
+    constexpr double lastDayIndex = LabyrinthExpedition::SecondFloorMinutes / MinutesPerDay - 1;
+    const unsigned day = 1 + static_cast<unsigned>((std::clamp)(
+        (m_gameMinutes - m_caveStartedAt) / MinutesPerDay, 0., lastDayIndex));
     const int centerX = CaveCell(m_player.x,0.f,fieldCellSize);
     const int centerZ = CaveCell(m_player.z,0.f,fieldCellSize);
     const uint64_t center = TrapCell(centerX,centerZ);
-    if (m_fieldPopulationCenter == center) return;
+    if (m_fieldPopulationCenter == center && m_fieldPopulationDay == day) return;
     m_fieldPopulationCenter = center;
+    m_fieldPopulationDay = day;
 
     std::unordered_set<uint64_t> wanted, retained;
     for (int z = centerZ-activeCells; z <= centerZ+activeCells; ++z)
@@ -270,25 +286,114 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
             wanted.insert(TrapCell(x,z));
     const size_t missing = static_cast<size_t>(-1);
     std::vector<size_t> remap(m_caveMonsters.size(),missing);
-    size_t write = 0;
-    for (size_t i = 0; i < m_caveMonsters.size(); ++i)
-    {
-        auto &monster = m_caveMonsters[i];
-        if (monster.fieldCell && !wanted.count(*monster.fieldCell))
+    std::vector<CaveMonster> loaded;
+    constexpr size_t cellsPerSide = 2 * activeCells + 1;
+    loaded.reserve((std::max)(cellsPerSide * cellsPerSide * CavePopulation::FieldPackLimit, m_caveMonsters.size()));
+    const auto clearSite = [&](CrystalCaveLayout::Point p, float clearance) {
+        for (const auto portal : m_caveLayout.Portals())
+            if (std::hypot(p.x-portal.x,p.z-portal.z) < clearance) return false;
+        return true;
+    };
+    const auto seedFor = [&](int x, int z) { return Hash(x) ^ (Hash(z) * 0x9e3779b9u); };
+    const auto setRange = [&](size_t first, size_t previousCount) {
+        for (size_t i = first; i < loaded.size(); ++i)
         {
-            auto &site = m_fieldSites.at(*monster.fieldCell);
-            site.hp = monster.hp;
-            site.generation = monster.generation;
-            site.respawnMinute = monster.respawnMinute;
-            if (monster.actor) m_sceneGraph.Remove(monster.actor);
-            continue;
+            auto &monster = loaded[i];
+            monster.groupBegin = first;
+            monster.groupEnd = loaded.size();
+            if (previousCount && loaded.size() - first != previousCount) monster.judgmentDirty = true;
         }
-        if (monster.fieldCell) retained.insert(*monster.fieldCell);
-        remap[i] = write;
-        if (write != i) m_caveMonsters[write] = std::move(monster);
-        ++write;
+    };
+    const auto fillPack = [&](uint64_t key, SecondFloorSite &site, CrystalCaveLayout::Point point,
+                              uint32_t seed, size_t first) {
+        const auto region = CrystalCaveLayout::SecondFloorRegion(point);
+        const auto kind = CrystalCaveLayout::SecondFloorMonster(region);
+        const auto visual = FieldMonsterVisual({seed,point,kind});
+        const size_t current = loaded.size() - first;
+        const auto appendMember = [&](const SecondFloorSite::Member &member) {
+            auto monster = MakeCaveMonster({member.id,member.home,kind,9,site.members.front().id},visual,true);
+            monster.fieldCell = key;
+            monster.generation = member.generation;
+            if (member.hp >= 0) monster.hp = (std::min)(monster.hp,member.hp);
+            monster.respawnMinute = member.respawnMinute;
+            monster.nextJudgment = m_caveAiTime + static_cast<float>(member.id % 17) * .035f;
+            monster.nextGroupSample = monster.nextJudgment;
+            loaded.push_back(std::move(monster));
+        };
+        for (size_t i = current; i < site.members.size(); ++i)
+            appendMember(site.members[i]);
+
+        const auto wantedCount = CavePopulation::FieldPackSize(day,FirstDayFieldPack(kind,visual),
+            visual == LabyrinthMonster::deathfiend);
+        if (site.members.size() >= wantedCount) return;
+        // Expand away from a live encounter, and don't replace fallen members ahead of their respawn.
+        const auto busy = [&](const CaveMonster &monster) {
+            return (monster.hp <= 0 && monster.respawnMinute > m_gameMinutes) ||
+                (current && monster.hp > 0 && (monster.attackPhase || monster.memory > 0 ||
+                    std::hypot(monster.position.x-m_player.x,monster.position.z-m_player.z) < 48.f));
+        };
+        if (std::any_of(loaded.begin()+first,loaded.end(),busy)) return;
+        const float heading = static_cast<float>(seed % 6283u) * .001f;
+        // Center, then three rings. Fixed candidates keep the formation stable across streaming.
+        for (int slot = 0; slot < 25 && site.members.size() < wantedCount; ++slot)
+        {
+            const int ring = (slot+7)/8;
+            const float radius = static_cast<float>(ring) * 4.3f;
+            const float angle = heading + static_cast<float>((slot+7)%8) * .78539816f + static_cast<float>(ring)*.23f;
+            const CrystalCaveLayout::Point home{point.x+radius*std::cos(angle),point.z+radius*std::sin(angle)};
+            if (std::hypot(home.x-m_player.x,home.z-m_player.z) < 26.f ||
+                !clearSite(home,45.f) || CrystalCaveLayout::SecondFloorRegion(home) != region ||
+                CaveExplorerNearby({home.x,.04f,home.z},CavePopulation::WaitingNoSpawnRadius) ||
+                !m_caveLayout.Walkable(home.x,home.z,1.25f) ||
+                !m_caveLayout.ClearWalk(point,home,1.25f)) continue;
+            if (std::any_of(loaded.begin()+first,loaded.end(),[&](const CaveMonster &member) {
+                const auto p = member.spawn.position;
+                return std::hypot(home.x-p.x,home.z-p.z) < 3.f ||
+                    (member.hp > 0 && std::hypot(home.x-member.position.x,home.z-member.position.z) < 1.8f);
+            })) continue;
+            site.members.push_back({home,m_nextFieldMonsterId++});
+            appendMember(site.members.back());
+        }
+    };
+    for (size_t begin = 0; begin < m_caveMonsters.size();)
+    {
+        size_t end = begin + 1;
+        const auto key = m_caveMonsters[begin].fieldCell;
+        while (end < m_caveMonsters.size() &&
+            m_caveMonsters[end].spawn.groupId == m_caveMonsters[begin].spawn.groupId) ++end;
+        if (key && !wanted.count(*key))
+        {
+            auto &site = m_fieldSites.at(*key);
+            for (size_t i = begin; i < end; ++i)
+            {
+                const auto &monster = m_caveMonsters[i];
+                auto &member = site.members[i-begin];
+                member.hp = monster.hp;
+                member.generation = monster.generation;
+                member.respawnMinute = monster.respawnMinute;
+                if (monster.actor) m_sceneGraph.Remove(monster.actor);
+            }
+        }
+        else
+        {
+            const size_t first = loaded.size();
+            for (size_t i = begin; i < end; ++i)
+            {
+                remap[i] = loaded.size();
+                loaded.push_back(std::move(m_caveMonsters[i]));
+            }
+            if (key)
+            {
+                retained.insert(*key);
+                auto &site = m_fieldSites.at(*key);
+                const auto anchor = site.anchor;
+                fillPack(*key,site,anchor,seedFor(CaveCell(anchor.x,0.f,fieldCellSize),
+                    CaveCell(anchor.z,0.f,fieldCellSize)),first);
+            }
+            setRange(first,end-begin);
+        }
+        begin = end;
     }
-    m_caveMonsters.resize(write);
     const auto remapIndex = [&](size_t index) { return index < remap.size() ? remap[index] : missing; };
     for (auto &npc : m_caveExplorers)
     {
@@ -302,15 +407,10 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
         summon.target = remapIndex(summon.target);
     m_caveRespawnCursor = 0;
 
-    const auto clearSite = [&](CrystalCaveLayout::Point p, float clearance) {
-        for (const auto portal : m_caveLayout.Portals())
-            if (std::hypot(p.x-portal.x,p.z-portal.z) < clearance) return false;
-        return true;
-    };
     auto previousTraps = std::move(m_caveTraps);
     m_caveTraps.clear();
     m_caveTrapGrid.clear();
-    for (auto &monster : m_caveMonsters) monster.sleepTrap = missing;
+    for (auto &monster : loaded) monster.sleepTrap = missing;
     for (auto trap : previousTraps)
     {
         if (trap.fieldCell) continue;
@@ -318,13 +418,13 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
         const int x = CaveCell(trap.position.x,0.f,fieldCellSize);
         const int z = CaveCell(trap.position.z,0.f,fieldCellSize);
         if (trap.owner != missing && wanted.count(TrapCell(x,z)))
-            m_caveMonsters[trap.owner].sleepTrap = RegisterCaveTrap(trap);
+            loaded[trap.owner].sleepTrap = RegisterCaveTrap(trap);
     }
     for (int z = centerZ-activeCells; z <= centerZ+activeCells; ++z)
         for (int x = centerX-activeCells; x <= centerX+activeCells; ++x)
         {
             const uint64_t key = TrapCell(x,z);
-            const uint32_t seed = Hash(x) ^ (Hash(z) * 0x9e3779b9u);
+            const uint32_t seed = seedFor(x,z);
             const float baseX = (static_cast<float>(x)+.5f)*fieldCellSize;
             const float baseZ = (static_cast<float>(z)+.5f)*fieldCellSize;
             const CrystalCaveLayout::Point trap{baseX-16.f,baseZ+16.f};
@@ -338,21 +438,12 @@ void PrototypeWorld::UpdateSecondFloorPopulation()
             const CrystalCaveLayout::Point point{baseX+jitterX,baseZ+jitterZ};
             if (!clearSite(point,45.f) || !m_caveLayout.Walkable(point.x,point.z,2.f)) continue;
             auto &site = m_fieldSites[key];
-            if (!site.id) site.id = m_nextFieldMonsterId++;
-            const auto kind = CrystalCaveLayout::SecondFloorMonster(CrystalCaveLayout::SecondFloorRegion(point));
-            const auto visual = FieldMonsterVisual({seed,point,kind});
-            auto monster = MakeCaveMonster({site.id,point,kind,9,site.id},visual,true);
-            monster.fieldCell = key;
-            monster.generation = site.generation;
-            if (site.hp >= 0) monster.hp = (std::min)(monster.hp,site.hp);
-            monster.respawnMinute = site.respawnMinute;
-            m_caveMonsters.push_back(std::move(monster));
+            site.anchor = point;
+            const size_t first = loaded.size();
+            fillPack(key,site,point,seed,first);
+            setRange(first,0);
         }
-    for (size_t i = 0; i < m_caveMonsters.size(); ++i)
-    {
-        m_caveMonsters[i].groupBegin = i;
-        m_caveMonsters[i].groupEnd = i+1;
-    }
+    m_caveMonsters.swap(loaded);
 }
 
 const wchar_t *PrototypeWorld::CaveMonsterName(const CaveMonster &monster)
@@ -405,6 +496,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_fieldSpottedTraps.clear();
     m_cavePlayerWard = 0;
     m_fieldPopulationCenter.reset();
+    m_fieldPopulationDay = 0;
     m_nextFieldMonsterId = 10000;
     m_nextSummonedMonsterId = 0x40000000u;
     m_secondFloorKnownPortals = {};
@@ -1223,7 +1315,7 @@ void PrototypeWorld::EvaluateCaveJudgment(CaveMonster &monster)
     monster.judgmentInterval = distance > 45.f ? 1.f : monster.memory > 0 || fleeing ? .25f : .75f;
     monster.judgmentInterval += (monster.spawn.id % 5) * .017f;
 
-    // A cached group contains at most four members; never search the whole population.
+    // Group scans are bounded by the local pack; never search the whole population.
     if (m_caveAiTime >= monster.nextGroupSample || monster.judgmentDirty)
     {
         monster.allies = 1;
