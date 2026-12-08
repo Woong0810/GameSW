@@ -37,8 +37,12 @@ void PrototypeWorld::BuildDistrictPlan()
     // Reuse the approved city boundary, including the reduced imperial district.
     // Four planning units per city-map unit is magnification, NOT a metre conversion.
     DefineDistrictBoundaries();
-    const bool ravigion = m_districtWorld && m_activeDistrict == 7;
-    const auto district = m_districts[ravigion ? 6 : 4];
+    const int number = m_districtWorld ? m_activeDistrict : 5;
+    const auto &plan = CityDistricts::Plan(number);
+    const bool outer = CityDistricts::IsOuter(number), plaza = CityDistricts::HasPlaza(number);
+    const bool imperialCenter = number == 1, rural = number == 6;
+    const bool legacy = number == 5 || number == 7;
+    const auto district = m_districts[number - 1];
     m_boundary = district.boundary;
 
     for (V &p : m_boundary)
@@ -48,10 +52,10 @@ void PrototypeWorld::BuildDistrictPlan()
     }
 
     m_districts.clear();
-    m_districts.push_back({ravigion ? L"7 라비기온" : L"5 컴멜비",
-                           ravigion ? V{-568, 0, 712} : V{0, 0, 500},
+    m_districts.push_back({plan.name,
+                           number == 5 ? V{0, 0, 500} : V{district.center.x * 4, 0, district.center.z * 4},
                            m_boundary,
-                           {.27f, .29f, .28f, 1}});
+                           rural ? Color{.32f, .41f, .27f, 1} : Color{.27f, .29f, .28f, 1}});
     const auto cross = [](V a, V b, V c) { return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); };
 
     // Exact concave outline: do not fill the imperial district's circular cutout.
@@ -101,15 +105,12 @@ void PrototypeWorld::BuildDistrictPlan()
     constexpr float Pi = 3.14159265359f;
     const float inner = 4 * 90.f * std::sqrt(.70f);
     const auto point = [&](float t, float u) -> V {
-        if (ravigion)
-        {
-            const float a = (100 + 46 * u) * Pi / 180, b = (99 + 48 * u) * Pi / 180;
-            return {700 * std::cos(a) * (1 - t) + 1040 * std::cos(b) * t, 0,
-                    700 * std::sin(a) * (1 - t) + 1040 * std::sin(b) * t};
-        }
-        const float a = (58 + 66 * u) * Pi / 180, b = (54 + 71 * u) * Pi / 180;
-        return {inner * std::cos(a) * (1 - t) + 700 * std::cos(b) * t, 0,
-                inner * std::sin(a) * (1 - t) + 700 * std::sin(b) * t};
+        if (imperialCenter) return {-224.f + 448.f * u, 0, -198.f + 396.f * t};
+        const float a = (plan.innerStart + (plan.innerEnd - plan.innerStart) * u) * Pi / 180;
+        const float b = (plan.outerStart + (plan.outerEnd - plan.outerStart) * u) * Pi / 180;
+        const float near = outer ? 700.f : inner, far = outer ? 1040.f : 700.f;
+        return {near * std::cos(a) * (1 - t) + far * std::cos(b) * t, 0,
+                near * std::sin(a) * (1 - t) + far * std::sin(b) * t};
     };
     const auto stroke = [&](V a, V b, float width, float y, Color color) {
         const float dx = b.x - a.x, dz = b.z - a.z, length = std::hypot(dx, dz);
@@ -193,9 +194,20 @@ void PrototypeWorld::BuildDistrictPlan()
 
             if (id == 17)
                 color = {.48f, .39f, .56f, 1};
-            if (!ravigion && id == 15)
+            if (!plaza && id == 15)
                 color = {.62f, .59f, .43f, 1};
-            Quad(inset[0], inset[1], inset[2], inset[3], m_districtWorld ? Color{.30f, .32f, .31f, 1} : color, false);
+            const wchar_t *label = outer ? ravigionNames[id] : names[id];
+            if (id == 18 && number != 7) label = names[id];
+            if (id == 11 && number == 14) label = L"12 시민 생활 광장";
+            if (id == 11 && imperialCenter) label = L"12 왕궁 앞 광장";
+            if (id == 18 && imperialCenter) label = L"19 황도 상점가";
+            if (id == 11 && rural) label = L"12 농경 마을과 방앗간";
+            if (id == 18 && rural) label = L"19 키아르비스 휴양지";
+            if (id == 3 && number == 2) label = L"04 알미너스 중앙 거래소";
+            if (id == 3 && number == 3) label = L"04 알미너스 은행";
+            if (id == 11 && number == 4) label = L"12 장인 시장";
+            Quad(inset[0], inset[1], inset[2], inset[3],
+                 !m_districtWorld ? color : rural ? Color{.36f, .44f, .29f, 1} : Color{.30f, .32f, .31f, 1}, false);
 
             for (size_t i = 0; i < 4; ++i)
                 stroke(inset[i], inset[(i + 1) % 4], anchor ? 1.5f : .8f, .16f,
@@ -211,7 +223,7 @@ void PrototypeWorld::BuildDistrictPlan()
                 Cylinder({center.x, .34f, center.z}, 2.2f, .08f, {.18f, .31f, .29f, 1}, 4);
             }
 
-            m_planLots.push_back({ravigion ? ravigionNames[id] : names[id], center, inset, color, anchor, hasBranch});
+            m_planLots.push_back({label, center, inset, color, anchor, hasBranch});
         }
 
     const auto road = [&](V a, V b, float width) {
@@ -244,7 +256,7 @@ void PrototypeWorld::BuildDistrictPlan()
 
         for (int row = 0; row < 4; ++row)
             path.push_back(point(levels[row], seams[row][col]));
-        const float width = col == 3 ? 12.f : 6.f;
+        const float width = col == 3 ? (imperialCenter ? 16.f : 12.f) : 6.f;
         RoadStrip(path, width, .09f,
                   m_districtWorld ? Color{.43f, .44f, .41f, 1}
                   : width > 10    ? Color{.78f, .68f, .44f, 1}
@@ -253,25 +265,31 @@ void PrototypeWorld::BuildDistrictPlan()
     }
 
     // Connections are to neighbouring districts, never to the outside city wall.
+    if (!legacy)
+    {
+        road(point(0, seams[0][3]), point(levels[0], seams[0][3]), 12);
+        m_districtGate = point(.035f, seams[0][3]);
+        return;
+    }
     const V imperial = point(0, seams[0][3]), east = point(levels[1], 0), west = point(levels[2], 1);
     const V south = point(1, seams[3][3]), southWest = point(1, seams[3][6]);
     road(imperial, point(levels[0], seams[0][3]), 12);
     road(east, point(levels[1], seams[1][0]), 8);
     road(west, point(levels[2], seams[2][7]), 8);
-    if (!ravigion)
+    if (!outer)
     {
         road(south, point(levels[3], seams[3][3]), 12);
         road(southWest, point(levels[3], seams[3][6]), 8);
     }
-    m_districtGate = ravigion ? point(.035f, seams[0][3]) : point(.965f, seams[3][6]);
+    m_districtGate = outer ? point(.035f, seams[0][3]) : point(.965f, seams[3][6]);
     const V entries[] = {imperial, east, west, south, southWest};
     const wchar_t *entryNames[] = {L"1구역 카르논 연결", L"6구역 노움트리 연결", L"4구역 컴멜비 연결",
                                    L"8구역 라비기온 연결", L"7구역 라비기온 연결"};
-    if (ravigion)
+    if (outer)
     {
         entryNames[0] = L"5구역 컴멜비 연결";
-        entryNames[1] = L"8구역 경계 · 미개방";
-        entryNames[2] = L"14구역 경계 · 미개방";
+        entryNames[1] = L"8구역 방향";
+        entryNames[2] = L"14구역 방향";
         entryNames[3] = entryNames[4] = L"라프도니아 외성 방향";
     }
 

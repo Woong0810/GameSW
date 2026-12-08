@@ -120,6 +120,7 @@ struct NpcVisual
     size_t modelId = 0;
     BuildingVector weaponGrip{};
 };
+enum class DistrictNpcLook { Guard, Merchant, Farmer, Herder, Miller, Standard };
 
 struct BuildingPlacement
 {
@@ -160,7 +161,8 @@ public:
     const RafdoniaAsset *EnvironmentVisual(RafdoniaModels::Environment id);
     const RafdoniaAsset *RemainingVisual(RemainingModels::Asset id);
     const RafdoniaAsset *LabyrinthVisual(LabyrinthModels::Prop id);
-    NpcVisual RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose);
+    NpcVisual RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose,
+                          DistrictNpcLook look = DistrictNpcLook::Standard);
 
 private:
     std::array<BuildingMesh, SharedModelCount> m_models;

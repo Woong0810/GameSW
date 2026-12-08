@@ -4,17 +4,73 @@ import hashlib
 import json
 import math
 import struct
+import zlib
+from functools import lru_cache
 
 from prepare_combat_models import add, face_color, read_accessor, read_glb
-from prepare_rafdonia_models import FACE, ROOT
+from prepare_rafdonia_models import FACE, ROOT, part_id
 
 SOURCE = ROOT / "Assets/Modeling/remaining_lowpoly/v001"
 ESSENCE_TRAP_SOURCE = ROOT / "Assets/Modeling/essence_trap/v001"
+DISTRICT_SOURCE = ROOT / "Assets/Modeling/rafdonia_districts_1_6/v001"
 RUNTIME = ROOT / "SimpleGame/Assets/Remaining/v001"
 HEADER = ROOT / "SimpleGame/RemainingModels.generated.h"
+DISTRICT_HEADER = ROOT / "SimpleGame/DistrictLandmarks.generated.h"
 FIRST_ID = 1000
 SURFACES = {"city_road_repeat", "city_sidewalk_repeat", "city_crossing_paving",
             "city_plaza_tile", "cave_floor_repeat", "cave_wall_repeat"}
+
+
+@lru_cache(maxsize=12)
+def district_texture(data):
+    """Read the package's non-interlaced 8-bit RGB(A) textures for face-color baking."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Expected a PNG for a district material")
+    width, height, depth, color, compression, filtering, interlace = struct.unpack_from(">IIBBBBB", data, 16)
+    if depth != 8 or color not in (2, 6) or compression or filtering or interlace:
+        raise ValueError("District texture requires 8-bit non-interlaced RGB(A)")
+    channels = 4 if color == 6 else 3
+    stride = width * channels
+    compressed = bytearray()
+    offset = 8
+    while offset < len(data):
+        size, kind = struct.unpack_from(">I4s", data, offset)
+        if kind == b"IDAT":
+            compressed.extend(data[offset+8:offset+8+size])
+        offset += size + 12
+    raw = zlib.decompress(compressed)
+    if len(raw) != height * (stride+1):
+        raise ValueError("Invalid district texture dimensions")
+    pixels = bytearray(height*stride)
+    for y in range(height):
+        start = y*stride
+        mode = raw[start+y]
+        if mode > 4:
+            raise ValueError("Unknown district PNG filter")
+        for x in range(stride):
+            left = pixels[start+x-channels] if x >= channels else 0
+            up = pixels[start+x-stride] if y else 0
+            corner = pixels[start+x-stride-channels] if y and x >= channels else 0
+            if mode == 4:
+                a, b, c = abs(up-corner), abs(left-corner), abs(left+up-2*corner)
+                prediction = left if a <= b and a <= c else up if b <= c else corner
+            else:
+                prediction = (0, left, up, (left+up)//2)[mode]
+            pixels[start+x] = (raw[start+y+1+x]+prediction) & 255
+    return width, height, channels, pixels
+
+
+def texture_face(texture, image, indices):
+    width, height, channels, pixels = image
+    a, b, c = (texture[i] for i in indices)
+    samples = []
+    for u, v in ((1/3, 1/3), (.6, .2), (.2, .6), (.2, .2)):
+        x, y = (a[i]*(1-u-v) + b[i]*u + c[i]*v for i in range(2))
+        offset = (int(y % 1 * height)*width + int(x % 1 * width))*channels
+        samples.append(tuple(pixels[offset+i] / 255 for i in range(channels)))
+    rgb = [sum((v[i]/12.92 if v[i] <= .04045 else ((v[i]+.055)/1.055)**2.4) for v in samples)/len(samples)
+           for i in range(3)]
+    return (*rgb, sum(v[3] for v in samples)/len(samples) if channels == 4 else 1)
 
 
 def bake(asset, triggered=False, source=SOURCE):
@@ -71,8 +127,16 @@ def bake(asset, triggered=False, source=SOURCE):
                 pbr = material.get("pbrMetallicRoughness", {})
                 base = pbr.get("baseColorFactor", (1, 1, 1, 1))
                 emission = material.get("emissiveFactor", (0, 0, 0))
+                uv = image = None
                 if "baseColorTexture" in pbr:
-                    raise ValueError(f"Unexpected texture on {node['name']}")
+                    if source != DISTRICT_SOURCE:
+                        raise ValueError(f"Unexpected texture on {node['name']}")
+                    gltf_texture = doc["textures"][pbr["baseColorTexture"]["index"]]
+                    embedded = doc["images"][gltf_texture["source"]]
+                    view = doc["bufferViews"][embedded["bufferView"]]
+                    image_start = view.get("byteOffset", 0)
+                    image = district_texture(bytes(binary[image_start:image_start+view["byteLength"]]))
+                    uv = read_accessor(doc, binary, primitive["attributes"]["TEXCOORD_0"], "VEC2")
                 alpha = base[3]
                 if effect in ("transparent_portal", "translucent_tail", "water_ripples") and alpha == 1:
                     alpha = {"transparent_portal": .42, "translucent_tail": .56, "water_ripples": .60}[effect]
@@ -84,8 +148,13 @@ def bake(asset, triggered=False, source=SOURCE):
                 if len(indices) % 3:
                     raise ValueError(f"Partial triangle on {node['name']}")
                 for i in range(0, len(indices), 3):
-                    triangle = [points[j] for j in indices[i:i+3]]
-                    color = face_color((*rgb, alpha), triangle)
+                    corners = indices[i:i+3]
+                    triangle = [points[j] for j in corners]
+                    if image is None:
+                        color = face_color((*rgb, alpha), triangle)
+                    else:
+                        texel = texture_face(uv, image, corners)
+                        color = face_color(tuple(a*b for a,b in zip((*rgb,alpha),texel)), triangle)
                     if glow:
                         color = (*[min(1, c * 1.16) for c in color[:3]], alpha)
                     values = [v for point in triangle for v in point]
@@ -105,6 +174,73 @@ def bake(asset, triggered=False, source=SOURCE):
     return result, samples
 
 
+def district_records(catalog):
+    scenes = {scene["id"]: scene["instances"] for scene in catalog["assemblies"][:4]}
+    keys = {item["asset_id"] for scene in scenes.values() for item in scene}
+    # Keep the animation-ready source assets intact. Runtime placements bake the default pose.
+    keys.update(item["id"] for item in catalog["assets"] if item["file"].startswith("npc/"))
+    records = []
+    for asset in catalog["assets"]:
+        if asset["id"] not in keys:
+            continue
+        records.append(dict(asset, parts=asset["nodes"]))
+    return scenes, records
+
+
+def district_header(scenes, district_assets, remaining_assets, catalog, district_first_id):
+    lines = ["// Generated by Tools/Blender/prepare_remaining_models.py.", "#pragma once", "",
+             "namespace DistrictLandmarks", "{", "using Asset = RemainingModels::Asset;",
+             "using Environment = RafdoniaModels::Environment;", "struct Piece", "{",
+             "    Asset asset;", "    Environment environment;", "    BuildingVector position, scale;",
+             "    float angle;", "};"]
+    district_keys = {a["id"] for a in district_assets}
+    environment_path = ROOT / "Assets/Modeling/rafdonia_lowpoly/v003/environment_catalog.json"
+    environment = {a["key"] for a in json.loads(environment_path.read_bytes())["assets"]}
+    supplements = {a["id"] for a in remaining_assets}
+
+    def floats(values):
+        return "{" + ", ".join(f"{v:.6f}f" for v in values) + "}"
+
+    names = ("Palace", "Boulevard", "Irrigation", "Resort")
+    for name, pieces in zip(names, scenes.values(), strict=True):
+        lines += [f"inline constexpr Piece {name}[] =", "{"]
+        for piece in pieces:
+            key = piece["asset_id"]
+            position = piece["position_m_gltf_xyz"]
+            if (key in district_keys) or (key in supplements):
+                asset, prop = key, "None"
+            else:
+                asset, prop = "None", key.removesuffix("_Carnon")
+                if prop not in environment:
+                    raise ValueError(f"Missing reused district asset {key}")
+            # GLB positive-Y yaw rotates toward +X; the city placement angle uses the opposite sign.
+            angle = -math.radians(piece["yaw_deg_about_positive_y"])
+            lines.append(f"    {{Asset::{asset}, Environment::{prop}, {floats(position)}, "
+                         f"{floats(piece['scale_gltf_xyz'])}, {angle:.7f}f}},")
+        lines += ["};"]
+    part_path = ROOT / "Assets/Modeling/rafdonia_lowpoly/v003/part_catalog.json"
+    slots = json.loads(part_path.read_bytes())["slot_indices"]
+    district_ids = {asset["id"]: district_first_id + i for i, asset in enumerate(district_assets)}
+    lines += ["struct NpcRecipe", "{", "    int ancestry, gender;", "    unsigned parts[11];",
+              "    BuildingVector scale;", "};", "inline constexpr NpcRecipe Npcs[] =", "{"]
+    for npc in catalog["npc_examples"]:
+        female = int(npc["gender"] == "female")
+        parts = []
+        for slot in sorted(slots, key=slots.get):
+            key = npc["slot_asset_ids"].get(slot, "")
+            index = npc["indices"][slot]
+            parts.append(district_ids[key] if key in district_ids else
+                         part_id(slots[slot], index, female if slot in ("upper", "lower") else 0) if index else 0)
+        parts.extend(district_ids[layer["asset"]] for layer in npc["layer_accessory"])
+        parts.extend([0] * (11-len(parts)))
+        x, y, z = npc["scale_blender_xyz"]
+        if len(parts) != 11:
+            raise ValueError(f"Unexpected district NPC part count: {npc['id']}")
+        lines.append(f"    {{{npc['appearance_index']}, {female}, {{{', '.join(map(str, parts))}}}, {floats((x,z,y))}}},")
+    lines += ["};"]
+    return ("\n".join(lines + ["}", ""])).encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -114,15 +250,20 @@ def main():
     trap = next(asset for asset in assets if asset["id"] == "cave_goblin_trap")
     essence_catalog = (ESSENCE_TRAP_SOURCE / "catalog.json").read_bytes()
     essence_trap = json.loads(essence_catalog)
+    city_catalog = (DISTRICT_SOURCE / "catalog.json").read_bytes()
+    city_data = json.loads(city_catalog)
+    scenes, city_assets = district_records(city_data)
     names, records, blobs, palettes = [], [], [], {}
     builds = [(asset, False, SOURCE) for asset in assets] + [(trap, True, SOURCE)]
     builds += [(essence_trap, triggered, ESSENCE_TRAP_SOURCE) for triggered in (False, True)]
+    district_first_id = FIRST_ID + len(builds)
+    builds += [(asset, False, DISTRICT_SOURCE) for asset in city_assets]
     for i, (asset, triggered, source) in enumerate(builds):
         name = asset["id"] + ("_triggered" if triggered else "")
         identifier = FIRST_ID + i
         geometry, samples = bake(asset, triggered, source)
         names.append(f"    {name} = {identifier},")
-        filename = asset["file"] if source == SOURCE else "../../essence_trap/v001/" + asset["file"]
+        filename = asset["file"] if source == SOURCE else "../../" + source.parent.name + "/v001/" + asset["file"]
         records.append({"id": identifier, "key": name, "source": filename, "sha256": asset["sha256"],
                         "triangles": asset["triangles"], "representation": "surface palette" if samples else "mesh"})
         if samples:
@@ -144,8 +285,10 @@ def main():
     header += ["};", "}", ""]
     manifest = {"version": 1, "catalog_sha256": hashlib.sha256(catalog).hexdigest(),
                 "essence_trap_catalog_sha256": hashlib.sha256(essence_catalog).hexdigest(),
+                "district_catalog_sha256": hashlib.sha256(city_catalog).hexdigest(),
                 "pack_sha256": hashlib.sha256(pack).hexdigest(), "assets": records}
     outputs = {HEADER: "\n".join(header).encode(), RUNTIME / "geometry.pack": pack,
+               DISTRICT_HEADER: district_header(scenes, city_assets, assets, city_data, district_first_id),
                RUNTIME / "manifest.json": (json.dumps(manifest, indent=2) + "\n").encode()}
     for path, data in outputs.items():
         if args.check:
@@ -157,7 +300,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print(f"{len(assets) + 1} source GLBs, {len(blobs)} runtime meshes, {len(palettes)} surface palettes")
+    print(f"{len(assets) + 1 + len(city_assets)} source GLBs, {len(blobs)} runtime meshes, {len(palettes)} surface palettes")
 
 
 if __name__ == "__main__":

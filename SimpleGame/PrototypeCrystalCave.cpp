@@ -595,6 +595,8 @@ void PrototypeWorld::EnterCrystalCave()
                     [&](const NpcState &profile) { return profile.identity==npc.identity; }))
             { explorerProfiles.push_back(npc); break; }
     m_caveLoot.clear();
+    m_caveReturnDistrict = m_districtWorld && CityDistricts::HasPlaza(m_activeDistrict)
+        ? m_activeDistrict : CityDistricts::DefaultReturn;
     ClearCaveGeometry();
     m_npcPaused = false;
     m_worldHistory.BeginExpedition();
@@ -3340,7 +3342,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
     if (fromSecondFloor)
         m_survivedSecondFloor = true;
     const bool paused = m_npcPaused;
-    SelectDistrictWorld(7);
+    SelectDistrictWorld(m_caveReturnDistrict);
     m_inventory = inventory;
     m_playerStats = stats;
     m_exchangePolicy = policy;

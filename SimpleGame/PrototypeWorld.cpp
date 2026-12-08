@@ -53,6 +53,7 @@ std::optional<CitySave::State> PrototypeWorld::TakeReturnCheckpoint()
     state.lastPublishedNews = m_newsLastEvent;
     state.experience = m_playerExperience;
     state.rank = m_explorerRank;
+    state.district = m_activeDistrict;
     state.reachedSecondFloor = m_reachedSecondFloor;
     state.survivedSecondFloor = m_survivedSecondFloor;
     state.firstKills = m_firstMonsterKills;
@@ -108,7 +109,8 @@ void PrototypeWorld::RestoreReturnCheckpoint(const CitySave::State &state)
         m_caveReturnees.push_back(m_caveExplorerMemory.at(id).profile);
     // Reuse the plaza positions reserved during a normal return, without starting another fade.
     m_sceneTransition = SceneTransition::CaveReturn;
-    SelectDistrictWorld(7);
+    m_caveReturnDistrict = state.district;
+    SelectDistrictWorld(m_caveReturnDistrict);
     m_sceneTransition = SceneTransition::None;
     m_inventory = state.inventory;
     m_playerStats = state.stats;

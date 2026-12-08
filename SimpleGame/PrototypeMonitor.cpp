@@ -212,12 +212,12 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << ",\"previousExportMs\":" << Finite(m_monitorCostMs)
         << ",\"paths\":" << (m_crystalCave ? m_caveExplorerPaths : m_npcPathSearches) << ",\"socialChecks\":" << m_npcSocialChecks
         << ",\"bodyCandidates\":" << m_npcCollisionGrid.Candidates() << "},\"districts\":[";
-    for (int district : {5, 7})
+    for (int district = CityDistricts::First; district <= CityDistricts::Last; ++district)
     {
-        if (district == 7) out << ',';
+        if (district != CityDistricts::First) out << ',';
         const bool sampled = m_districtWorld && !m_crystalCave && district == m_activeDistrict;
         size_t activeBlocks = 0, conversations = 0, recent = 0;
-        for (size_t i = 0; i < regions.size(); ++i)
+        for (size_t i = 0; sampled && i < regions.size(); ++i)
         {
             activeBlocks += m_worldChunks[i].active;
             conversations += regions[i].pairs;

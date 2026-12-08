@@ -12,7 +12,7 @@ const slice = (src, start, end) => {
 };
 
 const returning = slice(cave,'void PrototypeWorld::ReturnFromCrystalCave()', 'int PrototypeWorld::NearbyCavePortal()');
-assert.match(returning, /SelectDistrictWorld\(7\);[\s\S]*?m_inventory = inventory;[\s\S]*?m_gameMinutes = minutes;[\s\S]*?m_returnCheckpointReady = true;/);
+assert.match(returning, /SelectDistrictWorld\(m_caveReturnDistrict\);[\s\S]*?m_inventory = inventory;[\s\S]*?m_gameMinutes = minutes;[\s\S]*?m_returnCheckpointReady = true;/);
 assert.match(returning, /m_gameMinutes = minutes;[\s\S]*?UpdateGuildInvestigations\(\);\s*m_returnCheckpointReady = true;/);
 assert.equal((cave.match(/m_returnCheckpointReady = true/g)||[]).length,1);
 assert.match(world, /std::exchange\(m_returnCheckpointReady, false\) \|\| !m_districtWorld \|\| m_crystalCave/);
@@ -27,9 +27,9 @@ assert.match(app, /const bool playable = citySave && citySave->Available\(\) && 
 assert.match(app, /if \(!world\)\s*\{\s*if \(button == GLFW_MOUSE_BUTTON_LEFT\)\s*ApplyTitleAction\(titleScreen.Click[\s\S]*?return;\s*\}/);
 
 const restore = slice(world, 'void PrototypeWorld::RestoreReturnCheckpoint(', 'void PrototypeWorld::ReportReturnSave(');
-for (const field of ['experience','rank','gameMinutes','firstKills','essences','inventory','stats','reachedSecondFloor','survivedSecondFloor','exchange','history','explorers'])
+for (const field of ['experience','rank','district','gameMinutes','firstKills','essences','inventory','stats','reachedSecondFloor','survivedSecondFloor','exchange','history','explorers'])
     assert.match(restore, new RegExp('\\bstate\\.' + field + '\\b'));
-assert.match(restore, /state.returnees[\s\S]*?m_sceneTransition = SceneTransition::CaveReturn;\s*SelectDistrictWorld\(7\);\s*m_sceneTransition = SceneTransition::None;\s*m_inventory = state.inventory;\s*m_playerStats = state.stats;\s*ApplyPlayerLevelStats\(\);\s*ApplyEssenceStats\(\)/);
+assert.match(restore, /state.returnees[\s\S]*?m_sceneTransition = SceneTransition::CaveReturn;\s*m_caveReturnDistrict = state.district;\s*SelectDistrictWorld\(m_caveReturnDistrict\);\s*m_sceneTransition = SceneTransition::None;\s*m_inventory = state.inventory;\s*m_playerStats = state.stats;\s*ApplyPlayerLevelStats\(\);\s*ApplyEssenceStats\(\)/);
 const write = slice(codec, 'bool Slot::Write(', 'bool Slot::Invalidate(');
 assert.match(write, /temporary \+= L"\.tmp";[\s\S]*?Codec::Write\(out, state\);[\s\S]*?Codec::Read\(in, validated\)[\s\S]*?FlushFileBuffers\(file\)[\s\S]*?MoveFileExW\(temporary.c_str\(\), m_file.c_str\(\), MOVEFILE_REPLACE_EXISTING \| MOVEFILE_WRITE_THROUGH\)/);
 assert.match(codec, /CreateFileW\(lockPath.c_str\(\), GENERIC_READ \| GENERIC_WRITE, 0,/);
@@ -40,7 +40,9 @@ assert.match(codec, /entry.report <= previous[\s\S]*?!unique.insert\(id\).second
 assert.match(codec, /version < 3 \? WorldHistory::GuildFinding::Legacy : static_cast<WorldHistory::GuildFinding>\(finding\)/);
 assert.match(codec, /version < 3 \|\| \(in >> r.witnessedAssault >> r.aidedAssault\)/);
 assert.match(codec, /if \(version >= 3 && !\(in >> history.m_guildWarrant\)\) return false/);
-assert.match(codec, /constexpr unsigned Version = 4;/);
+assert.match(codec, /constexpr unsigned Version = 5;/);
+assert.match(codec, /out << '\\n' << state.district << '\\n';/);
+assert.match(codec, /if \(version >= 5 && \(!\(in >> state.district\) \|\| !CityDistricts::HasPlaza\(state.district\)\)\) return false;/);
 assert.match(codec, /for \(const auto id : entry.witnesses\) out << ' ' << id;\s*out << ' ' << entry.verdictAt/);
 assert.match(codec, /if \(version >= 4 && !\(in >> entry.verdictAt\)\) return false;\s*if \(entry.verdictAt != -1.0 && \(entry.finding != WorldHistory::GuildFinding::Pending/);
 assert.match(codec, /size\(m_file, error\);\s*if \(error \|\| !length \|\| length > FileLimit\) return/);

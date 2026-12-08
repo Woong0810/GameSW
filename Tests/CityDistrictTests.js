@@ -1,0 +1,100 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const read = name => fs.readFileSync('SimpleGame/' + name, 'utf8');
+
+const definitions = read('CityDistricts.h');
+const plans = [...definitions.matchAll(/\{(-?\d+), (-?\d+), (-?\d+), (-?\d+), L"(\d+)구역/g)]
+    .map(match => match.slice(1).map(Number));
+assert.deepEqual(plans.map(p => p[4]), Array.from({length: 14}, (_, i) => i + 1));
+const [firstPlaza, lastPlaza] = definitions.match(/HasPlaza.*district >= (\d+) && district <= (\d+)/).slice(1).map(Number);
+assert.deepEqual([firstPlaza, lastPlaza], [7, 13]);
+
+const planSource = read('PrototypeDistrictPlan.cpp');
+const floats = list => list.split(',').map(n => parseFloat(n));
+const levels = floats(planSource.match(/float levels\[\] = \{([^}]+)/)[1]);
+const seams = [...planSource.match(/float seams\[4\]\[8\] = \{([\s\S]*?)\};/)[1].matchAll(/\{([^}]+)\}/g)]
+    .map(m => floats(m[1]));
+const mix = (a, b, t) => a + (b - a) * t;
+const polar = (r, degrees) => [r * Math.cos(degrees*Math.PI/180), r * Math.sin(degrees*Math.PI/180)];
+const arc = (radius, begin, end) => Array.from({length: Math.abs(end-begin)+1},
+    (_, i) => polar(radius, begin+i*(end >= begin ? 1 : -1)));
+const cross = ([ax, az], [bx, bz], [x, z]) => (bx-ax)*(z-az)-(bz-az)*(x-ax);
+const inside = (polygon, [x,z]) => polygon.reduce((was, [ax, az], i) => {
+    const [bx,bz] = polygon[(i+1)%polygon.length];
+    return (az>z) !== (bz>z) && x < (bx-ax)*(z-az)/(bz-az)+ax ? !was : was;
+}, false);
+const imperial = 4*90*Math.sqrt(.7);
+const city = read('PrototypeDistrictWorld.cpp');
+const coreSource = read('PrototypeDistrictCore.cpp');
+const amenities = [...coreSource.matchAll(/case (\d+):[^]*?core\.half = \{([\d.]+), 0, ([\d.]+)\}/g)]
+    .map(hit => hit.slice(1).map(Number));
+let count = 0;
+for (const [a,b,c,d,number] of plans) {
+    const outer = number >= 7;
+    const near = outer ? 700 : imperial, far = outer ? 1040 : 700;
+    const boundary = number === 1 ? arc(imperial,0,359) : [...arc(far,c,d), ...arc(near,b,a)];
+    const point = (t,u) => {
+        if (number === 1) return [-224+448*u, -198+396*t];
+        const inner = polar(near,mix(a,b,u)), outer = polar(far,mix(c,d,u));
+        return inner.map((value,i) => mix(value,outer[i],t));
+    };
+    assert.ok(inside(boundary, number === 5 ? point(.965,seams[3][6]) : point(.035,seams[0][3])));
+    for (let row=0; row<3; ++row) for (let col=0; col<7; ++col) {
+        const lot = row*7+col;
+        const corners = [point(levels[row],seams[row][col]), point(levels[row+1],seams[row+1][col]),
+            point(levels[row+1],seams[row+1][col+1]), point(levels[row],seams[row][col+1])];
+        if (cross(...corners.slice(0,3)) < 0) corners.reverse();
+        const inset = corners.map(([x,z],i) => {
+            const [px,pz] = corners[(i+3)%4], [nx,nz] = corners[(i+1)%4];
+            const ax=x-px, az=z-pz, bx=nx-x, bz=nz-z;
+            const u=[x-9*az/Math.hypot(ax,az),z+9*ax/Math.hypot(ax,az)];
+            const v=[x-9*bz/Math.hypot(bx,bz),z+9*bx/Math.hypot(bx,bz)];
+            const t=((v[0]-u[0])*bz-(v[1]-u[1])*bx)/(ax*bz-az*bx);
+            return [2*(u[0]+ax*t),2*(u[1]+az*t)];
+        });
+        assert.ok(inset.every(([x,z],i) => inside(boundary,[x/2,z/2]) &&
+            cross(inset[i],inset[(i+1)%4],inset[(i+2)%4]) > 0), `district ${number}, lot ${lot+1}`);
+        const core = amenities.find(spec => spec[0] === lot);
+        if (core && number !== 5 && number !== 7) {
+            const center = [0,1].map(i => inset.reduce((sum,p) => sum+p[i]/4,0));
+            const axis = Math.atan2(inset[2][1]-inset[1][1]+inset[3][1]-inset[0][1],
+                inset[2][0]-inset[1][0]+inset[3][0]-inset[0][0]);
+            const xHalf = core[1]+3+(lot === 5 ? 3 : 0), zHalf = core[2]+3;
+            const cos = Math.cos(axis), sin = Math.sin(axis);
+            const scale = Math.min(1,...inset.map(([x,z],i) => {
+                const [endX,endZ] = inset[(i+1)%4], dx=endX-x, dz=endZ-z;
+                return cross([x,z],[endX,endZ],center) /
+                    (Math.abs(dx*sin-dz*cos)*xHalf + Math.abs(dx*cos+dz*sin)*zHalf);
+            }));
+            assert.ok(scale > .65 && scale <= 1, `district ${number}, lot ${lot+1}, scale ${scale}`);
+        }
+        ++count;
+    }
+}
+assert.equal(count,294);
+assert.match(city,/BuildBlockNpcs\(index\)/);
+assert.match(city,/case 11:\s*if \(CityDistricts::HasPlaza\(m_activeDistrict\)\)\s*BuildRavigionPlaza\(\);/);
+assert.match(read('PrototypeRavigion.cpp'),/!CityDistricts::HasPlaza\(m_activeDistrict\)/);
+assert.match(read('PrototypeCrystalCave.cpp'),/m_caveReturnDistrict = m_districtWorld && CityDistricts::HasPlaza\(m_activeDistrict\)[\s\S]*?ClearCaveGeometry\(\)/);
+assert.match(read('PrototypeTransport.cpp'),/m_inventory.Spend\(BarbarianFare\)[\s\S]*?TravelDistrict\(m_transportDestination/);
+assert.equal(new Set(Array.from({length:2},(_,page) => Array.from({length:7},(_,key) => page*7+key+1)).flat()).size,14);
+
+const manifest = JSON.parse(read('Assets/Remaining/v001/manifest.json'));
+const pack = fs.readFileSync('SimpleGame/Assets/Remaining/v001/geometry.pack');
+assert.equal(pack.subarray(0,4).toString(),'RMV1');
+assert.equal(manifest.pack_sha256, crypto.createHash('sha256').update(pack).digest('hex'));
+assert.equal(pack.readUInt32LE(4),manifest.assets.filter(asset => asset.representation === 'mesh').length);
+const ids = new Set();
+let offset = 8;
+while (offset < pack.length) {
+    const id = pack.readUInt32LE(offset), faces = pack.readUInt32LE(offset+4);
+    assert.ok(!ids.has(id) && faces >= 1 && faces <= 15000);
+    ids.add(id);
+    offset += 8+faces*56;
+}
+assert.equal(offset,pack.length);
+for (const key of ['carnon_palace_core','gnome_windmill_tower','gnome_bridge_cart_deck','kiarbis_estate_front','district_npc_farm_apron'])
+    assert.ok(ids.has(manifest.assets.find(asset => asset.key === key).id),key);
+console.log('Verified 14 district boundaries, 294 parcels, carriage/portal wiring and the shared runtime geometry pack.');

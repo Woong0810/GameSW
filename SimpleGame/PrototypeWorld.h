@@ -1,4 +1,5 @@
 #pragma once
+#include "CityDistricts.h"
 #include "PlayerAttack.h"
 #include "HitFeedback.h"
 #include "PlayerHitReaction.h"
@@ -331,9 +332,16 @@ private:
     int m_activeDistrict = 5;
     static constexpr float PlazaArrivalDepth = 9.f;
     V m_districtGate{}, m_portalApproach{}, m_portalArrival{};
+    struct DistrictBridge
+    {
+        V center;
+        float angle, halfWidth, halfDeck, ramp, rise;
+    };
+    std::vector<DistrictBridge> m_districtBridges;
     void BuildRavigionPlaza();
     bool NearDimensionPortal() const;
-    void TravelDistrict();
+    void TravelDistrict(int destination, bool fromStation);
+    void OpenDistrictCarriage();
     bool m_crystalCave = false;
     using CaveFloor = LabyrinthExpedition::Floor;
     CaveFloor m_caveFloor = CaveFloor::CrystalCave;
@@ -993,6 +1001,7 @@ private:
     void UpdateSceneTransition(float dt);
     void DrawSceneTransition();
     double m_caveStartedAt = 0., m_caveClosesAt = 0.;
+    int m_caveReturnDistrict = CityDistricts::DefaultReturn;
     size_t m_caveStonesCollected = 0;
     size_t m_caveClockSetting = 0;
     bool CaveClockAccelerated() const { return m_crystalCave && m_caveClockSetting != 0; }
@@ -1019,6 +1028,8 @@ private:
     static float DistrictLayoutAngle(const std::array<V, 4> &boundary);
     void OrientDistrictFrontages(size_t instanceBegin, size_t labelBegin, float blockAngle);
     void VisitDistrictCore(size_t lot);
+    float DistrictCoreScale(size_t lot, const DistrictCore &core) const;
+    void BuildDistrictLandmark(size_t lot);
     size_t m_reviewCore = 0;
     void LoadDistrictChunk(size_t index);
     void FillDistrictChunk(size_t index);
@@ -1079,6 +1090,7 @@ private:
 
     std::array<TransportStop, 5> m_transportStops = {{{1}, {5}, {10}, {17}, {19}}};
     int m_transportMenu = -1, m_transportDestination = -1;
+    int m_districtCarriagePage = -1;
     std::wstring m_transportMessage;
 
     void BuildTransportStop(size_t index);

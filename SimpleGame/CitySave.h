@@ -1,4 +1,5 @@
 #pragma once
+#include "CityDistricts.h"
 
 #include "Essence.h"
 #include "NightCompanion.h"
@@ -33,6 +34,7 @@ struct State
     std::uint64_t lastPublishedNews = 0;
     unsigned experience = 0;
     int rank = 9;
+    int district = CityDistricts::DefaultReturn;
     bool reachedSecondFloor = false, survivedSecondFloor = false;
     std::array<bool, static_cast<size_t>(Essence::Kind::Count)> firstKills{};
     std::array<std::optional<Essence::Kind>, PlayerProgression::MaxLevel> essences{};

@@ -101,7 +101,9 @@ void PrototypeWorld::BuildExchangeBlock()
     RegisterFadeBuilding(benchBegin);
     MarketLamp({117, 0, -66.5f});
     MarketLamp({133, 0, -92.5f});
-    AddLandmark({{122, 6.6f, -81.7f}, L"마석·스톤 환전소"});
+    const auto name = m_districtWorld && m_activeDistrict == 2 ? L"알미너스 중앙 거래소" :
+        m_districtWorld && m_activeDistrict == 3 ? L"알미너스 은행" : L"마석·스톤 환전소";
+    AddLandmark({{122, 6.6f, -81.7f}, name});
     AddLandmark({{122, .1f, -70}, L"환전소 앞 대기 공간"});
     AddLandmark({{99, .1f, -64.5f}, L"길드 ↔ 환전소 거리"});
     AddLandmark({{128.5f, 2.6f, -73.5f}, L"환전 안내판 · 외관"});

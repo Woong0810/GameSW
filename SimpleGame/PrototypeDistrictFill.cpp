@@ -7,7 +7,7 @@
 void PrototypeWorld::FillDistrictChunk(size_t index)
 {
     const auto &chunk = m_worldChunks[index];
-    const auto &lot = m_planLots[chunk.lot];
+    auto &lot = m_planLots[chunk.lot];
     const auto &q = lot.boundary;
     constexpr float Pi = 3.14159265359f;
     const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
@@ -35,8 +35,14 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     const bool temple = id == 15;
     const bool mageTower = m_activeDistrict == 7 && id == 18;
     DistrictCore core;
-    const bool hasCore = DistrictCoreLayout(id, core);
-    const float keepX = hasCore ? core.half.x + 4 : 0, keepZ = hasCore ? core.half.z + 4 : 0;
+    const bool hasCore = DistrictCoreLayout(id, core, true);
+    const float coreScale = hasCore ? DistrictCoreScale(id,core) : 1.f;
+    const V offset = core.offset;
+    core.offset = {offset.x * coreScale, 0, offset.z * coreScale};
+    if (std::cos(angle+.4f) < 0)
+        core.offset = {-core.offset.x,0,-core.offset.z};
+    const float keepX = hasCore ? core.half.x * coreScale + 4 : 0;
+    const float keepZ = hasCore ? core.half.z * coreScale + 4 : 0;
     const bool needsBranch = lot.hasBranch && !core.hasBranch;
     enum class Kind
     {
@@ -61,13 +67,25 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         kind = Kind::Warehouse;
     if (temple || mageTower)
         kind = Kind::Residential; // Dedicated facilities replace the old loading yards and warehouse infill.
-    if (m_activeDistrict == 7 && (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
+    const bool residential = m_activeDistrict == 9 || m_activeDistrict >= 13;
+    const bool rural = m_activeDistrict == 6;
+    const bool legacy = m_activeDistrict == 5 || m_activeDistrict == 7;
+    if (CityDistricts::IsOuter(m_activeDistrict) &&
+        (id == 4 || id == 6 || id == 7 || id == 12 || id == 14 || id == 20))
         kind = Kind::Residential;
-    const float stepX = kind == Kind::Warehouse     ? 26.f
+    if (!hasCore)
+    {
+        if (rural || residential || m_activeDistrict == 1) kind = Kind::Residential;
+        if (m_activeDistrict == 4 || m_activeDistrict == 10) kind = Kind::Workshop;
+        if (m_activeDistrict == 8 || m_activeDistrict == 11) kind = Kind::Lodging;
+    }
+    const float stepX = rural ? 30.f : m_activeDistrict == 1 ? 24.f :
+                        kind == Kind::Warehouse     ? 26.f
                         : kind == Kind::Workshop    ? 20.f
                         : kind == Kind::Residential ? 18.f
                                                     : 16.f;
-    const float stepZ = kind == Kind::Warehouse     ? 26.f
+    const float stepZ = rural ? 34.f : m_activeDistrict == 1 ? 26.f :
+                        kind == Kind::Warehouse     ? 26.f
                         : kind == Kind::Workshop    ? 22.f
                         : kind == Kind::Residential ? 20.f
                                                     : 18.f;
@@ -308,6 +326,7 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     // gaps on a half-cell grid. Never remove a first-pass building for density.
     for (int pass = 0; pass < 2; ++pass)
     {
+        if (rural && pass == 1 && !buildings.empty()) break;
         const float gridX = pass == 0 ? stepX : stepX * .5f;
         const float gridZ = pass == 0 ? stepZ : stepZ * .5f;
         for (int row = static_cast<int>(std::floor(low.z / gridZ)); row <= static_cast<int>(std::ceil(high.z / gridZ));
@@ -315,9 +334,10 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
             for (int col = static_cast<int>(std::floor(low.x / gridX));
                  col <= static_cast<int>(std::ceil(high.x / gridX)); ++col)
             {
-                const unsigned seed = Hash(static_cast<int>(id) * 7919 + (row + 128) * 193 + col + 128);
-                const int variant =
-                    kind == Kind::Residential || kind == Kind::Warehouse ? 2 : static_cast<int>(seed % 3);
+                const unsigned seed = Hash(static_cast<int>(id) * 7919 + (row + 128) * 193 + col + 128 +
+                    (legacy ? 0 : m_activeDistrict * 17387));
+                const int variant = kind == Kind::Warehouse || (legacy && kind == Kind::Residential) ? 2 :
+                    kind == Kind::Residential && m_activeDistrict == 13 ? 1 : static_cast<int>(seed % 3);
                 V scale = {.96f + (seed % 3) * .035f, .94f + ((seed / 3) % 4) * .045f, .94f + ((seed / 13) % 3) * .04f};
                 BuildingUse use = BuildingUse::Shop;
 
@@ -439,7 +459,10 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     });
 
     if (needsBranch && buildings.empty())
-        throw std::runtime_error("No frontage available for guild branch");
+    {
+        if (legacy) throw std::runtime_error("No frontage available for guild branch");
+        lot.hasBranch = false;
+    }
     m_buildingBlock = BuildingBlock::DistrictInfill;
     size_t decoratedShops = 0;
 

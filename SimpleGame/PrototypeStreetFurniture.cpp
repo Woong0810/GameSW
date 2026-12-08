@@ -51,7 +51,8 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                 const V p = {middle.x + nx * side * offset, road.surfaceY + .002f, middle.z + nz * side * offset};
                 // The square, temple and mage tower have hand-authored furniture layouts.
                 // Automatic street dressing is restricted to their outside.
-                if ((m_activeDistrict == 7 && (lot == 11 || lot == 18)) || lot == 15)
+                if ((CityDistricts::HasPlaza(m_activeDistrict) && lot == CityDistricts::PlazaLot) ||
+                    (m_activeDistrict == 7 && lot == 18) || lot == 15)
                 {
                     const float angle = DistrictLayoutAngle(boundary);
                     const float dx = p.x - center.x, dz = p.z - center.z;

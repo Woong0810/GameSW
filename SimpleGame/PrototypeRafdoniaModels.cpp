@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "DistrictLandmarks.generated.h"
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>
@@ -36,6 +37,10 @@ Environment Exterior(const BuildingPlacement &p)
     case BuildingUse::Administration: return Environment::Administration;
     case BuildingUse::Exchange: return Environment::Exchange;
     case BuildingUse::Warehouse: case BuildingUse::Wholesale: return Environment::Warehouse;
+    case BuildingUse::Residence:
+        if (p.district == 6) return Environment::FarmHouse;
+        if (p.district == 1) return Environment::NobleHouse;
+        [[fallthrough]];
     default:
         constexpr Environment houses[] = {Environment::HouseNarrow, Environment::HouseWorn, Environment::HouseTall};
         return houses[(std::clamp)(p.model.variant,0,2)];
@@ -192,10 +197,48 @@ const RafdoniaAsset *PrototypeBuildingLibrary::LabyrinthVisual(LabyrinthModels::
     return found == m_labyrinthProps.end() ? nullptr : &found->second;
 }
 
-NpcVisual PrototypeBuildingLibrary::RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose)
+NpcVisual PrototypeBuildingLibrary::RafdoniaNpc(int ancestry, bool female, int occupation, int outfit, int pose,
+                                               DistrictNpcLook districtLook)
 {
     LoadRafdonia();
     if (m_rafdoniaParts.empty()) return {};
+    if (districtLook != DistrictNpcLook::Standard)
+    {
+        const size_t index = static_cast<size_t>(districtLook)*2 + static_cast<size_t>(female);
+        const auto &entry = DistrictLandmarks::Npcs[index];
+        if (entry.ancestry == ancestry && entry.gender == static_cast<int>(female))
+        {
+            const size_t modelId = DistrictNpcModelBegin + index*4 + static_cast<size_t>((std::clamp)(pose,0,3));
+            BuildingVector grip{.425f,.785f,.045f};
+            NpcPose(grip,pose);
+            grip = {grip.x*entry.scale.x,grip.y*entry.scale.y,grip.z*entry.scale.z};
+            const auto cached = m_rafdoniaNpcs.find(modelId);
+            if (cached != m_rafdoniaNpcs.end()) return {&cached->second,modelId,grip};
+            BuildingMesh model;
+            bool complete = true;
+            for (unsigned id : entry.parts)
+            {
+                if (!id) continue;
+                const auto found = m_rafdoniaParts.find(id);
+                if (found == m_rafdoniaParts.end())
+                {
+                    complete = false;
+                    break;
+                }
+                for (auto face : found->second.mesh.faces)
+                {
+                    for (auto &p : face.vertices)
+                    {
+                        NpcPose(p,pose);
+                        p = {p.x*entry.scale.x,p.y*entry.scale.y,p.z*entry.scale.z};
+                    }
+                    model.faces.push_back(face);
+                }
+            }
+            if (complete)
+                return {&m_rafdoniaNpcs.emplace(modelId,std::move(model)).first->second,modelId,grip};
+        }
+    }
     using namespace RafdoniaModels;
     std::array<size_t,std::size(Recipes)> matches{};
     size_t count=0, explorer=std::size(Recipes);

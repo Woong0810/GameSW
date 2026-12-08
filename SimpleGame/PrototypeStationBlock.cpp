@@ -13,7 +13,9 @@ void PrototypeWorld::StationAttendant(V p, float angle, bool seated, RafdoniaMod
     const float c = std::cos(angle), s = std::sin(angle);
     const auto at = [&](float x, float y, float z) -> V { return {p.x + x * c - z * s, p.y + y, p.z + x * s + z * c}; };
     const auto job = seated ? RafdoniaModels::LegacyNpc::Coachman : visualOccupation;
-    const auto visual = m_buildingLibrary.RafdoniaNpc(0,false,static_cast<int>(job),0,0);
+    const auto look = m_activeDistrict == 1 && job == RafdoniaModels::LegacyNpc::Guard
+        ? DistrictNpcLook::Guard : DistrictNpcLook::Standard;
+    const auto visual = m_buildingLibrary.RafdoniaNpc(0,false,static_cast<int>(job),0,0,look);
     if (visual.mesh)
     {
         const auto place = [&](V v) {
@@ -340,7 +342,7 @@ void PrototypeWorld::BuildStationBlock()
     MarketLamp({151, 0, 8});
     MarketLamp({209, 0, -8});
     AddLandmark(
-        {{168, 4.3f, 16}, m_districtWorld && m_activeDistrict == 7 ? L"7구역 공용 승강장" : L"5구역 공용 승강장"});
+        {{168, 4.3f, 16}, L"공용 승강장"});
     AddLandmark({{178, 2.3f, 9}, L"매표원 · 목적지 안내"});
     AddLandmark({{182.5f, 3.4f, 15}, L"요금·목적지 안내판"});
     AddLandmark({{177, .1f, 3.8f}, L"승강장 앞"});

@@ -84,7 +84,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         core.review = {0, 0, 30};
         core.exits = {V{0, 0, -41}, V{0, 0, 41}};
         core.exitsAlongZ = true;
-        core.hasBranch = m_activeDistrict == 7;
+        core.hasBranch = CityDistricts::HasPlaza(m_activeDistrict);
         break;
 
     case 19: // B inn / workshops
@@ -149,11 +149,20 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
     case 17:
         core.origin = {180, 0, 0};
         core.half = {34, 0, 42};
+        core.review = {-2, 0, 7};
         core.hasBranch = true;
         core.exits = {V{-34, 0, 0}, V{34, 0, 0}};
         break;
 
     case 18:
+        if (m_activeDistrict == 1 || m_activeDistrict == 6)
+        {
+            core.half = {31, 0, 34};
+            core.review = {0, 0, 25};
+            core.exits = {V{0, 0, -34}, V{0, 0, 34}};
+            core.exitsAlongZ = true;
+            break;
+        }
         if (m_activeDistrict == 7)
         {
             core.half = {38, 0, 42};
@@ -186,6 +195,26 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
     return true;
 }
 
+float PrototypeWorld::DistrictCoreScale(size_t lot, const DistrictCore &core) const
+{
+    if (m_activeDistrict == 5 || m_activeDistrict == 7) return 1.f;
+    const auto &q = m_planLots[lot].boundary;
+    const V center = m_planLots[lot].center;
+    const float angle = DistrictLayoutAngle(q), c = std::cos(angle), s = std::sin(angle);
+    float scale = 1.f;
+    // Fit the largest centered template within the four parcel half-planes.
+    for (size_t i = 0; i < q.size(); ++i)
+    {
+        const V a = q[i], b = q[(i+1)%q.size()];
+        const float dx = b.x-a.x, dz = b.z-a.z;
+        const float available = dx*(center.z-a.z)-dz*(center.x-a.x);
+        const float needed = std::abs(dx*s-dz*c)*(core.half.x+std::abs(core.offset.x)+3.f) +
+            std::abs(dx*c+dz*s)*(core.half.z+std::abs(core.offset.z)+3.f);
+        if (needed > 0) scale = (std::min)(scale,available/needed);
+    }
+    return scale;
+}
+
 void PrototypeWorld::VisitDistrictCore(size_t index)
 {
     if (!m_districtWorld)
@@ -199,9 +228,11 @@ void PrototypeWorld::VisitDistrictCore(size_t index)
     const auto &lot = m_planLots[index];
     const auto &q = lot.boundary;
     const float angle = DistrictLayoutAngle(q);
-    const bool returning = m_sceneTransition == SceneTransition::CaveReturn && m_activeDistrict == 7 && index == 11;
-    const float x = core.review.x + core.offset.x;
-    const float z = (returning ? PlazaArrivalDepth : core.review.z) + core.offset.z;
+    const bool returning = m_sceneTransition == SceneTransition::CaveReturn &&
+        CityDistricts::HasPlaza(m_activeDistrict) && index == CityDistricts::PlazaLot;
+    const float scale = DistrictCoreScale(index,core);
+    const float x = (core.review.x + core.offset.x) * scale;
+    const float z = ((returning ? PlazaArrivalDepth : core.review.z) + core.offset.z) * scale;
     m_player = {lot.center.x + x * std::cos(angle) - z * std::sin(angle), .04f,
                 lot.center.z + x * std::sin(angle) + z * std::cos(angle)};
     m_stride = 0;
@@ -231,7 +262,7 @@ void PrototypeWorld::NextDistrictFacility()
         m_stride = 0;
         m_moving = false;
         DistrictWorldFocus(2);
-        m_systemMessages.Push(m_activeDistrict == 7 ? L"F: 5구역 컴멜비로 이동" : L"F: 7구역 라비기온으로 이동");
+        m_systemMessages.Push(L"F · 다른 구역으로 가는 마차 이용");
         return;
     }
     VisitDistrictCore(order[m_reviewCore]);

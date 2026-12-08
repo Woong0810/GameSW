@@ -48,7 +48,7 @@ void PrototypeWorld::DefineDistrictBoundaries()
                    {L"11 라비기온", {125, 0, -185}, {}, {.40f, .44f, .47f, 1}},
                    {L"12 라비기온", {-65, 0, -215}, {}, {.44f, .48f, .50f, 1}},
                    {L"13 라비기온", {-193, 0, -110}, {}, {.38f, .42f, .46f, 1}},
-                   {L"14 구역 · 추후 확정", {-226, 0, 35}, {}, {.33f, .34f, .35f, 1}}};
+                   {L"14 라비기온", {-226, 0, 35}, {}, {.33f, .34f, .35f, 1}}};
 
     // Authored from the supplied diagram: core disk, inner band, outer band.
     // Shared 1-degree samples keep adjoining arcs identical, including at the seam.
@@ -78,21 +78,13 @@ void PrototypeWorld::DefineDistrictBoundaries()
     const float coreRadius = 90.f * std::sqrt(.70f);
     arc(m_boundary, 260, 0, 359);
     arc(m_districts[0].boundary, coreRadius, 0, 359);
-    band(2, -92, -27, -94, -28, coreRadius, 175);
-    band(3, 194, 268, 196, 266, coreRadius, 175);
-    band(4, 124, 194, 125, 196, coreRadius, 175);
-    band(5, 58, 124, 54, 125, coreRadius, 175);
-
-    // The ring arc is the actual district boundary; the chord is an internal line.
-    band(6, -27, 58, -28, 54, coreRadius, 175);
-    band(7, 100, 146, 99, 147, 175, 260);
-    band(8, 54, 100, 56, 99, 175, 260);
-    band(9, 12, 54, 11, 56, 175, 260);
-    band(10, -38, 12, -38, 11, 175, 260);
-    band(11, -86, -38, -86, -38, 175, 260);
-    band(12, -124, -86, -124, -86, 175, 260);
-    band(13, -170, -124, -169, -124, 175, 260);
-    band(14, 146, 190, 147, 191, 175, 260);
+    for (int number = 2; number <= CityDistricts::Last; ++number)
+    {
+        const auto &plan = CityDistricts::Plan(number);
+        const bool outer = CityDistricts::IsOuter(number);
+        band(number, plan.innerStart, plan.innerEnd, plan.outerStart, plan.outerEnd,
+             outer ? 175.f : coreRadius, outer ? 260.f : 175.f);
+    }
 }
 
 void PrototypeWorld::ToggleLayoutRoads()
@@ -317,7 +309,7 @@ void PrototypeWorld::DrawLayoutHud()
         total += value;
     std::wostringstream ratios;
     ratios << std::fixed << std::setprecision(1) << L"면적 비율(인구 아님): ";
-    const wchar_t *names[] = {L"카르논", L"컴멜비", L"노움트리", L"라비기온", L"14구역"};
+    const wchar_t *names[] = {L"카르논", L"컴멜비", L"노움트리", L"라비기온 7~13", L"라비기온 14"};
 
     for (size_t i = 0; i < area.size(); ++i)
         ratios << names[i] << L" " << (total > 0 ? area[i] * 100 / total : 0) << L"%  ";

@@ -15,7 +15,7 @@ namespace CitySave
 namespace
 {
 constexpr char Signature[] = "DUNGEON-STONE-CITY";
-constexpr unsigned Version = 4;
+constexpr unsigned Version = 5;
 constexpr std::uintmax_t FileLimit = 4 * 1024 * 1024;
 constexpr size_t StoneLimit = 65536, ExplorerLimit = 4096;
 constexpr double MaxCityMinutes = 52560000.; // Keeps calendar conversions inside their integer domain.
@@ -348,7 +348,7 @@ struct Codec
         for (const auto &explorer : state.explorers) WriteExplorer(out, explorer);
         out << state.returnees.size() << '\n';
         for (const auto id : state.returnees) out << id << ' ';
-        out << '\n';
+        out << '\n' << state.district << '\n';
     }
 
     static bool Read(std::istream &in, State &state)
@@ -392,6 +392,7 @@ struct Codec
         state.returnees.resize(count);
         for (auto &id : state.returnees)
             if (!(in >> id) || !living.erase(id)) return false;
+        if (version >= 5 && (!(in >> state.district) || !CityDistricts::HasPlaza(state.district))) return false;
         return (in >> std::ws).eof();
     }
 };

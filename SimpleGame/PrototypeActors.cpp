@@ -43,6 +43,7 @@ void PrototypeWorld::ResetActors()
     CloseNpcDialogue();
     m_nearbyNpc = 0;
     m_transportMenu = m_transportDestination = -1;
+    m_districtCarriagePage = -1;
     m_transportMessage.clear();
     m_inventory.ResetPrototype();
     m_playerStats.ResetPrototype();
@@ -114,7 +115,7 @@ void PrototypeWorld::ResetActors()
 
     if (m_districtWorld)
     {
-        m_actorParent = m_sceneGraph.Create(m_activeDistrict == 7 ? "District 7" : "District 5", m_actorParent);
+        m_actorParent = m_sceneGraph.Create("District " + std::to_string(m_activeDistrict), m_actorParent);
         m_groupActors.insert(m_actorParent);
     }
 

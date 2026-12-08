@@ -135,6 +135,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
         m_exchangeResult.clear();
         CloseNpcDialogue();
         m_transportMenu = m_transportDestination = -1;
+        m_districtCarriagePage = -1;
         return true;
     }
     if (!m_inventoryOpen)

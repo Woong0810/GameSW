@@ -6,7 +6,7 @@
 
 void PrototypeWorld::BuildRavigionPlaza()
 {
-    ActorScope plaza(*this, "District 7 dimension square", true);
+    ActorScope plaza(*this, "Dimension square", true);
     m_buildingBlock = BuildingBlock::Market;
     using Asset = RemainingModels::Asset;
     const Color paving = {.42f, .43f, .42f, 1}, border = {.58f, .57f, .51f, 1};
@@ -106,8 +106,9 @@ void PrototypeWorld::BuildRavigionPlaza()
     AddLandmark({{22, 3, 35}, L"미궁 개방 안내 · 매월 1일 자정"});
 }
 
-void PrototypeWorld::TravelDistrict()
+void PrototypeWorld::TravelDistrict(int destination, bool fromStation)
 {
+    if (!CityDistricts::Exists(destination) || destination == m_activeDistrict) return;
     // Scene switches retain the expedition wallet and clock; K still explicitly resets a scene.
     const auto inventory = m_inventory;
     const auto stats = m_playerStats;
@@ -116,7 +117,7 @@ void PrototypeWorld::TravelDistrict()
     const double minutes = m_gameMinutes;
     const bool paused = m_npcPaused;
     const float speed = m_playerSpeedMultiplier;
-    SelectDistrictWorld(m_activeDistrict == 7 ? 5 : 7);
+    SelectDistrictWorld(destination);
     m_inventory = inventory;
     m_playerStats = stats;
     m_exchangePolicy = policy;
@@ -124,15 +125,21 @@ void PrototypeWorld::TravelDistrict()
     m_gameMinutes = minutes;
     m_npcPaused = paused;
     m_playerSpeedMultiplier = speed;
-    m_player = {m_districtGate.x, .04f, m_districtGate.z};
-    m_reviewCore = 10; // Both districts now have ten facilities; next G visits the receiving district's square.
-    m_stride = 0;
-    m_moving = false;
-    DistrictWorldFocus(2);
+    m_reviewCore = 10; // Next G visits the receiving district's main square.
+    if (fromStation)
+        VisitDistrictCore(CityDistricts::StationLot);
+    else
+    {
+        m_player = {m_districtGate.x, .04f, m_districtGate.z};
+        m_stride = 0;
+        m_moving = false;
+        DistrictWorldFocus(2);
+    }
     SyncPlayerActor();
     SyncActors();
-    m_systemMessages.Push(m_activeDistrict == 7 ? L"7구역 라비기온에 도착했습니다. G로 차원광장과 시설을 확인하세요."
-                                                : L"5구역 컴멜비에 도착했습니다.");
+    m_systemMessages.Push(std::wstring(CityDistricts::Plan(destination).name) +
+        (CityDistricts::HasPlaza(destination) ? L"에 도착했습니다. G로 차원광장과 시설을 확인하세요."
+                                            : L"에 도착했습니다. G로 주요 시설을 확인하세요."));
 }
 
 bool PrototypeWorld::InteractDistrict()
@@ -142,7 +149,7 @@ bool PrototypeWorld::InteractDistrict()
 
     if (std::hypot(m_player.x - m_districtGate.x, m_player.z - m_districtGate.z) < 8.f)
     {
-        TravelDistrict();
+        OpenDistrictCarriage();
         return true;
     }
     if (NearDimensionPortal())
@@ -278,9 +285,10 @@ void PrototypeWorld::BuildCityGuards()
 
 bool PrototypeWorld::NearDimensionPortal() const
 {
-    if (!m_districtWorld || m_activeDistrict != 7 || m_observing || m_dialogueNpc || m_transportMenu >= 0 ||
-        m_inventoryOpen || !ActorActive(m_playerActor) || m_worldChunks.size() <= 11 || !m_worldChunks[11].loaded ||
-        !m_worldChunks[11].active)
+    constexpr auto lot = CityDistricts::PlazaLot;
+    if (!m_districtWorld || !CityDistricts::HasPlaza(m_activeDistrict) || m_observing || m_dialogueNpc ||
+        m_transportMenu >= 0 || m_inventoryOpen || !ActorActive(m_playerActor) ||
+        m_worldChunks.size() <= lot || !m_worldChunks[lot].loaded || !m_worldChunks[lot].active)
         return false;
 
     // The center is transformed together with the visible portal in LoadDistrictChunk.

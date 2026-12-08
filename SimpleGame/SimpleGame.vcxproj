@@ -182,6 +182,8 @@
     <ClInclude Include="CombatModels.h" />
     <ClInclude Include="RafdoniaModels.generated.h" />
     <ClInclude Include="RemainingModels.generated.h" />
+    <ClInclude Include="CityDistricts.h" />
+    <ClInclude Include="DistrictLandmarks.generated.h" />
     <ClInclude Include="LabyrinthModels.generated.h" />
     <ClInclude Include="PlayerAttack.h" />
     <ClInclude Include="HitFeedback.h" />

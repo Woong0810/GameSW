@@ -1,25 +1,29 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
+#include "DistrictLandmarks.generated.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <stdexcept>
+#include <utility>
 
 void PrototypeWorld::SelectDistrictWorld(int district)
 {
-    if (district == 5 || district == 7)
+    if (CityDistricts::Exists(district))
         m_activeDistrict = district;
     m_districtWorld = true;
     m_worldChunks.clear();
     m_loadedChunkOrder.clear();
+    m_districtBridges.clear();
 
     // One schematic unit becomes two metres; recenter without changing the outline.
     const bool roads = m_planRoads;
     m_planRoads = true;
     BuildDistrictPlan();
     m_planRoads = roads;
-    const auto world = [&](V p) -> V {
-        return m_activeDistrict == 7 ? V{p.x * 2 + 1136, p.y * .08f, p.z * 2 - 1424}
-                                     : V{p.x * 2, p.y * .08f, (p.z - 500) * 2};
+    const V center = m_districts.front().center;
+    const auto world = [center](V p) -> V {
+        return {(p.x - center.x) * 2, p.y * .08f, (p.z - center.z) * 2};
     };
     m_districtGate = world(m_districtGate);
 
@@ -49,17 +53,17 @@ void PrototypeWorld::SelectDistrictWorld(int district)
     for (auto &landmark : m_landmarks)
         landmark.position = world(landmark.position);
     m_mainRoadCount = m_roads.size();
-    AddLandmark({{m_districtGate.x, 2, m_districtGate.z},
-                 m_activeDistrict == 7 ? L"F · 5구역 컴멜비로 이동" : L"F · 7구역 라비기온으로 이동"});
+    AddLandmark({{m_districtGate.x, 2, m_districtGate.z}, L"구역 간 마차 · F"});
     MarketLamp({m_districtGate.x - 7, 0, m_districtGate.z});
     MarketLamp({m_districtGate.x + 7, 0, m_districtGate.z});
-    if (m_activeDistrict == 7)
+    if (CityDistricts::IsOuter(m_activeDistrict))
     {
         // District 7 occupies the outer ring. The outer edge is a city wall,
         // not another district exit. Keep it outside the last residential row.
-        for (int degree = 99; degree < 147; ++degree)
+        const auto &plan = CityDistricts::Plan(m_activeDistrict);
+        for (int degree = plan.outerStart; degree < plan.outerEnd; ++degree)
         {
-            ActorScope wall(*this, "District 7 outer city wall");
+            ActorScope wall(*this, "District outer city wall");
             const float a = degree * .01745329252f, b = (degree + 1) * .01745329252f;
             const V p = world({1040 * std::cos(a), 0, 1040 * std::sin(a)});
             const V q = world({1040 * std::cos(b), 0, 1040 * std::sin(b)});
@@ -98,7 +102,8 @@ void PrototypeWorld::SelectDistrictWorld(int district)
         }
 
         chunk.minimum.y = 0;
-        chunk.maximum.y = m_activeDistrict == 7 && i == 18 ? MageTowerDimensions::Height : 25;
+        chunk.maximum.y = m_activeDistrict == 7 && i == 18 ? MageTowerDimensions::Height :
+                          m_activeDistrict == 1 && i == CityDistricts::PlazaLot ? 55.f : 25.f;
         m_worldChunks.push_back(chunk);
     }
 
@@ -111,6 +116,103 @@ void PrototypeWorld::SelectDistrictWorld(int district)
     m_streetStudy = false;
     m_labels = true;
     ResetStudy();
+}
+
+void PrototypeWorld::BuildDistrictLandmark(size_t lot)
+{
+    using namespace DistrictLandmarks;
+    const bool first = lot == CityDistricts::PlazaLot;
+    const bool palace = m_activeDistrict == 1 && first;
+    const bool irrigation = m_activeDistrict == 6 && first;
+    const auto range = [](const auto &pieces) { return std::make_pair(std::begin(pieces),std::end(pieces)); };
+    const auto [begin,end] = palace ? range(Palace) : irrigation ? range(Irrigation) :
+        m_activeDistrict == 1 ? range(Boulevard) : range(Resort);
+    const V origin{0, .024f, palace ? -12.f : 0.f};
+    const float size = palace ? 1.3f : 1.f;
+    const auto at = [&](V point) -> V {
+        return {origin.x + point.x*size, origin.y + point.y*size, origin.z + point.z*size};
+    };
+
+    for (auto it = begin; it != end; ++it)
+    {
+        const auto &piece = *it;
+        using Environment = RafdoniaModels::Environment;
+        const auto *asset = piece.asset == Asset::None ? m_buildingLibrary.EnvironmentVisual(piece.environment) :
+            m_buildingLibrary.RemainingVisual(piece.asset);
+        if (!asset) continue;
+        V p = at(piece.position);
+        const V scale{piece.scale.x*size,piece.scale.y*size,piece.scale.z*size};
+        const auto key = piece.asset;
+        if (key == Asset::gnome_canal_water_straight || key == Asset::gnome_canal_water_end ||
+            key == Asset::kiarbis_pond_water_center || key == Asset::kiarbis_pond_water_shallows)
+            p.y = (std::max)(p.y, .061f - asset->minimum.y * scale.y);
+        if (key == Asset::None)
+        {
+            const auto a = asset->minimum, b = asset->maximum;
+            const float x = (a.x+b.x)*.5f*scale.x, z = (a.z+b.z)*.5f*scale.z;
+            const float c = std::cos(piece.angle), s = std::sin(piece.angle);
+            PlaceRafdoniaProp(piece.environment,{p.x+x*c-z*s,p.y+a.y*scale.y,p.z+x*s+z*c},
+                {(b.x-a.x)*scale.x,(b.y-a.y)*scale.y,(b.z-a.z)*scale.z},piece.angle);
+        }
+        else
+            PlaceRemainingInstance(key,p,scale,piece.angle);
+
+        const bool solid = key == Asset::carnon_palace_core || key == Asset::carnon_palace_wing_left ||
+            key == Asset::carnon_palace_wing_right || key == Asset::carnon_palace_corner_tower ||
+            key == Asset::carnon_checkpoint_gate_left || key == Asset::carnon_checkpoint_gate_right ||
+            key == Asset::carnon_checkpoint_booth || key == Asset::carnon_checkpoint_fence ||
+            key == Asset::carnon_plaza_fountain || key == Asset::gnome_windmill_tower ||
+            key == Asset::gnome_watermill_house || key == Asset::gnome_barn || key == Asset::gnome_granary ||
+            key == Asset::kiarbis_estate_front || key == Asset::kiarbis_estate_gate_left ||
+            key == Asset::kiarbis_estate_gate_right || key == Asset::kiarbis_spring_basin ||
+            key == Asset::kiarbis_arena_stable ||
+            piece.environment == Environment::FarmHouse || piece.environment == Environment::NobleHouse ||
+            piece.environment == Environment::Administration || piece.environment == Environment::Shop;
+        if (!solid) continue;
+        const auto a = asset->minimum, b = asset->maximum;
+        const float x = (a.x+b.x)*.5f*scale.x, z = (a.z+b.z)*.5f*scale.z;
+        const float c = std::cos(piece.angle), s = std::sin(piece.angle);
+        Block({p.x+x*c-z*s,p.y+a.y*scale.y,p.z+x*s+z*c},
+            (b.x-a.x)*scale.x,(b.z-a.z)*scale.z,(b.y-a.y)*scale.y,piece.angle);
+    }
+
+    if (palace)
+    {
+        // Keep the inner grounds closed even when the scene was started without the pack.
+        const V guardLine = at({0,0,16.6f});
+        Block(at({0,0,0}),42.f*size,33.2f*size,2.5f);
+        for (float x : {-3.2f,3.2f})
+        {
+            const V post = at({x,0,18.7f});
+            StationAttendant(post,0,false,RafdoniaModels::LegacyNpc::Guard);
+            Block(post,.65f,.65f,1.8f);
+        }
+        AddLandmark({{guardLine.x,2.8f,guardLine.z}, L"카르논 왕궁 · 출입 제한"});
+    }
+    else if (irrigation)
+    {
+        for (const auto &span : std::array<std::array<float,2>,3>{{{-11.f,-10.3f},{-6.4f,2.2f},{3.8f,11.f}}})
+            Block(at({0,0,(span[0]+span[1])*.5f}),2.f,span[1]-span[0],.65f);
+        // The rail meshes contain both sides. Two thin blockers leave the deck open.
+        for (float sign : {-1.f,1.f})
+        {
+            Block(at({0,.31f,3.f+sign*.79f}),3.05f,.12f,.92f);
+            Block(at({0,.56f,-8.35f+sign*1.82f}),3.f,.14f,.93f);
+        }
+        m_districtBridges.push_back({at({0,0,3}),0,.66f,1.5f,1.5f,.31f});
+        m_districtBridges.push_back({at({0,0,-8.35f}),0,1.7f,1.5f,2.1f,.56f});
+        AddLandmark({at({-8,2,7}),L"노움트리 농경 마을"});
+        AddLandmark({at({7,2,-4}),L"관개 수로와 방앗간"});
+    }
+    else if (m_activeDistrict == 6)
+    {
+        AddLandmark({at({0,2,-3.8f}),L"키아르비스 저택 · 출입 제한"});
+        AddLandmark({at({-8,2,0}),L"키아르비스 정원과 온천"});
+        AddLandmark({at({13,2,2}),L"승마장"});
+        AddLandmark({at({0,2,10}),L"낚시터"});
+    }
+    else
+        AddLandmark({at({0,2,12}),L"카르논 공공 대로"});
 }
 
 void PrototypeWorld::RoadStrip(const std::vector<V> &path, float width, float y, Color color, bool visible,
@@ -346,12 +448,12 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
 
     const auto &q = lot.boundary;
 
-    // Align the template with the average tangent of this parcel. No building scaling.
+    // Align the template with the average tangent of this parcel.
     const float angle = DistrictLayoutAngle(q);
-    const float c = std::cos(angle), s = std::sin(angle);
+    const float c = std::cos(angle), s = std::sin(angle), scale = DistrictCoreScale(chunk.lot,core);
     const auto transform = [&](V p) -> V {
         const float x = p.x - core.origin.x + core.offset.x, z = p.z - core.origin.z + core.offset.z;
-        return {lot.center.x + x * c - z * s, p.y, lot.center.z + x * s + z * c};
+        return {lot.center.x + (x * c - z * s)*scale, p.y * scale, lot.center.z + (x * s + z * c)*scale};
     };
     const std::vector<V> parcel(q.begin(), q.end());
 
@@ -368,6 +470,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     const size_t obstacleBegin = m_obstacles.size(), instanceBegin = m_buildingInstances.size();
     const size_t fadeBegin = m_fadeBuildings.size(), lampBegin = m_marketLamps.size(), labelBegin = m_landmarks.size();
     const size_t authoredRoadBegin = m_roads.size();
+    const size_t bridgeBegin = m_districtBridges.size();
     chunk.obstacleBegin = obstacleBegin;
     chunk.instanceBegin = instanceBegin;
 
@@ -390,8 +493,10 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         break;
 
     case 11:
-        if (m_activeDistrict == 7)
+        if (CityDistricts::HasPlaza(m_activeDistrict))
             BuildRavigionPlaza();
+        else if (m_activeDistrict == 1 || m_activeDistrict == 6)
+            BuildDistrictLandmark(chunk.lot);
         else
             BuildMarketBlock();
         break;
@@ -409,7 +514,9 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         break;
 
     case 18:
-        if (m_activeDistrict == 7)
+        if (m_activeDistrict == 1 || m_activeDistrict == 6)
+            BuildDistrictLandmark(chunk.lot);
+        else if (m_activeDistrict == 7)
             BuildMageTowerBlock();
         else
             BuildLogisticsBlock();
@@ -426,6 +533,8 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
     {
         m_roads[i].a = transform(m_roads[i].a);
         m_roads[i].b = transform(m_roads[i].b);
+        m_roads[i].width *= scale;
+        m_roads[i].surfaceY *= scale;
     }
 
     // Transform every representation together, including CPU faces, collision,
@@ -439,6 +548,20 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         auto &obstacle = m_obstacles[i];
         obstacle.base = transform(obstacle.base);
         obstacle.angle += angle;
+        obstacle.width *= scale;
+        obstacle.depth *= scale;
+        obstacle.height *= scale;
+    }
+
+    for (size_t i = bridgeBegin; i < m_districtBridges.size(); ++i)
+    {
+        auto &bridge = m_districtBridges[i];
+        bridge.center = transform(bridge.center);
+        bridge.angle += angle;
+        bridge.halfWidth *= scale;
+        bridge.halfDeck *= scale;
+        bridge.ramp *= scale;
+        bridge.rise *= scale;
     }
 
     for (size_t i = instanceBegin; i < m_buildingInstances.size(); ++i)
@@ -446,6 +569,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         auto &p = m_buildingInstances[i].placement;
         p.position = transform(p.position);
         p.angle += angle;
+        p.scale = {p.scale.x * scale, p.scale.y * scale, p.scale.z * scale};
         p.parcel = static_cast<int>(chunk.lot);
     }
 
@@ -480,7 +604,7 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
 
     if (chunk.lot == 3)
         m_exchangeApproach = transform(m_exchangeApproach);
-    if (m_activeDistrict == 7 && chunk.lot == 11)
+    if (CityDistricts::HasPlaza(m_activeDistrict) && chunk.lot == CityDistricts::PlazaLot)
     {
         m_portalApproach = transform(m_portalApproach);
         m_portalArrival = transform({0, .04f, PlazaArrivalDepth});
@@ -523,8 +647,12 @@ void PrototypeWorld::LoadDistrictChunk(size_t index)
         }
 
         if (best == 1.e30f)
-            throw std::runtime_error("District entrance has no clear shared-road connection");
-        RoadStrip({a, nearest}, core.exitWidth, .028f, {.43f, .44f, .41f, 1});
+        {
+            if (m_activeDistrict == 5 || m_activeDistrict == 7)
+                throw std::runtime_error("District entrance has no clear shared-road connection");
+            continue; // Infill still connects to the shared roads on surrounding parcel edges.
+        }
+        RoadStrip({a, nearest}, core.exitWidth * scale, .028f, {.43f, .44f, .41f, 1});
     }
 
     chunk.entryRoadEnd = m_roads.size();
@@ -754,8 +882,8 @@ void PrototypeWorld::DrawDistrictWorldHud()
     m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
     const float headerTextWidth = FieldToolsHudRect().x - 54.f * u;
     m_renderer.Text(36 * u, 29 * u,
-                    m_activeDistrict == 7 ? L"7구역 라비기온 · 차원광장과 시민 생활권 · G 시설 순회"
-                                          : L"5구역 컴멜비 · 주요 시설 통합 · G 시설 순회",
+                    std::wstring(CityDistricts::Plan(m_activeDistrict).name) + L" · " +
+                        CityDistricts::Plan(m_activeDistrict).character + L" · G 시설 순회",
                     white, 23 * u, headerTextWidth);
     m_renderer.Text(36 * u, 63 * u,
                     L"21개 블록 / 활성 " + std::to_wstring(active) + L" · 생성 " +

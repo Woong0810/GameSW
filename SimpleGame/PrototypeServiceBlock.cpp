@@ -136,7 +136,7 @@ void PrototypeWorld::BuildServiceBlock()
     }
 
     FinishBuildingAttachments();
-    AddLandmark({{62, 6.5f, -25.5f}, m_districtWorld && m_activeDistrict == 7 ? L"7구역 행정청" : L"5구역 행정청"});
+    AddLandmark({{62, 6.5f, -25.5f}, L"행정청"});
 
     // Former placeholder stop is now a civic rest shelter. The district's one
     // carriage station has moved to BuildStationBlock, with room for waiting teams.

@@ -167,7 +167,7 @@ void PrototypeWorld::BuildGuildBlock()
     MarketLamp({59, 0, -51});
     MarketLamp({73, 0, -69});
     AddLandmark({{66, 12, -75.5f},
-                 m_districtWorld && m_activeDistrict == 7 ? L"7구역 탐험가 길드 본점" : L"5구역 탐험가 길드 본점"});
+                 L"탐험가 길드 본점"});
     AddLandmark({{66, .1f, -62}, L"길드 진입 광장"});
     AddLandmark({{55, 2.7f, -59}, L"모집·공시 게시판"});
     AddLandmark({{77, 2.7f, -59}, L"현상수배 게시판"});

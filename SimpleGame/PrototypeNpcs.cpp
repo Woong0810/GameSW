@@ -519,8 +519,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     block.serviceExpected = services.size();
     const bool hasTower = !poolFor(NpcWorkplace::MageTower).empty();
-    const size_t baseCapacity = m_activeDistrict == 7 && chunk.lot == 11
-                                   ? NpcCrowd::PlazaCapacity : NpcCrowd::BlockCapacity;
+    const bool dimensionPlaza = CityDistricts::HasPlaza(m_activeDistrict) && chunk.lot == CityDistricts::PlazaLot;
+    const size_t baseCapacity = dimensionPlaza ? NpcCrowd::PlazaCapacity :
+        m_activeDistrict == 6 ? NpcCrowd::BlockCapacity/2 : NpcCrowd::BlockCapacity;
     const size_t capacity = (std::max)(baseCapacity, services.size() + (hasTower ? 2 : 0) + 16);
     const auto population = PlanNpcPopulation(capacity, !services.empty(), hasTower, services.size());
 
@@ -551,7 +552,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
 
     size_t created = 0, fallbacks = 0, doorPosts = 0, plazaPosts = 0;
     std::vector<size_t> reserved;
-    const size_t arrivals = m_activeDistrict == 7 && chunk.lot == 11 ? m_caveReturnees.size() : 0;
+    const size_t arrivals = m_activeDistrict == m_caveReturnDistrict && dimensionPlaza ? m_caveReturnees.size() : 0;
     const auto *owner = m_sceneGraph.Find(chunk.actor);
     const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
     const ActorVector playerPosition{m_player.x, m_player.y, m_player.z};
@@ -984,8 +985,17 @@ void PrototypeWorld::DrawNpcs()
             transform.yaw,
             {transform.scale, transform.scale, transform.scale}};
 
+        auto look = DistrictNpcLook::Standard;
+        if (m_activeDistrict == 1 && npc.occupation == NpcOccupation::Merchant && npc.appearance == 0)
+            look = DistrictNpcLook::Merchant;
+        if (m_activeDistrict == 6 && npc.occupation == NpcOccupation::None)
+        {
+            if (npc.appearance == 0) look = DistrictNpcLook::Farmer;
+            else if (npc.appearance == 2) look = DistrictNpcLook::Miller;
+            else if (npc.appearance == 4) look = DistrictNpcLook::Herder;
+        }
         const auto visual = m_buildingLibrary.RafdoniaNpc(npc.appearance, npc.female,
-            static_cast<int>(npc.occupation), npc.outfit, placement.model.pose);
+            static_cast<int>(npc.occupation), npc.outfit, placement.model.pose, look);
         const auto &mesh = visual.mesh ? *visual.mesh : m_buildingLibrary.Get(placement.model);
         const auto model = visual.mesh ? visual.modelId : PrototypeBuildingLibrary::ModelIndex(placement.model);
         if (m_renderer.PrepareBuildingModel(model,mesh) && m_renderer.QueueBuildingMesh(model,placement,1))

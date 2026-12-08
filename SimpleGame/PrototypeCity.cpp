@@ -613,6 +613,15 @@ bool PrototypeWorld::Ground(float x, float z, float &height) const
     if (m_districtWorld)
     {
         height = transform.position.y + .04f * transform.scale;
+        if (m_activeDistrict == 6)
+            for (const auto &bridge : m_districtBridges)
+            {
+                const float dx = x-bridge.center.x, dz = z-bridge.center.z;
+                const float c = std::cos(bridge.angle), s = std::sin(bridge.angle);
+                const float across = std::abs(dx*c+dz*s), along = std::abs(-dx*s+dz*c);
+                if (along <= bridge.halfWidth && across <= bridge.halfDeck+bridge.ramp)
+                    height += bridge.rise*(std::min)(1.f,(bridge.halfDeck+bridge.ramp-across)/bridge.ramp);
+            }
 
         // Keep the character radius inside the shared district polygon.
         return Inside(m_boundary, x - .4f, z) && Inside(m_boundary, x + .4f, z) && Inside(m_boundary, x, z - .4f) &&

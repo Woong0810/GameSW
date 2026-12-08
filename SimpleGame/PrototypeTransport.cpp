@@ -8,6 +8,9 @@ namespace
 {
 constexpr int BarbarianFare = 500;
 constexpr float BoardingDistance = 3.5f;
+constexpr int BoundaryCarriage = 5;
+constexpr int DistrictsPerPage = 7;
+constexpr int DistrictPageCount = (CityDistricts::Last + DistrictsPerPage - 1) / DistrictsPerPage;
 
 // Separating-axis test for two ground rectangles. Touching counts as occupied.
 bool Overlap(float ax, float az, float ahx, float ahz, float angleA, float bx, float bz, float bhx, float bhz,
@@ -52,12 +55,15 @@ void PrototypeWorld::BuildTransportStop(size_t index)
     float yaw = 0;
     bool selected = false;
 
-    if (index == 17)
+    if (index == CityDistricts::StationLot)
     {
         // Existing ticket attendant is authored at (178, 9), station origin (180, 0).
         const float angle = DistrictLayoutAngle(q);
-        boarding = {lot.center.x - 2 * std::cos(angle) - 7 * std::sin(angle), .04f,
-                    lot.center.z - 2 * std::sin(angle) + 7 * std::cos(angle)};
+        DistrictCore core;
+        DistrictCoreLayout(index,core,true);
+        const float scale = DistrictCoreScale(index,core);
+        boarding = {lot.center.x + scale*(-2 * std::cos(angle) - 7 * std::sin(angle)), .04f,
+                    lot.center.z + scale*(-2 * std::sin(angle) + 7 * std::cos(angle))};
         center = boarding;
         selected = true;
     }
@@ -195,11 +201,24 @@ int PrototypeWorld::NearbyTransport() const
 
 void PrototypeWorld::UpdateTransport()
 {
-    if (m_transportMenu >= 0 && NearbyTransport() != m_transportMenu)
+    if (m_transportMenu < 0) return;
+    const bool atStop = m_transportMenu == BoundaryCarriage
+        ? std::hypot(m_player.x-m_districtGate.x,m_player.z-m_districtGate.z) < 8.f
+        : NearbyTransport() == m_transportMenu;
+    if (!atStop)
     {
         m_transportMenu = m_transportDestination = -1;
+        m_districtCarriagePage = -1;
         m_transportMessage.clear();
     }
+}
+
+void PrototypeWorld::OpenDistrictCarriage()
+{
+    m_transportMenu = BoundaryCarriage;
+    m_transportDestination = -1;
+    m_districtCarriagePage = (m_activeDistrict-1)/DistrictsPerPage;
+    m_transportMessage.clear();
 }
 
 bool PrototypeWorld::InteractTransport()
@@ -209,7 +228,17 @@ bool PrototypeWorld::InteractTransport()
 
     if (m_transportMenu >= 0)
     {
-        if (m_transportDestination >= 0)
+        if (m_districtCarriagePage >= 0)
+        {
+            UpdateTransport();
+            if (m_districtCarriagePage < 0 || !CityDistricts::Exists(m_transportDestination) ||
+                m_transportDestination == m_activeDistrict) return true;
+            if (!m_inventory.Spend(BarbarianFare))
+                m_transportMessage = L"스톤이 부족합니다. 바바리안 요금은 500스톤입니다.";
+            else
+                TravelDistrict(m_transportDestination,m_transportMenu != BoundaryCarriage);
+        }
+        else if (m_transportDestination >= 0)
             TravelToStop(m_transportDestination);
         return true;
     }
@@ -220,6 +249,7 @@ bool PrototypeWorld::InteractTransport()
 
     m_transportMenu = nearby;
     m_transportDestination = -1;
+    m_districtCarriagePage = -1;
     m_transportMessage.clear();
     return true;
 }
@@ -232,7 +262,36 @@ bool PrototypeWorld::TransportKey(unsigned char key)
     if (key == 27 || key == 8)
     {
         m_transportMenu = m_transportDestination = -1;
+        m_districtCarriagePage = -1;
         m_transportMessage.clear();
+    }
+    else if (key == 'd' && m_transportMenu != BoundaryCarriage &&
+             m_transportStops[m_transportMenu].lot == CityDistricts::StationLot)
+    {
+        m_districtCarriagePage = m_districtCarriagePage < 0 ? (m_activeDistrict-1)/DistrictsPerPage : -1;
+        m_transportDestination = -1;
+        m_transportMessage.clear();
+    }
+    else if (m_districtCarriagePage >= 0)
+    {
+        if (key == 'q' || key == 'e')
+        {
+            m_districtCarriagePage = (m_districtCarriagePage + (key == 'q' ? -1 : 1) + DistrictPageCount)
+                % DistrictPageCount;
+            m_transportDestination = -1;
+            m_transportMessage.clear();
+        }
+        else if (key >= '1' && key <= '7')
+        {
+            const int district = m_districtCarriagePage * DistrictsPerPage + key - '0';
+            if (CityDistricts::Exists(district) && district != m_activeDistrict)
+            {
+                m_transportDestination = district;
+                m_transportMessage = L"F · 탑승하고 500스톤 지불";
+            }
+        }
+        else if (key == 'f')
+            InteractTransport();
     }
     else if (key >= '1' && key <= '4')
     {
@@ -352,6 +411,25 @@ void PrototypeWorld::DrawTransportHud()
     }
 
     const float y = 205 * u;
+    if (m_districtCarriagePage >= 0)
+    {
+        m_renderer.Rect(24 * u, y, 550 * u, 296 * u, {.035f, .045f, .06f, .97f});
+        m_renderer.Text(40 * u, y + 12 * u, L"구역 간 마차", {1, .8f, .45f, 1}, 21 * u, 510 * u);
+        for (int row = 0; row < DistrictsPerPage; ++row)
+        {
+            const int district = m_districtCarriagePage * DistrictsPerPage + row + 1;
+            if (!CityDistricts::Exists(district)) break;
+            const bool here = district == m_activeDistrict;
+            const std::wstring label = std::to_wstring(row+1) + L". " + CityDistricts::Plan(district).name +
+                (here ? L" · 현재 구역" : district == m_transportDestination ? L" · 선택" : L"");
+            m_renderer.Text(40*u,y+(49+25*row)*u,label,here ? Color{.65f,.66f,.63f,1} : Color{.94f,.91f,.8f,1},
+                17*u,510*u);
+        }
+        m_renderer.Text(40*u,y+231*u,L"1~7 선택 · Q/E 페이지 · F 탑승 · Esc 닫기 · 500스톤",
+            {.85f,.85f,.75f,1},15*u,510*u);
+        m_renderer.Text(40*u,y+266*u,m_transportMessage,{1,.78f,.5f,1},14*u,510*u);
+        return;
+    }
     m_renderer.Rect(24 * u, y, w - 48 * u, 240 * u, {.035f, .045f, .06f, .97f});
     m_renderer.Text(40 * u, y + 12 * u,
                     L"마차 이용 · " + std::wstring(m_planLots[m_transportStops[m_transportMenu].lot].name),
@@ -366,7 +444,9 @@ void PrototypeWorld::DrawTransportHud()
                                   (static_cast<int>(i) == m_transportDestination ? L"  [선택]" : L"");
         m_renderer.Text(40 * u, y + (25 + option * 27) * u, line, {.94f, .91f, .8f, 1}, 17 * u, w - 80 * u);
     }
-    m_renderer.Text(40 * u, y + 165 * u, L"1~4 목적지 선택 · F 탑승 · Backspace 취소 · 요금 500스톤",
+    m_renderer.Text(40 * u, y + 165 * u, m_transportStops[m_transportMenu].lot == CityDistricts::StationLot
+                    ? L"1~4 목적지 · F 탑승 · D 다른 구역 · Esc 닫기 · 500스톤"
+                    : L"1~4 목적지 선택 · F 탑승 · Esc 닫기 · 요금 500스톤",
                     {.85f, .85f, .75f, 1}, 15 * u, w - 80 * u);
     m_renderer.Text(40 * u, y + 201 * u, m_transportMessage, {1, .78f, .5f, 1}, 14 * u, w - 80 * u);
 }

@@ -32,7 +32,8 @@ inline constexpr size_t SharedModelCount = SharedMageTowerModelBegin + 2; // Pre
 inline constexpr size_t RafdoniaEnvironmentBegin = SharedModelCount;
 inline constexpr size_t RafdoniaNpcBegin = RafdoniaEnvironmentBegin + static_cast<size_t>(RafdoniaModels::Environment::Count);
 inline constexpr size_t RemainingModelBegin = RafdoniaNpcBegin + std::size(RafdoniaModels::Recipes) * 16;
-inline constexpr size_t RenderModelCount = RemainingModelBegin + RemainingModels::Count;
+inline constexpr size_t DistrictNpcModelBegin = RemainingModelBegin + RemainingModels::Count;
+inline constexpr size_t RenderModelCount = DistrictNpcModelBegin + 10 * 4;
 struct BuildingPlacement;
 
 struct BuildingCamera

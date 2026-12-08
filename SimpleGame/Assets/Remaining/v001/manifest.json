@@ -1,8 +1,9 @@
 {
   "version": 1,
-  "catalog_sha256": "366dc913f6eb20ed64c789c14c62bcab8a6a7cd99aa4a2b852074cb7dad582a1",
+  "catalog_sha256": "8e4f3b507543d1f69f4a153808b5681c4eb82e65cf803e9653bc604c55cbc60f",
   "essence_trap_catalog_sha256": "a8eb2392731eb52366f5a8ffef25cdc6101afb0bbe5751041e2c578d4fd4835e",
-  "pack_sha256": "c67e686c5b19bb7b193603d3f49ffa88bc1046f56ce12fa7ac6b0f8e7e354d60",
+  "district_catalog_sha256": "2bf4b88a493731d9ea47e3bbd71e1fa82835ddd451dbe2d9110c567084452a03",
+  "pack_sha256": "13390be1754c2be14b1971a2603dbff02323f2f816053a0e5d35daa4f60f7870",
   "assets": [
     {
       "id": 1000,
@@ -458,6 +459,982 @@
       "source": "../../essence_trap/v001/player_goblin_essence_trap.glb",
       "sha256": "6c5ccb84b550b0766a222194478939a40580db46024044a1eb34e559034da558",
       "triangles": 1188,
+      "representation": "mesh"
+    },
+    {
+      "id": 1057,
+      "key": "carnon_palace_core",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_core.glb",
+      "sha256": "530ec075f31a56d06a254f8b84f52541ae54e885e360af536ebdc3c37bfd80de",
+      "triangles": 4344,
+      "representation": "mesh"
+    },
+    {
+      "id": 1058,
+      "key": "carnon_palace_wing_left",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_wing_left.glb",
+      "sha256": "9946b710cab665d9ddff1594b07f87aea1ac44443631c8d8ec378c891e1323bd",
+      "triangles": 2380,
+      "representation": "mesh"
+    },
+    {
+      "id": 1059,
+      "key": "carnon_palace_wing_right",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_wing_right.glb",
+      "sha256": "a72758685fd2d5928e747c15432da20517b35dcbf5d4589b3b46dc904a7dd19b",
+      "triangles": 2380,
+      "representation": "mesh"
+    },
+    {
+      "id": 1060,
+      "key": "carnon_palace_corner_tower",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_corner_tower.glb",
+      "sha256": "4fa0a9a8b484518c15bc90483179a9bfb6ebbe4f65ba78fea763f068b9cd77ed",
+      "triangles": 616,
+      "representation": "mesh"
+    },
+    {
+      "id": 1061,
+      "key": "carnon_palace_plinth",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_plinth.glb",
+      "sha256": "63fbee5f2d6fc5eb0b46182c2956b203a2607427840148cf9b64f34038c396db",
+      "triangles": 120,
+      "representation": "mesh"
+    },
+    {
+      "id": 1062,
+      "key": "carnon_palace_front",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_front.glb",
+      "sha256": "60799c9d7d65727eaa81c9c8bc972395ed03ecb9722c88c843ce062d0eb0eb68",
+      "triangles": 824,
+      "representation": "mesh"
+    },
+    {
+      "id": 1063,
+      "key": "carnon_palace_door_left",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_door_left.glb",
+      "sha256": "b40d2ecdd4feb53ad8666bf80675c9c7abd4d04aa11a2666f2ea94b3d69f2c88",
+      "triangles": 160,
+      "representation": "mesh"
+    },
+    {
+      "id": 1064,
+      "key": "carnon_palace_door_right",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_door_right.glb",
+      "sha256": "a6ede5db2b92209c76a4d7f560a5b38e7c2ac936a2b8c842b579c76208bebbe7",
+      "triangles": 160,
+      "representation": "mesh"
+    },
+    {
+      "id": 1065,
+      "key": "carnon_checkpoint_gate_left",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_gate_left.glb",
+      "sha256": "fecae0f32844a42a04e4d77ecdecf0ea1dda0b991abe25d0cde6a69742339122",
+      "triangles": 432,
+      "representation": "mesh"
+    },
+    {
+      "id": 1066,
+      "key": "carnon_checkpoint_gate_right",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_gate_right.glb",
+      "sha256": "eba4fe4fd26657199107ab24f03a4e66c8d6970f6d9395e605c07a6d33c3a0ca",
+      "triangles": 432,
+      "representation": "mesh"
+    },
+    {
+      "id": 1067,
+      "key": "carnon_palace_forecourt",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_forecourt.glb",
+      "sha256": "25a58e80ab420203068a5982cb91f659f3248e267bf80b74e7079ce3475c0f6a",
+      "triangles": 26,
+      "representation": "mesh"
+    },
+    {
+      "id": 1068,
+      "key": "carnon_palace_perimeter",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_palace_perimeter.glb",
+      "sha256": "d4609d8a918a348ed6e1176d555ddc082686b9863f39dfb7659d7060077cc70e",
+      "triangles": 456,
+      "representation": "mesh"
+    },
+    {
+      "id": 1069,
+      "key": "carnon_checkpoint_pier",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_pier.glb",
+      "sha256": "287a5eff39c14990eccb1dd619fdc4f20cfb327facc403608922dea4ff78edfa",
+      "triangles": 128,
+      "representation": "mesh"
+    },
+    {
+      "id": 1070,
+      "key": "carnon_checkpoint_booth",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_booth.glb",
+      "sha256": "1ab5d5438f34013b3b627af17e06f82fc572b7ce3bcc1f6e8a9c91112dead4a7",
+      "triangles": 688,
+      "representation": "mesh"
+    },
+    {
+      "id": 1071,
+      "key": "carnon_checkpoint_fence",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_fence.glb",
+      "sha256": "14a0f0cce638352dacf1d403ed14607e5205a58118e58de2e0453c08c1ab98ba",
+      "triangles": 594,
+      "representation": "mesh"
+    },
+    {
+      "id": 1072,
+      "key": "carnon_checkpoint_notice",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_checkpoint_notice.glb",
+      "sha256": "5b2fd7fcf4617342898ab7de4f93722e9ab253cca3a21d3d007587cea8e6d37a",
+      "triangles": 96,
+      "representation": "mesh"
+    },
+    {
+      "id": 1073,
+      "key": "carnon_royal_flagpole",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_royal_flagpole.glb",
+      "sha256": "8fd2cb4f9a9a5d07ad60b248ab4bfd885614bd4365e97dffe29eff1670779df1",
+      "triangles": 150,
+      "representation": "mesh"
+    },
+    {
+      "id": 1074,
+      "key": "carnon_royal_banner",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_royal_banner.glb",
+      "sha256": "fa500102c60c56070e04b22e86f716648204a17d869289372fab5bb48f220b1e",
+      "triangles": 41,
+      "representation": "mesh"
+    },
+    {
+      "id": 1075,
+      "key": "carnon_manor_wide_front",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_manor_wide_front.glb",
+      "sha256": "75b69a1050b50f5bdac09598da6c82b6e97f5345a45cd267cbb96c64182b0e23",
+      "triangles": 768,
+      "representation": "mesh"
+    },
+    {
+      "id": 1076,
+      "key": "carnon_manor_portico",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_manor_portico.glb",
+      "sha256": "3c4bfa4114de8a82c6fbdd3f67193ba4b728d4a16205560b87d8cc710a027030",
+      "triangles": 468,
+      "representation": "mesh"
+    },
+    {
+      "id": 1077,
+      "key": "carnon_manor_balcony",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_manor_balcony.glb",
+      "sha256": "49d8c3b204b8663537cdb05f6fb2efaf0c803239269664cacb20716e1e67b90f",
+      "triangles": 640,
+      "representation": "mesh"
+    },
+    {
+      "id": 1078,
+      "key": "carnon_boutique_display",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_boutique_display.glb",
+      "sha256": "97eca4b48b83e1f9af061ae20a453bc7ea1d3a624db89cb445c92db869c02b75",
+      "triangles": 444,
+      "representation": "mesh"
+    },
+    {
+      "id": 1079,
+      "key": "carnon_boutique_arcade",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_boutique_arcade.glb",
+      "sha256": "fcb2f27adb2d8de188e13be24ada578250f9f0cc55a6da5fb282a7f94277d3b5",
+      "triangles": 324,
+      "representation": "mesh"
+    },
+    {
+      "id": 1080,
+      "key": "carnon_boutique_sign",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_boutique_sign.glb",
+      "sha256": "e9169132c64519bb09976232435501b90e96436ca759350054eeaa5ed789a509",
+      "triangles": 76,
+      "representation": "mesh"
+    },
+    {
+      "id": 1081,
+      "key": "carnon_boutique_awning",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_boutique_awning.glb",
+      "sha256": "169446f140d818fc2b7302e5b0cfa4b7b5b4d5830f5df5225b5a8f7fdb349e13",
+      "triangles": 60,
+      "representation": "mesh"
+    },
+    {
+      "id": 1082,
+      "key": "carnon_civic_front",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_civic_front.glb",
+      "sha256": "687d675e9d997165410ed2775cbd65a5979164f4791ad66ba5073331abff4784",
+      "triangles": 732,
+      "representation": "mesh"
+    },
+    {
+      "id": 1083,
+      "key": "carnon_plaza_fountain",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_fountain.glb",
+      "sha256": "99bf8e2c877cbaf09d938564fa24dd8a484ffe58ed7e485b40c4b4e0e0511470",
+      "triangles": 636,
+      "representation": "mesh"
+    },
+    {
+      "id": 1084,
+      "key": "carnon_plaza_fountain_water",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_fountain_water.glb",
+      "sha256": "4ec2b5f65941811059ce89bae9a8fbfea54e580766669063e87f747567ff4522",
+      "triangles": 1496,
+      "representation": "mesh"
+    },
+    {
+      "id": 1085,
+      "key": "carnon_plaza_fountain_jets",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_fountain_jets.glb",
+      "sha256": "0856f14be7b4c8713f7e30d39eec58ab71638733fcf7ca82d0985efd59f9ea70",
+      "triangles": 1440,
+      "representation": "mesh"
+    },
+    {
+      "id": 1086,
+      "key": "carnon_plaza_balustrade",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_balustrade.glb",
+      "sha256": "8376bb5a09ab47f76473dc8db9be44fa662628e7fcbd97113c7b513ee2d67fda",
+      "triangles": 584,
+      "representation": "mesh"
+    },
+    {
+      "id": 1087,
+      "key": "carnon_sidewalk_straight",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_sidewalk_straight.glb",
+      "sha256": "fd1add97d77fe7109a563b475b2358c2ef91916a49485bc05af2b2ade8bf57bf",
+      "triangles": 36,
+      "representation": "mesh"
+    },
+    {
+      "id": 1088,
+      "key": "carnon_sidewalk_corner",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_sidewalk_corner.glb",
+      "sha256": "698b15aca5795045bea6c7215c2faf84a300ad463f0d42a21b5c618c42c4ca93",
+      "triangles": 48,
+      "representation": "mesh"
+    },
+    {
+      "id": 1089,
+      "key": "carnon_sidewalk_stair",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_sidewalk_stair.glb",
+      "sha256": "bbf339f7ea29d8feab9f6b3bb6ff6d0d4fa369c44d918d3521e9c3ec62439d73",
+      "triangles": 36,
+      "representation": "mesh"
+    },
+    {
+      "id": 1090,
+      "key": "carnon_sidewalk_ramp",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_sidewalk_ramp.glb",
+      "sha256": "813fe33054e644f6d5dc33e27ab2e5c8190df70abf06d0eb4f782c035488e35f",
+      "triangles": 8,
+      "representation": "mesh"
+    },
+    {
+      "id": 1091,
+      "key": "carnon_plaza_border",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_border.glb",
+      "sha256": "582acc1ce01d981376aa73544d0f1d59af41dcc94bffeb28e6578108e5864660",
+      "triangles": 2,
+      "representation": "mesh"
+    },
+    {
+      "id": 1092,
+      "key": "carnon_plaza_crossing",
+      "source": "../../rafdonia_districts_1_6/v001/carnon/carnon_plaza_crossing.glb",
+      "sha256": "3348078a4aa36e58284d3e6a8cf587ebb2779b8f30540990ed1c6bad3f57cd69",
+      "triangles": 50,
+      "representation": "mesh"
+    },
+    {
+      "id": 1093,
+      "key": "gnome_field_straight",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_field_straight.glb",
+      "sha256": "63755fc6a099b29c0b84fddd22b373de3cde732f3caa945fb1ac9b6d5c81b6cd",
+      "triangles": 266,
+      "representation": "mesh"
+    },
+    {
+      "id": 1094,
+      "key": "gnome_field_end",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_field_end.glb",
+      "sha256": "d262209721cca17f77c91a7f82aa6fba8302cddb48c0c6bc55e6648ddf363e8b",
+      "triangles": 318,
+      "representation": "mesh"
+    },
+    {
+      "id": 1095,
+      "key": "gnome_field_corner",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_field_corner.glb",
+      "sha256": "03a1eef0ffb025b0b9256768b444d6475b37639fe30133355079fe9920b92441",
+      "triangles": 370,
+      "representation": "mesh"
+    },
+    {
+      "id": 1096,
+      "key": "gnome_field_path_edge",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_field_path_edge.glb",
+      "sha256": "60b8ae500aab260f7953372143d9b5899464d14a1d0d7cf07ecf5eebf31da3a5",
+      "triangles": 938,
+      "representation": "mesh"
+    },
+    {
+      "id": 1097,
+      "key": "gnome_crop_row_young",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_crop_row_young.glb",
+      "sha256": "9f129955a03dcdfd3ee9a6d346a074600722e2b5a6c17509995ec80131751351",
+      "triangles": 200,
+      "representation": "mesh"
+    },
+    {
+      "id": 1098,
+      "key": "gnome_crop_row_mature",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_crop_row_mature.glb",
+      "sha256": "74725f9c075e6774f6792cbdeabed2e66915e2bcd82bf829fb44b150462ce56b",
+      "triangles": 356,
+      "representation": "mesh"
+    },
+    {
+      "id": 1099,
+      "key": "gnome_crop_row_harvested",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_crop_row_harvested.glb",
+      "sha256": "c4236e845cfdb9ccf8f324c651dd59af7fc0abfde43c4beb13e41276ea0ad65c",
+      "triangles": 640,
+      "representation": "mesh"
+    },
+    {
+      "id": 1100,
+      "key": "gnome_orchard_row",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_orchard_row.glb",
+      "sha256": "f73f470bf1bfd0b08f5879e0d596e2458341f35bf8378726a946e1ee572aaa58",
+      "triangles": 2,
+      "representation": "mesh"
+    },
+    {
+      "id": 1101,
+      "key": "gnome_orchard_edge",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_orchard_edge.glb",
+      "sha256": "2b8beadec5e734e7d707cd58813efbc4c63ab3157da50856e52786bdc48215da",
+      "triangles": 366,
+      "representation": "mesh"
+    },
+    {
+      "id": 1102,
+      "key": "gnome_barn",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_barn.glb",
+      "sha256": "a8b2b00e829005376c48e489eec29d6e866fefaee4018887be06f6b0e0df2342",
+      "triangles": 1512,
+      "representation": "mesh"
+    },
+    {
+      "id": 1103,
+      "key": "gnome_granary",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_granary.glb",
+      "sha256": "5434f421aaae815717627fe2c879dd18fcfaabbd3468e301bb0befad1bd6347e",
+      "triangles": 1144,
+      "representation": "mesh"
+    },
+    {
+      "id": 1104,
+      "key": "gnome_drying_rack",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_drying_rack.glb",
+      "sha256": "c2ef4aa8c101c8f4e180d62a0a075c53168a9c8ce6e59907e879e29c86dedd49",
+      "triangles": 1468,
+      "representation": "mesh"
+    },
+    {
+      "id": 1105,
+      "key": "gnome_tool_shelter",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_tool_shelter.glb",
+      "sha256": "4c859efd11cba21deeb3cc93b36586e7b47ce6a446f180f018b8c49e3c6647cf",
+      "triangles": 468,
+      "representation": "mesh"
+    },
+    {
+      "id": 1106,
+      "key": "gnome_grain_sacks",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_grain_sacks.glb",
+      "sha256": "b308a5bc45c4e541b356f149b461c7f44a04da40e4f719c72f7b74108fcd8a4b",
+      "triangles": 408,
+      "representation": "mesh"
+    },
+    {
+      "id": 1107,
+      "key": "gnome_vegetable_basket",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_vegetable_basket.glb",
+      "sha256": "6b6fd7821f71b94b0488fd99e9e4f1fdb0967368ca817fc24c786fdcea257550",
+      "triangles": 988,
+      "representation": "mesh"
+    },
+    {
+      "id": 1108,
+      "key": "gnome_hay_stack",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_hay_stack.glb",
+      "sha256": "db327311b0a86617f4a019fa0497729e618a4f5901ea5679930602f705dc3b8b",
+      "triangles": 300,
+      "representation": "mesh"
+    },
+    {
+      "id": 1109,
+      "key": "gnome_pasture_fence_straight",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_pasture_fence_straight.glb",
+      "sha256": "994b911670e1314e1b44a3e45066ee775bdc5f896a66282ec89a3ec976f03481",
+      "triangles": 88,
+      "representation": "mesh"
+    },
+    {
+      "id": 1110,
+      "key": "gnome_pasture_gate_frame",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_pasture_gate_frame.glb",
+      "sha256": "fb403c760eb17871619866e44a2d0795144d11fa539868b788c361585a63716a",
+      "triangles": 64,
+      "representation": "mesh"
+    },
+    {
+      "id": 1111,
+      "key": "gnome_pasture_gate_leaf",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_pasture_gate_leaf.glb",
+      "sha256": "ea64eae8f1930e112514d4339c9cae878689ee4e2a1ae41f8d7c476ae39b8cf6",
+      "triangles": 108,
+      "representation": "mesh"
+    },
+    {
+      "id": 1112,
+      "key": "gnome_feed_trough",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_feed_trough.glb",
+      "sha256": "e1a7e5e9b6cf779f66a0a7b882e008ae19370485da3efca873f2b72e24d0f8bf",
+      "triangles": 136,
+      "representation": "mesh"
+    },
+    {
+      "id": 1113,
+      "key": "gnome_water_trough",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_water_trough.glb",
+      "sha256": "332890621af8c06ad46df4a119a45a84e6048cea19e876072ab1d00127e6894f",
+      "triangles": 86,
+      "representation": "mesh"
+    },
+    {
+      "id": 1114,
+      "key": "gnome_cow_stand",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_cow_stand.glb",
+      "sha256": "023672c38c5c9c44d990ddaa756195b613f30f1f1d3a60b672f8b909c9db68e4",
+      "triangles": 872,
+      "representation": "mesh"
+    },
+    {
+      "id": 1115,
+      "key": "gnome_cow_graze",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_cow_graze.glb",
+      "sha256": "9b80fe1f1a199571aff6e9bf71c9fc8dfbb64f959c94d325d4619b5936dfb42e",
+      "triangles": 872,
+      "representation": "mesh"
+    },
+    {
+      "id": 1116,
+      "key": "gnome_sheep_stand",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_sheep_stand.glb",
+      "sha256": "8edab0d92d62f3b6f490bf1f466d09093ca75c534aa9401f5f3147383c0736fc",
+      "triangles": 832,
+      "representation": "mesh"
+    },
+    {
+      "id": 1117,
+      "key": "gnome_sheep_graze",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_sheep_graze.glb",
+      "sha256": "e4750145cd8d4d00842b8d45344f73c02f5752361cb327d6aa65bdf1733479aa",
+      "triangles": 832,
+      "representation": "mesh"
+    },
+    {
+      "id": 1118,
+      "key": "gnome_windmill_tower",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_windmill_tower.glb",
+      "sha256": "64ecd79b2f2bc8c77172fa9b920d3bb79e491f184376769481bb039237ed056e",
+      "triangles": 536,
+      "representation": "mesh"
+    },
+    {
+      "id": 1119,
+      "key": "gnome_mill_work_door",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_mill_work_door.glb",
+      "sha256": "2b146208eebf9410d300f7a3022c4c022279ce10ad537aaedc68b20e3e5df244",
+      "triangles": 276,
+      "representation": "mesh"
+    },
+    {
+      "id": 1120,
+      "key": "gnome_mill_work_door_leaf",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_mill_work_door_leaf.glb",
+      "sha256": "fbd3b56648b512863e8fe95bc71c3b7024ed3ea10ce80b9266b5b52ad1f47f72",
+      "triangles": 120,
+      "representation": "mesh"
+    },
+    {
+      "id": 1121,
+      "key": "gnome_windmill_rotor",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_windmill_rotor.glb",
+      "sha256": "95277950011be52966416952abafbe9625742eca46587d06c8691fa46e591d0c",
+      "triangles": 936,
+      "representation": "mesh"
+    },
+    {
+      "id": 1122,
+      "key": "gnome_watermill_house",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_watermill_house.glb",
+      "sha256": "75df2a6f227f5180a96549a22d0d72b01352a3f581e7da82e8a08e3b3d719db0",
+      "triangles": 1400,
+      "representation": "mesh"
+    },
+    {
+      "id": 1123,
+      "key": "gnome_watermill_wheel",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_watermill_wheel.glb",
+      "sha256": "269ae5b58ce09daccc5afb27c549f7ac03cbed9a468ae1fec511a053f763a340",
+      "triangles": 932,
+      "representation": "mesh"
+    },
+    {
+      "id": 1124,
+      "key": "gnome_watermill_flume",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_watermill_flume.glb",
+      "sha256": "1646fb48f95d18e2381900a6767aa1d6423bd92b8353d998cb7fe737fe92e995",
+      "triangles": 96,
+      "representation": "mesh"
+    },
+    {
+      "id": 1125,
+      "key": "gnome_watermill_flow",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_watermill_flow.glb",
+      "sha256": "1a120086e7fffee448346738d3548f2b893c7e7bfeabf2fd1fa0629cb805309c",
+      "triangles": 106,
+      "representation": "mesh"
+    },
+    {
+      "id": 1126,
+      "key": "gnome_canal_straight",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_straight.glb",
+      "sha256": "43f1c9fe0d29afc563b0da88c521e01c1d966465a8a8236cca216a83ab0e606e",
+      "triangles": 1154,
+      "representation": "mesh"
+    },
+    {
+      "id": 1127,
+      "key": "gnome_canal_water_straight",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_water_straight.glb",
+      "sha256": "5e2c8dc8ab6c307f4e2deea00bbb19a1fa01abab49ac4eafd12c0894c78e274e",
+      "triangles": 2,
+      "representation": "mesh"
+    },
+    {
+      "id": 1128,
+      "key": "gnome_canal_end",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_end.glb",
+      "sha256": "4e517dbfad3539d12ddb9d83cff9d60d454f88b7fffcfe575b0cccfa60236d37",
+      "triangles": 1173,
+      "representation": "mesh"
+    },
+    {
+      "id": 1129,
+      "key": "gnome_canal_water_end",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_water_end.glb",
+      "sha256": "feda2a80cc791ba74c26f56a3b7813e4ca2ce0dbce4c53fa4d0a8ad8e7a3cf14",
+      "triangles": 5,
+      "representation": "mesh"
+    },
+    {
+      "id": 1130,
+      "key": "gnome_canal_sluice_frame",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_sluice_frame.glb",
+      "sha256": "5a83eb892a76fbda61a34548cea605343c5b62c45ab3e3c21d836aaf654f8fe6",
+      "triangles": 108,
+      "representation": "mesh"
+    },
+    {
+      "id": 1131,
+      "key": "gnome_canal_sluice_leaf",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_canal_sluice_leaf.glb",
+      "sha256": "870fed6de92f65f63d05b3fe8a0ab79a12420904ca9d5ab52318e0a014e07626",
+      "triangles": 120,
+      "representation": "mesh"
+    },
+    {
+      "id": 1132,
+      "key": "gnome_bridge_foot_deck",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_foot_deck.glb",
+      "sha256": "8c3d598c4a7306f2f4396959f43bcbb8395cb12763ba1fb98308e327c974bbd3",
+      "triangles": 168,
+      "representation": "mesh"
+    },
+    {
+      "id": 1133,
+      "key": "gnome_bridge_foot_ramp",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_foot_ramp.glb",
+      "sha256": "64020f54c8a3bf4ed65806d3d5887b8b0b7d687658cdab97a6ff25076bfb6222",
+      "triangles": 68,
+      "representation": "mesh"
+    },
+    {
+      "id": 1134,
+      "key": "gnome_bridge_foot_railing",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_foot_railing.glb",
+      "sha256": "3af479130699983ebe7154dcff93b3de80169b5aac6712a0a429d5d32b108067",
+      "triangles": 240,
+      "representation": "mesh"
+    },
+    {
+      "id": 1135,
+      "key": "gnome_bridge_cart_deck",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_cart_deck.glb",
+      "sha256": "e9b84c4b1d1b9edca8a9e92c84ef17a2ad71d5deb6983baa440db5a59a7b780f",
+      "triangles": 480,
+      "representation": "mesh"
+    },
+    {
+      "id": 1136,
+      "key": "gnome_bridge_cart_ramp",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_cart_ramp.glb",
+      "sha256": "fd5d0309b04b5aa34c93f2eeeb078fbe27e94d79d83f2b8a0684a57299d88d5f",
+      "triangles": 68,
+      "representation": "mesh"
+    },
+    {
+      "id": 1137,
+      "key": "gnome_bridge_cart_railing",
+      "source": "../../rafdonia_districts_1_6/v001/gnometree/gnome_bridge_cart_railing.glb",
+      "sha256": "fbfa108243f6c95859dbfc8e06f2e66659c5e8a44de75fe0cf07df95eafc3176",
+      "triangles": 684,
+      "representation": "mesh"
+    },
+    {
+      "id": 1138,
+      "key": "kiarbis_estate_front",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_estate_front.glb",
+      "sha256": "853312265e32bd277f343a2b0050afb2ef32b035f41fcbf3b0598a1d45afc4e9",
+      "triangles": 2216,
+      "representation": "mesh"
+    },
+    {
+      "id": 1139,
+      "key": "kiarbis_garden_gate",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_garden_gate.glb",
+      "sha256": "094babab15c27c463ebde2694d915a7a1bda2977eb665ffd8fc1f65cbca94c7e",
+      "triangles": 300,
+      "representation": "mesh"
+    },
+    {
+      "id": 1140,
+      "key": "kiarbis_estate_gate_left",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_estate_gate_left.glb",
+      "sha256": "20e54b83fe1c6798aa2db96ad3a0d9834470c2a509c5e4252005da47bf70983b",
+      "triangles": 432,
+      "representation": "mesh"
+    },
+    {
+      "id": 1141,
+      "key": "kiarbis_estate_gate_right",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_estate_gate_right.glb",
+      "sha256": "5a145f333e409417245adf689d6ff47c6563d0b52264bb30ec105c8ea811cfcb",
+      "triangles": 432,
+      "representation": "mesh"
+    },
+    {
+      "id": 1142,
+      "key": "kiarbis_garden_balustrade",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_garden_balustrade.glb",
+      "sha256": "cd8b18c0894f64f021b3d25685ad2e46897ad6e8afb58325caa8d98172271b12",
+      "triangles": 632,
+      "representation": "mesh"
+    },
+    {
+      "id": 1143,
+      "key": "kiarbis_garden_path_straight",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_garden_path_straight.glb",
+      "sha256": "1104cac452a74b99382635f8b96ddafd84ab3496c839868bec1db3b577017fdb",
+      "triangles": 26,
+      "representation": "mesh"
+    },
+    {
+      "id": 1144,
+      "key": "kiarbis_garden_path_crossing",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_garden_path_crossing.glb",
+      "sha256": "0b6e87b8ce003f9c58de30a5f8da8af1466ecdd9e814c38d811d0df057b3a099",
+      "triangles": 78,
+      "representation": "mesh"
+    },
+    {
+      "id": 1145,
+      "key": "kiarbis_garden_terrace",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_garden_terrace.glb",
+      "sha256": "6f115d84a2d249e697b35f022a1b0b542d24f74bf498dcadcf18958873c50031",
+      "triangles": 74,
+      "representation": "mesh"
+    },
+    {
+      "id": 1146,
+      "key": "kiarbis_spring_basin",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_basin.glb",
+      "sha256": "33a45dad382105726a8330faa7ac3b3c5961abfe7325a3f5c0cffef047db8931",
+      "triangles": 356,
+      "representation": "mesh"
+    },
+    {
+      "id": 1147,
+      "key": "kiarbis_spring_stairs",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_stairs.glb",
+      "sha256": "26b92d338775108256dbdd954694e85d9d1a92e1c8bba3a3f9875940504042bd",
+      "triangles": 120,
+      "representation": "mesh"
+    },
+    {
+      "id": 1148,
+      "key": "kiarbis_spring_water",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_water.glb",
+      "sha256": "d2ad088c3ca79c6063a75bd7441354e579772a18026ed84436a79daee3100980",
+      "triangles": 140,
+      "representation": "mesh"
+    },
+    {
+      "id": 1149,
+      "key": "kiarbis_spring_steam",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_steam.glb",
+      "sha256": "55aae86b5b1b7baac7fdcb58657cb5eae121900bfff900411cd904b76a3a02e4",
+      "triangles": 6,
+      "representation": "mesh"
+    },
+    {
+      "id": 1150,
+      "key": "kiarbis_spring_screen",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_screen.glb",
+      "sha256": "a8b2a17952118b797acd445e0c68ac785b4675771f49409cb466c4112b20afe3",
+      "triangles": 264,
+      "representation": "mesh"
+    },
+    {
+      "id": 1151,
+      "key": "kiarbis_spring_pavilion",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_spring_pavilion.glb",
+      "sha256": "62de515de1c207fd2db3912f3397eb338107652400ef174252bf33358b13fb5c",
+      "triangles": 564,
+      "representation": "mesh"
+    },
+    {
+      "id": 1152,
+      "key": "kiarbis_arena_edge",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_edge.glb",
+      "sha256": "fc5e17f1fc2faae5a71c182e6809bfd532ad6e841a9f5314dcd9e7a570928be5",
+      "triangles": 50,
+      "representation": "mesh"
+    },
+    {
+      "id": 1153,
+      "key": "kiarbis_arena_fence",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_fence.glb",
+      "sha256": "01ae47f396c1e05a01c5e0cdcbb177eefb5c7ca6c116a5a927e71c2dcd007f51",
+      "triangles": 144,
+      "representation": "mesh"
+    },
+    {
+      "id": 1154,
+      "key": "kiarbis_arena_gate_frame",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_gate_frame.glb",
+      "sha256": "75219be9affd95c43754a2b5234246ff69a059416119e4f6f8ba14a486528033",
+      "triangles": 64,
+      "representation": "mesh"
+    },
+    {
+      "id": 1155,
+      "key": "kiarbis_arena_gate_leaf",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_gate_leaf.glb",
+      "sha256": "64a79bf205f08f87c9d09ef568c9302329f7c64ae341e14bfb20372d9c04b2bd",
+      "triangles": 108,
+      "representation": "mesh"
+    },
+    {
+      "id": 1156,
+      "key": "kiarbis_arena_stable",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_stable.glb",
+      "sha256": "cb5800b263a377c2c9f088acd4ef24b1f15f3f7f93324028a8dbb85c63995086",
+      "triangles": 1220,
+      "representation": "mesh"
+    },
+    {
+      "id": 1157,
+      "key": "kiarbis_arena_tack_rack",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_tack_rack.glb",
+      "sha256": "0eeff25a34f1780e4c36d2b0416c3b010dbf7498aa54f4ea6e089531ebe85868",
+      "triangles": 180,
+      "representation": "mesh"
+    },
+    {
+      "id": 1158,
+      "key": "kiarbis_arena_mounting_block",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_mounting_block.glb",
+      "sha256": "7bf7a88707cb927b31b0de0eedf2fb0a50b23199ad79a958871dcf4ebc0690c4",
+      "triangles": 24,
+      "representation": "mesh"
+    },
+    {
+      "id": 1159,
+      "key": "kiarbis_arena_jump",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_arena_jump.glb",
+      "sha256": "789c98d9f275f76379a9ca3c26dc3f750c4ce471a711f5d80cbb6e715e3bfc80",
+      "triangles": 304,
+      "representation": "mesh"
+    },
+    {
+      "id": 1160,
+      "key": "kiarbis_pond_bank_straight",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_bank_straight.glb",
+      "sha256": "d1d5922f3a198c897f1c389b2e16f8d4cb20c5f59f533a6d6f23132929ba7ce1",
+      "triangles": 472,
+      "representation": "mesh"
+    },
+    {
+      "id": 1161,
+      "key": "kiarbis_pond_bank_curve",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_bank_curve.glb",
+      "sha256": "84177450eae98853f829d926ab838fde7319c43e636c790d0854b4d71ce8b652",
+      "triangles": 440,
+      "representation": "mesh"
+    },
+    {
+      "id": 1162,
+      "key": "kiarbis_pond_water_shallows",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_water_shallows.glb",
+      "sha256": "f86f5f8f65a972bf179d775c3c53f7f8fa2040f1fbd98e8eb3d3e18616e46834",
+      "triangles": 2,
+      "representation": "mesh"
+    },
+    {
+      "id": 1163,
+      "key": "kiarbis_pond_water_center",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_water_center.glb",
+      "sha256": "36b65ecfce1f1a986cd12195fbaa0c9d87da074b18620138a4ef491a347e1f07",
+      "triangles": 2,
+      "representation": "mesh"
+    },
+    {
+      "id": 1164,
+      "key": "kiarbis_pond_pier",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_pier.glb",
+      "sha256": "34c0335b840adf5c529a428b7173aa19150c3d26652ff747fef8ed70434a1adb",
+      "triangles": 276,
+      "representation": "mesh"
+    },
+    {
+      "id": 1165,
+      "key": "kiarbis_pond_steps",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_steps.glb",
+      "sha256": "d88c899df3636410f5db3983f94418817d347411d49c281e64389ee5864cc7a3",
+      "triangles": 24,
+      "representation": "mesh"
+    },
+    {
+      "id": 1166,
+      "key": "kiarbis_fishing_rod",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_fishing_rod.glb",
+      "sha256": "2f82e88d8b28c956ff140e1fdfbd0408be1c60e74395a263e0b491d4f8338a75",
+      "triangles": 192,
+      "representation": "mesh"
+    },
+    {
+      "id": 1167,
+      "key": "kiarbis_fishing_basket",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_fishing_basket.glb",
+      "sha256": "815302c0fe7e31e9dd8f88cf8dd39bf24da1fa9144234465bfee6cd43d005ec8",
+      "triangles": 560,
+      "representation": "mesh"
+    },
+    {
+      "id": 1168,
+      "key": "kiarbis_fishing_trap",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_fishing_trap.glb",
+      "sha256": "a8e82d8368510c71cae925423015760f94794ab698427e584b8ff6dee11d868a",
+      "triangles": 1222,
+      "representation": "mesh"
+    },
+    {
+      "id": 1169,
+      "key": "kiarbis_pond_reeds",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_reeds.glb",
+      "sha256": "0fa491dda3e63779b19bac6719203c305f9daf84309db276254ef7a195d057c6",
+      "triangles": 740,
+      "representation": "mesh"
+    },
+    {
+      "id": 1170,
+      "key": "kiarbis_pond_aquatic_grass",
+      "source": "../../rafdonia_districts_1_6/v001/kiarbis/kiarbis_pond_aquatic_grass.glb",
+      "sha256": "a9300274a3aa693e4d3717ade718d9076a181382b7d698482b061e02d7784c0c",
+      "triangles": 300,
+      "representation": "mesh"
+    },
+    {
+      "id": 1171,
+      "key": "district_npc_carnon_guard_mantle",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_carnon_guard_mantle.glb",
+      "sha256": "5ffa3538564cd54b87da458233de5d703d9d9ec4cbcbe9cb134d7d9ad1722e21",
+      "triangles": 176,
+      "representation": "mesh"
+    },
+    {
+      "id": 1172,
+      "key": "district_npc_carnon_guard_badge",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_carnon_guard_badge.glb",
+      "sha256": "74f0e8298c2c7841a3c30d75cfe959c128f1ca996d3f56dafbd2d413ea45ddc6",
+      "triangles": 66,
+      "representation": "mesh"
+    },
+    {
+      "id": 1173,
+      "key": "district_npc_carnon_merchant",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_carnon_merchant.glb",
+      "sha256": "f2223c41461d5aafb6aa1065325ecbebaf8af3416ff106103f0a80df16863139",
+      "triangles": 772,
+      "representation": "mesh"
+    },
+    {
+      "id": 1174,
+      "key": "district_npc_farm_apron",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_farm_apron.glb",
+      "sha256": "398ccd4eb1dfe9791a8a7467be9004a67cdf5aed51d728ec9825f12956726ddc",
+      "triangles": 186,
+      "representation": "mesh"
+    },
+    {
+      "id": 1175,
+      "key": "district_npc_mill_apron",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_mill_apron.glb",
+      "sha256": "dd688f50bd912fdb8f3d4abcacc379d8237ddbeabfbdf1688fc7ac14111f9d7e",
+      "triangles": 222,
+      "representation": "mesh"
+    },
+    {
+      "id": 1176,
+      "key": "district_npc_herder_workwear",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_herder_workwear.glb",
+      "sha256": "20e300a4f0e6f8d04a6203e7d01dc3b229d8dc4869edcd18b56e535a8a43c5ce",
+      "triangles": 576,
+      "representation": "mesh"
+    },
+    {
+      "id": 1177,
+      "key": "district_npc_farm_gloves",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_farm_gloves.glb",
+      "sha256": "2af28d06006c29ed3fc55e226871ff38546efd34b3fe51de160d742d70e7c0c2",
+      "triangles": 248,
+      "representation": "mesh"
+    },
+    {
+      "id": 1178,
+      "key": "district_npc_farm_kerchief",
+      "source": "../../rafdonia_districts_1_6/v001/npc/district_npc_farm_kerchief.glb",
+      "sha256": "3c9e7e0f1caacb095a747e4fe45756eba45066549d4d460f4f58230709698a71",
+      "triangles": 108,
       "representation": "mesh"
     }
   ]
