@@ -588,6 +588,7 @@ void PrototypeWorld::EnterCrystalCave()
             { explorerProfiles.push_back(npc); break; }
     m_caveLoot.clear();
     ClearCaveGeometry();
+    m_npcPaused = false;
     m_worldHistory.BeginExpedition();
     m_caveAssaults.clear();
     m_caveStartedAt = m_gameMinutes;
@@ -3650,13 +3651,14 @@ void PrototypeWorld::DrawCaveHud()
     else if (secondFloor && watch)
         floorHint = L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt);
     m_renderer.Text(36, 60,
+                    m_npcPaused ? std::wstring(L"미궁 시뮬레이션 정지 · Shift+X로 재개") :
                     std::wstring(m_debugInvulnerable ? L"[무적] " : L"") +
                         L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
                         std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint +
                         (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
-                    {.7f, .77f, .81f, 1}, 13, headerTextWidth);
+                    m_npcPaused ? Color{1.f, .74f, .42f, 1} : Color{.7f, .77f, .81f, 1}, 13, headerTextWidth);
     const size_t nearbyLoot = NearestCaveLoot();
     const size_t nearbyCorpse = NearbyCaveCorpse(m_player);
     std::wstring lootHint;

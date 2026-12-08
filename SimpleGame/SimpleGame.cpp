@@ -361,7 +361,7 @@ void KeyDown(unsigned char key, int modifiers)
         world->ToggleLayoutRoads();
 
     if (lower == 'x')
-        world->ToggleNpcTime();
+        world->ToggleNpcTime((modifiers & GLFW_MOD_SHIFT) != 0);
 
     if (lower == 'f')
     {

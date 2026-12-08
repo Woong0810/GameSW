@@ -899,6 +899,17 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
               << " facilities=" << actual[3] << "/" << block.serviceExpected << " door-posts=" << doorPosts << " plaza-posts=" << plazaPosts << '\n';
 }
 
+void PrototypeWorld::ToggleNpcTime(bool shift)
+{
+    if (m_crystalCave && !shift)
+        return;
+
+    m_npcPaused = !m_npcPaused;
+    if (m_crystalCave)
+        m_systemMessages.Push(m_npcPaused ? L"[디버그] 미궁 시뮬레이션 정지 · Shift+X로 재개"
+            : L"[디버그] 미궁 시뮬레이션 재개", SystemMessageKind::Status);
+}
+
 void PrototypeWorld::ObserveNpcChat(bool requestTest)
 {
     if (!m_districtWorld || m_crystalCave)

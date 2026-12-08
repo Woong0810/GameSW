@@ -119,10 +119,7 @@ public:
     void ObserveNpcChat(bool requestTest);
     bool NpcObservationAvailable() const { return m_districtWorld && !m_crystalCave; }
 
-    void ToggleNpcTime()
-    {
-        m_npcPaused = !m_npcPaused;
-    }
+    void ToggleNpcTime(bool shift);
 
     void Zoom(int direction);
     void Rotate(int direction);

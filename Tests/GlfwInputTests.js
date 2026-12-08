@@ -92,6 +92,18 @@ assert.deepEqual(state.titleKeys,[tokens.GLFW_KEY_ENTER,tokens.GLFW_KEY_F11]);
 assert.equal(state.specials.length,3,'title input stays outside gameplay shortcuts');
 assert.match(body(app,'void KeyDown('),
  /SleepKey\(lower\)[\s\S]*?lower == ApplicationInput::DebugRemoveEssenceCommand\)\s*\{\s*world->DebugRemoveEssence\(\);\s*return;\s*\}[\s\S]*?EconomyKey/);
+assert.match(body(app,'void KeyDown('), /if \(lower == 'x'\)\s*world->ToggleNpcTime\(\(modifiers & GLFW_MOD_SHIFT\) != 0\);/);
+const toggleNpcTime=Function('m_crystalCave','shift','m_npcPaused',
+    body(read('SimpleGame/PrototypeNpcs.cpp'),'void PrototypeWorld::ToggleNpcTime(')
+        .replace('return;', 'return m_npcPaused;')
+        .replace(/if \(m_crystalCave\)\s*m_systemMessages\.Push\([\s\S]*?\);/,'') + 'return m_npcPaused;');
+assert.equal(toggleNpcTime(true,false,false),false,'plain X beside the loot key cannot freeze cave NPCs');
+assert.equal(toggleNpcTime(true,true,false),true,'Shift+X still allows intentional debug pauses');
+assert.equal(toggleNpcTime(true,true,true),false,'Shift+X resumes the cave NPC simulation');
+assert.equal(toggleNpcTime(false,false,false),true,'city observation keeps its existing X shortcut');
+const cave=read('SimpleGame/PrototypeCrystalCave.cpp');
+assert.match(body(cave,'void PrototypeWorld::EnterCrystalCave('), /ClearCaveGeometry\(\);\s*m_npcPaused = false;[\s\S]*?UpdateCaveExplorers\(0\);/);
+assert.match(body(cave,'void PrototypeWorld::DrawCaveHud('), /m_npcPaused \? std::wstring\(L"[^"\n]*Shift\+X[^"\n]*"\)/);
 const focus=body(app,'void Focus(');
 assert.ok(focus.includes('keys.fill(false)')&&focus.includes('world->PointerOutside()')&&focus.includes('lastTick='));
 const mouse=body(app,'void Mouse(');
