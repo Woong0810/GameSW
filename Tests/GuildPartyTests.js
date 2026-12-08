@@ -26,17 +26,16 @@ assert.match(entry, /shareThreats && active && monster\.hp > 0 && !reacting\)\s*
 assert.match(combat, /guildMember && partyThreat < m_caveMonsters.size\(\)\)\s*\{\s*prey = partyThreat;\s*target = m_caveMonsters\[prey\]\.position;/);
 assert.match(combat, /prey == partyThreat && prey < m_caveMonsters.size\(\)[\s\S]*?holdRange = .4f/);
 const findThreat = combat.match(/size_t PrototypeWorld::FindGuildPartyThreat\(\) const\s*\{([\s\S]*?)\n\}/)[1];
-const target = new Function('m_caveMonsters', 'm_caveProtection', 'HasCaveGuildParty', 'm_caveAiTime', 'm_player',
+const target = new Function('m_caveMonsters', 'HasCaveGuildParty', 'm_caveAiTime', 'm_player',
     findThreat.replaceAll('.size()', '.length').replace('const auto &monster', 'const monster')
         .replace('(std::numeric_limits<float>::max)()', 'Infinity')
         .replace(/\b(?:size_t|float)\b/g, 'let').replaceAll('const let', 'const'));
 const enemy = (x, threat, hp = 10, active = true) => ({position: {x, z: 0}, partyThreatUntil: threat, hp, active});
 const player = {x: 0, z: 0};
 const threats = [enemy(2, 15, 0), enemy(3, 15, 10, false), enemy(5, 10), enemy(22, 15), enemy(14, 15)];
-assert.equal(target(threats, 0, () => true, 10, player), 4, 'a living shared threat outside the old personal radius is selected');
-assert.equal(target(threats, 1, () => true, 10, player), threats.length, 'entry protection still applies');
-assert.equal(target(threats, 0, () => false, 10, player), threats.length, 'unbonded explorers do not inherit the alert');
-assert.equal(target(threats, 0, () => true, 15, player), threats.length, 'a lost threat expires');
+assert.equal(target(threats, () => true, 10, player), 4, 'a living shared threat outside the old personal radius is selected');
+assert.equal(target(threats, () => false, 10, player), threats.length, 'unbonded explorers do not inherit the alert');
+assert.equal(target(threats, () => true, 15, player), threats.length, 'a lost threat expires');
 
 const active = new Function('m_gameMinutes', 'm_guildBondUntil',
     header.match(/bool GuildBondActive\(\) const \{ ([^}]+) \}/)[1]);

@@ -36,9 +36,9 @@ void PrototypeWorld::BeginPlayerSleep()
         m_systemMessages.Push(L"[수면] 미궁에서 생존한 플레이어가 공격·피격 동작을 마친 뒤 잘 수 있습니다.", SystemMessageKind::Status);
         return;
     }
-    if (m_caveProtection > 0 || m_caveInvulnerability > 0)
+    if (m_caveInvulnerability > 0)
     {
-        m_systemMessages.Push(L"[수면] 진입 보호·피격 무적이 끝난 뒤 잠들 수 있습니다.", SystemMessageKind::Status);
+        m_systemMessages.Push(L"[수면] 피격 무적이 끝난 뒤 잠들 수 있습니다.", SystemMessageKind::Status);
         return;
     }
     if (SleepThreatAt(m_player))

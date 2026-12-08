@@ -103,7 +103,15 @@ assert.match(cave, /CreateCaveTraps\(\)[\s\S]*?Settings\(\).secondFloor\) return
 assert.match(cave, /AddCaveTrap\(size_t owner, size_t reuse\)[\s\S]*?m_caveTrapGrid.find[\s\S]*?dx \* dx \+ dz \* dz < spacing \* spacing[\s\S]*?return reuse;/);
 assert.match(read('SimpleGame/PrototypeCavePopulation.cpp'), /if \(old.sleepTrap < m_caveTraps.size\(\)\)[\s\S]*?AddCaveTrap\(index, old.sleepTrap\)/);
 assert.match(trapBody,/trap.owner < m_caveMonsters.size\(\) \? m_caveMonsters\[trap.owner\] : forestTrap/);
-assert.ok(cave.includes('moved <= 12.f') && cave.includes('m_caveProtection <= 0'));
+const trapStart=cave.match(/if \(!m_observing && m_cavePlayerHp > 0\)\s*UpdateCaveTraps\(([^,]+), m_player\)/)[1];
+const trapOrigin=Function('m_caveHasPlayerSample','moved','m_caveLastPlayer','m_player',
+    'return '+trapStart.replace('12.f','12'));
+const previous={x:2,z:3}, landing={x:20,z:3};
+assert.equal(trapOrigin(true,6,previous,landing),previous,'normal movement checks the full traveled segment');
+assert.equal(trapOrigin(true,18,previous,landing),landing,'teleport immediately checks the landing cell');
+assert.equal(trapOrigin(false,0,previous,landing),landing,'portal entry checks the landing cell without a previous sample');
+for (const file of ['PrototypeWorld.h','PrototypeCrystalCave.cpp','PrototypeExplorerCombat.cpp','PrototypeNightCompanion.cpp','PrototypePlayerHit.cpp'])
+    assert.doesNotMatch(read('SimpleGame/'+file),/m_caveProtection/);
 // The torch lifts black with bounded luminance and interpolates light in the triangle batch.
 const torchRadius=+read('SimpleGame/TownGoods.h').match(/TorchRadius = ([\d.]+)f/)[1];
 const gain=+scene.match(/lift\(projected\.color\.r, (\.[\d]+)f \* gain\)/)[1];

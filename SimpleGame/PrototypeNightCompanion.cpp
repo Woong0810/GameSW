@@ -384,7 +384,7 @@ void PrototypeWorld::BeginNightRest(bool playerFirst, bool agreed)
     if (m_night.playerTurns>=NightCompanion::SleepTurns) nextPlayer=false;
     if (m_night.npcTurns>=NightCompanion::SleepTurns) nextPlayer=true;
     if (!npc || npc->hp<=0 || npc->hostile || m_npcPaused || m_observing ||
-        m_night.expired || m_nightThreat || NightDanger() || m_caveProtection>0 ||
+        m_night.expired || m_nightThreat || NightDanger() ||
         m_caveInvulnerability>0 || m_playerHitTime>0 || m_playerAttackTime>0 || m_playerSleepBlend>.05f ||
         (nextPlayer ? !npc->stamina.CanMove(npc->stats.MaxStamina()) :
             !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
@@ -536,17 +536,17 @@ unsigned PrototypeWorld::NightDialogueOptions(const CaveExplorer &npc) const
         if (m_night.rest)
             return m_night.guildRest && !m_nightThreat ? ChoiceBit(1) : 0;
         if (m_night.identity || m_nightThreat || npc.sleepBlend>.05f || m_playerSleepBlend>.05f ||
-            m_caveProtection>0 || m_caveInvulnerability>0) return 0;
+            m_caveInvulnerability>0) return 0;
         return (npc.stamina.CanMove(npc.stats.MaxStamina()) ? ChoiceBit(2) : 0u) |
             (m_inventory.Stamina().CanMove(m_playerStats.MaxStamina()) ? ChoiceBit(3) : 0u);
     }
     if (!m_night.identity)
-        return m_gameMinutes>=npc.relation.rejectedUntil && m_caveProtection<=0 ? ChoiceBit(1) : 0;
+        return m_gameMinutes>=npc.relation.rejectedUntil ? ChoiceBit(1) : 0;
     if (npc.profile.identity!=m_night.identity) return 0;
     if (m_night.rest) return m_nightThreat ? 0 : ChoiceBit(1);
     if (m_nightThreat || npc.sleepBlend>.05f || m_playerSleepBlend>.05f) return 0;
     unsigned options=ChoiceBit(4);
-    if (m_nightDialogueStep==NightDialogueStep::ConfirmEnd || m_caveProtection>0 || m_caveInvulnerability>0)
+    if (m_nightDialogueStep==NightDialogueStep::ConfirmEnd || m_caveInvulnerability>0)
         return options;
     const bool resume=m_night.slept>0 || m_night.awaitingAgreement;
     if ((!resume || m_night.nextPlayer) && m_night.playerTurns<NightCompanion::SleepTurns &&
@@ -599,9 +599,9 @@ bool PrototypeWorld::NightCommand(int command)
             standing > 0 || m_worldHistory.Fame() >= WorldHistory::KnownFame ? 10 : 0;
         r.lastScore=NightCompanion::Acceptance(r.affection,r.trust,PersonalityBonus(npc->profile.personality) + reputation,
             npc->stamina.Ratio(npc->stats.MaxStamina()),r.malicious);
-        if (NightDanger() || m_caveProtection>0 || m_playerAttackTime>0 || m_playerHitTime>0 ||
+        if (NightDanger() || m_playerAttackTime>0 || m_playerHitTime>0 ||
             (!npc->stamina.CanMove(npc->stats.MaxStamina()) && !m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())))
-        { m_systemMessages.Push(L"[밤친구] 전투, 진입 보호 또는 탈진 상태에서는 계약할 수 없습니다."); return true; }
+        { m_systemMessages.Push(L"[밤친구] 전투 중이거나 탈진 상태에서는 계약할 수 없습니다."); return true; }
         if (!NightCompanion::Accepted(r.affection,r.trust,r.lastScore))
         { r.rejectedUntil=m_gameMinutes+120.; m_dialogueText=NightSpeech(npc->profile, NightLine::Refused);
           NightEventLog(L"밤친구 제안 거절",npc->profile.identity);
@@ -827,7 +827,7 @@ bool PrototypeWorld::TryCaveGuardianCover(const CaveMonster &monster,V protected
 
 void PrototypeWorld::HitNightPlayer(CaveExplorer &npc,bool ranged)
 {
-    if (m_debugInvulnerable || m_cavePlayerHp<=0 || m_caveProtection>0) return;
+    if (m_debugInvulnerable || m_cavePlayerHp<=0) return;
     const bool sleeping=m_inventory.Stamina().Sleeping();
     if (!sleeping && m_caveInvulnerability>0) return;
     const int before=m_cavePlayerHp;
@@ -900,7 +900,7 @@ void PrototypeWorld::SenseGuildPartyThreat(CaveMonster &monster, int &sightBudge
 size_t PrototypeWorld::FindGuildPartyThreat() const
 {
     size_t target = m_caveMonsters.size();
-    if (m_caveProtection > 0 || !HasCaveGuildParty())
+    if (!HasCaveGuildParty())
         return target;
     float best = (std::numeric_limits<float>::max)();
     for (size_t i = 0; i < m_caveMonsters.size(); ++i)
@@ -1004,7 +1004,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                 target = m_caveMonsters[prey].position;
                 npc.senseAfter = 0;
             }
-            else if (m_caveProtection<=0 && (m_nightThreat || (!m_night.rest && (nightPartner || guildMember))))
+            else if (m_nightThreat || (!m_night.rest && (nightPartner || guildMember)))
             {
                 npc.senseAfter-=dt;
                 if (npc.senseAfter<=0)

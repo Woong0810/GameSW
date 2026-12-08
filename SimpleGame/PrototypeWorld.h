@@ -448,7 +448,7 @@ private:
 
     int m_cavePlayerHp = 100;
     bool m_debugInvulnerable = false;
-    float m_caveProtection = 0, m_caveInvulnerability = 0;
+    float m_caveInvulnerability = 0;
     float m_cavePlayerDisabledUntil = 0;
     float m_cavePlayerSilencedUntil = 0;
     bool m_cavePlayerBreakOnDamage = false;

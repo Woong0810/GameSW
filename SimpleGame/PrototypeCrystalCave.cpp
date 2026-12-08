@@ -529,7 +529,6 @@ void PrototypeWorld::EnterCrystalCave()
     m_caveTestRegion = -1;
     m_cavePlayerHp = m_playerStats.MaxHp();
     m_caveAiTime = 0;
-    m_caveProtection = 5.f;
     m_caveInvulnerability = 0;
     CancelPlayerAttack();
     m_caveMonsters = std::move(population);
@@ -624,7 +623,7 @@ void PrototypeWorld::EnterCrystalCave()
     m_systemMessages.Push(m_debugInvulnerable ?
         L"1층 수정동굴에 진입했습니다. 무적 모드로 포만감이 고정됩니다. 지형은 고정이며 진입 위치만 달라집니다." :
         L"1층 수정동굴에 진입했습니다. 포만감 100으로 회복. 지형은 고정이며 진입 위치만 달라집니다.");
-    m_systemMessages.Push(L"[미궁] 7일이 지나면 폐쇄되며 생존자 전원이 자동 귀환합니다. 입장 후 5초 동안 몬스터 인식과 피해가 차단됩니다.");
+    m_systemMessages.Push(L"[미궁] 7일이 지나면 폐쇄되며 생존자 전원이 자동 귀환합니다.");
     if (bonded)
         m_systemMessages.Push(L"[결속] 파티원 " + std::to_wstring(partySpawns.size()) + L"명과 함께 입장했습니다.",
             SystemMessageKind::Status);
@@ -1571,7 +1570,7 @@ void PrototypeWorld::SelectCaveEscape(CaveMonster &monster, int &routeBudget)
 
 void PrototypeWorld::ThinkCaveMonster(CaveMonster &monster, float dt, int &routeBudget, int &sightBudget)
 {
-    if (m_caveProtection>0 || m_cavePlayerHp<=0 || m_observing) return;
+    if (m_cavePlayerHp<=0 || m_observing) return;
     const auto &effect = EssenceEffects(Essence::Kind::CorruptedGnome);
     const bool hiddenFromMonster = ArcherHiddenFrom(monster);
     const bool taunted = !hiddenFromMonster && monster.essenceTauntedUntil > m_essenceTime;
@@ -2560,7 +2559,6 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
 {
     const auto playerStats = m_playerStats.AttackCombat(m_playerAttackKind);
     m_cavePlayerHp = (std::min)(m_cavePlayerHp, playerStats.MaxHp());
-    m_caveProtection = (std::max)(0.f, m_caveProtection - dt);
     const auto visible = [&](V a, V b) { return CaveCombatSight(a, b); };
     if (m_playerAttackTo > m_playerAttackFrom && m_cavePlayerHp > 0)
     {
@@ -2652,7 +2650,7 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
             if (monster.hp <= 0)
                 continue;
         }
-        if (m_caveProtection > 0 || m_cavePlayerHp <= 0 || m_observing)
+        if (m_cavePlayerHp <= 0 || m_observing)
         {
             monster.attackPhase = 0;
             monster.memory = monster.awareness = 0;
@@ -2799,7 +2797,6 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
             WakePlayer(L"위치가 바뀌어 수면을 종료했습니다.");
             CancelPlayerAttack();
             ClearCaveHitFeedback();
-            m_caveProtection = (std::max)(m_caveProtection, 2.f);
             m_caveScents.clear(); // Debug teleport must not leave a scent across walls.
             m_inspectedEssence = 0;
             EndEssenceCamouflage();
@@ -2816,8 +2813,8 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         }
         m_caveNoiseRadius = !m_observing && moved > .001f && moved <= 12.f ?
             (moved / stepTime > 3.f * MovementSpeedScale ? 14.f : 7.f) : 0;
-        if (moved <= 12.f && !m_observing && m_cavePlayerHp > 0 && m_caveProtection <= 0)
-            UpdateCaveTraps(m_caveHasPlayerSample ? m_caveLastPlayer : m_player, m_player);
+        if (!m_observing && m_cavePlayerHp > 0)
+            UpdateCaveTraps(m_caveHasPlayerSample && moved <= 12.f ? m_caveLastPlayer : m_player, m_player);
         m_caveLastPlayer = m_player;
         m_caveHasPlayerSample = true;
         for (auto &scent : m_caveScents)
@@ -2835,14 +2832,14 @@ void PrototypeWorld::UpdateCaveMonsters(float dt)
         else if (!m_observing && !ArcherStealthActive() && !m_caveScents.empty())
             m_caveScents.back().age = 0; // A stationary player continues to leave scent here.
     }
-    if (m_caveProtection > 0 || m_cavePlayerHp <= 0)
+    if (m_cavePlayerHp <= 0)
     {
         m_caveScents.clear();
         m_caveNoiseRadius = 0;
     }
     if (stepTime > 0)
         UpdateCaveCombat(stepTime);
-    const bool shareThreats = stepTime > 0 && !m_npcPaused && !m_observing && m_caveProtection <= 0 &&
+    const bool shareThreats = stepTime > 0 && !m_npcPaused && !m_observing &&
         m_cavePlayerHp > 0 && HasCaveGuildParty();
     for (size_t begin = 0; begin < m_caveMonsters.size();)
     {
@@ -3250,7 +3247,6 @@ void PrototypeWorld::CycleCaveTestRegion()
         return;
     }
     m_caveTestRegion = region;
-    m_caveProtection = 2.f;
     CancelPlayerAttack();
     ClearCaveHitFeedback();
     m_inventoryOpen = false;
@@ -3694,8 +3690,7 @@ void PrototypeWorld::DrawCaveHud()
                         L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
                         [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
-                        std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint +
-                        (m_caveProtection > 0 ? L" · 입장 보호 중" : L""),
+                        std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint,
                     m_npcPaused ? Color{1.f, .74f, .42f, 1} : Color{.7f, .77f, .81f, 1}, 13, headerTextWidth);
     const size_t nearbyLoot = NearestCaveLoot();
     const size_t nearbyCorpse = NearbyCaveCorpse(m_player);

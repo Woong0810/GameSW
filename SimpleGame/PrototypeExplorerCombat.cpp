@@ -84,7 +84,7 @@ void PrototypeWorld::UpdateExplorerTalent(CaveExplorer &npc, float dt)
         npc.essenceTrapTime-=dt;
         if (npc.hostile)
         {
-            if (m_caveProtection<=0 && !m_debugInvulnerable && GroundGap(m_player,npc.essenceTrap)<=Essence::TrapRadius)
+            if (!m_debugInvulnerable && GroundGap(m_player,npc.essenceTrap)<=Essence::TrapRadius)
             {
                 npc.essenceTrapTime=0;
                 m_inventory.InflictAilment(PlayerAilments::Kind::ParalyticPoison,{},0);
@@ -131,7 +131,7 @@ void PrototypeWorld::UpdateExplorerTalent(CaveExplorer &npc, float dt)
         HitMonsterByExplorer(npc,*prey,CombatStats::PhysicalDamage(MonsterStatus::AlliedGhoul,prey->stats));
         return;
     }
-    if (huntPlayer && summon.strikeAfter<=0 && m_caveProtection<=0 && m_caveInvulnerability<=0 &&
+    if (huntPlayer && summon.strikeAfter<=0 && m_caveInvulnerability<=0 &&
         GroundGap(summon.position,m_player)<=1.55f && CaveCombatSight(summon.position,m_player))
     {
         CaveMonster swing;
