@@ -436,6 +436,13 @@ void PrototypeWorld::InteractNpc()
         if (hostile) m_dialogueRole += L" · 관계: 적대";
         if (m_districtWorld && found->occupation == NpcOccupation::GuildClerk)
             OpenGuildParty(*found);
+        if (m_districtWorld && found->occupation == NpcOccupation::Investigator)
+        {
+            m_guildInvestigationDialogue = true;
+            const auto &cases = m_worldHistory.GuildCases();
+            m_guildCase = cases.empty() ? 0 : cases.size()-1;
+            ShowGuildCase();
+        }
         if (found->shop != ShopKind::None)
             m_dialogueRole += std::wstring(L" · ") + ShopName(found->shop);
         m_townService = found->occupation == NpcOccupation::Merchant ? TownService::Shop
@@ -471,6 +478,7 @@ void PrototypeWorld::CloseNpcDialogue()
     m_dialogueNpc = 0;
     m_guildPartyDialogue = false;
     m_guildRankDialogue = false;
+    m_guildInvestigationDialogue = false;
     m_nightDialogueStep=NightDialogueStep::Choices;
     m_dialoguePage = 0;
     m_dialogueRole.clear();
@@ -483,6 +491,60 @@ void PrototypeWorld::CloseNpcDialogue()
     m_serviceSelling = false;
     m_townMealTime = 0;
     m_serviceResult.clear();
+}
+
+void PrototypeWorld::ShowGuildCase()
+{
+    const auto &cases = m_worldHistory.GuildCases();
+    if (cases.empty())
+    {
+        m_dialogueText = L"접수된 미궁 습격 사건이 없습니다.";
+        return;
+    }
+    const auto &entry = cases[m_guildCase];
+    const auto eyewitnesses = entry.witnesses.size() - (entry.victimSurvived ? 1u : 0u);
+    const wchar_t *finding = entry.finding == WorldHistory::GuildFinding::Corroborated ? L"진술 일치 · 선제 공격 확인" :
+        entry.finding == WorldHistory::GuildFinding::Insufficient ? L"진술 부족 · 판단 보류" : L"접수 · 조사 대기";
+    m_dialogueText = L"사건 기록 " + std::to_wstring(m_guildCase+1) + L" / " + std::to_wstring(cases.size()) +
+        L" · 피해자 " + entry.victim + L" · " + finding +
+        L"\n피해자 진술 " + (entry.victimSurvived ? L"있음" : L"없음") +
+        L" · 귀환한 직접 목격자 " + std::to_wstring(eyewitnesses) + L"명";
+    const size_t firstWitness = entry.victimSurvived ? 1 : 0;
+    std::wstring names;
+    for (size_t i = firstWitness; i < entry.witnesses.size() && i < firstWitness+2; ++i)
+    {
+        const auto witness = m_caveExplorerMemory.find(entry.witnesses[i]);
+        if (witness == m_caveExplorerMemory.end()) continue;
+        if (!names.empty()) names += L", ";
+        names += witness->second.profile.name;
+    }
+    if (!names.empty()) m_dialogueText += L"\n직접 목격자 · " + names;
+}
+
+bool PrototypeWorld::GuildInvestigationKey(unsigned char key)
+{
+    if (!m_guildInvestigationDialogue) return false;
+    if (key == 27)
+    {
+        CloseNpcDialogue();
+        return true;
+    }
+    if (key != 'f' && key != '1' && key != '2') return false;
+    UpdateNpcInteraction();
+    if (!m_guildInvestigationDialogue) return true;
+    const auto &cases = m_worldHistory.GuildCases();
+    if (key == '1' && m_guildCase > 0) --m_guildCase;
+    if (key == '2' && m_guildCase+1 < cases.size()) ++m_guildCase;
+    if (key == 'f' && m_worldHistory.ReviewGuildCase(m_guildCase))
+    {
+        if (cases[m_guildCase].finding == WorldHistory::GuildFinding::Corroborated)
+            m_systemMessages.Push(L"[길드 조사] 직접 진술이 일치해 선제 공격을 확인했습니다. 악명 +" +
+                std::to_wstring(WorldHistory::GuildAssaultInfamy),SystemMessageKind::Status);
+        else
+            m_systemMessages.Push(L"[길드 조사] 뒷받침할 직접 진술이 부족해 판단을 보류했습니다.",SystemMessageKind::Status);
+    }
+    ShowGuildCase();
+    return true;
 }
 
 void PrototypeWorld::AdjustPlayerSpeed(int direction)
@@ -515,6 +577,16 @@ void PrototypeWorld::DrawInteractionHud()
                         {.95f,.93f,.86f,1},16*u,w-2*inset);
         if (m_crystalCave) DrawNightDialogue(u,y);
         else if (m_guildPartyDialogue) DrawGuildPartyDialogue(u,y);
+        else if (m_guildInvestigationDialogue)
+        {
+            const auto &cases = m_worldHistory.GuildCases();
+            std::wstring controls;
+            if (!cases.empty() && cases[m_guildCase].finding == WorldHistory::GuildFinding::Pending)
+                controls += L"F 진술 대조 · ";
+            if (m_guildCase > 0) controls += L"1 이전 사건 · ";
+            if (m_guildCase+1 < cases.size()) controls += L"2 다음 사건 · ";
+            m_renderer.Text(inset,y+125*u,controls+L"Esc 닫기",{.7f,.8f,.8f,1},13*u,w-2*inset);
+        }
         else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 닫기" : L"F 인물 정보 · Esc 닫기",
                              {.7f,.8f,.8f,1},13*u,w-2*inset);
     }
@@ -554,6 +626,7 @@ void PrototypeWorld::DrawInteractionHud()
                                : npc != m_npcs.end() && npc->occupation == NpcOccupation::Blacksmith ? L"F 장비 수리"
                                : npc != m_npcs.end() && npc->occupation == NpcOccupation::Innkeeper ? L"F 숙박"
                                : npc != m_npcs.end() && npc->occupation == NpcOccupation::Cook ? L"F 식사 주문"
+                               : m_districtWorld && npc != m_npcs.end() && npc->occupation == NpcOccupation::Investigator ? L"F 사건 기록"
                                : m_districtWorld && npc != m_npcs.end() && npc->occupation == NpcOccupation::GuildClerk ? L"F 파티 결성·결속"
                                : L"F 말 걸기";
         m_renderer.Text(screen.x - 45 * u, screen.y, prompt, {1, .85f, .4f, 1}, 17 * u, 260 * u);

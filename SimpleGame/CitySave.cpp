@@ -15,7 +15,7 @@ namespace CitySave
 namespace
 {
 constexpr char Signature[] = "DUNGEON-STONE-CITY";
-constexpr unsigned Version = 1;
+constexpr unsigned Version = 2;
 constexpr std::uintmax_t FileLimit = 4 * 1024 * 1024;
 constexpr size_t StoneLimit = 65536, ExplorerLimit = 4096;
 constexpr double MaxCityMinutes = 52560000.; // Keeps calendar conversions inside their integer domain.
@@ -241,9 +241,17 @@ struct Codec
             for (const auto id : event.sources) out << ' ' << id;
             out << '\n';
         }
+        out << history.m_guildCases.size() << '\n';
+        for (const auto &entry : history.m_guildCases)
+        {
+            out << entry.report << ' ' << std::quoted(Utf8(entry.victim)) << ' ' << entry.victimSurvived << ' '
+                << static_cast<int>(entry.finding) << ' ' << entry.witnesses.size();
+            for (const auto id : entry.witnesses) out << ' ' << id;
+            out << '\n';
+        }
     }
 
-    static bool ReadHistory(std::istream &in, WorldHistory &history)
+    static bool ReadHistory(std::istream &in, WorldHistory &history, unsigned version)
     {
         size_t count = 0;
         if (!(in >> history.m_fame >> history.m_infamy >> history.m_kills >> history.m_misdeeds >>
@@ -289,6 +297,28 @@ struct Codec
             previous = event.id;
             history.m_events.push_back(std::move(event));
         }
+        if (version == 1) return true;
+        if (!(in >> count) || count > WorldHistory::GuildCaseLimit) return false;
+        previous = 0;
+        for (size_t i = 0; i < count; ++i)
+        {
+            WorldHistory::GuildCase entry{};
+            size_t witnesses = 0;
+            int finding = 0;
+            if (!(in >> entry.report) || entry.report <= previous || entry.report > history.m_sequence ||
+                !ReadText(in,entry.victim,80) || entry.victim.empty() || !(in >> entry.victimSurvived >> finding >> witnesses) ||
+                !witnesses || witnesses > WorldHistory::TestimonyLimit || finding < 0 ||
+                finding > static_cast<int>(WorldHistory::GuildFinding::Corroborated)) return false;
+            entry.finding = static_cast<WorldHistory::GuildFinding>(finding);
+            if (entry.finding != WorldHistory::GuildFinding::Pending &&
+                (entry.finding == WorldHistory::GuildFinding::Corroborated) != (witnesses >= 2)) return false;
+            std::unordered_set<std::uint64_t> unique;
+            entry.witnesses.resize(witnesses);
+            for (auto &id : entry.witnesses)
+                if (!(in >> id) || !id || !unique.insert(id).second) return false;
+            previous = entry.report;
+            history.m_guildCases.push_back(std::move(entry));
+        }
         return true;
     }
 
@@ -317,7 +347,7 @@ struct Codec
         std::string signature;
         unsigned version = 0;
         int fee = 0;
-        if (!(in >> signature >> version) || signature != Signature || version != Version ||
+        if (!(in >> signature >> version) || signature != Signature || (version != 1 && version != Version) ||
             !(in >> state.gameMinutes >> state.monitorSeconds >> state.experience >> state.rank >>
                 state.reachedSecondFloor >> state.survivedSecondFloor >> state.lastPublishedNews >>
                 state.exchange.noviceExemption >> fee >> state.exchange.discountBasisPoints) ||
@@ -339,7 +369,7 @@ struct Codec
             state.essences[slot] = static_cast<Essence::Kind>(kind);
         }
         size_t count = 0;
-        if (!ReadInventory(in, state.inventory) || !ReadStats(in, state.stats) || !ReadHistory(in, state.history) ||
+        if (!ReadInventory(in, state.inventory) || !ReadStats(in, state.stats) || !ReadHistory(in, state.history, version) ||
             state.lastPublishedNews > state.history.m_sequence || !(in >> count) || count > ExplorerLimit)
             return false;
         state.explorers.resize(count);

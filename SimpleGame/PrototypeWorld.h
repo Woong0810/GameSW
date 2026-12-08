@@ -651,6 +651,10 @@ private:
     float m_guildCastGlow = 0;
     bool m_guildPartyDialogue = false;
     bool m_guildRankDialogue = false;
+    bool m_guildInvestigationDialogue = false;
+    size_t m_guildCase = 0;
+    bool GuildInvestigationKey(unsigned char key);
+    void ShowGuildCase();
     int m_explorerRank = 9;
     bool m_reachedSecondFloor = false, m_survivedSecondFloor = false;
     bool GuildPromotionEligible() const;
@@ -878,7 +882,7 @@ private:
     void ShowEssenceEffect(Essence::Kind kind, V position, float radius, EssenceFx shape = EssenceFx::Ring, bool impact = false);
     void BuildEssenceCues();
     void BuildEssenceCues(Essence::Kind kind);
-    bool UseFieldEssenceSkill(Essence::Kind kind, V forward);
+    bool UseFieldEssenceSkill(Essence::Kind kind, V forward, std::wstring &result);
     bool CaveCombatSight(V from, V to) const;
     bool ArcherStealthActive() const;
     float EssenceSightScale(bool playerTarget) const;

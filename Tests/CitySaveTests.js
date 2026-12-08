@@ -32,7 +32,10 @@ assert.match(restore, /state.returnees[\s\S]*?m_sceneTransition = SceneTransitio
 const write = slice(codec, 'bool Slot::Write(', 'bool Slot::Invalidate(');
 assert.match(write, /temporary \+= L"\.tmp";[\s\S]*?Codec::Write\(out, state\);[\s\S]*?Codec::Read\(in, validated\)[\s\S]*?FlushFileBuffers\(file\)[\s\S]*?MoveFileExW\(temporary.c_str\(\), m_file.c_str\(\), MOVEFILE_REPLACE_EXISTING \| MOVEFILE_WRITE_THROUGH\)/);
 assert.match(codec, /CreateFileW\(lockPath.c_str\(\), GENERIC_READ \| GENERIC_WRITE, 0,/);
-assert.match(codec, /signature != Signature \|\| version != Version/);
+assert.match(codec, /signature != Signature \|\| \(version != 1 && version != Version\)/);
+assert.match(codec, /if \(version == 1\) return true;\s*if \(!\(in >> count\) \|\| count > WorldHistory::GuildCaseLimit\)/);
+assert.match(codec, /out << history.m_guildCases.size\(\)[\s\S]*?static_cast<int>\(entry.finding\)[\s\S]*?for \(const auto id : entry.witnesses\)/);
+assert.match(codec, /entry.report <= previous[\s\S]*?!unique.insert\(id\).second[\s\S]*?m_guildCases.push_back\(std::move\(entry\)\)/);
 assert.match(codec, /size\(m_file, error\);\s*if \(error \|\| !length \|\| length > FileLimit\) return/);
 assert.match(codec, /slot >= capacity \|\| seen\[static_cast<size_t>\(kind\)\]/);
 assert.match(codec, /stats.IsEquipped\(instance\) \|\| !stats.EquipInstance\(slot, instance\)/);

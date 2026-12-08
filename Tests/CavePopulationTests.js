@@ -124,6 +124,26 @@ assert.match(npcHit, /if \(player && !npc\.hostile\) RecordCaveAssault\(npc\)/);
 const report=body(read('SimpleGame/PrototypeCavePopulation.cpp'),'size_t PrototypeWorld::ReportCaveAssaults(');
 assert.match(report, /returned\(assault\.victim\)[\s\S]*?sources.push_back\(survivor->identity\)[\s\S]*?assault\.eyewitnesses[\s\S]*?sources.push_back\(witness->identity\)[\s\S]*?if \(reporter && m_worldHistory\.ReportLabyrinthAssault\(std::move\(sources\)/);
 assert.match(cave, /m_inactiveCaveFloor->explorers[\s\S]*?ReportCaveAssaults\(\)/);
+const history=read('SimpleGame/WorldHistory.h');
+const review=Function('m_guildCases','ApplyRumorReputation','m_misdeeds','index','GuildFinding','GuildAssaultInfamy',
+    body(history,'bool ReviewGuildCase(').replace('auto &entry','const entry').replaceAll('.size()', '.length')
+        .replaceAll('GuildFinding::','GuildFinding.').replace('++m_misdeeds;', '++m_misdeeds.value;'));
+const findings={Pending:0,Insufficient:1,Corroborated:2};
+const cases=[{finding:0,witnesses:[1]},{finding:0,witnesses:[1,2]}];
+const misdeeds={value:0};
+let infamy=0;
+const investigate=index=>review(cases,(_,points)=>{infamy+=points;},misdeeds,index,findings,4);
+assert.equal(investigate(2),false);
+assert.equal(investigate(0),true);
+assert.equal(cases[0].finding,findings.Insufficient);
+assert.deepEqual([misdeeds.value,infamy],[0,0]);
+assert.equal(investigate(1),true);
+assert.equal(cases[1].finding,findings.Corroborated);
+assert.equal(investigate(1),false);
+assert.deepEqual([misdeeds.value,infamy],[1,4]);
+assert.doesNotMatch(body(history,'bool ReportLabyrinthAssault('),/\+\+m_misdeeds|ApplyRumorReputation/);
+assert.match(interaction,/NpcOccupation::Investigator\)\s*\{\s*m_guildInvestigationDialogue = true;[\s\S]*?ShowGuildCase\(\);/);
+assert.match(body(dialogue,'bool PrototypeWorld::GuildInvestigationKey('),/UpdateNpcInteraction\(\)[\s\S]*?m_worldHistory.ReviewGuildCase\(m_guildCase\)/);
 assert.match(create, /npc\.relation = saved->second\.relation;\s*npc\.profile\.greetings = saved->second\.profile\.greetings;/);
 assert.match(create, /existing\.identity == profile\.identity[\s\S]*?existing\.profile\.identity == profile\.identity/);
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human)'));

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <utility>
 
 namespace
 {
@@ -279,6 +280,7 @@ void PrototypeWorld::UseEssenceSkill(size_t slot)
     }
     UpdatePlayerAim();
     const V forward{std::sin(m_facing), 0, std::cos(m_facing)};
+    std::wstring result;
     switch (kind)
     {
     case Kind::Goblin:
@@ -293,14 +295,12 @@ void PrototypeWorld::UseEssenceSkill(size_t slot)
         m_essenceTrap = position;
         effect.readyAt = m_essenceTime + Essence::TrapCooldown;
         ShowEssenceEffect(kind,position,1.15f);
-        m_systemMessages.Push(L"[정수·액티브] 마비독 덫 설치.", SystemMessageKind::Status);
         break;
     }
     case Kind::Gnome:
         m_essenceCamouflaged = true;
         m_camouflageStarted = m_essenceTime;
         ShowEssenceEffect(kind,m_player,Essence::CamouflageRadius,EssenceFx::Wave);
-        m_systemMessages.Push(L"[정수·액티브] 일체화 발동 · 움직이거나 공격하면 해제됩니다.", SystemMessageKind::Status);
         break;
     case Kind::Ghoul:
     {
@@ -333,8 +333,7 @@ void PrototypeWorld::UseEssenceSkill(size_t slot)
         DamageCaveMonster(*target, damage, contact);
         const bool bled = ApplyEssenceBleed(*target);
         ShowEssenceEffect(kind,target->position,1.45f,EssenceFx::Slash,true);
-        m_systemMessages.Push(std::wstring(L"[정수·액티브] 할퀴기 적중") +
-            (target->hp == 0 ? L" · 처치." : bled ? L" · 출혈 4초." : L" · 기존 출혈 유지."), SystemMessageKind::Status);
+        result = target->hp == 0 ? L"적중 · 처치" : bled ? L"적중 · 출혈 4초" : L"적중 · 기존 출혈 유지";
         effect.readyAt = m_essenceTime + Essence::ClawCooldown;
         break;
     }
@@ -355,15 +354,18 @@ void PrototypeWorld::UseEssenceSkill(size_t slot)
         m_essenceDashKind = kind;
         effect.readyAt = m_essenceTime + Essence::DashCooldown;
         ShowEssenceEffect(kind,m_player,2.5f,EssenceFx::Slash);
-        m_systemMessages.Push(L"[정수·액티브] 돌진 발동.", SystemMessageKind::Status);
         break;
     default:
-        if (!UseFieldEssenceSkill(kind, forward))
+        if (!UseFieldEssenceSkill(kind, forward, result))
             return;
         break;
     }
     if (!m_debugInvulnerable)
         m_spentSoul += static_cast<float>(soulCost);
+    const auto &skill = Essence::For(kind);
+    std::wstring message = std::wstring(L"[정수·액티브] ") + skill.active + L" · " + skill.activeDescription;
+    if (!result.empty()) message += L" · " + result;
+    m_systemMessages.Push(std::move(message),SystemMessageKind::Status);
 }
 
 void PrototypeWorld::AdvanceEssence(float dt)

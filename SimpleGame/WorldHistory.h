@@ -18,8 +18,19 @@ public:
     static constexpr unsigned FameThreshold = 20, KillMilestone = 20;
     static constexpr unsigned KnownFame = 8, KnownInfamy = 12;
     static constexpr size_t EventLimit = 128, EntityLimit = 64, IncidentLimit = 4096;
+    static constexpr size_t GuildCaseLimit = 128, TestimonyLimit = 128;
+    static constexpr unsigned GuildAssaultInfamy = 4;
     enum class ExpeditionStatus { Away, Missing, Returned, Destroyed };
     enum class Misdeed { Theft, CivilianAssault };
+    enum class GuildFinding { Pending, Insufficient, Corroborated };
+    struct GuildCase
+    {
+        std::uint64_t report;
+        std::wstring victim;
+        bool victimSurvived;
+        std::vector<std::uint64_t> witnesses; // The surviving victim, if any, is first.
+        GuildFinding finding = GuildFinding::Pending;
+    };
     struct Event
     {
         std::uint64_t id = 0;
@@ -50,6 +61,7 @@ public:
     unsigned Misdeeds() const { return m_misdeeds; }
     unsigned ReportedKills() const { return m_reportedKills; }
     const std::deque<Event> &Events() const { return m_events; }
+    const std::deque<GuildCase> &GuildCases() const { return m_guildCases; }
 
     void ApplyRumorReputation(unsigned fame, unsigned infamy)
     {
@@ -97,12 +109,31 @@ public:
     bool ReportLabyrinthAssault(std::vector<std::uint64_t> sources, const std::wstring &victim,
                                 const std::wstring &reporterName, bool victimSurvived, double now)
     {
-        if (sources.empty() || !sources.front() || !ValidName(victim) || !ValidName(reporterName) || !ValidTime(now)) return false;
-        ++m_misdeeds;
+        if (sources.empty() || sources.size() > TestimonyLimit || !ValidName(victim) ||
+            !ValidName(reporterName) || !ValidTime(now)) return false;
+        std::unordered_set<std::uint64_t> unique;
+        for (const auto source : sources)
+            if (!source || !unique.insert(source).second) return false;
         Emit(now, "player_misdeed", victimSurvived ? "labyrinth_victim" : "labyrinth_witness", victimSurvived
             ? victim + L"이 미궁에서 바바리안에게 먼저 공격당했다고 말했대."
             : reporterName + L"이 미궁에서 바바리안이 " + victim + L"에게 먼저 덤비는 걸 봤대.", true,
-            std::move(sources));
+            sources);
+        m_guildCases.push_back({m_sequence,victim,victimSurvived,std::move(sources)});
+        if (m_guildCases.size() > GuildCaseLimit) m_guildCases.pop_front();
+        return true;
+    }
+
+    bool ReviewGuildCase(size_t index)
+    {
+        if (index >= m_guildCases.size()) return false;
+        auto &entry = m_guildCases[index];
+        if (entry.finding != GuildFinding::Pending) return false;
+        entry.finding = entry.witnesses.size() >= 2 ? GuildFinding::Corroborated : GuildFinding::Insufficient;
+        if (entry.finding == GuildFinding::Corroborated)
+        {
+            ++m_misdeeds;
+            ApplyRumorReputation(0,GuildAssaultInfamy);
+        }
         return true;
     }
 
@@ -188,4 +219,5 @@ private:
     std::vector<Expedition> m_expeditions;
     std::vector<Faction> m_factions;
     std::deque<Event> m_events;
+    std::deque<GuildCase> m_guildCases;
 };

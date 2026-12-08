@@ -405,7 +405,7 @@ PrototypeWorld::CaveMonster *PrototypeWorld::FindEssenceMonster(V origin, V forw
     return closest;
 }
 
-bool PrototypeWorld::UseFieldEssenceSkill(Kind kind, V forward)
+bool PrototypeWorld::UseFieldEssenceSkill(Kind kind, V forward, std::wstring &result)
 {
     auto &effect = EssenceEffects(kind);
     float cooldown = 20.f;
@@ -551,7 +551,7 @@ bool PrototypeWorld::UseFieldEssenceSkill(Kind kind, V forward)
         if (duration <= 0)
         {
             effect.readyAt = m_essenceTime + cooldown;
-            m_systemMessages.Push(L"[정수] 대상이 진압에 저항했습니다.");
+            result = L"대상이 진압에 저항함";
             return true;
         }
         if (explorer)
@@ -689,16 +689,13 @@ bool PrototypeWorld::UseFieldEssenceSkill(Kind kind, V forward)
         cueRadius = Essence::SandGustRange;
         cueShape = EssenceFx::Sand;
         cueImpact = affected > 0;
-        m_systemMessages.Push(L"[정수·액티브] 모래바람 · 밀쳐낸 적 " + std::to_wstring(affected) + L"명.",
-                              SystemMessageKind::Status);
+        result = L"밀쳐낸 적 " + std::to_wstring(affected) + L"명";
         break;
     }
     default: return false;
     }
     effect.readyAt = m_essenceTime + cooldown;
     ShowEssenceEffect(kind,cuePosition,cueRadius,cueShape,cueImpact);
-    if (kind != Kind::Sandman)
-        m_systemMessages.Push(std::wstring(L"[정수·액티브] ") + Essence::For(kind).active + L" 발동.", SystemMessageKind::Status);
     return true;
 }
 

@@ -72,6 +72,7 @@ void PrototypeWorld::UpdateEconomy(float dt)
 
 bool PrototypeWorld::EconomyKey(unsigned char key)
 {
+    if (GuildInvestigationKey(key)) return true;
     if (GuildPartyKey(key)) return true;
     if (NightDialogueKey(key)) return true;
     if (m_townMealTime > 0) return true;

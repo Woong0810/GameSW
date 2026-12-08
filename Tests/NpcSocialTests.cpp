@@ -129,7 +129,7 @@ int main()
     assert(!assault.ReportLabyrinthAssault({}, victim.name, L"목격자", false, 1));
     assert(assault.ReportLabyrinthAssault({victim.identity,witness.identity},victim.name,victim.name,true,1));
     assert(assault.Fame() == 0 && assault.Infamy() == 0 && assault.Events().back().witness == victim.identity);
-    assert(assault.Misdeeds() == 1 && assault.Events().back().origin == "labyrinth_victim");
+    assert(assault.Misdeeds() == 0 && assault.Events().back().origin == "labyrinth_victim");
     assert(testimony.Publish(assault.Events().back(), 1));
     testimony.Seed(listener, 1);
     assert(!listener.rumors[0].rumor);
@@ -148,6 +148,11 @@ int main()
     assert(assault.Infamy() == 3); // A second retelling to the same person does not score.
     assert(assault.ReportLabyrinthAssault({witness.identity},L"사망한 탐험가",witness.name,false,4));
     assert(assault.Events().back().origin == "labyrinth_witness");
+    assert(assault.ReviewGuildCase(1) && assault.Misdeeds() == 0);
+    assert(assault.GuildCases()[1].finding == WorldHistory::GuildFinding::Insufficient);
+    assert(assault.ReviewGuildCase(0) && assault.Misdeeds() == 1);
+    assert(assault.GuildCases()[0].finding == WorldHistory::GuildFinding::Corroborated);
+    assert(!assault.ReviewGuildCase(0) && assault.Infamy() == 3 + WorldHistory::GuildAssaultInfamy);
     assert(listener.rumors[0].hops == 1);
     NpcState beyond;
     beyond.identity = 200;

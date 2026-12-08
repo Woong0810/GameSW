@@ -35,7 +35,7 @@ assert.equal(value('SoulRecoverySeconds'), 15);
 assert.match(rules, /int SoulCost\(Kind kind\)[\s\S]*?Kind::Deathfiend \|\| kind == Kind::Megalith\)\s*return 4;\s*return For\(kind\)\.grade == 8 \? 3 : 2;/);
 assert.match(activation, /kind == Kind::Gnome && m_essenceCamouflaged[\s\S]*?EndEssenceCamouflage\(\);\s*return;[\s\S]*?m_essenceTime < effect\.readyAt\)\s*return;[\s\S]*?CurrentSoul\(\) < static_cast<float>\(soulCost\)[\s\S]*?return;\s*\}\s*UpdatePlayerAim\(\)/,
     'releasing camouflage and blocked casts exit before spending');
-assert.match(activation, /if \(!UseFieldEssenceSkill\(kind, forward\)\)\s*return;[\s\S]*?if \(!m_debugInvulnerable\)\s*m_spentSoul \+= static_cast<float>\(soulCost\);/);
+assert.match(activation, /if \(!UseFieldEssenceSkill\(kind, forward, result\)\)\s*return;[\s\S]*?if \(!m_debugInvulnerable\)\s*m_spentSoul \+= static_cast<float>\(soulCost\);/);
 assert.equal((essence.match(/m_spentSoul \+=/g) || []).length, 1, 'only active skill activation spends soul');
 assert.match(essence, /if \(m_spentSoul > 0.f && !m_debugInvulnerable\)\s*m_spentSoul = \(std::max\)\(0.f, m_spentSoul - dt \/ Essence::SoulRecoverySeconds\)/);
 assert.match(cave, /BeginExpedition\(\);[\s\S]*?m_spentSoul = 0;/);
@@ -63,8 +63,8 @@ assert.match(essence, /monster\.essencePoison <= 0\)\s*\{\s*monster\.essencePois
 assert.match(essence, /monster\.essenceBleedTicks == 0\)[\s\S]*?monster\.essenceBleedTicks = Essence::BleedTicks/);
 assert.match(essence, /--monster\.essenceBleedTicks;\s*--monster\.hp;[\s\S]*?FinishCaveMonsterDeath\(monster, true\)/);
 assert.match(activation, /stats\.weaponPower = 0;[\s\S]*?DamageCaveMonster\(\*target, damage, contact\);\s*const bool bled = ApplyEssenceBleed\(\*target\)/);
-for (const effect of ['마비독 덫 설치', '일체화 발동', '할퀴기 적중', '돌진 발동'])
-    assert.ok(activation.includes('[정수·액티브] ' + effect), effect);
+assert.match(activation,/const auto &skill = Essence::For\(kind\);[\s\S]*?skill.active \+ L" · " \+ skill.activeDescription;[\s\S]*?m_systemMessages.Push\(std::move\(message\)/);
+assert.equal((activation.match(/\[정수·액티브\]/g)||[]).length,1,'one use message for every successful active skill');
 assert.match(essence, /if \(ApplyEssencePoison\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(essence, /Essence::RollPercent\(seed\) < Essence::BleedChance && ApplyEssenceBleed\(monster\)\)\s*m_systemMessages\.Push/);
 assert.match(cave, /!inView && !audible && \(archerStealth \|\| camouflagedWhileStill\)[\s\S]*?CaveInVision\(monster, m_player, true, true\) : CaveInVision\(monster, m_player\)[\s\S]*?if \(wouldSee\)[\s\S]*?도둑걸음 · 몬스터의 시각 탐지를 피했습니다[\s\S]*?\[정수·패시브\] 위장/);
@@ -117,7 +117,7 @@ const fieldActivation = field.slice(field.indexOf('bool PrototypeWorld::UseField
     field.indexOf('void PrototypeWorld::', field.indexOf('bool PrototypeWorld::UseFieldEssenceSkill')));
 assert.doesNotMatch(fieldActivation, /return;/, 'every field cast reports whether soul should be spent');
 assert.match(fieldActivation, /받아치기에는 검이 필요합니다."\);\s*return false;/);
-assert.match(fieldActivation, /대상이 진압에 저항했습니다."\);\s*return true;/);
+assert.match(fieldActivation, /result = L"대상이 진압에 저항함";\s*return true;/);
 assert.match(fieldActivation, /ShowEssenceEffect\(kind,cuePosition,cueRadius,cueShape,cueImpact\);[\s\S]*?return true;\s*\}/);
 assert.match(rules, /SandGustRange = 6.f, SandGustPush = 2.f/);
 assert.match(field, /case Kind::Sandman:[\s\S]*?inGust\(monster.position\)[\s\S]*?PushCaveSandTarget\(monster.position,m_player,1.25f\)[\s\S]*?npc.hostile && npc.hp > 0 && inGust\(npc.position\)[\s\S]*?EssenceFx::Sand/);

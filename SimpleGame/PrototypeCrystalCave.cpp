@@ -3349,7 +3349,8 @@ void PrototypeWorld::ReturnFromCrystalCave()
     if (m_inventory.FieldToolActive(TownGoods::Id::PocketWatch))
         m_systemMessages.Push(L"[귀환] 도시 시각 " + TownHospitality::DateTime(minutes));
     if (assaultReports)
-        m_systemMessages.Push(L"[소문] 미궁에서 있었던 선제공격을 증언할 탐험가가 돌아왔습니다.", SystemMessageKind::Status);
+        m_systemMessages.Push(L"[길드 조사] 미궁 선제 공격 신고 " + std::to_wstring(assaultReports) +
+            L"건 접수 · 길드 조사관에게 사건을 확인할 수 있습니다.", SystemMessageKind::Status);
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
     m_returnCheckpointReady = true;
 }
