@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+namespace CitySave { struct Codec; }
 
 // Authoritative results, not a random story generator. No fabricated baseline news.
 // Lives for one running game, independently of streamed actors and scene rebuilds.
@@ -164,6 +165,7 @@ public:
     }
 
 private:
+    friend struct CitySave::Codec;
     static bool ValidTime(double now) { return std::isfinite(now) && now >= 0; }
     static bool ValidName(const std::wstring &name) { return !name.empty() && name.size() <= 80; }
     static bool ValidStatus(ExpeditionStatus s)

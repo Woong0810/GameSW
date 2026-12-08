@@ -118,7 +118,7 @@ assert.match(hospitalityKeys,/if \(key == 'f'\)\s*ConfirmTownService\(\)/,
     'F confirms hospitality and essence removal, so shops and repair cannot repeat an icon purchase');
 assert.ok(economy.includes('Layout::Bag().Contains(x, y)') && economy.includes('Layout::Details().Contains(x, y)'));
 assert.ok(input.includes('UpdatePointer(x,y);'));
-assert.ok(input.includes('world->Pointer(ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth),'));
+assert.match(input, /const int px = ApplicationInput::PixelCoordinate\(x,framebufferWidth,windowWidth\);[\s\S]*?if \(world\) world->Pointer\(px,py\);/);
 assert.ok(hud.includes('cell.Contains(layout.LocalX(m_pointerX), layout.LocalY(m_pointerY))'));
 const modal = scene.slice(scene.indexOf('if (m_inventoryOpen || m_townService != TownService::None)'),scene.indexOf('// A small locator'));
 assert.ok(modal.indexOf('DrawInventoryStatus();') < modal.indexOf('DrawTownService();'));

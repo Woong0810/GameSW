@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+namespace CitySave { struct Codec; }
 
 // Prototype balance, NOT verified novel penalties/rates. See PLAYER_SATIETY.md.
 // Own this state with the inventory so scene/chunk snapshots preserve it.
@@ -65,6 +66,7 @@ public:
     }
 
 private:
+    friend struct CitySave::Codec;
     double m_satiety = Maximum, m_emptyMinutes = 0;
 };
 }

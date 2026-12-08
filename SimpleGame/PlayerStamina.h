@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+namespace CitySave { struct Codec; }
 
 // User rules: labyrinth only, long expeditions, no movement below 10%.
 // Costs/recovery are prototype balance, not novel formulas. See PLAYER_STAMINA.md.
@@ -90,6 +91,7 @@ public:
     }
 
 private:
+    friend struct CitySave::Codec;
     double m_missing = 0, m_sleptMinutes = 0;
     bool m_sleeping = false;
 };

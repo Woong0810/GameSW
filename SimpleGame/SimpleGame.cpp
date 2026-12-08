@@ -15,18 +15,26 @@ but WITHOUT ANY WARRANTY.
 #include <iostream>
 #include <iomanip>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <fstream>
 #include <thread>
+#include <utility>
 #include "Dependencies/glew.h"
 #include "ApplicationInput.h"
 #include "PrototypeRenderer.h"
 #include "PrototypeWorld.h"
+#include "TitleScreen.h"
 
 namespace
 {
 std::unique_ptr<PrototypeRenderer> renderer;
 std::unique_ptr<PrototypeWorld> world;
+std::unique_ptr<CitySave::Slot> citySave;
+std::optional<CitySave::State> checkpoint;
+std::shared_ptr<MonitorExport> playMonitor;
+TitleScreen titleScreen;
+bool runInvalidationFailed = false, nightCompanionTests = false;
 GLFWwindow *window = nullptr;
 std::array<bool, GLFW_KEY_LAST + 1> keys = {};
 bool focused = true, cursorInside = true;
@@ -44,17 +52,81 @@ void Tick(float dt);
 
 void UpdatePointer(double x, double y)
 {
-    if (!world) return;
     if (!focused || !cursorInside || framebufferWidth<=0 || framebufferHeight<=0)
-    { world->PointerOutside(); return; }
-    world->Pointer(ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth),
-                   ApplicationInput::PixelCoordinate(y,framebufferHeight,windowHeight));
+    {
+        if (world) world->PointerOutside();
+        else titleScreen.PointerOutside();
+        return;
+    }
+    const int px = ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth);
+    const int py = ApplicationInput::PixelCoordinate(y,framebufferHeight,windowHeight);
+    if (world) world->Pointer(px,py);
+    else titleScreen.Pointer(px,py);
+}
+
+void ShowTitle()
+{
+    checkpoint.reset();
+    std::wstring message;
+    const bool playable = citySave && citySave->Available() && !runInvalidationFailed;
+    if (runInvalidationFailed)
+        message = L"종료된 플레이의 저장 기록을 정리하지 못했습니다. 저장 폴더를 확인하세요.";
+    else if (!playable)
+        message = L"저장 슬롯을 열 수 없습니다. 다른 게임 창이나 저장 폴더를 확인하세요.";
+    else
+    {
+        checkpoint = citySave->Load();
+        if (!checkpoint && citySave->Present())
+            message = L"저장 기록을 읽을 수 없습니다. 새 게임을 시작할 수 있습니다.";
+    }
+    titleScreen.Show(TitleScreen::Mode::Title, playable, checkpoint.has_value(), std::move(message));
+}
+
+void StartPlay(const CitySave::State *saved)
+{
+    if (!playMonitor) playMonitor = std::make_shared<MonitorExport>();
+    world = std::make_unique<PrototypeWorld>(*renderer, playMonitor, saved);
+    world->EnableNightCompanionTests(nightCompanionTests);
+    checkpoint.reset();
+    keys.fill(false);
+    lastTick = std::chrono::steady_clock::now();
+}
+
+void ApplyTitleAction(TitleScreen::Action action)
+{
+    using Action = TitleScreen::Action;
+    switch (action)
+    {
+    case Action::Continue:
+        if (checkpoint) StartPlay(&*checkpoint);
+        break;
+    case Action::NewGame:
+        if (citySave->Present())
+            titleScreen.Show(TitleScreen::Mode::ConfirmNew, true, checkpoint.has_value());
+        else
+            StartPlay(nullptr);
+        break;
+    case Action::ConfirmNew:
+        if (citySave->Invalidate())
+            StartPlay(nullptr);
+        else
+            titleScreen.Show(TitleScreen::Mode::ConfirmNew, true, checkpoint.has_value(),
+                L"기존 저장 기록을 지우지 못했습니다. 저장 폴더를 확인하세요.");
+        break;
+    case Action::ReturnToTitle:
+        ShowTitle();
+        break;
+    case Action::None:
+        break;
+    }
 }
 
 void Release()
 {
     // Destroy GPU owners before destroying the window/current GL context.
     world.reset();
+    playMonitor.reset();
+    citySave.reset();
     renderer.reset();
 }
 
@@ -77,20 +149,19 @@ void ErrorCallback(int code, const char *description)
 
 void Display()
 {
-    if (!world)
-        return;
-
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     const double interval = std::chrono::duration<double>(start - lastTick).count();
     lastTick = start;
     Tick((std::min)(.05f, static_cast<float>(interval)));
     const auto updated = Clock::now();
-    world->Render();
+    if (world) world->Render();
+    else titleScreen.Draw(*renderer);
     const auto rendered = Clock::now();
     const auto swapping = Clock::now();
     glfwSwapBuffers(window);
     const auto done = Clock::now();
+    if (!world) return;
     const size_t draws = renderer->DrawCallCount();
     minDrawCalls = sampleFrames ? (std::min)(minDrawCalls, draws) : draws;
     maxDrawCalls = (std::max)(maxDrawCalls, draws);
@@ -162,9 +233,16 @@ void Tick(float dt)
         world->Update(dt, horizontal, vertical, running);
         if (world->ExpeditionFailed())
         {
-            world = world->RestartAfterExpedition();
+            runInvalidationFailed = !citySave->Invalidate();
+            checkpoint.reset();
+            world.reset();
             keys.fill(false);
+            titleScreen.Show(TitleScreen::Mode::GameOver, false, false, runInvalidationFailed ?
+                L"종료된 플레이의 저장 기록을 정리하지 못했습니다." : L"");
+            return;
         }
+        if (const auto saved = world->TakeReturnCheckpoint())
+            world->ReportReturnSave(citySave->Write(*saved));
     }
 }
 
@@ -186,6 +264,7 @@ void Focus(GLFWwindow *, int value)
     focused=value==GLFW_TRUE;
     keys.fill(false); scrollRemainder=0;
     if (world) world->PointerOutside();
+    else titleScreen.PointerOutside();
     lastTick=std::chrono::steady_clock::now();
     sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=sampleNpcMs=maxNpcMs=eventMs=0;
     sampleFrames=0; sampleDrawCalls=minDrawCalls=maxDrawCalls=0;
@@ -363,6 +442,11 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
     if (action==GLFW_RELEASE) { keys[key]=false; return; }
     if (!focused || action!=GLFW_PRESS || keys[key]) return;
     keys[key]=true;
+    if (!world)
+    {
+        ApplyTitleAction(titleScreen.Key(key));
+        return;
+    }
     if (key>=GLFW_KEY_F1 && key<=GLFW_KEY_F12) SpecialKey(key,modifiers);
     else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);
 }
@@ -379,10 +463,16 @@ void Wheel(GLFWwindow *, double, double offset)
 
 void Mouse(GLFWwindow *, int button, int action, int modifiers)
 {
-    if (!world || !focused) return;
+    if (!focused) return;
 
     double x=0,y=0; glfwGetCursorPos(window,&x,&y);
     UpdatePointer(x,y);
+    if (!world)
+    {
+        if (button == GLFW_MOUSE_BUTTON_LEFT)
+            ApplyTitleAction(titleScreen.Click(action == GLFW_PRESS,framebufferWidth,framebufferHeight));
+        return;
+    }
     if (button == GLFW_MOUSE_BUTTON_LEFT)
         world->PointerButton(action == GLFW_PRESS);
     if (action != GLFW_PRESS || world->InSceneTransition())
@@ -406,13 +496,16 @@ void Motion(GLFWwindow *, double x, double y)
 void Entry(GLFWwindow *, int value)
 {
     cursorInside=value==GLFW_TRUE;
-    if (!cursorInside && world) world->PointerOutside();
+    if (!cursorInside)
+    {
+        if (world) world->PointerOutside();
+        else titleScreen.PointerOutside();
+    }
 }
 }
 
 int main(int argc, char **argv)
 {
-    bool nightCompanionTests = false;
     for (int i=1;i<argc;)
         if (std::string(argv[i])=="--night-companion-test")
         {
@@ -497,8 +590,8 @@ int main(int argc, char **argv)
         std::cout << "[PLAYER TEST] GL error=" << error << " capture=" << captureName << '\n';
         return error == GL_NO_ERROR && capture ? 0 : 3;
     }
-    world = std::make_unique<PrototypeWorld>(*renderer);
-    world->EnableNightCompanionTests(nightCompanionTests);
+    citySave = std::make_unique<CitySave::Slot>();
+    ShowTitle();
     glfwSetFramebufferSizeCallback(window,FramebufferSize);
     glfwSetWindowSizeCallback(window,WindowSize);
     glfwSetWindowFocusCallback(window,Focus);
@@ -518,7 +611,7 @@ int main(int argc, char **argv)
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
-        << "Labyrinth: T inspect/absorb essence | SPACE essence skill | Shift+Delete clear absorbed essence (debug)\n"
+        << "Labyrinth: T inspect/absorb essence | 1-3 essence skills | Shift+Delete clear absorbed essence (debug)\n"
         << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
         << "Shift+F12 toggle player invulnerability (debug)\n"
         << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"

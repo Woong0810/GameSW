@@ -4,6 +4,7 @@
 #include "TownHospitality.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace
 {
@@ -15,7 +16,8 @@ constexpr Color WarmWindow = {.95f, .65f, .30f, 1};
 constexpr Color Paving = {.43f, .44f, .41f, 1}, Water = {.13f, .28f, .32f, 1};
 }
 
-PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor)
+PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor,
+                               const CitySave::State *checkpoint)
     : m_monitorExport(monitor ? monitor : std::make_shared<MonitorExport>()), m_renderer(renderer)
 {
     auto &post = m_renderer.Post();
@@ -31,16 +33,98 @@ PrototypeWorld::PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<Moni
     post.enabled = false;
     post.exposure = 1.1f;
     post.environmentStrength = .95f;
-    SelectDistrictWorld(TempleReviewStart ? 5 : 7);
+    if (checkpoint)
+        RestoreReturnCheckpoint(*checkpoint);
+    else
+        SelectDistrictWorld(TempleReviewStart ? 5 : 7);
 }
 
-std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAfterExpedition() const
+std::optional<CitySave::State> PrototypeWorld::TakeReturnCheckpoint()
 {
-    auto fresh = std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport);
-    fresh->EnableNightCompanionTests(m_nightTestMode);
-    fresh->m_systemMessages.Push(L"[게임 오버] 미궁에서 사망했습니다. 차원광장에서 새 게임을 시작합니다.",
-                                 SystemMessageKind::Loss);
-    return fresh;
+    if (!std::exchange(m_returnCheckpointReady, false) || !m_districtWorld || m_crystalCave)
+        return {};
+    CitySave::State state;
+    state.gameMinutes = m_gameMinutes;
+    state.monitorSeconds = m_monitorClock;
+    state.inventory = m_inventory;
+    state.stats = m_playerStats;
+    state.exchange = m_exchangePolicy;
+    state.history = m_worldHistory;
+    state.lastPublishedNews = m_newsLastEvent;
+    state.experience = m_playerExperience;
+    state.rank = m_explorerRank;
+    state.reachedSecondFloor = m_reachedSecondFloor;
+    state.survivedSecondFloor = m_survivedSecondFloor;
+    state.firstKills = m_firstMonsterKills;
+    for (size_t slot = 0; slot < m_absorbedEssences.size(); ++slot)
+        if (const auto *essence = m_absorbedEssences[slot]) state.essences[slot] = essence->kind;
+    state.explorers.reserve(m_caveExplorerMemory.size());
+    for (const auto &saved : m_caveExplorerMemory)
+    {
+        const auto &npc = saved.second;
+        CitySave::ExplorerMemory entry;
+        entry.profile = npc.profile;
+        entry.profile.position = {npc.position.x, npc.position.y, npc.position.z};
+        entry.relation = npc.relation;
+        entry.deceased = npc.hp <= 0;
+        entry.secondFloor = npc.floor == CaveFloor::SecondFloor;
+        for (const auto &item : npc.pack.gear)
+            entry.gear.push_back({0, item.id, item.durability});
+        entry.goods = npc.pack.goods;
+        entry.stones = npc.pack.magicStones;
+        state.explorers.push_back(std::move(entry));
+    }
+    for (const auto &profile : m_caveReturnees)
+        state.returnees.push_back(profile.identity);
+    return state;
+}
+
+void PrototypeWorld::RestoreReturnCheckpoint(const CitySave::State &state)
+{
+    m_playerExperience = state.experience;
+    m_explorerRank = state.rank;
+    m_reachedSecondFloor = state.reachedSecondFloor;
+    m_survivedSecondFloor = state.survivedSecondFloor;
+    m_firstMonsterKills = state.firstKills;
+    m_worldHistory = state.history;
+    m_newsLastEvent = state.lastPublishedNews;
+    m_monitorClock = state.monitorSeconds;
+    for (size_t slot = 0; slot < state.essences.size(); ++slot)
+        if (state.essences[slot]) m_absorbedEssences[slot] = &Essence::For(*state.essences[slot]);
+    for (const auto &entry : state.explorers)
+    {
+        auto &npc = m_caveExplorerMemory[entry.profile.identity];
+        npc.profile = entry.profile;
+        npc.position = {entry.profile.position.x, entry.profile.position.y, entry.profile.position.z};
+        npc.hp = entry.deceased ? 0 : 1; // Living explorers receive current role stats when they next enter.
+        npc.floor = entry.secondFloor ? CaveFloor::SecondFloor : CaveFloor::CrystalCave;
+        npc.relation = entry.relation;
+        for (const auto &item : entry.gear)
+            npc.pack.gear.push_back({item.id, item.durability});
+        npc.pack.goods = entry.goods;
+        npc.pack.magicStones = entry.stones;
+    }
+    for (const auto id : state.returnees)
+        m_caveReturnees.push_back(m_caveExplorerMemory.at(id).profile);
+    // Reuse the plaza positions reserved during a normal return, without starting another fade.
+    m_sceneTransition = SceneTransition::CaveReturn;
+    SelectDistrictWorld(7);
+    m_sceneTransition = SceneTransition::None;
+    m_inventory = state.inventory;
+    m_playerStats = state.stats;
+    ApplyPlayerLevelStats();
+    ApplyEssenceStats();
+    m_exchangePolicy = state.exchange;
+    m_gameMinutes = state.gameMinutes;
+    m_systemMessages.Clear();
+    m_systemMessages.Push(L"[이어하기] " + TownHospitality::DateTime(m_gameMinutes) + L" 귀환 기록을 불러왔습니다.");
+}
+
+void PrototypeWorld::ReportReturnSave(bool saved)
+{
+    m_systemMessages.Push(saved ? L"[저장] 도시 귀환 기록을 자동 저장했습니다."
+                                : L"[저장] 귀환 기록을 저장하지 못했습니다. 저장 폴더를 확인하세요.",
+        saved ? SystemMessageKind::Gain : SystemMessageKind::Loss);
 }
 
 std::uint32_t PrototypeWorld::Hash(int value)

@@ -3336,6 +3336,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
     if (assaultReports)
         m_systemMessages.Push(L"[소문] 미궁에서 있었던 선제공격을 증언할 탐험가가 돌아왔습니다.", SystemMessageKind::Status);
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
+    m_returnCheckpointReady = true;
 }
 
 int PrototypeWorld::NearbyCavePortal() const

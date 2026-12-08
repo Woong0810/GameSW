@@ -442,10 +442,9 @@ for (const fps of [20, 30, 60, 144]) {
 }
 assert.match(read('SimpleGame/PrototypeScene.cpp'),
     /if \(InSceneTransition\(\)\)\s*\{\s*DrawSceneTransition\(\);\s*m_renderer\.Flush\(false\);\s*return;/);
-assert.ok(body(world, 'std::unique_ptr<PrototypeWorld> PrototypeWorld::RestartAfterExpedition(')
-    .includes('std::make_unique<PrototypeWorld>(m_renderer, m_monitorExport)'));
 const app = read('SimpleGame/SimpleGame.cpp').replace(/\r\n/g, '\n');
-assert.ok(body(app, 'void Tick(float dt)\n').includes('world = world->RestartAfterExpedition()'));
+assert.match(body(app, 'void Tick(float dt)\n'),
+    /if \(world->ExpeditionFailed\(\)\)[\s\S]*?citySave->Invalidate\(\)[\s\S]*?world\.reset\(\)[\s\S]*?TitleScreen::Mode::GameOver[\s\S]*?return;/);
 assert.ok(body(economy, 'bool PrototypeWorld::EconomyClick(').includes('if (ClockButtonClick(x, y)) return true;'));
 const hud = read('SimpleGame/PrototypeHud.cpp');
 assert.match(body(hud, 'void PrototypeWorld::DrawHud('), /DrawCaveHud\(\);\s*DrawClockButton\(\)/);

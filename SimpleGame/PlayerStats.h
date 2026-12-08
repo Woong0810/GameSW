@@ -12,6 +12,8 @@
 #include <cstdint>
 #include <limits>
 
+namespace CitySave { struct Codec; }
+
 // Prototype rules, not a complete canonical stat table. See PLAYER_STATS_AND_INVENTORY.md.
 namespace PlayerStatus
 {
@@ -473,6 +475,7 @@ public:
     }
 
 private:
+    friend struct CitySave::Codec;
     EquipmentInstance *FindMutableEquipment(std::uint64_t instance)
     {
         const auto found = std::find_if(m_ownedEquipment.begin(), m_ownedEquipment.end(),

@@ -55,11 +55,13 @@ assert.deepEqual([-.5,-.5].map(v=>scroll(remainder,v)),[0,-1]);
 assert.equal(scroll(remainder,1000),8);assert.equal(remainder.remainder,0);
 assert.equal(scroll(remainder,NaN),0);
 let keyBody=body(app,'void KeyCallback(').replace(/keys\[/g,'state.keys[').replace(/!focused/g,'!state.focused')
+ .replace('if (!world)', 'if (state.onTitle)')
+ .replace('ApplyTitleAction(titleScreen.Key(key));', 'state.titleKeys.push(key);')
  .replace('SpecialKey(key,modifiers);','state.specials.push([key,modifiers]);')
  .replace('else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);',
  'else { const c=commandOf(key,modifiers);if(c)state.commands.push([c,modifiers]); }');
 const callback=Function(...names,'commandOf','state','key','action','modifiers',keyBody);
-const state={keys:[],focused:true,commands:[],specials:[]};
+const state={keys:[],focused:true,commands:[],specials:[],onTitle:false,titleKeys:[]};
 const send=(key,action,mods=0)=>callback(...values,command,state,key,action,mods);
 send(tokens.GLFW_KEY_W,tokens.GLFW_PRESS);send(tokens.GLFW_KEY_W,tokens.GLFW_REPEAT);
 assert.equal(state.commands.length,1);assert.equal(state.keys[tokens.GLFW_KEY_W],true);
@@ -82,6 +84,12 @@ send(tokens.GLFW_KEY_DELETE,tokens.GLFW_RELEASE);
 assert.deepEqual(state.commands.splice(1),[[tokens.DebugRemoveEssenceCommand,tokens.GLFW_MOD_SHIFT]]);
 state.focused=false;send(tokens.GLFW_KEY_A,tokens.GLFW_PRESS);assert.equal(state.keys[tokens.GLFW_KEY_A],undefined);
 send(-1,tokens.GLFW_PRESS);send(9999,tokens.GLFW_PRESS);assert.equal(state.commands.length,1);
+state.focused=true;state.onTitle=true;
+send(tokens.GLFW_KEY_ENTER,tokens.GLFW_PRESS);
+send(tokens.GLFW_KEY_ENTER,tokens.GLFW_REPEAT);
+send(tokens.GLFW_KEY_F11,tokens.GLFW_RELEASE);send(tokens.GLFW_KEY_F11,tokens.GLFW_PRESS);
+assert.deepEqual(state.titleKeys,[tokens.GLFW_KEY_ENTER,tokens.GLFW_KEY_F11]);
+assert.equal(state.specials.length,3,'title input stays outside gameplay shortcuts');
 assert.match(body(app,'void KeyDown('),
  /SleepKey\(lower\)[\s\S]*?lower == ApplicationInput::DebugRemoveEssenceCommand\)\s*\{\s*world->DebugRemoveEssence\(\);\s*return;\s*\}[\s\S]*?EconomyKey/);
 const focus=body(app,'void Focus(');

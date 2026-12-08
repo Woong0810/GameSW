@@ -192,6 +192,8 @@
     <ClInclude Include="LabyrinthExpedition.h" />
     <ClInclude Include="MonsterJudgment.h" />
     <ClInclude Include="PlayerInventory.h" />
+    <ClInclude Include="CitySave.h" />
+    <ClInclude Include="TitleScreen.h" />
     <ClInclude Include="PlayerStats.h" />
     <ClInclude Include="PlayerProgression.h" />
     <ClInclude Include="CombatStats.h" />
@@ -243,6 +245,8 @@
     <ClCompile Include="PrototypeGuildParty.cpp" />
     <ClCompile Include="PrototypeTransport.cpp" />
     <ClCompile Include="PlayerInventory.cpp" />
+    <ClCompile Include="CitySave.cpp" />
+    <ClCompile Include="TitleScreen.cpp" />
     <ClCompile Include="SystemMessageLog.cpp" />
     <ClCompile Include="PrototypeEconomy.cpp" />
     <ClCompile Include="PrototypeInventoryHud.cpp" />
@@ -341,6 +345,7 @@
       <PrototypeLabyrinthAudio Include="$(ProjectDir)..\Assets\Modeling\labyrinth_lowpoly\v001\audio\banshee_wail.wav" />
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
       <PrototypeUiRuntime Include="$(ProjectDir)Assets\UI\runtime\*.png;$(ProjectDir)Assets\UI\runtime\manifest.json" />
+      <PrototypeTitleUi Include="$(ProjectDir)..\Assets\UI\item_icons\title_screen\v001\**\*.png" />
       <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
       <PrototypeMonitorWeb Include="$(ProjectDir)..\Tools\NpcMonitor\dist\index.html;$(ProjectDir)..\Tools\NpcMonitor\dist\app.js;$(ProjectDir)..\Tools\NpcMonitor\dist\style.css" />
     </ItemGroup>
@@ -352,6 +357,10 @@
     <Copy SourceFiles="@(PrototypeUi)" DestinationFolder="$(OutDir)Assets\UI" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\UI\runtime" />
     <Copy SourceFiles="@(PrototypeUiRuntime)" DestinationFolder="$(OutDir)Assets\UI\runtime" SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\UI\title_screen\v001;$(OutDir)Assets\UI\title_screen\v001\controls;$(OutDir)Assets\UI\title_screen\v001\panels" />
+    <Copy SourceFiles="@(PrototypeTitleUi)"
+          DestinationFiles="@(PrototypeTitleUi -> '$(OutDir)Assets\UI\title_screen\v001\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />
     <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Equipment" />

@@ -26,6 +26,7 @@
 #include "LabyrinthExpedition.h"
 #include "Essence.h"
 #include "MonsterJudgment.h"
+#include "CitySave.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -39,10 +40,12 @@
 class PrototypeWorld
 {
 public:
-    explicit PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor = {});
+    explicit PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor = {},
+                            const CitySave::State *checkpoint = nullptr);
     void EnableNightCompanionTests(bool enabled) { m_nightTestMode=enabled; }
     bool ExpeditionFailed() const { return m_crystalCave && m_cavePlayerHp <= 0; }
-    std::unique_ptr<PrototypeWorld> RestartAfterExpedition() const;
+    std::optional<CitySave::State> TakeReturnCheckpoint();
+    void ReportReturnSave(bool saved);
     void Update(float dt, float horizontal, float vertical, bool fast);
     void Render();
     bool InSceneTransition() const { return m_sceneTransition != SceneTransition::None; }
@@ -957,6 +960,8 @@ private:
     void UpdateCaveFloorClosure(double previousMinute);
     void EnterCrystalCave();
     void ReturnFromCrystalCave();
+    void RestoreReturnCheckpoint(const CitySave::State &checkpoint);
+    bool m_returnCheckpointReady = false;
     enum class SceneTransition { None, CaveReturn, CaveFloorChange, Lodging };
     static constexpr float SceneFadeOut = .55f, SceneReveal = .95f, SceneTransitionEnd = 1.8f;
     SceneTransition m_sceneTransition = SceneTransition::None;

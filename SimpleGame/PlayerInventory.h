@@ -11,6 +11,7 @@
 #include <vector>
 
 using StoneAmount = std::int64_t;
+namespace CitySave { struct Codec; }
 
 struct MagicStoneItem
 {
@@ -90,6 +91,7 @@ public:
     ExchangeQuote Exchange(int grade, const ExchangePolicy &policy);
 
 private:
+    friend struct CitySave::Codec;
     StoneAmount m_stones = 0;
     std::vector<MagicStoneItem> m_magicStones;
     std::array<unsigned, TownGoods::Catalog.size()> m_goods{};
