@@ -810,8 +810,8 @@ private:
     };
     std::optional<StoredCaveFloor> m_inactiveCaveFloor;
     struct EssenceTrack { V position{}; float expires = 0; };
-    inline static constexpr char EssenceSlotKeys[] = {' ', '2', '3', '4'};
-    inline static constexpr const wchar_t *EssenceSlotLabels[] = {L"Space", L"Ctrl+2", L"Ctrl+3", L"Ctrl+4"};
+    inline static constexpr char EssenceSlotKeys[] = {'1', '2', '3', '4'};
+    inline static constexpr const wchar_t *EssenceSlotLabels[] = {L"1", L"2", L"3", L"Ctrl+4"};
     static_assert(sizeof(EssenceSlotKeys) == PlayerProgression::MaxLevel);
     std::array<const Essence::Definition *, PlayerProgression::MaxLevel> m_absorbedEssences{};
     float m_spentSoul = 0;

@@ -3505,7 +3505,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
 {
     if (!m_crystalCave)
         return false;
-    if (key == 'm')
+    if (key == 'm' || (key == 27 && m_caveMapOpen))
     {
         m_caveMapOpen = !m_caveMapOpen;
         if (m_caveMapOpen)
@@ -3545,7 +3545,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
         return true;
     }
     for (size_t slot = 0; slot < m_absorbedEssences.size(); ++slot)
-        if (key == EssenceSlotKeys[slot] && (slot == 0 || control))
+        if (key == EssenceSlotKeys[slot] && (slot < 3 ? !control : control))
         {
             UseEssenceSkill(slot);
             return true;
@@ -3701,7 +3701,7 @@ void PrototypeWorld::DrawCaveHud()
         }
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · 1 주변 · 2 보행",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · 1~3 정수 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · Ctrl+1 주변 · Ctrl+2 보행",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (m_playerSleepBlend < .05f && ActorActive(label.actor))

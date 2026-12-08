@@ -229,7 +229,7 @@ bool PrototypeWorld::TransportKey(unsigned char key)
     if (m_transportMenu < 0)
         return false;
 
-    if (key == 8)
+    if (key == 27 || key == 8)
     {
         m_transportMenu = m_transportDestination = -1;
         m_transportMessage.clear();

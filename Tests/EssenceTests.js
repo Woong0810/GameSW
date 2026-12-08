@@ -41,7 +41,9 @@ assert.match(essence, /if \(m_spentSoul > 0.f && !m_debugInvulnerable\)\s*m_spen
 assert.match(cave, /BeginExpedition\(\);[\s\S]*?m_spentSoul = 0;/);
 assert.equal((cave.match(/m_spentSoul =/g) || []).length, 1, 'floor transitions do not refill soul');
 assert.match(population, /monster\.respawnMinute>=0\) return;[\s\S]*?DropCaveMagicStone\(monster, collector\);\s*DropCaveEssence\(monster\)/);
-assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?key == EssenceSlotKeys\[slot\] && \(slot == 0 \|\| control\)[\s\S]*?UseEssenceSkill\(slot\)/);
+assert.match(cave, /if \(key == 't'\)[\s\S]*?InspectCaveEssence\(\);[\s\S]*?key == EssenceSlotKeys\[slot\] && \(slot < 3 \? !control : control\)[\s\S]*?UseEssenceSkill\(slot\)/);
+assert.match(read('PrototypeWorld.h'), /EssenceSlotKeys\[\] = \{'1', '2', '3', '4'\}/);
+assert.match(read('PrototypeWorld.h'), /EssenceSlotLabels\[\] = \{L"1", L"2", L"3", L"Ctrl\+4"\}/);
 assert.match(essence, /if \(drop->id == m_inspectedEssence\)[\s\S]*?if \(duplicate \|\| slot == end\)[\s\S]*?return;[\s\S]*?SetEssence\(index, &essence\);\s*m_groundEssences.erase/);
 assert.match(essence, /distance > \(inspected \? Essence::PickupRange : best\)/,
     'a closer orb cannot change the target of a pending confirmation');
@@ -175,6 +177,7 @@ assert.match(field, /const float readyAt = keepCooldown \? effect.readyAt : 0.f;
 assert.match(field, /for \(const auto \*essence : m_absorbedEssences\)[\s\S]*?UpdateFieldEssence\(essence->kind, dt\)/);
 assert.match(world, /m_essenceDashKind == Essence::Kind::Vulkar && HitEssenceCharge/);
 assert.match(read('SimpleGame.cpp'), /LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)/);
+assert.match(read('SimpleGame.cpp'), /EconomyKey\(lower\) \|\| world->TransportKey\(lower\)[\s\S]*?LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)[\s\S]*?Focus\(lower - '0'\)/);
 
 // Model the time/distance arithmetic at different frame rates using the production constants.
 for (const fps of [20, 60, 144]) {

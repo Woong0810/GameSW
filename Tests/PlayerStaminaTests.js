@@ -158,7 +158,7 @@ for(const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxpro
 // Sleep remains a vulnerable world state; it must not pause or advance the world in a bulk time jump.
 const input=read('SimpleGame/SimpleGame.cpp'),hit=read('SimpleGame/PrototypePlayerHit.cpp');
 const cave=read('SimpleGame/PrototypeCrystalCave.cpp'),shield=read('SimpleGame/PrototypeShield.cpp');
-assert.ok(input.indexOf('world->SleepKey(lower)')<input.indexOf('if (key == 27)'));
+assert.match(input, /if \(world->SleepKey\(lower\)\)\s*return;[\s\S]*?if \(world->EconomyKey\(lower\) \|\| world->TransportKey\(lower\)\)/);
 assert.ok(hit.includes("key != 'b'") && hit.includes('return true; // Sleeping players cannot wake'));
 assert.ok(hit.includes('void PrototypeWorld::BeginPlayerSleep()') && hit.includes('void PrototypeWorld::WakePlayer('));
 const monsterHit=hit.slice(hit.indexOf('void PrototypeWorld::StartPlayerHitResponse'),hit.indexOf('void PrototypeWorld::UpdatePlayerHitResponse'));

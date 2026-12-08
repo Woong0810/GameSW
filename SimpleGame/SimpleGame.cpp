@@ -206,14 +206,6 @@ void KeyDown(unsigned char key, int modifiers)
         return;
     }
 
-    if (key == 27)
-    {
-        if (world->EconomyKey(key))
-            return;
-        glfwSetWindowShouldClose(window,GLFW_TRUE);
-        return;
-    }
-
     if (lower == 'm' && world->LabyrinthKey(lower))
         return;
 
@@ -537,7 +529,7 @@ int main(int argc, char **argv)
         << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
         << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
         << "Time: click the top-right speed button | NPC: J observe / Shift+J test | X pause/resume\n"
-        << "F1 place/NPC labels or measurements | F2 lighting | ESC exit application\n"
+        << "F1 place/NPC labels or measurements | F2 lighting | ESC close menu | Window X exit\n"
         << "Occluding buildings always fade automatically, independently of post FX.\n"
         << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
         << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
