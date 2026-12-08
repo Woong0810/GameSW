@@ -285,7 +285,7 @@ void KeyDown(unsigned char key, int modifiers)
         return;
     }
 
-    if (lower == 'm' && world->LabyrinthKey(lower))
+    if ((lower == 'm' || lower == 27) && world->LabyrinthKey(lower))
         return;
 
     if (world->EconomyKey(lower) || world->TransportKey(lower))

@@ -128,7 +128,6 @@ assert.match(create, /npc\.relation = saved->second\.relation;\s*npc\.profile\.g
 assert.match(create, /existing\.identity == profile\.identity[\s\S]*?existing\.profile\.identity == profile\.identity/);
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human)'));
 assert.ok(cave.includes('if (m_dialogueNpc || m_nearbyNpc)'));
-assert.ok(cave.includes('초록 점: 대기 탐험가')&&cave.includes('project(npc.position.x,npc.position.z)'));
 const economy=read('SimpleGame/PrototypeEconomy.cpp');
 assert.ok(body(economy,'bool PrototypeWorld::EconomyKey(').includes('if (key==27 && m_dialogueNpc)'));
 assert.ok(read('SimpleGame/PrototypePlayerHit.cpp').includes('if (m_dialogueNpc) CloseNpcDialogue()'));
@@ -355,16 +354,40 @@ assert.match(body(layoutSource, 'CrystalCaveLayout::MonsterPopulation('),
 assert.doesNotMatch(body(cave, 'PrototypeWorld::MakeCaveMonsters('), /deathfiend|Monster::Ghoul/);
 const caveMap = body(cave, 'void PrototypeWorld::DrawCaveMap(');
 assert.match(caveMap, /SecondFloorExplored[\s\S]*?!m_secondFloorKnownPortals\[i\]/);
-const portalMarkers = caveMap.slice(caveMap.indexOf('const bool descentOpen'), caveMap.indexOf('const Point center'));
-const clip = portalMarkers.match(/if \((p\.x [^\n]+)\)\s*continue;/)[1];
-const portalClipped = Function('p', 'left', 'top', 'side', 'return ' + clip);
+const portalMarkers = caveMap.slice(caveMap.indexOf('const bool descentOpen'),caveMap.indexOf('for (const auto &npc'));
+assert.match(portalMarkers,/if \(!inside\(p,8\*u\)\) continue;[\s\S]*?closed = secondFloor && !descentOpen/);
+assert.match(caveMap,/npc\.hp<=0 \|\| !inside\(p,8\*u\) \|\| \(!companion && !visible\(position\)\)/);
+const clip = caveMap.match(/const auto inside = [^\n]+\{\s*return ([^;]+);/)[1];
+const insideMap = Function('p','left','top','right','bottom','margin','return ' + clip);
 for (const side of [450, 590, 950, 1310]) {
     const left = 80, top = 75;
     for (const [x, z] of [[.05,.5], [.95,.5], [.5,.05], [.5,.95]])
-        assert.equal(portalClipped({x:left+side*x, y:top+side*z}, left, top, side), false);
-    assert.equal(portalClipped({x:left+side+1, y:top+side*.5}, left, top, side), true);
+        assert.equal(insideMap({x:left+side*x, y:top+side*z},left,top,left+side,top+side,8),true);
+    assert.equal(insideMap({x:left+side+1, y:top+side*.5},left,top,left+side,top+side,8),false);
 }
-assert.match(portalMarkers, /labelX = \(std::clamp\)\(p.x - 22.f, labelLeft, left \+ side - labelWidth\)/);
+assert.match(caveMap,/labelX = \(std::clamp\)\(p.x\+9\*u,left\+6\*u,right-labelWidth-6\*u\)/);
+assert.match(caveMap,/if \(m_caveMapDirty\) BuildCaveMap\(center,meters\)/);
+const terrainMap = body(cave,'void PrototypeWorld::BuildCaveMap(');
+assert.match(terrainMap,/if \(secondFloor && !SecondFloorExplored\(x,z\)\) return -1;\s*const float density = m_caveLayout.Sample\(x,z\)/);
+assert.match(terrainMap,/density <= 0.f\) return secondFloor \? MapRock : -1/);
+assert.match(terrainMap,/secondFloor && CrystalCaveLayout::SecondFloorTrailDistance\(point\) < 6.f/);
+assert.match(terrainMap,/terrain >= 0\)\s*m_caveMapSpans.push_back\(\{start,z,x-start,terrain\}\)/);
+const mapKeys = body(cave,'bool PrototypeWorld::LabyrinthKey(');
+assert.match(mapKeys,/SecondFloor \? 6.f : 1.f;[\s\S]*?m_caveMapCenter = \{m_player.x,m_player.z\}/);
+assert.match(mapKeys,/if \(key == ' '\)\s*\{\s*m_caveMapCenter = \{m_player.x,m_player.z\}/);
+assert.match(body(economy,'bool PrototypeWorld::EconomyScroll('),/if \(m_caveMapOpen\) return false;/);
+assert.match(body(read('SimpleGame/SimpleGame.cpp'),'void KeyDown('),/\(lower == 'm' \|\| lower == 27\).*LabyrinthKey\(lower\)[\s\S]*?EconomyKey/);
+const surveyBit = Function('x','z','TrapCell',body(cave,'std::pair<uint64_t,uint64_t> SurveyBit(')
+    .replace(/(?:constexpr|const) int /g,'const ')
+    .replace(/return \{(.+),uint64_t\{1\} << \((.+)\)\};/,'return [$1,1n << BigInt($2)];'));
+const bitAt = (x,z) => surveyBit(x,z,(tx,tz) => `${tx},${tz}`);
+assert.deepEqual(bitAt(0,0),['0,0',1n]);
+assert.deepEqual(bitAt(-1,-1),['-1,-1',1n<<63n]);
+assert.deepEqual(bitAt(-8,7),['-1,0',1n<<56n]);
+assert.deepEqual(bitAt(-9,8),['-2,1',1n<<7n]);
+const survey = body(cave,'void PrototypeWorld::DiscoverSecondFloor(');
+assert.match(survey,/if \(m_secondFloorSurveyCenter != center\)[\s\S]*?dx\*dx \+ dz\*dz <= radius\*radius[\s\S]*?m_secondFloorSurveyTiles\[tile\] \|= bit/);
+assert.match(survey,/!m_secondFloorKnownPortals\[i\][^\n]*<26.f &&\s*m_caveLayout.ClearSight/);
 const monsterDecision = body(cave, 'void PrototypeWorld::ThinkCaveMonster(');
 const judgment = read('SimpleGame/MonsterJudgment.h');
 const jsRule = code => code.replace(/static_cast<float>\(\(std::max\)\(([^)]+)\)\)/g,'(std::max)($1)')

@@ -936,18 +936,24 @@ private:
     void CycleCaveTestRegion();
     bool m_caveMapOpen = false;
     float m_caveMapZoom = 1.f;
+    CrystalCaveLayout::Point m_caveMapCenter{};
+    bool m_caveMapDirty = true;
+    int m_caveMapResolution = 0;
 
     struct CaveMapSpan
     {
         int x, z, length;
+        int terrain;
     };
 
     std::vector<CaveMapSpan> m_caveMapSpans;
-    std::unordered_set<uint64_t> m_secondFloorExploredChunks;
+    std::vector<CrystalCaveLayout::Landmark> m_caveMapLandmarks;
+    std::unordered_map<uint64_t,uint64_t> m_secondFloorSurveyTiles;
+    std::optional<uint64_t> m_secondFloorSurveyCenter;
     std::array<bool,4> m_secondFloorKnownPortals{};
     void DiscoverSecondFloor();
-    bool SecondFloorExplored(int gridX, int gridZ) const;
-    void BuildCaveMap();
+    bool SecondFloorExplored(float x, float z) const;
+    void BuildCaveMap(CrystalCaveLayout::Point center, float meters);
     void DrawCaveMap();
     int m_caveBuiltChunks = 0;
     void ClearCaveGeometry();

@@ -175,6 +175,7 @@ std::vector<PrototypeWorld::UiItem> PrototypeWorld::InventoryItems() const
 
 bool PrototypeWorld::EconomyScroll(int direction)
 {
+    if (m_caveMapOpen) return false;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
     if (m_pointerValid && m_pointerX >= InteractionHud::LogX*u && m_pointerX < w-InteractionHud::LogX*u &&

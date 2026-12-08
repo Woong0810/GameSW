@@ -16,6 +16,8 @@
 namespace
 {
 constexpr int ChunkCells = 16;
+constexpr int CaveMapSamples = 240, MaxCaveMapSamples = 640, MapRock = 20;
+constexpr float SurveyCellSize = 6.f, SurveyRadius = 42.f;
 constexpr int MinutesPerDay = 24 * 60;
 using LabyrinthMonster = LabyrinthModels::Monster;
 
@@ -90,6 +92,12 @@ uint64_t TrapCell(int x, int z)
 int CaveCell(float coordinate, float origin, float size)
 {
     return static_cast<int>(std::floor((coordinate-origin)/size));
+}
+std::pair<uint64_t,uint64_t> SurveyBit(int x, int z)
+{
+    constexpr int width = 8; // One 48m tile packs 64 surveyed 6m cells.
+    const int localX = (x % width + width) % width, localZ = (z % width + width) % width;
+    return {TrapCell((x-localX)/width,(z-localZ)/width),uint64_t{1} << (localZ*width+localX)};
 }
 constexpr float TrapCellSize = 16.f;
 constexpr float LootPickupRadius = 2.f;
@@ -501,7 +509,8 @@ void PrototypeWorld::EnterCrystalCave()
     }
     m_caveFloor = CaveFloor::CrystalCave;
     m_inactiveCaveFloor.reset();
-    m_secondFloorExploredChunks.clear();
+    m_secondFloorSurveyTiles.clear();
+    m_secondFloorSurveyCenter.reset();
     m_fieldSites.clear();
     m_fieldTriggeredTraps.clear();
     m_fieldSpottedTraps.clear();
@@ -598,7 +607,6 @@ void PrototypeWorld::EnterCrystalCave()
     m_spentSoul = 0;
     if (!m_debugInvulnerable)
         m_inventory.RefillSatiety(); // Entry only: chunk recycling and city travel preserve hunger.
-    BuildCaveMap();
     m_player = {entry.x, .04f, entry.z};
     m_caveFollowCount = 0;
     CreateCaveExplorers(explorerProfiles,partySpawns);
@@ -1169,11 +1177,20 @@ void PrototypeWorld::UpdateCaveChunks()
 void PrototypeWorld::DiscoverSecondFloor()
 {
     if (m_observing) return;
-    const auto &config = m_caveLayout.Settings();
-    const float chunkMeters = ChunkCells*config.cellSize;
-    const float origin = m_caveLayout.Origin();
-    const int x = CaveCell(m_player.x,origin,chunkMeters), z = CaveCell(m_player.z,origin,chunkMeters);
-    m_secondFloorExploredChunks.insert(TrapCell(x,z));
+    const int x = CaveCell(m_player.x,0,SurveyCellSize), z = CaveCell(m_player.z,0,SurveyCellSize);
+    const uint64_t center = TrapCell(x,z);
+    if (m_secondFloorSurveyCenter != center)
+    {
+        m_secondFloorSurveyCenter = center;
+        constexpr int radius = static_cast<int>(SurveyRadius / SurveyCellSize);
+        for (int dz=-radius; dz<=radius; ++dz)
+            for (int dx=-radius; dx<=radius; ++dx)
+                if (dx*dx + dz*dz <= radius*radius)
+                {
+                    const auto [tile,bit] = SurveyBit(x+dx,z+dz);
+                    m_secondFloorSurveyTiles[tile] |= bit;
+                }
+    }
     if (!LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes)) return;
     for (size_t i=0; i<m_secondFloorKnownPortals.size(); ++i)
     {
@@ -1184,10 +1201,11 @@ void PrototypeWorld::DiscoverSecondFloor()
     }
 }
 
-bool PrototypeWorld::SecondFloorExplored(int gridX, int gridZ) const
+bool PrototypeWorld::SecondFloorExplored(float x, float z) const
 {
-    return m_secondFloorExploredChunks.count(TrapCell(CaveCell(static_cast<float>(gridX),0,ChunkCells),
-                                                    CaveCell(static_cast<float>(gridZ),0,ChunkCells))) != 0;
+    const auto [tile,bit] = SurveyBit(CaveCell(x,0,SurveyCellSize),CaveCell(z,0,SurveyCellSize));
+    const auto found = m_secondFloorSurveyTiles.find(tile);
+    return found != m_secondFloorSurveyTiles.end() && (found->second & bit) != 0;
 }
 
 bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool playerTarget,
@@ -3485,7 +3503,6 @@ void PrototypeWorld::ChangeCaveFloor()
     m_groundEssences.erase(std::remove_if(m_groundEssences.begin(),m_groundEssences.end(),
         [&](const GroundEssence &drop) { return drop.expires <= m_essenceTime; }),m_groundEssences.end());
     ClearCaveGeometry();
-    BuildCaveMap();
     CaveFocus(2);
     UpdateCaveChunks();
     UpdateCaveExplorers(0);
@@ -3511,16 +3528,37 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
     {
         m_caveMapOpen = !m_caveMapOpen;
         if (m_caveMapOpen)
-            m_caveMapZoom = 1.f;
+        {
+            m_caveMapZoom = m_caveFloor == CaveFloor::SecondFloor ? 6.f : 1.f;
+            m_caveMapCenter = {m_player.x,m_player.z};
+            m_caveMapDirty = true;
+        }
         m_inventoryOpen = false;
         return true;
     }
     if (m_caveMapOpen)
     {
-        if (key == '+' || key == '=')
-            m_caveMapZoom = (std::min)(16.f, m_caveMapZoom * 1.25f);
-        if (key == '-' || key == '_')
-            m_caveMapZoom = (std::max)(1.f, m_caveMapZoom / 1.25f);
+        if (key == '+' || key == '=') Zoom(1);
+        if (key == '-' || key == '_') Zoom(-1);
+        const float step = -m_caveLayout.Origin() * .44f / m_caveMapZoom;
+        const bool openField = m_caveFloor == CaveFloor::SecondFloor;
+        if ((openField || m_caveMapZoom > 1.f) && (key == 'a' || key == 'd' || key == 'w' || key == 's'))
+        {
+            m_caveMapCenter.x += key == 'a' ? -step : key == 'd' ? step : 0.f;
+            m_caveMapCenter.z += key == 'w' ? -step : key == 's' ? step : 0.f;
+            if (!openField)
+            {
+                const float limit = -m_caveLayout.Origin() * (1.f - 1.f / m_caveMapZoom);
+                m_caveMapCenter.x = (std::clamp)(m_caveMapCenter.x,-limit,limit);
+                m_caveMapCenter.z = (std::clamp)(m_caveMapCenter.z,-limit,limit);
+            }
+            m_caveMapDirty = true;
+        }
+        if (key == ' ')
+        {
+            m_caveMapCenter = {m_player.x,m_player.z};
+            m_caveMapDirty = true;
+        }
         return true;
     }
     if (key == 'c')
@@ -3715,160 +3753,266 @@ void PrototypeWorld::DrawCaveHud()
         }
 }
 
-void PrototypeWorld::BuildCaveMap()
+void PrototypeWorld::BuildCaveMap(CrystalCaveLayout::Point center, float meters)
 {
     m_caveMapSpans.clear();
-    const auto &config = m_caveLayout.Settings();
-    if (config.secondFloor) return;
-    constexpr int step = 1;
-    for (int z = 0; z < config.cells - 1; z += step)
+    const bool secondFloor = m_caveFloor == CaveFloor::SecondFloor;
+    const int resolution = secondFloor ? CaveMapSamples : (std::clamp)(
+        static_cast<int>(std::ceil(meters / m_caveLayout.Settings().cellSize)),CaveMapSamples,MaxCaveMapSamples);
+    const float step = meters / resolution;
+    const CrystalCaveLayout::Point low{center.x - meters * .5f, center.z - meters * .5f};
+    const auto terrainAt = [&](float x, float z) {
+        if (secondFloor && !SecondFloorExplored(x,z)) return -1;
+        const float density = m_caveLayout.Sample(x,z);
+        if (density <= 0.f) return secondFloor ? MapRock : -1;
+        const auto point = CrystalCaveLayout::Point{x,z};
+        const bool trail = secondFloor && CrystalCaveLayout::SecondFloorTrailDistance(point) < 6.f;
+        const int surface = trail ? 3 : density < 3.f ? 0 : density < 8.f ? 1 : 2;
+        const int region = secondFloor ? static_cast<int>(CrystalCaveLayout::SecondFloorRegion(point)) :
+            std::hypot(x,z) < 250.f ? 0 : std::abs(x)>std::abs(z) ? (x<0 ? 2 : 4) : (z<0 ? 1 : 3);
+        return region * 4 + surface;
+    };
+    for (int z = 0; z < resolution; ++z)
     {
-        int start = -1;
-        for (int x = 0; x < config.cells; x += step)
+        const float worldZ = low.z + (z + .5f) * step;
+        int start = 0, terrain = -1;
+        for (int x = 0; x <= resolution; ++x)
         {
-            const auto p = m_caveLayout.Vertex(x, z);
-            const bool floor = x < config.cells - 1 &&
-                               m_caveLayout.Sample(p.x + config.cellSize * .5f * step,
-                                                    p.z + config.cellSize * .5f * step) >= 0;
-            if (floor && start < 0)
-                start = x;
-            if (!floor && start >= 0)
-            {
-                m_caveMapSpans.push_back({start, z, x - start});
-                start = -1;
-            }
+            const int next = x < resolution ? terrainAt(low.x + (x + .5f) * step,worldZ) : -1;
+            if (next == terrain) continue;
+            if (terrain >= 0)
+                m_caveMapSpans.push_back({start,z,x-start,terrain});
+            start = x;
+            terrain = next;
         }
     }
+    m_caveMapLandmarks.clear();
+    if (!secondFloor || meters <= 540.f)
+        m_caveMapLandmarks = m_caveLayout.LandmarksIn(low,{low.x+meters,low.z+meters});
+    m_caveMapResolution = resolution;
+    m_caveMapDirty = false;
 }
 
 void PrototypeWorld::DrawCaveMap()
 {
     const bool secondFloor = m_caveFloor == CaveFloor::SecondFloor;
-    constexpr int step = 1;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
-    const float side = (std::max)(1.f, (std::min)(w - 60.f, h - 130.f));
-    const float left = (w - side) * .5f, top = 75.f;
-    const float cells = static_cast<float>(m_caveLayout.Settings().cells - 1), pixel = side / cells * m_caveMapZoom;
-    const float extent = -2.f * m_caveLayout.Origin();
-    const float focusLimit = extent * .5f * (1 - 1 / m_caveMapZoom);
-    const float focusX = secondFloor ? m_player.x : (std::clamp)(m_player.x,-focusLimit,focusLimit);
-    const float focusZ = secondFloor ? m_player.z : (std::clamp)(m_player.z,-focusLimit,focusLimit);
+    const float u = (std::clamp)((std::min)(w/1200.f,h/820.f),.6f,1.3f);
+    const bool wide = w > h + 170.f*u;
+    const float top = 88.f*u;
+    const float side = (std::min)(w - (wide ? 330.f : 40.f)*u, h - (wide ? 134.f : 218.f)*u);
+    if (side < 80.f) return;
+    const float left = (w - side - (wide ? 274.f*u : 0.f)) * .5f;
+    const float right = left + side, bottom = top + side;
+    const float extent = -2.f * m_caveLayout.Origin(), meters = extent / m_caveMapZoom;
+    const float limit = (extent - meters) * .5f;
+    const auto center = secondFloor ? m_caveMapCenter : CrystalCaveLayout::Point{
+        (std::clamp)(m_caveMapCenter.x,-limit,limit),(std::clamp)(m_caveMapCenter.z,-limit,limit)};
+    if (m_caveMapDirty) BuildCaveMap(center,meters);
+    const float pixelsPerMeter = side / meters, sample = side / m_caveMapResolution;
     const auto project = [&](float x, float z) -> Point {
-        return {left + side * .5f + (x - focusX) / extent * side * m_caveMapZoom,
-                top + side * .5f + (z - focusZ) / extent * side * m_caveMapZoom};
+        return {left + side*.5f + (x-center.x)*pixelsPerMeter,top + side*.5f + (z-center.z)*pixelsPerMeter};
     };
-    const auto inside = [&](Point p) {
-        return p.x > left + 30 && p.x < left + side - 110 && p.y > top + 25 && p.y < top + side - 25;
+    const auto inside = [&](Point p, float margin) {
+        return p.x >= left+margin && p.x <= right-margin && p.y >= top+margin && p.y <= bottom-margin;
     };
-    m_renderer.Rect(0, 0, w, h, {.008f, .014f, .025f, 1});
-    m_renderer.Text(25, 18, secondFloor ? L"미궁 2층 · 탐험 지도" : L"미궁 1층 · 수정동굴 지도", {.75f, .89f, 1, 1}, 24, w - 50);
-    m_renderer.Text(25, 48, secondFloor ? L"M 닫기 · +/- 확대/축소 · 위쪽 북 · 파란 점: 발견한 열린 포털" :
-                    L"M 닫기 · +/- 확대/축소(플레이어 중심) · 위쪽 북 · 파란 점: 포털 · 초록 점: 대기 탐험가",
-                    {.65f, .75f, .86f, 1}, 14, w - 50);
-    UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-8,top-8,side+16,side+16,side/760.f);
-    m_renderer.Rect(left, top, side, side, {.015f, .024f, .038f, 1});
-    const Color regionColors[] = {{.72f, .60f, .77f, 1},
-                                  {.38f, .65f, .42f, 1},
-                                  {.65f, .52f, .39f, 1},
-                                  {.54f, .60f, .70f, 1},
-                                  {.35f, .64f, .79f, 1}};
-    const auto regionAt = [&](int x, int z) {
-        auto p = m_caveLayout.Vertex(x, z);
-        const float sampleOffset = m_caveLayout.Settings().cellSize*.5f*step;
-        p.x += sampleOffset;
-        p.z += sampleOffset;
-        if (std::hypot(p.x, p.z) < 250.f)
-            return 0;
-        return std::abs(p.x) > std::abs(p.z) ? (p.x < 0 ? 2 : 4) : (p.z < 0 ? 1 : 3);
+    const auto visible = [&](CrystalCaveLayout::Point position) {
+        return !secondFloor || SecondFloorExplored(position.x,position.z);
     };
-    if (secondFloor)
-    {
-        const float half = extent*.5f/m_caveMapZoom;
-        const float origin = m_caveLayout.Origin(), chunk = ChunkCells*m_caveLayout.Settings().cellSize;
-        for (int z = CaveCell(focusZ-half,origin,chunk); z <= CaveCell(focusZ+half,origin,chunk); ++z)
-            for (int x = CaveCell(focusX-half,origin,chunk); x <= CaveCell(focusX+half,origin,chunk); ++x)
-            {
-                if (!SecondFloorExplored(x*ChunkCells,z*ChunkCells)) continue;
-                const auto low = m_caveLayout.Vertex(x*ChunkCells,z*ChunkCells);
-                const auto a = project(low.x,low.z), b = project(low.x+chunk,low.z+chunk);
-                const float x0 = (std::max)(left,a.x), y0 = (std::max)(top,a.y);
-                const float x1 = (std::min)(left+side,b.x), y1 = (std::min)(top+side,b.y);
-                if (x1 > x0 && y1 > y0)
-                    m_renderer.Rect(x0,y0,x1-x0,y1-y0,
-                        SecondFloorMapColors[static_cast<size_t>(CrystalCaveLayout::SecondFloorRegion({low.x+chunk*.5f,low.z+chunk*.5f}))]);
-            }
-    }
+    constexpr Color ink{.84f,.88f,.87f,1}, muted{.54f,.64f,.67f,1}, brass{.92f,.72f,.39f,1};
+    constexpr Color ally{.53f,.93f,.77f,1}, neutral{.75f,.79f,.81f,1}, portal{.39f,.78f,1,1};
+    constexpr Color trail{.57f,.47f,.30f,1}, fog{.042f,.06f,.072f,1}, rock{.15f,.16f,.18f,1};
+    constexpr Color firstFloorColors[] = {{.40f,.49f,.62f,1},{.32f,.51f,.44f,1},{.49f,.43f,.36f,1},
+                                          {.45f,.39f,.55f,1},{.36f,.48f,.57f,1}};
+    constexpr float groundShades[] = {.31f,.53f,.69f};
+    const auto palette = secondFloor ? SecondFloorMapColors : firstFloorColors;
+    m_renderer.Rect(0,0,w,h,{.018f,.025f,.034f,1});
+    const auto region = static_cast<size_t>(CrystalCaveLayout::SecondFloorRegion({m_player.x,m_player.z}));
+    const std::wstring title = secondFloor ? std::wstring(L"미궁 2층  ·  ") + SecondFloorNames[region] : L"미궁 1층  ·  수정동굴";
+    m_renderer.Text(left,19*u,title,ink,25*u,w-left-15*u);
+    m_renderer.Text(left,50*u,L"M / Esc 닫기   ·   휠 / − + 확대·축소   ·   WASD 지도 이동   ·   Space 현재 위치",
+                    muted,13*u,w-left-15*u);
+    const float rim = 13.f*u;
+    UiAssets::Draw(m_renderer,UiAssets::Asset::ui_map_frame,left-rim,top-rim,side+2*rim,side+2*rim,u);
+    m_renderer.Rect(left,top,side,side,fog);
     for (const auto &span : m_caveMapSpans)
     {
-        const auto world = m_caveLayout.Vertex(span.x, span.z);
-        const Point origin = project(world.x, world.z);
-        if (origin.y + pixel*step <= top || origin.y >= top + side)
-            continue;
-        int start = span.x, region = regionAt(start, span.z);
-        for (int x = start + step; x <= span.x + span.length; x += step)
+        const int surface = span.terrain % 4;
+        const Color ground = span.terrain == MapRock ? rock :
+            surface == 3 ? trail : Tint(palette[span.terrain / 4],groundShades[surface]);
+        m_renderer.Rect(left + span.x*sample,top + span.z*sample,span.length*sample,sample,ground);
+    }
+
+    constexpr int scaleChoices[] = {10,20,25,50,100,200,250,500};
+    const int gridMeters = *std::lower_bound(std::begin(scaleChoices),std::end(scaleChoices)-1,meters/7.f);
+    const float grid = static_cast<float>(gridMeters);
+    const float lowX = center.x-meters*.5f, lowZ = center.z-meters*.5f;
+    const Color gridColor{.72f,.82f,.83f,.14f};
+    for (float x = std::ceil(lowX/grid)*grid; x < lowX+meters; x+=grid)
+    {
+        const float screenX = project(x,center.z).x;
+        m_renderer.Line({screenX,top},{screenX,bottom},1.f,gridColor);
+    }
+    for (float z = std::ceil(lowZ/grid)*grid; z < lowZ+meters; z+=grid)
+    {
+        const float screenY = project(center.x,z).y;
+        m_renderer.Line({left,screenY},{right,screenY},1.f,gridColor);
+    }
+    const float scaleY = bottom + 24.f*u, scaleRight = left + grid*pixelsPerMeter;
+    m_renderer.Line({left,scaleY},{scaleRight,scaleY},1.5f*u,muted);
+    for (float x : {left,scaleRight})
+        m_renderer.Line({x,scaleY-4*u},{x,scaleY+4*u},1.5f*u,muted);
+    m_renderer.Text(scaleRight+8*u,scaleY-8*u,std::to_wstring(gridMeters)+L" m",muted,13*u,90*u);
+
+    const auto diamond = [&](Point p, float radius, Color color) {
+        m_renderer.Polygon({{p.x,p.y-radius},{p.x+radius,p.y},{p.x,p.y+radius},{p.x-radius,p.y}},color);
+    };
+    std::wstring hovered;
+    float hoverDistance = 13.f*u;
+    const auto hover = [&](Point p, const std::wstring &label) {
+        if (!m_pointerValid) return;
+        const float distance = std::hypot(p.x-m_pointerX,p.y-m_pointerY);
+        if (distance < hoverDistance)
         {
-            const int next = x < span.x + span.length ? regionAt(x, span.z) : -1;
-            if (next == region)
-                continue;
-            const float x0 = (std::max)(left, origin.x + (start - span.x) * pixel);
-            const float x1 = (std::min)(left + side, origin.x + (x - span.x) * pixel);
-            const float y0 = (std::max)(top, origin.y), y1 = (std::min)(top + side, origin.y + pixel*step);
-            if (region >= 0 && x1 > x0)
-                m_renderer.Rect(x0,y0,x1-x0,y1-y0,regionColors[region]);
-            start = x;
-            region = next;
+            hoverDistance = distance;
+            hovered = label;
+        }
+    };
+    const auto markerLabel = [&](Point p, const std::wstring &label, Color color) {
+        const float labelWidth = (std::min)(175.f*u,side-12*u);
+        const float labelX = (std::clamp)(p.x+9*u,left+6*u,right-labelWidth-6*u);
+        const float labelY = (std::clamp)(p.y-8*u,top+4*u,bottom-19*u);
+        m_renderer.Text(labelX+1,labelY+1,label,{.02f,.027f,.034f,1},12*u,labelWidth);
+        m_renderer.Text(labelX,labelY,label,color,12*u,labelWidth);
+    };
+    for (const auto &landmark : m_caveMapLandmarks)
+    {
+        const Point p = project(landmark.position.x,landmark.position.z);
+        if (!inside(p,7*u) || !visible(landmark.position)) continue;
+        const float r = (std::clamp)(landmark.radius*pixelsPerMeter,2.f*u,7.f*u);
+        switch (landmark.kind)
+        {
+        case CrystalCaveLayout::LandmarkKind::Tree:
+            m_renderer.Polygon({{p.x,p.y-r},{p.x+r,p.y+r},{p.x-r,p.y+r}},{.15f,.25f,.17f,1});
+            break;
+        case CrystalCaveLayout::LandmarkKind::Pool:
+            m_renderer.Ellipse(p,r,r*.68f,{.22f,.56f,.69f,1});
+            break;
+        case CrystalCaveLayout::LandmarkKind::Boulder:
+            diamond(p,r,{.53f,.54f,.53f,1});
+            break;
+        case CrystalCaveLayout::LandmarkKind::Ruin:
+            m_renderer.Rect(p.x-r,p.y-r,r*2,r*2,{.63f,.56f,.46f,1});
+            m_renderer.Rect(p.x-r*.45f,p.y-r*.45f,r*.9f,r*.9f,fog);
+            break;
         }
     }
-    const wchar_t *legend[] = {L"중앙: 네 종류", L"북: 고블린", L"서: 노움", L"남: 구울", L"동: 칼날 늑대"};
     if (secondFloor)
-        for (size_t i=0; i<std::size(SecondFloorNames); ++i)
-            m_renderer.Text(25.f + static_cast<float>(i)*(w-50.f)/4.f,h-22.f,SecondFloorNames[i],
-                            SecondFloorMapColors[i],12,(w-50.f)/4.f);
-    else
-        for (int i = 0; i < 5; ++i)
-            m_renderer.Text(25 + i * (w - 50) / 5, h - 22, legend[i], regionColors[i], 12, (w - 50) / 5);
+        for (size_t i=0; i<std::size(SecondFloorCrossings); ++i)
+        {
+            const auto location = SecondFloorCrossings[i];
+            const Point p = project(location.x,location.z);
+            if (!visible(location) || !inside(p,8*u)) continue;
+            diamond(p,4*u,brass);
+            markerLabel(p,SecondFloorCrossingNames[i],ink);
+        }
+    if (!secondFloor)
+    {
+        const Point monument = project(0,0);
+        if (inside(monument,8*u))
+        {
+            diamond(monument,5*u,ink);
+            markerLabel(monument,L"중앙 기념비",ink);
+        }
+    }
+
     const bool descentOpen = LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes);
     for (size_t i=0; i<m_caveLayout.Portals().size(); ++i)
     {
-        if (secondFloor && (!descentOpen || !m_secondFloorKnownPortals[i])) continue;
+        if (secondFloor && !m_secondFloorKnownPortals[i]) continue;
         const auto location = m_caveLayout.Portals()[i];
-        const Point p = project(location.x, location.z);
-        if (p.x < left || p.x > left + side || p.y < top || p.y > top + side)
-            continue;
-        m_renderer.Ellipse(p, 4, 4, {.25f, .7f, 1, 1});
-        const std::wstring text = secondFloor ? std::wstring(SecondFloorNames[i]) + L" 하행 포털" : PortalNames[i];
-        const float labelWidth = (std::min)(166.f, (std::max)(1.f, side - 12.f));
-        const float labelLeft = left + (std::min)(6.f, (side - labelWidth) * .5f);
-        const float labelX = (std::clamp)(p.x - 22.f, labelLeft, left + side - labelWidth);
-        const float labelY = p.y - top >= 22.f ? p.y - 22.f : p.y + 6.f;
-        m_renderer.Text(labelX,labelY,text,{.55f,.81f,1,1},13,labelWidth);
+        const Point p = project(location.x,location.z);
+        if (!inside(p,8*u)) continue;
+        const bool closed = secondFloor && !descentOpen;
+        const Color tint = closed ? muted : portal;
+        diamond(p,7*u,tint);
+        diamond(p,4*u,fog);
+        const std::wstring text = secondFloor ? std::wstring(SecondFloorNames[i]) +
+            (closed ? L" 하행 포털 (닫힘)" : L" 하행 포털") : PortalNames[i];
+        markerLabel(p,text,tint);
+        hover(p,text);
     }
-    const Point center = project(0, 0), player = project(m_player.x, m_player.z);
-    for (const auto &npc:m_caveExplorers)
+    for (const auto &npc : m_caveExplorers)
     {
-        if (npc.hp<=0) continue;
-        if (secondFloor)
+        const auto position = CrystalCaveLayout::Point{npc.position.x,npc.position.z};
+        const Point p = project(position.x,position.z);
+        const bool companion = npc.guildPartySlot || npc.profile.identity == m_night.identity;
+        if (npc.hp<=0 || !inside(p,8*u) || (!companion && !visible(position))) continue;
+        if (companion)
         {
-            const float origin = m_caveLayout.Origin(), size = m_caveLayout.Settings().cellSize;
-            if (!SecondFloorExplored(CaveCell(npc.position.x,origin,size),CaveCell(npc.position.z,origin,size))) continue;
+            diamond(p,6*u,fog);
+            diamond(p,4.5f*u,ally);
         }
-        const Point p=project(npc.position.x,npc.position.z);
-        if (inside(p))
-        {
-            m_renderer.Ellipse(p,4,4,{.35f,.95f,.55f,1});
-            m_renderer.Text(p.x+6,p.y-14,L"탐험가",{.6f,.95f,.7f,1},11,60);
-        }
+        else
+            m_renderer.Ellipse(p,2.8f*u,2.8f*u,neutral);
+        hover(p,npc.profile.name + (companion ? (npc.guildPartySlot ? L" · 파티원" : L" · 밤친구") : L" · 탐험가"));
     }
-    if (!secondFloor && inside(center))
+    const Point player = project(m_player.x,m_player.z);
+    if (inside(player,11*u))
     {
-        m_renderer.Rect(center.x - 3, center.y - 3, 6, 6, {.85f, .85f, .9f, 1});
-        m_renderer.Text(center.x + 7, center.y - 17, L"중앙 기념비", {.87f, .88f, .93f, 1}, 13, 100);
+        const float x = std::sin(m_facing), y = std::cos(m_facing);
+        m_renderer.Ellipse(player,10*u,10*u,fog);
+        m_renderer.Polygon({{player.x+x*9*u,player.y+y*9*u},
+                             {player.x+(-x-y*.7f)*6*u,player.y+(-y+x*.7f)*6*u},
+                             {player.x-x*3*u,player.y-y*3*u},
+                             {player.x+(-x+y*.7f)*6*u,player.y+(-y-x*.7f)*6*u}},brass);
+        hover(player,L"현재 위치");
     }
-    m_renderer.Ellipse(player, 5, 5, {1, .77f, .24f, 1});
-    m_renderer.Text(player.x + 8, player.y + 4, L"현재 위치", {1, .82f, .4f, 1}, 13, 85);
-    const float scaleMeters = secondFloor ? 250.f : 500.f;
-    const float scaleWidth = scaleMeters / extent * side;
-    m_renderer.Line({left, top + side + 15}, {left + scaleWidth, top + side + 15}, 2, {.7f, .8f, .9f, 1});
-    m_renderer.Text(left + scaleWidth + 8, top + side + 5,
-                    std::to_wstring(static_cast<int>(scaleMeters / m_caveMapZoom)) + L"m", {.7f, .8f, .9f, 1}, 13, 70);
+
+    const Point north{right-27*u,top+37*u};
+    m_renderer.Ellipse(north,17*u,17*u,{.027f,.04f,.052f,.93f});
+    m_renderer.Polygon({{north.x,north.y-10*u},{north.x-5*u,north.y+6*u},{north.x,north.y+3*u},
+                       {north.x+5*u,north.y+6*u}},brass);
+    m_renderer.Text(north.x-5*u,north.y-34*u,L"N",ink,12*u,15*u);
+
+    const float keyX = wide ? right+26*u : left, keyY = wide ? top+12*u : bottom+45*u;
+    if (wide)
+    {
+        const float panel = 235*u;
+        UiAssets::Draw(m_renderer,UiAssets::Asset::ui_hud_status_panel,keyX-9*u,top-4*u,panel,330.f*u,u);
+        m_renderer.Text(keyX+8*u,keyY,L"지도 범례",brass,18*u,panel-30*u);
+    }
+    struct MapKey { const wchar_t *text; Color color; };
+    const MapKey keys[] = {{L"현재 위치",brass},{L"동행 NPC",ally},{L"탐험가",neutral},{L"포털",portal},
+                           {L"길",trail},{L"미탐사",muted}};
+    const size_t count = secondFloor ? std::size(keys) : 4;
+    const float keyStart = keyY + (wide ? 38.f*u : 0.f);
+    for (size_t i=0; i<count; ++i)
+    {
+        const float x = keyX+8*u + (wide ? 0.f : static_cast<float>(i%3)*side/3.f);
+        const float y = keyStart+(wide ? static_cast<float>(i) : static_cast<float>(i/3))*24*u;
+        diamond({x+6*u,y+7*u},4*u,i==5 ? fog : keys[i].color);
+        if (i==5) m_renderer.Line({x+2*u,y+11*u},{x+10*u,y+11*u},1*u,muted);
+        m_renderer.Text(x+18*u,y,keys[i].text,ink,13*u,wide ? 175*u : side/3.f-25*u);
+    }
+    const wchar_t *firstFloorNames[] = {L"중앙 혼합권역", L"북쪽 고블린", L"서쪽 노움", L"남쪽 구울", L"동쪽 칼날 늑대"};
+    const auto names = secondFloor ? SecondFloorNames : firstFloorNames;
+    const size_t regions = secondFloor ? std::size(SecondFloorNames) : std::size(firstFloorNames);
+    const float legendColumn = side / static_cast<float>(regions);
+    for (size_t i=0; i<regions; ++i)
+    {
+        const float x = keyX+8*u+(wide ? 0.f : static_cast<float>(i)*legendColumn);
+        const float y = wide ? keyStart+(static_cast<float>(count)*24.f+12.f+static_cast<float>(i)*22.f)*u : keyStart+49*u;
+        m_renderer.Rect(x,y+3*u,8*u,8*u,palette[i]);
+        m_renderer.Text(x+14*u,y,names[i],muted,12*u,wide ? 175*u : legendColumn-20*u);
+    }
+
+    if (!hovered.empty())
+    {
+        const float width = (std::min)(246.f*u,side-14*u);
+        const float x = (std::clamp)(m_pointerX+12*u,left+4*u,right-width-4*u);
+        const float y = (std::clamp)(m_pointerY+12*u,top+4*u,bottom-32*u);
+        m_renderer.Rect(x,y,width,26*u,{.021f,.04f,.054f,.97f});
+        m_renderer.Text(x+8*u,y+5*u,hovered,ink,13*u,width-16*u);
+    }
 }

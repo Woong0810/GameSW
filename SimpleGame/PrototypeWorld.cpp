@@ -834,7 +834,12 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 void PrototypeWorld::Zoom(int direction)
 {
     if (m_crystalCave && m_caveMapOpen)
+    {
+        const float zoom = (std::clamp)(m_caveMapZoom * std::pow(1.25f,static_cast<float>(direction)),1.f,16.f);
+        m_caveMapDirty |= zoom != m_caveMapZoom;
+        m_caveMapZoom = zoom;
         return;
+    }
     if (m_crystalCave)
     {
         m_zoom = (std::clamp)(m_zoom * std::pow(1.15f, static_cast<float>(direction)), 4.f, 18.f);
