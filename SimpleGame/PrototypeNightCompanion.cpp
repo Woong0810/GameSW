@@ -303,14 +303,19 @@ PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(float gap, V follower, bool
             const float t = gap / length;
             target = {from.x + (point.x-from.x)*t,.04f,from.z + (point.z-from.z)*t};
             foundGap = true;
-            if (!reconnect || m_caveLayout.ClearWalk({follower.x,follower.z},{target.x,target.z},.55f))
+            if (!reconnect)
+                return target;
+            // Interpolating between samples can cut through the inside of a turn.
+            if (!m_caveLayout.Walkable(target.x,target.z,.55f))
+                target = from;
+            if (m_caveLayout.ClearWalk({follower.x,follower.z},{target.x,target.z},.55f))
                 return target;
         }
         if (!foundGap) gap -= length;
         else
         {
             const float reach = Separation(follower.x,follower.z,point.x,point.z);
-            if (reach <= .25f) break; // A breadcrumb at our feet cannot rejoin the leader.
+            if (reach <= .06f) break; // Don't turn back past a breadcrumb we already reached.
             if (reach <= 14.f && m_caveLayout.ClearWalk({follower.x,follower.z},{point.x,point.z},.55f))
                 return point;
         }
@@ -944,7 +949,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         const bool nightPartner = npc.profile.identity==m_night.identity;
         const bool guildMember = npc.guildPartySlot != 0;
         if (npc.hp<=0 || (!nightPartner && !guildMember && !npc.hostile && !npc.returning)) continue;
-        if (npc.profile.actor==m_dialogueNpc) continue;
+        if (m_dialogueNpc && npc.profile.actor==m_dialogueNpc) continue;
         const auto &style = ExplorerStyle(npc.profile.combatRole);
         const bool ranger = npc.profile.combatRole == NpcCombatRole::Ranged || npc.profile.combatRole == NpcCombatRole::Scout;
         const bool skirmisher = npc.profile.combatRole == NpcCombatRole::Skirmisher;
@@ -992,7 +997,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
         else if (npc.returning) target=npc.goal;
         else
         {
-            target = resting ? m_nightNpcBed : CaveFollowerTarget(followGap,npc.position,npc.routeAfter <= 0);
+            if (resting) target=m_nightNpcBed;
             if (guildMember && partyThreat < m_caveMonsters.size())
             {
                 prey = partyThreat;
@@ -1060,7 +1065,24 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
         }
         const bool combat=(npc.hostile && pursuing) || preyNpc || prey!=static_cast<size_t>(-1);
+        const bool canFollow = !combat && !resting && !npc.hostile && !npc.returning;
+        const bool following = canFollow && !m_night.rest;
+        if (npc.followingPlayer != following)
+        {
+            npc.followingPlayer = following;
+            npc.route.clear();
+            npc.waypoint = 0;
+            npc.routeAfter = 0;
+        }
         if (AdvanceExplorerSkill(npc,dt)) continue;
+        if (following && npc.attackPhase)
+        {
+            // No threat to fight. Discard the old strike before regrouping.
+            npc.attackPhase=0;
+            npc.attackTime=0;
+            npc.attackTarget=static_cast<size_t>(-1);
+            npc.attackNpc=0;
+        }
         if (npc.attackPhase)
         {
             if (!npc.hostile)
@@ -1210,16 +1232,12 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
             }
         }
         const V before=npc.position;
-        const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;
-        if (npc.followingPlayer != following)
-        {
-            npc.followingPlayer = following;
-            npc.route.clear();
-            npc.waypoint = 0;
-            npc.routeAfter = 0;
-        }
+        if (canFollow) target=CaveFollowerTarget(followGap,npc.position,npc.routeAfter <= dt);
         const float moveBudget = following ? m_companionMoveBudget : combat ? combatStep : speed*dt*m_caveMovementScale;
-        const float followStop = following && target.x==m_player.x && target.z==m_player.z ? followGap : .25f;
+        const bool followPlayerDirect = following && target.x==m_player.x && target.z==m_player.z &&
+            Separation(npc.position.x,npc.position.z,target.x,target.z) <= followGap + moveBudget &&
+            m_caveLayout.ClearWalk({npc.position.x,npc.position.z},{target.x,target.z},.55f);
+        const float followStop = followPlayerDirect ? followGap : .05f;
         if (npc.stamina.CanMove(npc.stats.MaxStamina()))
             npc.profile.moving=MoveNightActor(npc.position,target,moveBudget,npc.route,npc.waypoint,
                 npc.routeAfter,dt,combat ? holdRange : following ? followStop : .4f,

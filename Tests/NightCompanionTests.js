@@ -96,17 +96,34 @@ assert.ok(pursuit.indexOf('CaveCombatSight(npc.position, m_player)')<pursuit.ind
 assert.ok(pursuit.includes('target=pursuing ? npc.lastSeenPlayer : npc.position'));
 assert.ok(pursuit.includes('npc.chaseMemory-dt')&&pursuit.includes('npc.senseAfter=.2f'));
 assert.ok(pursuit.includes('speed = StudyNpcSpeed * (npc.essencePoison > 0 ? Essence::PoisonScale : 1.f)')&&pursuit.includes('speed*dt*m_caveMovementScale'));
-assert.match(pursuit, /target = resting \? m_nightNpcBed : CaveFollowerTarget\(followGap,npc.position,npc.routeAfter <= 0\)/);
-assert.match(pursuit, /const bool following = !combat && !resting && !npc.hostile && !npc.returning && !m_night.rest;/);
+assert.match(pursuit, /const bool canFollow = !combat && !resting && !npc.hostile && !npc.returning;/);
+assert.match(pursuit, /const bool following = canFollow && !m_night.rest;/);
+assert.match(pursuit, /if \(canFollow\) target=CaveFollowerTarget\(followGap,npc.position,npc.routeAfter <= dt\)/);
 assert.match(pursuit, /following \? m_companionMoveBudget : combat \? combatStep : speed\*dt\*m_caveMovementScale/);
+assert.match(pursuit, /if \(m_dialogueNpc && npc.profile.actor==m_dialogueNpc\) continue;/);
+assert.match(pursuit, /const bool followPlayerDirect = [\s\S]*?ClearWalk\([\s\S]*?const float followStop = followPlayerDirect \? followGap : \.05f;/);
 assert.match(pursuit, /monster.attackPhase == 0 &&\s*monster.state != CaveMonster::State::Chase\) continue/);
 assert.match(read('SimpleGame/PrototypeWorld.cpp'), /m_companionMoveBudget = m_crystalCave && !m_observing \? speed : 0.f;[\s\S]*?m_companionMoveBudget = distance;/);
-const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap','follower','reconnect','ClearWalk',
+const followTransition = Function('npc','combat','resting','m_night','AdvanceExplorerSkill','dt',
+    pursuit.slice(pursuit.indexOf('const bool canFollow'),pursuit.indexOf('        if (npc.attackPhase)')).replaceAll('const bool ','const ')
+        .replace('npc.route.clear();','npc.route.length=0;').replace('static_cast<size_t>(-1)','-1')
+        .replace('if (AdvanceExplorerSkill(npc,dt)) continue;','if (AdvanceExplorerSkill(npc,dt)) return;') + 'return following;');
+const regrouping = {followingPlayer:true,route:[4,6],waypoint:1,routeAfter:.5,attackPhase:1,attackTime:.3,attackTarget:6,attackNpc:0};
+assert.equal(followTransition(regrouping,true,false,{rest:false},()=>false,.016),false);
+assert.deepEqual(regrouping.route,[],'discard formation path even when the companion will attack this frame');
+assert.equal(regrouping.attackPhase,1);
+regrouping.route = [7,8];
+regrouping.routeAfter = .5;
+assert.equal(followTransition(regrouping,false,false,{rest:false},()=>false,.016),true);
+assert.deepEqual([regrouping.route,regrouping.waypoint,regrouping.routeAfter,regrouping.attackPhase,regrouping.attackTime,regrouping.attackTarget],
+    [[],0,0,0,0,-1],'discard an abandoned strike and route when the last enemy dies');
+const followPoint = Function('m_player','m_caveFollowCount','m_caveFollowTrail','Separation','gap','follower','reconnect','ClearWalk','Walkable=()=>true',
     body(cpp,'PrototypeWorld::V PrototypeWorld::CaveFollowerTarget(').replace(/const (?:V|float|size_t)/g, 'const')
         .replace(/\bV (from|target)\b|\bbool (foundGap)\b/g,(_, a, b) => 'let ' + (a || b)).replace(/\bsize_t i\b/,'let i')
         .replace(/\(std::min\)/g,'Math.min').replace(/m_caveFollowTrail\.size\(\)/g,'m_caveFollowTrail.length')
         .replace(/(\d+\.\d*|\.\d+)f\b/g,'$1')
         .replace(/target = \{([^,]+),([^,]+),([^}]+)\};/,'target = {x:$1,y:$2,z:$3};')
+        .replace('m_caveLayout.Walkable(target.x,target.z,.55)','Walkable(target)')
         .replace(/m_caveLayout\.ClearWalk\(\{follower.x,follower.z\},\{(target|point).x,\1.z\},.55\)/g,'ClearWalk(follower,$1)'));
 const mark = (x,z) => ({x,y:.04,z});
 const distance2d = (ax,az,bx,bz) => Math.hypot(ax-bx,az-bz);
@@ -118,6 +135,12 @@ assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(
     (_, to) => to.z === 0),mark(0,0), 'reconnect to a clear breadcrumb at the bend');
 assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-3,0),true,
     () => false),mark(0,1.5), 'retain the formation goal for pathfinding when no breadcrumb is reachable');
+assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-3,0),true,
+    () => false, point => point.z !== 1.5),mark(0,2), 'pathfind to a real sample when the interpolated point is inside an obstacle');
+assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-.2,0),true,
+    (_, to) => to.z === 0),mark(0,0), 'finish approaching the bend even from inside the old 0.25 m stop radius');
+assert.deepEqual(followPoint(mark(0,3.5),detour.length,detour,distance2d,2,mark(-.05,0),true,
+    (_, to) => to.z === 0),mark(0,1.5), 'pathfind ahead after reaching the bend instead of going back along the trail');
 const routing=read('SimpleGame/CrystalCaveLayout.cpp');
 assert.match(routing,/if \(Distance\(p, to\) < 2.5f && ClearWalk\(p, to, radius\)\)/);
 assert.ok(!pursuit.includes('m_playerSpeedMultiplier'));
