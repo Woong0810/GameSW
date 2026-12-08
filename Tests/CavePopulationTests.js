@@ -125,22 +125,41 @@ const report=body(read('SimpleGame/PrototypeCavePopulation.cpp'),'size_t Prototy
 assert.match(report, /returned\(assault\.victim\)[\s\S]*?sources.push_back\(survivor->identity\)[\s\S]*?assault\.eyewitnesses[\s\S]*?sources.push_back\(witness->identity\)[\s\S]*?if \(reporter && m_worldHistory\.ReportLabyrinthAssault\(std::move\(sources\)/);
 assert.match(cave, /m_inactiveCaveFloor->explorers[\s\S]*?ReportCaveAssaults\(\)/);
 const history=read('SimpleGame/WorldHistory.h');
-const review=Function('m_guildCases','ApplyRumorReputation','m_misdeeds','index','GuildFinding','GuildAssaultInfamy',
-    body(history,'bool ReviewGuildCase(').replace('auto &entry','const entry').replaceAll('.size()', '.length')
-        .replaceAll('GuildFinding::','GuildFinding.').replace('++m_misdeeds;', '++m_misdeeds.value;')
+const reviewBody=signature=>body(history,signature).replace('auto &entry','const entry')
+    .replaceAll('.size()', '.length').replaceAll('GuildFinding::','GuildFinding.');
+const reviewMinutes=Function('return '+history.match(/GuildReviewMinutes = ([^;]+);/)[1])();
+assert.equal(reviewMinutes,1440);
+const startReview=Function('m_guildCases','index','now','ValidTime','GuildReviewMinutes',reviewBody('bool StartGuildReview('));
+const review=Function('m_guildCases','ApplyRumorReputation','m_misdeeds','index','now','ValidTime','GuildFinding','GuildAssaultInfamy',
+    reviewBody('bool ResolveGuildReview(').replace('++m_misdeeds;', '++m_misdeeds.value;')
         .replace('m_guildWarrant = true;', 'm_misdeeds.warrant = true;'));
+const canRequest=Function('finding','verdictAt','GuildFinding',reviewBody('bool CanRequestReview('));
 const findings={Pending:0,Insufficient:1,Corroborated:2,Legacy:3};
-const cases=[{finding:0,witnesses:[1]},{finding:0,witnesses:[1,2]},{finding:3,witnesses:[3,4]}];
+const cases=[[0,[1]],[0,[1,2]],[3,[3,4]],[0,[5,6]]].map(([finding,witnesses])=>({
+    finding,witnesses,verdictAt:-1,CanRequestReview(){return canRequest(this.finding,this.verdictAt,findings);}
+}));
 const misdeeds={value:0,warrant:false};
 let infamy=0;
-const investigate=index=>review(cases,(_,points)=>{infamy+=points;},misdeeds,index,findings,4);
-assert.equal(investigate(2),false);
-assert.equal(investigate(0),true);
+const validTime=now=>Number.isFinite(now)&&now>=0;
+const request=(index,now)=>startReview(cases,index,now,validTime,reviewMinutes);
+const investigate=(index,now)=>review(cases,(_,points)=>{infamy+=points;},misdeeds,index,now,validTime,findings,4);
+assert.equal(investigate(0,9999),false);
+assert.equal(request(2,100),false);
+assert.equal(request(0,100.5),true);
+assert.equal(request(1,160.5),true);
+assert.equal(request(0,110),false);
+assert.equal(cases[0].verdictAt,1540.5);
+assert.equal(investigate(0,1540.499),false);
+assert.equal(investigate(0,1540.5),true);
 assert.equal(cases[0].finding,findings.Insufficient);
+assert.equal(cases[0].verdictAt,-1);
 assert.deepEqual([misdeeds.value,infamy,misdeeds.warrant],[0,0,false]);
-assert.equal(investigate(1),true);
+assert.equal(investigate(1,1540.5),false);
+assert.equal(investigate(1,1900),true);
 assert.equal(cases[1].finding,findings.Corroborated);
-assert.equal(investigate(1),false);
+assert.equal(investigate(1,2000),false);
+assert.equal(investigate(2,2000),false);
+assert.equal(investigate(3,2000),false);
 assert.deepEqual([misdeeds.value,infamy,misdeeds.warrant],[1,4,true]);
 assert.match(report,/for \(const auto identity : assault.eyewitnesses\)[\s\S]*?assault.accomplices.end\(\)\) continue;\s*if \(const auto \*witness = returned\(identity\)/);
 assert.match(interaction,/if \(explorer->assaultConversation\)\s*m_dialogueText=AssaultSpeech[\s\S]*?if \(firsthand\) m_dialogueText = AssaultSpeech/);
@@ -149,7 +168,11 @@ assert.match(body(guards,'bool PrototypeWorld::InteractDistrict('),/if \(m_world
 assert.match(body(guards,'void PrototypeWorld::UpdateCityGuards('),/guard.attack = -1.15f;[\s\S]*?distance > 2.5f \|\| m_debugInvulnerable[\s\S]*?if \(!clear\) continue;[\s\S]*?m_cavePlayerHp = \(std::max\)/);
 assert.doesNotMatch(body(history,'bool ReportLabyrinthAssault('),/\+\+m_misdeeds|ApplyRumorReputation/);
 assert.match(interaction,/NpcOccupation::Investigator\)\s*\{\s*m_guildInvestigationDialogue = true;[\s\S]*?ShowGuildCase\(\);/);
-assert.match(body(dialogue,'bool PrototypeWorld::GuildInvestigationKey('),/UpdateNpcInteraction\(\)[\s\S]*?m_worldHistory.ReviewGuildCase\(m_guildCase\)/);
+const guildKey=body(dialogue,'bool PrototypeWorld::GuildInvestigationKey(');
+assert.match(guildKey,/UpdateNpcInteraction\(\)[\s\S]*?m_worldHistory.StartGuildReview\(m_guildCase, m_gameMinutes\)/);
+assert.doesNotMatch(guildKey,/ResolveGuildReview|GuildFinding::Corroborated/);
+assert.match(body(dialogue,'void PrototypeWorld::UpdateGuildInvestigations('),/ResolveGuildReview\(i, m_gameMinutes\)[\s\S]*?m_systemMessages.Push[\s\S]*?ShowGuildCase\(\)/);
+assert.match(body(dialogue,'void PrototypeWorld::DrawInteractionHud('),/CanRequestReview\(\)\)\s*controls \+= L"F 조사 요청/);
 assert.match(create, /npc\.relation = saved->second\.relation;\s*npc\.profile\.greetings = saved->second\.profile\.greetings;/);
 assert.match(create, /existing\.identity == profile\.identity[\s\S]*?existing\.profile\.identity == profile\.identity/);
 assert.ok(read('SimpleGame/NpcSimulation.h').includes('npc.race != NpcRace::Barbarian && (npc.female || npc.race == NpcRace::Human)'));
@@ -231,6 +254,8 @@ assert.equal(closesAt(forestDuration) - closesAt(duration), 72 * 60);
 assert.match(expeditionHeader, /return \(std::floor\(started \/ day\) \+ 1\) \* day \+ 12 \* 60/);
 assert.equal((Math.floor(entryMinute / 1440) + 1) * 1440 + 12 * 60, 2160);
 const update = body(world, 'void PrototypeWorld::Update(');
+assert.match(update,/if \(m_districtWorld\)\s*\{\s*UpdateNpcs\(dt\);\s*UpdateGuildInvestigations\(\);\s*UpdateCityGuards\(dt\);/);
+assert.match(body(world,'void PrototypeWorld::UpdateSceneTransition('),/m_gameMinutes = m_lodgingWakeMinute;[\s\S]*?UpdateGuildInvestigations\(\)/);
 const close = update.indexOf('BeginSceneTransition(SceneTransition::CaveReturn)');
 assert.ok(update.includes('(std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt))'));
 const deathAfterAilments = update.indexOf('if (ExpeditionFailed())', update.indexOf('UpdatePlayerAilments(dt)'));

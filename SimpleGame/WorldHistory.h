@@ -20,6 +20,7 @@ public:
     static constexpr size_t EventLimit = 128, EntityLimit = 64, IncidentLimit = 4096;
     static constexpr size_t GuildCaseLimit = 128, TestimonyLimit = 128;
     static constexpr unsigned GuildAssaultInfamy = 4;
+    static constexpr double GuildReviewMinutes = 24.0 * 60.0;
     enum class ExpeditionStatus { Away, Missing, Returned, Destroyed };
     enum class Misdeed { Theft, CivilianAssault };
     enum class GuildFinding { Pending, Insufficient, Corroborated, Legacy };
@@ -30,6 +31,9 @@ public:
         bool victimSurvived;
         std::vector<std::uint64_t> witnesses; // The surviving victim, if any, is first.
         GuildFinding finding = GuildFinding::Pending;
+        double verdictAt = -1.0;
+
+        bool CanRequestReview() const { return finding == GuildFinding::Pending && verdictAt < 0; }
     };
     struct Event
     {
@@ -124,12 +128,23 @@ public:
         return true;
     }
 
-    bool ReviewGuildCase(size_t index)
+    bool StartGuildReview(size_t index, double now)
     {
-        if (index >= m_guildCases.size()) return false;
+        if (index >= m_guildCases.size() || !ValidTime(now)) return false;
         auto &entry = m_guildCases[index];
-        if (entry.finding != GuildFinding::Pending) return false;
+        if (!entry.CanRequestReview()) return false;
+        entry.verdictAt = now + GuildReviewMinutes;
+        return true;
+    }
+
+    bool ResolveGuildReview(size_t index, double now)
+    {
+        if (index >= m_guildCases.size() || !ValidTime(now)) return false;
+        auto &entry = m_guildCases[index];
+        if (entry.finding != GuildFinding::Pending || entry.verdictAt < 0 || now < entry.verdictAt)
+            return false;
         entry.finding = entry.witnesses.size() >= 2 ? GuildFinding::Corroborated : GuildFinding::Insufficient;
+        entry.verdictAt = -1.0;
         if (entry.finding == GuildFinding::Corroborated)
         {
             m_guildWarrant = true;

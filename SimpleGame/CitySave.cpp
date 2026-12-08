@@ -15,7 +15,7 @@ namespace CitySave
 namespace
 {
 constexpr char Signature[] = "DUNGEON-STONE-CITY";
-constexpr unsigned Version = 3;
+constexpr unsigned Version = 4;
 constexpr std::uintmax_t FileLimit = 4 * 1024 * 1024;
 constexpr size_t StoneLimit = 65536, ExplorerLimit = 4096;
 constexpr double MaxCityMinutes = 52560000.; // Keeps calendar conversions inside their integer domain.
@@ -249,7 +249,7 @@ struct Codec
             out << entry.report << ' ' << std::quoted(Utf8(entry.victim)) << ' ' << entry.victimSurvived << ' '
                 << static_cast<int>(entry.finding) << ' ' << entry.witnesses.size();
             for (const auto id : entry.witnesses) out << ' ' << id;
-            out << '\n';
+            out << ' ' << entry.verdictAt << '\n';
         }
     }
 
@@ -320,6 +320,10 @@ struct Codec
             entry.witnesses.resize(witnesses);
             for (auto &id : entry.witnesses)
                 if (!(in >> id) || !id || !unique.insert(id).second) return false;
+            if (version >= 4 && !(in >> entry.verdictAt)) return false;
+            if (entry.verdictAt != -1.0 && (entry.finding != WorldHistory::GuildFinding::Pending ||
+                !Between(entry.verdictAt, WorldHistory::GuildReviewMinutes, MaxCityMinutes + WorldHistory::GuildReviewMinutes)))
+                return false;
             previous = entry.report;
             history.m_guildWarrant |= entry.finding == WorldHistory::GuildFinding::Corroborated;
             history.m_guildCases.push_back(std::move(entry));

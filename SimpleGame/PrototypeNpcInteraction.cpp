@@ -540,7 +540,8 @@ void PrototypeWorld::ShowGuildCase()
     const auto eyewitnesses = entry.witnesses.size() - (entry.victimSurvived ? 1u : 0u);
     const wchar_t *finding = entry.finding == WorldHistory::GuildFinding::Corroborated ? L"유죄 · 사형 집행령" :
         entry.finding == WorldHistory::GuildFinding::Legacy ? L"이전 기록 · 증언 출처 확인 불가" :
-        entry.finding == WorldHistory::GuildFinding::Insufficient ? L"진술 부족 · 판단 보류" : L"접수 · 조사 대기";
+        entry.finding == WorldHistory::GuildFinding::Insufficient ? L"진술 부족 · 판단 보류" :
+        entry.CanRequestReview() ? L"접수 · 조사 대기" : L"조사 중";
     m_dialogueText = L"사건 기록 " + std::to_wstring(m_guildCase+1) + L" / " + std::to_wstring(cases.size()) +
         L" · 피해자 " + entry.victim + L" · " + finding +
         L"\n피해자 진술 " + (entry.victimSurvived ? L"있음" : L"없음") +
@@ -554,7 +555,9 @@ void PrototypeWorld::ShowGuildCase()
         if (!names.empty()) names += L", ";
         names += witness->second.profile.name;
     }
-    if (entry.finding == WorldHistory::GuildFinding::Pending)
+    if (entry.verdictAt >= 0)
+        m_dialogueText += L"\n판정 예정 · " + TownHospitality::DateTime(entry.verdictAt);
+    else if (entry.CanRequestReview())
         m_dialogueText += L"\n유죄 기준 · 피해자와 독립 목격자 1명, 또는 독립 목격자 2명. 가담자 제외.";
     else if (!names.empty()) m_dialogueText += L"\n독립 목격자 · " + names;
 }
@@ -573,16 +576,29 @@ bool PrototypeWorld::GuildInvestigationKey(unsigned char key)
     const auto &cases = m_worldHistory.GuildCases();
     if (key == '1' && m_guildCase > 0) --m_guildCase;
     if (key == '2' && m_guildCase+1 < cases.size()) ++m_guildCase;
-    if (key == 'f' && m_worldHistory.ReviewGuildCase(m_guildCase))
-    {
-        if (cases[m_guildCase].finding == WorldHistory::GuildFinding::Corroborated)
-            m_systemMessages.Push(L"[길드 조사] 유죄 · 도시 경비대에 사형 집행령이 전달됐습니다. 악명 +" +
-                std::to_wstring(WorldHistory::GuildAssaultInfamy),SystemMessageKind::Status);
-        else
-            m_systemMessages.Push(L"[길드 조사] 뒷받침할 직접 진술이 부족해 판단을 보류했습니다.",SystemMessageKind::Status);
-    }
+    if (key == 'f' && m_worldHistory.StartGuildReview(m_guildCase, m_gameMinutes))
+        m_systemMessages.Push(L"[길드 조사] 조사를 시작했습니다. 판정 예정 · " +
+            TownHospitality::DateTime(cases[m_guildCase].verdictAt), SystemMessageKind::Status);
     ShowGuildCase();
     return true;
+}
+
+void PrototypeWorld::UpdateGuildInvestigations()
+{
+    const auto &cases = m_worldHistory.GuildCases();
+    for (size_t i = 0; i < cases.size(); ++i)
+    {
+        if (!m_worldHistory.ResolveGuildReview(i, m_gameMinutes)) continue;
+        const auto &entry = cases[i];
+        const std::wstring subject = L"[길드 조사] 피해자 " + entry.victim + L" · ";
+        if (entry.finding == WorldHistory::GuildFinding::Corroborated)
+            m_systemMessages.Push(subject + L"유죄 · 도시 경비대에 사형 집행령이 전달됐습니다. 악명 +" +
+                std::to_wstring(WorldHistory::GuildAssaultInfamy), SystemMessageKind::Status);
+        else
+            m_systemMessages.Push(subject + L"뒷받침할 직접 진술이 부족해 판단을 보류했습니다.",
+                SystemMessageKind::Status);
+        if (m_guildInvestigationDialogue && i == m_guildCase) ShowGuildCase();
+    }
 }
 
 void PrototypeWorld::AdjustPlayerSpeed(int direction)
@@ -625,8 +641,8 @@ void PrototypeWorld::DrawInteractionHud()
         {
             const auto &cases = m_worldHistory.GuildCases();
             std::wstring controls;
-            if (!cases.empty() && cases[m_guildCase].finding == WorldHistory::GuildFinding::Pending)
-                controls += L"F 진술 대조 · ";
+            if (!cases.empty() && cases[m_guildCase].CanRequestReview())
+                controls += L"F 조사 요청 · ";
             if (m_guildCase > 0) controls += L"1 이전 사건 · ";
             if (m_guildCase+1 < cases.size()) controls += L"2 다음 사건 · ";
             m_renderer.Text(inset,y+125*u,controls+L"Esc 닫기",{.7f,.8f,.8f,1},13*u,w-2*inset);

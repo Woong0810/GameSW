@@ -13,6 +13,7 @@ const slice = (src, start, end) => {
 
 const returning = slice(cave,'void PrototypeWorld::ReturnFromCrystalCave()', 'int PrototypeWorld::NearbyCavePortal()');
 assert.match(returning, /SelectDistrictWorld\(7\);[\s\S]*?m_inventory = inventory;[\s\S]*?m_gameMinutes = minutes;[\s\S]*?m_returnCheckpointReady = true;/);
+assert.match(returning, /m_gameMinutes = minutes;[\s\S]*?UpdateGuildInvestigations\(\);\s*m_returnCheckpointReady = true;/);
 assert.equal((cave.match(/m_returnCheckpointReady = true/g)||[]).length,1);
 assert.match(world, /std::exchange\(m_returnCheckpointReady, false\) \|\| !m_districtWorld \|\| m_crystalCave/);
 assert.equal((app.match(/citySave->Write\(/g)||[]).length,1);
@@ -39,6 +40,9 @@ assert.match(codec, /entry.report <= previous[\s\S]*?!unique.insert\(id\).second
 assert.match(codec, /version < 3 \? WorldHistory::GuildFinding::Legacy : static_cast<WorldHistory::GuildFinding>\(finding\)/);
 assert.match(codec, /version < 3 \|\| \(in >> r.witnessedAssault >> r.aidedAssault\)/);
 assert.match(codec, /if \(version >= 3 && !\(in >> history.m_guildWarrant\)\) return false/);
+assert.match(codec, /constexpr unsigned Version = 4;/);
+assert.match(codec, /for \(const auto id : entry.witnesses\) out << ' ' << id;\s*out << ' ' << entry.verdictAt/);
+assert.match(codec, /if \(version >= 4 && !\(in >> entry.verdictAt\)\) return false;\s*if \(entry.verdictAt != -1.0 && \(entry.finding != WorldHistory::GuildFinding::Pending/);
 assert.match(codec, /size\(m_file, error\);\s*if \(error \|\| !length \|\| length > FileLimit\) return/);
 assert.match(codec, /slot >= capacity \|\| seen\[static_cast<size_t>\(kind\)\]/);
 assert.match(codec, /stats.IsEquipped\(instance\) \|\| !stats.EquipInstance\(slot, instance\)/);

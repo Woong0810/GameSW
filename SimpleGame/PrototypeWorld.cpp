@@ -570,6 +570,7 @@ void PrototypeWorld::UpdateSceneTransition(float dt)
             m_gameMinutes = m_lodgingWakeMinute;
             m_systemMessages.Push(L"[숙박] " + TownHospitality::DateTime(m_gameMinutes) +
                 L"에 여관 앞에서 일어났습니다. -" + std::to_wstring(m_lodgingPrice) + L"스톤", SystemMessageKind::Loss);
+            UpdateGuildInvestigations();
         }
     }
     if (m_sceneTransition == SceneTransition::CaveFloorChange && previous >= SceneFadeOut && m_crystalCave)
@@ -827,6 +828,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     if (m_districtWorld)
     {
         UpdateNpcs(dt);
+        UpdateGuildInvestigations();
         UpdateCityGuards(dt);
     }
 

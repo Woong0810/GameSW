@@ -661,6 +661,7 @@ private:
     size_t m_guildCase = 0;
     bool GuildInvestigationKey(unsigned char key);
     void ShowGuildCase();
+    void UpdateGuildInvestigations();
     int m_explorerRank = 9;
     bool m_reachedSecondFloor = false, m_survivedSecondFloor = false;
     bool GuildPromotionEligible() const;

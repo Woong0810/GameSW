@@ -3357,6 +3357,7 @@ void PrototypeWorld::ReturnFromCrystalCave()
         m_systemMessages.Push(L"[길드 조사] 미궁 선제 공격 신고 " + std::to_wstring(assaultReports) +
             L"건 접수 · 길드 조사관에게 사건을 확인할 수 있습니다.", SystemMessageKind::Status);
     m_systemMessages.Push(L"[미궁] 다음 개방은 " + TownHospitality::DateTime(TownHospitality::NextOpening(minutes)) + L"입니다.");
+    UpdateGuildInvestigations();
     m_returnCheckpointReady = true;
 }
 
