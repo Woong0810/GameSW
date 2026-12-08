@@ -1,0 +1,1680 @@
+{
+  "schema_version": 1,
+  "package": "ranged_and_magic_v001",
+  "status": "modeling_only",
+  "units": "metre",
+  "axes": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "blend": "ranged_and_magic.blend",
+  "blend_sha256": "68c8668f205a466858f90b2dbf1a79e10793dab54d624d8c2b8ecdb9df9b2b27",
+  "bow_icon": {
+    "file": "ui/gear_hunting_bow.png",
+    "gear_id": "Bow",
+    "size_px": [
+      512,
+      512
+    ],
+    "background": "transparent",
+    "sha256": "c52eb631c7112c1342203ffec1f5f64c9eaa161156ba02ba62905feb4fb45b67"
+  },
+  "player_animation": {
+    "file": "animation/player_bow_motion.glb",
+    "sha256": "d53dca972764a3f89d907436be0fd33964f545f8854f459bd0ba881955c89390",
+    "clip": "BowAimDrawRelease",
+    "source_rig": "../../../Characters/player_hunyuan/rig_v005/player.blend",
+    "axes": {
+      "up": "+Y",
+      "front": "+Z"
+    },
+    "mode": "skeleton_only",
+    "frames": {
+      "ready": 1,
+      "aim": 8,
+      "full_draw": 22,
+      "release": 27,
+      "recovery": 37
+    },
+    "fps": 30,
+    "reference_character_height_m": 2.1,
+    "grip_bone": "forearm.L",
+    "draw_bone": "forearm.R",
+    "preview": "previews/player_bow_motion.png",
+    "aim_direction_character_local_gltf": [
+      0.719987,
+      0,
+      0.693988
+    ],
+    "aim_yaw_from_positive_z_deg": 46.0534
+  },
+  "reuse": [
+    {
+      "id": "goblin_shortbow",
+      "file": "../../labyrinth_lowpoly/v001/equipment/goblin_shortbow.glb",
+      "use_ko": "고블린 궁수용 기존 단궁"
+    },
+    {
+      "id": "goblin_quiver",
+      "file": "../../labyrinth_lowpoly/v001/equipment/goblin_quiver.glb",
+      "use_ko": "고블린 궁수용 기존 화살통"
+    },
+    {
+      "id": "npc_goblin_essence_trap",
+      "file": "../../essence_trap/v001/player_goblin_essence_trap.glb",
+      "use_ko": "이능술사 NPC 마법 덫에 재사용"
+    },
+    {
+      "id": "summoned_ghoul",
+      "file": "../../combat_lowpoly/v001/monsters/ghoul.glb",
+      "use_ko": "소환 구울 몸체 재사용"
+    }
+  ],
+  "assets": [
+    {
+      "id": "hunting_bow",
+      "label_ko": "사냥용 활",
+      "file": "equipment/hunting_bow.glb",
+      "origin": "left_hand_grip",
+      "use_ko": "플레이어와 원거리 탐험가의 기본 활. 손 크기에 맞춰 인스턴스 배율 조정.",
+      "animation": {
+        "clip": "AimDrawRelease",
+        "fps": 30,
+        "start": 1,
+        "end": 37
+      },
+      "key_frames": {
+        "ready": 1,
+        "aim": 8,
+        "drawn": 22,
+        "release": 28,
+        "recover": 37
+      },
+      "draw_direction": "GLB string moves toward -Z; arrow points +Z",
+      "reference_scale": {
+        "player_height_m": 2.1,
+        "existing_axe_length_m": 2.0
+      },
+      "sha256": "7daa966e3c7c00a6ede6ee733a173cd3d43640589c80dec8d32a030c7be595af",
+      "size_m_at_preview": [
+        0.102,
+        1.432971,
+        0.253
+      ],
+      "mesh_parts": [
+        {
+          "name": "hunting_bow__anchor_grip",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hunting_bow__anchor_nock",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0.03500000014901161,
+            -0.1860000044107437
+          ]
+        },
+        {
+          "name": "hunting_bow__anchor_tip_lower",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            -0.7039999961853027,
+            -0.1860000044107437
+          ]
+        },
+        {
+          "name": "hunting_bow__anchor_tip_upper",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0.7039999961853027,
+            -0.1860000044107437
+          ]
+        },
+        {
+          "name": "hunting_bow__grip_collar_lower",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__grip_collar_lower",
+          "triangles": 28
+        },
+        {
+          "name": "hunting_bow__grip_collar_upper",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__grip_collar_upper",
+          "triangles": 28
+        },
+        {
+          "name": "hunting_bow__grip_stitch",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__grip_stitch",
+          "triangles": 1152
+        },
+        {
+          "name": "hunting_bow__leather_grip",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__leather_grip",
+          "triangles": 108
+        },
+        {
+          "name": "hunting_bow__limb_lower",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__limb_lower",
+          "triangles": 124
+        },
+        {
+          "name": "hunting_bow__limb_upper",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__limb_upper",
+          "triangles": 124
+        },
+        {
+          "name": "hunting_bow__string_lower",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            -0.7039999961853027,
+            -0.1860000044107437
+          ],
+          "mesh": "hunting_bow__string_lower",
+          "triangles": 20
+        },
+        {
+          "name": "hunting_bow__string_upper",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0.7039999961853027,
+            -0.1860000044107437
+          ],
+          "mesh": "hunting_bow__string_upper",
+          "triangles": 20
+        },
+        {
+          "name": "hunting_bow__tip_lower",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__tip_lower",
+          "triangles": 20
+        },
+        {
+          "name": "hunting_bow__tip_upper",
+          "parent": "hunting_bow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "hunting_bow__tip_upper",
+          "triangles": 20
+        }
+      ],
+      "triangles": 1644,
+      "exported_clips": [
+        "AimDrawRelease"
+      ],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "common_arrow",
+      "label_ko": "공용 화살",
+      "file": "equipment/common_arrow.glb",
+      "origin": "string_nock",
+      "use_ko": "장전 자세·비행·벽 또는 피격 대상에 표시할 낱개 화살. +Z 전진.",
+      "sha256": "5759180cf0d450fcc188834cbf427ddb22ce8557839984505e9ed27eb827e03d",
+      "size_m_at_preview": [
+        0.0606,
+        0.064154,
+        0.7224
+      ],
+      "mesh_parts": [
+        {
+          "name": "common_arrow__anchor_nock",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "common_arrow__anchor_tip",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0.7149999737739563
+          ]
+        },
+        {
+          "name": "common_arrow__ash_shaft",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "common_arrow__ash_shaft",
+          "triangles": 56
+        },
+        {
+          "name": "common_arrow__fletching",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "common_arrow__fletching",
+          "triangles": 60
+        },
+        {
+          "name": "common_arrow__split_nock",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "common_arrow__split_nock",
+          "triangles": 60
+        },
+        {
+          "name": "common_arrow__steel_head",
+          "parent": "common_arrow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "common_arrow__steel_head",
+          "triangles": 60
+        }
+      ],
+      "triangles": 236,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "crossbow_bolt",
+      "label_ko": "석궁 볼트",
+      "file": "equipment/crossbow_bolt.glb",
+      "origin": "rear_seat",
+      "use_ko": "정찰병 석궁의 레일에 놓이거나 발사되는 짧은 투사체. +Z 전진.",
+      "sha256": "9c72fd2a42e0f146140330f9b801b7236d28c10788d095b839808d36b69e08f2",
+      "size_m_at_preview": [
+        0.0577,
+        0.052029,
+        0.419467
+      ],
+      "mesh_parts": [
+        {
+          "name": "crossbow_bolt__anchor_nock",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "crossbow_bolt__anchor_tip",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0.41200000047683716
+          ]
+        },
+        {
+          "name": "crossbow_bolt__ash_shaft",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "crossbow_bolt__ash_shaft",
+          "triangles": 56
+        },
+        {
+          "name": "crossbow_bolt__fletching",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "crossbow_bolt__fletching",
+          "triangles": 60
+        },
+        {
+          "name": "crossbow_bolt__split_nock",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "crossbow_bolt__split_nock",
+          "triangles": 60
+        },
+        {
+          "name": "crossbow_bolt__steel_head",
+          "parent": "crossbow_bolt",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "crossbow_bolt__steel_head",
+          "triangles": 60
+        }
+      ],
+      "triangles": 236,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "explorer_quiver",
+      "label_ko": "탐험가 화살통",
+      "file": "equipment/explorer_quiver.glb",
+      "origin": "shoulder_mount",
+      "use_ko": "플레이어와 활을 드는 탐험가의 등 장착 소품.",
+      "sha256": "74e011a176e3817496df644fff86318dd310d7a4d3dfbda176abee2cf7d2b506",
+      "size_m_at_preview": [
+        0.288,
+        0.731173,
+        0.267861
+      ],
+      "mesh_parts": [
+        {
+          "name": "explorer_quiver__anchor_mouth",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0.1589999943971634,
+            -0.10599999874830246
+          ]
+        },
+        {
+          "name": "explorer_quiver__anchor_shoulder_mount",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "explorer_quiver__decorative_fletching",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_quiver__decorative_fletching",
+          "triangles": 160
+        },
+        {
+          "name": "explorer_quiver__decorative_shafts",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_quiver__decorative_shafts",
+          "triangles": 100
+        },
+        {
+          "name": "explorer_quiver__leather_case",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_quiver__leather_case",
+          "triangles": 176
+        },
+        {
+          "name": "explorer_quiver__mount_strap",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_quiver__mount_strap",
+          "triangles": 8
+        },
+        {
+          "name": "explorer_quiver__rim_and_bands",
+          "parent": "explorer_quiver",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_quiver__rim_and_bands",
+          "triangles": 40
+        }
+      ],
+      "triangles": 484,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "scout_crossbow",
+      "label_ko": "정찰병 석궁",
+      "file": "equipment/scout_crossbow.glb",
+      "origin": "stock_reference",
+      "use_ko": "정찰병 장착용 낮은 실루엣. 레일과 볼트 자리, 시위 파츠 분리.",
+      "animation": {
+        "clip": "AimReleaseReset",
+        "fps": 30,
+        "start": 1,
+        "end": 29
+      },
+      "sha256": "d36b710ea59ca55dbd7593b948868cac0931afb57469660a937442df3253a15c",
+      "size_m_at_preview": [
+        0.788,
+        0.271,
+        0.780068
+      ],
+      "mesh_parts": [
+        {
+          "name": "scout_crossbow__anchor_grip",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            -0.0820000022649765,
+            -0.05999999865889549
+          ]
+        },
+        {
+          "name": "scout_crossbow__anchor_nock",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0.07400000095367432,
+            -0.06300000101327896
+          ]
+        },
+        {
+          "name": "scout_crossbow__anchor_rail_front",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0.07800000160932541,
+            0.3479999899864197
+          ]
+        },
+        {
+          "name": "scout_crossbow__anchor_tip_left",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            -0.38499999046325684,
+            0.06499999761581421,
+            0.1589999943971634
+          ]
+        },
+        {
+          "name": "scout_crossbow__anchor_tip_right",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0.38499999046325684,
+            0.06499999761581421,
+            0.1589999943971634
+          ]
+        },
+        {
+          "name": "scout_crossbow__brass_fittings",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__brass_fittings",
+          "triangles": 28
+        },
+        {
+          "name": "scout_crossbow__carved_stock",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__carved_stock",
+          "triangles": 108
+        },
+        {
+          "name": "scout_crossbow__limb_left",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__limb_left",
+          "triangles": 92
+        },
+        {
+          "name": "scout_crossbow__limb_right",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__limb_right",
+          "triangles": 92
+        },
+        {
+          "name": "scout_crossbow__steel_rail_and_nose",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__steel_rail_and_nose",
+          "triangles": 88
+        },
+        {
+          "name": "scout_crossbow__string_left",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            -0.38499999046325684,
+            0.06499999761581421,
+            0.1589999943971634
+          ],
+          "mesh": "scout_crossbow__string_left",
+          "triangles": 20
+        },
+        {
+          "name": "scout_crossbow__string_right",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0.38499999046325684,
+            0.06499999761581421,
+            0.1589999943971634
+          ],
+          "mesh": "scout_crossbow__string_right",
+          "triangles": 20
+        },
+        {
+          "name": "scout_crossbow__wrapped_grip",
+          "parent": "scout_crossbow",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "scout_crossbow__wrapped_grip",
+          "triangles": 60
+        }
+      ],
+      "triangles": 508,
+      "exported_clips": [
+        "AimReleaseReset"
+      ],
+      "preview": "previews/equipment.png",
+      "grip_anchor": "scout_crossbow__anchor_grip"
+    },
+    {
+      "id": "explorer_staff_base",
+      "label_ko": "조립식 지팡이 자루",
+      "file": "equipment/explorer_staff_base.glb",
+      "origin": "hand_grip",
+      "use_ko": "마법사·신관이 공통으로 사용하는 목재 자루. 장식물 원점을 상단 소켓과 맞춘다.",
+      "sha256": "f6e7e4be85878653052641a2a3a9c1642213d847ee501ee6a85c57b0f2cb013b",
+      "size_m_at_preview": [
+        0.096,
+        1.528,
+        0.096
+      ],
+      "mesh_parts": [
+        {
+          "name": "explorer_staff_base__anchor_grip",
+          "parent": "explorer_staff_base",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "explorer_staff_base__anchor_head",
+          "parent": "explorer_staff_base",
+          "translation_m": [
+            0,
+            0.7549999952316284,
+            0
+          ]
+        },
+        {
+          "name": "explorer_staff_base__grip_wrap",
+          "parent": "explorer_staff_base",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_staff_base__grip_wrap",
+          "triangles": 28
+        },
+        {
+          "name": "explorer_staff_base__metal_collars",
+          "parent": "explorer_staff_base",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_staff_base__metal_collars",
+          "triangles": 140
+        },
+        {
+          "name": "explorer_staff_base__tapered_wood",
+          "parent": "explorer_staff_base",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "explorer_staff_base__tapered_wood",
+          "triangles": 108
+        }
+      ],
+      "triangles": 276,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "staff_arcane_head",
+      "label_ko": "마법사 지팡이 수정 장식",
+      "file": "equipment/staff_arcane_head.glb",
+      "origin": "head_mount",
+      "use_ko": "자루의 상단 소켓에 맞추고 수정 메시는 시전 효과에서 다시 쓸 수 있다.",
+      "sha256": "e339037c9dbe183935a79147b1bc77f4d04e657fd9064922ff13a9d6696081a3",
+      "size_m_at_preview": [
+        0.243584,
+        0.358,
+        0.234392
+      ],
+      "mesh_parts": [
+        {
+          "name": "staff_arcane_head__anchor_cast",
+          "parent": "staff_arcane_head",
+          "translation_m": [
+            0,
+            0.2840000092983246,
+            0
+          ]
+        },
+        {
+          "name": "staff_arcane_head__prismatic_crystal",
+          "parent": "staff_arcane_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "staff_arcane_head__prismatic_crystal",
+          "triangles": 44
+        },
+        {
+          "name": "staff_arcane_head__three_cast_brackets",
+          "parent": "staff_arcane_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "staff_arcane_head__three_cast_brackets",
+          "triangles": 208
+        }
+      ],
+      "triangles": 252,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "staff_divine_head",
+      "label_ko": "신관 지팡이 장식",
+      "file": "equipment/staff_divine_head.glb",
+      "origin": "head_mount",
+      "use_ko": "같은 자루에 장착하는 금속 후광과 청색 법랑 장식.",
+      "sha256": "962257ff69445684d6e83070e2247420c297a53f0c24f20daf81bcb911987f99",
+      "size_m_at_preview": [
+        0.308773,
+        0.345057,
+        0.096
+      ],
+      "mesh_parts": [
+        {
+          "name": "staff_divine_head__anchor_cast",
+          "parent": "staff_divine_head",
+          "translation_m": [
+            0,
+            0.16699999570846558,
+            0
+          ]
+        },
+        {
+          "name": "staff_divine_head__enamel_sun",
+          "parent": "staff_divine_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "staff_divine_head__enamel_sun",
+          "triangles": 16
+        },
+        {
+          "name": "staff_divine_head__sun_ring_and_socket",
+          "parent": "staff_divine_head",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "staff_divine_head__sun_ring_and_socket",
+          "triangles": 308
+        }
+      ],
+      "triangles": 324,
+      "exported_clips": [],
+      "preview": "previews/equipment.png"
+    },
+    {
+      "id": "poison_arrow_fx",
+      "label_ko": "독화살 · 마비독",
+      "file": "effects/poison_arrow_fx.glb",
+      "origin": "arrow_nock",
+      "use_ko": "공용 화살에 겹치는 연두 마비독 코팅과 궤적. GLB +Z 비행 방향.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 25
+      },
+      "preview_frame": 11,
+      "sha256": "9af7d0b5cf98e14f59d2264fa7727089055f0e7017f04f3ab2c46e01387d8e0b",
+      "size_m_at_preview": [
+        0.104703,
+        0.106487,
+        1.100619
+      ],
+      "mesh_parts": [
+        {
+          "name": "poison_arrow_fx__venom_coating",
+          "parent": "poison_arrow_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "poison_arrow_fx__venom_coating",
+          "triangles": 68
+        },
+        {
+          "name": "poison_arrow_fx__venom_droplets",
+          "parent": "poison_arrow_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "poison_arrow_fx__venom_droplets",
+          "triangles": 56
+        }
+      ],
+      "triangles": 124,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "spirit_arrow_fx",
+      "label_ko": "정령 화살",
+      "file": "effects/spirit_arrow_fx.glb",
+      "origin": "arrow_nock",
+      "use_ko": "공용 화살과 같은 양끝 기준의 청록 정령 투사체와 잔상. GLB +Z 비행 방향.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 25
+      },
+      "preview_frame": 11,
+      "sha256": "8c5c2d4469a6188ab82dcc2335e90859ac789f70746c40c1b1fa6faa32fec3d2",
+      "size_m_at_preview": [
+        0.22099,
+        0.071,
+        0.978775
+      ],
+      "mesh_parts": [
+        {
+          "name": "spirit_arrow_fx__radiant_shaft",
+          "parent": "spirit_arrow_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "spirit_arrow_fx__radiant_shaft",
+          "triangles": 92
+        },
+        {
+          "name": "spirit_arrow_fx__swept_spirit_ribbons",
+          "parent": "spirit_arrow_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "spirit_arrow_fx__swept_spirit_ribbons",
+          "triangles": 40
+        },
+        {
+          "name": "spirit_arrow_fx__trailing_sparks",
+          "parent": "spirit_arrow_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "spirit_arrow_fx__trailing_sparks",
+          "triangles": 8
+        }
+      ],
+      "triangles": 140,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "ice_spear_fx",
+      "label_ko": "얼음창",
+      "file": "effects/ice_spear_fx.glb",
+      "origin": "projectile_origin",
+      "use_ko": "투사체 진행 방향 GLB +Z. 얼음창 본체, 결정 조각과 냉기 꼬리는 독립 파츠.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 24
+      },
+      "preview_frame": 10,
+      "sha256": "551f561bd3629862acb7cb151fe25551a62f2f0ad7d68a672549cb6d4eb37583",
+      "size_m_at_preview": [
+        0.28404,
+        0.280263,
+        1.590693
+      ],
+      "mesh_parts": [
+        {
+          "name": "ice_spear_fx__cold_wake",
+          "parent": "ice_spear_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ice_spear_fx__cold_wake",
+          "triangles": 30
+        },
+        {
+          "name": "ice_spear_fx__faceted_lance",
+          "parent": "ice_spear_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ice_spear_fx__faceted_lance",
+          "triangles": 108
+        },
+        {
+          "name": "ice_spear_fx__orbiting_ice_splinters",
+          "parent": "ice_spear_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ice_spear_fx__orbiting_ice_splinters",
+          "triangles": 72
+        }
+      ],
+      "triangles": 210,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "blade_storm_fx",
+      "label_ko": "칼날 폭풍",
+      "file": "effects/blade_storm_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "바닥 중심에 배치하는 여러 높이의 회전 칼날과 바람 띠.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 35
+      },
+      "preview_frame": 15,
+      "sha256": "0a8cde8d12cf4758f5f80bd019640869219e41b956aed656e8ff8cd6634cfeed",
+      "size_m_at_preview": [
+        5.234648,
+        1.143463,
+        3.920773
+      ],
+      "mesh_parts": [
+        {
+          "name": "blade_storm_fx__bright_blade_edges",
+          "parent": "blade_storm_fx__sweep_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "blade_storm_fx__bright_blade_edges",
+          "triangles": 180
+        },
+        {
+          "name": "blade_storm_fx__wind_ribbons",
+          "parent": "blade_storm_fx__sweep_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "blade_storm_fx__wind_ribbons",
+          "triangles": 180
+        },
+        {
+          "name": "blade_storm_fx__sweep_pivot",
+          "parent": "blade_storm_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "blade_storm_fx__wind_sparks",
+          "parent": "blade_storm_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "blade_storm_fx__wind_sparks",
+          "triangles": 184
+        }
+      ],
+      "triangles": 544,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "corrosion_fx",
+      "label_ko": "부식",
+      "file": "effects/corrosion_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "피격 지점에 번지는 얼룩, 부식 기포와 증기.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 32
+      },
+      "preview_frame": 12,
+      "sha256": "8658550e77df088ac78b26330d125d9b2e61ba62af71fb9985ea26a82605c552",
+      "size_m_at_preview": [
+        1.032791,
+        0.807264,
+        1.120274
+      ],
+      "mesh_parts": [
+        {
+          "name": "corrosion_fx__bubbling_corrosion",
+          "parent": "corrosion_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrosion_fx__bubbling_corrosion",
+          "triangles": 120
+        },
+        {
+          "name": "corrosion_fx__green_vapor",
+          "parent": "corrosion_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrosion_fx__green_vapor",
+          "triangles": 60
+        },
+        {
+          "name": "corrosion_fx__spreading_patina",
+          "parent": "corrosion_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrosion_fx__spreading_patina",
+          "triangles": 112
+        }
+      ],
+      "triangles": 292,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "divine_heal_fx",
+      "label_ko": "치유",
+      "file": "effects/divine_heal_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "대상 발밑에서 금빛 입자가 상승하는 치유 효과.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 29
+      },
+      "preview_frame": 13,
+      "sha256": "d4048f1f519a84726b510d1985f2de944a7f452501685f5796e289ec86fc9ade",
+      "size_m_at_preview": [
+        1.485034,
+        1.397944,
+        1.487498
+      ],
+      "mesh_parts": [
+        {
+          "name": "divine_heal_fx__ascending_light",
+          "parent": "divine_heal_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_heal_fx__ascending_light",
+          "triangles": 42
+        },
+        {
+          "name": "divine_heal_fx__healing_petals",
+          "parent": "divine_heal_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_heal_fx__healing_petals",
+          "triangles": 56
+        },
+        {
+          "name": "divine_heal_fx__healing_seal",
+          "parent": "divine_heal_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_heal_fx__healing_seal",
+          "triangles": 168
+        }
+      ],
+      "triangles": 266,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "divine_purify_fx",
+      "label_ko": "정화",
+      "file": "effects/divine_purify_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "대상 주위를 흰 금빛 물결이 위로 훑고 흩어지는 효과.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 31
+      },
+      "preview_frame": 13,
+      "sha256": "669741d59b0bae562077753ae01c0baa90597757fe040f846659f114606b151e",
+      "size_m_at_preview": [
+        1.914995,
+        1.624731,
+        1.914995
+      ],
+      "mesh_parts": [
+        {
+          "name": "divine_purify_fx__dissipating_white_sparks",
+          "parent": "divine_purify_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_purify_fx__dissipating_white_sparks",
+          "triangles": 160
+        },
+        {
+          "name": "divine_purify_fx__ground_wash",
+          "parent": "divine_purify_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_purify_fx__ground_wash",
+          "triangles": 224
+        },
+        {
+          "name": "divine_purify_fx__rising_purification_wave",
+          "parent": "divine_purify_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_purify_fx__rising_purification_wave",
+          "triangles": 256
+        }
+      ],
+      "triangles": 640,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "divine_ward_fx",
+      "label_ko": "신성 보호막",
+      "file": "effects/divine_ward_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "아군의 전면과 옆면을 감싸는 분절형 금색 방벽. GLB +Z가 방벽 앞.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 32
+      },
+      "preview_frame": 13,
+      "sha256": "df8e498232ec83cc37ad570ea579f511a08c8abe44c42f78d91127cd14629f53",
+      "size_m_at_preview": [
+        1.529566,
+        1.484244,
+        0.655389
+      ],
+      "mesh_parts": [
+        {
+          "name": "divine_ward_fx__front_footprint",
+          "parent": "divine_ward_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_ward_fx__front_footprint",
+          "triangles": 64
+        },
+        {
+          "name": "divine_ward_fx__shield_rims",
+          "parent": "divine_ward_fx__shield_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_ward_fx__shield_rims",
+          "triangles": 680
+        },
+        {
+          "name": "divine_ward_fx__transparent_shield_plates",
+          "parent": "divine_ward_fx__shield_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_ward_fx__transparent_shield_plates",
+          "triangles": 30
+        },
+        {
+          "name": "divine_ward_fx__shield_pivot",
+          "parent": "divine_ward_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "triangles": 774,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "divine_reinforce_fx",
+      "label_ko": "신성 강화",
+      "file": "effects/divine_reinforce_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "몸 바깥의 세 기둥과 금빛 상향 문장. 실루엣을 가리는 투명 면적을 작게 유지.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 30
+      },
+      "preview_frame": 12,
+      "sha256": "31817b71f17551e6c3dbacc040d4139fbe5beaa0ceb67ca3951d6c685f6abe87",
+      "size_m_at_preview": [
+        1.46423,
+        1.776288,
+        1.539458
+      ],
+      "mesh_parts": [
+        {
+          "name": "divine_reinforce_fx__ascending_chevrons",
+          "parent": "divine_reinforce_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_reinforce_fx__ascending_chevrons",
+          "triangles": 36
+        },
+        {
+          "name": "divine_reinforce_fx__reinforcement_seal",
+          "parent": "divine_reinforce_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_reinforce_fx__reinforcement_seal",
+          "triangles": 168
+        },
+        {
+          "name": "divine_reinforce_fx__three_light_columns",
+          "parent": "divine_reinforce_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "divine_reinforce_fx__three_light_columns",
+          "triangles": 18
+        }
+      ],
+      "triangles": 222,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "ghoul_summon_fx",
+      "label_ko": "구울 소환 효과",
+      "file": "effects/ghoul_summon_fx.glb",
+      "origin": "ground_center",
+      "use_ko": "기존 구울이 나타나는 지점에 배치하는 보랏빛 균열과 연기. 구울 모델은 기존 것을 사용.",
+      "animation": {
+        "clip": "Pulse",
+        "fps": 30,
+        "start": 1,
+        "end": 35
+      },
+      "preview_frame": 15,
+      "sha256": "eac95022411751c6b89bb9d9149c21ebf6c4052fe8f62297fd37378332e28c2e",
+      "size_m_at_preview": [
+        2.013052,
+        1.533608,
+        1.999649
+      ],
+      "mesh_parts": [
+        {
+          "name": "ghoul_summon_fx__broken_summoning_circle",
+          "parent": "ghoul_summon_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ghoul_summon_fx__broken_summoning_circle",
+          "triangles": 140
+        },
+        {
+          "name": "ghoul_summon_fx__portal_cinders",
+          "parent": "ghoul_summon_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ghoul_summon_fx__portal_cinders",
+          "triangles": 184
+        },
+        {
+          "name": "ghoul_summon_fx__radial_rifts",
+          "parent": "ghoul_summon_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ghoul_summon_fx__radial_rifts",
+          "triangles": 36
+        },
+        {
+          "name": "ghoul_summon_fx__rising_violet_vapor",
+          "parent": "ghoul_summon_fx",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "ghoul_summon_fx__rising_violet_vapor",
+          "triangles": 48
+        }
+      ],
+      "triangles": 408,
+      "exported_clips": [
+        "Pulse"
+      ],
+      "preview": "previews/magic_fx.png"
+    },
+    {
+      "id": "corrupted_gnome_decoy",
+      "label_ko": "타락한 노움 · 돌가루 허상",
+      "file": "effects/corrupted_gnome_decoy.glb",
+      "origin": "ground_center",
+      "use_ko": "기존 타락한 노움에서 가져온 시각용 허상. 4초는 현 게임 유지 시간, 두 애니메이션은 시각 연출용.",
+      "animation": {
+        "clip": "LureShimmer",
+        "fps": 30,
+        "start": 1,
+        "end": 64,
+        "loop": true
+      },
+      "reference_sources": [
+        {
+          "file": "../../labyrinth_lowpoly/v001/monsters/corrupted_gnome.glb",
+          "sha256": "87e0de41e9323841beae5b5b6e3d821f0b10aede967e5353a3718703da47b536",
+          "reuse": "Original shell geometry, new dust and materials."
+        }
+      ],
+      "preview_frame": 22,
+      "sha256": "fd11383ad3bcb9e0e3c365c46c4cebc93b822f2921dc852a684013fd68ec7d6d",
+      "size_m_at_preview": [
+        1.407953,
+        1.558927,
+        1.574284
+      ],
+      "mesh_parts": [
+        {
+          "name": "corrupted_gnome_decoy__shell_fault_shards",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_fault_shards",
+          "triangles": 128
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Forearm_L",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Forearm_L",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Forearm_R",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Forearm_R",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Hand_L",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Hand_L",
+          "triangles": 208
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Hand_R",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Hand_R",
+          "triangles": 208
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Head",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Head",
+          "triangles": 704
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_ShinFoot_L",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_ShinFoot_L",
+          "triangles": 120
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_ShinFoot_R",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_ShinFoot_R",
+          "triangles": 120
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Thigh_L",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Thigh_L",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Thigh_R",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Thigh_R",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_Torso",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_Torso",
+          "triangles": 272
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_UpperArm_L",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_UpperArm_L",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__shell_UpperArm_R",
+          "parent": "corrupted_gnome_decoy__body_pivot",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__shell_UpperArm_R",
+          "triangles": 60
+        },
+        {
+          "name": "corrupted_gnome_decoy__body_pivot",
+          "parent": "corrupted_gnome_decoy",
+          "translation_m": [
+            0,
+            0.00800000037997961,
+            0
+          ]
+        },
+        {
+          "name": "corrupted_gnome_decoy__dust_at_feet",
+          "parent": "corrupted_gnome_decoy",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__dust_at_feet",
+          "triangles": 168
+        },
+        {
+          "name": "corrupted_gnome_decoy__dust_veil",
+          "parent": "corrupted_gnome_decoy",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__dust_veil",
+          "triangles": 40
+        },
+        {
+          "name": "corrupted_gnome_decoy__floating_stone_dust",
+          "parent": "corrupted_gnome_decoy",
+          "translation_m": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "corrupted_gnome_decoy__floating_stone_dust",
+          "triangles": 312
+        }
+      ],
+      "triangles": 2640,
+      "exported_clips": [
+        "LureShimmer"
+      ],
+      "preview": "previews/magic_fx.png"
+    }
+  ],
+  "previews": {
+    "equipment": "previews/equipment.png",
+    "magic_fx": "previews/magic_fx.png",
+    "player_bow_motion": "previews/player_bow_motion.png"
+  }
+}

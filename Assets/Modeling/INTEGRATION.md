@@ -11,6 +11,7 @@
 | 5·7구역 추가 구조물·소품, NPC 장비 조합, 1층 수정동굴 구조물·표면·드롭 | 게임 코드 연결 완료 (`8c28b569`). | [추가 애셋 v001](#라프도니아-57구역과-수정동굴-애셋), [카탈로그와 조합](remaining_lowpoly/v001/catalog.json) |
 | 1·2층 미궁 바닥, 권역 지형·소품, 몬스터·교체 장비 | 바닥 텍스처, 환경, 2층 몬스터 외형·동작, 장착 장비와 벤시 효과음 연결. | [미궁 애셋 v001](#미궁-12층-로우폴리-애셋), [텍스처·모델·동작 카탈로그](labyrinth_lowpoly/v001/catalog.json) |
 | 플레이어 고블린 정수 덫 | 설치·발동 자세를 런타임 팩에 적용. | [플레이어 고블린 정수 덫](#플레이어-고블린-정수-덫) |
+| 원거리 장비와 전투 마법 | 제작 완료. 런타임 연결 전. | [사냥용 활·화살·NPC 장비·전투 효과](#원거리-장비와-전투-마법-v001) |
 
 각 카탈로그의 `file`은 해당 카탈로그 폴더 기준이다. 버전별 `.blend`는 편집 원본이며, GLB에는 검토용 카메라나 바닥을 포함하지 않았다. [전투 모델 비교판](combat_lowpoly/v001/previews/equipment_scale.png)과 [몬스터 렌더](combat_lowpoly/v001/previews/monsters.png)는 적용 후 외형을 대조할 때 쓰는 Blender 렌더다.
 
@@ -18,6 +19,7 @@
 
 - [미궁 1·2층 바닥·환경·몬스터](#미궁-12층-로우폴리-애셋)
 - [플레이어 고블린 정수 덫](#플레이어-고블린-정수-덫)
+- [원거리 장비와 전투 마법](#원거리-장비와-전투-마법-v001)
 - [도시 5·7구역과 수정동굴 추가 애셋](#라프도니아-57구역과-수정동굴-애셋)
 - [라프도니아 v003 조립식 NPC와 환경](#종족별-남녀-조립식-모델-v003)
 - [기본 미궁 몬스터와 무기·방패](#미궁-몬스터와-무기-모델-v001)
@@ -73,6 +75,28 @@
 - GLB의 기본 자세는 설치 완료 상태다. 바닥판은 기존 덫과 같은 0.90 × 0.75m이고, 접지면 중앙이 원점이다. 마법진은 바닥판 밖으로 조금 뻗는 시각 효과다. GLB는 +Y 위, +Z 정면이다.
 - `pivot_left`와 `pivot_right` 아래에 턱·이빨·턱의 발광선이 각각 함께 달려 있다. 발동 자세는 두 부모 노드를 GLB +Z축 기준 +66°·−66° 돌린다. 소환과 발동의 키 포즈는 Blender 검토 장면에 있다. GLB에는 설치 자세의 메시와 피벗을 담았다.
 - [정수 효과 렌더 `BuildCaveEssences`](../../SimpleGame/PrototypeEssence.cpp)가 설치 위치에 모델을 표시한다. 발동 시 덫 판정을 즉시 소모하고 닫힌 턱 자세를 0.48초 동안 따로 표시한다. 판정 반경은 [`Essence::TrapRadius`](../../SimpleGame/Essence.h)를 따른다.
+
+## 원거리 장비와 전투 마법 v001
+
+로우폴리 장비 8개, 기술 효과 11개, 플레이어 활 동작 1개와 활 아이콘을 제작했다. 사냥용 활·석궁·지팡이는 각 직업의 현재 코드 외형과 기존 로우폴리 장비를 참고해 게임용으로 디자인했다. 치수·색·시각 효과 타이밍은 프로젝트용 제작값이다.
+
+- [카탈로그](ranged_and_magic/v001/catalog.json) · [Blender 원본](ranged_and_magic/v001/ranged_and_magic.blend) · [장비 미리보기](ranged_and_magic/v001/previews/equipment.png) · [마법 효과 미리보기](ranged_and_magic/v001/previews/magic_fx.png) · [활 동작 미리보기](ranged_and_magic/v001/previews/player_bow_motion.png)
+- [사냥용 활 GLB](ranged_and_magic/v001/equipment/hunting_bow.glb) · [공용 화살 GLB](ranged_and_magic/v001/equipment/common_arrow.glb) · [플레이어 활 동작 GLB](ranged_and_magic/v001/animation/player_bow_motion.glb) · [사냥용 활 투명 PNG 아이콘](ranged_and_magic/v001/ui/gear_hunting_bow.png)
+- 공통 규격은 미터 단위, GLB +Y 위·+Z 정면이다. 모든 메시 노드는 `애셋ID__파츠명`을 사용한다. 카탈로그의 `size_m_at_preview`는 X·Y·Z 순으로 대표 프레임의 외곽 크기를 기록한다. `.blend`의 `ASSET_LIBRARY`에서 분리된 원본을 편집하고 `REVIEW_*`에서 장착·대표 자세를 확인한다.
+
+| 제작 대상 | 애셋과 조합 |
+| --- | --- |
+| 플레이어와 원거리 탐험가 | `hunting_bow`의 손잡이가 원점이다. 새 활의 세로 길이는 약 1.43m이며 기존 2.00m 도끼와 2.10m 플레이어를 축척 기준으로 삼았다. `common_arrow`는 전체 약 0.72m이며 오늬를 활의 `hunting_bow__anchor_nock`과 맞춘다. 같은 화살을 발사 연출에 사용한다. `explorer_quiver`는 어깨 장착점이 원점이며 장식용 화살을 숨길 수 있다. |
+| 고블린 궁수 | 기존 `goblin_shortbow`, `goblin_quiver` 및 `DrawAndRelease`를 사용한다. 개별 발사 연출에서 `common_arrow`를 고블린 단궁 크기에 맞춰 사용한다. |
+| 정찰병 | `scout_crossbow`에는 `anchor_grip`, `anchor_nock`, `anchor_rail_front`와 시위 동작 `AimReleaseReset`이 있다. `crossbow_bolt`는 길이 약 0.42m이며 꼬리 원점을 석궁 오늬와 맞춘다. |
+| 마법사·신관 | `explorer_staff_base__anchor_head`에 `staff_arcane_head` 또는 `staff_divine_head`의 원점을 맞춘다. 수정과 후광 머리에 각각 `anchor_cast`가 있다. |
+| 독화살·정령 화살·얼음창 | `poison_arrow_fx`는 공용 화살에 함께 씌운다. `spirit_arrow_fx`는 같은 오늬 원점에 쓰는 빛의 화살 외형이다. `ice_spear_fx`는 창날·결정 조각·냉기 꼬리를 따로 제어한다. 진행 방향은 모두 GLB +Z다. |
+| 범위 공격과 신성 기술 | `blade_storm_fx`, `corrosion_fx`, `divine_heal_fx`, `divine_purify_fx`, `divine_ward_fx`, `divine_reinforce_fx`는 바닥 중심 원점이다. 보호막 전면은 GLB +Z를 향한다. 효과 메시의 `Pulse`는 키프레임으로 파츠를 움직이며 실제 표시 수명과 피해·회복 범위는 적용 단계에서 게임 이벤트를 따른다. |
+| 소환과 정수 허상 | `ghoul_summon_fx`는 기존 구울이 나타나는 위치에 겹친다. `corrupted_gnome_decoy`는 기존 타락한 노움의 몸체 메시를 재사용하고 돌가루 파츠와 반복 `LureShimmer`를 추가했다. NPC 이능술사의 마법 덫에는 기존 `player_goblin_essence_trap`을 재사용할 수 있다. |
+
+플레이어 활에는 `AimDrawRelease` 시위 클립과 기존 11개 뼈에 맞춘 `BowAimDrawRelease` 자세 클립이 있다. 두 클립은 30fps로 제작했으며 준비 1f, 조준 8f, 최대 당김 22f, 발사 27f, 회복 37f를 기준으로 맞춘다. 캐릭터 클립 GLB는 뼈대와 동작을 담고, Blender 검토 장면은 기존 플레이어 몸체를 함께 표시한다. 왼손 `forearm.L`은 활을 쥐고 오른손 `forearm.R`은 시위를 당긴다. 제작 자세의 조준축은 캐릭터 로컬 +Z에서 +X 쪽으로 약 46° 기울어 있으므로 장착 동작과 발사 방향을 연결할 때 이 오프셋을 사용한다.
+
+적용할 때 [플레이어 장비 외형](../../SimpleGame/PrototypeWorld.cpp), [활 발사와 정수 효과](../../SimpleGame/PrototypeFieldEssence.cpp), [NPC 장착 모델](../../SimpleGame/PrototypeCavePopulation.cpp), [NPC 시전 효과](../../SimpleGame/PrototypeExplorerCombat.cpp)의 현재 위치·타이밍을 사용한다. 아이콘은 `GearId::Bow`에 대응한다. 반투명 효과에는 GLB 발광·알파 재질을 사용했으므로 게임 렌더러에서 해당 재질과 깊이 정렬을 대조한다.
 
 ## 라프도니아 5·7구역과 수정동굴 애셋
 
