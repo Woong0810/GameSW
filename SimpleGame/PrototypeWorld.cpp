@@ -825,7 +825,10 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
     }
 
     if (m_districtWorld)
+    {
         UpdateNpcs(dt);
+        UpdateCityGuards(dt);
+    }
 
     UpdateNpcInteraction();
     UpdateMonitor(dt);
@@ -1148,7 +1151,9 @@ void PrototypeWorld::BuildPlayer()
         Box(at(1.14f, 1.88f + bob, .2f), .63f, .20f, .54f, {.64f, .68f, .69f, 1}, -m_facing);
     }
 
-    if (ActorActive(m_playerEquipmentActor) && m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::Bow)
+    const bool holdingBow = ActorActive(m_playerEquipmentActor) && m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::Bow;
+    const bool importedBow = holdingBow && !m_renderer.CombatMesh(CombatModels::HuntingBow).empty();
+    if (holdingBow && !importedBow)
     {
         const Color wood{.47f, .28f, .12f, 1}, cord{.87f, .81f, .69f, 1};
         const V knots[] = {at(.87f,.85f+bob,.43f), at(.87f,1.10f+bob,.24f), at(.87f,1.48f+bob,.19f),
@@ -1196,6 +1201,19 @@ void PrototypeWorld::BuildPlayer()
             for (V &p : m_faces[i].vertices)
                 p = {m_player.x + (p.x - m_player.x) * actorScale, m_player.y + (p.y - m_player.y) * actorScale,
                      m_player.z + (p.z - m_player.z) * actorScale};
+    if (importedBow)
+    {
+        const bool shooting = m_crystalCave && m_caveBowShot.motionUntil > m_essenceTime &&
+            m_renderer.BowMotionReady() && m_playerAttackTime <= 0.f;
+        const float elapsed = shooting ? 10.f/30.f-(m_caveBowShot.motionUntil-m_essenceTime) : -1.f;
+        const auto grip = m_renderer.PlayerBowGrip(m_stride,m_playerWalkBlend,m_playerRunBlend,elapsed,m_playerMoveAngle);
+        const float yaw = m_facing-(shooting ? .803783f : 0.f), c = std::cos(yaw), s = std::sin(yaw);
+        const float height = CharacterDimensions::PlayerHeight*actorScale;
+        const V origin{m_player.x+(grip[0]*c+grip[2]*s)*height,m_player.y+grip[1]*height,
+            m_player.z+(grip[2]*c-grip[0]*s)*height};
+        if (!shooting || elapsed > .048f || !BuildCombatProp(CombatModels::HuntingBowDrawn,origin,m_facing,actorScale))
+            BuildCombatProp(CombatModels::HuntingBow,origin,m_facing,actorScale);
+    }
     if (m_crystalCave)
     {
         // The clip-load fallback uses the same recline as the GPU skin/sockets.

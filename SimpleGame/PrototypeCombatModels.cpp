@@ -68,7 +68,7 @@ const std::vector<CombatModels::Vertex> &PrototypeRenderer::CombatMesh(CombatMod
             !std::all_of(vertex.pivot.begin(), vertex.pivot.begin() + 3, coordinate) ||
             !std::all_of(vertex.parentPivot.begin(), vertex.parentPivot.end(), coordinate) ||
             !std::all_of(vertex.color.begin(), vertex.color.end(), [](float value) { return value >= 0 && value <= 1; }) ||
-            (!authored && vertex.color[3] != 1) || vertex.pivot[3] < 0 ||
+            (!authored && asset < CombatModels::PoisonArrowFx && vertex.color[3] != 1) || vertex.pivot[3] < 0 ||
             vertex.pivot[3] > static_cast<float>(authored ? slots - 1 : 6) || std::floor(vertex.pivot[3]) != vertex.pivot[3])
             return invalid();
     }

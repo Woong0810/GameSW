@@ -994,6 +994,7 @@ bool PrototypeWorld::TryCaveBowShot()
     const auto stats = m_playerStats.AttackCombat(EquipmentKind::Bow);
     shot.readyAt = m_essenceTime + .85f / m_inventory.Ailments().AttackScale();
     shot.visibleUntil = m_essenceTime + .16f;
+    shot.motionUntil = m_essenceTime + 10.f/30.f;
     shot.start = {m_player.x, m_player.y + 1.4f, m_player.z};
     shot.end = shot.start;
     for (float distance = .25f; distance <= 18.f; distance += .25f)
@@ -1109,11 +1110,47 @@ bool PrototypeWorld::HitEssenceCharge(V before, V after)
     return true;
 }
 
+bool PrototypeWorld::BuildCombatProp(CombatModels::Id id, V origin, float yaw, float scale, float alpha)
+{
+    const auto &mesh = m_renderer.CombatMesh(id);
+    const float c = std::cos(yaw), s = std::sin(yaw);
+    const auto at = [&](const auto &vertex) -> V {
+        const auto &p = vertex.position;
+        return {origin.x+(p[0]*c+p[2]*s)*scale,origin.y+p[1]*scale,origin.z+(p[2]*c-p[0]*s)*scale};
+    };
+    for (size_t i=0; i+2<mesh.size(); i+=3)
+    {
+        const auto &color = mesh[i].color;
+        Tri(at(mesh[i]),at(mesh[i+1]),at(mesh[i+2]),{color[0],color[1],color[2],color[3]*alpha},false);
+    }
+    return !mesh.empty();
+}
+
+void PrototypeWorld::BuildArrowFlight(CombatModels::Id id, V start, V end, float progress, float scale)
+{
+    if (std::hypot(end.x-start.x,end.z-start.z)<.1f) return;
+    const float t = (std::clamp)(progress,0.f,1.f);
+    const V arrow{start.x+(end.x-start.x)*t,start.y+(end.y-start.y)*t,start.z+(end.z-start.z)*t};
+    BuildCombatProp(id,arrow,std::atan2(end.x-start.x,end.z-start.z),scale);
+}
+
 void PrototypeWorld::BuildFieldEssenceEffects()
 {
+    BuildExplorerSkillAssets();
+    for (const auto &monster : m_caveMonsters)
+        if (monster.active && monster.arrowUntil > m_essenceTime)
+        {
+            const V start{monster.position.x,monster.position.y+.94f,monster.position.z};
+            const V end{monster.arrowEnd.x,monster.arrowEnd.y+1.14f,monster.arrowEnd.z};
+            BuildArrowFlight(CombatModels::CommonArrow,start,end,1.f-(monster.arrowUntil-m_essenceTime)/.22f,.66f);
+        }
     const auto &shot = m_caveBowShot;
     if (shot.visibleUntil > m_essenceTime)
     {
+        const float progress = 1.f-(shot.visibleUntil-m_essenceTime)/.16f;
+        BuildArrowFlight(CombatModels::CommonArrow,shot.start,shot.end,progress,1.f);
+        if (HasEssence(Kind::GoblinArcher))
+            BuildArrowFlight(CombatModels::PoisonArrowFx,shot.start,shot.end,progress,1.f);
         V a = shot.start, b = shot.end;
         a.y += .035f;
         b.y += .035f;
@@ -1123,6 +1160,9 @@ void PrototypeWorld::BuildFieldEssenceEffects()
     if (HasEssence(Kind::Deathfiend) && summons.summonExpires > m_essenceTime)
         for (const auto &summon : summons.ghouls)
         {
+            const float opening = summons.summonExpires - m_essenceTime - 19.3f;
+            if (opening > 0.f)
+                BuildCombatProp(CombatModels::GhoulSummonFx,summon.position,-summon.heading,1.f,opening/.7f);
             const float afterStrike = summon.nextStrike - m_essenceTime - .7f;
             const auto pose = MonsterAttack::Sample(2, afterStrike > 0 ? 2 : 0, .4f + afterStrike);
             const float stride = summon.moving ? std::sin(summon.stride) * .18f : 0.f;
@@ -1136,6 +1176,8 @@ void PrototypeWorld::BuildFieldEssenceEffects()
     const auto &decoy = EssenceEffects(Kind::CorruptedGnome);
     if (HasEssence(Kind::CorruptedGnome) && decoy.activeUntil > m_essenceTime)
     {
+        if (BuildCombatProp(CombatModels::GnomeDecoy,decoy.decoy,m_facing,1.f,.58f+.09f*std::sin(m_essenceTime*8.f)))
+            return;
         // A translucent body at the exact AI lure point.
         Cylinder(decoy.decoy, .30f, 1.25f, {.73f, .67f, .50f, .40f}, 12);
         V head = decoy.decoy;

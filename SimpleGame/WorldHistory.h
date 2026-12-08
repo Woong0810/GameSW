@@ -22,7 +22,7 @@ public:
     static constexpr unsigned GuildAssaultInfamy = 4;
     enum class ExpeditionStatus { Away, Missing, Returned, Destroyed };
     enum class Misdeed { Theft, CivilianAssault };
-    enum class GuildFinding { Pending, Insufficient, Corroborated };
+    enum class GuildFinding { Pending, Insufficient, Corroborated, Legacy };
     struct GuildCase
     {
         std::uint64_t report;
@@ -62,6 +62,7 @@ public:
     unsigned ReportedKills() const { return m_reportedKills; }
     const std::deque<Event> &Events() const { return m_events; }
     const std::deque<GuildCase> &GuildCases() const { return m_guildCases; }
+    bool GuildWarrant() const { return m_guildWarrant; }
 
     void ApplyRumorReputation(unsigned fame, unsigned infamy)
     {
@@ -131,6 +132,7 @@ public:
         entry.finding = entry.witnesses.size() >= 2 ? GuildFinding::Corroborated : GuildFinding::Insufficient;
         if (entry.finding == GuildFinding::Corroborated)
         {
+            m_guildWarrant = true;
             ++m_misdeeds;
             ApplyRumorReputation(0,GuildAssaultInfamy);
         }
@@ -220,4 +222,5 @@ private:
     std::vector<Faction> m_factions;
     std::deque<Event> m_events;
     std::deque<GuildCase> m_guildCases;
+    bool m_guildWarrant = false;
 };

@@ -15,6 +15,7 @@ struct Relation
     bool initialized = false, malicious = false;
     bool metPlayer = false;
     bool hostileEncounter = false;
+    bool witnessedAssault = false, aidedAssault = false;
     double rejectedUntil = -1;
     float lastScore = 0;
     unsigned contracts = 0;

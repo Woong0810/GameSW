@@ -30,6 +30,8 @@ PrototypeWorld::ActorScope::~ActorScope()
 
 void PrototypeWorld::ResetActors()
 {
+    m_cityGuards = {};
+    m_cityExecution = false;
     m_guildPartyDialogue = false;
     m_guildRankDialogue = false;
     CancelPlayerAttack();

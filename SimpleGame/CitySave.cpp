@@ -15,7 +15,7 @@ namespace CitySave
 namespace
 {
 constexpr char Signature[] = "DUNGEON-STONE-CITY";
-constexpr unsigned Version = 2;
+constexpr unsigned Version = 3;
 constexpr std::uintmax_t FileLimit = 4 * 1024 * 1024;
 constexpr size_t StoneLimit = 65536, ExplorerLimit = 4096;
 constexpr double MaxCityMinutes = 52560000.; // Keeps calendar conversions inside their integer domain.
@@ -124,13 +124,14 @@ void WriteExplorer(std::ostream &out, const ExplorerMemory &npc)
         << static_cast<int>(p.training) << ' ' << static_cast<int>(p.personality) << ' '
         << static_cast<int>(p.interest) << '\n';
     out << r.affection << ' ' << r.trust << ' ' << r.initialized << ' ' << r.malicious << ' ' << r.metPlayer << ' '
-        << r.hostileEncounter << ' ' << r.rejectedUntil << ' ' << r.lastScore << ' ' << r.contracts << '\n';
+        << r.hostileEncounter << ' ' << r.rejectedUntil << ' ' << r.lastScore << ' ' << r.contracts << ' '
+        << r.witnessedAssault << ' ' << r.aidedAssault << '\n';
     WriteGear(out, npc.gear);
     WriteGoods(out, npc.goods);
     WriteStones(out, npc.stones);
 }
 
-bool ReadExplorer(std::istream &in, ExplorerMemory &npc)
+bool ReadExplorer(std::istream &in, ExplorerMemory &npc, unsigned version)
 {
     auto &p = npc.profile;
     auto &r = npc.relation;
@@ -151,6 +152,7 @@ bool ReadExplorer(std::istream &in, ExplorerMemory &npc)
     return
         (in >> r.affection >> r.trust >> r.initialized >> r.malicious >> r.metPlayer >> r.hostileEncounter
             >> r.rejectedUntil >> r.lastScore >> r.contracts) &&
+        (version < 3 || (in >> r.witnessedAssault >> r.aidedAssault)) &&
         r.affection >= -100 && r.affection <= 100 && r.trust >= 0 && r.trust <= 100 &&
         Between(r.rejectedUntil, -1., MaxCityMinutes + 1440.) && Between(r.lastScore, -200., 200.) &&
         ReadGear(in, npc.gear) && ReadGoods(in, npc.goods) && ReadStones(in, npc.stones, 128);
@@ -241,7 +243,7 @@ struct Codec
             for (const auto id : event.sources) out << ' ' << id;
             out << '\n';
         }
-        out << history.m_guildCases.size() << '\n';
+        out << history.m_guildCases.size() << ' ' << history.m_guildWarrant << '\n';
         for (const auto &entry : history.m_guildCases)
         {
             out << entry.report << ' ' << std::quoted(Utf8(entry.victim)) << ' ' << entry.victimSurvived << ' '
@@ -299,6 +301,7 @@ struct Codec
         }
         if (version == 1) return true;
         if (!(in >> count) || count > WorldHistory::GuildCaseLimit) return false;
+        if (version >= 3 && !(in >> history.m_guildWarrant)) return false;
         previous = 0;
         for (size_t i = 0; i < count; ++i)
         {
@@ -308,15 +311,17 @@ struct Codec
             if (!(in >> entry.report) || entry.report <= previous || entry.report > history.m_sequence ||
                 !ReadText(in,entry.victim,80) || entry.victim.empty() || !(in >> entry.victimSurvived >> finding >> witnesses) ||
                 !witnesses || witnesses > WorldHistory::TestimonyLimit || finding < 0 ||
-                finding > static_cast<int>(WorldHistory::GuildFinding::Corroborated)) return false;
-            entry.finding = static_cast<WorldHistory::GuildFinding>(finding);
-            if (entry.finding != WorldHistory::GuildFinding::Pending &&
-                (entry.finding == WorldHistory::GuildFinding::Corroborated) != (witnesses >= 2)) return false;
+                finding > static_cast<int>(version < 3 ? WorldHistory::GuildFinding::Corroborated :
+                    WorldHistory::GuildFinding::Legacy)) return false;
+            entry.finding = version < 3 ? WorldHistory::GuildFinding::Legacy : static_cast<WorldHistory::GuildFinding>(finding);
+            if ((entry.finding == WorldHistory::GuildFinding::Corroborated && witnesses < 2) ||
+                (entry.finding == WorldHistory::GuildFinding::Insufficient && witnesses >= 2)) return false;
             std::unordered_set<std::uint64_t> unique;
             entry.witnesses.resize(witnesses);
             for (auto &id : entry.witnesses)
                 if (!(in >> id) || !id || !unique.insert(id).second) return false;
             previous = entry.report;
+            history.m_guildWarrant |= entry.finding == WorldHistory::GuildFinding::Corroborated;
             history.m_guildCases.push_back(std::move(entry));
         }
         return true;
@@ -347,7 +352,7 @@ struct Codec
         std::string signature;
         unsigned version = 0;
         int fee = 0;
-        if (!(in >> signature >> version) || signature != Signature || (version != 1 && version != Version) ||
+        if (!(in >> signature >> version) || signature != Signature || (version < 1 || version > Version) ||
             !(in >> state.gameMinutes >> state.monitorSeconds >> state.experience >> state.rank >>
                 state.reachedSecondFloor >> state.survivedSecondFloor >> state.lastPublishedNews >>
                 state.exchange.noviceExemption >> fee >> state.exchange.discountBasisPoints) ||
@@ -376,7 +381,7 @@ struct Codec
         std::unordered_set<std::uint64_t> identities, living;
         for (auto &npc : state.explorers)
         {
-            if (!ReadExplorer(in, npc) || !identities.insert(npc.profile.identity).second) return false;
+            if (!ReadExplorer(in, npc, version) || !identities.insert(npc.profile.identity).second) return false;
             if (!npc.deceased) living.insert(npc.profile.identity);
         }
         if (!(in >> count) || count > living.size()) return false;

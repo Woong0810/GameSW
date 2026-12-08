@@ -69,6 +69,8 @@ bool PrototypeRenderer::PreparePlayerModel()
         m_playerAttackAnimation = PlayerAnimation{};
         std::cerr << "[PLAYER] Missing/invalid player.attack; attacks disabled.\n";
     }
+    std::ifstream bow(path.parent_path() / L"Combat/v001/player.bow",std::ios::binary);
+    m_playerBowAnimation.Load(bow,m_playerBones);
 
     constexpr size_t stride = 17;
     std::vector<float> vertices;
@@ -213,7 +215,9 @@ PlayerAnimation::Pose PrototypeRenderer::PlayerCombatPose(float phase, float wal
     const bool attacking = attackElapsed >= 0;
     // The strike owns the upper body; locomotion owns the legs. Shield strikes
     // start from an upright rest upper body, never a running lean or arm swing.
-    auto pose = PlayerShieldPose::Apply(PlayerPose(attacking ? 0.f : phase, attacking ? 0.f : walkBlend,
+    auto pose = attackKind == PlayerStatus::EquipmentKind::Bow && attacking && m_playerBowAnimation.Ready() ?
+        PlayerAnimation::Matrices(m_playerBowAnimation.SampleOnce(attackElapsed)) :
+        PlayerShieldPose::Apply(PlayerPose(attacking ? 0.f : phase, attacking ? 0.f : walkBlend,
         attacking ? 0.f : runBlend, PlayerShieldPose::BaseAttackElapsed(attackElapsed, attackKind),
         attacking ? 0.f : movementAngle), shieldEquipped, shieldResponse, attackElapsed, attackKind);
     if (attacking)
@@ -223,6 +227,18 @@ PlayerAnimation::Pose PrototypeRenderer::PlayerCombatPose(float phase, float wal
     m_playerCombatPoseInputs = inputs;
     m_playerCombatPoseCached = true;
     return pose;
+}
+
+std::array<float,3> PrototypeRenderer::PlayerBowGrip(float phase, float walkBlend, float runBlend,
+    float elapsed, float movementAngle) const
+{
+    constexpr std::array<float,3> palm{.263f,.389f,.071f};
+    if (!m_playerSkinned) return palm;
+    const auto pose = PlayerCombatPose(phase,walkBlend,runBlend,elapsed,false,0,PlayerStatus::EquipmentKind::Bow,movementAngle);
+    const auto &left = pose[6];
+    return {left[0]*palm[0]+left[4]*palm[1]+left[8]*palm[2]+left[12],
+            left[1]*palm[0]+left[5]*palm[1]+left[9]*palm[2]+left[13],
+            left[2]*palm[0]+left[6]*palm[1]+left[10]*palm[2]+left[14]};
 }
 
 std::array<float, 3> PrototypeRenderer::PlayerEquipmentPoint(float x, float y, float z,

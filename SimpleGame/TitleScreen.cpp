@@ -154,7 +154,7 @@ void TitleScreen::Draw(PrototypeRenderer &renderer) const
         {
             rectangle(Panel,{.08f,.065f,.058f,1});
             text(504,315,confirm ? L"저장 덮어쓰기" : L"게임 오버",32,395);
-            text(467,382,confirm ? L"기존 저장 기록을 덮어쓸까요?" : L"미궁에서 쓰러졌습니다.",21,470);
+            text(467,382,confirm ? L"기존 저장 기록을 덮어쓸까요?" : L"쓰러졌습니다.",21,470);
             fallbackButton(Button(0),confirm ? L"취소" : L"타이틀로",true);
             if (confirm) fallbackButton(Button(1), L"새 게임", true);
         }

@@ -554,6 +554,7 @@ void PrototypeWorld::Render()
     }
     if (!m_layoutStudy && ActorActive(m_playerActor))
         BuildPlayer();
+    if (m_districtWorld && m_cityExecution) BuildCityGuards();
     const auto submit = [&](const ProjectedFace &face) {
         if (face.torchLit)
         {
@@ -744,11 +745,13 @@ void PrototypeWorld::Render()
         if (m_crystalCave && m_cavePlayerHp <= 0)
             bodyTint = {bodyTint.r * .65f, bodyTint.g * .65f, bodyTint.b * .65f, bodyTint.a};
         const bool shieldEquipped = ActorActive(m_playerEquipmentActor) && m_playerStats.ShieldEquipped();
+        const bool bowMotion = m_crystalCave && m_playerStats.WeaponKind() == PlayerStatus::EquipmentKind::Bow &&
+            m_caveBowShot.motionUntil > m_essenceTime && m_renderer.BowMotionReady() && m_playerAttackTime <= 0.f;
         m_renderer.DrawPlayerModel(
             {m_cameraX, m_cameraHeight, m_cameraZ, m_yawCos, m_yawSin, m_pitchCos, m_pitchSin, scale},
-            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw, bodyTint,
-            m_stride, m_playerWalkBlend, m_playerRunBlend, PlayerAttack::Elapsed(m_playerAttackTime),
-            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, m_playerAttackKind, m_playerMoveAngle,
+            transform.position.x, transform.position.y, transform.position.z, height, transform.yaw+(bowMotion ? .803783f : 0.f), bodyTint,
+            m_stride, m_playerWalkBlend, m_playerRunBlend, bowMotion ? 10.f/30.f-(m_caveBowShot.motionUntil-m_essenceTime) : PlayerAttack::Elapsed(m_playerAttackTime),
+            hitRecoil, hitSide, hitForward, shieldEquipped, m_shieldResponseTime, bowMotion ? PlayerStatus::EquipmentKind::Bow : m_playerAttackKind, m_playerMoveAngle,
             m_crystalCave ? m_playerSleepBlend : 0);
 
         if (ActorActive(m_playerEquipmentActor))

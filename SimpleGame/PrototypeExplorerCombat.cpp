@@ -175,6 +175,49 @@ void PrototypeWorld::HitExplorerSummon(CaveExplorer &npc, int damage)
     m_systemMessages.Push(L"[소환수] 구울이 타격을 받고 소멸했습니다.");
 }
 
+void PrototypeWorld::BuildExplorerSkillAssets()
+{
+    using Skill = CaveExplorer::Skill;
+    const float reachSquared = 65.f*65.f;
+    for (const auto &npc : m_caveExplorers)
+    {
+        const float dx = npc.position.x-m_player.x, dz = npc.position.z-m_player.z;
+        if (npc.hp<=0 || dx*dx+dz*dz > reachSquared || (EssenceHides(npc.position) && !npc.hostile)) continue;
+        if (npc.arrowFlash > 0)
+        {
+            const float t = 1.f-npc.arrowFlash/(npc.spiritShot ? .42f : .23f);
+            const V start{npc.position.x,npc.position.y+1.14f,npc.position.z};
+            const V end{npc.arrowEnd.x,npc.arrowEnd.y+1.14f,npc.arrowEnd.z};
+            BuildArrowFlight(npc.spiritShot ? CombatModels::SpiritArrowFx :
+                npc.profile.combatRole == NpcCombatRole::Scout ? CombatModels::CrossbowBolt : CombatModels::CommonArrow,start,end,t,.85f);
+        }
+        if (npc.summon.remaining > 15.3f && npc.summon.remaining <= 16.f)
+            BuildCombatProp(CombatModels::GhoulSummonFx,npc.summon.position,npc.profile.yaw,1.f,
+                (npc.summon.remaining-15.3f)/.7f);
+        if (npc.essenceTrapTime > 0.f)
+            PlaceRemaining(RemainingModels::Asset::player_goblin_essence_trap,npc.essenceTrap);
+        if (npc.skillEffectTime <= 0.f) continue;
+        CombatModels::Id id = CombatModels::Count;
+        switch (npc.skillEffect)
+        {
+        case Skill::IceSpear: id=CombatModels::IceSpearFx; break;
+        case Skill::BladeStorm: id=CombatModels::BladeStormFx; break;
+        case Skill::Corrosion: id=CombatModels::CorrosionFx; break;
+        case Skill::Heal: id=CombatModels::DivineHealFx; break;
+        case Skill::Purify: id=CombatModels::DivinePurifyFx; break;
+        case Skill::Ward: id=CombatModels::DivineWardFx; break;
+        case Skill::Reinforce: id=CombatModels::DivineReinforceFx; break;
+        default: break;
+        }
+        const float fade = (std::clamp)(npc.skillEffectTime/.85f,0.f,1.f);
+        if (id == CombatModels::IceSpearFx)
+            BuildArrowFlight(id,{npc.position.x,npc.position.y+1.15f,npc.position.z},
+                {npc.skillPoint.x,npc.skillPoint.y+1.15f,npc.skillPoint.z},1.f-fade,1.f);
+        else if (id != CombatModels::Count)
+            BuildCombatProp(id,npc.skillPoint,-npc.profile.yaw,.84f+.16f*(1.f-fade),fade);
+    }
+}
+
 void PrototypeWorld::DrawExplorerCombatEffects(const CaveExplorer &npc)
 {
     using Skill = CaveExplorer::Skill;
@@ -431,6 +474,7 @@ bool PrototypeWorld::AdvanceExplorerSkill(CaveExplorer &npc, float dt)
         if (!enemy || enemy->hp<=0 || !enemy->hostile) return true;
         point=enemy->position;
         if (GroundGap(npc.position,point)>12.f || !ExplorerShotClear(npc,point)) return true;
+        RecordCaveAssaultAid(npc,*enemy);
         HitNightNpc(*enemy,26,false);
         landed=true;
     }

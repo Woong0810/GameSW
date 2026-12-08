@@ -54,9 +54,9 @@ void PrototypeWorld::RecordCaveAssault(const CaveExplorer &victim)
     if (std::any_of(m_caveAssaults.begin(), m_caveAssaults.end(), [&](const CaveAssault &assault) {
         return assault.victim == victim.profile.identity;
     })) return;
-    CaveAssault assault{victim.profile.identity, {}};
+    CaveAssault assault{victim.profile.identity, {}, {}};
     constexpr float range = 14.f;
-    for (const auto &npc : m_caveExplorers)
+    for (auto &npc : m_caveExplorers)
     {
         if (&npc == &victim || npc.hp <= 0 || npc.stamina.Sleeping() ||
             DistanceSquared(m_player.x, m_player.z, npc.position.x, npc.position.z) > range * range ||
@@ -65,9 +65,51 @@ void PrototypeWorld::RecordCaveAssault(const CaveExplorer &victim)
         const CrystalCaveLayout::Point view{npc.position.x, npc.position.z};
         if (m_caveLayout.ClearSight(view, {m_player.x, m_player.z}) &&
             m_caveLayout.ClearSight(view, {victim.position.x, victim.position.z}))
+        {
             assault.eyewitnesses.push_back(npc.profile.identity);
+            npc.relation.witnessedAssault = true;
+            if (!npc.guildPartySlot || npc.hostile) continue;
+            const auto personality = npc.profile.personality;
+            const int trust = npc.relation.trust;
+            NightRelation(npc,-12,-18);
+            npc.assaultConversation = true;
+            const bool defend = trust < 30 && (personality == NpcPersonality::Bold || personality == NpcPersonality::Proud);
+            const bool leave = trust < 45 && (personality == NpcPersonality::Cautious || personality == NpcPersonality::Suspicious);
+            if (!defend && !leave) continue;
+            npc.guildPartySlot = 0;
+            npc.hostile = defend;
+            npc.assaultDefender = defend;
+            npc.returning = !defend;
+            npc.waitingProtected = false;
+            npc.goal = npc.home;
+            npc.lastSeenPlayer = m_player;
+            npc.chaseMemory = defend ? 6.f : 0.f;
+            npc.route.clear();
+            npc.waypoint = 0;
+            npc.routeAfter = 0;
+            npc.attackPhase = 0;
+            npc.skill = CaveExplorer::Skill::None;
+            if (npc.profile.identity == m_night.identity)
+                EndNightContract(L"동료가 선제 공격을 보고 교대 휴식을 중단했습니다.",false);
+            m_systemMessages.Push(L"[파티] " + npc.profile.name + (defend ?
+                L"이 선제 공격을 보고 파티를 떠나 무기를 들었습니다." : L"이 선제 공격을 보고 파티를 떠났습니다."),SystemMessageKind::Status);
+        }
     }
     m_caveAssaults.push_back(std::move(assault));
+}
+
+void PrototypeWorld::RecordCaveAssaultAid(CaveExplorer &ally, const CaveExplorer &victim)
+{
+    if (!ally.guildPartySlot && ally.profile.identity != m_night.identity) return;
+    for (auto &assault : m_caveAssaults)
+        if (assault.victim == victim.profile.identity)
+        {
+            if (std::find(assault.accomplices.begin(),assault.accomplices.end(),ally.profile.identity) != assault.accomplices.end()) return;
+            assault.accomplices.push_back(ally.profile.identity);
+            ally.relation.aidedAssault = true;
+            ally.assaultConversation = true;
+            return;
+        }
 }
 
 size_t PrototypeWorld::ReportCaveAssaults()
@@ -88,11 +130,14 @@ size_t PrototypeWorld::ReportCaveAssaults()
         std::vector<uint64_t> sources;
         if (survivor) sources.push_back(survivor->identity);
         for (const auto identity : assault.eyewitnesses)
+        {
+            if (std::find(assault.accomplices.begin(),assault.accomplices.end(),identity) != assault.accomplices.end()) continue;
             if (const auto *witness = returned(identity))
             {
                 if (!reporter) reporter = witness;
                 sources.push_back(witness->identity);
             }
+        }
         if (reporter && m_worldHistory.ReportLabyrinthAssault(std::move(sources), victim->second.profile.name,
                 reporter->name, survivor != nullptr, m_monitorClock)) ++reports;
     }
@@ -647,6 +692,25 @@ void PrototypeWorld::DrawCaveExplorers()
             if (style.weapon == PlayerStatus::GearId::Bow || crossbow)
             {
                 const float lift = !dead && npc.attackPhase==1 ? .10f*height : 0.f;
+                const bool aiming = !dead && npc.attackPhase==1 && npc.attackRanged;
+                const auto mounting = [&](const auto &v) -> BuildingVector {
+                    return {grip.x+v.position[0]*relativeHeight,grip.y+lift+(v.position[1]+(crossbow ? .082f : 0.f))*relativeHeight,
+                        grip.z+.15f+(v.position[2]+(crossbow ? .06f : 0.f))*relativeHeight};
+                };
+                if (drawGear(crossbow ? (aiming ? CombatModels::ScoutCrossbowDrawn : CombatModels::ScoutCrossbow) :
+                    (aiming ? CombatModels::HuntingBowDrawn : CombatModels::HuntingBow),mounting))
+                {
+                    drawGear(CombatModels::ExplorerQuiver,[&](const auto &v) -> BuildingVector {
+                        return {(.21f+v.position[0])*relativeHeight,.69f*height+v.position[1]*relativeHeight,
+                            (-.28f+v.position[2])*relativeHeight};
+                    });
+                    if (aiming)
+                        drawGear(crossbow ? CombatModels::CrossbowBolt : CombatModels::CommonArrow,[&](const auto &v) -> BuildingVector {
+                            return {grip.x+v.position[0]*relativeHeight,grip.y+lift+(v.position[1]+(crossbow ? .156f : .035f))*relativeHeight,
+                                grip.z+.15f+(v.position[2]-(crossbow ? .003f : .41f))*relativeHeight};
+                        });
+                    continue;
+                }
                 const float stringDraw = !dead && npc.attackPhase==1 ? -.26f*height : -.10f*height;
                 const auto point = [&](float y,float z) -> BuildingVector {
                     if (crossbow) return {grip.x+y*height,grip.y+lift,grip.z+.15f+z*height};
@@ -680,6 +744,19 @@ void PrototypeWorld::DrawCaveExplorers()
                     ribbon(flight((std::max)(0.f,progress-.31f)),flight(progress),npc.spiritShot ? .10f : .052f,shot);
                 }
                 continue;
+            }
+            if (npc.profile.combatRole == NpcCombatRole::Caster || npc.profile.combatRole == NpcCombatRole::Support)
+            {
+                const auto staff = [&](const auto &v, float y) {
+                    return weapon({v.position[0]*relativeHeight,(v.position[1]+y)*relativeHeight,v.position[2]*relativeHeight});
+                };
+                if (drawGear(CombatModels::ExplorerStaff,[&](const auto &v){ return staff(v,0.f); }))
+                {
+                    const bool divine = npc.profile.training == NpcTraining::Divine ||
+                        npc.profile.combatTalent == NpcCombatTalent::DivineHealing || npc.profile.combatTalent == NpcCombatTalent::DivineWard;
+                    drawGear(divine ? CombatModels::DivineHead : CombatModels::ArcaneHead,[&](const auto &v){ return staff(v,.755f); });
+                    continue;
+                }
             }
             const bool drawn = drawGear(style.mesh,[&](const auto &v) {
                 const float length=npc.profile.combatRole==NpcCombatRole::Skirmisher ? .39f :

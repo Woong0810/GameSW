@@ -152,6 +152,8 @@ public:
     }
 
     float PlayerLocomotionDistance(float runBlend) const;
+    bool BowMotionReady() const { return m_playerSkinned && m_playerBowAnimation.Ready(); }
+    std::array<float,3> PlayerBowGrip(float phase, float walkBlend, float runBlend, float elapsed, float movementAngle) const;
     void DrawPlayerModel(const BuildingCamera &camera, float x, float y, float z,
                          float height, float yaw, Color tint, float phase = 0,
                          float walkBlend = 0, float runBlend = 0, float attackElapsed = -1,
@@ -202,6 +204,7 @@ private:
     PlayerAnimation m_playerAnimation;
     PlayerAnimation m_playerRunAnimation;
     PlayerAnimation m_playerAttackAnimation;
+    PlayerAnimation m_playerBowAnimation;
     mutable bool m_playerPoseCached = false;
     mutable std::array<float, 5> m_playerPoseInputs{};
     mutable PlayerAnimation::Pose m_playerPoseCache{};

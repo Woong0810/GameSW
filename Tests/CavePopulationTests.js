@@ -127,20 +127,26 @@ assert.match(cave, /m_inactiveCaveFloor->explorers[\s\S]*?ReportCaveAssaults\(\)
 const history=read('SimpleGame/WorldHistory.h');
 const review=Function('m_guildCases','ApplyRumorReputation','m_misdeeds','index','GuildFinding','GuildAssaultInfamy',
     body(history,'bool ReviewGuildCase(').replace('auto &entry','const entry').replaceAll('.size()', '.length')
-        .replaceAll('GuildFinding::','GuildFinding.').replace('++m_misdeeds;', '++m_misdeeds.value;'));
-const findings={Pending:0,Insufficient:1,Corroborated:2};
-const cases=[{finding:0,witnesses:[1]},{finding:0,witnesses:[1,2]}];
-const misdeeds={value:0};
+        .replaceAll('GuildFinding::','GuildFinding.').replace('++m_misdeeds;', '++m_misdeeds.value;')
+        .replace('m_guildWarrant = true;', 'm_misdeeds.warrant = true;'));
+const findings={Pending:0,Insufficient:1,Corroborated:2,Legacy:3};
+const cases=[{finding:0,witnesses:[1]},{finding:0,witnesses:[1,2]},{finding:3,witnesses:[3,4]}];
+const misdeeds={value:0,warrant:false};
 let infamy=0;
 const investigate=index=>review(cases,(_,points)=>{infamy+=points;},misdeeds,index,findings,4);
 assert.equal(investigate(2),false);
 assert.equal(investigate(0),true);
 assert.equal(cases[0].finding,findings.Insufficient);
-assert.deepEqual([misdeeds.value,infamy],[0,0]);
+assert.deepEqual([misdeeds.value,infamy,misdeeds.warrant],[0,0,false]);
 assert.equal(investigate(1),true);
 assert.equal(cases[1].finding,findings.Corroborated);
 assert.equal(investigate(1),false);
-assert.deepEqual([misdeeds.value,infamy],[1,4]);
+assert.deepEqual([misdeeds.value,infamy,misdeeds.warrant],[1,4,true]);
+assert.match(report,/for \(const auto identity : assault.eyewitnesses\)[\s\S]*?assault.accomplices.end\(\)\) continue;\s*if \(const auto \*witness = returned\(identity\)/);
+assert.match(interaction,/if \(explorer->assaultConversation\)\s*m_dialogueText=AssaultSpeech[\s\S]*?if \(firsthand\) m_dialogueText = AssaultSpeech/);
+const guards=read('SimpleGame/PrototypeRavigion.cpp');
+assert.match(body(guards,'bool PrototypeWorld::InteractDistrict('),/if \(m_worldHistory.GuildWarrant\(\)\)[\s\S]*?return true;\s*\}[\s\S]*?EnterCrystalCave\(\)/);
+assert.match(body(guards,'void PrototypeWorld::UpdateCityGuards('),/guard.attack = -1.15f;[\s\S]*?distance > 2.5f \|\| m_debugInvulnerable[\s\S]*?if \(!clear\) continue;[\s\S]*?m_cavePlayerHp = \(std::max\)/);
 assert.doesNotMatch(body(history,'bool ReportLabyrinthAssault('),/\+\+m_misdeeds|ApplyRumorReputation/);
 assert.match(interaction,/NpcOccupation::Investigator\)\s*\{\s*m_guildInvestigationDialogue = true;[\s\S]*?ShowGuildCase\(\);/);
 assert.match(body(dialogue,'bool PrototypeWorld::GuildInvestigationKey('),/UpdateNpcInteraction\(\)[\s\S]*?m_worldHistory.ReviewGuildCase\(m_guildCase\)/);

@@ -2738,6 +2738,11 @@ void PrototypeWorld::UpdateCaveCombat(float dt)
         if (monster.attackPhase == 1)
         {
             const auto attack = monster.essenceCasting ? ability : normal;
+            if (monster.visual == LabyrinthMonster::goblin_archer && !monster.essenceCasting && visible(monster.position,prey))
+            {
+                monster.arrowEnd = prey;
+                monster.arrowUntil = m_essenceTime + .22f;
+            }
             // Locked facing and fresh wall/range checks allow the player to dodge the windup.
             const bool inRange = monster.essenceCasting && kind == Essence::Kind::Megalith ?
                 distance <= attack.range : MonsterAttack::InRange(dx, dz, monster.heading, attack);

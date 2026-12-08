@@ -337,7 +337,7 @@
       <PrototypePlayer Include="$(ProjectDir)Assets\Characters\player.attack" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.mesh" />
       <PrototypeEquipment Include="$(ProjectDir)Assets\Equipment\axe.blade" />
-      <PrototypeCombat Include="$(ProjectDir)Assets\Combat\v001\*.mesh" />
+      <PrototypeCombat Include="$(ProjectDir)Assets\Combat\v001\*.mesh;$(ProjectDir)Assets\Combat\v001\gear_hunting_bow.png;$(ProjectDir)Assets\Combat\v001\player.bow" />
       <PrototypeRafdonia Include="$(ProjectDir)Assets\Rafdonia\v003\geometry.pack" />
       <PrototypeRemaining Include="$(ProjectDir)Assets\Remaining\v001\geometry.pack" />
       <PrototypeLabyrinth Include="$(ProjectDir)Assets\Labyrinth\v001\geometry.pack;$(ProjectDir)Assets\Labyrinth\v001\*.mesh;$(ProjectDir)Assets\Labyrinth\v001\manifest.json" />

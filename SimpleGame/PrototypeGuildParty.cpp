@@ -317,7 +317,7 @@ void PrototypeWorld::DrawGuildPartyHud()
             for (const auto &other : m_inactiveCaveFloor->explorers)
                 if (other.profile.identity == member.identity) { npc = &other; break; }
         if (!npc) continue;
-        const auto status = npc->hp <= 0 ? L"사망" : npc->hostile ? L"적대" :
+        const auto status = npc->hp <= 0 ? L"사망" : npc->hostile ? L"적대" : !npc->guildPartySlot ? L"탈퇴" :
             npc->floor != m_caveFloor ? L"다른 층" :
                 L"HP " + std::to_wstring(npc->hp) + L"/" + std::to_wstring(npc->stats.MaxHp());
         m_renderer.Text(x+10*scale,y+(29.f+static_cast<float>(i)*17.f)*scale,

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PrototypeWorld.h"
 #include "TownHospitality.h"
+#include <algorithm>
 #include <cmath>
 
 void PrototypeWorld::BuildRavigionPlaza()
@@ -146,6 +147,11 @@ bool PrototypeWorld::InteractDistrict()
     }
     if (NearDimensionPortal())
     {
+        if (m_worldHistory.GuildWarrant())
+        {
+            m_systemMessages.Push(L"[차원광장] 경비대가 수배자의 포털 진입을 막았습니다.",SystemMessageKind::Status);
+            return true;
+        }
         if (TownHospitality::EntranceOpen(m_gameMinutes))
             EnterCrystalCave();
         else
@@ -154,6 +160,120 @@ bool PrototypeWorld::InteractDistrict()
         return true;
     }
     return false;
+}
+
+void PrototypeWorld::UpdateCityGuards(float dt)
+{
+    if (!m_worldHistory.GuildWarrant() || m_observing || m_npcPaused || m_cavePlayerHp <= 0) return;
+    if (!m_cityExecution)
+    {
+        m_cityExecution = true;
+        m_cavePlayerHp = (std::min)(m_cavePlayerHp,m_playerStats.MaxHp());
+        m_systemMessages.Push(L"[수배] 도시 경비대가 사형 집행에 나섰습니다.",SystemMessageKind::Loss);
+    }
+    const auto walkable = [&](V &point) { return Ground(point.x,point.z,point.y) && CanStand(point); };
+    for (size_t i = 0; i < m_cityGuards.size(); ++i)
+    {
+        auto &guard = m_cityGuards[i];
+        if (!guard.present || std::hypot(m_player.x-guard.position.x,m_player.z-guard.position.z)>65.f)
+        {
+            guard.present = false;
+            for (int side=0; side<12; ++side)
+            {
+                const float a = static_cast<float>(side)*.523598776f + static_cast<float>(i)*2.09439510f;
+                const float distance = 11.f + static_cast<float>(i)*2.f;
+                V point{m_player.x+std::sin(a)*distance,m_player.y,m_player.z+std::cos(a)*distance};
+                V midway{(point.x+m_player.x)*.5f,m_player.y,(point.z+m_player.z)*.5f};
+                if (!walkable(point) || !walkable(midway)) continue;
+                guard = {point,0,0,true};
+                break;
+            }
+            if (!guard.present) continue;
+        }
+        const float dx = m_player.x-guard.position.x, dz = m_player.z-guard.position.z;
+        const float distance = std::hypot(dx,dz);
+        guard.yaw = std::atan2(-dx,dz);
+        if (guard.attack > 0.f)
+        {
+            guard.attack -= dt;
+            if (guard.attack > 0.f) continue;
+            guard.attack = -1.15f;
+            if (distance > 2.5f || m_debugInvulnerable) continue;
+            bool clear = true;
+            for (const float t : {.25f,.5f,.75f})
+            {
+                V between{guard.position.x+dx*t,guard.position.y,guard.position.z+dz*t};
+                if (!walkable(between)) { clear = false; break; }
+            }
+            if (!clear) continue;
+            constexpr int damage = 27;
+            m_cavePlayerHp = (std::max)(0,m_cavePlayerHp-damage);
+            if (m_dialogueNpc) CloseNpcDialogue();
+            m_systemMessages.Push(m_cavePlayerHp > 0 ? L"[경비대] 창 공격 · 27 피해" :
+                L"[사망] 도시 경비대가 사형을 집행했습니다.",SystemMessageKind::Loss);
+            if (m_cavePlayerHp <= 0) return;
+            continue;
+        }
+        guard.attack = (std::min)(0.f,guard.attack+dt);
+        if (distance <= 1.9f)
+        {
+            if (guard.attack == 0.f) guard.attack = .58f;
+            continue;
+        }
+        const float step = (std::min)({12.f*dt,.45f,distance-1.65f});
+        for (const float turn : {0.f,.7f,-.7f,1.45f,-1.45f})
+        {
+            const float c=std::cos(turn), s=std::sin(turn);
+            V point{guard.position.x+(dx*c-dz*s)*step/distance,guard.position.y,
+                guard.position.z+(dx*s+dz*c)*step/distance};
+            if (!walkable(point)) continue;
+            if (std::any_of(m_cityGuards.begin(),m_cityGuards.end(),[&](const CityGuard &other) {
+                return &other != &guard && other.present && std::hypot(other.position.x-point.x,other.position.z-point.z)<.85f;
+            })) continue;
+            guard.position=point;
+            break;
+        }
+    }
+}
+
+void PrototypeWorld::BuildCityGuards()
+{
+    const ActorId previousActor = m_currentActor;
+    const bool previousCapture = m_capturingPlayer;
+    m_currentActor = m_playerActor;
+    m_capturingPlayer = true;
+    for (const auto &guard : m_cityGuards)
+    {
+        if (!guard.present) continue;
+        const float cYaw=std::cos(guard.yaw), sYaw=std::sin(guard.yaw);
+        const auto place = [&](V v) -> V {
+            return {guard.position.x+v.x*cYaw-v.z*sYaw,guard.position.y+v.y,guard.position.z+v.x*sYaw+v.z*cYaw};
+        };
+        const auto visual = m_buildingLibrary.RafdoniaNpc(0,false,static_cast<int>(RafdoniaModels::LegacyNpc::Guard),0,0);
+        if (visual.mesh)
+            for (const auto &face : visual.mesh->faces)
+                Tri(place(face.vertices[0]),place(face.vertices[1]),place(face.vertices[2]),face.color,false);
+        else
+        {
+            Box(guard.position,.62f,.39f,1.4f,{.31f,.38f,.48f,1},guard.yaw);
+            Box(place({0,1.35f,0}),.46f,.42f,.41f,{.62f,.65f,.68f,1},guard.yaw);
+        }
+        const float tilt = guard.attack > 0.f ? .82f : .23f;
+        const auto &spear = m_renderer.CombatMesh(CombatModels::Spear);
+        const auto at = [&](const auto &vertex) -> V {
+            const auto &v = vertex.position;
+            const float x = .32f+v[0], y = 1.03f+v[1]*std::cos(tilt)-v[2]*std::sin(tilt);
+            const float z = .29f+v[1]*std::sin(tilt)+v[2]*std::cos(tilt);
+            return place({x,y,z});
+        };
+        for (size_t i=0; i+2<spear.size(); i+=3)
+        {
+            const auto &c=spear[i].color;
+            Tri(at(spear[i]),at(spear[i+1]),at(spear[i+2]),{c[0],c[1],c[2],c[3]},false);
+        }
+    }
+    m_capturingPlayer = previousCapture;
+    m_currentActor = previousActor;
 }
 
 bool PrototypeWorld::NearDimensionPortal() const

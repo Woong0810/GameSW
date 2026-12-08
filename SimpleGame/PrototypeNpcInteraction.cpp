@@ -212,6 +212,24 @@ const wchar_t *CaveAcquaintance(const NpcState &npc, const NightCompanion::Relat
         {L"아, 자네였군. 미궁 밖에서 보니 반갑네.", L"아, 미궁에서 만났던 분이죠? 여기서 보니 반가워요.",
          L"어, 너잖아! 밖에서 보니 좋네!", L"어, 너구나! 밖에서 보니 반갑다."}});
 }
+
+const wchar_t *AssaultSpeech(const NpcState &npc, const NightCompanion::Relation *relation = nullptr)
+{
+    const bool bold = npc.personality == NpcPersonality::Bold || npc.personality == NpcPersonality::Proud;
+    if (relation && relation->aidedAssault)
+        return OpeningSpeech(npc, {
+            {L"그때 자넬 말렸어야 했네. 나까지 칼을 뽑은 게 후회되는군.", L"그때 말렸어야 했어요. 저까지 칼을 뽑은 게 후회돼요.", L"그때 널 말렸어야 했어. 나까지 덤비는 게 아니었는데.", L"그때 널 말렸어야 했어. 나도 칼 뽑은 게 후회돼."},
+            {L"그 사람한테 먼저 칼을 뽑더군. 다음엔 내 차례인가?", L"그 사람한테 먼저 칼을 뽑았잖아요. 다음엔 저예요?", L"네가 먼저 칼을 뽑았지. 다음은 나냐?", L"네가 먼저 칼을 뽑았잖아. 다음엔 나한테도 그럴 거야?"}});
+    if (relation && relation->witnessedAssault)
+        return Speech(npc,{L"자네가 먼저 칼을 뽑는 걸 내 눈으로 봤네. 거기서 말하게.",L"당신이 먼저 칼을 뽑는 걸 제가 봤어요. 거기서 말해요.",L"네가 먼저 덤비는 거 똑똑히 봤다. 더 오지 마.",L"네가 먼저 덤비는 걸 봤어. 더 다가오지 마."});
+    if (bold)
+        return OpeningSpeech(npc, {
+            {L"미궁에서 사람을 친 게 자넨가? 내 앞에서 썩 비키게.",L"미궁에서 사람을 친 게 당신이에요? 당장 비켜요.",L"미궁에서 사람 친 게 너냐? 내 앞에서 꺼져!",L"미궁에서 사람 친 게 너야? 당장 비켜!"},
+            {L"거기 서게. 한 발 더 오면 나도 칼을 뽑겠네.",L"거기 서요. 더 다가오면 저도 칼을 뽑을 거예요.",L"거기 서! 한 발 더 오면 나도 칼 뽑는다!",L"거기 서. 더 오면 나도 칼 뽑을 거야!"}});
+    return OpeningSpeech(npc, {
+        {L"미궁에서 있었던 일은 들었네. 손은 무기에서 떼고 말하게.",L"미궁에서 있었던 일은 들었어요. 손을 무기에서 떼고 말해요.",L"미궁 얘기는 들었어. 무기에서 손 떼고 말해.",L"미궁에서 무슨 일이 있었는지 들었어. 무기에서 손 떼고 말해."},
+        {L"거기서 말해 주게. 자네 가까이 있고 싶진 않네.",L"거기서 말해요. 더 가까이 오지는 말고요.",L"할 말 있으면 거기서 해. 다가오지 마.",L"할 말은 거기서 해. 더 가까이 오지 마."}});
+}
 }
 
 const wchar_t *PrototypeWorld::NightSpeech(const NpcState &npc, NightLine line)
@@ -371,11 +389,15 @@ void PrototypeWorld::InteractNpc()
             m_dialogueRole=Profile(explorer->profile);
             m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
                 explorer->relation.trust>=60 ? L"신뢰" : explorer->relation.affection>=20 ? L"우호" : L"보통");
-            if (explorer->profile.identity==m_night.identity)
+            if (explorer->assaultConversation)
+                m_dialogueText=AssaultSpeech(explorer->profile,&explorer->relation);
+            else if (explorer->profile.identity==m_night.identity)
                 m_dialogueText=NightSpeech(explorer->profile, m_night.awaitingAgreement ? NightLine::Reassurance :
                     m_night.rest ? NightLine::Resting : NightLine::RestOffer);
             else if (explorer->guildPartySlot && !m_night.rest)
                 m_dialogueText=NightSpeech(explorer->profile, NightLine::RestOffer);
+            else if (explorer->relation.witnessedAssault || explorer->relation.aidedAssault)
+                m_dialogueText=AssaultSpeech(explorer->profile,&explorer->relation);
             else if (!HasCaveGuildParty() && m_gameMinutes<explorer->relation.rejectedUntil)
                 m_dialogueText=NightSpeech(explorer->profile, NightLine::RefusalCooldown);
             else
@@ -390,6 +412,16 @@ void PrototypeWorld::InteractNpc()
             explorer->profile.yaw=std::atan2(explorer->position.x-m_player.x,m_player.z-explorer->position.z);
             CancelPlayerAttack();
             m_moving=false;
+        }
+        else if (explorer->assaultConversation)
+        {
+            explorer->assaultConversation = false;
+            if (explorer->guildPartySlot && !m_night.rest)
+            {
+                m_dialogueText = NightSpeech(explorer->profile,NightLine::RestOffer);
+                NightDialogueHelp(*explorer);
+            }
+            else CloseNpcDialogue();
         }
         else CloseNpcDialogue();
         return;
@@ -408,18 +440,21 @@ void PrototypeWorld::InteractNpc()
         const bool hostile = memory != m_caveExplorerMemory.end() && memory->second.relation.hostileEncounter;
         m_dialogueText = memory != m_caveExplorerMemory.end() && (memory->second.relation.metPlayer || hostile)
             ? CaveAcquaintance(*found, memory->second.relation, false) : Greeting(*found);
-        if (!hostile && found->occupation == NpcOccupation::Explorer)
+        const bool firsthand = memory != m_caveExplorerMemory.end() &&
+            (memory->second.relation.aidedAssault || memory->second.relation.witnessedAssault);
+        if (firsthand) m_dialogueText = AssaultSpeech(*found,&memory->second.relation);
+        if (!firsthand && !hostile && found->occupation == NpcOccupation::Explorer)
         {
             const int standing = m_npcSocial.PlayerStanding(*found,m_monitorClock);
             if (standing < 0 || m_worldHistory.Infamy() >= WorldHistory::KnownInfamy)
-                m_dialogueText = NpcUsesPoliteSpeech(*found) ? L"미궁에서 먼저 손을 댔다는 얘기가 들리던데요. 무슨 일이죠?"
-                    : found->race == NpcRace::Barbarian ? L"미궁에서 먼저 칼을 뽑았다며? 무슨 일이야?"
-                    : L"미궁에서 먼저 칼을 뽑았다는 소문이 있더군. 무슨 일인가?";
+                m_dialogueText = AssaultSpeech(*found);
             else if (standing > 0 || m_worldHistory.Fame() >= WorldHistory::KnownFame)
                 m_dialogueText = NpcUsesPoliteSpeech(*found) ? L"길드에 올라온 전과 얘기 들었어요. 미궁에서 꽤 활약하셨다면서요?"
                     : found->race == NpcRace::Barbarian ? L"네가 그 바바리안이구나! 미궁에서 한바탕했다며?"
                     : L"길드에서 자네 전과를 들었네. 미궁에서 제법 활약했더군.";
         }
+        else if (!firsthand && !hostile && m_npcSocial.PlayerStanding(*found,m_monitorClock) < 0)
+            m_dialogueText = AssaultSpeech(*found);
         ++found->greetings;
         if (found->socialPartner)
         {
@@ -503,7 +538,8 @@ void PrototypeWorld::ShowGuildCase()
     }
     const auto &entry = cases[m_guildCase];
     const auto eyewitnesses = entry.witnesses.size() - (entry.victimSurvived ? 1u : 0u);
-    const wchar_t *finding = entry.finding == WorldHistory::GuildFinding::Corroborated ? L"진술 일치 · 선제 공격 확인" :
+    const wchar_t *finding = entry.finding == WorldHistory::GuildFinding::Corroborated ? L"유죄 · 사형 집행령" :
+        entry.finding == WorldHistory::GuildFinding::Legacy ? L"이전 기록 · 증언 출처 확인 불가" :
         entry.finding == WorldHistory::GuildFinding::Insufficient ? L"진술 부족 · 판단 보류" : L"접수 · 조사 대기";
     m_dialogueText = L"사건 기록 " + std::to_wstring(m_guildCase+1) + L" / " + std::to_wstring(cases.size()) +
         L" · 피해자 " + entry.victim + L" · " + finding +
@@ -518,7 +554,9 @@ void PrototypeWorld::ShowGuildCase()
         if (!names.empty()) names += L", ";
         names += witness->second.profile.name;
     }
-    if (!names.empty()) m_dialogueText += L"\n직접 목격자 · " + names;
+    if (entry.finding == WorldHistory::GuildFinding::Pending)
+        m_dialogueText += L"\n유죄 기준 · 피해자와 독립 목격자 1명, 또는 독립 목격자 2명. 가담자 제외.";
+    else if (!names.empty()) m_dialogueText += L"\n독립 목격자 · " + names;
 }
 
 bool PrototypeWorld::GuildInvestigationKey(unsigned char key)
@@ -538,7 +576,7 @@ bool PrototypeWorld::GuildInvestigationKey(unsigned char key)
     if (key == 'f' && m_worldHistory.ReviewGuildCase(m_guildCase))
     {
         if (cases[m_guildCase].finding == WorldHistory::GuildFinding::Corroborated)
-            m_systemMessages.Push(L"[길드 조사] 직접 진술이 일치해 선제 공격을 확인했습니다. 악명 +" +
+            m_systemMessages.Push(L"[길드 조사] 유죄 · 도시 경비대에 사형 집행령이 전달됐습니다. 악명 +" +
                 std::to_wstring(WorldHistory::GuildAssaultInfamy),SystemMessageKind::Status);
         else
             m_systemMessages.Push(L"[길드 조사] 뒷받침할 직접 진술이 부족해 판단을 보류했습니다.",SystemMessageKind::Status);
@@ -563,6 +601,12 @@ void PrototypeWorld::DrawInteractionHud()
     {
         m_renderer.Rect(20 * u, 134 * u, 440 * u, 28 * u, {.04f, .06f, .08f, .9f});
         m_renderer.Text(32 * u, 138 * u, speed.str(), {.9f, .85f, .7f, 1}, 13 * u, 416 * u);
+    }
+    if (m_districtWorld && m_cityExecution)
+    {
+        m_renderer.Rect(w-260*u,134*u,240*u,31*u,{.16f,.035f,.025f,.92f});
+        m_renderer.Text(w-249*u,140*u,L"경비대 추격 · HP " + std::to_wstring(m_cavePlayerHp) + L"/" +
+            std::to_wstring(m_playerStats.MaxHp()),{1,.66f,.51f,1},14*u,218*u);
     }
 
     if (m_dialogueNpc)
@@ -595,7 +639,8 @@ void PrototypeWorld::DrawInteractionHud()
         m_renderer.Rect(24 * u, h - 220 * u, w - 48 * u, 40 * u, {.035f, .07f, .11f, .96f});
         UiAssets::Draw(m_renderer,UiAssets::Asset::ui_interaction_keycap,24*u,h-220*u,40*u,40*u,u);
         m_renderer.Text(38*u,h-213*u,L"F",{.9f,.9f,.85f,1},18*u,20*u);
-        const std::wstring portal = TownHospitality::EntranceOpen(m_gameMinutes) ?
+        const std::wstring portal = m_worldHistory.GuildWarrant() ? L"수배 중 · 포털 진입 금지" :
+            TownHospitality::EntranceOpen(m_gameMinutes) ?
             (GuildBondActive() ? L"수정동굴 · 결속 파티와 함께 입장" : L"수정동굴 진입") :
             L"미궁 개방 " + TownHospitality::DateTime(TownHospitality::NextOpening(m_gameMinutes));
         m_renderer.Text(72 * u, h - 213 * u, portal, {.55f, .82f, 1, 1}, 18 * u, w - 104 * u);

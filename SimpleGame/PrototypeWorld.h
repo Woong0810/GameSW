@@ -43,7 +43,7 @@ public:
     explicit PrototypeWorld(PrototypeRenderer &renderer, std::shared_ptr<MonitorExport> monitor = {},
                             const CitySave::State *checkpoint = nullptr);
     void EnableNightCompanionTests(bool enabled) { m_nightTestMode=enabled; }
-    bool ExpeditionFailed() const { return m_crystalCave && m_cavePlayerHp <= 0; }
+    bool ExpeditionFailed() const { return (m_crystalCave || m_cityExecution) && m_cavePlayerHp <= 0; }
     std::optional<CitySave::State> TakeReturnCheckpoint();
     void ReportReturnSave(bool saved);
     void Update(float dt, float horizontal, float vertical, bool fast);
@@ -424,6 +424,8 @@ private:
         float nextJudgment = 0, lastJudgment = 0, judgmentInterval = 0;
         float lastDanger = -100, fleeStarted = 0, nextEscape = 0;
         float partyThreatUntil = 0, nextPartySense = 0;
+        V arrowEnd{};
+        float arrowUntil = 0;
         float retreatReady = 0, rallyUntil = 0;
         float lastAllyDeath = -100;
         float nextGroupSample = 0;
@@ -561,6 +563,7 @@ private:
     uint64_t m_caveRespawnCount = 0;
     struct CaveExplorer
     {
+        bool assaultConversation = false, assaultDefender = false;
         enum class Skill { None, IceSpear, BladeStorm, Corrosion, Heal, Purify, Ward, Reinforce, GoblinTrap, Summon };
         struct Gear { PlayerStatus::GearId id; float durability; };
         struct Pack
@@ -631,6 +634,9 @@ private:
     void UpdateExplorerTalent(CaveExplorer &npc, float dt);
     bool ExplorerShotClear(const CaveExplorer &npc, V target) const;
     void DrawExplorerCombatEffects(const CaveExplorer &npc);
+    void BuildExplorerSkillAssets();
+    bool BuildCombatProp(CombatModels::Id id, V origin, float yaw, float scale = 1.f, float alpha = 1.f);
+    void BuildArrowFlight(CombatModels::Id id, V start, V end, float progress, float scale);
     void ScoutNearbyTraps(const CaveExplorer &npc);
     void DrawCaveGuideHint();
     bool ExplorerAttackTargetValid(const CaveExplorer &npc) const;
@@ -680,10 +686,17 @@ private:
     {
         uint64_t victim;
         std::vector<uint64_t> eyewitnesses;
+        std::vector<uint64_t> accomplices;
     };
     std::vector<CaveAssault> m_caveAssaults;
     void RecordCaveAssault(const CaveExplorer &victim);
+    void RecordCaveAssaultAid(CaveExplorer &ally, const CaveExplorer &victim);
     size_t ReportCaveAssaults();
+    struct CityGuard { V position{}; float yaw = 0, attack = 0; bool present = false; };
+    std::array<CityGuard,3> m_cityGuards{};
+    bool m_cityExecution = false;
+    void UpdateCityGuards(float dt);
+    void BuildCityGuards();
     NightCompanion::Contract m_night;
     struct NightEvent { uint64_t sequence; double minute; uint64_t npc; std::wstring text; };
     std::vector<NightEvent> m_nightEvents;
@@ -870,7 +883,7 @@ private:
     struct CaveBowShot
     {
         V start{}, end{};
-        float readyAt = 0, visibleUntil = 0;
+        float readyAt = 0, visibleUntil = 0, motionUntil = 0;
     } m_caveBowShot;
     CaveEssenceEffects &EssenceEffects(Essence::Kind kind) { return m_caveEssenceEffects[static_cast<size_t>(kind)]; }
     const CaveEssenceEffects &EssenceEffects(Essence::Kind kind) const { return m_caveEssenceEffects[static_cast<size_t>(kind)]; }

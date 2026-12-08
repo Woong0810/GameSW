@@ -507,6 +507,7 @@ void PrototypeWorld::DrawInventoryTooltip()
 }
 const wchar_t *PrototypeWorld::InventoryItemImage(const UiItem &item, bool stock) const
 {
+    if (item.gear == PlayerStatus::GearId::Bow) return L"Assets/Combat/v001/gear_hunting_bow.png";
     using UiAssets::Asset;
     const Asset asset = item.stoneGrade ? Asset::currency_magic_stone :
         item.gear != PlayerStatus::GearId::Count ? UiAssets::GearIcon(item.gear) :

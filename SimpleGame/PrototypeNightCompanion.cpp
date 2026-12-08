@@ -529,7 +529,7 @@ bool PrototypeWorld::NightSleepKey()
 unsigned PrototypeWorld::NightDialogueOptions(const CaveExplorer &npc) const
 {
     if (npc.hp<=0 || npc.hostile || npc.stamina.Sleeping() || m_night.expired ||
-        m_nightDialogueStep==NightDialogueStep::Accepted) return 0;
+        m_nightDialogueStep==NightDialogueStep::Accepted || npc.assaultConversation) return 0;
     if (HasCaveGuildParty())
     {
         if (!npc.guildPartySlot) return 0;
@@ -1028,6 +1028,7 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                     }
                     for (const auto &enemy:m_caveExplorers)
                     {
+                        if (enemy.assaultDefender) continue;
                         const float d=Separation(enemy.position.x,enemy.position.z,npc.position.x,npc.position.z);
                         if (enemy.hp>0 && enemy.hostile && d<best &&
                             (m_nightThreat || m_playerAttackTime>0 || enemy.chaseMemory>0 || enemy.attackPhase>0) &&
@@ -1121,7 +1122,11 @@ void PrototypeWorld::UpdateNightCompanion(float dt)
                         else if (preyNpc)
                         {
                             auto *enemy=FindCaveExplorer(preyNpc);
-                            if (enemy) HitNightNpc(*enemy,CombatStats::PhysicalDamage(npc.stats,enemy->stats),false,&npc.position);
+                            if (enemy)
+                            {
+                                RecordCaveAssaultAid(npc,*enemy);
+                                HitNightNpc(*enemy,CombatStats::PhysicalDamage(npc.stats,enemy->stats),false,&npc.position);
+                            }
                         }
                         else if (prey<m_caveMonsters.size())
                         {
