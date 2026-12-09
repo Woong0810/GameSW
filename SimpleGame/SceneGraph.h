@@ -20,6 +20,7 @@ public:
     void SetEnabled(ActorId id, bool enabled);
     void Reparent(ActorId id, ActorId parent); // Preserve local transform.
     void Remove(ActorId id);                   // Remove the subtree.
+    void Remove(const std::vector<ActorId> &roots);
     void Clear();
     void Update();
 

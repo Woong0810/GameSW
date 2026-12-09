@@ -1,11 +1,19 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 
 namespace CityDistricts
 {
 inline constexpr int First = 1, Last = 14, DefaultReturn = 7;
 inline constexpr unsigned PlazaLot = 11, StationLot = 17;
+inline constexpr std::size_t LotsPerDistrict = 21;
+inline constexpr float WorldRadius = 2080.f;
+inline constexpr std::array<std::size_t,10> FacilityTour{PlazaLot,19,5,2,3,8,StationLot,16,18,15};
+constexpr std::size_t Block(int district, std::size_t lot)
+{
+    return static_cast<std::size_t>(district - First) * LotsPerDistrict + lot;
+}
 struct District
 {
     int innerStart, innerEnd, outerStart, outerEnd;

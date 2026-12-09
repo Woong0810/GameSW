@@ -17,13 +17,13 @@ size_t PrototypeWorld::InteriorPropCount() const
 void PrototypeWorld::FillInteriorProps(size_t index)
 {
     const auto &chunk = m_worldChunks[index];
-    const auto &lot = m_planLots[chunk.lot];
+    const auto &lot = m_planLots[index];
     const auto &q = lot.boundary;
     const std::vector<V> polygon(q.begin(), q.end());
     const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
     const float c = std::cos(angle), s = std::sin(angle);
     DistrictCore core;
-    const bool hasCore = DistrictCoreLayout(chunk.lot, core);
+    const bool hasCore = DistrictCoreLayout(index, core);
     const bool temple = chunk.lot == 15;
     const bool mageTower = m_activeDistrict == 7 && chunk.lot == 18;
     const bool residential = temple || mageTower ||

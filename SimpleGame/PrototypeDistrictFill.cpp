@@ -7,7 +7,7 @@
 void PrototypeWorld::FillDistrictChunk(size_t index)
 {
     const auto &chunk = m_worldChunks[index];
-    auto &lot = m_planLots[chunk.lot];
+    auto &lot = m_planLots[index];
     const auto &q = lot.boundary;
     constexpr float Pi = 3.14159265359f;
     const float angle = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
@@ -35,8 +35,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
     const bool temple = id == 15;
     const bool mageTower = m_activeDistrict == 7 && id == 18;
     DistrictCore core;
-    const bool hasCore = DistrictCoreLayout(id, core, true);
-    const float coreScale = hasCore ? DistrictCoreScale(id,core) : 1.f;
+    const bool hasCore = DistrictCoreLayout(index, core, true);
+    const float coreScale = hasCore ? DistrictCoreScale(index,core) : 1.f;
     const V offset = core.offset;
     core.offset = {offset.x * coreScale, 0, offset.z * coreScale};
     if (std::cos(angle+.4f) < 0)
@@ -197,7 +197,8 @@ void PrototypeWorld::FillDistrictChunk(size_t index)
         V best{};
         float distance = 1.e30f;
 
-        for (size_t r = 0; r < m_mainRoadCount; ++r)
+        const auto &district = CityDistrict(chunk.district);
+        for (size_t r = district.roadBegin; r < district.roadEnd; ++r)
         {
             const auto &road = m_roads[r];
             const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length = dx * dx + dz * dz;

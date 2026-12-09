@@ -2,6 +2,7 @@
 #include "SceneGraph.h"
 #include <algorithm>
 #include <stdexcept>
+#include <unordered_set>
 #include <utility>
 
 Actor &SceneGraph::Require(ActorId id)
@@ -100,24 +101,20 @@ void SceneGraph::Reparent(ActorId id, ActorId parent)
 void SceneGraph::Remove(ActorId id)
 {
     Require(id);
-    std::vector<ActorId> removed = {id};
-    std::unordered_map<ActorId, std::vector<ActorId>> children;
+    Remove(std::vector<ActorId>{id});
+}
 
-    for (ActorId item : m_order)
-        children[Require(item).m_parent].push_back(item);
-
-    for (size_t i = 0; i < removed.size(); ++i)
-    {
-        auto found = children.find(removed[i]);
-
-        if (found != children.end())
-            removed.insert(removed.end(), found->second.begin(), found->second.end());
-    }
-
-    for (ActorId item : removed)
-        m_actors.erase(item);
-    m_order.erase(std::remove_if(m_order.begin(), m_order.end(), [&](ActorId item) { return !Find(item); }),
-                  m_order.end());
+void SceneGraph::Remove(const std::vector<ActorId> &roots)
+{
+    if (roots.empty()) return;
+    // Parent-first order allows descendants to be removed in the same pass.
+    std::unordered_set<ActorId> removed(roots.begin(),roots.end());
+    m_order.erase(std::remove_if(m_order.begin(),m_order.end(),[&](ActorId id) {
+        if (!removed.count(id) && !removed.count(Require(id).m_parent)) return false;
+        removed.insert(id);
+        m_actors.erase(id);
+        return true;
+    }),m_order.end());
     m_dirty = true;
 }
 

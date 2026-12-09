@@ -74,6 +74,47 @@ for (const [a,b,c,d,number] of plans) {
     }
 }
 assert.equal(count,294);
+const adjacent = new Map(plans.map(p => [p[4],new Set()]));
+const connect = (a,b) => { adjacent.get(a).add(b); adjacent.get(b).add(a); };
+for (let i=2; i<=6; ++i) connect(1,i);
+for (const [a,b,c,d,i] of plans) {
+    if (i === 1) continue;
+    for (const [e,f,g,h,j] of plans) {
+        if (j <= i) continue;
+        if ((i>=7) === (j>=7)) {
+            if ((a-f)%360 === 0 || (b-e)%360 === 0) connect(i,j);
+        } else {
+            for (const shift of [-360,0,360])
+                if (Math.min(d,f+shift) > Math.max(c,e+shift)) connect(i,j);
+        }
+    }
+}
+const reached = new Set([7]);
+for (const id of reached) for (const neighbor of adjacent.get(id)) reached.add(neighbor);
+assert.equal(reached.size,14);
+assert.deepEqual([...adjacent.get(14)].sort((a,b)=>a-b),[4,7,13]);
+assert.ok(adjacent.get(7).has(5));
+assert.ok(adjacent.get(6).has(9));
+const cityMove = city.slice(city.indexOf('void PrototypeWorld::UpdatePlayerDistrict()'),
+    city.indexOf('void PrototypeWorld::BuildDistrictLandmark('));
+assert.match(cityMove,/DistrictAt\(m_player.x,m_player.z\)[^]*?m_activeDistrict = index\+1;/);
+assert.doesNotMatch(cityMove,/m_player\s*=|ResetActors|SelectDistrictWorld|\.Spend\(/);
+const travelSource = read('PrototypeRavigion.cpp');
+const travel = travelSource.slice(travelSource.indexOf('void PrototypeWorld::TravelDistrict('),
+    travelSource.indexOf('bool PrototypeWorld::InteractDistrict('));
+assert.match(travel,/m_activeDistrict = destination;[^]*?VisitDistrictCore\(CityDistricts::StationLot\);/);
+assert.doesNotMatch(travel,/SelectDistrictWorld|ResetActors|m_inventory\s*=|m_playerStats\s*=/);
+assert.doesNotMatch(travelSource,/OpenDistrictCarriage|m_districtGate/);
+assert.match(city,/playerDistance < 95[^]*?playerDistance < 35[^]*?LoadDistrictChunk/);
+assert.match(city,/!chunk.active[^]*?m_sceneGraph.Remove\(roots\)[^]*?RememberCityNpc\(npc\)/);
+assert.match(read('PrototypeNpcs.cpp'),/m_cityNpcMemory.find\(npc.identity\)[^]*?npc.rumors = saved->second.rumors/);
+
+// Check the endpoint mapping used for ranges, including touching removals and empty spans.
+const spans = [[2,4],[4,6],[9,10]];
+const keep = Array.from({length:14},(_,i)=>i).filter(i=>!spans.some(([a,b])=>a<=i && i<b));
+const remap = i => i-spans.reduce((discarded,[a,b])=>discarded+(b<=i?b-a:0),0);
+for (const [index,old] of keep.entries()) assert.equal(remap(old),index);
+assert.equal(remap(14),keep.length);
 assert.match(city,/BuildBlockNpcs\(index\)/);
 assert.match(city,/case 11:\s*if \(CityDistricts::HasPlaza\(m_activeDistrict\)\)\s*BuildRavigionPlaza\(\);/);
 assert.match(read('PrototypeRavigion.cpp'),/!CityDistricts::HasPlaza\(m_activeDistrict\)/);

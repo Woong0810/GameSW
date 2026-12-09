@@ -297,6 +297,7 @@ private:
     void BuildLayoutStudy();
     void DefineDistrictBoundaries();
     void BuildDistrictPlan();
+    void AppendDistrictPlan(int number, const District &district, bool connected);
     void DistrictPlanFocus(int view);
     void DrawDistrictPlanHud();
 
@@ -313,11 +314,14 @@ private:
 
     struct DistrictChunk
     {
+        int district = CityDistricts::DefaultReturn;
         size_t lot = 0, faceBegin = 0, faceEnd = 0;
         size_t obstacleBegin = 0, obstacleEnd = 0, instanceBegin = 0, instanceEnd = 0;
         size_t fadeBegin = 0, fadeEnd = 0;
         size_t entryRoadBegin = 0, entryRoadEnd = 0;
-        size_t generatedRoadBegin = 0;
+        size_t generatedRoadBegin = 0, roadEnd = 0;
+        size_t lampBegin = 0, lampEnd = 0, labelBegin = 0, labelEnd = 0;
+        size_t bridgeBegin = 0, bridgeEnd = 0;
         V minimum{}, maximum{};
         bool detailed = false, loaded = false, active = false;
         ActorId actor = 0;
@@ -325,13 +329,26 @@ private:
 
     std::vector<DistrictChunk> m_worldChunks;
     std::vector<size_t> m_loadedChunkOrder;
-    size_t m_mainRoadCount = 0;
+    struct DistrictRuntime
+    {
+        size_t roadBegin = 0, roadEnd = 0;
+        size_t groundFaceBegin = 0, groundFaceEnd = 0;
+        V minimum{}, maximum{};
+        V portal{}, arrival{}, exchange{};
+        ActorId exchanger = 0;
+    };
+    std::array<DistrictRuntime, CityDistricts::Last> m_cityDistricts{};
+    DistrictRuntime &CityDistrict(int id) { return m_cityDistricts[id - CityDistricts::First]; }
+    const DistrictRuntime &CityDistrict(int id) const { return m_cityDistricts[id - CityDistricts::First]; }
+    void ConnectDistrictRoads();
+    void UpdatePlayerDistrict();
+    void ReclaimDistrictChunks();
     bool m_districtWorld = false;
     // Temporary review switch: false restores district-7 startup and normal square resets.
     static constexpr bool TempleReviewStart = false;
     int m_activeDistrict = 5;
     static constexpr float PlazaArrivalDepth = 9.f;
-    V m_districtGate{}, m_portalApproach{}, m_portalArrival{};
+    V m_portalApproach{};
     struct DistrictBridge
     {
         V center;
@@ -340,8 +357,7 @@ private:
     std::vector<DistrictBridge> m_districtBridges;
     void BuildRavigionPlaza();
     bool NearDimensionPortal() const;
-    void TravelDistrict(int destination, bool fromStation);
-    void OpenDistrictCarriage();
+    void TravelDistrict(int destination);
     bool m_crystalCave = false;
     using CaveFloor = LabyrinthExpedition::Floor;
     CaveFloor m_caveFloor = CaveFloor::CrystalCave;
@@ -1024,11 +1040,11 @@ private:
         bool hasBranch = false, exitsAlongZ = false;
     };
 
-    bool DistrictCoreLayout(size_t lot, DistrictCore &core, bool cameraFacing = false) const;
+    bool DistrictCoreLayout(size_t index, DistrictCore &core, bool cameraFacing = false) const;
     static float DistrictLayoutAngle(const std::array<V, 4> &boundary);
     void OrientDistrictFrontages(size_t instanceBegin, size_t labelBegin, float blockAngle);
     void VisitDistrictCore(size_t lot);
-    float DistrictCoreScale(size_t lot, const DistrictCore &core) const;
+    float DistrictCoreScale(size_t index, const DistrictCore &core) const;
     void BuildDistrictLandmark(size_t lot);
     size_t m_reviewCore = 0;
     void LoadDistrictChunk(size_t index);
@@ -1088,7 +1104,10 @@ private:
         V center{}, boarding{};
     };
 
-    std::array<TransportStop, 5> m_transportStops = {{{1}, {5}, {10}, {17}, {19}}};
+    using TransportStops = std::array<TransportStop, 5>;
+    std::array<TransportStops, CityDistricts::Last> m_cityTransportStops{};
+    TransportStops &DistrictStops() { return m_cityTransportStops[m_activeDistrict - CityDistricts::First]; }
+    const TransportStops &DistrictStops() const { return m_cityTransportStops[m_activeDistrict - CityDistricts::First]; }
     int m_transportMenu = -1, m_transportDestination = -1;
     int m_districtCarriagePage = -1;
     std::wstring m_transportMessage;
@@ -1151,6 +1170,14 @@ private:
 
     std::vector<NpcBlock> m_npcBlocks;
     std::vector<NpcState> m_npcs;
+    struct CityNpcMemory
+    {
+        std::array<NpcRumorKnowledge, 4> rumors{};
+        double playerNewsAfter = 0;
+        unsigned greetings = 0;
+    };
+    std::unordered_map<std::uint64_t, CityNpcMemory> m_cityNpcMemory;
+    void RememberCityNpc(const NpcState &npc);
     NpcNameRegistry m_npcNames; // Keep across ResetActors: identities/names survive district reloads in this run.
     NpcSocialLedger m_npcSocial;
     WorldHistory m_worldHistory; // Run state, deliberately not reset with scene actors.

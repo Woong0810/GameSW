@@ -8,8 +8,8 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
 {
     const auto &chunk = m_worldChunks[index];
     const size_t lot = chunk.lot;
-    const V center = m_planLots[lot].center;
-    const auto &boundary = m_planLots[lot].boundary;
+    const V center = m_planLots[index].center;
+    const auto &boundary = m_planLots[index].boundary;
     const std::vector<V> polygon(boundary.begin(), boundary.end());
 
     struct Site
@@ -21,14 +21,14 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
 
     std::vector<Site> sites;
 
-    for (size_t i = 0; i < m_roads.size(); ++i)
+    const auto &district = CityDistrict(chunk.district);
+    const size_t firstLot = CityDistricts::Block(chunk.district,0);
+    std::vector<Road> roads(m_roads.begin()+district.roadBegin,m_roads.begin()+district.roadEnd);
+    roads.insert(roads.end(),m_roads.begin()+chunk.generatedRoadBegin,m_roads.end());
+    for (size_t i = 0; i < roads.size(); ++i)
     {
-        const bool main = i < m_mainRoadCount;
-
-        if (!main && i < chunk.generatedRoadBegin)
-            continue;
-
-        const auto &road = m_roads[i];
+        const bool main = i < district.roadEnd-district.roadBegin;
+        const auto &road = roads[i];
         const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, length = std::hypot(dx, dz);
 
         if (length < .01f)
@@ -66,13 +66,13 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                 const float distance = std::hypot(p.x - center.x, p.z - center.z);
                 bool owned = main || Inside(polygon, p.x, p.z);
 
-                for (size_t j = 0; main && j < m_planLots.size(); ++j)
-                    if (j != lot)
+                for (size_t j = firstLot; main && j < firstLot+CityDistricts::LotsPerDistrict; ++j)
+                    if (j != index)
                     {
                         const auto q = m_planLots[j].center;
                         const float d = std::hypot(p.x - q.x, p.z - q.z);
 
-                        if (d < distance - .001f || (std::abs(d - distance) <= .001f && j < lot))
+                        if (d < distance - .001f || (std::abs(d - distance) <= .001f && j < index))
                         {
                             owned = false;
                             break;
@@ -92,7 +92,7 @@ void PrototypeWorld::DressDistrictChunk(size_t index)
                     [&](const Site &site) {
                         bool clear = !TransportReserved(site.p, 1.2f);
 
-                        for (const auto &road : m_roads)
+                        for (const auto &road : roads)
                             if (road.actor != site.road)
                             {
                                 const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z, l2 = dx * dx + dz * dz;

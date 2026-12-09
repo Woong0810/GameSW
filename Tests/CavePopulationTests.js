@@ -254,7 +254,7 @@ assert.equal(closesAt(forestDuration) - closesAt(duration), 72 * 60);
 assert.match(expeditionHeader, /return \(std::floor\(started \/ day\) \+ 1\) \* day \+ 12 \* 60/);
 assert.equal((Math.floor(entryMinute / 1440) + 1) * 1440 + 12 * 60, 2160);
 const update = body(world, 'void PrototypeWorld::Update(');
-assert.match(update,/if \(m_districtWorld\)\s*\{\s*UpdateNpcs\(dt\);\s*UpdateGuildInvestigations\(\);\s*UpdateCityGuards\(dt\);/);
+assert.match(update,/if \(m_districtWorld\)\s*\{\s*UpdatePlayerDistrict\(\);\s*UpdateNpcs\(dt\);\s*UpdateGuildInvestigations\(\);\s*UpdateCityGuards\(dt\);/);
 assert.match(body(world,'void PrototypeWorld::UpdateSceneTransition('),/m_gameMinutes = m_lodgingWakeMinute;[\s\S]*?UpdateGuildInvestigations\(\)/);
 const close = update.indexOf('BeginSceneTransition(SceneTransition::CaveReturn)');
 assert.ok(update.includes('(std::min)(m_caveClosesAt, m_gameMinutes + NightMinutes(dt))'));
@@ -494,7 +494,7 @@ const cityNpcs = read('SimpleGame/PrototypeNpcs.cpp');
 assert.ok(cityNpcs.includes('ordinal < capacity + arrivals') && cityNpcs.includes('returned.identity == npc.identity'));
 assert.match(cityNpcs, /ordinal < arrivals;\s*const size_t i = isArrival \? capacity \+ ordinal : ordinal - arrivals;/);
 assert.match(cityNpcs, /Distance\(p, arrivalPosition\) < 2\.5f[\s\S]*?distance = Distance\(p, arrivalPosition\);/);
-assert.match(read('SimpleGame/PrototypeDistrictWorld.cpp'), /m_portalArrival = transform\(\{0, \.04f, PlazaArrivalDepth\}\)/);
+assert.match(read('SimpleGame/PrototypeDistrictWorld.cpp'), /district\.arrival = transform\(\{0, \.04f, PlazaArrivalDepth\}\)/);
 assert.match(read('SimpleGame/PrototypeDistrictCore.cpp'), /returning \? PlazaArrivalDepth : core\.review\.z/);
 
 const transition = body(world, 'void PrototypeWorld::UpdateSceneTransition(');

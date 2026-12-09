@@ -527,7 +527,7 @@ int main(int argc, char **argv)
     glfwWindowHint(GLFW_ALPHA_BITS,8); glfwWindowHint(GLFW_DEPTH_BITS,24);
     glfwWindowHint(GLFW_SAMPLES,0);
     if (playerSmoke) glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE);
-    window=glfwCreateWindow(1280,800,"Dungeon & Stone | Rafdonia Districts 5 and 7",nullptr,nullptr);
+    window=glfwCreateWindow(1280,800,"Dungeon & Stone | Rafdonia",nullptr,nullptr);
     if (!window)
         return 1;
     glfwMakeContextCurrent(window);

@@ -153,7 +153,7 @@ assert.match(economy, /if \(key\s*==\s*27 && m_dialogueNpc\)\s*\{\s*CloseNpcDial
 assert.ok(ui.includes('DrawInventoryItem') && ui.includes('m_inventory.GoodCount'));
 assert.ok(read('SimpleGame/PrototypeScene.cpp').includes('m_inventoryOpen || m_townService != TownService::None'));
 assert.ok(read('SimpleGame/PrototypeWorld.cpp').includes('m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen'));
-for (const file of ['SimpleGame/PrototypeRavigion.cpp', 'SimpleGame/PrototypeCrystalCave.cpp']) {
+for (const file of ['SimpleGame/PrototypeCrystalCave.cpp']) {
     const code = read(file);
     assert.ok(code.includes('const auto inventory = m_inventory') && code.includes('m_inventory = inventory'));
     assert.ok(code.includes('const auto stats = m_playerStats') && code.includes('m_playerStats = stats'));

@@ -566,10 +566,30 @@ void PrototypeWorld::Render()
                                  face.depth[2], face.color);
     };
     m_transparentFaces.clear(); // Retain capacity across frames.
-    size_t group = 0, instance = 0, chunkOrder = 0;
+    size_t group = 0, instance = 0, chunkOrder = 0, groundDistrict = 0;
 
     for (size_t i = 0; i < m_faces.size(); ++i)
     {
+        if (m_districtWorld && groundDistrict < m_cityDistricts.size() &&
+            i == m_cityDistricts[groundDistrict].groundFaceBegin)
+        {
+            const auto &district = m_cityDistricts[groundDistrict++];
+            Point low{w,h}, high{0,0};
+            for (float x : {district.minimum.x,district.maximum.x})
+                for (float z : {district.minimum.z,district.maximum.z})
+                {
+                    const Point p = Project({x,0,z});
+                    low.x = (std::min)(low.x,p.x);
+                    low.y = (std::min)(low.y,p.y);
+                    high.x = (std::max)(high.x,p.x);
+                    high.y = (std::max)(high.y,p.y);
+                }
+            if (high.x <= 0 || low.x >= w || high.y <= 0 || low.y >= h)
+            {
+                i = district.groundFaceEnd-1;
+                continue;
+            }
+        }
         if (!m_faces[i].visible)
             continue;
 

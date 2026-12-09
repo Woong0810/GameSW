@@ -88,7 +88,7 @@ void PrototypeWorld::UpdateWorldNews(float dt)
         auto &npc = m_npcs[m_newsNpcCursor++ % m_npcs.size()];
         if (npc.block >= m_worldChunks.size()) continue;
         const auto &chunk = m_worldChunks[npc.block];
-        m_npcSocial.Seed(npc, m_monitorClock, m_activeDistrict, static_cast<int>(chunk.lot+1),
+        m_npcSocial.Seed(npc, m_monitorClock, chunk.district, static_cast<int>(chunk.lot+1),
             !chunk.active || !ActorActive(npc.actor));
     }
 }
@@ -167,8 +167,12 @@ void PrototypeWorld::UpdateMonitor(float dt)
     }
     for (const auto &event : m_npcSocial.Events())
         if (m_monitorClock - event.at < 60)
-            for (size_t i = 0; i < regions.size(); ++i)
-                if (m_worldChunks[i].lot + 1 == static_cast<size_t>(event.parcel)) { ++regions[i].recent; break; }
+            if (CityDistricts::Exists(event.district) && event.parcel > 0 &&
+                event.parcel <= static_cast<int>(CityDistricts::LotsPerDistrict))
+            {
+                const size_t block = CityDistricts::Block(event.district,static_cast<size_t>(event.parcel-1));
+                if (block < regions.size()) ++regions[block].recent;
+            }
     size_t alive = 0, activeMonsters = 0;
     std::array<size_t, 4> monsterTypes{};
     if (m_crystalCave)
@@ -215,19 +219,23 @@ void PrototypeWorld::UpdateMonitor(float dt)
     for (int district = CityDistricts::First; district <= CityDistricts::Last; ++district)
     {
         if (district != CityDistricts::First) out << ',';
-        const bool sampled = m_districtWorld && !m_crystalCave && district == m_activeDistrict;
-        size_t activeBlocks = 0, conversations = 0, recent = 0;
-        for (size_t i = 0; sampled && i < regions.size(); ++i)
+        bool sampled = false;
+        size_t activeBlocks = 0, conversations = 0, recent = 0, districtNpcs = 0, districtActive = 0;
+        const size_t start = CityDistricts::Block(district,0);
+        for (size_t i = start; i < regions.size() && i < start+CityDistricts::LotsPerDistrict; ++i)
         {
-            activeBlocks += m_worldChunks[i].active;
+            sampled |= m_worldChunks[i].loaded;
+            activeBlocks += m_worldChunks[i].active && m_worldChunks[i].loaded;
             conversations += regions[i].pairs;
             recent += regions[i].recent;
+            districtNpcs += regions[i].npcs;
+            districtActive += regions[i].active;
         }
         const wchar_t *mood = !sampled ? L"미집계" : conversations >= 3 ? L"교류 활발" :
-            recent >= 20 ? L"활기" : activeNpcs >= 200 ? L"붐빔" : L"일상";
+            recent >= 20 ? L"활기" : districtActive >= 200 ? L"붐빔" : L"일상";
         out << "{\"id\":" << district << ",\"sampled\":" << (sampled ? "true" : "false")
-            << ",\"npcGenerated\":" << (sampled ? std::to_string(m_npcs.size() + m_monitoredServices.size()) : "null")
-            << ",\"npcActive\":" << (sampled ? std::to_string(activeNpcs) : "null")
+            << ",\"npcGenerated\":" << (sampled ? std::to_string(districtNpcs) : "null")
+            << ",\"npcActive\":" << (sampled ? std::to_string(districtActive) : "null")
             << ",\"activeBlocks\":" << (sampled ? std::to_string(activeBlocks) : "null")
             << ",\"pairs\":" << (sampled ? std::to_string(conversations) : "null")
             << ",\"mood\":" << Quote(mood) << ",\"moodSource\":\"derived_active_blocks_only\"}";
@@ -244,9 +252,10 @@ void PrototypeWorld::UpdateMonitor(float dt)
             << (m_crystalCave ? std::to_string(monsterTypes[i]) : "null") << '}';
     }
     out << "]},\"regions\":[";
-    for (size_t i = 0; i < regions.size(); ++i)
+    const size_t first = regions.empty() ? 0 : CityDistricts::Block(m_activeDistrict,0);
+    for (size_t i = first; i < regions.size() && i < first+CityDistricts::LotsPerDistrict; ++i)
     {
-        if (i) out << ',';
+        if (i != first) out << ',';
         const auto &chunk = m_worldChunks[i];
         const auto &r = regions[i];
         const bool known = chunk.loaded;

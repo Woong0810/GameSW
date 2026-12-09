@@ -111,7 +111,7 @@ assert.match(source, /m_torchMinutes = \(std::max\)\(0\.0, m_torchMinutes - game
 assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
 assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));
 assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f'));
-for (const file of ['SimpleGame/PrototypeRavigion.cpp','SimpleGame/PrototypeCrystalCave.cpp']) {
+for (const file of ['SimpleGame/PrototypeCrystalCave.cpp']) {
     const code = read(file);
     assert.ok(code.includes('const auto inventory = m_inventory') && code.includes('m_inventory = inventory'));
     assert.ok(!code.includes('m_survival = {}')); // Entry refills through the explicit inventory API only.

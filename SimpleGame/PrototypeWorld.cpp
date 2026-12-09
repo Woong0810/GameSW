@@ -717,7 +717,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
             m_cameraZ += dz;
             const float radius = std::hypot(m_cameraX, m_cameraZ);
             const float limit = m_crystalCave     ? -m_caveLayout.Origin() * 1.42f
-                                : m_districtWorld ? 1200.f
+                                : m_districtWorld ? CityDistricts::WorldRadius + 150.f
                                 : m_districtPlan  ? 950.f
                                 : m_lodgingStudy  ? 340.f
                                 : m_marketStudy   ? 260.f
@@ -829,6 +829,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
 
     if (m_districtWorld)
     {
+        UpdatePlayerDistrict();
         UpdateNpcs(dt);
         UpdateGuildInvestigations();
         UpdateCityGuards(dt);
@@ -1060,9 +1061,15 @@ bool PrototypeWorld::CanStand(V p) const
         if (!NpcPlayerClear(m_player, p, radius, CharacterDimensions::PlayerHeight * playerScale))
             return false;
 
-        for (const auto &chunk : m_worldChunks)
+        constexpr float outerWall = CityDistricts::WorldRadius-5.f;
+        if (p.x*p.x+p.z*p.z > outerWall*outerWall &&
+            !clear(0,m_loadedChunkOrder.empty() ? m_obstacles.size() :
+                m_worldChunks[m_loadedChunkOrder.front()].obstacleBegin))
+            return false;
+        for (size_t index : m_loadedChunkOrder)
         {
-            if (!chunk.loaded || p.x < chunk.minimum.x - radius || p.x > chunk.maximum.x + radius ||
+            const auto &chunk = m_worldChunks[index];
+            if (p.x < chunk.minimum.x - radius || p.x > chunk.maximum.x + radius ||
                 p.z < chunk.minimum.z - radius || p.z > chunk.maximum.z + radius)
                 continue;
 

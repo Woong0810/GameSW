@@ -35,7 +35,7 @@ int PrototypeWorld::DistrictAt(float x, float z) const
     if (!Inside(m_boundary, x, z))
         return -1;
 
-    if (m_layoutStudy)
+    if (m_layoutStudy || m_districtWorld)
     {
         for (size_t i = 0; i < m_districts.size(); ++i)
             if (Inside(m_districts[i].boundary, x, z))
@@ -613,17 +613,18 @@ bool PrototypeWorld::Ground(float x, float z, float &height) const
     if (m_districtWorld)
     {
         height = transform.position.y + .04f * transform.scale;
-        if (m_activeDistrict == 6)
-            for (const auto &bridge : m_districtBridges)
-            {
-                const float dx = x-bridge.center.x, dz = z-bridge.center.z;
-                const float c = std::cos(bridge.angle), s = std::sin(bridge.angle);
-                const float across = std::abs(dx*c+dz*s), along = std::abs(-dx*s+dz*c);
-                if (along <= bridge.halfWidth && across <= bridge.halfDeck+bridge.ramp)
-                    height += bridge.rise*(std::min)(1.f,(bridge.halfDeck+bridge.ramp-across)/bridge.ramp);
-            }
+        for (const auto &bridge : m_districtBridges)
+        {
+            const float dx = x-bridge.center.x, dz = z-bridge.center.z;
+            const float c = std::cos(bridge.angle), s = std::sin(bridge.angle);
+            const float across = std::abs(dx*c+dz*s), along = std::abs(-dx*s+dz*c);
+            if (along <= bridge.halfWidth && across <= bridge.halfDeck+bridge.ramp)
+                height += bridge.rise*(std::min)(1.f,(bridge.halfDeck+bridge.ramp-across)/bridge.ramp);
+        }
 
-        // Keep the character radius inside the shared district polygon.
+        // Internal district lines are roads. Only the outer wall bounds movement.
+        constexpr float interior = CityDistricts::WorldRadius-1.f;
+        if (x*x + z*z < interior*interior) return true;
         return Inside(m_boundary, x - .4f, z) && Inside(m_boundary, x + .4f, z) && Inside(m_boundary, x, z - .4f) &&
                Inside(m_boundary, x, z + .4f);
     }

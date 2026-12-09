@@ -86,9 +86,10 @@ void PrototypeWorld::ResetActors()
     if (skipped)
         m_systemMessages.Push(L"[테스트 지급] 소지 한도를 넘는 물품 " + std::to_wstring(skipped) + L"개를 제외했습니다.");
 
-    for (auto &stop : m_transportStops)
-        stop.actor = 0;
+    for (auto &stops : m_cityTransportStops)
+        stops = {{{1}, {5}, {10}, {17}, {19}}};
 
+    for (const auto &npc : m_npcs) RememberCityNpc(npc);
     m_npcs.clear();
     ResetMonitor();
     m_npcBlocks.clear();
@@ -402,9 +403,10 @@ void PrototypeWorld::SyncActors()
         for (auto &chunk : m_worldChunks)
             if (m_districtWorld && chunk.loaded)
             {
-                chunk.minimum = chunk.maximum = m_planLots[chunk.lot].boundary[0];
+                const auto &lot = m_planLots[CityDistricts::Block(chunk.district,chunk.lot)];
+                chunk.minimum = chunk.maximum = lot.boundary[0];
 
-                for (V p : m_planLots[chunk.lot].boundary)
+                for (V p : lot.boundary)
                 {
                     chunk.minimum.x = (std::min)(chunk.minimum.x, p.x);
                     chunk.maximum.x = (std::max)(chunk.maximum.x, p.x);

@@ -88,7 +88,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     RegisterMonitoredServices(index);
 
     const auto &chunk = m_worldChunks[index];
-    const auto &lot = m_planLots[chunk.lot];
+    const auto &lot = m_planLots[index];
     const std::vector<V> polygon(lot.boundary.begin(), lot.boundary.end());
     auto &block = m_npcBlocks[index];
     std::vector<NpcWalkArea> paving;
@@ -105,9 +105,9 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     block.paving = paving;
     std::vector<Road> roads;
 
-    for (size_t r = 0; r < m_roads.size(); ++r)
-        if (r < m_mainRoadCount || r >= chunk.generatedRoadBegin)
-            roads.push_back(m_roads[r]);
+    const auto &district = CityDistrict(chunk.district);
+    roads.insert(roads.end(), m_roads.begin()+district.roadBegin, m_roads.begin()+district.roadEnd);
+    roads.insert(roads.end(), m_roads.begin()+chunk.generatedRoadBegin, m_roads.begin()+chunk.roadEnd);
     std::vector<Obstacle> obstacles;
     float reachX = 0, reachZ = 0;
 
@@ -556,7 +556,7 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
     const auto *owner = m_sceneGraph.Find(chunk.actor);
     const auto parent = owner ? owner->WorldTransform() : ActorTransform{};
     const ActorVector playerPosition{m_player.x, m_player.y, m_player.z};
-    const ActorVector arrivalPosition{m_portalArrival.x, m_portalArrival.y, m_portalArrival.z};
+    const ActorVector arrivalPosition{district.arrival.x, district.arrival.y, district.arrival.z};
     const bool returningNow = arrivals != 0 && m_sceneTransition == SceneTransition::CaveReturn;
 
     // Reserve the closest available plaza nodes for the expedition before ambient spawns.
@@ -875,6 +875,12 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
             reserved.resize(reservedBegin);
             continue; // Neither a dead explorer nor a plaza arrival gets another city actor.
         }
+        if (const auto saved = m_cityNpcMemory.find(npc.identity); saved != m_cityNpcMemory.end())
+        {
+            npc.rumors = saved->second.rumors;
+            npc.playerNewsAfter = saved->second.playerNewsAfter;
+            npc.greetings = (std::max)(npc.greetings,saved->second.greetings);
+        }
         m_npcs.push_back(std::move(npc));
         if (stationary)
         {
@@ -986,9 +992,10 @@ void PrototypeWorld::DrawNpcs()
             {transform.scale, transform.scale, transform.scale}};
 
         auto look = DistrictNpcLook::Standard;
-        if (m_activeDistrict == 1 && npc.occupation == NpcOccupation::Merchant && npc.appearance == 0)
+        const int district = m_worldChunks[npc.block].district;
+        if (district == 1 && npc.occupation == NpcOccupation::Merchant && npc.appearance == 0)
             look = DistrictNpcLook::Merchant;
-        if (m_activeDistrict == 6 && npc.occupation == NpcOccupation::None)
+        if (district == 6 && npc.occupation == NpcOccupation::None)
         {
             if (npc.appearance == 0) look = DistrictNpcLook::Farmer;
             else if (npc.appearance == 2) look = DistrictNpcLook::Miller;

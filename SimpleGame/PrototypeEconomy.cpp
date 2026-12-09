@@ -42,15 +42,17 @@ std::wstring DurabilityText(float value)
 
 bool PrototypeWorld::NearExchange() const
 {
-    const auto *actor = m_sceneGraph.Find(m_exchangeActor);
+    const auto &district = CityDistrict(m_activeDistrict);
+    const auto *actor = m_sceneGraph.Find(m_districtWorld ? district.exchanger : m_exchangeActor);
     if (m_observing || !ActorActive(m_playerActor) || !actor || !actor->Active())
         return false;
 
-    if (m_districtWorld && (m_worldChunks.size() <= 3 || !m_worldChunks[3].active))
+    const size_t block = CityDistricts::Block(m_activeDistrict,3);
+    if (m_districtWorld && (block >= m_worldChunks.size() || !m_worldChunks[block].active))
         return false;
 
-    const auto target =
-        actor->WorldTransform().Apply({m_exchangeApproach.x, m_exchangeApproach.y, m_exchangeApproach.z});
+    const V approach = m_districtWorld ? district.exchange : m_exchangeApproach;
+    const auto target = actor->WorldTransform().Apply({approach.x,approach.y,approach.z});
     return std::hypot(target.x - m_player.x, target.z - m_player.z) <= 3.5f &&
            std::abs(target.y - m_player.y) <= 1.5f && ClearInteractionPath({target.x, target.y, target.z});
 }

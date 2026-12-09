@@ -73,9 +73,12 @@ void PrototypeWorld::OrientDistrictFrontages(size_t instanceBegin, size_t labelB
     }
 }
 
-bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cameraFacing) const
+bool PrototypeWorld::DistrictCoreLayout(size_t index, DistrictCore &core, bool cameraFacing) const
 {
     core = {};
+    const auto &chunk = m_worldChunks[index];
+    const size_t lot = chunk.lot;
+    const int district = chunk.district;
 
     switch (lot)
     {
@@ -84,7 +87,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         core.review = {0, 0, 30};
         core.exits = {V{0, 0, -41}, V{0, 0, 41}};
         core.exitsAlongZ = true;
-        core.hasBranch = CityDistricts::HasPlaza(m_activeDistrict);
+        core.hasBranch = CityDistricts::HasPlaza(district);
         break;
 
     case 19: // B inn / workshops
@@ -155,7 +158,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
         break;
 
     case 18:
-        if (m_activeDistrict == 1 || m_activeDistrict == 6)
+        if (district == 1 || district == 6)
         {
             core.half = {31, 0, 34};
             core.review = {0, 0, 25};
@@ -163,7 +166,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
             core.exitsAlongZ = true;
             break;
         }
-        if (m_activeDistrict == 7)
+        if (district == 7)
         {
             core.half = {38, 0, 42};
             core.review = {0, 0, 24};
@@ -184,7 +187,7 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
 
     // Preserve the original world-space fitting offset when the parcel basis
     // reverses. The asymmetric administration parcel needs this small shift.
-    const auto &q = m_planLots[lot].boundary;
+    const auto &q = m_planLots[index].boundary;
     const float original = std::atan2(q[2].z - q[1].z + q[3].z - q[0].z, q[2].x - q[1].x + q[3].x - q[0].x);
     if (cameraFacing && std::cos(original + .4f) < 0)
     {
@@ -195,11 +198,12 @@ bool PrototypeWorld::DistrictCoreLayout(size_t lot, DistrictCore &core, bool cam
     return true;
 }
 
-float PrototypeWorld::DistrictCoreScale(size_t lot, const DistrictCore &core) const
+float PrototypeWorld::DistrictCoreScale(size_t index, const DistrictCore &core) const
 {
-    if (m_activeDistrict == 5 || m_activeDistrict == 7) return 1.f;
-    const auto &q = m_planLots[lot].boundary;
-    const V center = m_planLots[lot].center;
+    const int district = m_worldChunks[index].district;
+    if (district == 5 || district == 7) return 1.f;
+    const auto &q = m_planLots[index].boundary;
+    const V center = m_planLots[index].center;
     const float angle = DistrictLayoutAngle(q), c = std::cos(angle), s = std::sin(angle);
     float scale = 1.f;
     // Fit the largest centered template within the four parcel half-planes.
@@ -215,12 +219,13 @@ float PrototypeWorld::DistrictCoreScale(size_t lot, const DistrictCore &core) co
     return scale;
 }
 
-void PrototypeWorld::VisitDistrictCore(size_t index)
+void PrototypeWorld::VisitDistrictCore(size_t localLot)
 {
     if (!m_districtWorld)
         return;
 
     DistrictCore core;
+    const size_t index = CityDistricts::Block(m_activeDistrict,localLot);
 
     if (!DistrictCoreLayout(index, core, true))
         return;
@@ -229,7 +234,7 @@ void PrototypeWorld::VisitDistrictCore(size_t index)
     const auto &q = lot.boundary;
     const float angle = DistrictLayoutAngle(q);
     const bool returning = m_sceneTransition == SceneTransition::CaveReturn &&
-        CityDistricts::HasPlaza(m_activeDistrict) && index == CityDistricts::PlazaLot;
+        CityDistricts::HasPlaza(m_activeDistrict) && localLot == CityDistricts::PlazaLot;
     const float scale = DistrictCoreScale(index,core);
     const float x = (core.review.x + core.offset.x) * scale;
     const float z = ((returning ? PlazaArrivalDepth : core.review.z) + core.offset.z) * scale;
@@ -253,19 +258,11 @@ void PrototypeWorld::NextDistrictFacility()
     if (!m_districtWorld)
         return;
 
-    constexpr size_t order[] = {11, 19, 5, 2, 3, 8, 17, 16, 18, 15};
-    constexpr size_t count = sizeof(order) / sizeof(order[0]);
-    m_reviewCore = (m_reviewCore + 1) % (count + 1);
-    if (m_reviewCore == count)
-    {
-        m_player = {m_districtGate.x, .04f, m_districtGate.z};
-        m_stride = 0;
-        m_moving = false;
-        DistrictWorldFocus(2);
-        m_systemMessages.Push(L"F · 다른 구역으로 가는 마차 이용");
-        return;
-    }
+    const auto &order = CityDistricts::FacilityTour;
+    m_reviewCore = (m_reviewCore + 1) % order.size();
     VisitDistrictCore(order[m_reviewCore]);
+    if (order[m_reviewCore] == CityDistricts::StationLot)
+        m_systemMessages.Push(L"공용 승강장 · F 마차 이용 · D 구역 간 목적지");
     if (order[m_reviewCore] == 15)
         m_systemMessages.Push(std::to_wstring(m_activeDistrict) + L"구역 · 16 신전 앞마당");
     else if (m_activeDistrict == 7 && order[m_reviewCore] == 18)

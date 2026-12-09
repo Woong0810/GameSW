@@ -8,7 +8,6 @@ namespace
 {
 constexpr int BarbarianFare = 500;
 constexpr float BoardingDistance = 3.5f;
-constexpr int BoundaryCarriage = 5;
 constexpr int DistrictsPerPage = 7;
 constexpr int DistrictPageCount = (CityDistricts::Last + DistrictsPerPage - 1) / DistrictsPerPage;
 
@@ -34,7 +33,7 @@ bool Overlap(float ax, float az, float ahx, float ahz, float angleA, float bx, f
 
 bool PrototypeWorld::TransportReserved(V point, float radius) const
 {
-    for (const auto &stop : m_transportStops)
+    for (const auto &stop : DistrictStops())
         if (stop.actor && stop.lot != 17 && std::hypot(point.x - stop.center.x, point.z - stop.center.z) < 9.f + radius)
             return true;
 
@@ -43,9 +42,10 @@ bool PrototypeWorld::TransportReserved(V point, float radius) const
 
 void PrototypeWorld::BuildTransportStop(size_t index)
 {
-    auto found = std::find_if(m_transportStops.begin(), m_transportStops.end(),
-                              [index](const TransportStop &stop) { return stop.lot == index; });
-    if (found == m_transportStops.end() || found->actor)
+    const size_t lotIndex = m_worldChunks[index].lot;
+    auto found = std::find_if(DistrictStops().begin(), DistrictStops().end(),
+                              [lotIndex](const TransportStop &stop) { return stop.lot == lotIndex; });
+    if (found == DistrictStops().end() || found->actor)
         return;
 
     const auto &lot = m_planLots[index];
@@ -55,7 +55,7 @@ void PrototypeWorld::BuildTransportStop(size_t index)
     float yaw = 0;
     bool selected = false;
 
-    if (index == CityDistricts::StationLot)
+    if (lotIndex == CityDistricts::StationLot)
     {
         // Existing ticket attendant is authored at (178, 9), station origin (180, 0).
         const float angle = DistrictLayoutAngle(q);
@@ -79,12 +79,12 @@ void PrototypeWorld::BuildTransportStop(size_t index)
 
         std::vector<Bay> bays;
 
-        for (size_t r = 0; r < m_roads.size(); ++r)
+        const auto &district = CityDistrict(m_activeDistrict);
+        const auto &chunk = m_worldChunks[index];
+        std::vector<Road> roads(m_roads.begin()+district.roadBegin,m_roads.begin()+district.roadEnd);
+        roads.insert(roads.end(),m_roads.begin()+chunk.generatedRoadBegin,m_roads.end());
+        for (const auto &road : roads)
         {
-            if (r >= m_mainRoadCount && r < m_worldChunks[index].generatedRoadBegin)
-                continue;
-
-            const auto &road = m_roads[r];
             const float dx = road.b.x - road.a.x, dz = road.b.z - road.a.z;
             const float length = std::hypot(dx, dz);
             if (length < 18)
@@ -129,7 +129,7 @@ void PrototypeWorld::BuildTransportStop(size_t index)
 
             // Only the team footprint must stay outside roads; passengers approach from the sidewalk.
             const V team = {p.x + 2 * bay.tx, 0, p.z + 2 * bay.tz};
-            for (const auto &road : m_roads)
+            for (const auto &road : roads)
             {
                 if (!clear)
                     break;
@@ -155,7 +155,7 @@ void PrototypeWorld::BuildTransportStop(size_t index)
 
     if (!selected)
     {
-        std::cerr << "[TRANSPORT] No clear bay in block " << index + 1 << '\n';
+        std::cerr << "[TRANSPORT] No clear bay in district " << m_activeDistrict << " block " << lotIndex+1 << '\n';
         return;
     }
 
@@ -164,14 +164,15 @@ void PrototypeWorld::BuildTransportStop(size_t index)
     found->center = center;
     found->boarding = boarding;
 
-    if (index != 17)
+    if (lotIndex != CityDistricts::StationLot)
     {
         StationCarriage(center, false, yaw);
         StationAttendant(driver, yaw, false, RafdoniaModels::LegacyNpc::Coachman);
         Block(driver, .8f, .8f, 1.8f, yaw);
         AddLandmark({{boarding.x, 3, boarding.z}, L"마부 · F 마차 이용"});
     }
-    std::cout << "[TRANSPORT] block=" << index + 1 << " boarding=" << boarding.x << ',' << boarding.z << '\n';
+    std::cout << "[TRANSPORT] district=" << m_activeDistrict << " block=" << lotIndex+1
+              << " boarding=" << boarding.x << ',' << boarding.z << '\n';
 }
 
 int PrototypeWorld::NearbyTransport() const
@@ -181,11 +182,11 @@ int PrototypeWorld::NearbyTransport() const
 
     int nearest = -1;
     float best = BoardingDistance;
-    for (size_t i = 0; i < m_transportStops.size(); ++i)
+    for (size_t i = 0; i < DistrictStops().size(); ++i)
     {
-        const auto &stop = m_transportStops[i];
+        const auto &stop = DistrictStops()[i];
         const auto *actor = m_sceneGraph.Find(stop.actor);
-        if (!actor || !actor->Active() || !m_worldChunks[stop.lot].active)
+        if (!actor || !actor->Active() || !m_worldChunks[CityDistricts::Block(m_activeDistrict,stop.lot)].active)
             continue;
 
         const auto p = actor->WorldTransform().Apply({stop.boarding.x, stop.boarding.y, stop.boarding.z});
@@ -202,23 +203,12 @@ int PrototypeWorld::NearbyTransport() const
 void PrototypeWorld::UpdateTransport()
 {
     if (m_transportMenu < 0) return;
-    const bool atStop = m_transportMenu == BoundaryCarriage
-        ? std::hypot(m_player.x-m_districtGate.x,m_player.z-m_districtGate.z) < 8.f
-        : NearbyTransport() == m_transportMenu;
-    if (!atStop)
+    if (NearbyTransport() != m_transportMenu)
     {
         m_transportMenu = m_transportDestination = -1;
         m_districtCarriagePage = -1;
         m_transportMessage.clear();
     }
-}
-
-void PrototypeWorld::OpenDistrictCarriage()
-{
-    m_transportMenu = BoundaryCarriage;
-    m_transportDestination = -1;
-    m_districtCarriagePage = (m_activeDistrict-1)/DistrictsPerPage;
-    m_transportMessage.clear();
 }
 
 bool PrototypeWorld::InteractTransport()
@@ -236,7 +226,7 @@ bool PrototypeWorld::InteractTransport()
             if (!m_inventory.Spend(BarbarianFare))
                 m_transportMessage = L"스톤이 부족합니다. 바바리안 요금은 500스톤입니다.";
             else
-                TravelDistrict(m_transportDestination,m_transportMenu != BoundaryCarriage);
+                TravelDistrict(m_transportDestination);
         }
         else if (m_transportDestination >= 0)
             TravelToStop(m_transportDestination);
@@ -265,8 +255,8 @@ bool PrototypeWorld::TransportKey(unsigned char key)
         m_districtCarriagePage = -1;
         m_transportMessage.clear();
     }
-    else if (key == 'd' && m_transportMenu != BoundaryCarriage &&
-             m_transportStops[m_transportMenu].lot == CityDistricts::StationLot)
+    else if (key == 'd' &&
+             DistrictStops()[m_transportMenu].lot == CityDistricts::StationLot)
     {
         m_districtCarriagePage = m_districtCarriagePage < 0 ? (m_activeDistrict-1)/DistrictsPerPage : -1;
         m_transportDestination = -1;
@@ -296,7 +286,7 @@ bool PrototypeWorld::TransportKey(unsigned char key)
     else if (key >= '1' && key <= '4')
     {
         int option = 0;
-        for (size_t i = 0; i < m_transportStops.size(); ++i)
+        for (size_t i = 0; i < DistrictStops().size(); ++i)
             if (static_cast<int>(i) != m_transportMenu && ++option == key - '0')
             {
                 m_transportDestination = static_cast<int>(i);
@@ -319,7 +309,7 @@ void PrototypeWorld::TravelToStop(int destination)
         return;
     }
 
-    if (destination < 0 || destination >= static_cast<int>(m_transportStops.size()) || destination == m_transportMenu)
+    if (destination < 0 || destination >= static_cast<int>(DistrictStops().size()) || destination == m_transportMenu)
         return;
 
     if (m_inventory.Stones() < BarbarianFare)
@@ -329,11 +319,11 @@ void PrototypeWorld::TravelToStop(int destination)
         return;
     }
 
-    const auto lot = m_transportStops[destination].lot;
+    const auto lot = CityDistricts::Block(m_activeDistrict,DistrictStops()[destination].lot);
     m_worldChunks[lot].active = true;
     LoadDistrictChunk(lot);
     SyncActors();
-    const auto &stop = m_transportStops[destination];
+    const auto &stop = DistrictStops()[destination];
     const auto *actor = m_sceneGraph.Find(stop.actor);
     if (!actor || !actor->Active())
     {
@@ -432,19 +422,19 @@ void PrototypeWorld::DrawTransportHud()
     }
     m_renderer.Rect(24 * u, y, w - 48 * u, 240 * u, {.035f, .045f, .06f, .97f});
     m_renderer.Text(40 * u, y + 12 * u,
-                    L"마차 이용 · " + std::wstring(m_planLots[m_transportStops[m_transportMenu].lot].name),
+                    L"마차 이용 · " + std::wstring(m_planLots[CityDistricts::Block(m_activeDistrict,DistrictStops()[m_transportMenu].lot)].name),
                     {1, .8f, .45f, 1}, 21 * u, w - 80 * u);
     int option = 0;
-    for (size_t i = 0; i < m_transportStops.size(); ++i)
+    for (size_t i = 0; i < DistrictStops().size(); ++i)
     {
         if (static_cast<int>(i) == m_transportMenu)
             continue;
         ++option;
-        const std::wstring line = std::to_wstring(option) + L". " + m_planLots[m_transportStops[i].lot].name +
+        const std::wstring line = std::to_wstring(option) + L". " + m_planLots[CityDistricts::Block(m_activeDistrict,DistrictStops()[i].lot)].name +
                                   (static_cast<int>(i) == m_transportDestination ? L"  [선택]" : L"");
         m_renderer.Text(40 * u, y + (25 + option * 27) * u, line, {.94f, .91f, .8f, 1}, 17 * u, w - 80 * u);
     }
-    m_renderer.Text(40 * u, y + 165 * u, m_transportStops[m_transportMenu].lot == CityDistricts::StationLot
+    m_renderer.Text(40 * u, y + 165 * u, DistrictStops()[m_transportMenu].lot == CityDistricts::StationLot
                     ? L"1~4 목적지 · F 탑승 · D 다른 구역 · Esc 닫기 · 500스톤"
                     : L"1~4 목적지 선택 · F 탑승 · Esc 닫기 · 요금 500스톤",
                     {.85f, .85f, .75f, 1}, 15 * u, w - 80 * u);

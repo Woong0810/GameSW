@@ -37,31 +37,33 @@ void PrototypeWorld::BuildDistrictPlan()
     // Reuse the approved city boundary, including the reduced imperial district.
     // Four planning units per city-map unit is magnification, NOT a metre conversion.
     DefineDistrictBoundaries();
-    const int number = m_districtWorld ? m_activeDistrict : 5;
+    const District district = m_districts[4];
+    AppendDistrictPlan(5,district,false);
+    m_boundary = district.boundary;
+    for (V &p : m_boundary) p = {p.x*4,0,p.z*4};
+    m_districts = {{district.name,{0,0,500},m_boundary,district.ground}};
+}
+
+void PrototypeWorld::AppendDistrictPlan(int number, const District &district, bool connected)
+{
     const auto &plan = CityDistricts::Plan(number);
     const bool outer = CityDistricts::IsOuter(number), plaza = CityDistricts::HasPlaza(number);
     const bool imperialCenter = number == 1, rural = number == 6;
-    const bool legacy = number == 5 || number == 7;
-    const auto district = m_districts[number - 1];
-    m_boundary = district.boundary;
+    auto boundary = district.boundary;
 
-    for (V &p : m_boundary)
+    for (V &p : boundary)
     {
         p.x *= 4;
         p.z *= 4;
     }
 
-    m_districts.clear();
-    m_districts.push_back({plan.name,
-                           number == 5 ? V{0, 0, 500} : V{district.center.x * 4, 0, district.center.z * 4},
-                           m_boundary,
-                           rural ? Color{.32f, .41f, .27f, 1} : Color{.27f, .29f, .28f, 1}});
+    const Color ground = rural ? Color{.32f, .41f, .27f, 1} : Color{.27f, .29f, .28f, 1};
     const auto cross = [](V a, V b, V c) { return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); };
 
     // Exact concave outline: do not fill the imperial district's circular cutout.
     std::vector<size_t> indices;
 
-    for (size_t i = 0; i < m_boundary.size(); ++i)
+    for (size_t i = 0; i < boundary.size(); ++i)
         indices.push_back(i);
 
     while (indices.size() > 3)
@@ -72,7 +74,7 @@ void PrototypeWorld::BuildDistrictPlan()
         {
             const size_t ia = indices[(i + indices.size() - 1) % indices.size()];
             const size_t ib = indices[i], ic = indices[(i + 1) % indices.size()];
-            const V a = m_boundary[ia], b = m_boundary[ib], c = m_boundary[ic];
+            const V a = boundary[ia], b = boundary[ib], c = boundary[ic];
 
             if (cross(a, b, c) <= .00001f)
                 continue;
@@ -80,8 +82,8 @@ void PrototypeWorld::BuildDistrictPlan()
             bool occupied = false;
 
             for (size_t k : indices)
-                if (k != ia && k != ib && k != ic && cross(a, b, m_boundary[k]) >= -.00001f &&
-                    cross(b, c, m_boundary[k]) >= -.00001f && cross(c, a, m_boundary[k]) >= -.00001f)
+                if (k != ia && k != ib && k != ic && cross(a, b, boundary[k]) >= -.00001f &&
+                    cross(b, c, boundary[k]) >= -.00001f && cross(c, a, boundary[k]) >= -.00001f)
                 {
                     occupied = true;
                     break;
@@ -90,7 +92,7 @@ void PrototypeWorld::BuildDistrictPlan()
             if (occupied)
                 continue;
 
-            Tri(a, b, c, m_districts[0].ground, false);
+            Tri(a, b, c, ground, false);
             indices.erase(indices.begin() + i);
             found = true;
             break;
@@ -100,7 +102,7 @@ void PrototypeWorld::BuildDistrictPlan()
             throw std::runtime_error("Invalid district plan outline");
     }
 
-    Tri(m_boundary[indices[0]], m_boundary[indices[1]], m_boundary[indices[2]], m_districts[0].ground, false);
+    Tri(boundary[indices[0]], boundary[indices[1]], boundary[indices[2]], ground, false);
 
     constexpr float Pi = 3.14159265359f;
     const float inner = 4 * 90.f * std::sqrt(.70f);
@@ -123,8 +125,9 @@ void PrototypeWorld::BuildDistrictPlan()
              false);
     };
 
-    for (size_t i = 0; i < m_boundary.size(); ++i)
-        stroke(m_boundary[i], m_boundary[(i + 1) % m_boundary.size()], 2, .20f, {.69f, .66f, .53f, 1});
+    if (!connected)
+        for (size_t i = 0; i < boundary.size(); ++i)
+            stroke(boundary[i], boundary[(i + 1) % boundary.size()], 2, .20f, {.69f, .66f, .53f, 1});
 
     const float levels[] = {.06f, .36f, .69f, .94f};
     const float seams[4][8] = {{.02f, .15f, .30f, .45f, .61f, .76f, .88f, .98f},
@@ -265,12 +268,7 @@ void PrototypeWorld::BuildDistrictPlan()
     }
 
     // Connections are to neighbouring districts, never to the outside city wall.
-    if (!legacy)
-    {
-        road(point(0, seams[0][3]), point(levels[0], seams[0][3]), 12);
-        m_districtGate = point(.035f, seams[0][3]);
-        return;
-    }
+    if (connected) return;
     const V imperial = point(0, seams[0][3]), east = point(levels[1], 0), west = point(levels[2], 1);
     const V south = point(1, seams[3][3]), southWest = point(1, seams[3][6]);
     road(imperial, point(levels[0], seams[0][3]), 12);
@@ -281,17 +279,9 @@ void PrototypeWorld::BuildDistrictPlan()
         road(south, point(levels[3], seams[3][3]), 12);
         road(southWest, point(levels[3], seams[3][6]), 8);
     }
-    m_districtGate = outer ? point(.035f, seams[0][3]) : point(.965f, seams[3][6]);
     const V entries[] = {imperial, east, west, south, southWest};
     const wchar_t *entryNames[] = {L"1구역 카르논 연결", L"6구역 노움트리 연결", L"4구역 컴멜비 연결",
                                    L"8구역 라비기온 연결", L"7구역 라비기온 연결"};
-    if (outer)
-    {
-        entryNames[0] = L"5구역 컴멜비 연결";
-        entryNames[1] = L"8구역 방향";
-        entryNames[2] = L"14구역 방향";
-        entryNames[3] = entryNames[4] = L"라프도니아 외성 방향";
-    }
 
     for (int i = 0; i < 5; ++i)
     {

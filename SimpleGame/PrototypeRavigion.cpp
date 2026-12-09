@@ -106,35 +106,15 @@ void PrototypeWorld::BuildRavigionPlaza()
     AddLandmark({{22, 3, 35}, L"미궁 개방 안내 · 매월 1일 자정"});
 }
 
-void PrototypeWorld::TravelDistrict(int destination, bool fromStation)
+void PrototypeWorld::TravelDistrict(int destination)
 {
     if (!CityDistricts::Exists(destination) || destination == m_activeDistrict) return;
-    // Scene switches retain the expedition wallet and clock; K still explicitly resets a scene.
-    const auto inventory = m_inventory;
-    const auto stats = m_playerStats;
-    const auto policy = m_exchangePolicy;
-    const auto messages = m_systemMessages;
-    const double minutes = m_gameMinutes;
-    const bool paused = m_npcPaused;
-    const float speed = m_playerSpeedMultiplier;
-    SelectDistrictWorld(destination);
-    m_inventory = inventory;
-    m_playerStats = stats;
-    m_exchangePolicy = policy;
-    m_systemMessages = messages;
-    m_gameMinutes = minutes;
-    m_npcPaused = paused;
-    m_playerSpeedMultiplier = speed;
-    m_reviewCore = 10; // Next G visits the receiving district's main square.
-    if (fromStation)
-        VisitDistrictCore(CityDistricts::StationLot);
-    else
-    {
-        m_player = {m_districtGate.x, .04f, m_districtGate.z};
-        m_stride = 0;
-        m_moving = false;
-        DistrictWorldFocus(2);
-    }
+    m_activeDistrict = destination;
+    m_transportMenu = m_transportDestination = m_districtCarriagePage = -1;
+    m_transportMessage.clear();
+    const auto &tour = CityDistricts::FacilityTour;
+    m_reviewCore = static_cast<size_t>(std::find(tour.begin(),tour.end(),CityDistricts::StationLot)-tour.begin());
+    VisitDistrictCore(CityDistricts::StationLot);
     SyncPlayerActor();
     SyncActors();
     m_systemMessages.Push(std::wstring(CityDistricts::Plan(destination).name) +
@@ -147,11 +127,6 @@ bool PrototypeWorld::InteractDistrict()
     if (!m_districtWorld || m_observing || m_dialogueNpc || m_transportMenu >= 0 || m_inventoryOpen)
         return false;
 
-    if (std::hypot(m_player.x - m_districtGate.x, m_player.z - m_districtGate.z) < 8.f)
-    {
-        OpenDistrictCarriage();
-        return true;
-    }
     if (NearDimensionPortal())
     {
         if (m_worldHistory.GuildWarrant())
@@ -285,7 +260,7 @@ void PrototypeWorld::BuildCityGuards()
 
 bool PrototypeWorld::NearDimensionPortal() const
 {
-    constexpr auto lot = CityDistricts::PlazaLot;
+    const auto lot = CityDistricts::Block(m_activeDistrict,CityDistricts::PlazaLot);
     if (!m_districtWorld || !CityDistricts::HasPlaza(m_activeDistrict) || m_observing || m_dialogueNpc ||
         m_transportMenu >= 0 || m_inventoryOpen || !ActorActive(m_playerActor) ||
         m_worldChunks.size() <= lot || !m_worldChunks[lot].loaded || !m_worldChunks[lot].active)
@@ -293,6 +268,6 @@ bool PrototypeWorld::NearDimensionPortal() const
 
     // The center is transformed together with the visible portal in LoadDistrictChunk.
     // Accept approach from either side, including standing in the portal itself.
-    return std::hypot(m_player.x - m_portalApproach.x, m_player.z - m_portalApproach.z) <= 8.f &&
-           std::abs(m_player.y - m_portalApproach.y) < 2.f;
+    const auto &portal = CityDistrict(m_activeDistrict).portal;
+    return std::hypot(m_player.x-portal.x,m_player.z-portal.z) <= 8.f && std::abs(m_player.y-portal.y) < 2.f;
 }

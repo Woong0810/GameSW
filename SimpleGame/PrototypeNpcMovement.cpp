@@ -202,7 +202,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
                 to.y += 1.15f;
                 if (!NpcBlockSegmentClear(npc.block,from,to,0,.01f) ||
                     (listener.block != npc.block && !NpcBlockSegmentClear(listener.block,from,to,0,.01f))) continue;
-                if (m_npcSocial.Share(npc,listener,m_activeDistrict,static_cast<int>(m_worldChunks[npc.block].lot+1),
+                if (m_npcSocial.Share(npc,listener,m_worldChunks[npc.block].district,static_cast<int>(m_worldChunks[npc.block].lot+1),
                                       m_monitorClock,true))
                 {
                     listener.playerNewsAfter = (std::max)(listener.playerNewsAfter,m_monitorClock + 1.5);
@@ -335,7 +335,8 @@ void PrototypeWorld::UpdateNpcs(float dt)
             {
                 npc.decisionAfter = NpcSimulation::VisitDuration(npc);
                 if (npc.activity == NpcActivity::Browsing)
-                    m_npcSocial.Visit(npc, m_activeDistrict, static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
+                    m_npcSocial.Visit(npc, m_worldChunks[npc.block].district,
+                        static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
                 npc.yielding = false;
                 if (npc.visiting != NpcWorkplace::PublicSpace)
                     npc.yaw = -std::atan2(npc.visitFacing.x - npc.position.x, npc.visitFacing.z - npc.position.z);
@@ -374,7 +375,7 @@ void PrototypeWorld::UpdateNpcs(float dt)
                     {
                         chatting += 2;
                         ++m_npcChatEvents;
-                        m_npcSocial.Conversation(npc, partner, m_activeDistrict,
+                        m_npcSocial.Conversation(npc, partner, m_worldChunks[npc.block].district,
                             static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
                         const bool test = m_npcSocialTest;
                         m_npcSocialTest = false;

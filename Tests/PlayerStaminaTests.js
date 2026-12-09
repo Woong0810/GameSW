@@ -148,7 +148,7 @@ assert.match(fieldEssence, /OnEssenceKill\(\)\s*\{\s*if \(m_debugInvulnerable \|
 assert.match(read('SimpleGame/PrototypeEssence.cpp'), /if \(m_debugInvulnerable\)\s*m_inventory.PreserveCurrentStamina\(previousStaminaMaximum, m_playerStats.MaxStamina\(\)\)/);
 assert.ok(world.includes('m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale()'));
 assert.ok(inventory.includes('PlayerStamina::State m_stamina') && read('SimpleGame/PlayerInventory.cpp').includes('m_stamina = {}'));
-for(const file of ['PrototypeRavigion.cpp','PrototypeCrystalCave.cpp']) {
+for(const file of ['PrototypeCrystalCave.cpp']) {
     const source=read('SimpleGame/'+file);
     assert.ok(source.includes('const auto inventory = m_inventory') && source.includes('m_inventory = inventory'));
     assert.ok(!source.includes('m_stamina = {}'));
