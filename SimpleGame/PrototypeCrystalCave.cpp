@@ -3567,6 +3567,8 @@ void PrototypeWorld::DrawCaveHud()
     if (!m_showHud)
         return;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
+    const float u = LocationHudScale(), hudOffset = CaveHudOffset();
+    const float labelTop = 95.f + hudOffset;
     const bool secondFloor = m_caveFloor == CaveFloor::SecondFloor;
     DrawNightHud();
     for (const auto &monster : m_caveMonsters)
@@ -3579,7 +3581,7 @@ void PrototypeWorld::DrawCaveHud()
             (m_caveLayout.Darkness(monster.position.x, monster.position.z) > .9f && !torchRevealed))
             continue;
         const Point p = Project({monster.position.x, 2.4f, monster.position.z});
-        if (p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 180)
+        if (p.x > 20 && p.x < w - 130 && p.y > labelTop && p.y < h - 180)
             m_renderer.Text(p.x, p.y,
                             std::wstring(CaveMonsterName(monster)) + L" · " +
                                 (monster.summonedBy ? L"소환 · " : L"") +
@@ -3595,28 +3597,23 @@ void PrototypeWorld::DrawCaveHud()
                                 (monster.essenceSilencedUntil > m_essenceTime ? L" · 이능 봉인" : L""),
                             {.75f, .78f, .85f, 1}, 12, 320);
     }
-    m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
-    const float headerTextWidth = FieldToolsHudRect().x - 54.f;
     const bool watch = m_inventory.FieldToolActive(TownGoods::Id::PocketWatch);
     const auto area = CrystalCaveLayout::SecondFloorRegion({m_player.x,m_player.z});
     const std::wstring title = secondFloor ? std::wstring(L"미궁 2층 · ") + SecondFloorNames[static_cast<size_t>(area)] :
         L"미궁 1층 · 수정동굴";
-    m_renderer.Text(36,29,watch ? title + L" · 폐쇄까지 " + MinutesRemaining(m_gameMinutes,m_caveClosesAt) : title,
-                    {.75f,.91f,.96f,1},23,headerTextWidth);
-    const auto lowerClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,CaveFloor::CrystalCave);
-    std::wstring floorHint = L"G 권역 및 포털 순환";
-    if (secondFloor && m_gameMinutes >= lowerClosesAt)
-        floorHint = L"1층 포털 폐쇄됨";
-    else if (secondFloor && watch)
-        floorHint = L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt);
-    m_renderer.Text(36, 60,
-                    m_npcPaused ? std::wstring(L"미궁 시뮬레이션 정지") :
-                    std::wstring(m_debugInvulnerable ? L"[무적] " : L"") +
-                        L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
-                        m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
-                        [](const CaveExplorer &npc) { return npc.hp>0; })) + L"명 대기 · 몬스터 리스폰 " +
-                        std::to_wstring(m_caveRespawnCount) + L"회 · " + floorHint,
-                    m_npcPaused ? Color{1.f, .74f, .42f, 1} : Color{.7f, .77f, .81f, 1}, 13, headerTextWidth);
+    DrawLocationHeader(title,{.75f,.91f,.96f,1});
+    const bool firstFloorOpen = LabyrinthExpedition::FirstFloorOpen(m_caveStartedAt,m_gameMinutes);
+    if (watch)
+    {
+        std::wstring timeLeft = L"폐쇄까지 " + MinutesRemaining(m_gameMinutes,m_caveClosesAt);
+        if (secondFloor)
+        {
+            const auto lowerClosesAt = LabyrinthExpedition::ClosesAt(m_caveStartedAt,CaveFloor::CrystalCave);
+            timeLeft += firstFloorOpen ? L" · 1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt) :
+                L" · 1층 포털 폐쇄됨";
+        }
+        m_renderer.Text(36*u,72*u,timeLeft,{.75f,.83f,.89f,1},14*u,FieldToolsHudRect().x-54*u);
+    }
     const size_t nearbyLoot = NearestCaveLoot();
     const size_t nearbyCorpse = NearbyCaveCorpse(m_player);
     std::wstring lootHint;
@@ -3633,11 +3630,14 @@ void PrototypeWorld::DrawCaveHud()
     if (!m_observing && m_playerSleepBlend <= .05f && portal >= 0)
     {
         if (!lootHint.empty()) lootHint += L"   /   ";
-        lootHint += secondFloor ? L"F · 1층 수정동굴로 이동" :
-            std::wstring(L"F · 2층 ") + SecondFloorNames[portal] + L"으로 이동";
+        if (!firstFloorOpen)
+            lootHint += L"1층 포털 폐쇄됨";
+        else
+            lootHint += secondFloor ? L"F · 1층 수정동굴로 이동" :
+                std::wstring(L"F · 2층 ") + SecondFloorNames[portal] + L"으로 이동";
     }
     if (!lootHint.empty())
-        m_renderer.Text(36, CaveHud::LootY, lootHint, {.75f, .95f, .71f, 1}, 14, w - 72);
+        m_renderer.Text(36, CaveHud::LootY+hudOffset, lootHint, {.75f, .95f, .71f, 1}, 14, w - 72);
     DrawCaveEssenceHud();
     DrawCaveGuideHint();
     if (m_playerSleepBlend<.05f)
@@ -3652,7 +3652,7 @@ void PrototypeWorld::DrawCaveHud()
             if (std::hypot(npc.position.x-(m_observing ? m_cameraX : m_player.x),
                 npc.position.z-(m_observing ? m_cameraZ : m_player.z))>40.f) continue;
             const Point p=Project({npc.position.x,npc.position.y+(npc.hp<=0 ? .35f : NpcHeight(npc.profile.appearance)+.25f),npc.position.z});
-            if (p.x<20 || p.x>w-240 || p.y<95 || p.y>h-180) continue;
+            if (p.x<20 || p.x>w-240 || p.y<labelTop || p.y>h-180) continue;
             m_renderer.Text((std::max)(24.f,p.x-220.f),p.y,npc.profile.name+
                 (npc.hp<=0 ? (npc.pack.Empty() ? L" · 시체 (비어 있음)" : L" · 시체") :
                  npc.raider ? L" · 약탈자" : npc.hostile ? L" · 적대" : npc.stamina.Sleeping() ? L" · 수면" :
@@ -3660,15 +3660,11 @@ void PrototypeWorld::DrawCaveHud()
                  npc.profile.actor==m_dialogueNpc ? L" · 대화 중" : L" · 탐험가 대기"),
                 npc.hp<=0 ? Color{.65f,.65f,.65f,1} : npc.hostile ? Color{1,.4f,.3f,1} : Color{.65f,.95f,.77f,1},12,210);
         }
-    m_renderer.Text(
-        30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · 1~3 정수 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역",
-        {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (m_playerSleepBlend < .05f && ActorActive(label.actor))
         {
             const Point p = Project(label.position);
-            if (p.x > 20 && p.x < w - 180 && p.y > 95 && p.y < h - 180)
+            if (p.x > 20 && p.x < w - 180 && p.y > labelTop && p.y < h - 180)
                 m_renderer.Text(p.x, p.y, label.name, {.61f, .85f, .94f, 1}, 12, 220);
         }
 }

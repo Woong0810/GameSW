@@ -80,7 +80,7 @@ void PrototypeWorld::SetEssence(size_t slot, const Essence::Definition *essence)
 
 void PrototypeWorld::DebugRemoveEssence()
 {
-    if ((!m_districtWorld && !m_crystalCave) || m_observing || m_caveMapOpen ||
+    if ((!m_districtWorld && !m_crystalCave) || m_observing || m_caveMapOpen || m_cityMapOpen ||
         m_dialogueNpc || m_townService != TownService::None || m_exchangeOpen || m_transportMenu >= 0 ||
         m_townMealTime > 0 || (m_crystalCave && (m_cavePlayerHp <= 0 || m_playerSleepBlend > .05f)))
         return;
@@ -760,7 +760,8 @@ void PrototypeWorld::DrawCaveEssenceHud()
     if (m_playerSleepBlend > .05f || m_observing || m_inventoryOpen || m_dialogueNpc)
         return;
     DrawFieldEssenceHud();
-    float line = CaveHud::LootY + 19.f;
+    const float offset = CaveHudOffset();
+    float line = CaveHud::LootY + offset + 19.f;
     if (CavePlayerActionBlocked())
     {
         m_renderer.Text(36, line, L"행동 불가 · " +
@@ -779,7 +780,7 @@ void PrototypeWorld::DrawCaveEssenceHud()
             EssenceColor(drop->kind), 14, width);
         line += 20.f;
     }
-    line = (std::max)(CaveHud::SleepY + 12.f, line);
+    line = (std::max)(CaveHud::SleepY + offset + 12.f, line);
     for (size_t slot = 0; slot < EssenceCapacity(); ++slot)
         if (const auto *essence = m_absorbedEssences[slot])
         {

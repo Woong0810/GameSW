@@ -132,7 +132,7 @@ bool PrototypeWorld::EconomyKey(unsigned char key)
     {
         m_inventoryOpen = !m_inventoryOpen;
         if (m_inventoryOpen)
-            m_caveMapOpen = false;
+            m_caveMapOpen = m_cityMapOpen = false;
         m_exchangeOpen = false;
         m_exchangeResult.clear();
         CloseNpcDialogue();
@@ -180,6 +180,7 @@ std::vector<PrototypeWorld::UiItem> PrototypeWorld::InventoryItems() const
 bool PrototypeWorld::EconomyScroll(int direction)
 {
     if (m_caveMapOpen) return false;
+    if (m_cityMapOpen) return true;
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
     if (m_pointerValid && m_pointerX >= InteractionHud::LogX*u && m_pointerX < w-InteractionHud::LogX*u &&
@@ -215,6 +216,7 @@ bool PrototypeWorld::EconomyScroll(int direction)
 
 bool PrototypeWorld::EconomyClick(int x, int y)
 {
+    if (m_cityMapOpen) return true;
     if (ClockButtonClick(x, y)) return true;
     if (GuildPartyClick(x,y)) return true;
     if (NightDialogueClick(x,y)) return true;

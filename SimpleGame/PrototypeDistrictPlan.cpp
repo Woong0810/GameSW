@@ -103,6 +103,8 @@ void PrototypeWorld::AppendDistrictPlan(int number, const District &district, bo
     }
 
     Tri(boundary[indices[0]], boundary[indices[1]], boundary[indices[2]], ground, false);
+    if (connected)
+        CityDistrict(number).groundFillEnd = m_faces.size();
 
     constexpr float Pi = 3.14159265359f;
     const float inner = 4 * 90.f * std::sqrt(.70f);

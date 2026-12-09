@@ -122,8 +122,8 @@ assert.equal(illuminate(torchRadius),0); assert.equal(illuminate(20),0);
 assert.ok(scene.includes('face.litColors[0], face.litColors[1], face.litColors[2]'));
 assert.ok(scene.includes('channel + gain * (std::max)(0.f, 1.f - channel)'));
 for(const code of [scene,world,cave]) assert.ok(code.includes('TorchIllumination('));
-assert.ok(hit.includes('UiAssets::Asset::ui_bar_fill_satiety,36,CaveHud::SatietyY,width,14,satiety/100.f'));
-assert.ok(hit.includes('DrawUiStatusIcons(HudStatusX,HudStatusY,HudStatusSize)'));
+assert.ok(hit.includes('UiAssets::Asset::ui_bar_fill_satiety,36,CaveHud::SatietyY+offset,width,14,satiety/100.f'));
+assert.ok(hit.includes('DrawUiStatusIcons(HudStatusX,HudStatusY+offset,HudStatusSize)'));
 for(const file of ['SimpleGame/SimpleGame.vcxproj','SimpleGame/SimpleGame.vcxproj.filters']) assert.ok(read(file).includes('PlayerAilments.h'));
 for(const name of ['PlayerAilments.h','PlayerInventory.h','PlayerInventory.cpp','PrototypeWorld.h',
     'PrototypePlayerHit.cpp','PrototypeCrystalCave.cpp','PrototypeWorld.cpp','PrototypeScene.cpp','PrototypeEconomy.cpp']) {

@@ -169,6 +169,12 @@ assert.doesNotMatch(travelSource,/OpenDistrictCarriage|m_districtGate/);
 assert.match(city,/playerDistance < 95[^]*?playerDistance < 35[^]*?LoadDistrictChunk/);
 assert.match(city,/!chunk.active[^]*?m_sceneGraph.Remove\(roots\)[^]*?RememberCityNpc\(npc\)/);
 assert.match(read('PrototypeNpcs.cpp'),/m_cityNpcMemory.find\(npc.identity\)[^]*?npc.rumors = saved->second.rumors/);
+const hud = read('PrototypeHud.cpp');
+assert.match(read('PrototypeDistrictPlan.cpp'),/Tri\(boundary\[indices\[0\]\][^;]*;\s*if \(connected\)\s*CityDistrict\(number\)\.groundFillEnd = m_faces.size\(\);/);
+assert.match(city,/ConnectDistrictRoads\(\);\s*m_cityMapRoadCount = m_roads.size\(\);/);
+assert.match(hud,/void PrototypeWorld::DrawCityMap\(\)[^]*?runtime\.groundFaceBegin[^]*?runtime\.groundFillEnd[^]*?m_cityMapRoadCount[^]*?project\(m_player\)/);
+assert.match(hud,/center.x\+point.x\*scale,center.y\+point.z\*scale/);
+assert.match(read('PrototypeScene.cpp'),/else if \(m_cityMapOpen\)\s*DrawCityMap\(\);\s*else\s*DrawCaveMap\(\);/);
 
 // Check the endpoint mapping used for ranges, including touching removals and empty spans.
 const spans = [[2,4],[4,6],[9,10]];

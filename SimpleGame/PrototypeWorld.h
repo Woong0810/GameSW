@@ -129,6 +129,7 @@ public:
     void SelectDistrictWorld(int district = 0);
     bool InteractDistrict();
     bool LabyrinthKey(unsigned char key, bool control = false);
+    bool CityMapKey(unsigned char key);
     void NextDistrictFacility();
 
     SceneGraph &Actors()
@@ -311,7 +312,7 @@ private:
     struct DistrictRuntime
     {
         size_t roadBegin = 0, roadEnd = 0;
-        size_t groundFaceBegin = 0, groundFaceEnd = 0;
+        size_t groundFaceBegin = 0, groundFillEnd = 0, groundFaceEnd = 0;
         V minimum{}, maximum{};
         V portal{}, arrival{}, exchange{};
         ActorId exchanger = 0;
@@ -328,6 +329,9 @@ private:
     void UpdatePlayerDistrict();
     void ReclaimDistrictChunks();
     bool m_districtWorld = false;
+    bool m_cityMapOpen = false;
+    size_t m_cityMapRoadCount = 0;
+    void DrawCityMap();
     // Temporary review switch: false restores district-7 startup and normal square resets.
     static constexpr bool TempleReviewStart = false;
     int m_activeDistrict = 5;
@@ -1183,6 +1187,9 @@ private:
     void DrawClockButton();
     InventoryUi::Rect FieldToolsHudRect() const;
     void DrawFieldToolsHud();
+    float LocationHudScale() const;
+    float CaveHudOffset() const;
+    void DrawLocationHeader(const std::wstring &title, Color color);
     bool m_npcPaused = false;
     size_t m_visibleNpcs = 0;
     NpcCollisionGrid m_npcCollisionGrid;

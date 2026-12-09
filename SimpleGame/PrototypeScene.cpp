@@ -461,12 +461,14 @@ void PrototypeWorld::DrawSceneTransition()
 void PrototypeWorld::Render()
 {
     const bool blackScreen = InSceneTransition() && m_sceneTransitionTime >= SceneFadeOut && m_sceneTransitionTime < SceneReveal;
-    if (blackScreen || (m_crystalCave && m_caveMapOpen))
+    if (blackScreen || (m_crystalCave && m_caveMapOpen) || m_cityMapOpen)
     {
         m_renderer.Begin(m_time, false, {});
         m_renderer.EndScene();
         if (blackScreen)
             DrawSceneTransition();
+        else if (m_cityMapOpen)
+            DrawCityMap();
         else
             DrawCaveMap();
         m_renderer.Flush(false);
@@ -953,8 +955,9 @@ void PrototypeWorld::Render()
     DrawShieldHud();
     if (m_crystalCave && m_showHud && !m_caveMapOpen)
     {
-        if (!DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize) && m_pointerValid &&
-            InventoryUi::Rect{36,CaveHud::StaminaY,(std::min)(280.f,w-72.f),14}.Contains(
+        const float offset = CaveHudOffset();
+        if (!DrawUiStatusTooltip(HudStatusX,HudStatusY+offset,HudStatusSize) && m_pointerValid &&
+            InventoryUi::Rect{36,CaveHud::StaminaY+offset,(std::min)(280.f,w-72.f),14}.Contains(
                 static_cast<float>(m_pointerX),static_cast<float>(m_pointerY)))
             DrawStaminaTooltip();
     }

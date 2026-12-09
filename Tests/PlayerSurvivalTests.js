@@ -109,7 +109,7 @@ assert.match(read('SimpleGame/PrototypeWorld.h'), /PreservePlayerResources\(\) c
 assert.match(read('SimpleGame/PrototypeEconomy.cpp'), /if \(item->satiety > 0\)\s*\{\s*if \(m_debugInvulnerable\)\s*\{[^}]*return;[^}]*\}[\s\S]*?EatGood\(id\)/);
 assert.match(source, /m_torchMinutes = \(std::max\)\(0\.0, m_torchMinutes - gameMinutes\);[\s\S]*?if \(!preserveSatiety\)\s*m_survival\.Advance\(gameMinutes, active, hp, maximumHp\)/);
 assert.ok(world.includes('m_crystalCave && !m_observing && ActorActive(m_playerActor)'));
-assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)') < world.indexOf('m_inventory.AdvanceSurvival'));
+assert.match(world,/if \(\(m_crystalCave && m_caveMapOpen\) \|\| m_cityMapOpen\)\s*\{[^}]*return;\s*\}[\s\S]*?m_inventory.AdvanceSurvival\(/);
 assert.ok(world.includes('m_crystalCave ? m_inventory.Survival().MovementScale() * m_inventory.Ailments().MovementScale() : 1.f'));
 for (const file of ['SimpleGame/PrototypeCrystalCave.cpp']) {
     const code = read(file);

@@ -85,8 +85,8 @@ for(const [x,z,label] of [[0,-1,'북'],[1,0,'동'],[0,1,'남'],[-1,0,'서'],[1,-
 assert.match(worldHud,/FieldToolActive\(TownGoods::Id::PocketWatch\)\)\s*row\(TownGoods::Id::PocketWatch, TownHospitality::DateTime\(m_gameMinutes\)\)/);
 assert.match(worldHud,/FieldToolActive\(TownGoods::Id::Compass\)\)\s*row\(TownGoods::Id::Compass,.*CompassHeading\(m_facing\)/);
 const cave=read('SimpleGame/PrototypeCrystalCave.cpp');
-assert.match(cave,/watch \? title \+ L" · 폐쇄까지 "/);
-assert.match(cave,/else if \(secondFloor && watch\)\s*floorHint = L"1층 포털 폐쇄까지 "/);
+assert.match(cave,/DrawLocationHeader\(title,[^;]*\);[\s\S]*?if \(watch\)\s*\{\s*std::wstring timeLeft = L"폐쇄까지 "/);
+assert.match(cave,/timeLeft \+= firstFloorOpen \? L" · 1층 포털 폐쇄까지 "/);
 assert.ok(!read('SimpleGame/PrototypeNpcs.cpp').includes('TownHospitality::DateTime(m_gameMinutes)'));
 assert.ok(scene.includes('const bool torchLight = m_crystalCave && !m_observing && m_cavePlayerHp > 0'));
 assert.ok(scene.includes('if (torchLight)') && scene.includes('TownGoods::TorchRadius'));

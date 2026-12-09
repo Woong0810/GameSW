@@ -105,6 +105,23 @@ assert.match(gameplayKeys,
 assert.match(gameplayKeys,/EconomyKey\(lower\) \|\| world->TransportKey\(lower\)[\s\S]*?LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)/);
 assert.doesNotMatch(gameplayKeys,/lower\s*[=<>!]+\s*'[0-9bjxrhntyuopkl\[\]]'/,
  'scene and observation commands must have no gameplay fallback after menus and labyrinth keys');
+assert.match(gameplayKeys,/LabyrinthKey\(lower\)\) \|\| world->CityMapKey\(lower\)\)\s*return;[\s\S]*?EconomyKey\(lower\)/);
+const cityMapKey=Function('state','key',convert(body(read('SimpleGame/PrototypeHud.cpp'),'bool PrototypeWorld::CityMapKey('))
+    .replace(/TownService::None/g,'0').replace(/\bm_\w+\b/g,'state.$&'));
+const city={m_districtWorld:true,m_crystalCave:false,m_cityMapOpen:false,m_inventoryOpen:true,
+    m_dialogueNpc:0,m_townService:0,m_exchangeOpen:false,m_transportMenu:-1,m_townMealTime:0};
+assert.equal(cityMapKey(city,109),true);
+assert.equal(city.m_cityMapOpen,true);
+assert.equal(city.m_inventoryOpen,false);
+assert.equal(cityMapKey(city,102),true,'city map consumes world interaction');
+assert.equal(cityMapKey(city,9),false,'Tab reaches the inventory handler');
+assert.equal(cityMapKey(city,27),true);
+assert.equal(city.m_cityMapOpen,false);
+city.m_transportMenu=0;
+assert.equal(cityMapKey(city,109),true);
+assert.equal(city.m_cityMapOpen,false,'the map cannot cover the carriage menu');
+city.m_crystalCave=true;
+assert.equal(cityMapKey(city,109),false,'the labyrinth retains its own map handling');
 const cave=read('SimpleGame/PrototypeCrystalCave.cpp');
 assert.match(body(cave,'void PrototypeWorld::EnterCrystalCave('), /ClearCaveGeometry\(\);\s*m_npcPaused = false;[\s\S]*?UpdateCaveExplorers\(0\);/);
 assert.doesNotMatch(body(cave,'bool PrototypeWorld::LabyrinthKey('), /key == 'c'|CaveFocus/);

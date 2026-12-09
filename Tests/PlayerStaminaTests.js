@@ -138,7 +138,7 @@ assert.ok(start.indexOf('SpendAttackStamina(')<start.indexOf('m_playerAttackTime
 assert.ok(start.includes('m_crystalCave && !m_npcPaused'));
 assert.ok(world.includes('!m_inventory.Stamina().CanMove(m_playerStats.MaxStamina())'));
 assert.ok(world.indexOf('MovePlayer(dx, dz)')<world.indexOf('m_inventory.AdvanceStamina('));
-assert.ok(world.indexOf('if (m_crystalCave && m_caveMapOpen)')<world.indexOf('m_inventory.AdvanceStamina('));
+assert.match(world,/if \(\(m_crystalCave && m_caveMapOpen\) \|\| m_cityMapOpen\)\s*\{[^}]*return;\s*\}[\s\S]*?m_inventory.AdvanceStamina\(/);
 assert.ok(world.includes('m_crystalCave && !m_observing && !m_npcPaused && m_cavePlayerHp > 0 && ActorActive(m_playerActor)'));
 assert.ok(world.includes('staminaMoving = distance > 1.e-6f') && world.includes('staminaMoving, fast, CaveClockAccelerated(), m_debugInvulnerable)'));
 assert.ok(start.includes('SpendAttackStamina(m_playerStats.MaxStamina(), PreservePlayerResources(), frenzy && !shieldAttack ? 1.25 : 1.)'));

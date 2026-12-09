@@ -39,6 +39,7 @@ void PrototypeWorld::ResetActors()
     m_caveLoot.clear();
     m_crystalCave = false;
     m_caveMapOpen = false;
+    m_cityMapOpen = false;
     m_caveChunks.clear();
     CloseNpcDialogue();
     m_nearbyNpc = 0;

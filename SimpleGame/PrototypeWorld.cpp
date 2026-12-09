@@ -336,7 +336,7 @@ void PrototypeWorld::PointerOutside()
 
 void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
 {
-    if (!m_pointerValid || m_observing || m_inventoryOpen || m_exchangeOpen || m_caveMapOpen ||
+    if (!m_pointerValid || m_observing || m_inventoryOpen || m_exchangeOpen || m_caveMapOpen || m_cityMapOpen ||
         m_inventory.Stamina().Sleeping() ||
         m_dialogueNpc || m_transportMenu >= 0 || !ActorActive(m_playerActor) ||
         (m_crystalCave && m_cavePlayerHp <= 0) ||
@@ -364,7 +364,7 @@ void PrototypeWorld::UpdatePlayerAim(bool rebaseAttack)
 
 void PrototypeWorld::StartPlayerAttack(bool shieldAttack, bool deliberateFriendlyFire)
 {
-    if (m_observing || m_inventoryOpen || m_caveMapOpen || m_dialogueNpc ||
+    if (m_observing || m_inventoryOpen || m_caveMapOpen || m_cityMapOpen || m_dialogueNpc ||
         m_transportMenu >= 0 || m_playerAttackTime > 0 || m_essenceDashRemaining > 0 || !ActorActive(m_playerActor) ||
         !ActorActive(m_playerEquipmentActor) || (m_crystalCave && (m_cavePlayerHp <= 0 || CavePlayerActionBlocked())))
         return;
@@ -599,7 +599,7 @@ void PrototypeWorld::Update(float dt, float horizontal, float vertical, bool fas
         fast=false;
     }
     m_playerSleepBlend = PlayerSleep::AdvanceBlend(m_playerSleepBlend, m_inventory.Stamina().Sleeping(), dt);
-    if (m_crystalCave && m_caveMapOpen)
+    if ((m_crystalCave && m_caveMapOpen) || m_cityMapOpen)
     {
         UpdateMonitor(dt); // Map pauses gameplay, not the local observer's heartbeat.
         return;

@@ -91,6 +91,7 @@ void PrototypeWorld::SelectDistrictWorld(int district)
     }
     for (V &p : m_boundary) p = {p.x*8,0,p.z*8};
     ConnectDistrictRoads();
+    m_cityMapRoadCount = m_roads.size();
     m_planRoads = roads;
 
     for (size_t i = 0; i < m_boundary.size(); i += 2)
@@ -1188,6 +1189,5 @@ void PrototypeWorld::DrawDistrictWorldHud()
         return;
 
     DrawNpcHud();
-    m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
-    m_renderer.Text(36 * u, 36 * u, CityDistricts::Plan(m_activeDistrict).name, white, 32 * u, 300 * u);
+    DrawLocationHeader(CityDistricts::Plan(m_activeDistrict).name, white);
 }

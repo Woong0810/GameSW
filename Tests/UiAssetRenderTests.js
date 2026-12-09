@@ -69,9 +69,9 @@ assert.ok(constants.HudStatusY >= 175 && constants.HudStatusY+constants.HudStatu
 const infoStamina = worldHeader.match(/InfoStaminaBar\(\) \{ return \{([^}]+)\};/)[1].split(',').map(Number);
 assert.deepEqual(infoStamina,[374,215,234,16]);
 const hitHud = read('PrototypePlayerHit.cpp'),shieldHud = read('PrototypeShield.cpp');
-const resourceRows = [...hitHud.matchAll(/UiAssets::Asset::ui_bar_fill_(?:hp|stamina|satiety|durability),36,(\d+),width,(\d+)/g)]
+const resourceRows = [...hitHud.matchAll(/UiAssets::Asset::ui_bar_fill_(?:hp|stamina|satiety|durability),36,(\d+)\+offset,width,(\d+)/g)]
     .map(m=>[Number(m[1]),Number(m[2])]);
-const durabilityRow = shieldHud.match(/ui_bar_fill_durability,36,(\d+),140,(\d+)/);
+const durabilityRow = shieldHud.match(/const float y = (\d+)\+CaveHudOffset\(\);\s*UiAssets::Bar\(m_renderer,UiAssets::Asset::ui_bar_fill_durability,36,y,140,(\d+)/);
 resourceRows.push([Number(durabilityRow[1]),Number(durabilityRow[2])]);
 assert.equal(resourceRows.length,5);
 assert.match(hitHud, /soulRatio = soulMaximum > 0 \? soul \/ static_cast<float>\(soulMaximum\) : 0.f;\s*UiAssets::Bar\([^;]*soulRatio/);
@@ -96,7 +96,8 @@ assert.ok(hud.includes('const auto rect = UiStatusBounds(x,y,size,i)'));
 assert.ok(hud.includes('UiStatusBounds(x,y,size,i).Contains('));
 assert.ok(hud.includes('DrawUiTooltip(icons[i].description,icons[i].path)'));
 assert.ok(hud.includes('DrawUiStatusTooltip(layout.X(InfoStatusX),layout.Y(InfoStatusY),InfoStatusSize*layout.scale)'));
-assert.ok(scene.indexOf('DrawUiStatusTooltip(HudStatusX,HudStatusY,HudStatusSize)') > scene.indexOf('DrawShieldHud();'));
+assert.ok(scene.indexOf('DrawUiStatusTooltip(HudStatusX,HudStatusY+offset,HudStatusSize)') > scene.indexOf('DrawShieldHud();'));
+assert.ok(scene.includes(`InventoryUi::Rect{36,${hudCoordinates.StaminaY}+offset,`));
 assert.ok(scene.includes('if (m_crystalCave && m_showHud && !m_caveMapOpen)'));
 assert.ok(hud.includes('survival.MovementScale()') && hud.includes('붕대를 사용하면 출혈 해제') && hud.includes('약초를 사용하면 마비독 해제'));
 assert.ok(read('SimpleGame.vcxproj').includes('$(ProjectDir)Assets\\UI\\runtime\\*.png'));

@@ -280,7 +280,7 @@ void KeyDown(unsigned char key, int modifiers)
         return;
     }
 
-    if ((lower == 'm' || lower == 27) && world->LabyrinthKey(lower))
+    if (((lower == 'm' || lower == 27) && world->LabyrinthKey(lower)) || world->CityMapKey(lower))
         return;
 
     if (world->EconomyKey(lower) || world->TransportKey(lower))
@@ -486,7 +486,7 @@ int main(int argc, char **argv)
         << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand)\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
-        << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
+        << "TAB inventory | M city or labyrinth map | click item icons, hover for details | F exchange clerk\n"
         << "Labyrinth: T inspect/absorb essence | 1-3 essence skills | Ctrl+4 fourth essence skill\n"
         << "Shift+Delete remove an absorbed essence (debug)\n"
         << "Shift+F12 toggle player invulnerability (debug)\n"

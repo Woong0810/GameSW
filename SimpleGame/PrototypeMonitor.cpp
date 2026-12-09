@@ -70,7 +70,7 @@ bool PrototypeWorld::ConfirmPlayerMisdeed(std::uint64_t incident, WorldHistory::
 void PrototypeWorld::UpdateWorldNews(float dt)
 {
     m_npcSocial.ApplyReputation(m_worldHistory);
-    if (m_npcPaused || (m_crystalCave && m_caveMapOpen)) return;
+    if (m_npcPaused || (m_crystalCave && m_caveMapOpen) || m_cityMapOpen) return;
     m_newsDelay -= dt;
     if (m_newsDelay > 0) return;
     m_newsDelay = .25f;
@@ -126,7 +126,7 @@ void PrototypeWorld::RegisterMonitoredServices(size_t block)
 
 void PrototypeWorld::UpdateMonitor(float dt)
 {
-    if (!m_npcPaused && !(m_crystalCave && m_caveMapOpen)) m_monitorClock += dt;
+    if (!m_npcPaused && !(m_crystalCave && m_caveMapOpen) && !m_cityMapOpen) m_monitorClock += dt;
     UpdateWorldNews(dt); // Gameplay works even when JSON/HTTP monitoring is disabled.
     if (!m_monitorExport->Enabled()) return;
     m_monitorDelay -= dt;
@@ -194,7 +194,7 @@ void PrototypeWorld::UpdateMonitor(float dt)
         << "{\"schemaVersion\":1,\"session\":" << Quote(m_monitorSession)
         << ",\"sequence\":" << ++m_monitorSequence << ",\"unixMs\":" << UnixMilliseconds()
         << ",\"simulationSeconds\":" << m_monitorClock << ",\"gameMinutes\":" << m_gameMinutes
-        << ",\"paused\":" << (m_npcPaused || (m_crystalCave && m_caveMapOpen) ? "true" : "false")
+        << ",\"paused\":" << (m_npcPaused || (m_crystalCave && m_caveMapOpen) || m_cityMapOpen ? "true" : "false")
         << ",\"mode\":" << Quote(m_crystalCave ? "cave" : m_districtWorld ? "city" : "study")
         << ",\"caveFloor\":" << (m_crystalCave ? (m_caveFloor == CaveFloor::SecondFloor ? 2 : 1) : 0)
         << ",\"caveRegion\":" << (m_crystalCave && m_caveFloor == CaveFloor::SecondFloor ?
