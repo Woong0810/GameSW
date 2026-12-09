@@ -622,7 +622,7 @@ bool PrototypeWorld::Ground(float x, float z, float &height) const
                 height += bridge.rise*(std::min)(1.f,(bridge.halfDeck+bridge.ramp-across)/bridge.ramp);
         }
 
-        // Internal district lines are roads. Only the outer wall bounds movement.
+        // The ground is continuous across districts. Wall collision is handled by CanStand.
         constexpr float interior = CityDistricts::WorldRadius-1.f;
         if (x*x + z*z < interior*interior) return true;
         return Inside(m_boundary, x - .4f, z) && Inside(m_boundary, x + .4f, z) && Inside(m_boundary, x, z - .4f) &&

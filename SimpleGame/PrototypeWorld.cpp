@@ -1029,28 +1029,21 @@ bool PrototypeWorld::CanStand(V p) const
     const Actor *player = m_sceneGraph.Find(m_playerActor);
     const float playerScale = player ? player->WorldTransform().scale : 1.f;
     const float radius = CharacterDimensions::PlayerRadius * playerScale;
+    const auto blocked = [&](const Obstacle &obstacle) {
+        if (!obstacle.enabled || p.y + CharacterDimensions::PlayerHeight * playerScale <= obstacle.base.y ||
+            p.y + .35f * playerScale >= obstacle.base.y + obstacle.height)
+            return false;
+
+        const float dx = p.x-obstacle.base.x, dz = p.z-obstacle.base.z;
+        const float c = std::cos(obstacle.angle), s = std::sin(obstacle.angle);
+        const float x = dx*c+dz*s, z = -dx*s+dz*c;
+        const float ox = (std::max)(0.f,std::abs(x)-obstacle.width*.5f);
+        const float oz = (std::max)(0.f,std::abs(z)-obstacle.depth*.5f);
+        return ox*ox+oz*oz < radius*radius;
+    };
     const auto clear = [&](size_t begin, size_t end) {
         for (size_t i = begin; i < end; ++i)
-        {
-            const auto &obstacle = m_obstacles[i];
-
-            if (!obstacle.enabled)
-                continue;
-
-            if (p.y + CharacterDimensions::PlayerHeight * playerScale <= obstacle.base.y ||
-                p.y + .35f * playerScale >= obstacle.base.y + obstacle.height)
-                continue;
-
-            const float dx = p.x - obstacle.base.x, dz = p.z - obstacle.base.z;
-            const float x = dx * std::cos(obstacle.angle) + dz * std::sin(obstacle.angle);
-            const float z = -dx * std::sin(obstacle.angle) + dz * std::cos(obstacle.angle);
-            const float ox = (std::max)(0.f, std::abs(x) - obstacle.width * .5f);
-            const float oz = (std::max)(0.f, std::abs(z) - obstacle.depth * .5f);
-
-            if (ox * ox + oz * oz < radius * radius)
-                return false;
-        }
-
+            if (blocked(m_obstacles[i])) return false;
         return true;
     };
 
@@ -1061,11 +1054,10 @@ bool PrototypeWorld::CanStand(V p) const
         if (!NpcPlayerClear(m_player, p, radius, CharacterDimensions::PlayerHeight * playerScale))
             return false;
 
-        constexpr float outerWall = CityDistricts::WorldRadius-5.f;
-        if (p.x*p.x+p.z*p.z > outerWall*outerWall &&
-            !clear(0,m_loadedChunkOrder.empty() ? m_obstacles.size() :
-                m_worldChunks[m_loadedChunkOrder.front()].obstacleBegin))
-            return false;
+        for (int z = CityWallCell(p.z-radius); z <= CityWallCell(p.z+radius); ++z)
+            for (int x = CityWallCell(p.x-radius); x <= CityWallCell(p.x+radius); ++x)
+                for (size_t wall : m_cityWallGrid[z*CityWallCells+x])
+                    if (blocked(m_obstacles[wall])) return false;
         for (size_t index : m_loadedChunkOrder)
         {
             const auto &chunk = m_worldChunks[index];

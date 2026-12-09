@@ -301,6 +301,11 @@ bool PrototypeWorld::DrawRafdoniaBuilding(const BuildingPlacement &placement, fl
     {
         const auto *asset = m_buildingLibrary.RemainingVisual(placement.remainingAsset);
         const size_t model = RemainingModelBegin + static_cast<unsigned>(placement.remainingAsset) - RemainingModels::FirstId;
+        if (asset && placement.useProxyFaces)
+        {
+            DrawRafdoniaGeometry(model,*asset,placement,opacity);
+            return true;
+        }
         return opacity >= .999f && asset && asset->opaque && m_renderer.PrepareBuildingModel(model,asset->mesh) &&
                m_renderer.QueueBuildingMesh(model,placement,opacity);
     }

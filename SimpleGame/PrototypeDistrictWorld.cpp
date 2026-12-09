@@ -14,6 +14,7 @@ void PrototypeWorld::SelectDistrictWorld(int district)
         m_activeDistrict = district;
     m_districtWorld = true;
     m_cityDistricts = {};
+    for (auto &cell : m_cityWallGrid) cell.clear();
     m_worldChunks.clear();
     m_loadedChunkOrder.clear();
     m_districtBridges.clear();
@@ -90,30 +91,58 @@ void PrototypeWorld::SelectDistrictWorld(int district)
     m_planRoads = roads;
 
     for (size_t i = 0; i < m_boundary.size(); i += 2)
-    {
-        ActorScope wall(*this, "Outer city wall");
-        const V p = m_boundary[i], q = m_boundary[(i+2)%m_boundary.size()];
-        const V center = {(p.x+q.x)*.5f,0,(p.z+q.z)*.5f};
-        const float angle = std::atan2(q.z-p.z,q.x-p.x), length = std::hypot(q.x-p.x,q.z-p.z);
-        const size_t begin = m_faces.size();
-        if (!PlaceRemainingInstance(RemainingModels::Asset::city_outer_wall,center,
-                                    {(length+.1f)/18.251194f,1,1},angle))
-            Box(center,length+.1f,4,30,{.30f,.32f,.33f,1},angle);
-        Block(center,length+.1f,4,30,angle);
-        RegisterFadeBuilding(begin);
-    }
+        AddCityWall(m_boundary[i],m_boundary[(i+2)%m_boundary.size()],30.f);
 
     m_districtPlan = m_layoutStudy = m_lodgingStudy = m_streetStudy = false;
     m_marketStudy = m_scaleStudy = m_labels = true;
     ResetStudy();
 }
 
+int PrototypeWorld::CityWallCell(float coordinate)
+{
+    const float fromEdge = coordinate + CityDistricts::WorldRadius + CityWallCellSize;
+    return (std::clamp)(static_cast<int>(std::floor(fromEdge/CityWallCellSize)),0,CityWallCells-1);
+}
+
+void PrototypeWorld::AddCityWall(V start, V end, float height)
+{
+    const float dx = end.x-start.x, dz = end.z-start.z;
+    const float length = std::hypot(dx,dz);
+    if (length < .01f) return;
+    ActorScope wall(*this,"City wall segment");
+    const V center{(start.x+end.x)*.5f,0,(start.z+end.z)*.5f};
+    constexpr float depth = 4.f, crownDepth = 5.f;
+    const float angle = std::atan2(dz,dx), width = length+.1f;
+    const size_t begin = m_faces.size(), obstacle = m_obstacles.size();
+    Box(center,width,crownDepth,height+.5f,{.30f,.32f,.33f,1},angle);
+    RegisterFadeBuilding(begin);
+
+    // The proxy defines bounds and an occlusion silhouette; the renderer shares the decorative mesh.
+    BuildingPlacement placement{};
+    placement.position = center;
+    placement.angle = angle;
+    placement.scale = {width/18.251194f,(height+.5f)/30.5f,1};
+    placement.remainingAsset = RemainingModels::Asset::city_outer_wall;
+    placement.useProxyFaces = true;
+    m_buildingInstances.push_back({placement,begin,m_faces.size(),m_faces.size(),
+        obstacle,obstacle,m_fadeBuildings.size()-1});
+
+    Block(center,width,depth,height,angle);
+    const float c = std::abs(dx)/length, s = std::abs(dz)/length;
+    const float spanX = (c*width+s*depth)*.5f, spanZ = (s*width+c*depth)*.5f;
+    for (int z = CityWallCell(center.z-spanZ); z <= CityWallCell(center.z+spanZ); ++z)
+        for (int x = CityWallCell(center.x-spanX); x <= CityWallCell(center.x+spanX); ++x)
+            m_cityWallGrid[z*CityWallCells+x].push_back(obstacle);
+}
+
 void PrototypeWorld::ConnectDistrictRoads()
 {
+    constexpr float Pi = 3.14159265359f;
+    constexpr float gateHalf = CityDistricts::DistrictGateWidth*.5f;
+    constexpr float approach = 18.f;
     const float innerRadius = 720.f * std::sqrt(.70f);
     constexpr float middleRadius = 1400.f, outerRadius = CityDistricts::WorldRadius;
-    const auto point = [](float radius, float degrees) -> V {
-        constexpr float Pi = 3.14159265359f;
+    const auto point = [Pi](float radius, float degrees) -> V {
         const float angle = degrees*Pi/180.f;
         return {radius*std::cos(angle),0,radius*std::sin(angle)};
     };
@@ -132,13 +161,55 @@ void PrototypeWorld::ConnectDistrictRoads()
         }
         return result;
     };
-    const auto connect = [&](int a,int b,V seam) {
-        RoadStrip({closest(a,seam),seam,closest(b,seam)},14.f,.023f,{.43f,.44f,.41f,1},true,true);
+    const auto connect = [&](int a,int b,V seam,V normal) {
+        V left{seam.x+approach*normal.x,0,seam.z+approach*normal.z};
+        V right{seam.x-approach*normal.x,0,seam.z-approach*normal.z};
+        if (!Inside(m_districts[a-1].boundary,left.x,left.z)) std::swap(left,right);
+        RoadStrip({closest(a,left),left,right,closest(b,right)},CityDistricts::DistrictRoadWidth,.023f,
+                  {.43f,.44f,.41f,1},true,true);
+    };
+    const auto curvedBoundary = [&](int a,int b,float radius,int start,int end) {
+        const float middle = (start+end)*.5f;
+        const float halfAngle = std::asin(gateHalf/radius)*180.f/Pi;
+        const auto wallArc = [&](float from,float to) {
+            const int count = static_cast<int>(std::ceil((to-from)/2.f));
+            V previous = point(radius,from);
+            for (int i = 1; i <= count; ++i)
+            {
+                const V next = point(radius,from+(to-from)*static_cast<float>(i)/static_cast<float>(count));
+                AddCityWall(previous,next,CityDistricts::DistrictWallHeight);
+                previous = next;
+            }
+        };
+        wallArc(static_cast<float>(start),middle-halfAngle);
+        wallArc(middle+halfAngle,static_cast<float>(end));
+        connect(a,b,point(radius,middle),point(1.f,middle));
+    };
+    const auto straightBoundary = [&](int a,int b,V start,V end) {
+        const float length = std::hypot(end.x-start.x,end.z-start.z);
+        const V along{(end.x-start.x)/length,0,(end.z-start.z)/length};
+        const auto at = [&](float distance) -> V {
+            return {start.x+along.x*distance,0,start.z+along.z*distance};
+        };
+        const auto wallLine = [&](float from,float to) {
+            const int count = static_cast<int>(std::ceil((to-from)/50.f));
+            V previous = at(from);
+            for (int i = 1; i <= count; ++i)
+            {
+                const V next = at(from+(to-from)*static_cast<float>(i)/static_cast<float>(count));
+                AddCityWall(previous,next,CityDistricts::DistrictWallHeight);
+                previous = next;
+            }
+        };
+        const float middle = length*.5f;
+        wallLine(0,middle-gateHalf);
+        wallLine(middle+gateHalf,length);
+        connect(a,b,at(middle),{-along.z,0,along.x});
     };
     for (int i = 2; i <= 6; ++i)
     {
         const auto &d = CityDistricts::Plan(i);
-        connect(1,i,point(innerRadius,(d.innerStart+d.innerEnd)*.5f));
+        curvedBoundary(1,i,innerRadius,d.innerStart,d.innerEnd);
     }
     // Each pair shares an authored side or an interval along the middle ring.
     for (int i = 2; i <= CityDistricts::Last; ++i)
@@ -153,7 +224,7 @@ void PrototypeWorld::ConnectDistrictRoads()
                 const auto join = [&](int inner,int outside) {
                     const V p = point(outer ? middleRadius : innerRadius,static_cast<float>(inner));
                     const V q = point(outer ? outerRadius : middleRadius,static_cast<float>(outside));
-                    connect(i,j,{(p.x+q.x)*.5f,0,(p.z+q.z)*.5f});
+                    straightBoundary(i,j,p,q);
                 };
                 if (same(a.innerStart,b.innerEnd)) join(a.innerStart,a.outerStart);
                 else if (same(a.innerEnd,b.innerStart)) join(a.innerEnd,a.outerEnd);
@@ -163,7 +234,7 @@ void PrototypeWorld::ConnectDistrictRoads()
             {
                 const int low = (std::max)(a.outerStart,b.innerStart+shift);
                 const int high = (std::min)(a.outerEnd,b.innerEnd+shift);
-                if (high > low) connect(i,j,point(middleRadius,(low+high)*.5f));
+                if (high > low) curvedBoundary(i,j,middleRadius,low,high);
             }
         }
 }

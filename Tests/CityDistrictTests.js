@@ -30,11 +30,13 @@ const city = read('PrototypeDistrictWorld.cpp');
 const coreSource = read('PrototypeDistrictCore.cpp');
 const amenities = [...coreSource.matchAll(/case (\d+):[^]*?core\.half = \{([\d.]+), 0, ([\d.]+)\}/g)]
     .map(hit => hit.slice(1).map(Number));
+const outlines = new Map();
 let count = 0;
 for (const [a,b,c,d,number] of plans) {
     const outer = number >= 7;
     const near = outer ? 700 : imperial, far = outer ? 1040 : 700;
     const boundary = number === 1 ? arc(imperial,0,359) : [...arc(far,c,d), ...arc(near,b,a)];
+    outlines.set(number,boundary.map(p => p.map(value => 2*value)));
     const point = (t,u) => {
         if (number === 1) return [-224+448*u, -198+396*t];
         const inner = polar(near,mix(a,b,u)), outer = polar(far,mix(c,d,u));
@@ -75,17 +77,53 @@ for (const [a,b,c,d,number] of plans) {
 }
 assert.equal(count,294);
 const adjacent = new Map(plans.map(p => [p[4],new Set()]));
-const connect = (a,b) => { adjacent.get(a).add(b); adjacent.get(b).add(a); };
-for (let i=2; i<=6; ++i) connect(1,i);
+const gateHalf = Number(definitions.match(/DistrictGateWidth = ([\d.]+)f/)[1])/2;
+const roadHalf = Number(definitions.match(/DistrictRoadWidth = ([\d.]+)f/)[1])/2;
+const walls = [], gates = [];
+const wallRun = (from,to,step,point) => {
+    const count = Math.ceil((to-from)/step);
+    let p = point(from);
+    for (let i=1; i<=count; ++i) {
+        const q = point(mix(from,to,i/count));
+        walls.push([p,q]);
+        p = q;
+    }
+};
+const connect = (a,b,center,normal,along) => {
+    adjacent.get(a).add(b);
+    adjacent.get(b).add(a);
+    gates.push({a,b,center,normal,along});
+};
+const curved = (a,b,radius,start,end) => {
+    const middle = (start+end)/2, halfAngle = Math.asin(gateHalf/radius)*180/Math.PI;
+    assert.ok(start < middle-halfAngle && middle+halfAngle < end);
+    wallRun(start,middle-halfAngle,2,d=>polar(radius,d));
+    wallRun(middle+halfAngle,end,2,d=>polar(radius,d));
+    connect(a,b,polar(radius,middle),polar(1,middle),polar(1,middle+90));
+};
+const straight = (a,b,start,end) => {
+    const delta = end.map((v,i)=>v-start[i]), distance = Math.hypot(...delta);
+    const along = delta.map(v=>v/distance);
+    const point = t=>start.map((v,i)=>v+t*along[i]);
+    wallRun(0,distance/2-gateHalf,50,point);
+    wallRun(distance/2+gateHalf,distance,50,point);
+    connect(a,b,point(distance/2),[-along[1],along[0]],along);
+};
+const innerRadius = 2*imperial, middleRadius = 1400, outerRadius = 2080;
+for (const [a,b,,,number] of plans.slice(1,6)) curved(1,number,innerRadius,a,b);
 for (const [a,b,c,d,i] of plans) {
     if (i === 1) continue;
     for (const [e,f,g,h,j] of plans) {
         if (j <= i) continue;
         if ((i>=7) === (j>=7)) {
-            if ((a-f)%360 === 0 || (b-e)%360 === 0) connect(i,j);
+            const inner = i>=7 ? middleRadius : innerRadius, outer = i>=7 ? outerRadius : middleRadius;
+            if ((a-f)%360 === 0) straight(i,j,polar(inner,a),polar(outer,c));
+            else if ((b-e)%360 === 0) straight(i,j,polar(inner,b),polar(outer,d));
         } else {
-            for (const shift of [-360,0,360])
-                if (Math.min(d,f+shift) > Math.max(c,e+shift)) connect(i,j);
+            for (const shift of [-360,0,360]) {
+                const low = Math.max(c,e+shift), high = Math.min(d,f+shift);
+                if (high > low) curved(i,j,middleRadius,low,high);
+            }
         }
     }
 }
@@ -95,6 +133,23 @@ assert.equal(reached.size,14);
 assert.deepEqual([...adjacent.get(14)].sort((a,b)=>a-b),[4,7,13]);
 assert.ok(adjacent.get(7).has(5));
 assert.ok(adjacent.get(6).has(9));
+const hitsWall = point => walls.some(([a,b]) => {
+    const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+    const x=point[0]-a[0], z=point[1]-a[1];
+    const along=(dx*x+dz*z)/length, across=(dx*z-dz*x)/length;
+    return Math.hypot(Math.max(0,-along-.05,along-length-.05),Math.max(0,Math.abs(across)-2)) < .4;
+});
+for (const {a,b,center,normal,along} of gates) {
+    const at = (d,s)=>center.map((v,i)=>v+d*normal[i]+s*along[i]);
+    const ends = [at(-18,0),at(18,0)];
+    assert.ok(ends.some(p=>inside(outlines.get(a),p)) && ends.some(p=>inside(outlines.get(b),p)), `${a}–${b} throat`);
+    for (let d=-18; d<=18; ++d) {
+        for (const side of [-roadHalf,0,roadHalf]) assert.ok(!hitsWall(at(d,side)), `${a}–${b} road obstruction`);
+    }
+    for (const side of [-1,1]) assert.ok(hitsWall(at(0,side*(gateHalf+3))), `${a}–${b} missing wall`);
+}
+assert.match(city,/m_cityWallGrid\[z\*CityWallCells\+x\].push_back\(obstacle\)/);
+assert.match(read('PrototypeWorld.cpp'),/m_cityWallGrid\[z\*CityWallCells\+x\][^]*?blocked\(m_obstacles\[wall\]\)/);
 const cityMove = city.slice(city.indexOf('void PrototypeWorld::UpdatePlayerDistrict()'),
     city.indexOf('void PrototypeWorld::BuildDistrictLandmark('));
 assert.match(cityMove,/DistrictAt\(m_player.x,m_player.z\)[^]*?m_activeDistrict = index\+1;/);
@@ -138,4 +193,4 @@ while (offset < pack.length) {
 assert.equal(offset,pack.length);
 for (const key of ['carnon_palace_core','gnome_windmill_tower','gnome_bridge_cart_deck','kiarbis_estate_front','district_npc_farm_apron'])
     assert.ok(ids.has(manifest.assets.find(asset => asset.key === key).id),key);
-console.log('Verified 14 district boundaries, 294 parcels, carriage/portal wiring and the shared runtime geometry pack.');
+console.log(`Verified 14 district boundaries, 294 parcels, ${gates.length} open gates, and carriage/portal wiring.`);

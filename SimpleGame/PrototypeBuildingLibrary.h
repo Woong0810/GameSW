@@ -138,6 +138,7 @@ struct BuildingPlacement
     NpcOccupation serviceOccupation = NpcOccupation::Count; // Count: infer from facility use.
     ShopKind shop = ShopKind::None;
     RemainingModels::Asset remainingAsset = RemainingModels::Asset::None; // Render-only placement.
+    bool useProxyFaces = false; // Keep simple CPU bounds while drawing the shared visual mesh.
 };
 
 struct BuildingInstance

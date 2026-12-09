@@ -341,6 +341,11 @@ private:
     DistrictRuntime &CityDistrict(int id) { return m_cityDistricts[id - CityDistricts::First]; }
     const DistrictRuntime &CityDistrict(int id) const { return m_cityDistricts[id - CityDistricts::First]; }
     void ConnectDistrictRoads();
+    void AddCityWall(V start, V end, float height);
+    static constexpr float CityWallCellSize = 64.f;
+    static constexpr int CityWallCells = static_cast<int>(2 * CityDistricts::WorldRadius / CityWallCellSize) + 3;
+    static int CityWallCell(float coordinate);
+    std::array<std::vector<size_t>, CityWallCells * CityWallCells> m_cityWallGrid;
     void UpdatePlayerDistrict();
     void ReclaimDistrictChunks();
     bool m_districtWorld = false;

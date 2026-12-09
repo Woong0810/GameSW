@@ -164,7 +164,8 @@ void PrototypeWorld::CaptureActors()
         while (instanceCursor < m_buildingInstances.size() && i >= m_buildingInstances[instanceCursor].meshFaceEnd)
             ++instanceCursor;
 
-        if (instanceCursor < m_buildingInstances.size() && i == m_buildingInstances[instanceCursor].faceBegin)
+        if (instanceCursor < m_buildingInstances.size() && i == m_buildingInstances[instanceCursor].faceBegin &&
+            !m_buildingInstances[instanceCursor].placement.useProxyFaces)
         {
             // Common building meshes already live in the shared model catalog.
             // Do not store another per-actor copy of their triangles.
@@ -344,6 +345,7 @@ void PrototypeWorld::SyncActors()
             auto &scale = instance.placement.scale;
             scale = {scale.x * ratio, scale.y * ratio, scale.z * ratio};
             const auto &placement = instance.placement;
+            if (placement.useProxyFaces) continue; // Transformed through the captured faces above.
             const auto *supplemental = m_buildingLibrary.RemainingVisual(placement.remainingAsset);
             const auto &mesh = supplemental ? supplemental->mesh : m_buildingLibrary.Get(placement.model);
             const float c = std::cos(placement.angle), s = std::sin(placement.angle);
