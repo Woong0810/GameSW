@@ -27,6 +27,12 @@ const inside = (polygon, [x,z]) => polygon.reduce((was, [ax, az], i) => {
 }, false);
 const imperial = 4*90*Math.sqrt(.7);
 const city = read('PrototypeDistrictWorld.cpp');
+const towerHeight = Number(read('PrototypeBuildingLibrary.h').match(/\bHeight = ([\d.]+);/)[1]);
+const districtWallHeight = Number(definitions.match(/DistrictWallHeight = ([\d.]+)f/)[1]);
+const outerWallHeight = Number(definitions.match(/OuterWallHeight = ([\d.]+)f/)[1]);
+assert.ok(districtWallHeight > towerHeight && outerWallHeight > towerHeight);
+assert.match(city,/AddCityWall\(m_boundary[^\n]+CityDistricts::OuterWallHeight\)/);
+assert.match(city,/AddCityWall\(previous,next,CityDistricts::DistrictWallHeight\)/);
 const coreSource = read('PrototypeDistrictCore.cpp');
 const amenities = [...coreSource.matchAll(/case (\d+):[^]*?core\.half = \{([\d.]+), 0, ([\d.]+)\}/g)]
     .map(hit => hit.slice(1).map(Number));

@@ -8,6 +8,9 @@
 #include <unordered_set>
 #include <utility>
 
+static_assert(CityDistricts::OuterWallHeight > MageTowerDimensions::Height);
+static_assert(CityDistricts::DistrictWallHeight > MageTowerDimensions::Height);
+
 void PrototypeWorld::SelectDistrictWorld(int district)
 {
     if (CityDistricts::Exists(district))
@@ -91,7 +94,7 @@ void PrototypeWorld::SelectDistrictWorld(int district)
     m_planRoads = roads;
 
     for (size_t i = 0; i < m_boundary.size(); i += 2)
-        AddCityWall(m_boundary[i],m_boundary[(i+2)%m_boundary.size()],30.f);
+        AddCityWall(m_boundary[i],m_boundary[(i+2)%m_boundary.size()],CityDistricts::OuterWallHeight);
 
     m_districtPlan = m_layoutStudy = m_lodgingStudy = m_streetStudy = false;
     m_marketStudy = m_scaleStudy = m_labels = true;
