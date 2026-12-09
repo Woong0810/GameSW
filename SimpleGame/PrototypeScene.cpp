@@ -543,8 +543,6 @@ void PrototypeWorld::Render()
     const bool torchLight = m_crystalCave && !m_observing && m_cavePlayerHp > 0 &&
         ActorActive(m_playerActor) && m_inventory.TorchLit();
 
-    if (m_crystalCave && m_showCaveVision)
-        BuildCaveVision();
     if (m_crystalCave)
     {
         BuildCaveMonsters();

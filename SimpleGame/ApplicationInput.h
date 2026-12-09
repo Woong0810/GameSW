@@ -25,8 +25,6 @@ inline unsigned char Command(int key, int modifiers)
     case GLFW_KEY_MINUS: return modifiers & GLFW_MOD_SHIFT ? '_' : '-';
     case GLFW_KEY_KP_ADD: return '+';
     case GLFW_KEY_KP_SUBTRACT: return '-';
-    case GLFW_KEY_LEFT_BRACKET: return '[';
-    case GLFW_KEY_RIGHT_BRACKET: return ']';
     default: return 0;
     }
 }

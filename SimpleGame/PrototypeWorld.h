@@ -64,7 +64,6 @@ public:
     bool EconomyClick(int x, int y);
     bool EconomyScroll(int direction);
     bool InteractExchange();
-    void PreviewStatusMessage();
     void DebugRemoveEssence();
     void ToggleDebugInvulnerability();
     // Trusted in-process producers only. The read-only monitor cannot create incidents.
@@ -117,11 +116,6 @@ public:
         return count;
     }
 
-    void ObserveNpcChat(bool requestTest);
-    bool NpcObservationAvailable() const { return m_districtWorld && !m_crystalCave; }
-
-    void ToggleNpcTime(bool shift);
-
     void Zoom(int direction);
     void Rotate(int direction);
     void Focus(int view);
@@ -148,21 +142,6 @@ public:
     }
 
     void ToggleLayoutRoads();
-
-    void ToggleGrid()
-    {
-        m_labels = !m_labels;
-    }
-
-    void ToggleAtmosphere()
-    {
-        m_atmosphere = !m_atmosphere;
-    }
-
-    void ToggleHud()
-    {
-        m_showHud = !m_showHud;
-    }
 
 private:
     void ResetActors();
@@ -467,9 +446,6 @@ private:
         V directFrom{}, directTo{};
         bool directClear = false;
 
-        float nextVisionRefresh = 0;
-        V visionOrigin{};
-        std::array<V, 48> visionEdges{};
 
         float nextAttackRangeRefresh = 0;
         int displayedAttackPhase = -1;
@@ -816,8 +792,6 @@ private:
     const wchar_t *CaveMonsterStateName(const CaveMonster &monster) const;
     bool CaveInVision(const CaveMonster &monster, V target, bool playerTarget = false,
                       bool ignoreArcherStealth = false) const;
-    void BuildCaveVision();
-    bool m_showCaveVision = true;
 
     std::vector<CaveMonster> m_caveMonsters;
     struct SecondFloorSite
@@ -1214,9 +1188,7 @@ private:
     NpcCollisionGrid m_npcCollisionGrid;
     size_t m_npcUpdateCursor = 0, m_npcPathSearches = 0, m_npcSocialChecks = 0, m_npcDecisions = 0;
     float m_npcUpdateMs = 0;
-    bool m_npcSocialTest = false;
     size_t m_npcChatEvents = 0;
-    ActorId m_npcObserved = 0;
 
     void UpdateDistrictChunks();
     void DistrictWorldFocus(int view);

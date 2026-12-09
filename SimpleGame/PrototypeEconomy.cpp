@@ -867,11 +867,6 @@ void PrototypeWorld::ConfirmExchange()
                        L"스톤 / 수수료 " + std::to_wstring(result.fee) + L"스톤";
 }
 
-void PrototypeWorld::PreviewStatusMessage()
-{
-    m_systemMessages.Push(L"[상태 알림 예시] 출혈이 발생하고 있습니다. (UI 테스트)", SystemMessageKind::Status);
-}
-
 void PrototypeWorld::DrawEconomyHud()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());

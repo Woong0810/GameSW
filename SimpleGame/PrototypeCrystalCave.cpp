@@ -1234,55 +1234,6 @@ bool PrototypeWorld::CaveInVision(const CaveMonster &monster, V target, bool pla
     return dot > profile.outerCos && distance < range * sightScale;
 }
 
-void PrototypeWorld::BuildCaveVision()
-{
-    // Temporary debug geometry, discarded with the animated actor faces after rendering.
-    const auto distanceSquared = [&](const CaveMonster *monster) {
-        const float x = monster->position.x - m_player.x, z = monster->position.z - m_player.z;
-        return x * x + z * z;
-    };
-    std::vector<CaveMonster *> nearby;
-    for (auto &monster : m_caveMonsters)
-        if (monster.hp > 0 && monster.active && distanceSquared(&monster) < 35.f * 35.f)
-            nearby.push_back(&monster);
-    std::partial_sort(
-        nearby.begin(), nearby.begin() + (std::min)(size_t(8), nearby.size()), nearby.end(),
-        [&](const CaveMonster *a, const CaveMonster *b) { return distanceSquared(a) < distanceSquared(b); });
-    if (nearby.size() > 8)
-        nearby.resize(8);
-    const ActorId previousActor = m_currentActor;
-    for (auto *monster : nearby)
-    {
-        m_currentActor = monster->actor;
-        constexpr int segments = 48;
-        auto &edge = monster->visionEdges;
-        if (m_caveAiTime >= monster->nextVisionRefresh)
-        {
-            monster->nextVisionRefresh = m_caveAiTime + .1f;
-            monster->visionOrigin = {monster->position.x, .045f, monster->position.z};
-            for (int i = 0; i < segments; ++i)
-            {
-                const float angle = i * 6.2831853f / segments;
-                const float x = std::sin(angle), z = std::cos(angle);
-                edge[i] = monster->visionOrigin;
-                for (float distance = .5f; distance < 33.f; distance += .5f)
-                {
-                    const V p{monster->position.x + x * distance, .045f, monster->position.z + z * distance};
-                    if (!CaveInVision(*monster, p) || m_caveLayout.Sample(p.x, p.z) <= 0)
-                        break;
-                    edge[i] = p;
-                }
-            }
-        }
-        const Color color = monster->state == CaveMonster::State::Chase
-                                ? Color{1.f, .15f, .08f, .13f}
-                                : (monster->memory > 0 ? Color{1.f, .65f, .1f, .13f} : Color{.15f, .9f, .45f, .10f});
-        for (int i = 0; i < segments; ++i)
-            Tri(monster->visionOrigin, edge[i], edge[(i + 1) % segments], color, false);
-    }
-    m_currentActor = previousActor;
-}
-
 const wchar_t *PrototypeWorld::CaveMonsterStateName(const CaveMonster &monster) const
 {
     if (monster.state == CaveMonster::State::Flee)
@@ -2134,7 +2085,7 @@ void PrototypeWorld::UpdateCaveKnockback(CaveMonster &monster, float dt)
             break;
         }
     }
-    monster.nextAttackRangeRefresh = monster.nextVisionRefresh = monster.nextDirectCheck = 0;
+    monster.nextAttackRangeRefresh = monster.nextDirectCheck = 0;
 }
 
 void PrototypeWorld::UpdateCaveHitFeedback(float dt)
@@ -3566,13 +3517,6 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
         }
         return true;
     }
-    if (key == 'c')
-    {
-        m_showCaveVision = !m_showCaveVision;
-        m_systemMessages.Push(m_showCaveVision ? L"[디버그] 시야 표시 ON · 주변 최대 8마리 · 은폐 개체도 표시"
-                                               : L"[디버그] 시야 표시 OFF");
-        return true;
-    }
     if (key == 'g')
     {
         if (m_cavePlayerHp > 0)
@@ -3615,8 +3559,7 @@ bool PrototypeWorld::LabyrinthKey(unsigned char key, bool control)
             BeginSceneTransition(SceneTransition::CaveFloorChange);
         return true;
     }
-    // Scene-rebuild shortcuts must not discard the expedition inventory.
-    return key == 'k' || key == 'p' || key == 'j' || key == '0' || key == '8' || key == '9';
+    return false;
 }
 
 void PrototypeWorld::DrawCaveHud()
@@ -3649,35 +3592,8 @@ void PrototypeWorld::DrawCaveHud()
                                 (monster.essencePoison > 0 ? L" · 마비독" : L"") +
                                 (monster.essenceBleedTicks > 0 ? L" · 출혈" : L"") +
                                 (monster.essenceDisabledUntil > m_essenceTime ? L" · 행동 불가" : L"") +
-                                (monster.essenceSilencedUntil > m_essenceTime ? L" · 이능 봉인" : L"") +
-                                (m_showCaveVision && monster.spawn.monster == CrystalCaveLayout::Monster::Goblin
-                                     ? L" [무리 " + std::to_wstring(monster.allies) + L" : 탐험가 " +
-                                           std::to_wstring(monster.explorers) + L"]"
-                                     : L""),
+                                (monster.essenceSilencedUntil > m_essenceTime ? L" · 이능 봉인" : L""),
                             {.75f, .78f, .85f, 1}, 12, 320);
-        if (m_showCaveVision && p.x > 20 && p.x < w - 130 && p.y > 95 && p.y < h - 215)
-        {
-            const auto &profile = MonsterJudgment::Profiles[static_cast<int>(monster.spawn.monster)];
-            int deaths = 0;
-            for (unsigned mask = monster.observedDeaths; mask; mask >>= 1)
-                deaths += mask & 1u;
-            m_renderer.Text(p.x, p.y + 15,
-                            L"Fear " + std::to_wstring(static_cast<int>(monster.judgment.fear)) + L" / " +
-                                std::to_wstring(static_cast<int>(profile.fleeThreshold)) + L" · I " +
-                                std::to_wstring(static_cast<int>(profile.intelligence)) + L" · Threat " +
-                                std::to_wstring(static_cast<int>(monster.judgment.estimatedThreat)) + L" · 동료 사망 " +
-                                std::to_wstring(deaths) + L" / " +
-                                std::to_wstring(monster.groupEnd - monster.groupBegin - 1),
-                            {.95f, .75f, .5f, 1}, 11, 440);
-            m_renderer.Text(p.x, p.y + 29,
-                            L"판단 " + std::to_wstring(monster.judgmentCount) + L" · 주기 " +
-                                std::to_wstring(static_cast<int>(monster.judgmentInterval * 1000)) + L"ms" +
-                                L" · 마지막 " +
-                                std::to_wstring(static_cast<int>((m_caveAiTime - monster.lastJudgment) * 4) * 250) +
-                                L"ms 전" + L" · 주변 아군 " + std::to_wstring(monster.allies) + L" · 최근 손실 " +
-                                std::to_wstring(m_caveAiTime - monster.lastAllyDeath <= 12.f ? deaths : 0),
-                            {.8f, .75f, .6f, 1}, 10, 440);
-        }
     }
     m_renderer.Rect(20, 20, w - 40, 60, {.025f, .04f, .07f, .94f});
     const float headerTextWidth = FieldToolsHudRect().x - 54.f;
@@ -3694,7 +3610,7 @@ void PrototypeWorld::DrawCaveHud()
     else if (secondFloor && watch)
         floorHint = L"1층 포털 폐쇄까지 " + MinutesRemaining(m_gameMinutes,lowerClosesAt);
     m_renderer.Text(36, 60,
-                    m_npcPaused ? std::wstring(L"미궁 시뮬레이션 정지 · Shift+X로 재개") :
+                    m_npcPaused ? std::wstring(L"미궁 시뮬레이션 정지") :
                     std::wstring(m_debugInvulnerable ? L"[무적] " : L"") +
                         L"공격력 " + std::to_wstring(m_playerStats.PhysicalAttack(m_playerAttackTime>0 ?
                         m_playerAttackKind : PlayerStatus::EquipmentKind::None)) + L" · 탐험가 " + std::to_wstring(std::count_if(m_caveExplorers.begin(),m_caveExplorers.end(),
@@ -3746,7 +3662,7 @@ void PrototypeWorld::DrawCaveHud()
         }
     m_renderer.Text(
         30, h - 151,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · 1~3 정수 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역 · C 시야 · H 범위 · Ctrl+1 주변 · Ctrl+2 보행",
+        L"WASD 이동 · 마우스 조준 · Shift 달리기 · -/+ 이동속도 · 좌클릭 주무기 · 우클릭 보조무기 · 1~3 정수 · Z 줍기 · B 수면 · Tab 소지품 · M 지도 · G 권역",
         {.85f, .89f, .91f, 1}, 12, w - 60);
     for (const auto &label : m_landmarks)
         if (m_playerSleepBlend < .05f && ActorActive(label.actor))

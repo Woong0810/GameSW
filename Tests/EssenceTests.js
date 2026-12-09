@@ -177,7 +177,8 @@ assert.match(field, /const float readyAt = keepCooldown \? effect.readyAt : 0.f;
 assert.match(field, /for \(const auto \*essence : m_absorbedEssences\)[\s\S]*?UpdateFieldEssence\(essence->kind, dt\)/);
 assert.match(world, /m_essenceDashKind == Essence::Kind::Vulkar && HitEssenceCharge/);
 assert.match(read('SimpleGame.cpp'), /LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)/);
-assert.match(read('SimpleGame.cpp'), /EconomyKey\(lower\) \|\| world->TransportKey\(lower\)[\s\S]*?LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)[\s\S]*?Focus\(lower - '0'\)/);
+assert.match(read('SimpleGame.cpp'),
+    /if \(world->EconomyKey\(lower\) \|\| world->TransportKey\(lower\)\)\s*return;\s*if \(world->LabyrinthKey\(lower, \(modifiers & GLFW_MOD_CONTROL\) != 0\)\)\s*return;/);
 
 // Model the time/distance arithmetic at different frame rates using the production constants.
 for (const fps of [20, 60, 144]) {

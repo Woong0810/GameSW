@@ -906,62 +906,6 @@ void PrototypeWorld::BuildBlockNpcs(size_t index)
               << " facilities=" << actual[3] << "/" << block.serviceExpected << " door-posts=" << doorPosts << " plaza-posts=" << plazaPosts << '\n';
 }
 
-void PrototypeWorld::ToggleNpcTime(bool shift)
-{
-    if (m_crystalCave && !shift)
-        return;
-
-    m_npcPaused = !m_npcPaused;
-    if (m_crystalCave)
-        m_systemMessages.Push(m_npcPaused ? L"[디버그] 미궁 시뮬레이션 정지 · Shift+X로 재개"
-            : L"[디버그] 미궁 시뮬레이션 재개", SystemMessageKind::Status);
-}
-
-void PrototypeWorld::ObserveNpcChat(bool requestTest)
-{
-    if (!m_districtWorld || m_crystalCave)
-        return;
-    if (requestTest)
-    {
-        m_npcSocialTest = !m_npcSocialTest;
-        m_systemMessages.Push(m_npcSocialTest
-            ? L"[NPC 테스트 대기] 근처 두 NPC가 만나면 1회 대화를 시작하고 관찰 시점으로 전환합니다. X가 정지 상태면 재개하세요."
-            : L"[NPC 테스트] 대기 요청을 취소했습니다.");
-        return;
-    }
-    const NpcState *selected = nullptr;
-    float best = 1.e30f;
-    for (const auto &npc : m_npcs)
-    {
-        const auto *actor = m_sceneGraph.Find(npc.actor);
-        if (!npc.socialPartner || !actor || !actor->Active() || !m_worldChunks[npc.block].active)
-            continue;
-        const auto p = actor->WorldTransform().position;
-        const float distance = std::hypot(p.x - m_cameraX, p.z - m_cameraZ);
-        if (distance < best)
-        {
-            best = distance;
-            selected = &npc;
-        }
-    }
-    if (!selected)
-    {
-        m_systemMessages.Push(L"[NPC 관찰] 현재 대화 중인 쌍이 없습니다. 사람이 있는 거리에서 Shift+J로 1회 테스트를 요청하세요.");
-        return;
-    }
-    const auto p = m_sceneGraph.Find(selected->actor)->WorldTransform().position;
-    m_npcObserved = selected->actor;
-    m_observing = true;
-    m_cameraX = p.x;
-    m_cameraZ = p.z;
-    m_cameraHeight = p.y + 1.4f;
-    m_zoom = 18;
-    m_pitch = .9f;
-    m_view = 0;
-    m_labels = true;
-    m_systemMessages.Push(L"[NPC 관찰] 말풍선·'잡담 중/이동 중 인사' 표식을 확인하세요. F1 표식, X 정지/재개, 2 플레이어 시점 복귀.");
-}
-
 void PrototypeWorld::DrawNpcs()
 {
     m_visibleNpcs = 0;
@@ -1043,10 +987,8 @@ void PrototypeWorld::DrawNpcHud()
             if (npc.socialPartner && m_worldChunks[npc.block].active && speakerCount < speakers.size())
                 speakers[speakerCount++] = &npc;
         std::stable_sort(speakers.begin(), speakers.begin() + speakerCount, [&](const NpcState *a, const NpcState *b) {
-            const bool ap = a->actor == m_npcObserved || a->socialPartner == m_npcObserved;
-            const bool bp = b->actor == m_npcObserved || b->socialPartner == m_npcObserved;
-            return ap != bp ? ap : Distance(a->position, {m_cameraX, 0, m_cameraZ}) <
-                                   Distance(b->position, {m_cameraX, 0, m_cameraZ});
+            return Distance(a->position, {m_cameraX, 0, m_cameraZ}) <
+                   Distance(b->position, {m_cameraX, 0, m_cameraZ});
         });
         for (size_t i = 0; i < speakerCount; ++i)
         {

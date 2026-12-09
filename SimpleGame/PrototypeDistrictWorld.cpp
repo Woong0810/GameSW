@@ -1015,7 +1015,6 @@ void PrototypeWorld::ReclaimDistrictChunks()
     }),m_npcs.end());
     for (auto &npc : m_npcs)
         if (missing(npc.socialPartner)) NpcSimulation::EndChat(npc);
-    if (missing(m_npcObserved)) m_npcObserved = 0;
     m_monitoredServices.erase(std::remove_if(m_monitoredServices.begin(),m_monitoredServices.end(),
         [&](const MonitoredService &service) { return evicted.count(service.profile.block) != 0; }),
         m_monitoredServices.end());
@@ -1190,5 +1189,5 @@ void PrototypeWorld::DrawDistrictWorldHud()
 
     DrawNpcHud();
     m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
-    m_renderer.Text(36 * u, 29 * u, CityDistricts::Plan(m_activeDistrict).name, white, 23 * u, 218 * u);
+    m_renderer.Text(36 * u, 36 * u, CityDistricts::Plan(m_activeDistrict).name, white, 32 * u, 300 * u);
 }

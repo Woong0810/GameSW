@@ -347,55 +347,37 @@ void PrototypeWorld::UpdateNpcs(float dt)
             npc.stride += distance * 5;
         }
 
-        const float socialBeforeTest = npc.socialAfter;
-        if (m_npcSocialTest && !npc.socialPartner)
-            npc.socialAfter = 0;
         if (!distant && chatting < 2 * NpcCrowd::SocialPairLimit && socialChecks > 0 && NpcSimulation::CanChat(npc))
         {
             --socialChecks;
             ++m_npcSocialChecks;
             const unsigned chance = NpcSimulation::SocialChance(npc);
-            if (m_npcSocialTest || NpcSimulation::Random(npc) % 100 < chance)
+            if (NpcSimulation::Random(npc) % 100 < chance)
                 for (ActorId candidate : m_npcCollisionGrid.Neighbors(npc.actor, transform.Apply(npc.position), 2.2f, 8))
                 {
                     const auto found = indices.find(candidate);
                     if (found == indices.end() || candidate == m_dialogueNpc)
                         continue;
                     auto &partner = m_npcs[found->second];
-                    const float partnerBeforeTest = partner.socialAfter;
-                    if (m_npcSocialTest)
-                        partner.socialAfter = 0;
                     if (partner.block != npc.block || !NpcSimulation::CanChat(partner) ||
                         !NpcStreetClear(npc, npc.position, partner.position))
-                    {
-                        partner.socialAfter = partnerBeforeTest;
                         continue;
-                    }
                     if (NpcSimulation::BeginChat(npc, partner))
                     {
                         chatting += 2;
                         ++m_npcChatEvents;
                         m_npcSocial.Conversation(npc, partner, m_worldChunks[npc.block].district,
                             static_cast<int>(m_worldChunks[npc.block].lot + 1), m_monitorClock);
-                        const bool test = m_npcSocialTest;
-                        m_npcSocialTest = false;
-                        if (test && !npc.passingChat)
-                            npc.holdFor = partner.holdFor = 8.f; // Observation-only dwell, no relocation/route edits.
                         m_sceneGraph.SetLocalTransform(partner.actor, {partner.position, partner.yaw, 1});
                         std::cout << "[NPC SOCIAL] event=" << m_npcChatEvents << " a=" << npc.actor
-                                  << " b=" << partner.actor << " passing=" << npc.passingChat << " test=" << test << '\n';
-                        if (test)
-                            ObserveNpcChat(false);
+                                  << " b=" << partner.actor << " passing=" << npc.passingChat << '\n';
                         break;
                     }
-                    partner.socialAfter = partnerBeforeTest;
                 }
             if (!npc.socialPartner)
                 npc.socialAfter = 5.f + NpcSimulation::Random(npc) % 10;
         }
 
-        if (m_npcSocialTest && !npc.socialPartner)
-            npc.socialAfter = socialBeforeTest;
         m_sceneGraph.SetLocalTransform(npc.actor, {npc.position, npc.yaw, 1});
         m_npcCollisionGrid.Update(npc.actor, transform.Apply(npc.position));
     }

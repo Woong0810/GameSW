@@ -18,7 +18,6 @@ but WITHOUT ANY WARRANTY.
 #include <optional>
 #include <sstream>
 #include <fstream>
-#include <thread>
 #include <utility>
 #include "Dependencies/glew.h"
 #include "ApplicationInput.h"
@@ -41,7 +40,6 @@ bool focused = true, cursorInside = true;
 int windowWidth = 1280, windowHeight = 800, framebufferWidth = 1280, framebufferHeight = 800;
 double scrollRemainder = 0;
 std::chrono::steady_clock::time_point lastTick;
-bool showPerformance = true, vsync = false;
 double sampleSeconds = 0, updateMs = 0, renderMs = 0, swapMs = 0, maxFrameMs = 0;
 double sampleNpcMs = 0, maxNpcMs = 0;
 double eventMs = 0;
@@ -183,24 +181,21 @@ void Display()
         cost << std::fixed << std::setprecision(2) << "CPU UPDATE " << updateMs / sampleFrames << " / RENDER "
              << renderMs / sampleFrames << " / SWAP " << swapMs / sampleFrames << " MS / EVENTS " << eventMs/sampleFrames << " MS";
 
-        if (showPerformance)
-        {
-            std::ostringstream report;
-            report << "[PERF] " << frame.str() << " | DRAW CALLS/FRAME last=" << draws << " avg=" << std::fixed
-                   << std::setprecision(1) << static_cast<double>(sampleDrawCalls) / sampleFrames
-                   << " min=" << minDrawCalls << " max=" << maxDrawCalls << " | " << cost.str()
-                   << " | TRI=" << renderer->TriangleCount() << " GPU INST=" << renderer->InstancedBuildingCount()
-                   << " BATCH=" << renderer->BuildingDrawCount() << " STATIC TRI=" << world->StaticTriangleCount()
-                   << " MODELS=" << world->BuildingModelCount() << " PLACED=" << world->BuildingPlacementCount()
-                   << " PROPS=" << world->InteriorPropCount() << " NPC=" << world->VisibleNpcCount() << "/"
-                   << world->NpcCount() << " NPC WAIT=" << world->WaitingNpcCount()
-                   << " NPC MS avg/max=" << std::setprecision(2) << sampleNpcMs / sampleFrames << "/" << maxNpcMs
-                   << " PATH=" << world->NpcPathSearchCount()
-                   << " DECISION=" << world->NpcDecisionCount()
-                   << " SOCIAL=" << world->NpcSocialCheckCount() << " BODY CAND=" << world->NpcCollisionCandidateCount()
-                   << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC REQUEST=" << (vsync ? "ON" : "OFF");
-            std::cout << report.str() << '\n';
-        }
+        std::ostringstream report;
+        report << "[PERF] " << frame.str() << " | DRAW CALLS/FRAME last=" << draws << " avg=" << std::fixed
+               << std::setprecision(1) << static_cast<double>(sampleDrawCalls) / sampleFrames
+               << " min=" << minDrawCalls << " max=" << maxDrawCalls << " | " << cost.str()
+               << " | TRI=" << renderer->TriangleCount() << " GPU INST=" << renderer->InstancedBuildingCount()
+               << " BATCH=" << renderer->BuildingDrawCount() << " STATIC TRI=" << world->StaticTriangleCount()
+               << " MODELS=" << world->BuildingModelCount() << " PLACED=" << world->BuildingPlacementCount()
+               << " PROPS=" << world->InteriorPropCount() << " NPC=" << world->VisibleNpcCount() << "/"
+               << world->NpcCount() << " NPC WAIT=" << world->WaitingNpcCount()
+               << " NPC MS avg/max=" << std::setprecision(2) << sampleNpcMs / sampleFrames << "/" << maxNpcMs
+               << " PATH=" << world->NpcPathSearchCount()
+               << " DECISION=" << world->NpcDecisionCount()
+               << " SOCIAL=" << world->NpcSocialCheckCount() << " BODY CAND=" << world->NpcCollisionCandidateCount()
+               << " INSTANCING=" << renderer->BuildingInstancingStatus() << " VSYNC REQUEST=ON";
+        std::cout << report.str() << '\n';
 
         sampleSeconds = updateMs = renderMs = swapMs = maxFrameMs = 0;
         sampleNpcMs = maxNpcMs = 0;
@@ -303,65 +298,8 @@ void KeyDown(unsigned char key, int modifiers)
     if (lower == 'v')
         world->TogglePitch();
 
-    if (lower == 'r')
-        world->ResetStudy();
-
-    if (lower == 'h')
-        world->ToggleHud();
-
-    if (lower >= '1' && lower <= '7')
-        world->Focus(lower - '0');
-
-    if (lower == 'b')
-        world->Focus(10);
-
-    if (lower == 'n')
-        world->Focus(11);
-
-    if (lower == 't')
-        world->Focus(12);
-
-    if (lower == 'y')
-        world->Focus(13);
-
-    if (lower == 'u')
-        world->Focus(14);
-
-    if (lower == 'o')
-        world->Focus(15);
-
     if (lower == 'g')
         world->NextDistrictFacility();
-
-    if (lower == 'p')
-        world->SelectDistrictPlan();
-
-    if (lower == 'j')
-    {
-        if (world->NpcObservationAvailable())
-            world->ObserveNpcChat((modifiers & GLFW_MOD_SHIFT) != 0);
-        else
-            world->SelectLodgingStudy();
-        return; // Exactly one context-specific action; never switch scenes before observing NPCs.
-    }
-
-    if (lower == 'k')
-        world->SelectDistrictWorld();
-
-    if (lower == '8')
-        world->SelectStudy(true);
-
-    if (lower == '9')
-        world->SelectStudy(false);
-
-    if (lower == '0')
-        world->SelectMarketStudy();
-
-    if (lower == 'l')
-        world->ToggleLayoutRoads();
-
-    if (lower == 'x')
-        world->ToggleNpcTime((modifiers & GLFW_MOD_SHIFT) != 0);
 
     if (lower == 'f')
     {
@@ -374,66 +312,6 @@ void KeyDown(unsigned char key, int modifiers)
 
     if (lower == '-')
         world->AdjustPlayerSpeed(-1);
-
-    if (lower == '[')
-        renderer->Post().exposure = (std::max)(.1f, renderer->Post().exposure - .1f);
-
-    if (lower == ']')
-        renderer->Post().exposure = (std::min)(5.f, renderer->Post().exposure + .1f);
-}
-
-void SpecialKey(int key, int modifiers)
-{
-    if (!world || world->InSceneTransition())
-        return;
-
-    if (key == GLFW_KEY_F1)
-        world->ToggleGrid();
-
-    if (key == GLFW_KEY_F2)
-        world->ToggleAtmosphere();
-    auto &post = renderer->Post();
-
-    if (key == GLFW_KEY_F3)
-        post.enabled = !post.enabled;
-
-    if (key == GLFW_KEY_F4)
-        post.bloom = !post.bloom;
-
-    if (key == GLFW_KEY_F5)
-        post.vignette = !post.vignette;
-
-    if (key == GLFW_KEY_F6)
-        post.edgeBlur = !post.edgeBlur;
-
-    if (key == GLFW_KEY_F7)
-        post.environment = !post.environment;
-
-    if (key == GLFW_KEY_F8)
-        renderer->ReloadEnvironment();
-
-    if (key == GLFW_KEY_F9)
-        renderer->ToggleBuildingInstancing();
-
-    if (key == GLFW_KEY_F12)
-    {
-        if (modifiers & GLFW_MOD_SHIFT)
-            world->ToggleDebugInvulnerability();
-        else
-            world->PreviewStatusMessage();
-    }
-
-    if (key == GLFW_KEY_F10)
-    {
-        showPerformance = !showPerformance;
-        std::cout << "[PERF] console logging " << (showPerformance ? "ON" : "OFF") << '\n';
-    }
-
-    if (key == GLFW_KEY_F11)
-    {
-        vsync=!vsync;
-        glfwSwapInterval(vsync ? 1 : 0);
-    }
 }
 
 void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
@@ -447,7 +325,8 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
         ApplyTitleAction(titleScreen.Key(key));
         return;
     }
-    if (key>=GLFW_KEY_F1 && key<=GLFW_KEY_F12) SpecialKey(key,modifiers);
+    if (key == GLFW_KEY_F12 && (modifiers & GLFW_MOD_SHIFT) && !world->InSceneTransition())
+        world->ToggleDebugInvulnerability();
     else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);
 }
 
@@ -549,7 +428,6 @@ int main(int argc, char **argv)
     }
 
     glfwSwapInterval(1);
-    vsync=true;
     renderer = std::make_unique<PrototypeRenderer>(framebufferWidth, framebufferHeight);
 
     if (!renderer->Ready())
@@ -602,34 +480,18 @@ int main(int argc, char **argv)
     glfwSetCursorEnterCallback(window,Entry);
     lastTick = std::chrono::steady_clock::now();
     std::cout
-        << "Default: district 7 dimension square (21 blocks). K rebuilds current district and resets test inventory.\n"
-        << "F at district connection: travel between districts 5 and 7, retaining inventory and time.\n"
-        << "Scenes: P block plan | J lodging sample | 0 old market sample | 8 city plan | 9 street sample\n"
+        << "Rafdonia: walk between districts through the gates or use a public carriage stop.\n"
         << "WASD walk | LEFT SHIFT fast | Q/E orbit | V pitch | wheel zoom | -/+ player speed\n"
         << "Mouse aims body, shield and attacks; WASD movement is independent (strafe/backpedal).\n"
         << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand)\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
         << "TAB inventory | M map | click item icons, hover for details | F exchange clerk\n"
-        << "Labyrinth: T inspect/absorb essence | 1-3 essence skills | Shift+Delete clear absorbed essence (debug)\n"
-        << "F9 GPU instancing comparison | F12 status-message UI sample (no combat damage)\n"
+        << "Labyrinth: T inspect/absorb essence | 1-3 essence skills | Ctrl+4 fourth essence skill\n"
+        << "Shift+Delete remove an absorbed essence (debug)\n"
         << "Shift+F12 toggle player invulnerability (debug)\n"
-        << "K scene: R return to square | G tour facilities and district connection | H base HUD\n"
-        << "K scene: 1 overview | 2 default walk camera | 3 higher walk camera\n"
-        << "K camera only: 4 square/market | 5 inn/workshop | 6 administration | 7 guild HQ\n"
-        << "K camera only: B branch | N carriage station | T exchange | Y lodging | U logistics\n"
-        << "Plans: 1 overview | 2 alternate angle | L road visibility (R unbound)\n"
-        << "P focus: 3 market | 4 HQ | 5 administration | N station | B branch\n"
-        << "8 focus: 3 imperial | 4 residential | 5 commercial | 6 farmland | 7 district 14\n"
-        << "Time: click the top-right speed button | NPC: J observe / Shift+J test | X pause/resume\n"
-        << "F1 place/NPC labels or measurements | F2 lighting | ESC close menu | Window X exit\n"
-        << "Occluding buildings always fade automatically, independently of post FX.\n"
-        << "F3 post FX | F4 bloom | F5 vignette | F6 edge blur | F7 environment\n"
-        << "F8 reload executable's Assets/Environment/environment.hdr | [/] exposure\n"
-        << "F10 performance console logging (0.5s) | F11 vsync | use Release x64 for FPS review.\n"
-        << "Inventory/travel UI blocks movement and ordinary shortcuts; function keys remain active.\n"
-        << "Inventory consumes the wheel (no camera zoom); cave monsters/time are NOT paused.\n"
-        << "Full city generation is inactive. Artistic post FX are OFF by default.\n";
+        << "G city facility or labyrinth region cycle | Time: click the top-right speed button\n"
+        << "ESC close menu | Window X exit\n";
     while (!glfwWindowShouldClose(window))
     {
         const auto eventsBegin=std::chrono::steady_clock::now();
@@ -646,7 +508,6 @@ int main(int argc, char **argv)
         if (glfwWindowShouldClose(window)) break;
         if (glfwGetWindowAttrib(window,GLFW_ICONIFIED) || framebufferWidth<=0 || framebufferHeight<=0)
         { lastTick=std::chrono::steady_clock::now(); continue; }
-        if (!vsync) std::this_thread::yield();
         // One simulation update/render/swap per foreground iteration. No fixed sleep on top of VSync.
         Display();
     }
