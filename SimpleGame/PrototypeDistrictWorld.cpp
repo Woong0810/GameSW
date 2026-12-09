@@ -1189,6 +1189,6 @@ void PrototypeWorld::DrawDistrictWorldHud()
         return;
 
     DrawNpcHud();
-    m_renderer.Rect(20 * u, 20 * u, 250 * u, 42 * u, ink);
+    m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
     m_renderer.Text(36 * u, 29 * u, CityDistricts::Plan(m_activeDistrict).name, white, 23 * u, 218 * u);
 }

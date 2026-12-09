@@ -11,6 +11,7 @@ constexpr float ClockButtonWidth = 112.f;
 constexpr float ClockButtonHeight = 36.f;
 constexpr float FieldToolsWidth = 176.f;
 constexpr float FieldToolRowHeight = 24.f;
+constexpr float CityFieldToolsScale = 1.3f;
 
 const wchar_t *CompassHeading(float facing)
 {
@@ -66,7 +67,9 @@ InventoryUi::Rect PrototypeWorld::FieldToolsHudRect() const
     const bool watch = m_inventory.FieldToolActive(TownGoods::Id::PocketWatch);
     const bool compass = m_inventory.FieldToolActive(TownGoods::Id::Compass);
     if (!watch && !compass) return {button.x, button.y, 0, 0};
-    const float u = (std::min)(button.h / ClockButtonHeight, m_renderer.Width() / 680.f);
+    const float hudScale = button.h / ClockButtonHeight;
+    const float toolScale = m_crystalCave ? hudScale : hudScale * CityFieldToolsScale;
+    const float u = (std::min)(toolScale, m_renderer.Width() / 680.f);
     return {button.x - (FieldToolsWidth + 10.f) * u, button.y - 5.f * u, FieldToolsWidth * u,
         FieldToolRowHeight * u * ((watch && compass) ? 2.f : 1.f)};
 }
@@ -77,7 +80,8 @@ void PrototypeWorld::DrawFieldToolsHud()
     const auto rect = FieldToolsHudRect();
     if (rect.w <= 0) return;
     const float u = rect.w / FieldToolsWidth;
-    m_renderer.Rect(rect.x, rect.y, rect.w, rect.h, {.06f, .09f, .12f, .96f});
+    if (m_crystalCave)
+        m_renderer.Rect(rect.x, rect.y, rect.w, rect.h, {.06f, .09f, .12f, .96f});
     float y = rect.y;
     const auto row = [&](TownGoods::Id id, const std::wstring &label) {
         UiAssets::Draw(m_renderer, UiAssets::GoodIcon(id), rect.x + 6*u, y + 3*u, 18*u, 18*u, u);
