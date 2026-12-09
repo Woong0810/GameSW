@@ -1,8 +1,8 @@
 {
-  "date": "2026-10-27",
+  "date": "2026-12-09",
   "purpose": "Continuously updated source asset catalog; not an automatically consumed runtime database.",
   "design_priority": "Original work and story background; existing icon matching is not a requirement.",
-  "selected_asset_count": 74,
+  "selected_asset_count": 75,
   "excluded_draft_count": 0,
   "packs": [
     {
@@ -23,6 +23,14 @@
       "new_images": 17,
       "reused_images": 15,
       "layout_source_hashes": "ui_skin/v002/layout_source_hashes.json"
+    },
+    {
+      "id": "exploration_guide",
+      "version": "v001",
+      "root": "exploration_guide/v001",
+      "readme": "exploration_guide/v001/README.md",
+      "manifest": "exploration_guide/v001/manifest.json",
+      "selected_count": 1
     }
   ],
   "update_rule": "Update this catalog, root README, affected pack README, manifest and validation when adding or revising assets. Integration tasks compare selected file paths/hashes against last integrated assets. Exclude drafts and unimplemented reserved goods. Before generating or integrating layout-specific artwork, compare current UI documentation/layout code to the selected version's source hashes; update assets and metadata when functionality changes.",

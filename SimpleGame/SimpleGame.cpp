@@ -21,6 +21,7 @@ but WITHOUT ANY WARRANTY.
 #include <utility>
 #include "Dependencies/glew.h"
 #include "ApplicationInput.h"
+#include "ExplorationGuide.h"
 #include "PrototypeRenderer.h"
 #include "PrototypeWorld.h"
 #include "TitleScreen.h"
@@ -33,6 +34,7 @@ std::unique_ptr<CitySave::Slot> citySave;
 std::optional<CitySave::State> checkpoint;
 std::shared_ptr<MonitorExport> playMonitor;
 TitleScreen titleScreen;
+ExplorationGuide explorationGuide;
 bool runInvalidationFailed = false, nightCompanionTests = false;
 GLFWwindow *window = nullptr;
 std::array<bool, GLFW_KEY_LAST + 1> keys = {};
@@ -48,17 +50,26 @@ size_t sampleDrawCalls = 0, minDrawCalls = 0, maxDrawCalls = 0;
 
 void Tick(float dt);
 
+void OpenGuide(bool newGame)
+{
+    keys.fill(false);
+    world->PointerOutside();
+    explorationGuide.Open(newGame);
+}
+
 void UpdatePointer(double x, double y)
 {
     if (!focused || !cursorInside || framebufferWidth<=0 || framebufferHeight<=0)
     {
-        if (world) world->PointerOutside();
+        if (explorationGuide.IsOpen()) explorationGuide.PointerOutside();
+        else if (world) world->PointerOutside();
         else titleScreen.PointerOutside();
         return;
     }
     const int px = ApplicationInput::PixelCoordinate(x,framebufferWidth,windowWidth);
     const int py = ApplicationInput::PixelCoordinate(y,framebufferHeight,windowHeight);
-    if (world) world->Pointer(px,py);
+    if (explorationGuide.IsOpen()) explorationGuide.Pointer(px,py);
+    else if (world) world->Pointer(px,py);
     else titleScreen.Pointer(px,py);
 }
 
@@ -85,8 +96,8 @@ void StartPlay(const CitySave::State *saved)
     if (!playMonitor) playMonitor = std::make_shared<MonitorExport>();
     world = std::make_unique<PrototypeWorld>(*renderer, playMonitor, saved);
     world->EnableNightCompanionTests(nightCompanionTests);
+    OpenGuide(saved == nullptr);
     checkpoint.reset();
-    keys.fill(false);
     lastTick = std::chrono::steady_clock::now();
 }
 
@@ -153,7 +164,11 @@ void Display()
     lastTick = start;
     Tick((std::min)(.05f, static_cast<float>(interval)));
     const auto updated = Clock::now();
-    if (world) world->Render();
+    if (world)
+    {
+        world->Render();
+        if (explorationGuide.IsOpen()) explorationGuide.Draw(*renderer);
+    }
     else titleScreen.Draw(*renderer);
     const auto rendered = Clock::now();
     const auto swapping = Clock::now();
@@ -207,7 +222,7 @@ void Display()
 
 void Tick(float dt)
 {
-    if (!world)
+    if (!world || explorationGuide.IsOpen())
         return;
 
     if (!focused)
@@ -258,7 +273,8 @@ void Focus(GLFWwindow *, int value)
 {
     focused=value==GLFW_TRUE;
     keys.fill(false); scrollRemainder=0;
-    if (world) world->PointerOutside();
+    if (explorationGuide.IsOpen()) explorationGuide.PointerOutside();
+    else if (world) world->PointerOutside();
     else titleScreen.PointerOutside();
     lastTick=std::chrono::steady_clock::now();
     sampleSeconds=updateMs=renderMs=swapMs=maxFrameMs=sampleNpcMs=maxNpcMs=eventMs=0;
@@ -325,6 +341,17 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
         ApplyTitleAction(titleScreen.Key(key));
         return;
     }
+    if (explorationGuide.IsOpen())
+    {
+        explorationGuide.Key(key);
+        if (!explorationGuide.IsOpen()) keys.fill(false);
+        return;
+    }
+    if (key == GLFW_KEY_P)
+    {
+        if (!world->InSceneTransition()) OpenGuide(false);
+        return;
+    }
     if (key == GLFW_KEY_F12 && (modifiers & GLFW_MOD_SHIFT) && !world->InSceneTransition())
         world->ToggleDebugInvulnerability();
     else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);
@@ -332,7 +359,7 @@ void KeyCallback(GLFWwindow *, int key, int, int action, int modifiers)
 
 void Wheel(GLFWwindow *, double, double offset)
 {
-    if (!world || !focused || world->InSceneTransition()) return;
+    if (!world || !focused || explorationGuide.IsOpen() || world->InSceneTransition()) return;
     double x=0,y=0; glfwGetCursorPos(window,&x,&y); UpdatePointer(x,y);
     const int steps=ApplicationInput::ScrollSteps(scrollRemainder,offset);
     const int direction=steps>0 ? 1 : -1;
@@ -350,6 +377,13 @@ void Mouse(GLFWwindow *, int button, int action, int modifiers)
     {
         if (button == GLFW_MOUSE_BUTTON_LEFT)
             ApplyTitleAction(titleScreen.Click(action == GLFW_PRESS,framebufferWidth,framebufferHeight));
+        return;
+    }
+    if (explorationGuide.IsOpen())
+    {
+        if (button == GLFW_MOUSE_BUTTON_LEFT)
+            explorationGuide.Click(action == GLFW_PRESS,framebufferWidth,framebufferHeight);
+        if (!explorationGuide.IsOpen()) keys.fill(false);
         return;
     }
     if (button == GLFW_MOUSE_BUTTON_LEFT)
@@ -377,7 +411,8 @@ void Entry(GLFWwindow *, int value)
     cursorInside=value==GLFW_TRUE;
     if (!cursorInside)
     {
-        if (world) world->PointerOutside();
+        if (explorationGuide.IsOpen()) explorationGuide.PointerOutside();
+        else if (world) world->PointerOutside();
         else titleScreen.PointerOutside();
     }
 }
@@ -486,7 +521,7 @@ int main(int argc, char **argv)
         << "LEFT CLICK main-hand attack (right hand) | RIGHT CLICK offhand attack (left hand)\n"
         << "F talk/next/close | speed 0.5x to 8x, step 0.5x\n"
         << "Carriages: F open | 1-4 destination | F travel (500 stones) | Backspace cancel\n"
-        << "TAB inventory | M city or labyrinth map | click item icons, hover for details | F exchange clerk\n"
+        << "TAB inventory | M city or labyrinth map | P exploration guide | F exchange clerk\n"
         << "Labyrinth: T inspect/absorb essence | 1-3 essence skills | Ctrl+4 fourth essence skill\n"
         << "Shift+Delete remove an absorbed essence (debug)\n"
         << "Shift+F12 toggle player invulnerability (debug)\n"

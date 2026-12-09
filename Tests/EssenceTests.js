@@ -17,7 +17,14 @@ for (const [name, stats] of Object.entries(expected)) {
         ([, stat, amount]) => [stat, Number(amount)]);
     assert.deepEqual(Object.fromEntries(modifiers), stats);
 }
-assert.equal(value('TestDropPercent'), 100);
+for (const [name, percent] of [['RankNineDropPercent', 1], ['RankEightDropPercent', 2], ['SpecialDropPercent', 3]])
+    assert.equal(value(name), percent);
+const dropRule = rules.match(/unsigned DropPercent\(Kind kind\)\s*\{([^}]+)\}/)[1]
+    .replace('const auto &definition = For(kind);', 'const definition = kind;').replace('Family::Field', '"Field"');
+const dropPercent = Function('kind', 'RankNineDropPercent', 'RankEightDropPercent', 'SpecialDropPercent', dropRule);
+for (const [grade, family, expectedPercent] of [[9,'Field',1], [8,'Field',2], [9,'Ranged',3],
+    [9,'Armed',3], [9,'Large',3], [9,'Mutation',3], [8,'Armed',3]])
+    assert.equal(dropPercent({grade, family}, 1, 2, 3), expectedPercent);
 assert.equal(value('GroundLifetimeSeconds'), 60);
 assert.equal(value('RemovalPrice') * (Object.keys(expected).length - 1), 9000);
 
@@ -27,6 +34,7 @@ const cave = read('PrototypeCrystalCave.cpp');
 const world = read('PrototypeWorld.cpp');
 const population = read('PrototypeCavePopulation.cpp');
 const economy = read('PrototypeEconomy.cpp');
+assert.match(essence,/void PrototypeWorld::DropCaveEssence[\s\S]*?Essence::MonsterKind\(monster.spawn.monster, monster.visual\);\s*if \(Essence::RollPercent\([^\n]*\) >= Essence::DropPercent\(kind\)\)\s*return;\s*m_groundEssences.push_back/);
 const activation = essence.slice(essence.indexOf('void PrototypeWorld::UseEssenceSkill'),
     essence.indexOf('void PrototypeWorld::AdvanceEssence'));
 assert.match(read('PlayerStats.h'), /Stat::Soul, Group::Ability, L"영혼력", 1.f, 10.f/);

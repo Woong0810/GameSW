@@ -130,12 +130,14 @@
     <ClCompile Include="PlayerInventory.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="CitySave.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="TitleScreen.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ExplorationGuide.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="SystemMessageLog.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeEconomy.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PrototypeInventoryHud.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClInclude Include="PlayerInventory.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CitySave.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="TitleScreen.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="ExplorationGuide.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerStats.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="PlayerProgression.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="CombatStats.h"><Filter>헤더 파일</Filter></ClInclude>

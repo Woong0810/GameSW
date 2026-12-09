@@ -119,9 +119,9 @@ void PrototypeWorld::DropCaveEssence(const CaveMonster &monster)
 {
     const uint64_t life = (static_cast<uint64_t>(monster.spawn.id) << 32) | monster.generation;
     const auto expedition = static_cast<uint64_t>(m_caveStartedAt);
-    if (Essence::RollPercent(life ^ (expedition * 0x9e3779b97f4a7c15ULL)) >= Essence::TestDropPercent)
-        return;
     const auto kind = Essence::MonsterKind(monster.spawn.monster, monster.visual);
+    if (Essence::RollPercent(life ^ (expedition * 0x9e3779b97f4a7c15ULL)) >= Essence::DropPercent(kind))
+        return;
     m_groundEssences.push_back({monster.position, kind, ++m_groundEssenceId,
         m_essenceTime + Essence::GroundLifetimeSeconds});
 }

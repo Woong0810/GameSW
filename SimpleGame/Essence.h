@@ -20,7 +20,7 @@ enum class Kind
 enum class Family { Field, Armed, Ranged, Large, Mutation };
 using Stat = PlayerStatus::Stat;
 
-inline constexpr unsigned TestDropPercent = 100;
+inline constexpr unsigned RankNineDropPercent = 1, RankEightDropPercent = 2, SpecialDropPercent = 3;
 inline constexpr float SandGustRange = 6.f, SandGustPush = 2.f;
 inline constexpr int RemovalPrice = 3000;
 inline constexpr float GroundLifetimeSeconds = 60.f;
@@ -199,6 +199,14 @@ inline constexpr int SoulCost(Kind kind)
     if (kind == Kind::Deathfiend || kind == Kind::Megalith)
         return 4;
     return For(kind).grade == 8 ? 3 : 2;
+}
+
+inline constexpr unsigned DropPercent(Kind kind)
+{
+    const auto &definition = For(kind);
+    if (definition.family != Family::Field)
+        return SpecialDropPercent;
+    return definition.grade == 8 ? RankEightDropPercent : RankNineDropPercent;
 }
 
 inline constexpr Kind MonsterKind(CrystalCaveLayout::Monster base, LabyrinthModels::Monster visual)

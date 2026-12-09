@@ -6,14 +6,15 @@
 
 ## 현재 적용 기준
 
-2026-10-27 기준 선정본은 아래 두 팩을 합쳐 74장이다. 두 팩은 함께 사용하는 별도 종류이며 서로 대체하는 버전이 아니다. 자산이 준비되었다는 의미로, 게임에 실제 적용되었다는 의미는 아니다.
+선정본은 아래 세 팩을 합쳐 75장이다. 각 팩은 용도에 따라 함께 사용한다.
 
 | 자산 종류 | 현재 기준 | 대응표 | 선정본 |
 | --- | --- | --- | ---: |
 | 아이템·상점·상태 아이콘 | [v001](v001/README.md) | [manifest](v001/manifest.json) | 42장 |
 | 정보창·아이콘 상점·HUD UI 스킨 | [ui_skin/v002](ui_skin/v002/README.md) | [manifest](ui_skin/v002/manifest.json) | 32장 |
+| 탐험 안내 종이 배경 | [exploration_guide/v001](exploration_guide/v001/README.md) | [manifest](exploration_guide/v001/manifest.json) | 1장 |
 
-[catalog.json](catalog.json)에 두 팩의 기준 경로를 기록한다. UI 스킨의 자원 바는 사용자의 낡고 바랜 질감 요청을 반영한 `*_worn.png`가 적용 대상이다. 시각 기준은 원작과 스토리 배경을 우선한다. 사용자가 폐기를 요청한 이전 배치용 UI 11장과 시안 5장은 삭제했다. 삭제 내역은 [cleanup_record.json](ui_skin/cleanup_record.json)에 기록한다.
+[catalog.json](catalog.json)에 각 팩의 기준 경로를 기록한다. UI 스킨의 자원 바는 사용자의 낡고 바랜 질감 요청을 반영한 `*_worn.png`가 적용 대상이다. 시각 기준은 원작과 스토리 배경을 우선한다. 사용자가 폐기를 요청한 이전 배치용 UI 11장과 시안 5장은 삭제했다. 삭제 내역은 [cleanup_record.json](ui_skin/cleanup_record.json)에 기록한다.
 
 UI v002는 현재의 628×550 2열 정보창과 오른쪽 516×550 아이콘 상점/수리/환전창에 대응한다. 새 이미지 17장과 v001의 변경 없는 공용 이미지 15장을 사용한다. `ui_skin/v001/`에는 현재 사용하는 공용 이미지 15장만 남아 있다. UI 전체 적용 목록은 v002 manifest의 `file`을 따른다. `../v001/` 참조가 있으므로 공용 원본은 보존한다.
 

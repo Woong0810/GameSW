@@ -196,6 +196,7 @@
     <ClInclude Include="PlayerInventory.h" />
     <ClInclude Include="CitySave.h" />
     <ClInclude Include="TitleScreen.h" />
+    <ClInclude Include="ExplorationGuide.h" />
     <ClInclude Include="PlayerStats.h" />
     <ClInclude Include="PlayerProgression.h" />
     <ClInclude Include="CombatStats.h" />
@@ -249,6 +250,7 @@
     <ClCompile Include="PlayerInventory.cpp" />
     <ClCompile Include="CitySave.cpp" />
     <ClCompile Include="TitleScreen.cpp" />
+    <ClCompile Include="ExplorationGuide.cpp" />
     <ClCompile Include="SystemMessageLog.cpp" />
     <ClCompile Include="PrototypeEconomy.cpp" />
     <ClCompile Include="PrototypeInventoryHud.cpp" />
@@ -348,6 +350,7 @@
       <PrototypeUi Include="$(ProjectDir)Assets\UI\barbarian_portrait.png" />
       <PrototypeUiRuntime Include="$(ProjectDir)Assets\UI\runtime\*.png;$(ProjectDir)Assets\UI\runtime\manifest.json" />
       <PrototypeTitleUi Include="$(ProjectDir)..\Assets\UI\item_icons\title_screen\v001\**\*.png" />
+      <PrototypeGuideUi Include="$(ProjectDir)..\Assets\UI\item_icons\exploration_guide\v001\guide_parchment.png" />
       <PrototypeMonitorServer Include="$(ProjectDir)..\Tools\NpcMonitor\server.py" />
       <PrototypeMonitorWeb Include="$(ProjectDir)..\Tools\NpcMonitor\dist\index.html;$(ProjectDir)..\Tools\NpcMonitor\dist\app.js;$(ProjectDir)..\Tools\NpcMonitor\dist\style.css" />
     </ItemGroup>
@@ -363,6 +366,8 @@
     <Copy SourceFiles="@(PrototypeTitleUi)"
           DestinationFiles="@(PrototypeTitleUi -> '$(OutDir)Assets\UI\title_screen\v001\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
+    <MakeDir Directories="$(OutDir)Assets\UI\exploration_guide\v001" />
+    <Copy SourceFiles="@(PrototypeGuideUi)" DestinationFolder="$(OutDir)Assets\UI\exploration_guide\v001" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Characters" />
     <Copy SourceFiles="@(PrototypePlayer)" DestinationFolder="$(OutDir)Assets\Characters" SkipUnchangedFiles="true" />
     <MakeDir Directories="$(OutDir)Assets\Equipment" />

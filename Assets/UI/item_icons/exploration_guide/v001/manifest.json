@@ -1,0 +1,13 @@
+{
+  "version": "v001",
+  "assets": [
+    {
+      "id": "guide_parchment",
+      "file": "guide_parchment.png",
+      "runtime_path": "Assets/UI/exploration_guide/v001/guide_parchment.png",
+      "width": 1448,
+      "height": 1086,
+      "sha256": "dc6471fc26adefaf2a38f83b20b8ec0502e37291eaa052eafe201ad67d8cd400"
+    }
+  ]
+}

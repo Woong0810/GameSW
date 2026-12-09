@@ -57,12 +57,17 @@ assert.equal(scroll(remainder,NaN),0);
 let keyBody=body(app,'void KeyCallback(').replace(/keys\[/g,'state.keys[').replace(/!focused/g,'!state.focused')
  .replace('if (!world)', 'if (state.onTitle)')
  .replace('ApplyTitleAction(titleScreen.Key(key));', 'state.titleKeys.push(key);')
- .replace('!world->InSceneTransition()', '!state.transitioning')
+ .replaceAll('!world->InSceneTransition()', '!state.transitioning')
+ .replaceAll('explorationGuide.IsOpen()', 'state.guideOpen')
+ .replace('explorationGuide.Key(key);', 'state.guideKeys.push(key); if (key === GLFW_KEY_P) state.guideOpen = false;')
+ .replace('OpenGuide(false);', 'state.guideOpen = true;')
+ .replace('keys.fill(false);', 'state.keys.fill(false);')
  .replace('world->ToggleDebugInvulnerability();','++state.invulnerabilityToggles;')
  .replace('else if (const auto command=ApplicationInput::Command(key,modifiers)) KeyDown(command,modifiers);',
  'else { const c=commandOf(key,modifiers);if(c)state.commands.push([c,modifiers]); }');
 const callback=Function(...names,'commandOf','state','key','action','modifiers',keyBody);
-const state={keys:[],focused:true,commands:[],invulnerabilityToggles:0,onTitle:false,transitioning:false,titleKeys:[]};
+const state={keys:[],focused:true,commands:[],invulnerabilityToggles:0,onTitle:false,transitioning:false,titleKeys:[],
+ guideOpen:false,guideKeys:[]};
 const send=(key,action,mods=0)=>callback(...values,command,state,key,action,mods);
 send(tokens.GLFW_KEY_W,tokens.GLFW_PRESS);send(tokens.GLFW_KEY_W,tokens.GLFW_REPEAT);
 assert.equal(state.commands.length,1);assert.equal(state.keys[tokens.GLFW_KEY_W],true);
@@ -99,6 +104,32 @@ send(tokens.GLFW_KEY_ENTER,tokens.GLFW_REPEAT);
 send(tokens.GLFW_KEY_F11,tokens.GLFW_RELEASE);send(tokens.GLFW_KEY_F11,tokens.GLFW_PRESS);
 assert.deepEqual(state.titleKeys,[tokens.GLFW_KEY_ENTER,tokens.GLFW_KEY_F11]);
 assert.equal(state.invulnerabilityToggles,1,'title input stays outside gameplay shortcuts');
+state.onTitle=false;
+send(tokens.GLFW_KEY_P,tokens.GLFW_PRESS);
+send(tokens.GLFW_KEY_P,tokens.GLFW_REPEAT);
+assert.equal(state.guideOpen,true);
+send(tokens.GLFW_KEY_RIGHT,tokens.GLFW_PRESS);
+send(tokens.GLFW_KEY_F12,tokens.GLFW_PRESS,tokens.GLFW_MOD_SHIFT);
+assert.deepEqual(state.guideKeys,[tokens.GLFW_KEY_RIGHT,tokens.GLFW_KEY_F12]);
+assert.equal(state.invulnerabilityToggles,1,'the guide consumes gameplay shortcuts');
+send(tokens.GLFW_KEY_P,tokens.GLFW_RELEASE);
+send(tokens.GLFW_KEY_P,tokens.GLFW_PRESS);
+assert.equal(state.guideOpen,false);
+assert.match(body(app,'void StartPlay('),/OpenGuide\(saved == nullptr\)/);
+assert.match(body(app.slice(app.indexOf('void Display()')),'void Tick(float dt)'), /explorationGuide.IsOpen\(\)/);
+const guide=read('SimpleGame/ExplorationGuide.cpp');
+assert.match(body(guide,'void ExplorationGuide::Key('),/GLFW_KEY_LEFT: Activate\(Button::Previous\)[\s\S]*?GLFW_KEY_RIGHT: Activate\(Button::Next\)/);
+assert.match(guide,/P 키로 이 안내를 언제든지 다시 열 수/);
+const guideCode = source => source.replace(/Button::(\w+)/g,'"$1"').replace(/\bm_(page|open)\b/g,'state.$1')
+    .replace(/static_cast<int>\(Pages.size\(\)\)/g,guide.match(/std::array<PageTitle,(\d+)> Pages/)[1]);
+const enabled = Function('state','button',guideCode(body(guide,'bool ExplorationGuide::Enabled(')));
+const activate = Function('state','Enabled','PointerOutside','button',guideCode(body(guide,'void ExplorationGuide::Activate(')));
+const guideState = {page:0,open:true};
+const turnPage = button => activate(guideState,action=>enabled(guideState,action),()=>{},button);
+turnPage('Previous'); assert.equal(guideState.page,0);
+turnPage('Next'); turnPage('Next'); turnPage('Next'); assert.equal(guideState.page,2);
+turnPage('Previous'); assert.equal(guideState.page,1);
+turnPage('Close'); assert.equal(guideState.open,false);
 const gameplayKeys=body(app,'void KeyDown(');
 assert.match(gameplayKeys,
  /SleepKey\(lower\)[\s\S]*?lower == ApplicationInput::DebugRemoveEssenceCommand\)\s*\{\s*world->DebugRemoveEssence\(\);\s*return;\s*\}[\s\S]*?EconomyKey/);
@@ -130,6 +161,7 @@ const focus=body(app,'void Focus(');
 assert.ok(focus.includes('keys.fill(false)')&&focus.includes('world->PointerOutside()')&&focus.includes('lastTick='));
 const mouse=body(app,'void Mouse(');
 assert.ok(mouse.indexOf('UpdatePointer(x,y)')<mouse.indexOf('world->EconomyClick(px, py)'));
+assert.match(mouse,/if \(explorationGuide.IsOpen\(\)\)\s*\{[^}]*explorationGuide.Click[^}]*return;\s*\}[\s\S]*?world->StartPlayerAttack/);
 assert.ok(mouse.includes('GLFW_MOD_CONTROL')&&mouse.includes('action != GLFW_PRESS'));
 const loop=body(app,'while (!glfwWindowShouldClose(window))');
 assert.doesNotMatch(app, /glfwSetWindowShouldClose\(/, 'keyboard input cannot request application exit');
