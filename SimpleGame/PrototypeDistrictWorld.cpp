@@ -110,10 +110,10 @@ void PrototypeWorld::SelectDistrictWorld(int district)
 
 void PrototypeWorld::ConnectDistrictRoads()
 {
-    constexpr float Pi = 3.14159265359f;
     const float innerRadius = 720.f * std::sqrt(.70f);
     constexpr float middleRadius = 1400.f, outerRadius = CityDistricts::WorldRadius;
     const auto point = [](float radius, float degrees) -> V {
+        constexpr float Pi = 3.14159265359f;
         const float angle = degrees*Pi/180.f;
         return {radius*std::cos(angle),0,radius*std::sin(angle)};
     };
@@ -973,7 +973,7 @@ void PrototypeWorld::ReclaimDistrictChunks()
     m_capturedFades = m_fadeBuildings.size();
     m_capturedLights = m_marketLamps.size();
     m_capturedLabels = m_landmarks.size();
-    m_houses = static_cast<size_t>(std::count_if(m_buildingInstances.begin(),m_buildingInstances.end(),[](const auto &i) {
+    m_houses = static_cast<int>(std::count_if(m_buildingInstances.begin(),m_buildingInstances.end(),[](const auto &i) {
         return i.placement.model.prop == InteriorProp::None && i.placement.remainingAsset == RemainingModels::Asset::None;
     }));
 }

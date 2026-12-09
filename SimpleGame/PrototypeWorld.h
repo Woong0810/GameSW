@@ -1099,7 +1099,7 @@ private:
 
     struct TransportStop
     {
-        size_t lot;
+        size_t lot = 0;
         ActorId actor = 0;
         V center{}, boarding{};
     };
