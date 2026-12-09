@@ -52,7 +52,7 @@ void PrototypeWorld::BeginPlayerSleep()
     CancelPlayerAttack();
     m_moving = false;
     m_playerWalkBlend = m_playerRunBlend = 0;
-    m_systemMessages.Push(L"[수면] 2시간 후 자동 기상 · 직접 기상 불가 · 추가 습격 80% · 방패 방어 불가.", SystemMessageKind::Status);
+    m_systemMessages.Push(L"[수면] 몬스터 피격 또는 2시간 후 기상 · 직접 기상 불가 · 추가 습격 80% · 방패 방어 불가.", SystemMessageKind::Status);
 }
 
 void PrototypeWorld::WakePlayer(const wchar_t *reason, bool resumeRest)
@@ -218,7 +218,6 @@ void PrototypeWorld::UpdatePlayerAilments(float dt)
 void PrototypeWorld::StartPlayerHitResponse(const CaveMonster &monster, int damage)
 {
     if (m_dialogueNpc) CloseNpcDialogue();
-    // A surviving sleeper waits for the watchman's alarm or the two-hour deadline.
     if (m_cavePlayerHp<=0) WakePlayer(L"습격으로 사망했습니다.", true);
     if (m_cavePlayerBreakOnDamage)
     {
@@ -365,7 +364,10 @@ void PrototypeWorld::DrawPlayerHitHud()
             UiAssets::Draw(m_renderer,UiAssets::Asset::ui_notification_banner,24,CaveHud::SleepY+offset,(std::min)(520.f,w-48.f),86);
             m_renderer.Text(36,CaveHud::SleepY+offset+8,L"수면 중 · " + std::to_wstring(minutes/60) + L"시간 " +
                 std::to_wstring(minutes%60) + L"분 · 시간 10배",{.82f,.9f,1,1},14,(std::min)(490.f,w-72.f));
-            m_renderer.Text(36,CaveHud::SleepY+offset+34,L"직접 기상 불가 · 동료 경보 또는 2시간 후 자동 기상",{.82f,.9f,1,1},12,(std::min)(490.f,w-72.f));
+            m_renderer.Text(36,CaveHud::SleepY+offset+34,
+                m_night.rest ? L"직접 기상 불가 · 동료 경보 또는 2시간 후 기상"
+                             : L"직접 기상 불가 · 몬스터 피격 또는 2시간 후 기상",
+                {.82f,.9f,1,1},12,(std::min)(490.f,w-72.f));
             m_renderer.Text(36,CaveHud::SleepY+offset+58,L"NPC 수면 기습 적중 시 즉사 · 포만감·출혈 계속 진행",
                 {1,.72f,.5f,1},12,(std::min)(490.f,w-72.f));
         }

@@ -133,6 +133,10 @@ for(const check of ['m_sleepAmbush.Ready(slept)','m_sleepAmbush.Retry(slept)','P
 assert.ok(!spawn.includes('m_caveLoot['),'actor reuse never changes independent ground rewards');
 assert.ok(!/ReceiveMonsterAttack|FindRoute|m_caveMonsters\.erase|m_caveLoot\.clear/.test(spawn));
 assert.ok(body(hit,'void PrototypeWorld::WakePlayer(').includes('m_sleepAmbush.Cancel()'));
+const monsterStrike = body(read('SimpleGame/PrototypeShield.cpp'),'void PrototypeWorld::ReceiveMonsterAttack(');
+const dealtDamage = body(monsterStrike,'if (damage > 0)');
+assert.match(dealtDamage,/m_cavePlayerHp -= damage;[\s\S]*?if \(m_cavePlayerHp > 0 && !m_night.rest && m_inventory.Stamina\(\).Sleeping\(\)\)\s*WakePlayer\(/);
+assert.ok(!body(hit,'void PrototypeWorld::UpdatePlayerAilments(').includes('몬스터의 공격을 받고'));
 assert.ok(world.includes('m_gameMinutes + NightMinutes(dt)'));
 assert.ok(read('SimpleGame/PrototypeNightCompanion.cpp').includes('sleeping ? PlayerSleep::Remaining(m_inventory.Stamina().SleptMinutes()) : 1.e30'));
 assert.ok(!body(hit,'bool PrototypeWorld::SleepKey(').includes('WakePlayer('));

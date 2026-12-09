@@ -1050,7 +1050,6 @@ private:
     void UpdateNpcInteraction();
     void DrawInteractionHud();
     ActorId m_nearbyNpc = 0, m_dialogueNpc = 0;
-    int m_dialoguePage = 0;
     std::wstring m_dialogueRole, m_dialogueText;
     enum class TownService { None, Shop, Repair, Lodging, Meals, EssenceRemoval };
     TownService m_townService = TownService::None;

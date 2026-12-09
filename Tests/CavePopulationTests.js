@@ -111,12 +111,14 @@ for(const check of ['CanTalkTo(explorer->profile)','m_dialogueNpc=target','CaveG
  assert.ok(waitingBranch.includes(check),check);
 assert.ok(!/position\s*=|party\s*=|m_inventory\.|m_townService\s*=/.test(waitingBranch),'conversation does not join/move/trade');
 assert.ok(body(dialogue,'void PrototypeWorld::UpdateNpcInteraction(').includes('explorer.profile'));
-const cityGreeting=dialogue.slice(dialogue.indexOf('const wchar_t *StreetDisposition('),dialogue.indexOf('std::wstring Information('));
+const cityGreeting=dialogue.slice(dialogue.indexOf('const wchar_t *StreetDisposition('),dialogue.indexOf('const wchar_t *CaveGreeting('));
 assert.ok(cityGreeting.includes('L"네, 무슨 일이세요?"'));
 assert.ok(cityGreeting.includes('case NpcPersonality::Suspicious:') && cityGreeting.includes('case NpcOccupation::Blacksmith:'));
 assert.doesNotMatch(cityGreeting,/잠깐 앉아|쉬고 있었|일하던 참/);
 assert.ok(dialogue.includes('(npc.identity + npc.greetings) % lines.size()'));
 assert.ok(interaction.includes('++found->greetings') && waitingBranch.includes('++explorer->profile.greetings'));
+assert.match(interaction,/found->moving = false;\s*m_moving = false;\s*\}\s*else\s*CloseNpcDialogue\(\);\s*$/);
+assert.doesNotMatch(dialogue,/m_dialoguePage|인물 정보|std::wstring Information\(/);
 assert.match(waitingBranch, /relation\.metPlayer\s*\? CaveAcquaintance[\s\S]*?CaveGreeting[\s\S]*?relation\.metPlayer = true/);
 assert.match(interaction, /m_caveExplorerMemory\.find\(found->identity\)[\s\S]*?relation\.metPlayer \|\| hostile\)\s*\? CaveAcquaintance/);
 assert.match(interaction, /if \(hostile\) m_dialogueRole \+= L" · 관계: 적대"/);

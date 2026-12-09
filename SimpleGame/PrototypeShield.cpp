@@ -56,6 +56,8 @@ void PrototypeWorld::ReceiveMonsterAttack(CaveMonster &monster, bool parryable, 
         m_playerKnockbackScale = knockback;
         if (inflictsAilments) ApplyPlayerAilments(monster);
         m_systemMessages.Push(L"피격: " + std::to_wstring(damage) + L" 피해.", SystemMessageKind::Loss);
+        if (m_cavePlayerHp > 0 && !m_night.rest && m_inventory.Stamina().Sleeping())
+            WakePlayer(L"몬스터의 공격을 받고 잠에서 깼습니다.");
     }
     else
         m_caveInvulnerability = PlayerHitReaction::Invulnerability;

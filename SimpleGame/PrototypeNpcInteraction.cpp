@@ -126,30 +126,6 @@ const wchar_t *Greeting(const NpcState &npc)
     return StreetDisposition(npc);
 }
 
-std::wstring Information(const NpcState &npc)
-{
-    const std::wstring disposition = std::wstring(L"\n성격: ") + NpcPersonalityName(npc.personality) +
-        L" · 관심사: " + NpcInterestName(npc.interest);
-    if (NpcOccupationIsStationary(npc.occupation))
-        return std::wstring(NpcOccupationDetails(npc.occupation).information) + disposition +
-               L"\n고정 시설 NPC · 출퇴근·휴식 이동 없음";
-    if (npc.autonomous)
-        return std::wstring(NpcOccupationDetails(npc.occupation).information) + disposition +
-               L"\n종족·직업에 맞춰 거리 이동·시설 방문·짧은 잡담을 합니다.";
-    std::wostringstream text;
-    const auto time = [&](int minutes) {
-        text << std::setfill(L'0') << std::setw(2) << minutes / 60 << L":" << std::setw(2) << minutes % 60;
-    };
-    text << NpcOccupationDetails(npc.occupation).information
-         << (npc.occupation == NpcOccupation::None ? L"\n외출 출발 " : L"\n출근 ");
-    time(npc.schedule.leaveHome);
-    text << L" · 휴식 출발 ";
-    time(npc.schedule.leaveWork);
-    text << L" · 귀가 출발 ";
-    time(npc.schedule.returnHome);
-    return text.str();
-}
-
 const wchar_t *CaveGreeting(const NpcState &npc)
 {
     switch (npc.personality)
@@ -384,7 +360,6 @@ void PrototypeWorld::InteractNpc()
         if (!m_dialogueNpc)
         {
             m_dialogueNpc=target;
-            m_dialoguePage=0;
             m_nightDialogueStep=NightDialogueStep::Choices;
             m_dialogueRole=Profile(explorer->profile);
             m_dialogueRole+=std::wstring(L" · 관계: ")+(explorer->relation.affection<-20 ? L"경계" :
@@ -466,7 +441,6 @@ void PrototypeWorld::InteractNpc()
             NpcSimulation::EndChat(*found);
         }
         m_dialogueNpc = target;
-        m_dialoguePage = 0;
         m_dialogueRole = Profile(*found);
         if (hostile) m_dialogueRole += L" · 관계: 적대";
         if (m_districtWorld && found->occupation == NpcOccupation::GuildClerk)
@@ -502,8 +476,6 @@ void PrototypeWorld::InteractNpc()
         found->moving = false;
         m_moving = false;
     }
-    else if (++m_dialoguePage == 1)
-        m_dialogueText = Information(*found);
     else
         CloseNpcDialogue();
 }
@@ -515,7 +487,6 @@ void PrototypeWorld::CloseNpcDialogue()
     m_guildRankDialogue = false;
     m_guildInvestigationDialogue = false;
     m_nightDialogueStep=NightDialogueStep::Choices;
-    m_dialoguePage = 0;
     m_dialogueRole.clear();
     m_dialogueText.clear();
     m_townService = TownService::None;
@@ -631,8 +602,7 @@ void PrototypeWorld::DrawInteractionHud()
         const float y = h-(InteractionHud::DialogueBottom+InteractionHud::DialogueHeight)*u;
         if (!UiAssets::Draw(m_renderer,UiAssets::Asset::ui_dialogue_panel,x,y,w-2*x,InteractionHud::DialogueHeight*u,u))
             m_renderer.Rect(x,y,w-2*x,InteractionHud::DialogueHeight*u,{.035f,.045f,.06f,.97f});
-        const std::wstring role = !m_crystalCave && m_dialoguePage ? L"인물 정보 · " + m_dialogueRole : m_dialogueRole;
-        m_renderer.Text(inset,y+35*u,role,{1,.8f,.45f,1},17*u,w-2*inset);
+        m_renderer.Text(inset,y+35*u,m_dialogueRole,{1,.8f,.45f,1},17*u,w-2*inset);
         m_renderer.Text(inset,y+60*u,m_guildRankDialogue ? L"탐험가 등급 심사" : m_dialogueText,
                         {.95f,.93f,.86f,1},16*u,w-2*inset);
         if (m_crystalCave) DrawNightDialogue(u,y);
@@ -647,7 +617,7 @@ void PrototypeWorld::DrawInteractionHud()
             if (m_guildCase+1 < cases.size()) controls += L"2 다음 사건 · ";
             m_renderer.Text(inset,y+125*u,controls+L"Esc 닫기",{.7f,.8f,.8f,1},13*u,w-2*inset);
         }
-        else m_renderer.Text(inset,y+125*u,m_dialoguePage ? L"F / Esc 닫기" : L"F 인물 정보 · Esc 닫기",
+        else m_renderer.Text(inset,y+125*u,L"F / Esc 닫기",
                              {.7f,.8f,.8f,1},13*u,w-2*inset);
     }
     else if (NearDimensionPortal())
