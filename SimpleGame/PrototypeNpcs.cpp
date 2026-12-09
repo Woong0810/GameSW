@@ -1032,24 +1032,6 @@ void PrototypeWorld::DrawNpcHud()
 {
     const float w = static_cast<float>(m_renderer.Width()), h = static_cast<float>(m_renderer.Height());
     const float u = (std::min)(w / 1280.f, h / 800.f);
-    size_t posts = 0, expected = 0, pairs = 0;
-    for (size_t i = 0; i < m_npcBlocks.size(); ++i)
-        if (m_worldChunks[i].active)
-        {
-            posts += m_npcBlocks[i].servicePlaced;
-            expected += m_npcBlocks[i].serviceExpected;
-        }
-    for (const auto &npc : m_npcs)
-        if (npc.socialPartner > npc.actor && m_worldChunks[npc.block].active)
-            ++pairs;
-    const std::wstring text = std::wstring(m_npcPaused ? L"생활 정지" : L"생활 진행") +
-                              L" | NPC " + std::to_wstring(m_visibleNpcs) +
-                              L"/" + std::to_wstring(m_npcs.size()) + L" · 시설 " + std::to_wstring(posts) + L"/" +
-                              std::to_wstring(expected) + L" · 대화 " + std::to_wstring(pairs) + L"쌍/누적 " +
-                              std::to_wstring(m_npcChatEvents) + L" | J 관찰 · Shift+J 테스트" +
-                              (m_npcSocialTest ? L" 대기 중" : L"");
-    m_renderer.Rect(20 * u, 100 * u, w - 40 * u, 28 * u, {.04f, .06f, .08f, .9f});
-    m_renderer.Text(36 * u, 104 * u, text, {.9f, .85f, .7f, 1}, 13 * u, w - 72 * u);
 
     // Fixed templates, no generated dialogue/network calls; at most six visible bubbles.
     if (m_zoom > 3)

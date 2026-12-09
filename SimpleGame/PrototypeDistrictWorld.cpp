@@ -1189,32 +1189,6 @@ void PrototypeWorld::DrawDistrictWorldHud()
         return;
 
     DrawNpcHud();
-    size_t active = 0, branches = 0;
-
-    for (const auto &chunk : m_worldChunks)
-    {
-        if (chunk.loaded && chunk.active)
-            ++active;
-
-        if (chunk.loaded && chunk.district == m_activeDistrict &&
-            m_planLots[CityDistricts::Block(chunk.district,chunk.lot)].hasBranch)
-            ++branches;
-    }
-
-    m_renderer.Rect(20 * u, 20 * u, w - 40 * u, 76 * u, ink);
-    const float headerTextWidth = FieldToolsHudRect().x - 54.f * u;
-    m_renderer.Text(36 * u, 29 * u,
-                    std::wstring(CityDistricts::Plan(m_activeDistrict).name) + L" · " +
-                        CityDistricts::Plan(m_activeDistrict).character + L" · G 시설 순회",
-                    white, 23 * u, headerTextWidth);
-    m_renderer.Text(36 * u, 63 * u,
-                    L"주변 블록 활성 " + std::to_wstring(active) + L" · 로드 " +
-                        std::to_wstring(m_loadedChunkOrder.size()) + L" / 건물 " + std::to_wstring(m_houses) +
-                        L"동 / 지부 " + std::to_wstring(branches) + L"/20 / Actor " + std::to_wstring(ActorCount()),
-                    muted, 13 * u, headerTextWidth);
-    m_renderer.Rect(20 * u, h - 155 * u, w - 40 * u, 24 * u, ink);
-    m_renderer.Text(
-        36 * u, h - 151 * u,
-        L"WASD 이동 · 마우스 조준 · Shift 달리기 · 좌클릭 주무기 · 우클릭 보조무기 · F 상호작용 · Tab 인벤토리 · G 시설 이동 · O 신전 · U 마탑/물류 · F9 GPU · F10 성능 · F12 상태 알림 예시",
-        white, 12 * u, w - 72 * u);
+    m_renderer.Rect(20 * u, 20 * u, 250 * u, 42 * u, ink);
+    m_renderer.Text(36 * u, 29 * u, CityDistricts::Plan(m_activeDistrict).name, white, 23 * u, 218 * u);
 }
